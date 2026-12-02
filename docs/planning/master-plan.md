@@ -864,10 +864,12 @@ Decided by Mortey on 26 November 2026, ahead of a local presentation. The lab is
 
 Decided by Mortey on 26 November 2026, after he could not finish any of the six. The bar: someone who knows no physics finishes each practical from Question to Report on the Auto help level, guided all the way, and feels they worked with real apparatus in a real lab. Plan: `docs/planning/lab-overhaul-plan.md`; boards: pull request 155.
 
+**Build order (Mortey, 28 November 2026).** One practical and one simulation are built completely first, every item below included: the simple pendulum and the vibrating string. Mortey reviews both against this plan. Only after his go-ahead are the other practicals and simulations built, each in its own session. The six lab overhaul boards were approved and merged (pull request 155).
+
 - [x] Install the anatomy skill for the project, pinned in `skills-lock.json`
 - [x] One lab frame for all six practicals: the same settings, spoken coach, captions and Read aloud in each (pull request 154)
 - [ ] Snapshots, reset, step back, pause and speed in every practical, not only the pendulum
-- [ ] Boards approved: labelled bench, part card, apparatus shelf, coach on the bench, skill drill, precise controls
+- [x] Boards approved: labelled bench, part card, apparatus shelf, coach on the bench, skill drill, precise controls
 - [ ] Every apparatus redrawn with the Anatomy kit to look like the real object, with a Labels switch and the lettered key, for all six practicals
 - [ ] The same Anatomy figures everywhere a practical appears: the practical cards, the hero bench, the landing page's demos (live and interactive, built from the Anatomy kit's models), the reports and the print sheets. One figure per part, drawn once in packages/apparatus
 - [ ] The landing hero's bench shows the first three practicals: simple pendulum, Ohm's law and the converging lens
@@ -880,6 +882,8 @@ Decided by Mortey on 26 November 2026, after he could not finish any of the six.
 - [ ] Moved out of the practicals: exploration in the style of PhET and oPhysics now has its own area, Simulations (Phase 9)
 - [ ] Real-lab feel in all six: lab sounds, needle jitter, a working stopwatch, safe failures the coach explains
 - [ ] Proof: an automated beginner run per practical from Question to Report on Auto, as a CI gate; each procedure checked against the WASSCE guide and lab manual
+- [ ] First-run tour (Tour.dc.html, designed but never built): the lab notices a visitor's first time in each practical and offers a short, skippable tour of the bench, the coach, the step strip and the settings; it can be replayed from Help at any time
+- [ ] Responsive on every device: the lab works on a phone; a dismissible notice advises a larger screen for the full experience and lets the visitor carry on
 - [ ] Five people who know no physics complete each practical unaided
 
 ### Phase 9: Simulations, beside the practicals (before going live)
@@ -900,6 +904,7 @@ Decided by Mortey on 26 November 2026. Physics Anatomy has two areas: **Practica
 - [ ] The three simulations built on it
 - [ ] The Simulations page, the header's Simulations link, and simulations in the topic menus (Waves and sound)
 - [ ] The landing page tells and shows the Simulations area: a section with a live simulation and the three cards
+- [ ] First-run tour of the simulation screen, as for the practicals: offered on a visitor's first simulation, skippable, replayable from Help
 - [ ] Offline, keyboard, screen reader and phone checks; end-to-end tests for each simulation
 ## Also needed: gaps found in the final review
 
