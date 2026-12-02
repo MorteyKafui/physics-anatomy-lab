@@ -1,0 +1,555 @@
+"use client";
+
+/**
+ * The sonometer, live (Simulations, ADR 0049): the Anatomy figure from
+ * figures/sonometer/build.mjs, made to move by the model in @pa/physics. The static parts are the
+ * audited drawing (art.ts); this layer draws the parts that change, every frame, straight into it:
+ * the vibrating span, the lead to the pulley, the movable bridge, the fork's tines, the rider, the
+ * slotted masses, and the layers that show the hidden physics.
+ *
+ * It is controlled: the screen owns the load, wire, length and fork, and this layer reports what
+ * the visitor does to the drawing (drags the bridge, presses the keys, strikes the fork).
+ */
+import {
+  antinodePositions,
+  drivenDisplacement,
+  drivenTravellingWaves,
+  forkAmplitude,
+  harmonicFrequency,
+  nodePositions,
+  pluckedDisplacement,
+  riderThrown,
+  tensionFromLoad,
+  waveSpeed,
+  type DrivenSonometer,
+} from "@pa/physics";
+import { useEffect, useRef } from "react";
+
+import { iso, pathOf, translateAlong, type Flat, type Point3, type Projection } from "./project";
+import { SONOMETER_LAYOUT as L, SONOMETER_SVG } from "./art";
+import { massStack } from "./stack";
+
+/** The set-up the figure was built for: these go into the model with the visitor's choices. */
+export const SONOMETER_SETUP = {
+  /** g, m s⁻². */
+  g: L.g,
+  /** Fraction of the load lost to friction in the pulley. */
+  pulleyLoss: L.loss,
+  /** Quality factor of each of the wire's modes. */
+  q: L.q,
+  /** How long a fork struck on the rubber pad rings, s (its amplitude falls to 1/e). */
+  tau: L.tau,
+  /** The vibrating lengths the movable bridge can make, m. */
+  reach: L.reach,
+  /** How many times larger the wire's motion is drawn with the enlarged layer on. */
+  enlarge: L.exag,
+  /** How far a pluck pulls the middle of the wire aside, m. */
+  pluck: 0.0002,
+  /** Drive for a fresh strike: metres of static displacement per mode. */
+  drive: 2e-6,
+} as const;
+
+export interface SonometerLayers {
+  /** Draw the wire's motion enlarged (else at its real, invisible size). */
+  readonly enlarged: boolean;
+  /** Mark the nodes and antinodes of the strongest harmonic. */
+  readonly nodes: boolean;
+  /** Draw the two waves running each way whose sum is the standing wave. */
+  readonly travelling: boolean;
+  /** Letter each part, as in the legend. */
+  readonly labels: boolean;
+}
+
+export interface SonometerFigureProps {
+  /** Mass per unit length of the wire, kg m⁻¹. */
+  readonly mu: number;
+  /** Load on the hanger, hanger included, kg. */
+  readonly load: number;
+  /** Vibrating length the bridge is set to, m. */
+  readonly length: number;
+  /** The fork's frequency, Hz. */
+  readonly fork: number;
+  /** Seconds of the wire's time per real second: 1, 1/100 or 1/1000. */
+  readonly rate: number;
+  readonly paused: boolean;
+  readonly layers: SonometerLayers;
+  /** The legend group picked out, or null. */
+  readonly pick: string | null;
+  /** The letter of each legend group, for the labels layer. */
+  readonly letters: Readonly<Record<string, string>>;
+  /** Goes up by one for each strike of the fork. */
+  readonly strikes: number;
+  /** Goes up by one for each pluck of the wire. */
+  readonly plucks: number;
+  /** Draw one still frame, never moving (reduced motion). */
+  readonly still: boolean;
+  /** What the keys and the pointer do, for a screen reader. */
+  readonly label: string;
+  readonly onLength: (length: number) => void;
+  readonly onStrike: () => void;
+  /** The rider was thrown off (true) or put back (false). */
+  readonly onRider?: (thrown: boolean) => void;
+}
+
+const P = L.P as unknown as Projection;
+const at3 = (p: Point3): Flat => iso(p, P);
+const N = 96;
+const bridgeAt = (l: number) => L.fixedX + l * L.perM;
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const RIDER = { half: 2.4, leg: 3.4, drop: 4.4 };
+const LAND_TURN = Math.atan2(RIDER.drop, RIDER.leg);
+const FLOOR = L.lid + 0.3 + Math.max(0, RIDER.drop - L.wireR) * 0.55;
+
+interface Rider {
+  mode: "seated" | "flying" | "landed";
+  x: number;
+  z: number;
+  y: number;
+  vz: number;
+  vy: number;
+  turn: number;
+  spin: number;
+}
+const seated = (x: number): Rider => ({ mode: "seated", x, z: L.wc, y: 0, vz: 0, vy: 0, turn: 0, spin: 0 });
+const landed = (x: number): Rider => ({
+  mode: "landed",
+  x,
+  z: FLOOR,
+  y: 6,
+  vz: 0,
+  vy: 0,
+  turn: LAND_TURN,
+  spin: 0,
+});
+
+/** A strip of paper folded over the wire: two legs from the fold, turned by `turn` about x. */
+function riderLegs(cx: number, cz: number, turn: number, cy = 0) {
+  const c = Math.cos(turn);
+  const s = Math.sin(turn);
+  const rot = ([y, z]: [number, number]): [number, number] => [y * c - z * s, y * s + z * c];
+  const leg = (side: number): Point3[] => {
+    const a = rot([0, L.wireR]);
+    const b = rot([side * RIDER.leg, L.wireR - RIDER.drop]);
+    return [
+      [cx - RIDER.half, cy + a[0], cz + a[1]],
+      [cx + RIDER.half, cy + a[0], cz + a[1]],
+      [cx + RIDER.half, cy + b[0], cz + b[1]],
+      [cx - RIDER.half, cy + b[0], cz + b[1]],
+    ];
+  };
+  const draw = (pts: Point3[]) => `<path class="sn-paper" d="${pathOf(pts.map(at3), true)}"/>`;
+  const near = rot([1, 0])[0] >= 0 ? 1 : -1;
+  return {
+    back: draw(leg(-near)),
+    front:
+      draw(leg(near)) +
+      `<path class="iso-line" data-tone="hi" d="${pathOf(leg(near).map(at3), true)}${pathOf(leg(-near).map(at3), true)}"/>`,
+  };
+}
+
+/** The moving state of one figure, kept out of React so a frame costs no render. */
+interface Live {
+  l: number;
+  clock: number;
+  struck: number;
+  plucked: number;
+  shown: number;
+  rider: Rider;
+  frame: number;
+  last: number;
+  visible: boolean;
+}
+
+export function SonometerFigure(props: SonometerFigureProps) {
+  const stage = useRef<HTMLDivElement>(null);
+  const latest = useRef(props);
+  latest.current = props;
+  const live = useRef<Live>({
+    l: props.length,
+    clock: 0,
+    struck: -1e9,
+    plucked: -1e9,
+    shown: 0,
+    rider: seated(bridgeAt(props.length / 2)),
+    frame: 0,
+    last: 0,
+    visible: false,
+  });
+  const kick = useRef<() => void>(() => {});
+
+  // ---------- once: find the live parts, then run ----------
+  useEffect(() => {
+    const host = stage.current;
+    const svg = host?.querySelector("svg");
+    if (!host || !svg) return;
+    const q = <T extends Element>(sel: string) => svg.querySelector<T>(sel);
+    const span = q<SVGGElement>('[data-part="span"]');
+    const lead = q<SVGPathElement>('[data-part="lead"]');
+    const riderG = q<SVGGElement>('[data-part="rider"]');
+    const movers = [...svg.querySelectorAll<SVGGElement>("[data-mover]")];
+    const tines = [...svg.querySelectorAll<SVGGElement>("[data-tine]")];
+    const ns = "http://www.w3.org/2000/svg";
+    const overlay = document.createElementNS(ns, "g");
+    overlay.setAttribute("class", "sn-overlay");
+    overlay.setAttribute("aria-hidden", "true");
+    svg.appendChild(overlay);
+    const S = live.current;
+
+    const setup = () => {
+      const p = latest.current;
+      const tension = tensionFromLoad(massStack(p.load).load, SONOMETER_SETUP.g, SONOMETER_SETUP.pulleyLoss);
+      const speed = tension === undefined ? undefined : waveSpeed(tension, p.mu);
+      return speed ?? 1;
+    };
+    const driven = (length: number, speed: number): DrivenSonometer => ({
+      length,
+      speed,
+      frequency: latest.current.fork,
+      q: SONOMETER_SETUP.q,
+      modes: 4,
+    });
+
+    const render = () => {
+      const p = latest.current;
+      const speed = setup();
+      const l = S.l;
+      const bx = bridgeAt(l);
+      const d = driven(l, speed);
+      const exag = p.layers.enlarged ? SONOMETER_SETUP.enlarge : 1;
+      const toUnits = L.perM * exag;
+      const blur = p.rate >= 1 && !p.paused && !p.still;
+      const pluckT = S.clock - S.plucked;
+      const plucking = pluckT >= 0 && pluckT < 40 * (SONOMETER_SETUP.q / (Math.PI * (harmonicFrequency(1, l, speed) ?? 1)));
+      const pk = { length: l, speed, q: SONOMETER_SETUP.q, modes: 12 };
+      const quarter = 1 / (4 * p.fork);
+      const y = (xm: number, t: number) =>
+        (drivenDisplacement(d, xm, t, SONOMETER_SETUP.drive) ?? 0) * S.shown +
+        (plucking ? (pluckedDisplacement(pk, xm, Math.max(0, t - S.plucked), SONOMETER_SETUP.pluck) ?? 0) : 0);
+      const pts: Point3[] = [];
+      const up: Point3[] = [];
+      const down: Point3[] = [];
+      const right: Point3[] = [];
+      const left: Point3[] = [];
+      let peak = 0;
+      for (let i = 0; i <= N; i++) {
+        const x = L.fixedX + ((bx - L.fixedX) * i) / N;
+        const xm = (x - L.fixedX) / L.perM;
+        const y0 = y(xm, S.clock);
+        // The envelope: the driven part's amplitude (two samples a quarter period apart), plus the
+        // pluck's (its modes' amplitudes added, an upper bound).
+        const yd0 = (drivenDisplacement(d, xm, S.clock, SONOMETER_SETUP.drive) ?? 0) * S.shown;
+        const yd1 = (drivenDisplacement(d, xm, S.clock + quarter, SONOMETER_SETUP.drive) ?? 0) * S.shown;
+        let ampPluck = 0;
+        if (plucking) {
+          for (let n = 1; n <= 12; n += 2) {
+            const fn = (n * speed) / (2 * l);
+            ampPluck +=
+              Math.abs((8 * SONOMETER_SETUP.pluck) / (n * n * Math.PI * Math.PI) * Math.sin((n * Math.PI * xm) / l)) *
+              Math.exp((-Math.PI * fn * pluckT) / SONOMETER_SETUP.q);
+          }
+        }
+        const amp = (Math.hypot(yd0, yd1) + ampPluck) * toUnits;
+        peak = Math.max(peak, amp);
+        pts.push([x, 0, L.wc + (p.still ? 0 : y0 * toUnits)]);
+        up.push([x, 0, L.wc + amp]);
+        down.push([x, 0, L.wc - amp]);
+        if (p.layers.travelling) {
+          const [r, lf] = drivenTravellingWaves(d, xm, S.clock, SONOMETER_SETUP.drive) ?? [0, 0];
+          right.push([x, 0, L.wc + r * S.shown * toUnits]);
+          left.push([x, 0, L.wc + lf * S.shown * toUnits]);
+        }
+      }
+      const wireZ = (x: number) => {
+        const xm = (x - L.fixedX) / L.perM;
+        return L.wc + (p.still ? 0 : y(xm, S.clock) * toUnits);
+      };
+      const showEnv = peak > 0.35 && (blur || p.still || p.layers.enlarged);
+      const env = showEnv
+        ? (blur || p.still
+            ? `<path class="sn-blur" d="${pathOf([...up, ...down.slice().reverse()].map(at3), true)}"/>`
+            : "") + `<path class="iso-line" data-tone="lo" d="${pathOf(up.map(at3))}${pathOf(down.map(at3))}"/>`
+        : "";
+      const wire =
+        blur && peak > 0.35
+          ? `<path class="iso-line sn-wire" data-tone="faint" d="${pathOf(pts.map(at3))}"/>`
+          : `<path class="iso-line sn-wire" data-tone="lit" d="${pathOf(pts.map(at3))}"/>`;
+      const running = p.layers.travelling
+        ? `<path class="iso-line sn-run" data-tone="mid" data-dashed="" d="${pathOf(right.map(at3))}"/><path class="iso-line sn-run" data-tone="mid" data-dotted="" d="${pathOf(left.map(at3))}"/>`
+        : "";
+      // The rider: astride the wire, or flying, or on the lid.
+      let back = "";
+      let front = "";
+      if (S.rider.mode === "seated") {
+        const legs = riderLegs(S.rider.x, wireZ(S.rider.x), 0);
+        back = legs.back;
+        front = legs.front;
+        if (riderG) riderG.innerHTML = "";
+      } else if (riderG) {
+        const legs = riderLegs(S.rider.x, S.rider.z, S.rider.turn, S.rider.y);
+        riderG.innerHTML = legs.back + legs.front;
+      }
+      if (span) span.innerHTML = back + env + running + wire + front;
+      lead?.setAttribute("d", pathOf([[bx, 0, L.wc] as Point3, L.leadEnd as unknown as Point3].map(at3)));
+      const shift = translateAlong(P, [bx - L.restX, 0, 0]);
+      for (const el of movers) el.setAttribute("transform", shift);
+      const wobble = p.still ? 0 : 0.55 * S.shown * Math.cos(2 * Math.PI * p.fork * S.clock);
+      tines.forEach((el, i) => el.setAttribute("transform", translateAlong(P, [(i ? 1 : -1) * wobble, 0, 0])));
+      // Overlays: nodes and antinodes, then the letters.
+      let over = "";
+      if (p.layers.nodes) {
+        const f1 = harmonicFrequency(1, l, speed) ?? 1;
+        const n = plucking && S.shown < 0.05 ? 1 : Math.max(1, Math.min(8, Math.round(p.fork / f1)));
+        const amp = Math.max(peak, 3);
+        for (const xm of nodePositions(n, l) ?? []) {
+          const [sx, sy] = at3([L.fixedX + xm * L.perM, 0, L.wc]);
+          over += `<circle class="sn-node" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="2.2"/>`;
+        }
+        (antinodePositions(n, l) ?? []).forEach((xm, i) => {
+          const x = L.fixedX + xm * L.perM;
+          const a = at3([x, 0, L.wc + amp + 2]);
+          const b = at3([x, 0, L.wc - amp - 2]);
+          over += `<path class="iso-line" data-tone="mid" data-dotted="" d="M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}"/>`;
+          if (i === 0) over += `<text class="sn-tag" x="${a[0].toFixed(1)}" y="${(a[1] - 3).toFixed(1)}">A</text>`;
+        });
+        const [nx, ny] = at3([L.fixedX, 0, L.wc]);
+        over += `<text class="sn-tag" x="${nx.toFixed(1)}" y="${(ny - 6).toFixed(1)}">N</text>`;
+      }
+      if (p.layers.labels) {
+        const anchors: Record<string, Point3> = {
+          ...(L.anchors as unknown as Record<string, Point3>),
+          mover: [bx, 0, L.wc + 1],
+          wire: [L.fixedX + (bx - L.fixedX) * 0.3, 0, L.wc],
+          rider: [S.rider.x, S.rider.y, S.rider.mode === "seated" ? L.wc + 1 : S.rider.z],
+        };
+        for (const [g, letter] of Object.entries(p.letters)) {
+          const point = anchors[g];
+          if (!point) continue;
+          const [ax, ay] = at3(point);
+          const ty = ay - 22;
+          over += `<path class="iso-line" data-tone="mid" d="M${ax.toFixed(1)} ${ay.toFixed(1)}L${ax.toFixed(1)} ${(ty + 6).toFixed(1)}"/><rect class="sn-letter-box" x="${(ax - 6).toFixed(1)}" y="${(ty - 6).toFixed(1)}" width="12" height="12"/><text class="sn-letter" x="${ax.toFixed(1)}" y="${(ty + 3.5).toFixed(1)}">${letter}</text>`;
+        }
+      }
+      overlay.innerHTML = over;
+      return { wireZ };
+    };
+
+    // ---------- the rider ----------
+    const throwRider = (z: number) => {
+      S.rider = { mode: "flying", x: S.rider.x, z, y: 0, vz: 34, vy: 9, turn: 0, spin: 6.5 };
+      latest.current.onRider?.(true);
+    };
+    const stepRider = (dt: number, wireZ: (x: number) => number) => {
+      const r = S.rider;
+      if (r.mode === "seated") {
+        const s = (r.x - L.fixedX) / (S.l * L.perM);
+        if (s <= 0.02 || s >= 0.98) return throwRider(L.wc);
+        if (riderThrown(driven(S.l, setup()), s, S.shown)) throwRider(wireZ(r.x));
+        return;
+      }
+      if (r.mode !== "flying") return;
+      r.vz -= 140 * dt;
+      r.z += r.vz * dt;
+      r.y += r.vy * dt;
+      r.turn += r.spin * dt;
+      if (r.vz < 0 && r.z <= FLOOR) {
+        r.z = FLOOR;
+        r.turn = LAND_TURN + Math.round((r.turn - LAND_TURN) / (2 * Math.PI)) * 2 * Math.PI;
+        r.y = Math.min(r.y, L.scaleY - 5);
+        r.mode = "landed";
+      }
+    };
+
+    // ---------- the loop ----------
+    const tick = (now: number) => {
+      const p = latest.current;
+      const dt = S.last ? Math.min((now - S.last) / 1000, 1 / 30) : 1 / 60;
+      S.last = now;
+      S.l += (p.length - S.l) * (1 - Math.exp(-dt / 0.28));
+      if (Math.abs(p.length - S.l) < 1e-5) S.l = p.length;
+      if (!p.paused) S.clock += dt * p.rate;
+      const want = forkAmplitude(S.clock - S.struck, SONOMETER_SETUP.tau) ?? 0;
+      S.shown += (want - S.shown) * (1 - Math.exp(-dt / 0.22));
+      const { wireZ } = render();
+      if (!p.paused) stepRider(dt, wireZ);
+      const speed = setup();
+      const pluckT = S.clock - S.plucked;
+      const ringing = pluckT >= 0 && pluckT < 40 * (SONOMETER_SETUP.q / (Math.PI * (harmonicFrequency(1, S.l, speed) ?? 1)));
+      const quiet =
+        S.l === p.length && want < 0.002 && S.shown < 0.002 && !ringing && S.rider.mode !== "flying";
+      S.frame = S.visible && !quiet && !p.paused ? requestAnimationFrame(tick) : 0;
+      if (p.paused && S.visible && S.l !== p.length) S.frame = requestAnimationFrame(tick);
+    };
+    const run = () => {
+      const p = latest.current;
+      if (p.still) {
+        stillFrame();
+        return;
+      }
+      if (!S.frame && S.visible) {
+        S.last = 0;
+        S.frame = requestAnimationFrame(tick);
+      } else if (!S.visible || p.paused) render();
+    };
+    const stillFrame = () => {
+      // One frame: the bridge where it is set, the standing wave's envelope if the fork has been
+      // struck, and the rider already off if it would be thrown.
+      const p = latest.current;
+      S.l = p.length;
+      S.shown = S.struck > -1e8 ? 1 : 0;
+      if (S.shown && S.rider.mode === "seated") {
+        const s = (S.rider.x - L.fixedX) / (S.l * L.perM);
+        if (riderThrown(driven(S.l, setup()), clamp(s, 0, 1), 1)) {
+          S.rider = landed(S.rider.x);
+          p.onRider?.(true);
+        }
+      }
+      render();
+    };
+    kick.current = run;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        S.visible = Boolean(entries.at(-1)?.isIntersecting);
+        if (S.visible) run();
+      },
+      { rootMargin: "120px 0px" },
+    );
+    observer.observe(host);
+    render();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(S.frame);
+      S.frame = 0;
+      overlay.remove();
+    };
+  }, []);
+
+  // ---------- props that change the drawing ----------
+  const { load, fork, mu, length, rate, paused, layers, still, letters } = props;
+  useEffect(() => kick.current(), [load, fork, mu, length, rate, paused, layers, still, letters]);
+
+  // A strike reseats the rider in the middle and starts the fork from the pad.
+  const strikes = useRef(props.strikes);
+  useEffect(() => {
+    if (props.strikes === strikes.current) return;
+    strikes.current = props.strikes;
+    const S = live.current;
+    S.struck = S.clock;
+    S.rider = seated(bridgeAt(S.l / 2));
+    props.onRider?.(false);
+    kick.current();
+  }, [props.strikes, props.onRider]);
+  const plucks = useRef(props.plucks);
+  useEffect(() => {
+    if (props.plucks === plucks.current) return;
+    plucks.current = props.plucks;
+    live.current.plucked = live.current.clock;
+    kick.current();
+  }, [props.plucks]);
+
+  // The slotted masses for the load, and the stem cut at the top of the stack.
+  useEffect(() => {
+    const svg = stage.current?.querySelector("svg");
+    if (!svg) return;
+    const { half, tenth } = massStack(load);
+    for (const el of svg.querySelectorAll<SVGGElement>("[data-mass]")) {
+      const id = el.dataset.mass ?? "";
+      const count = Number(id.slice(1));
+      const on = id[0] === "h" ? count <= half : count <= tenth;
+      el.style.display = on ? "" : "none";
+      if (id[0] === "t") el.setAttribute("transform", translateAlong(P, [0, 0, -(L.halfKg - half) * L.massH]));
+    }
+    const top = L.stackFloor + half * L.massH + tenth * L.tenthH;
+    const cut = svg.querySelector('[data-part="stem-cut"]');
+    cut?.setAttribute("height", (at3([L.dropX, 0, top])[1] + 2000).toFixed(2));
+  }, [load]);
+
+  // The fork's stamp.
+  useEffect(() => {
+    const text = stage.current?.querySelector('[data-part="fork-label"] text');
+    if (text) text.textContent = `${fork} Hz`;
+  }, [fork]);
+
+  // Choosing a legend entry picks its part out.
+  useEffect(() => {
+    const svg = stage.current?.querySelector("svg");
+    if (!svg) return;
+    if (props.pick) svg.dataset.pick = props.pick;
+    else delete svg.dataset.pick;
+    for (const el of svg.querySelectorAll<SVGGElement>(".sn-rig .it"))
+      el.toggleAttribute("data-on", el.dataset.g === props.pick);
+  }, [props.pick]);
+
+  // ---------- pointer and keys ----------
+  const drag = useRef<{ id: number; x: number; moved: boolean; onBridge: boolean } | null>(null);
+  const toLength = (clientX: number) => {
+    const svg = stage.current?.querySelector("svg");
+    if (!svg) return latest.current.length;
+    const box = svg.getBoundingClientRect();
+    const vb = svg.viewBox.baseVal;
+    const px = vb.x + ((clientX - box.left) / box.width) * vb.width;
+    const [a, b] = SONOMETER_SETUP.reach;
+    const sx = (len: number) => at3([bridgeAt(len), 0, L.wc])[0];
+    return a + ((px - sx(a)) / (sx(b) - sx(a))) * (b - a);
+  };
+  const nearBridge = (clientX: number) => {
+    const svg = stage.current?.querySelector("svg");
+    if (!svg) return false;
+    const box = svg.getBoundingClientRect();
+    const scale = box.width / svg.viewBox.baseVal.width;
+    const bxScreen = box.left + at3([bridgeAt(live.current.l), 0, L.wc])[0] * scale;
+    return Math.abs(clientX - bxScreen) < Math.max(18, 24 * scale);
+  };
+  const [lo, hi] = SONOMETER_SETUP.reach;
+  const set = (next: number) => props.onLength(Math.round(clamp(next, lo, hi) * 1000) / 1000);
+
+  return (
+    <div
+      ref={stage}
+      className="iso-stage sn-stage"
+      tabIndex={0}
+      role="slider"
+      aria-label={props.label}
+      aria-valuemin={lo * 100}
+      aria-valuemax={hi * 100}
+      aria-valuenow={Math.round(props.length * 1000) / 10}
+      aria-valuetext={`${(props.length * 100).toFixed(1)} cm between the bridges`}
+      onPointerDown={(event) => {
+        if (event.button !== 0) return;
+        const onBridge = nearBridge(event.clientX);
+        drag.current = { id: event.pointerId, x: event.clientX, moved: false, onBridge };
+        if (onBridge) event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={(event) => {
+        const d = drag.current;
+        if (!d || d.id !== event.pointerId) return;
+        if (Math.abs(event.clientX - d.x) > 4) d.moved = true;
+        if (d.onBridge) set(toLength(event.clientX));
+      }}
+      onPointerUp={(event) => {
+        const d = drag.current;
+        drag.current = null;
+        if (!d || d.id !== event.pointerId) return;
+        if (!d.moved && !d.onBridge) props.onStrike();
+        else if (!d.moved && d.onBridge) props.onStrike();
+      }}
+      onPointerCancel={() => {
+        drag.current = null;
+      }}
+      onKeyDown={(event) => {
+        const step = event.shiftKey ? 0.01 : 0.001;
+        if (event.key === "ArrowRight" || event.key === "ArrowUp") set(props.length + step);
+        else if (event.key === "ArrowLeft" || event.key === "ArrowDown") set(props.length - step);
+        else if (event.key === "PageUp") set(props.length + 0.01);
+        else if (event.key === "PageDown") set(props.length - 0.01);
+        else if (event.key === "Home") set(lo);
+        else if (event.key === "End") set(hi);
+        else if (event.key === " " || event.key === "Enter") props.onStrike();
+        else return;
+        event.preventDefault();
+      }}
+      // The drawing is generated by build.mjs from the kit (no user input reaches it).
+      dangerouslySetInnerHTML={{ __html: SONOMETER_SVG }}
+    />
+  );
+}

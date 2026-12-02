@@ -115,6 +115,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@pa/experiments": "workspace:*",
+        "@pa/physics": "workspace:*",
       },
       "devDependencies": {
         "@types/react": "^19",
