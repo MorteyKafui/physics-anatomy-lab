@@ -24,3 +24,4 @@ packages/apparatus/kit/
 
 # Anatomy figure pages, written by each figure's build.mjs; rebuild rather than reformat.
 packages/apparatus/figures/*/*.html
+packages/apparatus/src/*/art.ts
