@@ -48,20 +48,76 @@ app) and `apps/api/uv.lock`.
 
 ## The local folder
 
+The whole folder measured 21 GB before (`du -sh`, which counts each hard link once).
+
 ### Worktrees
 
-LOCAL_WORKTREES
+`.claude/worktrees/` held 26 registered worktrees and one empty, unregistered folder. Each
+worktree is about 1.0 to 1.6 GB, nearly all of it `node_modules` and build caches. Every one was
+clean (`git status --porcelain` empty).
+
+| Worktree | Branch | Pull request | Verdict |
+| --- | --- | --- | --- |
+| `agitated-zhukovsky-7a7483` | `feat/pendulum-figure` | in progress | Keep: `practical-pendulum` is working there |
+| `recursing-meitner-9b71b2` | `feat/sim-screen` | in progress | Keep: `simulation-string` |
+| `hopeful-thompson-eeaacc` | `feat/landing-coach-stageshow` | in progress | Keep: `landing-page` |
+| `relaxed-driscoll-0880cd` | `chore/cleanup` | this one | Keep |
+| The main checkout | the main session's branches | — | Keep |
+| `peaceful-galileo-939e23` | `claude/peaceful-galileo-939e23` | none | Ask Mortey: two commits (the vendored kit, ADR 0049) whose content is already identical on `main` |
+| `accounts-off-4d2c98` | `feat/accounts-off` | #146 merged | Removed |
+| `agitated-davinci-c07d02` | `fix/a11y-toggle-names` | #147 merged | Removed |
+| `blissful-vaughan-fdfe8a` | `docs/tick-ai-evals` | #120 merged | Removed |
+| `eager-meitner-f581c9` | `docs/lab-overhaul-boards` | #155 merged | Removed |
+| `feat-admin-portal-bfe4cf` | `feat/admin-portal` | #92 merged | Removed |
+| `feat-api-auth-c765c5` | `chore/approvals-email-turnstile` | #95 merged | Removed |
+| `feat-consent-export-delete-63e780` | `feat/privacy-screens` | #96 merged | Removed |
+| `feat-k6-load-test-326901` | `feat/k6-load-test` | #90 merged | Removed |
+| `feat-teacher-dashboards-5307fd` | `feat/teacher-dashboards` | #91 merged | Removed |
+| `goofy-thompson-0e031e` | `fix/ai-test-midnight` | #163 closed | Removed |
+| `hungry-goldwasser-e38166` | detached at 07e3034, in `main` | #39 merged | Removed |
+| `intelligent-almeida-1f50b9` | `fix/bench-mistakes` | #144 merged | Removed |
+| `interesting-brahmagupta-a34d29` | `fix/e2e-races-no-retries` | #87 merged | Removed |
+| `lab-switch-share-7d0ae7` | `feat/lab-switch-share` | #150 merged | Removed |
+| `practicals-page-ee381f` | `feat/practicals-page` | #148 merged | Removed |
+| `sim-helmholtz-f8a43a` | `feat/sim-helmholtz` | #160 merged | Removed |
+| `sim-resonance-tube-227c74` | `feat/sim-resonance-tube` | #161 merged | Removed |
+| `sim-sonometer-ff7d29` | `feat/sim-sonometer` | #159 merged | Removed |
+| `sweet-kirch-ea9ac5` | `feat/people-pages` | #131 merged | Removed |
+| `usage-counts-fa4ed3` | `feat/anonymous-usage-counts` | #149 merged | Removed |
+| `sharp-moore-1056a8` | not a worktree | — | Empty folder, removed |
+
+Removed with `git worktree remove` and `git worktree prune`. On Windows, `git worktree remove`
+fails part-way on paths longer than 260 characters inside `node_modules`; it had already
+unlinked `accounts-off` and `agitated-davinci` when it stopped, so their leftover files were
+cleared after `git worktree prune`. The rest were removed with `git -c core.longpaths=true
+worktree remove`. Branches are left in place, on GitHub and locally.
+
+Another session's scratch worktree, `…\Temp\claude\…\scratchpad\sono-wt`, is outside the project
+folder and was not touched.
 
 ### Build caches
 
-LOCAL_CACHES
+| Cache | Size, whole folder | Where |
+| --- | --- | --- |
+| `.turbo` | 8.2 GB | 8.0 GB of it is the main checkout's own `.turbo` |
+| `.next` | 6.4 GB | 0.98 GB in the main checkout, the rest in worktrees |
+| `.venv` | 3.3 GB | one per checkout for `validation/` and `apps/api/` |
+| `test-results` | 11 MB | |
+| `__pycache__`, `.pytest_cache`, `.ruff_cache`, `.hypothesis` | 3 MB | |
+
+Deleted in the main checkout: `.next`, `.turbo`, `test-results` and `__pycache__` (24 folders,
+9.1 GB); nothing was running from it. The caches inside removed worktrees went with them. Not
+touched: the caches of the four working sessions, and every `.venv` (`uv sync` rebuilds them, but
+they were not on the list of folders to delete).
 
 ### Other
 
 - `research/` (61 MB): the source scans, local only by decision D12. Kept.
 - No stray downloads (archives, installers, PDFs) in the project folder.
 - `.git` is 39 MB.
-- `node_modules`: NODE_MODULES
+- `node_modules`: 1.1 GB in the main checkout and about 0.74 GB in each worktree, as `du` counts
+  them one tree at a time. Bun hard-links packages from its own cache, so the disk space they
+  really take is less. Kept; `bun install` manages them.
 
 ## Space freed
 
