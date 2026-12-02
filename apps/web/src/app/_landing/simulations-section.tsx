@@ -47,7 +47,7 @@ function Card({ sim }: { sim: SimulationEntry }) {
         height={height}
         loading="lazy"
         decoding="async"
-        className="block aspect-[4/3] h-auto w-full bg-[var(--pa-ink-900)] object-contain"
+        className="block aspect-[16/10] h-auto w-full min-[900px]:aspect-[4/3] bg-[var(--pa-ink-900)] object-contain"
       />
       <span className="flex flex-col gap-1 px-4 py-3.5">
         <span className="flex items-baseline justify-between gap-3">

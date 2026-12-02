@@ -78,7 +78,7 @@ export function SonometerDemo() {
   return (
     <figure className="m-0 flex min-w-0 flex-[1_1_560px] flex-col border border-[var(--pa-line)] bg-[var(--pa-ink-900)]">
       <div className="min-w-0">
-        <SonometerFigure length={length} />
+        <SonometerFigure />
       </div>
       <figcaption className="flex flex-col gap-2 border-t border-[var(--pa-line)] px-3.5 py-3">
         <span className="flex justify-between gap-3 text-sm text-[var(--pa-text-soft)]">

@@ -5,9 +5,9 @@ import "@pa/i18n/landing";
  * The sonometer drawn with the Anatomy kit (packages/apparatus/figures/sonometer), at its
  * starting length. Interim: a still frame of the figure until the live figure the vibrating
  * string simulation builds is exported from @pa/apparatus; then this draws that, with the
- * bridge at `length` metres.
+ * bridge at the slider's length.
  */
-export function SonometerFigure({ length: _length }: { length: number }) {
+export function SonometerFigure() {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- a fixed still; the live figure replaces it
     <img
