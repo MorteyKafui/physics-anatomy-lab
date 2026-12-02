@@ -1,4 +1,8 @@
+/* ui-sdk's styles sit in a cascade layer declared first, so Tailwind's base styles don't reset them
+   (node_modules/@ui-sdk/react/docs/llms.txt). */
+@layer ui-sdk;
 @import "tailwindcss";
+@import "@ui-sdk/core/web.css" layer(components);
 @import "@pa/ui/styles.css";
 
 /* The teacher board's drawer and toast (design/mockups/Teacher.dc.html). Reduced motion turns
