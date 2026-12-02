@@ -36,15 +36,15 @@ app) and `apps/api/uv.lock`.
 | Other message keys | — | 141 keys have no literal use, but all are built from finding codes (`findings.<experiment>.<code>`, `graph.<code>`, `analysis.<code>`), and every one of those 44 codes is still raised by the rules. |
 | Unused exports (`SNAP_RADIUS`, `lensViewBox`, `jockeyPoint`, `WIRE`, `wireX`, `benchX`, `TRACE_VIEWBOX`) | bytes | Helpers inside files whose main components are in use; the figures are being replaced, so these go with them. |
 
-### For Mortey to decide
+### Decided by Mortey ("Yes, as recommended", 2 December)
 
-| What | Size | Evidence | Suggestion |
+| What | Size | Evidence | Done |
 | --- | --- | --- | --- |
-| Built pages `helmholtz.html`, `helmholtz-light.html`, `resonance-tube.html`, `resonance-tube-light.html` | 1.87 MB | Build output of each figure's `build.mjs`; nothing imports them. The sonometer's README sets the rule "the built pages and `shots/` are not committed". | Delete and add `packages/apparatus/figures/*/*.html` to `.gitignore`, as for the sonometer. |
-| `packages/apparatus/figures/helmholtz/shots/` (18 PNG) and `resonance-tube/shots/` (20 PNG) | 3.79 MB | No reference in the repository. PRs #160 and #161 show them by commit hash, so their descriptions keep working after deletion. | Delete, as for the sonometer. |
-| `docs/proof/sim-sonometer/` (13 PNG) | 1.21 MB | Named by `packages/apparatus/figures/sonometer/README.md` as the figure's proof. PR #159 shows them from the `feat/sim-sonometer` branch. | Delete and point the README at PR #159, or keep. |
-| The Anatomy 3D spike, `apps/admin/src/spikes/3d-bench/` and `apps/admin/src/app/spikes/` | 14 KB | ADR 0036: "The 3D bench is built from `apps/admin/src/spikes/3d-bench/anatomy` into `packages/apparatus` when its screen is designed." The screen is not designed yet. Measured by `spike-3d-bench.performance.spec.ts`. | Keep until the 3D bench is built. |
-| The spike's kit copy, `apps/admin/src/spikes/anatomy-kit/` | 487 KB | An older copy of the kit (9 of its 10 files differ from, or are missing in, `packages/apparatus/kit/`). Used by the spike above and by `packages/ui/scripts/practicals-figures.mjs`. | Keep with the spike; or point the script at `packages/apparatus/kit` (check the figures come out the same) and delete it with the spike. |
+| Built pages `helmholtz.html`, `helmholtz-light.html`, `resonance-tube.html`, `resonance-tube-light.html` | 1.87 MB | Build output of each figure's `build.mjs`; nothing imports them. The sonometer's README sets the rule "the built pages and `shots/` are not committed". | Deleted; `.gitignore` now ignores `packages/apparatus/figures/*/*.html` and `*/shots/` |
+| `packages/apparatus/figures/helmholtz/shots/` (18 PNG) and `resonance-tube/shots/` (20 PNG) | 3.79 MB | No reference in the repository. PRs #160 and #161 show them by commit hash, so their descriptions keep working. | Deleted |
+| `docs/proof/sim-sonometer/` (13 PNG) | 1.21 MB | Named only by the sonometer's README. PR #159 shows them from its own branch. | Deleted; the README points at PR #159 |
+| The Anatomy 3D spike, `apps/admin/src/spikes/3d-bench/` and `apps/admin/src/app/spikes/` | 14 KB | ADR 0036: "The 3D bench is built from `apps/admin/src/spikes/3d-bench/anatomy` into `packages/apparatus` when its screen is designed." Measured by `spike-3d-bench.performance.spec.ts`. | Kept |
+| The spike's kit copy, `apps/admin/src/spikes/anatomy-kit/` | 487 KB | An older copy of the kit (9 of its 10 files differ from, or are missing in, `packages/apparatus/kit/`). Used by the spike and by `packages/ui/scripts/practicals-figures.mjs`. | Kept with the spike |
 
 ## The local folder
 
@@ -63,7 +63,7 @@ clean (`git status --porcelain` empty).
 | `hopeful-thompson-eeaacc` | `feat/landing-coach-stageshow` | in progress | Keep: `landing-page` |
 | `relaxed-driscoll-0880cd` | `chore/cleanup` | this one | Keep |
 | The main checkout | the main session's branches | — | Keep |
-| `peaceful-galileo-939e23` | `claude/peaceful-galileo-939e23` | none | Ask Mortey: two commits (the vendored kit, ADR 0049) whose content is already identical on `main` |
+| `peaceful-galileo-939e23` | `claude/peaceful-galileo-939e23` | none | Two commits (the vendored kit, ADR 0049) whose content is already identical on `main`. Removed on Mortey's yes |
 | `accounts-off-4d2c98` | `feat/accounts-off` | #146 merged | Removed |
 | `agitated-davinci-c07d02` | `fix/a11y-toggle-names` | #147 merged | Removed |
 | `blissful-vaughan-fdfe8a` | `docs/tick-ai-evals` | #120 merged | Removed |
