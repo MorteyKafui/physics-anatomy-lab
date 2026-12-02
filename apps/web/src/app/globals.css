@@ -1,8 +1,8 @@
-/* ui-sdk's styles sit in a cascade layer declared first, so Tailwind's base styles don't reset them
-   (node_modules/@ui-sdk/react/docs/llms.txt). */
-@layer ui-sdk;
+/* ui-sdk's stylesheet is NOT loaded across the app: it styles its parts through data-slot names
+   ("button", "input", "switch"…) that our shadcn and Base UI components use too, so loading it here
+   restyled every button and input (a disabled button fell to 2.2:1 contrast). Load it only around
+   ui-sdk components, scoped, when the first one is used; see AGENTS.md. */
 @import "tailwindcss";
-@import "@ui-sdk/core/web.css" layer(components);
 @import "@pa/ui/styles.css";
 
 /* The teacher board's drawer and toast (design/mockups/Teacher.dc.html). Reduced motion turns
