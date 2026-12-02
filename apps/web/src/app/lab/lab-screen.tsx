@@ -1304,9 +1304,7 @@ export function LabScreen() {
                       magnifier={lens}
                       onMagnifier={setLens}
                       target={building && !builtYet && coachIsOn(state)}
-                      className={
-                        building ? "max-w-[min(600px,calc((100dvh-470px)*0.913))]" : undefined
-                      }
+                      reserve={building ? 470 : 230}
                     />
                   )}
                 </Clocked>

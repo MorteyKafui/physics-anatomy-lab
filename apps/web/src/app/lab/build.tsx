@@ -140,6 +140,7 @@ export function BenchStage({
   magnifier,
   onMagnifier,
   target = false,
+  reserve = 230,
   className,
 }: {
   box: RefObject<HTMLDivElement | null>;
@@ -152,6 +153,11 @@ export function BenchStage({
   onMagnifier: (at: { x: number; y: number }) => void;
   /** Show the finished stand faintly, as the target, while the bench is built. */
   target?: boolean;
+  /**
+   * Height of the screen, px, that the rest of the lab takes (header, step strip, the tray), so
+   * the tall figure fits in what is left without scrolling.
+   */
+  reserve?: number;
   className?: string;
 }) {
   const firstSlot = useRef<HTMLButtonElement>(null);
@@ -179,7 +185,10 @@ export function BenchStage({
   return (
     <div
       ref={box}
-      className={cn("relative w-full max-w-[600px] outline-offset-4", className)}
+      className={cn("relative w-full outline-offset-4", className)}
+      style={{
+        maxWidth: `min(600px, max(240px, calc((100dvh - ${reserve}px) * ${BENCH_VIEWBOX.width / BENCH_VIEWBOX.height})))`,
+      }}
       tabIndex={magnifier ? 0 : undefined}
       role={magnifier ? "group" : undefined}
       aria-label={magnifier ? t("lab.magnifier.on") : undefined}

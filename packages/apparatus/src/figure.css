@@ -1,0 +1,110 @@
+/*
+ * Styles for the apparatus figures drawn with the Anatomy kit. The kit's own styles (dark by
+ * default), then the kit's light tones for the app's light themes, then the materials the kit
+ * leaves to the figure: cork, boxwood, the stopwatch's display and the red-orange bob (the only
+ * red-orange part, design/README.md).
+ */
+@import "../kit/iso.css";
+
+[data-theme="bench"] .iso,
+[data-theme="site"] .iso,
+[data-theme="projector"] .iso,
+[data-figure="paper"] .iso,
+.iso[data-theme="light"] {
+  --anatomy-page:#f2f2ef;--anatomy-card:#fbfbfa;--anatomy-text:#57575a;--anatomy-strong:#18181a;--anatomy-muted:#8c8c90;
+  --anatomy-paper:#fbfbfa;--anatomy-face:#ffffff;--anatomy-top:#ffffff;
+  --anatomy-shade-0:#dcdcd9;--anatomy-shade-1:#e5e5e2;--anatomy-shade-2:#ededea;--anatomy-shade-3:#f4f4f1;
+  --anatomy-lit-top:#ffffff;--anatomy-lit-shade:#eeeeeb;
+  --anatomy-hi:#26262a;--anatomy-mid:#8a8a8f;--anatomy-lo:#b4b4b8;--anatomy-faint:#d4d4d6;--anatomy-lit:#000000;
+  --anatomy-halo:#8a8a80;--anatomy-halo-opacity:.32;--anatomy-dot:#3a3a3e;
+  --anatomy-red:#e5484d;--anatomy-green:#30a46c;--anatomy-blue:#3e63dd;
+  --anatomy-lift:inset 0 1px 0 0 #ffffff,0 0 0 1px #0000000f,0 1px 1px -.5px #0000000a,0 3px 3px -1.5px #0000000a,0 6px 6px -3px #0000000a,0 12px 12px -6px #0000000a;
+}
+
+.pa-figure {
+  --pa-cork-top: var(--pa-figure-cork);
+  --pa-cork-side: var(--pa-figure-cork-edge);
+  --pa-wood-top: var(--pa-figure-wood);
+  --pa-wood-side: var(--pa-figure-wood-side);
+  --pa-lcd: var(--pa-figure-lcd);
+  --pa-lcd-ink: var(--pa-figure-lcd-ink);
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+.pa-figure .pa-cork .iso-shade,
+.pa-figure .pa-cork .iso-top {
+  fill: var(--pa-cork-side);
+  stroke: var(--pa-cork-side);
+}
+.pa-figure .pa-cork .iso-top {
+  fill: var(--pa-cork-top);
+}
+.pa-figure .pa-wood .iso-shade {
+  fill: var(--pa-wood-side);
+}
+.pa-figure .pa-wood .iso-top {
+  fill: var(--pa-wood-top);
+}
+.pa-figure .pa-lcd .iso-top,
+.pa-figure .pa-lcd .iso-fill {
+  fill: var(--pa-lcd);
+}
+.pa-figure .pa-lcd-text {
+  fill: var(--pa-lcd-ink);
+  font-weight: 600;
+}
+.pa-figure .pa-thread {
+  stroke: var(--anatomy-hi);
+  stroke-width: 0.9px;
+  vector-effect: non-scaling-stroke;
+}
+.pa-figure .pa-mark {
+  stroke: var(--pa-accent-fill);
+  stroke-width: 1.4px;
+  stroke-linecap: round;
+}
+.pa-figure .pa-bob-body {
+  fill: var(--pa-accent-fill);
+}
+.pa-figure .pa-bob-light {
+  fill: var(--pa-figure-bob-light);
+  opacity: 0.55;
+}
+.pa-figure .pa-bob-edge {
+  fill: none;
+  stroke: var(--anatomy-hi);
+  stroke-width: 0.6px;
+}
+.pa-figure .pa-bob-hook {
+  fill: var(--anatomy-hi);
+}
+.pa-figure .pa-label {
+  fill: var(--pa-fg);
+}
+.pa-figure .pa-pin {
+  fill: var(--anatomy-strong);
+}
+.pa-figure .pa-pin-text {
+  fill: var(--anatomy-card);
+  font-weight: 600;
+}
+.pa-figure .pa-tag {
+  fill: var(--anatomy-card);
+  stroke: var(--anatomy-hi);
+  stroke-width: 0.8px;
+}
+.pa-figure .pa-tag-text {
+  fill: var(--anatomy-strong);
+  font-weight: 600;
+}
+.pa-figure .pa-slot {
+  fill: var(--pa-accent-fill);
+  fill-opacity: 0.12;
+  stroke: var(--pa-accent-fill);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+}
+/* A lit part: the one the coach or a part card points at. */
+.pa-figure [data-lit] .iso-line,
+.pa-figure [data-lit] .iso-edge {
+  stroke: var(--pa-accent-fill);
+}
