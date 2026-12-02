@@ -14,9 +14,9 @@ export const enGBLanding = {
   "landing.hero.label": "Introduction",
   "landing.hero.title": "Physics from first principles",
   "landing.hero.lede":
-    "Build real experiments piece by piece, take your own readings, and get coached the moment something goes wrong. A full physics lab in your browser, open to anyone.",
+    "Build real experiments piece by piece, take your own readings, and get coached the moment something goes wrong. Or open a simulation and play with the physics. A full physics lab in your browser, open to anyone.",
   "landing.hero.open": "Open the {name} lab",
-  "landing.hero.how": "See how it works",
+  "landing.hero.explore": "Explore the simulations",
   "landing.scene.twoSlits.aria":
     "Particles landing one at a time behind two slits, building interference stripes.",
   "landing.scene.detector.aria":
@@ -27,10 +27,16 @@ export const enGBLanding = {
     "Particles landing behind four slits: narrow, sharp bright stripes.",
 
   "landing.nav.practicals": "Practicals",
+  "landing.nav.simulations": "Simulations",
   "landing.nav.about": "About",
   "landing.nav.topics": "Practicals by topic",
   "landing.nav.allTopic": "All {topic} practicals",
   "landing.nav.comingSoon": "Coming soon",
+  "landing.nav.simulationsHeading": "Simulations",
+  "landing.nav.comingNext": "Coming next",
+  "landing.sim.vibrating-string.title": "Vibrating string",
+  "landing.sim.resonance-tube.title": "Resonance tube",
+  "landing.sim.helmholtz-resonator.title": "Singing flask",
   "landing.nav.open": "Open the lab",
 
   "landing.timeIt.label": "Time a pendulum",
@@ -241,5 +247,6 @@ export const enGBLanding = {
   "landing.footer.tagline": "Physics from first principles.",
   "landing.footer.product": "Practicals",
   "landing.footer.all": "All practicals",
+  "landing.footer.simulations": "Simulations",
   "landing.footer.copyright": "© {year} Physics Anatomy.",
 } as const;

@@ -28,6 +28,7 @@ import "@pa/i18n/landing";
 import "@pa/i18n/converging-lens";
 import "@pa/i18n/method-of-mixtures";
 import "@pa/i18n/ohms-law";
+import { SIMULATIONS, simulationHref } from "../_landing/simulations";
 import { imageDistance, periodExact, periodSmallAngle } from "@pa/physics";
 import { topicHue, type Topic } from "@pa/ui";
 import {
@@ -277,7 +278,8 @@ export const entry = (id: string) => CATALOGUE.find((e) => e.id === id);
 /**
  * The header's topic menus: every topic in the master plan, in its order (the topic colours in
  * packages/ui). A topic with practicals lists them (each opening its lab) and links to the
- * practicals page filtered to it; one without says so, and links nowhere (AGENTS.md rule 2).
+ * practicals page filtered to it, then its simulations (ADR 0049); one with neither says so, and
+ * links nowhere (AGENTS.md rule 2).
  */
 export function topicMenu(): MenuTopic[] {
   return (Object.keys(topicHue) as Topic[]).map((topic) => {
@@ -287,9 +289,22 @@ export function topicMenu(): MenuTopic[] {
       title: e.title,
       href: labLinks(e.id).open,
     }));
+    const sims = SIMULATIONS.filter((s) => s.topic === topic);
     return {
       topic,
       name,
+      simulations:
+        sims.length > 0
+          ? {
+              heading: t("landing.nav.simulationsHeading"),
+              items: sims.map((s) => ({
+                id: s.id,
+                title: t(`landing.sim.${s.id}.title` as MessageKey),
+                href: s.live ? simulationHref(s.id) : undefined,
+                soon: s.live ? undefined : t("landing.nav.comingNext"),
+              })),
+            }
+          : undefined,
       all:
         practicals.length > 0
           ? {
