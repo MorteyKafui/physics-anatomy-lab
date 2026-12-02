@@ -17,6 +17,7 @@ import { PlayWhenSeen } from "./_landing/play-when-seen";
 import { OpenBand } from "./_landing/open-band";
 import { PracticalProvider } from "./_landing/practicals";
 import { SIMULATIONS_HREF } from "./_landing/simulations";
+import { SimulationsSection } from "./_landing/simulations-section";
 import { TimeIt } from "./_landing/time-it";
 import { topicMenu } from "./experiments/catalogue";
 
@@ -153,6 +154,8 @@ export default function Home() {
               </PlayWhenSeen>
             </div>
           </section>
+
+          <SimulationsSection />
 
           <section
             aria-label={t("landing.bento.label")}
