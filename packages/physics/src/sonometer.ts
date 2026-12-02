@@ -253,6 +253,80 @@ export function drivenDisplacement(
 }
 
 /**
+ * The driven wire as two waves running in opposite directions, [toward the far bridge (+x),
+ * toward the near bridge (−x)], at x and t. Each mode's part, aₙ sin(nπx/l) cos(ωt − φₙ), is the
+ * sum (aₙ/2) sin(kₙx − ωt + φₙ) + (aₙ/2) sin(kₙx + ωt − φₙ): two equal waves that reflect at the
+ * bridges and add to the standing wave. Their sum is drivenDisplacement. Zero outside the bridges.
+ */
+export function drivenTravellingWaves(
+  d: DrivenSonometer,
+  x: number,
+  t: number,
+  drive: number,
+): [number, number] | undefined {
+  if (!validDriven(d) || !Number.isFinite(x) || !Number.isFinite(t)) return undefined;
+  if (!Number.isFinite(drive) || drive < 0) return undefined;
+  if (x <= 0 || x >= d.length) return [0, 0];
+  let right = 0;
+  let left = 0;
+  const wt = 2 * Math.PI * d.frequency * t;
+  for (let n = 1; n <= (d.modes ?? 4); n++) {
+    const fn = (n * d.speed) / (2 * d.length);
+    const r = d.frequency / fn;
+    const a = 1 / Math.sqrt((1 - r * r) ** 2 + (r / d.q) ** 2);
+    const phi = Math.atan2(r / d.q, 1 - r * r);
+    const kx = (n * Math.PI * x) / d.length;
+    right += (a / 2) * Math.sin(kx - wt + phi);
+    left += (a / 2) * Math.sin(kx + wt - phi);
+  }
+  return [drive * right, drive * left];
+}
+
+/** A wire plucked and let go: its length, wave speed and the quality factor of its modes. */
+export interface PluckedSonometer {
+  /** Vibrating length between the bridges, m. */
+  readonly length: number;
+  /** Wave speed on the wire, m s⁻¹. */
+  readonly speed: number;
+  /** Quality factor of each mode. */
+  readonly q: number;
+  /** How many harmonics are summed. Defaults to 12. */
+  readonly modes?: number;
+}
+
+/**
+ * Displacement of a wire pulled aside to `height` metres at fraction `at` of its length (a
+ * triangle) and let go from rest at t = 0. The triangle is a sum of modes, bₙ sin(nπx/l) with
+ * bₙ = 2h sin(nπa) / (n²π² a(1 − a)); each then rings as a damped oscillator from rest:
+ * e^(−γt) (cos ω′t + (γ/ω′) sin ω′t), with ωₙ = 2πfₙ, γ = ωₙ/2Q and ω′ = ωₙ √(1 − 1/4Q²).
+ * Plucked in the middle, only the odd harmonics sound. Zero outside the bridges.
+ */
+export function pluckedDisplacement(
+  p: PluckedSonometer,
+  x: number,
+  t: number,
+  height: number,
+  at = 0.5,
+): number | undefined {
+  const modes = p.modes ?? 12;
+  if (!positive(p.length) || !positive(p.speed) || !positive(p.q) || p.q <= 0.5) return undefined;
+  if (!harmonic(modes) || modes > 256) return undefined;
+  if (!Number.isFinite(x) || !Number.isFinite(t) || t < 0) return undefined;
+  if (!Number.isFinite(height) || !Number.isFinite(at) || at <= 0 || at >= 1) return undefined;
+  if (x <= 0 || x >= p.length) return 0;
+  let y = 0;
+  for (let n = 1; n <= modes; n++) {
+    const b = (2 * height * Math.sin(n * Math.PI * at)) / (n * n * Math.PI * Math.PI * at * (1 - at));
+    const w = (n * Math.PI * p.speed) / p.length;
+    const gamma = w / (2 * p.q);
+    const wd = w * Math.sqrt(1 - 1 / (4 * p.q * p.q));
+    const ring = Math.exp(-gamma * t) * (Math.cos(wd * t) + (gamma / wd) * Math.sin(wd * t));
+    y += b * Math.sin((n * Math.PI * x) / p.length) * ring;
+  }
+  return y;
+}
+
+/**
  * Fraction of the peak response at which a paper rider is thrown: a fresh strike on a fork must
  * bring a centred rider within half of its peak motion.
  */
