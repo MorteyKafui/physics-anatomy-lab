@@ -179,6 +179,7 @@ export function LabScreen() {
   const results = useTable(handle);
   const plot = useGraph(handle);
   const shots = useSnapshots(handle);
+  const [snapshotsTaken, setSnapshotsTaken] = useState<{ n: number; at: number }>();
   const [checkedGraph, setCheckedGraph] = useState<string>();
   const [checkedAnalysis, setCheckedAnalysis] = useState<string>();
   const answers = useMemo(
@@ -250,7 +251,7 @@ export function LabScreen() {
   const snapshotsNow = shots.now;
   const takeSnapshot = useCallback(
     async (auto?: string) => {
-      if (!handle) return undefined;
+      if (!handle) return;
       const step = handle.state.step;
       const kind = snapshotKindFor(step);
       const time = clock.now();
@@ -268,7 +269,7 @@ export function LabScreen() {
         auto: auto !== undefined,
         ...(kind === "bench" ? { bench: { time, stopwatch } } : {}),
       });
-      return taken ? visibleSnapshots(snapshotsNow()).length : undefined;
+      if (taken) setSnapshotsTaken({ n: visibleSnapshots(snapshotsNow()).length, at: Date.now() });
     },
     [handle, clock, timing, runSnapshot, snapshotsNow],
   );
@@ -1019,7 +1020,8 @@ export function LabScreen() {
         rowOf={rowOf}
         spokenStep={spokenStep}
         playback={playback}
-        snapshot={takeSnapshot}
+        snapshot={() => void takeSnapshot()}
+        snapshotsTaken={snapshotsTaken}
         {...(state.mode === "exam" ? {} : { onWhatIf: openWhatIf })}
         stepOpen={stepOpen}
         review={review}

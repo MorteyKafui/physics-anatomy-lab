@@ -100,6 +100,7 @@ export function LabFrame({
   spokenStep,
   playback,
   snapshot,
+  snapshotsTaken,
   onWhatIf,
   banner,
   overlay,
@@ -128,11 +129,13 @@ export function LabFrame({
   spokenStep: (step: Step) => string;
   /** The bench's playback (reset, pause, speed) and the practical's own toggles. */
   playback?: FramePlayback;
+  /** Takes a snapshot of what the step shows: the camera button and C call it. */
+  snapshot?: () => void;
   /**
-   * Takes a snapshot of what the step shows and gives the number of snapshots now kept, or
-   * undefined if none was taken. The camera button and C call it; the frame says "Fig. n taken".
+   * How many snapshots the student has, counted when one was last taken (by the camera or on
+   * finishing a step): each time it changes, the frame says "Fig. n taken".
    */
-  snapshot?: () => Promise<number | undefined>;
+  snapshotsTaken?: { n: number; at: number };
   /** Opens the practical's What if panel: in the rail on a wide screen, the header on a phone. */
   onWhatIf?: () => void;
   /** A bar under the header, such as the what-if scenario's. */
@@ -197,17 +200,16 @@ export function LabFrame({
 
   // Snapshots: "Fig. n taken" for a few seconds after one is taken.
   const [snapNote, setSnapNote] = useState<string>();
+  const [seenSnapshot, setSeenSnapshot] = useState(snapshotsTaken);
+  if (snapshotsTaken !== seenSnapshot) {
+    setSeenSnapshot(snapshotsTaken);
+    if (snapshotsTaken) setSnapNote(t("lab.snapshot.taken", { n: snapshotsTaken.n }));
+  }
   const snapshotRef = useRef(snapshot);
   useEffect(() => {
     snapshotRef.current = snapshot;
   });
-  const snap = useCallback(
-    () =>
-      void snapshotRef.current?.().then((n) => {
-        if (n !== undefined) setSnapNote(t("lab.snapshot.taken", { n }));
-      }),
-    [],
-  );
+  const snap = useCallback(() => snapshotRef.current?.(), []);
   const takeSnapshot = snapshot ? snap : undefined;
   useEffect(() => {
     if (!snapNote) return;
