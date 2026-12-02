@@ -24,9 +24,6 @@ import {
   writeAnswer,
   STEPS,
   visibleSnapshots,
-  decideExam,
-  EMPTY_EXAM,
-  examProjection,
   type Advice,
   type HelpLevel,
   type SnapshotKind,
@@ -75,40 +72,27 @@ import {
   type PendulumSlot,
   type Timing,
 } from "@pa/experiments";
-import type { AiStatus } from "@pa/api-client";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 import { ANTICIPATED_EVENT, DEFAULT_ENVIRONMENT } from "@pa/instruments";
 import { placeById } from "@pa/physics";
 import { cn } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@pa/ui/components/tabs";
 import { TooltipProvider } from "@pa/ui/components/tooltip";
 import {
-  BookOpenIcon,
-  CameraIcon,
-  ChevronLeftIcon,
   LayersIcon,
   MinusIcon,
-  PauseIcon,
-  PlayIcon,
   PlusIcon,
-  RotateCcwIcon,
   SearchIcon,
-  SkipBackIcon,
   TriangleAlertIcon,
 } from "@pa/ui/icons";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
-  memo,
   useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
-  type Dispatch,
-  type SetStateAction,
 } from "react";
 
 import {
@@ -123,28 +107,22 @@ import {
   toFigure,
   useDragPart,
 } from "./build";
-import { CheckItem, Rail, Rich, StepStrip } from "./parts";
-import { percentDone, shownNeighbour, shownSteps } from "./lab-steps";
-import { PracticalSwitch, ShareLink } from "./lab-switch";
+import { CheckItem, Rich } from "./parts";
+import { shownNeighbour } from "./lab-steps";
 import { FormulaBox, Sym } from "./formula";
 import { graphColumnsFor, graphView, headingFor, useGraph } from "./graph-sheet";
-import { AnalysePanel, GraphPanel, PendulumWhatIf, TableBuilder, TutorPanel } from "./lazy-panels";
-import { HelpMenu } from "./tutor/help-menu";
+import { AnalysePanel, GraphPanel, PendulumWhatIf, TableBuilder } from "./lazy-panels";
 import { flagsFor, useTable } from "./table-builder";
-import { backToPractice, startWhatIf, useAttempt, type AttemptHandle } from "./use-attempt";
-import { ExamBar } from "./exam/bar";
+import { backToPractice, startWhatIf, useAttempt } from "./use-attempt";
+import { LabFrame, spokenStepFor } from "./lab-frame";
 import { useAudio } from "./use-audio";
-import { AssistMenu, HelpLevelSelect, SoundMenu } from "./lab-controls";
 
 import { canUse, useAiStatus, notNow } from "./tutor/use-ai-status";
 import { Clocked, useBenchClock, useClockTime, type BenchClock } from "./use-bench-clock";
 import { newSnapshotId, useSnapshots } from "./use-snapshots";
-import { UncertaintySwitch } from "./uncertainty-switch";
 import { useUncertainties } from "./use-uncertainties";
 
 const E = simplePendulum;
-/** The steps the pendulum's lab shows: Question, Predict and Check are not built for it. */
-const PENDULUM_STEPS = shownSteps(E.id);
 const msg = (key: string, params?: Record<string, string | number>) =>
   hasMessage(key) ? t(key, params) : key;
 const stepName = (s: Step) => t(`lab.steps.${s}` as MessageKey);
@@ -169,6 +147,15 @@ const LIVE_TABLE_RULES = [
 ];
 const newRowId = () => `row-${globalThis.crypto.randomUUID().slice(0, 8)}`;
 
+/** What the coach says on arriving at a step, and what Read aloud reads. */
+const stepLine = spokenStepFor("experiments.simple-pendulum", { swings: E.swings });
+const spokenStep = (s: Step) =>
+  s === "conclude"
+    ? `${stepName(s)}. ${t("report.concludeHint")}`
+    : s === "report"
+      ? `${stepName(s)}. ${t("report.openHint")}`
+      : stepLine(s);
+
 /** What a snapshot shows at each step: the bench, then the table, then the graph. */
 export const snapshotKindFor = (step: Step): SnapshotKind =>
   step === "tabulate" ? "table" : STEPS.indexOf(step) >= STEPS.indexOf("plot") ? "graph" : "bench";
@@ -176,22 +163,6 @@ export const snapshotKindFor = (step: Step): SnapshotKind =>
 export function LabScreen() {
   const handle = useAttempt(E.id);
   const [uncertain, setUncertain] = useUncertainties();
-  const router = useRouter();
-  // Exam mode: the clock, from the attempt's own events.
-  const exam = useMemo(
-    () => (handle ? replay(examProjection, handle.attempt, handle.events) : EMPTY_EXAM),
-    [handle],
-  );
-  const handIn = useCallback(
-    async (auto: boolean) => {
-      if (!handle) return;
-      const now = replay(examProjection, handle.attempt, handle.events);
-      const d = decideExam(handle.attempt.mode, now, { type: "hand-in", auto });
-      if (d.ok) await handle.record(d.events);
-      router.push(`/lab/${E.id}/exam`);
-    },
-    [handle, router],
-  );
   const clock = useBenchClock();
   const audio = useAudio();
   // The audio callbacks are stable, so effects can list them without running every frame.
@@ -208,7 +179,6 @@ export function LabScreen() {
   const results = useTable(handle);
   const plot = useGraph(handle);
   const shots = useSnapshots(handle);
-  const [snapNote, setSnapNote] = useState<string>();
   const [checkedGraph, setCheckedGraph] = useState<string>();
   const [checkedAnalysis, setCheckedAnalysis] = useState<string>();
   const answers = useMemo(
@@ -220,30 +190,12 @@ export function LabScreen() {
   const [advice, setAdvice] = useState<Advice[]>([]);
   const [labels, setLabels] = useState(true);
   const [demoFrom, setDemoFrom] = useState<number | undefined>();
-  const [tab, setTab] = useState("instructions");
   // AI (ADR 0043): asked once, off the critical path; the lab never waits for it.
   const aiStatus = useAiStatus();
-  const showHint = useCallback(() => setTab("tips"), []);
-  const showAsk = useCallback(() => setTab("ask"), []);
   // What if (ai-tutor-brief.md decision 6): open, and opened at least once (it then stays
   // mounted, so it can close smoothly and keep the student's scenario).
   const [whatIf, setWhatIf] = useState({ open: false, used: false });
   const openWhatIf = useCallback(() => setWhatIf({ open: true, used: true }), []);
-  // The rail is drawn again only when its props change (parts.tsx), so its help menu is made
-  // once per change of what it shows, not at every tick of the lab.
-  const examMode = handle?.attempt.mode === "exam";
-  const railHelp = useMemo(
-    () => (
-      <HelpMenu
-        status={aiStatus}
-        onHint={showHint}
-        onAsk={showAsk}
-        coachOn={!examMode}
-        place="rail"
-      />
-    ),
-    [aiStatus, showHint, showAsk, examMode],
-  );
   // Rules the coach has already acted on during this timing: a mistake counts once, however
   // many times the rules are re-checked while the student carries on counting.
   const acted = useRef(new Set<string>());
@@ -277,7 +229,6 @@ export function LabScreen() {
   // The tutor (docs/content/ai-tutor-brief.md): shown only when AI is on for this person, never
   // in an exam. It is sent the step, the summarised events and the length the bench shows; never
   // the bench's hidden g.
-  const tutorOn = state !== undefined && coachIsOn(state) && canUse(aiStatus, "tutor");
   const tutorInput = useMemo(
     () => ({
       experimentId: E.id,
@@ -299,7 +250,7 @@ export function LabScreen() {
   const snapshotsNow = shots.now;
   const takeSnapshot = useCallback(
     async (auto?: string) => {
-      if (!handle) return;
+      if (!handle) return undefined;
       const step = handle.state.step;
       const kind = snapshotKindFor(step);
       const time = clock.now();
@@ -317,16 +268,10 @@ export function LabScreen() {
         auto: auto !== undefined,
         ...(kind === "bench" ? { bench: { time, stopwatch } } : {}),
       });
-      if (taken)
-        setSnapNote(t("lab.snapshot.taken", { n: visibleSnapshots(snapshotsNow()).length }));
+      return taken ? visibleSnapshots(snapshotsNow()).length : undefined;
     },
     [handle, clock, timing, runSnapshot, snapshotsNow],
   );
-  useEffect(() => {
-    if (!snapNote) return;
-    const id = setTimeout(() => setSnapNote(undefined), 5000);
-    return () => clearTimeout(id);
-  }, [snapNote]);
 
   const consult = useCallback(
     async (findings: Finding[], moment: "live" | "step-exit" | "asked") => {
@@ -553,9 +498,6 @@ export function LabScreen() {
       if ((e.key === "m" || e.key === "M") && plain) {
         e.preventDefault();
         setLens((l) => (l ? undefined : LENS_START));
-      } else if ((e.key === "c" || e.key === "C") && plain) {
-        e.preventDefault();
-        void takeSnapshot();
       } else if (e.key === "Escape" && held) {
         e.preventDefault();
         const part = held;
@@ -566,7 +508,7 @@ export function LabScreen() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [held, takeSnapshot]);
+  }, [held]);
 
   // Keyboard: S starts and stops the stopwatch, Space counts a pass (only while measuring).
   useEffect(() => {
@@ -586,44 +528,6 @@ export function LabScreen() {
     return () => window.removeEventListener("keydown", onKey);
   }, [state?.step, running, start, stop, countPass]);
 
-  // The spoken coach: each step's instructions as the student arrives, and on turning sound on.
-  const step = state?.step;
-  const soundOn = audio.settings.on;
-  useEffect(() => {
-    if (!step || !soundOn) return;
-    const line = (key: string) =>
-      `${t(`experiments.simple-pendulum.${key}.title` as MessageKey, { swings: E.swings })}. ${t(
-        `experiments.simple-pendulum.${key}.why` as MessageKey,
-      )}`;
-    const known = ["build", "measure", "tabulate", "plot", "analyse"];
-    const said =
-      step === "conclude"
-        ? `${stepName(step)}. ${t("report.concludeHint")}`
-        : step === "report"
-          ? `${stepName(step)}. ${t("report.openHint")}`
-          : stepName(step);
-    speak(known.includes(step) ? line(step) : said, "step");
-  }, [step, soundOn, speak]);
-
-  // Every correction the coach raises, said once at each level it reaches.
-  const spokenAdvice = useRef(new Set<string>());
-  useEffect(() => {
-    for (const a of advice) {
-      const id = `${a.finding.rule}:${a.level}`;
-      if (spokenAdvice.current.has(id)) continue;
-      spokenAdvice.current.add(id);
-      const rowIndex = results.table.rows.findIndex((r) => r.id === a.finding.rows?.[0]);
-      const params = { ...a.finding.params, row: rowIndex >= 0 ? rowIndex + 1 : "" };
-      const parts = [
-        `${msg(`${a.finding.key}.title`, params)}.`,
-        msg(`${a.finding.key}.detail`, params),
-      ];
-      if (a.level === "demonstrate" && hasMessage(`${a.finding.key}.demonstrate`))
-        parts.push(msg(`${a.finding.key}.demonstrate`));
-      speak(parts.join(" "), "correction");
-    }
-  }, [advice, speak, results.table.rows]);
-
   // What the bench says as the student builds, for those who asked for everything.
   useEffect(() => {
     if (buildStatus) speak(buildStatus, "status");
@@ -641,33 +545,55 @@ export function LabScreen() {
       !(whatIfRun && (s === "conclude" || s === "report")),
     [state, whatIfRun],
   );
-  const goToStep = useCallback(
-    (step: Step) => void handle?.dispatch({ type: "go-to-step", step }),
-    [handle],
-  );
   const reviewOpen = !whatIfRun && (state?.completed.includes("analyse") ?? false);
   const review = useMemo(() => ({ href: `/lab/${E.id}/review`, open: reviewOpen }), [reviewOpen]);
 
   // The header's two actions, the same function from render to render: each does what the lab
   // would do at the moment of the press.
-  const actions = useRef({ building, resetBench, tryAgain, takeSnapshot });
+  const actions = useRef({ building, resetBench, tryAgain });
   useLayoutEffect(() => {
-    actions.current = { building, resetBench, tryAgain, takeSnapshot };
+    actions.current = { building, resetBench, tryAgain };
   });
   const onReset = useCallback(() => {
     const a = actions.current;
     void (a.building ? a.resetBench() : a.tryAgain());
   }, []);
-  const onSnapshot = useCallback(() => void actions.current.takeSnapshot(), []);
-  // The header's sound settings, the same object until one of them changes.
-  const headerAudio = useMemo(
-    () => ({
-      settings: audio.settings,
-      update: audio.update,
-      canSpeak: audio.canSpeak,
-      voices: audio.voices,
-    }),
-    [audio.settings, audio.update, audio.canSpeak, audio.voices],
+  // The playback bar's own toggles, and the playback itself: the same objects until one of
+  // their settings changes, so the frame's header is not drawn again at every tap.
+  const tools = useMemo(
+    () => (
+      <>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("lab.playback.labels")}
+          aria-pressed={labels}
+          onClick={() => setLabels((v) => !v)}
+        >
+          <LayersIcon />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("lab.magnifier.label")}
+          aria-pressed={lens !== undefined}
+          aria-keyshortcuts="M"
+          onClick={() => setLens((l) => (l ? undefined : LENS_START))}
+        >
+          <SearchIcon />
+        </Button>
+      </>
+    ),
+    [labels, lens],
+  );
+  const { playing, setPlaying, speed, nextSpeed } = clock;
+  const playback = useMemo(
+    () => ({ clock: { playing, setPlaying, speed, nextSpeed }, onReset, tools }),
+    [playing, setPlaying, speed, nextSpeed, onReset, tools],
+  );
+  const quantities = useMemo(
+    () => [{ symbol: "l", name: "Length of the pendulum", value: length, unit: "m" }],
+    [length],
   );
 
   if (!handle || !state) {
@@ -727,7 +653,7 @@ export function LabScreen() {
       ? tableFindings.filter((f) => f.severity !== "good")
       : advice.map((a) => a.finding).filter((f) => f.skill === "tabulation"),
   );
-  const rowOf = (f: Finding) => {
+  const rowOf = (f: { rows?: readonly string[] }) => {
     const i = table.rows.findIndex((r) => r.id === f.rows?.[0]);
     return i >= 0 ? i + 1 : "";
   };
@@ -1082,42 +1008,33 @@ export function LabScreen() {
 
   return (
     <TooltipProvider>
-      <CountAlong
-        clock={clock}
-        runningSince={runningSince}
-        period={period}
-        countAloud={countAloud}
-        playSound={playSound}
-      />
-      <div className="flex min-h-dvh bg-background text-foreground md:h-dvh">
-        <Rail
-          current="lab"
-          help={railHelp}
-          {...(state.mode === "exam" ? {} : { onWhatIf: openWhatIf })}
-        />
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {/* Header */}
-          <LabHeader
-            handle={handle}
-            labels={labels}
-            setLabels={setLabels}
-            lens={lens}
-            setLens={setLens}
-            playing={clock.playing}
-            setPlaying={clock.setPlaying}
-            speed={clock.speed}
-            nextSpeed={clock.nextSpeed}
-            audio={headerAudio}
-            onReset={onReset}
-            onSnapshot={onSnapshot}
-            uncertain={uncertain}
-            setUncertain={setUncertain}
-            aiStatus={aiStatus}
-            onHint={showHint}
-            onAsk={showAsk}
-            onWhatIf={openWhatIf}
-          />
-          {whatIf.used && (
+      <LabFrame
+        experimentId={E.id}
+        experimentVersion={E.version}
+        handle={handle}
+        audio={audio}
+        uncertain={uncertain}
+        setUncertain={setUncertain}
+        advice={advice}
+        rowOf={rowOf}
+        spokenStep={spokenStep}
+        playback={playback}
+        snapshot={takeSnapshot}
+        {...(state.mode === "exam" ? {} : { onWhatIf: openWhatIf })}
+        stepOpen={stepOpen}
+        review={review}
+        quantities={quantities}
+        countAlong
+        overlay={
+          <>
+            <CountAlong
+              clock={clock}
+              runningSince={runningSince}
+              period={period}
+              countAloud={countAloud}
+              playSound={playSound}
+            />
+            {whatIf.used && (
             <PendulumWhatIf
               open={whatIf.open}
               onOpenChange={(open: boolean) => setWhatIf({ open, used: true })}
@@ -1131,8 +1048,12 @@ export function LabScreen() {
                 input: tutorInput,
               }}
             />
-          )}
-          {whatIfRun && scenario && (
+            )}
+          </>
+        }
+        banner={
+          whatIfRun &&
+          scenario && (
             <div
               role="status"
               className="relative z-10 flex flex-wrap items-center gap-3 border-b border-border bg-surface px-5 py-3 text-sm"
@@ -1150,39 +1071,10 @@ export function LabScreen() {
                 {t("lab.whatIf.back")}
               </Button>
             </div>
-          )}
-          {handle.attempt.mode === "exam" &&
-            exam.startedAt !== undefined &&
-            exam.handedInAt === undefined && (
-              <ExamBar startedAt={exam.startedAt} onHandIn={(auto) => void handIn(auto)} />
-            )}
-          {handle.attempt.mode === "exam" && exam.handedInAt !== undefined && (
-            <div className="flex flex-wrap items-center gap-3 border-b border-border bg-surface px-5 py-3 text-sm">
-              <span>{exam.auto ? t("exam.timeUp") : t("exam.handedIn")}</span>
-              <Link
-                href={`/lab/${E.id}/exam`}
-                className="font-semibold underline underline-offset-2"
-              >
-                {t("exam.seeScript")}
-              </Link>
-              <button
-                type="button"
-                className="underline underline-offset-2"
-                onClick={() => void backToPractice(E.id).then(() => window.location.reload())}
-              >
-                {t("exam.backToPractice")}
-              </button>
-            </div>
-          )}
-          <div className="h-[3px] bg-border md:hidden" aria-hidden>
-            <div
-              className="h-[3px] bg-primary"
-              style={{ width: `${percentDone(E.id, state.completed)}%` }}
-            />
-          </div>
-
-          <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-            {state.step === "analyse" ? (
+          )
+        }
+        main={
+          state.step === "analyse" ? (
               <section className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6">
                 <AnalysePanel
                   triangle={graphShown.triangle}
@@ -1411,46 +1303,10 @@ export function LabScreen() {
                   {amplitudeDeg}°
                 </div>
               </section>
-            )}
-
-            {/* Coach */}
-            <aside
-              aria-label={t("lab.coach.label")}
-              className="flex min-w-0 flex-col border-border bg-surface md:w-[380px] md:overflow-y-auto md:border-l"
-            >
-              <Tabs value={tab} onValueChange={(v) => setTab(String(v))}>
-                <TabsList
-                  variant="line"
-                  className="h-auto! w-full justify-start gap-5 border-b border-border px-5 py-0"
-                >
-                  <TabsTrigger
-                    value="instructions"
-                    className="flex-none px-0 py-3.5 text-sm after:bg-primary"
-                  >
-                    {t("lab.coach.instructions")}
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="explanation"
-                    className="flex-none px-0 py-3.5 text-sm after:bg-primary"
-                  >
-                    {t("lab.coach.explanation")}
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="tips"
-                    className="flex-none px-0 py-3.5 text-sm after:bg-primary"
-                  >
-                    {t("lab.coach.tips")}
-                  </TabsTrigger>
-                  {tutorOn && (
-                    <TabsTrigger
-                      value="ask"
-                      className="flex-none px-0 py-3.5 text-sm after:bg-primary"
-                    >
-                      {t("lab.coach.askTab")}
-                    </TabsTrigger>
-                  )}
-                </TabsList>
-                <TabsContent value="instructions" className="flex flex-col gap-3.5 p-5">
+            )
+        }
+        instructions={
+          <>
                   {state.step === "build" ? (
                     <>
                       <h2 className="font-display text-2xl leading-tight font-bold">
@@ -1774,8 +1630,10 @@ export function LabScreen() {
                       )}
                     </>
                   )}
-                </TabsContent>
-                <TabsContent value="explanation" className="flex flex-col gap-3.5 p-5">
+          </>
+        }
+        explanation={
+          <>
                   <h2 className="font-display text-2xl leading-tight font-bold">
                     {t("experiments.simple-pendulum.explanation.title")}
                   </h2>
@@ -1811,8 +1669,10 @@ export function LabScreen() {
                       {t("exam.try")}
                     </Link>
                   )}
-                </TabsContent>
-                <TabsContent value="tips" className="flex flex-col gap-3 p-5">
+          </>
+        }
+        tips={
+          <>
                   <h2 className="font-display text-2xl leading-tight font-bold">
                     {t("experiments.simple-pendulum.tips.title")}
                   </h2>
@@ -1821,209 +1681,12 @@ export function LabScreen() {
                       <li key={k}>{t(`experiments.simple-pendulum.tips.${k}`)}</li>
                     ))}
                   </ul>
-                </TabsContent>
-                {tutorOn && (
-                  <TabsContent value="ask" className="flex min-h-[420px] flex-col">
-                    <TutorPanel
-                      key={state.step}
-                      stepName={stepName(state.step)}
-                      input={tutorInput}
-                      {...(audio.canSpeak ? { readAloud: audio.read } : {})}
-                    />
-                  </TabsContent>
-                )}
-              </Tabs>
-            </aside>
-          </div>
-
-          {/* "Fig. n taken", for a few seconds after a snapshot. Clicks pass through it, so it
-              never gets in the way of the bench or the graph sheet. */}
-          <div
-            role="status"
-            className="pointer-events-none fixed right-4 bottom-24 z-40 md:right-7"
-          >
-            {snapNote && (
-              <div className="flex items-center gap-3 bg-foreground px-3.5 py-3 text-sm text-background">
-                <CameraIcon className="size-4" aria-hidden />
-                <span>{snapNote}</span>
-              </div>
-            )}
-          </div>
-          {audio.settings.on && (
-            <p
-              role="status"
-              aria-label={t("lab.audio.caption")}
-              className="min-h-10 border-t border-border bg-surface px-5 py-2.5 text-sm"
-            >
-              {audio.caption}
-            </p>
-          )}
-          <StepStrip
-            steps={PENDULUM_STEPS}
-            current={state.step}
-            completed={state.completed}
-            open={stepOpen}
-            onGo={goToStep}
-            review={review}
-          />
-        </div>
-      </div>
+          </>
+        }
+      />
     </TooltipProvider>
   );
 }
-
-type Audio = ReturnType<typeof useAudio>;
-
-/**
- * The lab's header: the experiment and its step, the playback bar, the help level, sound and the
- * camera. It is drawn again only when one of its own settings or the attempt changes, so a tap on
- * Start or Count a pass does not draw it again (master plan, "Performance budgets").
- */
-const LabHeader = memo(function LabHeader({
-  handle,
-  labels,
-  setLabels,
-  lens,
-  setLens,
-  playing,
-  setPlaying,
-  speed,
-  nextSpeed,
-  audio,
-  onReset,
-  onSnapshot,
-  uncertain,
-  setUncertain,
-  aiStatus,
-  onHint,
-  onAsk,
-  onWhatIf,
-}: {
-  handle: AttemptHandle;
-  labels: boolean;
-  setLabels: Dispatch<SetStateAction<boolean>>;
-  lens: { x: number; y: number } | undefined;
-  setLens: Dispatch<SetStateAction<{ x: number; y: number } | undefined>>;
-  playing: BenchClock["playing"];
-  setPlaying: BenchClock["setPlaying"];
-  speed: BenchClock["speed"];
-  nextSpeed: BenchClock["nextSpeed"];
-  audio: Pick<Audio, "settings" | "update" | "canSpeak" | "voices">;
-  onReset: () => void;
-  onSnapshot: () => void;
-  uncertain: boolean;
-  setUncertain: (on: boolean) => void;
-  aiStatus: AiStatus | undefined;
-  onHint: () => void;
-  onAsk: () => void;
-  onWhatIf: () => void;
-}) {
-  const state = handle.state;
-  const back = shownNeighbour(E.id, state.step, -1);
-  return (
-    <header className="flex flex-wrap items-center gap-x-4 gap-y-3 min-[1440px]:gap-x-5 border-b border-border px-5 py-3">
-      <Link
-        prefetch={false}
-        href="/"
-        aria-label={t("lab.header.back")}
-        className="flex size-11 items-center justify-center md:hidden"
-      >
-        <ChevronLeftIcon className="size-5" aria-hidden />
-      </Link>
-      <PracticalSwitch current={E.id} step={state.step} completed={state.completed} />
-      <div
-        role="toolbar"
-        aria-label={t("lab.playback.label")}
-        className="hidden items-center gap-0.5 border border-border bg-surface p-[3px] md:flex"
-      >
-        <Button variant="ghost" size="icon" aria-label={t("lab.playback.reset")} onClick={onReset}>
-          <RotateCcwIcon />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t("lab.playback.labels")}
-          aria-pressed={labels}
-          onClick={() => setLabels((v) => !v)}
-        >
-          <LayersIcon />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t("lab.magnifier.label")}
-          aria-pressed={lens !== undefined}
-          aria-keyshortcuts="M"
-          onClick={() => setLens((l) => (l ? undefined : LENS_START))}
-        >
-          <SearchIcon />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t("lab.playback.stepBack")}
-          disabled={!back}
-          onClick={() => back && void handle.dispatch({ type: "go-to-step", step: back })}
-        >
-          <SkipBackIcon />
-        </Button>
-        <Button
-          size="icon"
-          aria-label={playing ? t("lab.playback.pause") : t("lab.playback.play")}
-          className="bg-foreground text-background hover:bg-soft"
-          onClick={() => setPlaying((p) => !p)}
-        >
-          {playing ? <PauseIcon fill="currentColor" /> : <PlayIcon fill="currentColor" />}
-        </Button>
-        <Button
-          variant="ghost"
-          aria-label={t("lab.playback.speed", { speed: speed })}
-          className="font-mono"
-          onClick={nextSpeed}
-        >
-          {speed}×
-        </Button>
-      </div>
-      <span className="hidden flex-1 md:block" />
-      <HelpLevelSelect handle={handle} />
-      {state.mode !== "exam" && <UncertaintySwitch on={uncertain} onChange={setUncertain} />}
-      <SoundMenu audio={audio} countAlong />
-      <AssistMenu handle={handle} />
-      <HelpMenu
-        status={aiStatus}
-        onHint={onHint}
-        onAsk={onAsk}
-        coachOn={coachIsOn(state)}
-        place="header"
-      />
-      {/* What if: offline and signed out too, never in an exam. On a wide screen it is in the
-          rail, so the header keeps to one row. */}
-      {state.mode !== "exam" && (
-        <Button variant="outline" className="h-11 md:hidden" onClick={onWhatIf}>
-          {t("lab.whatIf.open")}
-        </Button>
-      )}
-      <ShareLink experimentId={E.id} />
-      <Button
-        aria-label={t("lab.snapshot.label")}
-        aria-keyshortcuts="C"
-        className="h-9 gap-2 px-3 font-semibold"
-        onClick={onSnapshot}
-      >
-        <CameraIcon aria-hidden />
-        <span className="hidden md:inline">{t("lab.snapshot.take")}</span>
-      </Button>
-      {/* The rail holds the notebook on a wide screen; the phone has it here. */}
-      <Link
-        href={`/lab/${E.id}/notebook`}
-        aria-label={t("lab.rail.notebook")}
-        className="flex size-11 items-center justify-center border border-input bg-surface md:hidden"
-      >
-        <BookOpenIcon className="size-5" aria-hidden />
-      </Link>
-    </header>
-  );
-});
 
 /**
  * The count-along: a beat and the count at each pass in the counting direction, and the bob's
