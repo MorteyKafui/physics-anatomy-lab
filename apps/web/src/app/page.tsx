@@ -4,13 +4,14 @@ import { CircuitStage, LensStage, MixturesStage } from "@pa/ui/illustrations/lan
 import { HotSolidStage, PinsStage } from "@pa/ui/illustrations/practicals-figures";
 import Link from "next/link";
 
-import { Anatomy, StandFigure } from "./_landing/anatomy";
+import { Anatomy } from "./_landing/anatomy";
 import { Bento } from "./_landing/bento";
 import { bentoData, cardsData } from "./_landing/cards-data";
 import { CoachDemo } from "./_landing/coach-demo";
 import { LandingFooter } from "./_landing/footer";
 import { LandingHeader } from "./_landing/header";
 import { HeroBench, OpenChosen } from "./_landing/hero-bench";
+import { HeroPendulum } from "./_landing/hero-pendulum";
 import { HeroStage } from "./_landing/hero-stage";
 import "./_landing/landing.css";
 import { PlayWhenSeen } from "./_landing/play-when-seen";
@@ -34,6 +35,9 @@ const focus =
  * docs/content/redesign-brief.md). Open to anyone: no account links (ADR 0047).
  */
 export default function Home() {
+  const cards = cardsData();
+  // The bench shows the 0.800 m row: the badge and the swing both read it from the model.
+  const shown = cards.pendulum.bars[3]!;
   return (
     <PracticalProvider>
       <div className="bg-[var(--pa-ink-950)] text-[var(--pa-text)]">
@@ -55,9 +59,9 @@ export default function Home() {
           <HeroStage
             bench={
               <HeroBench
-                data={cardsData()}
+                data={cards}
                 stages={{
-                  pendulum: <StandFigure />,
+                  pendulum: <HeroPendulum length={shown.l} period={shown.T} />,
                   circuit: <CircuitStage />,
                   lens: <LensStage />,
                   pins: <PinsStage />,
