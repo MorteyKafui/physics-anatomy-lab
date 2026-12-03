@@ -4,6 +4,7 @@
    Load it only around ui-sdk components, scoped, when the first one is used; see AGENTS.md. */
 @import "tailwindcss";
 @import "@pa/ui/styles.css";
+@import "@pa/apparatus/figure.css";
 
 /* The teacher board's drawer and toast (design/mockups/Teacher.dc.html). Reduced motion turns
    every animation off (packages/ui styles.css). */

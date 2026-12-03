@@ -30,13 +30,10 @@ import "@pa/i18n/method-of-mixtures";
 import "@pa/i18n/ohms-law";
 import { imageDistance, periodExact, periodSmallAngle } from "@pa/physics";
 import { topicHue, type Topic } from "@pa/ui";
-import {
-  CircuitStage,
-  LensStage,
-  MixturesStage,
-  PendulumStage,
-} from "@pa/ui/illustrations/landing-cards";
-import { PENDULUM_STAND_VIEWBOX, PendulumStandStage } from "@pa/ui/illustrations/pendulum-stand";
+import { CircuitStage, LensStage, MixturesStage } from "@pa/ui/illustrations/landing-cards";
+import { PENDULUM_CARD_VIEWBOX } from "@pa/apparatus";
+
+import { PendulumFigure } from "./pendulum-figure";
 import { HotSolidStage, PinsStage } from "@pa/ui/illustrations/practicals-figures";
 import type { ReactNode } from "react";
 
@@ -95,19 +92,37 @@ const card = (id: string, params: Record<string, string | number> = {}) => ({
 });
 const cm = (m: number) => (m * 100).toFixed(m * 100 < 1 ? 1 : 0);
 
-/** The pendulum's stand drawing, with its bars at the six lengths, still. */
+const CROP = PENDULUM_CARD_VIEWBOX;
+const cropBox = `${CROP.x} ${CROP.y} ${CROP.width} ${CROP.height}`;
+
+/**
+ * The pendulum as the lab draws it (packages/apparatus, the Anatomy kit), on paper, with the
+ * bars of T² at the six lengths beside it, still.
+ */
 function pendulumDrawing() {
   const { bars } = cardsData().pendulum;
+  const height = 228;
+  const width = (height * CROP.width) / CROP.height;
   return (
     <>
-      <PendulumStage />
-      {bars.map((b, i) => (
-        <g key={b.l} stroke="var(--pa-figure-ink)" strokeWidth="1" strokeLinejoin="round">
-          {barShape(i, b, true, false).faces.map((f, k) => (
-            <polygon key={k} points={f.points} fill={f.fill} />
-          ))}
-        </g>
-      ))}
+      <g data-figure="paper">
+        <PendulumFigure
+          angle={0}
+          stopwatchSeconds={0}
+          viewBox={cropBox}
+          rule={false}
+          place={{ x: 0, y: 0, width, height }}
+        />
+      </g>
+      <g transform="translate(110 0) scale(0.62)">
+        {bars.map((b, i) => (
+          <g key={b.l} stroke="var(--pa-figure-ink)" strokeWidth="1" strokeLinejoin="round">
+            {barShape(i, b, true, false).faces.map((f, k) => (
+              <polygon key={k} points={f.points} fill={f.fill} />
+            ))}
+          </g>
+        ))}
+      </g>
     </>
   );
 }
@@ -149,9 +164,19 @@ function entries(): Entry[] {
       drawing: pendulumDrawing,
       card: {
         figure: {
-          viewBox: PENDULUM_STAND_VIEWBOX,
-          width: "78%",
-          draw: () => <PendulumStandStage />,
+          viewBox: cropBox,
+          width: "34%",
+          draw: () => (
+            <g data-figure="paper">
+              <PendulumFigure
+                angle={0}
+                stopwatchSeconds={0}
+                viewBox={cropBox}
+                rule={false}
+                place={{ x: CROP.x, y: CROP.y, width: CROP.width, height: CROP.height }}
+              />
+            </g>
+          ),
         },
         badge: badge(simplePendulum.id, benchPeriod(9.81).toFixed(3)),
       },
