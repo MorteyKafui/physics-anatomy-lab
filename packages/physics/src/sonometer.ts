@@ -316,7 +316,8 @@ export function pluckedDisplacement(
   if (x <= 0 || x >= p.length) return 0;
   let y = 0;
   for (let n = 1; n <= modes; n++) {
-    const b = (2 * height * Math.sin(n * Math.PI * at)) / (n * n * Math.PI * Math.PI * at * (1 - at));
+    const b =
+      (2 * height * Math.sin(n * Math.PI * at)) / (n * n * Math.PI * Math.PI * at * (1 - at));
     const w = (n * Math.PI * p.speed) / p.length;
     const gamma = w / (2 * p.q);
     const wd = w * Math.sqrt(1 - 1 / (4 * p.q * p.q));

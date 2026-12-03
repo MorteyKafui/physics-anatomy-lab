@@ -371,6 +371,7 @@ render();
     const [kind, count] = [el.dataset.mass[0], Number(el.dataset.mass.slice(1))];
     const on = kind === "h" ? count <= half : count <= tenth;
     el.style.display = on ? "" : "none";
-    if (kind === "t") el.setAttribute("transform", translateAlong(P, [0, 0, -(D.halfKg - half) * D.massH]));
+    if (kind === "t")
+      el.setAttribute("transform", translateAlong(P, [0, 0, -(D.halfKg - half) * D.massH]));
   }
 }

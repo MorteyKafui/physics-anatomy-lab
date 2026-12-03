@@ -110,7 +110,16 @@ interface Rider {
   turn: number;
   spin: number;
 }
-const seated = (x: number): Rider => ({ mode: "seated", x, z: L.wc, y: 0, vz: 0, vy: 0, turn: 0, spin: 0 });
+const seated = (x: number): Rider => ({
+  mode: "seated",
+  x,
+  z: L.wc,
+  y: 0,
+  vz: 0,
+  vy: 0,
+  turn: 0,
+  spin: 0,
+});
 const landed = (x: number): Rider => ({
   mode: "landed",
   x,
@@ -197,7 +206,11 @@ export function SonometerFigure(props: SonometerFigureProps) {
 
     const setup = () => {
       const p = latest.current;
-      const tension = tensionFromLoad(massStack(p.load).load, SONOMETER_SETUP.g, SONOMETER_SETUP.pulleyLoss);
+      const tension = tensionFromLoad(
+        massStack(p.load).load,
+        SONOMETER_SETUP.g,
+        SONOMETER_SETUP.pulleyLoss,
+      );
       const speed = tension === undefined ? undefined : waveSpeed(tension, p.mu);
       return speed ?? 1;
     };
@@ -219,12 +232,16 @@ export function SonometerFigure(props: SonometerFigureProps) {
       const toUnits = L.perM * exag;
       const blur = p.rate >= 1 && !p.paused && !p.still;
       const pluckT = S.clock - S.plucked;
-      const plucking = pluckT >= 0 && pluckT < 40 * (SONOMETER_SETUP.q / (Math.PI * (harmonicFrequency(1, l, speed) ?? 1)));
+      const plucking =
+        pluckT >= 0 &&
+        pluckT < 40 * (SONOMETER_SETUP.q / (Math.PI * (harmonicFrequency(1, l, speed) ?? 1)));
       const pk = { length: l, speed, q: SONOMETER_SETUP.q, modes: 12 };
       const quarter = 1 / (4 * p.fork);
       const y = (xm: number, t: number) =>
         (drivenDisplacement(d, xm, t, SONOMETER_SETUP.drive) ?? 0) * S.shown +
-        (plucking ? (pluckedDisplacement(pk, xm, Math.max(0, t - S.plucked), SONOMETER_SETUP.pluck) ?? 0) : 0);
+        (plucking
+          ? (pluckedDisplacement(pk, xm, Math.max(0, t - S.plucked), SONOMETER_SETUP.pluck) ?? 0)
+          : 0);
       const pts: Point3[] = [];
       const up: Point3[] = [];
       const down: Point3[] = [];
@@ -238,14 +255,17 @@ export function SonometerFigure(props: SonometerFigureProps) {
         // The envelope: the driven part's amplitude (two samples a quarter period apart), plus the
         // pluck's (its modes' amplitudes added, an upper bound).
         const yd0 = (drivenDisplacement(d, xm, S.clock, SONOMETER_SETUP.drive) ?? 0) * S.shown;
-        const yd1 = (drivenDisplacement(d, xm, S.clock + quarter, SONOMETER_SETUP.drive) ?? 0) * S.shown;
+        const yd1 =
+          (drivenDisplacement(d, xm, S.clock + quarter, SONOMETER_SETUP.drive) ?? 0) * S.shown;
         let ampPluck = 0;
         if (plucking) {
           for (let n = 1; n <= 12; n += 2) {
             const fn = (n * speed) / (2 * l);
             ampPluck +=
-              Math.abs((8 * SONOMETER_SETUP.pluck) / (n * n * Math.PI * Math.PI) * Math.sin((n * Math.PI * xm) / l)) *
-              Math.exp((-Math.PI * fn * pluckT) / SONOMETER_SETUP.q);
+              Math.abs(
+                ((8 * SONOMETER_SETUP.pluck) / (n * n * Math.PI * Math.PI)) *
+                  Math.sin((n * Math.PI * xm) / l),
+              ) * Math.exp((-Math.PI * fn * pluckT) / SONOMETER_SETUP.q);
           }
         }
         const amp = (Math.hypot(yd0, yd1) + ampPluck) * toUnits;
@@ -267,7 +287,8 @@ export function SonometerFigure(props: SonometerFigureProps) {
       const env = showEnv
         ? (blur || p.still
             ? `<path class="sn-blur" d="${pathOf([...up, ...down.slice().reverse()].map(at3), true)}"/>`
-            : "") + `<path class="iso-line" data-tone="lo" d="${pathOf(up.map(at3))}${pathOf(down.map(at3))}"/>`
+            : "") +
+          `<path class="iso-line" data-tone="lo" d="${pathOf(up.map(at3))}${pathOf(down.map(at3))}"/>`
         : "";
       const wire =
         blur && peak > 0.35
@@ -289,16 +310,22 @@ export function SonometerFigure(props: SonometerFigureProps) {
         riderG.innerHTML = legs.back + legs.front;
       }
       if (span) span.innerHTML = back + env + running + wire + front;
-      lead?.setAttribute("d", pathOf([[bx, 0, L.wc] as Point3, L.leadEnd as unknown as Point3].map(at3)));
+      lead?.setAttribute(
+        "d",
+        pathOf([[bx, 0, L.wc] as Point3, L.leadEnd as unknown as Point3].map(at3)),
+      );
       const shift = translateAlong(P, [bx - L.restX, 0, 0]);
       for (const el of movers) el.setAttribute("transform", shift);
       const wobble = p.still ? 0 : 0.55 * S.shown * Math.cos(2 * Math.PI * p.fork * S.clock);
-      tines.forEach((el, i) => el.setAttribute("transform", translateAlong(P, [(i ? 1 : -1) * wobble, 0, 0])));
+      tines.forEach((el, i) =>
+        el.setAttribute("transform", translateAlong(P, [(i ? 1 : -1) * wobble, 0, 0])),
+      );
       // Overlays: nodes and antinodes, then the letters.
       let over = "";
       if (p.layers.nodes) {
         const f1 = harmonicFrequency(1, l, speed) ?? 1;
-        const n = plucking && S.shown < 0.05 ? 1 : Math.max(1, Math.min(8, Math.round(p.fork / f1)));
+        const n =
+          plucking && S.shown < 0.05 ? 1 : Math.max(1, Math.min(8, Math.round(p.fork / f1)));
         const amp = Math.max(peak, 3);
         for (const xm of nodePositions(n, l) ?? []) {
           const [sx, sy] = at3([L.fixedX + xm * L.perM, 0, L.wc]);
@@ -309,14 +336,22 @@ export function SonometerFigure(props: SonometerFigureProps) {
           const a = at3([x, 0, L.wc + amp + 2]);
           const b = at3([x, 0, L.wc - amp - 2]);
           over += `<path class="iso-line" data-tone="mid" data-dotted="" d="M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}"/>`;
-          if (i === 0) over += `<text class="sn-tag" x="${a[0].toFixed(1)}" y="${(a[1] - 3).toFixed(1)}">A</text>`;
+          if (i === 0)
+            over += `<text class="sn-tag" x="${a[0].toFixed(1)}" y="${(a[1] - 3).toFixed(1)}">A</text>`;
         });
         const [nx, ny] = at3([L.fixedX, 0, L.wc]);
         over += `<text class="sn-tag" x="${nx.toFixed(1)}" y="${(ny - 6).toFixed(1)}">N</text>`;
       }
       if (p.layers.labels) {
+        const fixed = L.anchors as unknown as Record<string, Point3>;
+        const { half, tenth } = massStack(p.load);
+        const stackTop = L.stackFloor + half * L.massH + tenth * L.tenthH;
+        const fork = fixed.fork ?? [0, 0, 0];
         const anchors: Record<string, Point3> = {
-          ...(L.anchors as unknown as Record<string, Point3>),
+          ...fixed,
+          // The fork's letter sits halfway up its tines, the hanger's on its top mass.
+          fork: [fork[0], fork[1], 128],
+          hanger: [L.dropX + 10, 0, stackTop - 2],
           mover: [bx, 0, L.wc + 1],
           wire: [L.fixedX + (bx - L.fixedX) * 0.3, 0, L.wc],
           rider: [S.rider.x, S.rider.y, S.rider.mode === "seated" ? L.wc + 1 : S.rider.z],
@@ -373,9 +408,15 @@ export function SonometerFigure(props: SonometerFigureProps) {
       if (!p.paused) stepRider(dt, wireZ);
       const speed = setup();
       const pluckT = S.clock - S.plucked;
-      const ringing = pluckT >= 0 && pluckT < 40 * (SONOMETER_SETUP.q / (Math.PI * (harmonicFrequency(1, S.l, speed) ?? 1)));
+      const ringing =
+        pluckT >= 0 &&
+        pluckT < 40 * (SONOMETER_SETUP.q / (Math.PI * (harmonicFrequency(1, S.l, speed) ?? 1)));
       const quiet =
-        S.l === p.length && want < 0.002 && S.shown < 0.002 && !ringing && S.rider.mode !== "flying";
+        S.l === p.length &&
+        want < 0.002 &&
+        S.shown < 0.002 &&
+        !ringing &&
+        S.rider.mode !== "flying";
       S.frame = S.visible && !quiet && !p.paused ? requestAnimationFrame(tick) : 0;
       if (p.paused && S.visible && S.l !== p.length) S.frame = requestAnimationFrame(tick);
     };
@@ -457,7 +498,8 @@ export function SonometerFigure(props: SonometerFigureProps) {
       const count = Number(id.slice(1));
       const on = id[0] === "h" ? count <= half : count <= tenth;
       el.style.display = on ? "" : "none";
-      if (id[0] === "t") el.setAttribute("transform", translateAlong(P, [0, 0, -(L.halfKg - half) * L.massH]));
+      if (id[0] === "t")
+        el.setAttribute("transform", translateAlong(P, [0, 0, -(L.halfKg - half) * L.massH]));
     }
     const top = L.stackFloor + half * L.massH + tenth * L.tenthH;
     const cut = svg.querySelector('[data-part="stem-cut"]');
