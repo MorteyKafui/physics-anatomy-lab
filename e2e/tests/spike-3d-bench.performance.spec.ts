@@ -2,16 +2,13 @@ import { devices, expect, test, type Page } from "@playwright/test";
 import { ADMIN } from "../playwright.config";
 
 /*
- * The 3D bench spike (master plan Phase 1; ADR 0036): the same turnable pendulum built with
- * Anatomy 3D and with React Three Fiber, measured on the emulated benchmark phone (Pixel 7
- * size, CPU slowed 6×, as in performance.spec.ts). This records the numbers the decision
- * compares; it checks that each bench draws and moves, not the budgets, since the spike's job is
- * to find out which one meets them.
+ * The 3D bench spike (master plan Phase 1; ADR 0036): the turnable pendulum built with
+ * Anatomy 3D, measured on the emulated benchmark phone (Pixel 7 size, CPU slowed 6×, as in
+ * performance.spec.ts). The React Three Fiber build it was compared with is removed (ADR 0036,
+ * consequences); its numbers are in the ADR. This checks that the bench draws and moves, not
+ * the budgets.
  */
-const BENCHES = [
-  { name: "Anatomy 3D", path: "/spikes/3d-bench/anatomy" },
-  { name: "React Three Fiber", path: "/spikes/3d-bench/r3f" },
-] as const;
+const BENCHES = [{ name: "Anatomy 3D", path: "/spikes/3d-bench/anatomy" }] as const;
 const CPU = 6;
 const KB = 1024;
 const MB = 1024 * 1024;
