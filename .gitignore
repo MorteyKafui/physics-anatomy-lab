@@ -56,6 +56,8 @@ loadtest/results/
 
 # Third-party agent skills: reinstall from skills-lock.json with `bunx skills experimental_install`, or see AGENTS.md
 .claude/skills/anatomy/
+.claude/skills/stageshow/
+.claude/skills/ui-sdk/
 .agents/
 
 # Anatomy figures: the built pages and screenshots come from each figure's build.mjs

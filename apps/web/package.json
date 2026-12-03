@@ -25,6 +25,8 @@
     "@pa/ui": "workspace:*",
     "@pa/usage": "workspace:*",
     "@pdf-lib/fontkit": "1.1.1",
+    "@ui-sdk/core": "^0.1.0-beta.23",
+    "@ui-sdk/react": "^0.1.0-beta.23",
     "fflate": "0.8.3",
     "next": "16.4.5",
     "pdf-lib": "1.17.1",
