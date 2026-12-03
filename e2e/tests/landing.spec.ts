@@ -140,7 +140,13 @@ test("Every part has a job: each part's note, and the stand pulled apart", async
   // rises out of the clamp with its thread and cork.
   const bob = section.locator('[data-part="bob"]').first();
   await expect(bob).toBeAttached();
-  const top = async () => bob.evaluate((el) => el.getBoundingClientRect().top);
+  // Measured from the figure's own top, so scrolling to the slider (on a phone) cannot move it.
+  const top = async () =>
+    bob.evaluate(
+      (el) =>
+        el.getBoundingClientRect().top -
+        el.closest(".pa-anatomy-figure")!.getBoundingClientRect().top,
+    );
   await section.getByRole("slider").fill("0");
   const assembled = await top();
   await section.getByRole("slider").fill("100");
