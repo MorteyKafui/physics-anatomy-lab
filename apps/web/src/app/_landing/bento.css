@@ -1,0 +1,264 @@
+/* The features grid's pictures on the stageshow kit (bento.tsx). Colours come from the stage's
+   tokens and packages/ui; corners are square. */
+
+.pa-bento-pic {
+  width: 100%;
+
+  .ss-stage {
+    overflow: hidden;
+    background: transparent;
+  }
+}
+
+/* ---------------- Results: the graph sheet, pinned to the tile's foot ---------------- */
+
+.pa-bento-results {
+  .pa-sheet {
+    position: absolute;
+    left: 28px;
+    right: 28px;
+    top: 4px;
+    height: 300px;
+    display: flex;
+    gap: 28px;
+    padding: 18px 24px;
+    background: var(--pa-paper);
+    color: var(--pa-on-paper);
+    box-shadow: var(--ss-shadow-hero);
+  }
+
+  .ss-stage[data-layout="compact"] .pa-sheet {
+    left: 16px;
+    right: 16px;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+
+  .pa-sheet-graph {
+    flex: none;
+    width: 440px;
+    height: 214px;
+    font-family: var(--ss-mono);
+  }
+
+  .ss-stage[data-layout="compact"] .pa-sheet-graph {
+    order: 2;
+    width: 100%;
+    height: auto;
+  }
+
+  .pa-sheet-point {
+    opacity: 0;
+    transform: translateY(-6px);
+    transform-box: fill-box;
+    transition:
+      opacity 0.3s ease,
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pa-sheet-fit {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.7s cubic-bezier(0.45, 0, 0.2, 1) 0.6s;
+  }
+
+  .pa-sheet-triangle {
+    opacity: 0;
+    transition: opacity 0.4s ease 1.2s;
+  }
+
+  .pa-sheet[data-on] {
+    .pa-sheet-point {
+      opacity: 1;
+      transform: none;
+    }
+
+    .pa-sheet-fit {
+      stroke-dashoffset: 0;
+    }
+
+    .pa-sheet-triangle {
+      opacity: 1;
+    }
+  }
+
+  .pa-sheet-result {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-content: start;
+    column-gap: 10px;
+    row-gap: 4px;
+    padding-top: 8px;
+    font-family: var(--ss-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ss-stage[data-layout="compact"] .pa-sheet-result {
+    order: 1;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding-top: 0;
+  }
+
+  .pa-sheet-label {
+    grid-column: 1 / -1;
+    font-size: 13px;
+    color: var(--pa-on-paper-muted);
+  }
+
+  .ss-stage[data-layout="compact"] .pa-sheet-label {
+    grid-column: auto;
+  }
+
+  .pa-sheet-value {
+    font-size: 44px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .ss-stage[data-layout="compact"] .pa-sheet-value {
+    font-size: 30px;
+  }
+
+  .pa-sheet-unit {
+    align-self: end;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  .pa-sheet-slope {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--pa-on-paper-muted);
+    white-space: nowrap;
+  }
+
+  .ss-stage[data-layout="compact"] .pa-sheet-slope {
+    display: none;
+  }
+}
+
+/* ---------------- Voice: one line said aloud, the meter filling as it is said ---------------- */
+
+.pa-bento-voice {
+  .pa-voice {
+    position: absolute;
+    left: 28px;
+    right: 28px;
+    top: 4px;
+    bottom: -20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 18px;
+    border: 1px solid var(--pa-line);
+    border-bottom: 0;
+    background: var(--pa-ink-950);
+  }
+
+  .pa-voice-meter {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 44px;
+  }
+
+  .pa-voice-meter > span {
+    flex: 1;
+    background: var(--pa-line-strong);
+    transition: background-color 0.18s ease;
+  }
+
+  .pa-voice[data-on] .pa-voice-meter > span[data-said] {
+    background: var(--pa-accent);
+  }
+
+  .pa-voice-line {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--pa-text);
+  }
+}
+
+/* ---------------- Snapshots: the newest figure drops onto the stack ---------------- */
+
+.pa-bento-snaps {
+  .pa-snaps {
+    position: absolute;
+    inset: 0;
+  }
+
+  .pa-snap {
+    position: absolute;
+    left: 50%;
+    top: 26px;
+    width: 196px;
+    height: 128px;
+    margin-left: -98px;
+    background: var(--pa-text-soft);
+    box-shadow: var(--ss-shadow-card);
+  }
+
+  .pa-snap[data-n="1"] {
+    rotate: -6deg;
+    translate: -18px 10px;
+  }
+
+  .pa-snap[data-n="2"] {
+    rotate: 4deg;
+    translate: 14px 4px;
+    background: var(--pa-text);
+  }
+
+  .pa-snap-top {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: var(--pa-paper);
+    color: var(--pa-on-paper);
+    font-size: 11px;
+    rotate: -2deg;
+    translate: 0 -40px;
+    opacity: 0;
+    box-shadow: var(--ss-shadow-lift);
+    transition:
+      translate 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.25s ease,
+      box-shadow 0.4s ease 0.3s;
+  }
+
+  .pa-snaps[data-on] .pa-snap-top {
+    translate: 0 0;
+    opacity: 1;
+    box-shadow: var(--ss-shadow-satellite);
+  }
+
+  .pa-snap-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .pa-snap-art {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .pa-snap-art .ss-bar {
+    background: var(--pa-paper-line) !important;
+  }
+
+  .pa-snap-mark {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--pa-on-paper-muted);
+  }
+}
