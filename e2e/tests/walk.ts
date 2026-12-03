@@ -18,12 +18,27 @@ export const BUILD_ORDER = [
   ["Stopwatch", "Put the stopwatch on the bench beside the stand"],
 ] as const;
 
-/** Open a fresh attempt on Build, the pendulum lab's first step, at the parts tray. */
+/** From a fresh attempt's Question, through Predict (the thread made longer takes longer), to Build. */
+export async function pastIntro(page: Page) {
+  await page.getByRole("button", { name: "Continue to Predict" }).click();
+  await page.getByRole("button", { name: "It takes longer" }).click();
+  await page.getByRole("button", { name: "Continue to Build" }).click();
+  await expect(page.getByRole("heading", { name: "Set up the pendulum" })).toBeVisible();
+}
+
+/** From Check, on to Measure, whether or not the set-up passed every check. */
+export async function pastCheck(page: Page) {
+  await expect(page.getByRole("heading", { name: "Check the set-up" })).toBeVisible();
+  const go = page.getByRole("button", { name: /^(Continue to Measure|Carry on as it is)$/ });
+  await go.first().click();
+}
+
+/** Open a fresh attempt and walk past Question and Predict to Build, at the parts tray. */
 export async function toBuild(page: Page) {
   // A fake clock: the bench only moves when the test says, so "the same pass" is exact.
   await page.clock.install();
   await page.goto(LAB);
-  await expect(page.getByRole("heading", { name: "Set up the pendulum" })).toBeVisible();
+  await pastIntro(page);
 }
 
 export const tray = (page: Page) => page.getByRole("region", { name: "Parts tray" });
@@ -41,6 +56,8 @@ export async function toMeasure(page: Page) {
   await toBuild(page);
   for (const [part, slot] of BUILD_ORDER) await put(page, part, slot);
   await page.getByRole("button", { name: "Finish building" }).click();
+  await pastCheck(page);
+  await pastCheck(page);
   await expect(page.getByRole("heading", { name: "Time 20 oscillations" })).toBeVisible();
 }
 
@@ -71,7 +88,7 @@ export async function toTabulate(page: Page) {
   await timeFor(page, 2.2);
   await timeFor(page, 2.2);
   await page.getByRole("button", { name: "Finish measuring" }).click();
-  await expect(page.getByText("Step 3 of 7 · Tabulate")).toBeVisible();
+  await expect(page.getByText("Step 6 of 10 · Tabulate")).toBeVisible();
 }
 
 export const results = (page: Page) => page.getByRole("region", { name: "Results table" });
@@ -92,7 +109,7 @@ export async function tabulateToPlot(page: Page) {
   await expect(cell(page, 1, "t₁/s")).toHaveValue(/^\d+\.\d{2}$/);
   await page.getByRole("button", { name: "Finish tabulating" }).click();
   await page.getByRole("button", { name: "Carry on as it is" }).click();
-  await expect(page.getByText("Step 4 of 7 · Plot")).toBeVisible();
+  await expect(page.getByText("Step 7 of 10 · Plot")).toBeVisible();
 }
 
 /**
@@ -102,7 +119,7 @@ export async function tabulateToPlot(page: Page) {
 export async function finishPlotting(page: Page) {
   await page.getByRole("button", { name: "Finish plotting" }).click();
   const carryOn = page.getByRole("button", { name: "Carry on as it is" });
-  const analyse = page.getByText("Step 5 of 7 · Analyse");
+  const analyse = page.getByText("Step 8 of 10 · Analyse");
   await expect(carryOn.or(analyse)).toBeVisible();
   if (await carryOn.isVisible()) await carryOn.click();
   await expect(analyse).toBeVisible();
@@ -112,5 +129,5 @@ export async function finishPlotting(page: Page) {
 export async function plotToConclude(page: Page) {
   await finishPlotting(page);
   await page.getByRole("button", { name: "Finish analysing" }).click();
-  await expect(page.getByText("Step 6 of 7 · Conclude")).toBeVisible();
+  await expect(page.getByText("Step 9 of 10 · Conclude")).toBeVisible();
 }

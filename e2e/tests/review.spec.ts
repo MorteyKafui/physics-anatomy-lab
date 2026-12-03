@@ -25,7 +25,7 @@ async function runWithCountFromOne(page: Page) {
   await timeFor(page, 2.2);
   await timeFor(page, 2.2);
   await page.getByRole("button", { name: "Finish measuring" }).click();
-  await expect(page.getByText("Step 3 of 7 · Tabulate")).toBeVisible();
+  await expect(page.getByText("Step 6 of 10 · Tabulate")).toBeVisible();
   await tabulateToPlot(page);
   await plotToConclude(page);
 }
@@ -92,7 +92,7 @@ test("redoing from Measure starts run 2 with the work before it, and keeps run 1
   await confirm.getByRole("button", { name: "Start run 2 from Measure" }).click();
 
   await expect(page).toHaveURL(LAB);
-  await expect(page.getByText("Step 2 of 7 · Measure")).toBeVisible();
+  await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
   await expect(page.getByRole("button", { name: "Start", exact: true })).toBeVisible();
   // Build was kept: the bench is set up, nothing to place.
   await expect(page.getByRole("region", { name: "Parts tray" })).toHaveCount(0);

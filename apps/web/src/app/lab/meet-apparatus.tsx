@@ -6,7 +6,7 @@ import {
   PendulumDiagram,
   PendulumPartView,
 } from "@pa/apparatus";
-import { PENDULUM_PARTS, type PendulumPart } from "@pa/experiments";
+import { PENDULUM_PARTS } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
 import { METRE_RULE } from "@pa/instruments";
 import { cn } from "@pa/ui";

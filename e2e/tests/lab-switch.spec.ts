@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
 
-import { LAB } from "./walk";
+import { LAB, pastIntro } from "./walk";
 
 // One test opens all six labs, so these get longer than the default 30 s.
 test.describe.configure({ timeout: 90_000 });
@@ -26,7 +26,8 @@ test("the practical's name opens a menu of all six, each a link, the current one
   page,
 }) => {
   await page.goto(LAB);
-  await expect(page.getByText("Step 1 of 7 · Build")).toBeVisible();
+  await pastIntro(page);
+  await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
   await expect(switchButton(page)).toHaveAttribute("aria-haspopup", "menu");
   await switchButton(page).click();
 
@@ -37,7 +38,7 @@ test("the practical's name opens a menu of all six, each a link, the current one
     await expect(items.nth(i)).toHaveAttribute("href", `/lab/${id}`);
   }
   await expect(items.first()).toHaveAttribute("aria-current", "page");
-  await expect(items.first()).toContainText("Step 1 of 7");
+  await expect(items.first()).toContainText("Step 3 of 10");
   await expect(menu(page)).toContainText("Your work on each practical stays on this device.");
   expect(await serious(page)).toEqual([]);
 });
@@ -119,6 +120,7 @@ test("no lab mentions a step or section that is not built", async ({ page }) => 
 
 test("the pendulum's first step shows the stand to build, not an empty bench", async ({ page }) => {
   await page.goto(LAB);
+  await pastIntro(page);
   await expect(page.getByRole("heading", { name: "Set up the pendulum" })).toBeVisible();
   // The finished stand, drawn faintly over the bench as the target, until Build is done.
   const target = page.locator("[data-bench-target] svg");

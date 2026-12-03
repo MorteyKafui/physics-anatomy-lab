@@ -1670,12 +1670,19 @@ export function LabScreen() {
                     )}
                   </>
                 ) : (
-                  <Button
-                    className="self-start"
-                    onClick={() => void handle.dispatch({ type: "go-to-step", step: "build" })}
-                  >
-                    {t("experiments.simple-pendulum.check.fix")}
-                  </Button>
+                  // The coach says what is wrong; it never stops the student going on.
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      onClick={() => void handle.dispatch({ type: "go-to-step", step: "build" })}
+                    >
+                      {t("experiments.simple-pendulum.check.fix")}
+                    </Button>
+                    {next && (
+                      <Button variant="outline" onClick={() => void finishStep()}>
+                        {t("lab.steps.carryOn")}
+                      </Button>
+                    )}
+                  </div>
                 )}
               </>
             ) : state.step === "measure" ? (
