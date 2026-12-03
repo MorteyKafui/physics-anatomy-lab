@@ -49,8 +49,7 @@ const msg = (key: string, params?: Record<string, string | number>) =>
 
 /** Whether a key press came from a form field, where letters are typing, not shortcuts. */
 export const inField = (e: KeyboardEvent) =>
-  (e.target as HTMLElement | null)?.closest?.("input, select, textarea, [contenteditable]") !=
-  null;
+  (e.target as HTMLElement | null)?.closest?.("input, select, textarea, [contenteditable]") != null;
 
 /**
  * What the coach says at each step of a practical whose copy follows the usual keys: the step's
@@ -392,7 +391,10 @@ export function LabFrame({
 
           {/* "Fig. n taken", for a few seconds after a snapshot. Clicks pass through it, so it
               never gets in the way of the bench or the graph sheet. */}
-          <div role="status" className="pointer-events-none fixed right-4 bottom-24 z-40 md:right-7">
+          <div
+            role="status"
+            className="pointer-events-none fixed right-4 bottom-24 z-40 md:right-7"
+          >
             {snapNote && (
               <div className="flex items-center gap-3 bg-foreground px-3.5 py-3 text-sm text-background">
                 <CameraIcon className="size-4" aria-hidden />
@@ -502,11 +504,7 @@ const FrameHeader = memo(function FrameHeader({
               className="bg-foreground text-background hover:bg-soft"
               onClick={() => clock.setPlaying((p) => !p)}
             >
-              {clock.playing ? (
-                <PauseIcon fill="currentColor" />
-              ) : (
-                <PlayIcon fill="currentColor" />
-              )}
+              {clock.playing ? <PauseIcon fill="currentColor" /> : <PlayIcon fill="currentColor" />}
             </Button>
             <Button
               variant="ghost"
