@@ -981,6 +981,12 @@ export function LabScreen() {
   const inHand = held ?? (dragging.drag?.moved ? dragging.drag.part : undefined);
   const lit: PendulumSlot[] = inHand ? slotsFor(assembly, inHand) : demoSlot ? [demoSlot] : [];
   const nextToTouch = levelFor("apparatus") === "auto" ? nextPart(assembly) : undefined;
+  // The Labels switch: a letter on each part on the bench, keyed beside it (LabLabels board).
+  const letters = Object.fromEntries(
+    [...PENDULUM_PARTS, ...(assembly.thread !== undefined ? (["rule"] as const) : [])]
+      .filter((p) => p === "rule" || assembly[p] !== undefined)
+      .map((p, i) => [p, String.fromCharCode(65 + i)]),
+  ) as Partial<Record<PendulumPart | "rule", string>>;
 
   const aboutTable = (a: Advice) =>
     a.finding.rule.startsWith("table-") ||
@@ -1277,11 +1283,23 @@ export function LabScreen() {
                     {t("experiments.simple-pendulum.figureTitle")}
                   </span>
                 </div>
-                {labels && assembly.cork !== undefined && (
-                  <div className="absolute top-5 right-6 hidden items-center gap-2 border border-border bg-surface px-3 py-2 text-sm md:flex">
-                    <span aria-hidden className="size-2 bg-[var(--pa-figure-cork)]" />
-                    {t("experiments.simple-pendulum.callout.cork")}
-                  </div>
+                {labels && Object.keys(letters).length > 0 && (
+                  <figure
+                    aria-label={t("experiments.simple-pendulum.labels.key")}
+                    className="order-last flex flex-col gap-1.5 self-stretch border border-border bg-surface px-3.5 py-3 text-sm md:absolute md:top-5 md:right-6 md:order-none md:max-w-60 md:self-auto"
+                  >
+                    <figcaption className="font-semibold">
+                      {t("experiments.simple-pendulum.labels.key")}
+                    </figcaption>
+                    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+                      {Object.entries(letters).map(([part, letter]) => (
+                        <div key={part} className="contents">
+                          <dt className="font-mono font-semibold">{letter}</dt>
+                          <dd>{t(`experiments.simple-pendulum.parts.${part}.name` as MessageKey)}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </figure>
                 )}
                 <Clocked clock={clock}>
                   {(time) => (
@@ -1294,6 +1312,7 @@ export function LabScreen() {
                         assembly,
                         lit,
                         markLabel: markLabelAt(time),
+                        ...(labels ? { letters } : {}),
                         label: builtYet
                           ? t("experiments.simple-pendulum.figureAlt")
                           : benchDescription(assembly),
