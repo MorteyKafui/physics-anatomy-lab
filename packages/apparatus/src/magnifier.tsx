@@ -13,8 +13,11 @@ import type { ReactNode } from "react";
 export interface MagnifierProps {
   /** The point the lens is centred on, in the figure's units. */
   at: { x: number; y: number };
-  /** The figure's size in its own units (its viewBox width and height). */
-  figure: { width: number; height: number };
+  /**
+   * The part of the figure on show, in its own units: its viewBox, or just its width and height
+   * when the viewBox starts at 0 0.
+   */
+  figure: { x?: number; y?: number; width: number; height: number };
   /** How many times larger the lens shows things. */
   zoom?: number;
   /** The lens's diameter, in the figure's units. */
@@ -37,8 +40,8 @@ export function Magnifier({ at, figure, zoom = 3, diameter = 132, children }: Ma
       style={{
         position: "absolute",
         pointerEvents: "none",
-        left: `${((at.x - diameter / 2) / figure.width) * 100}%`,
-        top: `${((at.y - diameter / 2) / figure.height) * 100}%`,
+        left: `${((at.x - (figure.x ?? 0) - diameter / 2) / figure.width) * 100}%`,
+        top: `${((at.y - (figure.y ?? 0) - diameter / 2) / figure.height) * 100}%`,
         width: `${(diameter / figure.width) * 100}%`,
         aspectRatio: "1",
         overflow: "hidden",

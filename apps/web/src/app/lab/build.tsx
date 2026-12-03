@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  BENCH_VIEWBOX,
+  PENDULUM_LAB_VIEWBOX,
   Magnifier,
   PendulumBench,
   slotPoint,
@@ -20,6 +20,7 @@ import { cn } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
 import { CheckIcon } from "@pa/ui/icons";
 import {
+  memo,
   useCallback,
   useEffect,
   useRef,
@@ -119,11 +120,38 @@ export function DragGhost({ drag }: { drag: Drag | undefined }) {
 export function toFigure(box: HTMLElement, x: number, y: number) {
   const r = box.getBoundingClientRect();
   return {
-    x: ((x - r.left) / r.width) * BENCH_VIEWBOX.width,
-    y: ((y - r.top) / r.height) * BENCH_VIEWBOX.height,
+    x: VIEW.x + ((x - r.left) / r.width) * VIEW.width,
+    y: VIEW.y + ((y - r.top) / r.height) * VIEW.height,
   };
 }
 
+/**
+ * The still layer of the bench, drawn again only when what is on the bench changes, not at every
+ * tick of the swing (the bench props carry the angle and the stopwatch, which this layer ignores).
+ */
+const StillBench = memo(
+  function StillBench({ bench }: { bench: PendulumBenchProps }) {
+    return (
+      <PendulumBench
+        viewBox={VIEW_BOX}
+        {...bench}
+        layer="still"
+        className="block h-auto w-full [will-change:transform]"
+      />
+    );
+  },
+  (a, b) =>
+    a.bench.assembly === b.bench.assembly &&
+    a.bench.length === b.bench.length &&
+    a.bench.lit === b.bench.lit &&
+    a.bench.label === b.bench.label &&
+    a.bench.letters === b.bench.letters &&
+    a.bench.highlight === b.bench.highlight,
+);
+
+/** What the lab shows of the figure: the stand and the longest pendulum, not the bench legs. */
+const VIEW = PENDULUM_LAB_VIEWBOX;
+const VIEW_BOX = `${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`;
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
 /**
@@ -140,6 +168,7 @@ export function BenchStage({
   magnifier,
   onMagnifier,
   target = false,
+  reserve = 230,
   className,
 }: {
   box: RefObject<HTMLDivElement | null>;
@@ -152,6 +181,11 @@ export function BenchStage({
   onMagnifier: (at: { x: number; y: number }) => void;
   /** Show the finished stand faintly, as the target, while the bench is built. */
   target?: boolean;
+  /**
+   * Height of the screen, px, that the rest of the lab takes (header, step strip, the tray), so
+   * the tall figure fits in what is left without scrolling.
+   */
+  reserve?: number;
   className?: string;
 }) {
   const firstSlot = useRef<HTMLButtonElement>(null);
@@ -171,15 +205,18 @@ export function BenchStage({
     if (!d) return;
     e.preventDefault();
     onMagnifier({
-      x: Math.min(BENCH_VIEWBOX.width, Math.max(0, magnifier.x + d[0]!)),
-      y: Math.min(BENCH_VIEWBOX.height, Math.max(0, magnifier.y + d[1]!)),
+      x: Math.min(VIEW.x + VIEW.width, Math.max(VIEW.x, magnifier.x + d[0]!)),
+      y: Math.min(VIEW.y + VIEW.height, Math.max(VIEW.y, magnifier.y + d[1]!)),
     });
   };
 
   return (
     <div
       ref={box}
-      className={cn("relative w-full max-w-[600px] outline-offset-4", className)}
+      className={cn("relative w-full outline-offset-4", className)}
+      style={{
+        maxWidth: `min(600px, max(240px, calc((100dvh - ${reserve}px) * ${VIEW.width / VIEW.height})))`,
+      }}
       tabIndex={magnifier ? 0 : undefined}
       role={magnifier ? "group" : undefined}
       aria-label={magnifier ? t("lab.magnifier.on") : undefined}
@@ -188,7 +225,21 @@ export function BenchStage({
         if (magnifier && box.current) onMagnifier(toFigure(box.current, e.clientX, e.clientY));
       }}
     >
-      <PendulumBench {...bench} className="block h-auto w-full" />
+      {/* The still apparatus on its own layer, and what moves drawn over it in a light SVG of
+          its own, so a frame of the swing repaints only the thread, the bob and the display. */}
+      <StillBench bench={bench} />
+      <PendulumBench
+        viewBox={VIEW_BOX}
+        {...bench}
+        label={undefined}
+        layer="moving"
+        className="pointer-events-none absolute inset-0 block h-auto w-full"
+      />
+      {/* The view stops above the floor: the bench legs fade into the page, not cut off. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[12%] bg-gradient-to-b from-transparent to-background"
+      />
       {target && (
         <div
           aria-hidden
@@ -199,6 +250,7 @@ export function BenchStage({
             angle={0}
             stopwatchSeconds={0}
             {...(bench.length === undefined ? {} : { length: bench.length })}
+            viewBox={VIEW_BOX}
             className="block h-auto w-full"
           />
         </div>
@@ -215,15 +267,15 @@ export function BenchStage({
               aria-label={t("lab.build.place", { part: partThe(held), slot: slotPhrase(s) })}
               className="absolute size-11 -translate-x-1/2 -translate-y-1/2 focus-visible:outline-2 focus-visible:outline-ring"
               style={{
-                left: pct(p.x, BENCH_VIEWBOX.width),
-                top: pct(p.y, BENCH_VIEWBOX.height),
+                left: pct(p.x - VIEW.x, VIEW.width),
+                top: pct(p.y - VIEW.y, VIEW.height),
               }}
               onClick={() => onPlace(s)}
             />
           );
         })}
       {magnifier && (
-        <Magnifier at={magnifier} figure={BENCH_VIEWBOX}>
+        <Magnifier at={magnifier} figure={VIEW}>
           {(viewBox) => (
             <PendulumBench {...bench} label={undefined} viewBox={viewBox} className="size-full" />
           )}
@@ -259,13 +311,13 @@ export function PartsTray({
   return (
     <section
       aria-label={t("lab.build.tray")}
-      className="flex w-full max-w-[1040px] flex-col gap-2.5 border border-border bg-surface p-3"
+      className="flex w-full max-w-[1040px] flex-col gap-2.5 border border-border bg-surface p-3 lg:max-w-[380px]"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 className="font-semibold">{t("lab.build.tray")}</h2>
         <p className="text-xs text-muted-foreground">{t("lab.build.trayHint")}</p>
       </div>
-      <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-7">
+      <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-2">
         {PENDULUM_PARTS.map((part) => {
           const placed = assembly[part] !== undefined;
           const needs = waitsFor(assembly, part);
