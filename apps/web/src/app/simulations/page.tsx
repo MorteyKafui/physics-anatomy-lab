@@ -41,7 +41,9 @@ function SimulationCard({ card }: { card: Card }) {
         >
           {card.badge}
         </span>
-        {/* A still frame of the figure, drawn from the model (packages/apparatus/scripts/card-svg.mjs). */}
+        {/* A still frame of the figure, drawn from the model (packages/apparatus/scripts/card-svg.mjs).
+            An SVG, which next/image would pass through unchanged. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={card.picture}
           alt={t(`page.card.${card.id}.figure` as MessageKey)}
