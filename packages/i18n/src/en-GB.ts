@@ -452,7 +452,6 @@ export const enGB = {
     "Nothing comes with you: run {n} starts from {step}. Run {from} stays as it is.",
   "runs.keptRange": "{first} to {last}",
   "runs.cancel": "Cancel",
-  "runs.started": "Run {n} started at {step}. Run {from} is kept.",
   "notebook.title": "Notebook",
   "notebook.back": "Back to the lab",
   "notebook.count": "{count} snapshots, {yours} yours",
