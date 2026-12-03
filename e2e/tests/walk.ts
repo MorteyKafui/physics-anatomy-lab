@@ -52,8 +52,11 @@ export async function pastCheck(page: Page) {
 /** Before the first reading the lab offers a short skill drill; the walks skip it. */
 export async function skipDrill(page: Page) {
   const skip = page.getByRole("button", { name: "Skip the practice" });
+  const start = page.getByRole("button", { name: "Start", exact: true });
+  // The drill loads with its step: wait for it or for the stopwatch, whichever comes.
+  await expect(skip.or(start).first()).toBeVisible();
   if (await skip.isVisible()) await skip.click();
-  await expect(page.getByRole("button", { name: "Start", exact: true })).toBeVisible();
+  await expect(start).toBeVisible();
 }
 
 /** Open a fresh attempt and walk past Question and Predict to Build, at the parts tray. */
