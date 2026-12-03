@@ -132,7 +132,7 @@ export default function SimulationsPage() {
               <Link
                 prefetch={false}
                 href="/experiments"
-                className={`text-[var(--pa-on-paper)] underline-offset-4 ${focus}`}
+                className={`text-[var(--pa-on-paper)] underline underline-offset-4 ${focus}`}
               >
                 {t("page.perform.link")}
               </Link>
