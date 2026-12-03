@@ -100,6 +100,7 @@ import {
   useDragPart,
 } from "./build";
 import { countTries, offersFix } from "./coach-tries";
+import { useDeviceFlag } from "./drills/use-device-flag";
 import { PreciseControl } from "./precise-control";
 import { ReadingsTable } from "./readings-table";
 import { shelfName, shelfState } from "./shelf-state";
@@ -184,6 +185,8 @@ export function LabScreen() {
   const results = useTable(handle);
   const plot = useGraph(handle);
   const shots = useSnapshots(handle);
+  // The skill drill is offered once on this device (drills/skill-drill.tsx).
+  const [drillDone, markDrillDone] = useDeviceFlag(`drill:lab:${E.id}`);
   const [snapshotsTaken, setSnapshotsTaken] = useState<{ n: number; at: number }>();
   const [checkedGraph, setCheckedGraph] = useState<string>();
   const [checkedAnalysis, setCheckedAnalysis] = useState<string>();
@@ -959,6 +962,7 @@ export function LabScreen() {
   const showDrill =
     state.mode !== "exam" &&
     state.readings.length === 0 &&
+    drillDone === false &&
     !handle.events.some((e) => e.kind === "simple-pendulum.drill");
   // Check: what a teacher looks at before the timing starts, each from the bench as built.
   const checks = [
@@ -1265,9 +1269,10 @@ export function LabScreen() {
           ) : state.step === "measure" && showDrill ? (
             <section className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6">
               <SkillDrill
-                onDone={() =>
-                  void handle.record([{ kind: "simple-pendulum.drill", data: { done: true } }])
-                }
+                onDone={() => {
+                  markDrillDone();
+                  void handle.record([{ kind: "simple-pendulum.drill", data: { done: true } }]);
+                }}
               />
             </section>
           ) : state.step === "build" && !shelfDone ? (
@@ -1290,7 +1295,7 @@ export function LabScreen() {
             <section
               aria-label={t("experiments.simple-pendulum.figureTitle")}
               className={cn(
-                "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-4 bg-background p-4 md:p-6",
+                "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-4 bg-background p-4 md:overflow-y-auto md:p-6",
                 // Building on a wide screen, the tray stands beside the figure, so the
                 // apparatus is drawn as tall as the screen allows.
                 building && "lg:flex-row lg:gap-8 lg:pt-16",
