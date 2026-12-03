@@ -11,16 +11,27 @@ import {
   type Advice,
   type Step,
 } from "@pa/engine";
+import type { AiStatus } from "@pa/api-client";
 import { hasMessage, t } from "@pa/i18n";
 import { Button } from "@pa/ui/components/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@pa/ui/components/tabs";
-import { ChevronLeftIcon, Volume2Icon } from "@pa/ui/icons";
+import {
+  BookOpenIcon,
+  CameraIcon,
+  ChevronLeftIcon,
+  PauseIcon,
+  PlayIcon,
+  RotateCcwIcon,
+  SkipBackIcon,
+  Volume2Icon,
+} from "@pa/ui/icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { ExamBar } from "./exam/bar";
 import { AssistMenu, HelpLevelSelect, SoundMenu } from "./lab-controls";
+import { percentDone, shownNeighbour, shownSteps } from "./lab-steps";
 import { PracticalSwitch, ShareLink } from "./lab-switch";
 import { TutorPanel } from "./lazy-panels";
 import { Rail, StepStrip } from "./parts";
@@ -29,31 +40,48 @@ import { canUse, useAiStatus } from "./tutor/use-ai-status";
 import { UncertaintySwitch } from "./uncertainty-switch";
 import type { useAudio } from "./use-audio";
 import { backToPractice, type AttemptHandle } from "./use-attempt";
+import type { BenchClock } from "./use-bench-clock";
 
 type Audio = ReturnType<typeof useAudio>;
 
 const msg = (key: string, params?: Record<string, string | number>) =>
   hasMessage(key) ? t(key, params) : "";
 
+/** Whether a key press came from a form field, where letters are typing, not shortcuts. */
+export const inField = (e: KeyboardEvent) =>
+  (e.target as HTMLElement | null)?.closest?.("input, select, textarea, [contenteditable]") != null;
+
 /**
  * What the coach says at each step of a practical whose copy follows the usual keys: the step's
  * title, then why it matters (or the question's text). A step without its own copy is named.
  */
 export const spokenStepFor =
-  (prefix: string) =>
+  (prefix: string, params?: Record<string, string | number>) =>
   (step: Step): string => {
-    const title = msg(`${prefix}.${step}.title`);
+    const title = msg(`${prefix}.${step}.title`, params);
     if (!title) return t(`lab.steps.${step}`);
-    const more = msg(`${prefix}.${step}.why`) || msg(`${prefix}.${step}.text`);
+    const more = msg(`${prefix}.${step}.why`, params) || msg(`${prefix}.${step}.text`, params);
     return more ? `${title}. ${more}` : title;
   };
 
 /**
+ * The bench's playback, for a practical whose bench runs on a bench clock: reset the step, pause,
+ * and the speed. Step back is in every practical's toolbar. `tools` are the practical's own
+ * toggles in the same toolbar (Labels, the magnifier).
+ */
+export type FramePlayback = {
+  clock: Pick<BenchClock, "playing" | "setPlaying" | "speed" | "nextSpeed">;
+  onReset: () => void;
+  tools?: ReactNode;
+};
+
+/**
  * The lab around a practical's bench, the same for every practical: the rail, the header with its
- * settings (help level, help per skill, uncertainties, sound, help, share), the exam bar, the
- * coach panel with its tabs, the spoken coach and its captions, and the step strip. A practical
- * gives only what is its own: the bench or the step's panel, each step's instructions, its
- * explanation and its tips. So every setting and every kind of help reaches all six practicals.
+ * playback, settings (help level, help per skill, uncertainties, sound, help, share) and camera,
+ * the exam bar, the coach panel with its tabs, the spoken coach and its captions, and the step
+ * strip. A practical gives only what is its own: the bench or the step's panel, each step's
+ * instructions, its explanation and its tips, and the extras its bench has (count-along, what-if,
+ * playback, the magnifier). So every setting and every kind of help reaches all six practicals.
  */
 export function LabFrame({
   experimentId,
@@ -69,6 +97,16 @@ export function LabFrame({
   advice,
   rowOf,
   spokenStep,
+  playback,
+  snapshot,
+  snapshotsTaken,
+  onWhatIf,
+  banner,
+  overlay,
+  stepOpen,
+  review,
+  quantities,
+  countAlong = false,
 }: {
   experimentId: string;
   experimentVersion: number;
@@ -88,6 +126,29 @@ export function LabFrame({
   rowOf?: (f: { rows?: readonly string[] }) => number | "";
   /** What the coach says on arriving at a step, and what Read aloud reads. */
   spokenStep: (step: Step) => string;
+  /** The bench's playback (reset, pause, speed) and the practical's own toggles. */
+  playback?: FramePlayback;
+  /** Takes a snapshot of what the step shows: the camera button and C call it. */
+  snapshot?: () => void;
+  /**
+   * How many snapshots the student has, counted when one was last taken (by the camera or on
+   * finishing a step): each time it changes, the frame says "Fig. n taken".
+   */
+  snapshotsTaken?: { n: number; at: number };
+  /** Opens the practical's What if panel: in the rail on a wide screen, the header on a phone. */
+  onWhatIf?: () => void;
+  /** A bar under the header, such as the what-if scenario's. */
+  banner?: ReactNode;
+  /** Drawn outside the layout: the count-along, the what-if sheet. */
+  overlay?: ReactNode;
+  /** Which steps the strip lets the student open. By default, every step up to the frontier. */
+  stepOpen?: (step: Step) => boolean;
+  /** The review after the steps, where the practical has one. */
+  review?: { href: string; open: boolean };
+  /** What the bench shows, for the tutor: never the bench's hidden values. */
+  quantities?: readonly { symbol: string; name: string; value: number; unit: string }[];
+  /** Whether the sound menu offers the count-along. */
+  countAlong?: boolean;
 }) {
   const router = useRouter();
   const state = handle.state;
@@ -96,6 +157,7 @@ export function LabFrame({
   const aiStatus = useAiStatus();
   const showHint = useCallback(() => setTab("tips"), []);
   const showAsk = useCallback(() => setTab("ask"), []);
+  const examMode = handle.attempt.mode === "exam";
 
   // Exam mode: the clock, from the attempt's own events.
   const exam = useMemo(() => replay(examProjection, handle.attempt, handle.events), [handle]);
@@ -108,7 +170,7 @@ export function LabFrame({
     },
     [handle, router, experimentId],
   );
-  const examNow = handle.attempt.mode === "exam" ? exam : EMPTY_EXAM;
+  const examNow = examMode ? exam : EMPTY_EXAM;
 
   // The spoken coach: each step's instructions as the student arrives, and on turning sound on.
   const { say, read } = audio;
@@ -135,6 +197,38 @@ export function LabFrame({
     }
   }, [advice, say, rowOf]);
 
+  // Snapshots: "Fig. n taken" for a few seconds after one is taken.
+  const [snapNote, setSnapNote] = useState<string>();
+  const [seenSnapshot, setSeenSnapshot] = useState(snapshotsTaken);
+  if (snapshotsTaken !== seenSnapshot) {
+    setSeenSnapshot(snapshotsTaken);
+    if (snapshotsTaken) setSnapNote(t("lab.snapshot.taken", { n: snapshotsTaken.n }));
+  }
+  const snapshotRef = useRef(snapshot);
+  useEffect(() => {
+    snapshotRef.current = snapshot;
+  });
+  const snap = useCallback(() => snapshotRef.current?.(), []);
+  const takeSnapshot = snapshot ? snap : undefined;
+  useEffect(() => {
+    if (!snapNote) return;
+    const id = setTimeout(() => setSnapNote(undefined), 5000);
+    return () => clearTimeout(id);
+  }, [snapNote]);
+  // C takes a snapshot, anywhere outside a form field.
+  useEffect(() => {
+    if (!takeSnapshot) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (inField(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "c" || e.key === "C") {
+        e.preventDefault();
+        takeSnapshot();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [takeSnapshot]);
+
   const tutorOn = coachIsOn(state) && canUse(aiStatus, "tutor");
   const tutorInput = {
     experimentId,
@@ -142,153 +236,328 @@ export function LabFrame({
     step: state.step,
     helpLevel: state.helpLevel,
     events: handle.events,
-    quantities: [],
+    quantities: quantities ?? [],
   };
 
-  return (
-    <div className="flex min-h-dvh bg-background text-foreground md:h-dvh">
-      <Rail
-        current="lab"
-        help={
-          <HelpMenu
-            status={aiStatus}
-            onHint={showHint}
-            onAsk={showAsk}
-            coachOn={coachIsOn(state)}
-            place="rail"
-          />
-        }
+  // The rail and the step strip are drawn again only when what they show changes, not at every
+  // tap in the lab (master plan, "Performance budgets").
+  const railHelp = useMemo(
+    () => (
+      <HelpMenu
+        status={aiStatus}
+        onHint={showHint}
+        onAsk={showAsk}
+        coachOn={!examMode}
+        place="rail"
       />
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-border px-5 py-3">
-          <Link
-            prefetch={false}
-            href="/"
-            aria-label={t("lab.header.back")}
-            className="flex size-11 items-center justify-center md:hidden"
-          >
-            <ChevronLeftIcon className="size-5" aria-hidden />
-          </Link>
-          <PracticalSwitch current={experimentId} step={state.step} completed={state.completed} />
-          <span className="hidden flex-1 md:block" />
-          <HelpLevelSelect handle={handle} />
-          {state.mode !== "exam" && <UncertaintySwitch on={uncertain} onChange={setUncertain} />}
-          <SoundMenu audio={audio} />
-          <AssistMenu handle={handle} />
-          <HelpMenu
-            status={aiStatus}
+    ),
+    [aiStatus, showHint, showAsk, examMode],
+  );
+  const steps = useMemo(() => shownSteps(experimentId), [experimentId]);
+  const defaultOpen = useCallback(
+    (s: Step) => STEPS.indexOf(s) <= STEPS.indexOf(frontier(state)),
+    [state],
+  );
+  const goToStep = useCallback(
+    (s: Step) => void handle.dispatch({ type: "go-to-step", step: s }),
+    [handle],
+  );
+  const headerAudio = useMemo(
+    () => ({
+      settings: audio.settings,
+      update: audio.update,
+      canSpeak: audio.canSpeak,
+      voices: audio.voices,
+    }),
+    [audio.settings, audio.update, audio.canSpeak, audio.voices],
+  );
+
+  return (
+    <>
+      {overlay}
+      <div className="flex min-h-dvh bg-background text-foreground md:h-dvh">
+        <Rail current="lab" help={railHelp} {...(examMode || !onWhatIf ? {} : { onWhatIf })} />
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <FrameHeader
+            experimentId={experimentId}
+            handle={handle}
+            audio={headerAudio}
+            uncertain={uncertain}
+            setUncertain={setUncertain}
+            aiStatus={aiStatus}
             onHint={showHint}
             onAsk={showAsk}
-            coachOn={coachIsOn(state)}
-            place="header"
+            playback={playback}
+            onSnapshot={takeSnapshot}
+            onWhatIf={onWhatIf}
+            countAlong={countAlong}
           />
-          <ShareLink experimentId={experimentId} />
-        </header>
-        {handle.attempt.mode === "exam" &&
-          examNow.startedAt !== undefined &&
-          examNow.handedInAt === undefined && (
+          {banner}
+          {examMode && examNow.startedAt !== undefined && examNow.handedInAt === undefined && (
             <ExamBar startedAt={examNow.startedAt} onHandIn={(auto) => void handIn(auto)} />
           )}
-        {handle.attempt.mode === "exam" && examNow.handedInAt !== undefined && (
-          <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-border bg-surface px-5 py-3 text-sm">
-            <span>{examNow.auto ? t("exam.timeUp") : t("exam.handedIn")}</span>
-            <Link
-              href={`/lab/${experimentId}/exam`}
-              className="font-semibold underline underline-offset-2"
-            >
-              {t("exam.seeScript")}
-            </Link>
-            <button
-              type="button"
-              className="underline underline-offset-2"
-              onClick={() => void backToPractice(experimentId).then(() => window.location.reload())}
-            >
-              {t("exam.backToPractice")}
-            </button>
-          </div>
-        )}
-
-        <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-          {main}
-          <aside
-            aria-label={t("lab.coach.label")}
-            className="flex min-w-0 flex-col border-border bg-surface md:w-[380px] md:overflow-y-auto md:border-l"
-          >
-            <Tabs value={tab} onValueChange={(v) => setTab(String(v))}>
-              <TabsList
-                variant="line"
-                className="h-auto! w-full justify-start gap-5 border-b border-border px-5 py-0"
+          {examMode && examNow.handedInAt !== undefined && (
+            <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-border bg-surface px-5 py-3 text-sm">
+              <span>{examNow.auto ? t("exam.timeUp") : t("exam.handedIn")}</span>
+              <Link
+                href={`/lab/${experimentId}/exam`}
+                className="font-semibold underline underline-offset-2"
               >
-                {(["instructions", "explanation", "tips"] as const).map((v) => (
-                  <TabsTrigger
-                    key={v}
-                    value={v}
-                    className="flex-none px-0 py-3.5 text-sm after:bg-primary"
-                  >
-                    {t(`lab.coach.${v}`)}
-                  </TabsTrigger>
-                ))}
-                {tutorOn && (
-                  <TabsTrigger
-                    value="ask"
-                    className="flex-none px-0 py-3.5 text-sm after:bg-primary"
-                  >
-                    {t("lab.coach.askTab")}
-                  </TabsTrigger>
-                )}
-              </TabsList>
+                {t("exam.seeScript")}
+              </Link>
+              <button
+                type="button"
+                className="underline underline-offset-2"
+                onClick={() =>
+                  void backToPractice(experimentId).then(() => window.location.reload())
+                }
+              >
+                {t("exam.backToPractice")}
+              </button>
+            </div>
+          )}
+          <div className="h-[3px] bg-border md:hidden" aria-hidden>
+            <div
+              className="h-[3px] bg-primary"
+              style={{ width: `${percentDone(experimentId, state.completed)}%` }}
+            />
+          </div>
 
-              <TabsContent value="instructions" className="flex flex-col gap-3.5 p-5">
-                {/* Read aloud: for a student who learns by listening, whether or not the coach's
-                    voice is on. */}
-                {state.mode !== "exam" && line && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="-ml-2 self-start text-muted-foreground"
-                    onClick={() => read(line)}
-                  >
-                    <Volume2Icon aria-hidden />
-                    {t("lab.audio.readAloud")}
-                  </Button>
-                )}
-                {instructions}
-              </TabsContent>
-              <TabsContent value="explanation" className="flex flex-col gap-3.5 p-5">
-                {explanation}
-              </TabsContent>
-              <TabsContent value="tips" className="flex flex-col gap-3 p-5">
-                {tips}
-              </TabsContent>
-              {tutorOn && (
-                <TabsContent value="ask" className="flex min-h-[420px] flex-col">
-                  <TutorPanel
-                    key={state.step}
-                    stepName={t(`lab.steps.${state.step}`)}
-                    input={tutorInput}
-                  />
+          <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+            {main}
+            <aside
+              aria-label={t("lab.coach.label")}
+              className="flex min-w-0 flex-col border-border bg-surface md:w-[380px] md:overflow-y-auto md:border-l"
+            >
+              <Tabs value={tab} onValueChange={(v) => setTab(String(v))}>
+                <TabsList
+                  variant="line"
+                  className="h-auto! w-full justify-start gap-5 border-b border-border px-5 py-0"
+                >
+                  {(["instructions", "explanation", "tips"] as const).map((v) => (
+                    <TabsTrigger
+                      key={v}
+                      value={v}
+                      className="flex-none px-0 py-3.5 text-sm after:bg-primary"
+                    >
+                      {t(`lab.coach.${v}`)}
+                    </TabsTrigger>
+                  ))}
+                  {tutorOn && (
+                    <TabsTrigger
+                      value="ask"
+                      className="flex-none px-0 py-3.5 text-sm after:bg-primary"
+                    >
+                      {t("lab.coach.askTab")}
+                    </TabsTrigger>
+                  )}
+                </TabsList>
+
+                <TabsContent value="instructions" className="flex flex-col gap-3.5 p-5">
+                  {/* Read aloud: for a student who learns by listening, whether or not the
+                      coach's voice is on. */}
+                  {!examMode && line && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="-ml-2 self-start text-muted-foreground"
+                      onClick={() => read(line)}
+                    >
+                      <Volume2Icon aria-hidden />
+                      {t("lab.audio.readAloud")}
+                    </Button>
+                  )}
+                  {instructions}
                 </TabsContent>
-              )}
-            </Tabs>
-          </aside>
-        </div>
+                <TabsContent value="explanation" className="flex flex-col gap-3.5 p-5">
+                  {explanation}
+                </TabsContent>
+                <TabsContent value="tips" className="flex flex-col gap-3 p-5">
+                  {tips}
+                </TabsContent>
+                {tutorOn && (
+                  <TabsContent value="ask" className="flex min-h-[420px] flex-col">
+                    <TutorPanel
+                      key={state.step}
+                      stepName={t(`lab.steps.${state.step}`)}
+                      input={tutorInput}
+                      {...(audio.canSpeak ? { readAloud: read } : {})}
+                    />
+                  </TabsContent>
+                )}
+              </Tabs>
+            </aside>
+          </div>
 
-        {audio.settings.on && (
-          <p
+          {/* "Fig. n taken", for a few seconds after a snapshot. Clicks pass through it, so it
+              never gets in the way of the bench or the graph sheet. */}
+          <div
             role="status"
-            aria-label={t("lab.audio.caption")}
-            className="min-h-10 border-t border-border bg-surface px-5 py-2.5 text-sm"
+            className="pointer-events-none fixed right-4 bottom-24 z-40 md:right-7"
           >
-            {audio.caption}
-          </p>
-        )}
-        <StepStrip
-          current={state.step}
-          completed={state.completed}
-          open={(s) => STEPS.indexOf(s) <= STEPS.indexOf(frontier(state))}
-          onGo={(s) => void handle.dispatch({ type: "go-to-step", step: s })}
-        />
+            {snapNote && (
+              <div className="flex items-center gap-3 bg-foreground px-3.5 py-3 text-sm text-background">
+                <CameraIcon className="size-4" aria-hidden />
+                <span>{snapNote}</span>
+              </div>
+            )}
+          </div>
+          {audio.settings.on && (
+            <p
+              role="status"
+              aria-label={t("lab.audio.caption")}
+              className="min-h-10 border-t border-border bg-surface px-5 py-2.5 text-sm"
+            >
+              {audio.caption}
+            </p>
+          )}
+          <StepStrip
+            steps={steps}
+            current={state.step}
+            completed={state.completed}
+            open={stepOpen ?? defaultOpen}
+            onGo={goToStep}
+            {...(review ? { review } : {})}
+          />
+        </div>
       </div>
-    </div>
+    </>
   );
 }
+
+/**
+ * The lab's header: the practical and its step, the playback bar, the help level, sound, help,
+ * share and the camera. It is drawn again only when one of its own settings or the attempt
+ * changes, so a tap on Start or Count a pass does not draw it again.
+ */
+const FrameHeader = memo(function FrameHeader({
+  experimentId,
+  handle,
+  audio,
+  uncertain,
+  setUncertain,
+  aiStatus,
+  onHint,
+  onAsk,
+  playback,
+  onSnapshot,
+  onWhatIf,
+  countAlong,
+}: {
+  experimentId: string;
+  handle: AttemptHandle;
+  audio: Pick<Audio, "settings" | "update" | "canSpeak" | "voices">;
+  uncertain: boolean;
+  setUncertain: (on: boolean) => void;
+  aiStatus: AiStatus | undefined;
+  onHint: () => void;
+  onAsk: () => void;
+  playback: FramePlayback | undefined;
+  onSnapshot: (() => void) | undefined;
+  onWhatIf: (() => void) | undefined;
+  countAlong: boolean;
+}) {
+  const state = handle.state;
+  const back = shownNeighbour(experimentId, state.step, -1);
+  const clock = playback?.clock;
+  return (
+    <header className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-border px-5 py-3 min-[1440px]:gap-x-5">
+      <Link
+        prefetch={false}
+        href="/"
+        aria-label={t("lab.header.back")}
+        className="flex size-11 items-center justify-center md:hidden"
+      >
+        <ChevronLeftIcon className="size-5" aria-hidden />
+      </Link>
+      <PracticalSwitch current={experimentId} step={state.step} completed={state.completed} />
+      <div
+        role="toolbar"
+        aria-label={t("lab.playback.label")}
+        className="hidden items-center gap-0.5 border border-border bg-surface p-[3px] md:flex"
+      >
+        {playback && (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t("lab.playback.reset")}
+            onClick={playback.onReset}
+          >
+            <RotateCcwIcon />
+          </Button>
+        )}
+        {playback?.tools}
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("lab.playback.stepBack")}
+          disabled={!back}
+          onClick={() => back && void handle.dispatch({ type: "go-to-step", step: back })}
+        >
+          <SkipBackIcon />
+        </Button>
+        {clock && (
+          <>
+            <Button
+              size="icon"
+              aria-label={clock.playing ? t("lab.playback.pause") : t("lab.playback.play")}
+              className="bg-foreground text-background hover:bg-soft"
+              onClick={() => clock.setPlaying((p) => !p)}
+            >
+              {clock.playing ? <PauseIcon fill="currentColor" /> : <PlayIcon fill="currentColor" />}
+            </Button>
+            <Button
+              variant="ghost"
+              aria-label={t("lab.playback.speed", { speed: clock.speed })}
+              className="font-mono"
+              onClick={clock.nextSpeed}
+            >
+              {clock.speed}×
+            </Button>
+          </>
+        )}
+      </div>
+      <span className="hidden flex-1 md:block" />
+      <HelpLevelSelect handle={handle} />
+      {state.mode !== "exam" && <UncertaintySwitch on={uncertain} onChange={setUncertain} />}
+      <SoundMenu audio={audio} countAlong={countAlong} />
+      <AssistMenu handle={handle} />
+      <HelpMenu
+        status={aiStatus}
+        onHint={onHint}
+        onAsk={onAsk}
+        coachOn={coachIsOn(state)}
+        place="header"
+      />
+      {/* What if: offline and signed out too, never in an exam. On a wide screen it is in the
+          rail, so the header keeps to one row. */}
+      {onWhatIf && state.mode !== "exam" && (
+        <Button variant="outline" className="h-11 md:hidden" onClick={onWhatIf}>
+          {t("lab.whatIf.open")}
+        </Button>
+      )}
+      <ShareLink experimentId={experimentId} />
+      {onSnapshot && (
+        <>
+          <Button
+            aria-label={t("lab.snapshot.label")}
+            aria-keyshortcuts="C"
+            className="h-9 gap-2 px-3 font-semibold"
+            onClick={onSnapshot}
+          >
+            <CameraIcon aria-hidden />
+            <span className="hidden md:inline">{t("lab.snapshot.take")}</span>
+          </Button>
+          {/* The rail holds the notebook on a wide screen; the phone has it here. */}
+          <Link
+            href={`/lab/${experimentId}/notebook`}
+            aria-label={t("lab.rail.notebook")}
+            className="flex size-11 items-center justify-center border border-input bg-surface md:hidden"
+          >
+            <BookOpenIcon className="size-5" aria-hidden />
+          </Link>
+        </>
+      )}
+    </header>
+  );
+});
