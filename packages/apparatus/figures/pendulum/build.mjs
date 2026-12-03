@@ -708,7 +708,9 @@ const items = R.items.flatMap((item) => [
 const boxes = {};
 for (const item of R.items) {
   if (!item.svg) continue;
-  const nums = [...item.svg.matchAll(/ d="([^"]+)"/g)].flatMap((m) => m[1].match(/-?[\d.]+/g).map(Number));
+  const nums = [...item.svg.matchAll(/ d="([^"]+)"/g)].flatMap((m) =>
+    m[1].match(/-?[\d.]+/g).map(Number),
+  );
   const b = (boxes[item.part] ??= [Infinity, Infinity, -Infinity, -Infinity]);
   for (let i = 0; i + 1 < nums.length; i += 2) {
     b[0] = Math.min(b[0], nums[i]);

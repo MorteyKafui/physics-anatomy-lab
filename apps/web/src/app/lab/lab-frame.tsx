@@ -546,7 +546,7 @@ const FrameHeader = memo(function FrameHeader({
             onClick={onSnapshot}
           >
             <CameraIcon aria-hidden />
-            <span className="hidden md:inline">{t("lab.snapshot.take")}</span>
+            <span className="hidden min-[1440px]:inline">{t("lab.snapshot.take")}</span>
           </Button>
           {/* The rail holds the notebook on a wide screen; the phone has it here. */}
           <Link
