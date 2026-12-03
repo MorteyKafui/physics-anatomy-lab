@@ -141,11 +141,12 @@ const visible = (item: PendulumArtItem, shown: Shown) =>
   shown.has(item.part) && !(item.unless && shown.has(item.unless));
 
 const ITEMS = PENDULUM_ART.items;
-const THREAD_AT = ITEMS.findIndex((i) => i.slot === "thread");
-const BOB_AT = ITEMS.findIndex((i) => i.slot === "bob");
-const BEFORE = ITEMS.slice(0, THREAD_AT);
-const BETWEEN = ITEMS.slice(THREAD_AT + 1, BOB_AT);
-const AFTER = ITEMS.slice(BOB_AT + 1);
+/** The two slots, in the painter's order the build settled (either may come first). */
+const SLOTS = ITEMS.flatMap((item, i) => (item.slot ? [{ slot: item.slot, at: i }] : []));
+const [FIRST, SECOND] = SLOTS as [(typeof SLOTS)[number], (typeof SLOTS)[number]];
+const BEFORE = ITEMS.slice(0, FIRST.at);
+const BETWEEN = ITEMS.slice(FIRST.at + 1, SECOND.at);
+const AFTER = ITEMS.slice(SECOND.at + 1);
 
 /**
  * The parts that never move, drawn once for each set of parts on the bench: a frame of the swing
@@ -221,6 +222,36 @@ export function PendulumBench({
         ? { x: bob.x + BOB_R + 10, y: bob.y + 4 }
         : pt(PENDULUM_ART.letters[part]!);
 
+  const threadNode = moving && has("thread") && (
+    <g data-part="thread" data-lit={highlight === "thread" ? "" : undefined}>
+      <path
+        className="pa-mark"
+        d={`M${rest.x - ALONG[0] * mark},${rest.y - ALONG[1] * mark}L${rest.x + ALONG[0] * mark},${rest.y + ALONG[1] * mark}`}
+      />
+      {a.thread === "clamp-arm" && (
+        <ellipse className="pa-thread" cx={pivot.x} cy={pivot.y - 1} rx={4} ry={2} fill="none" />
+      )}
+      <path
+        className="pa-thread"
+        d={`M${pivot.x},${pivot.y}L${has("bob") ? top.x : rest.x},${has("bob") ? top.y : rest.y}`}
+      />
+    </g>
+  );
+  const bobNode = moving && has("bob") && (
+    <g data-part="bob" className="pa-bob" data-lit={highlight === "bob" ? "" : undefined}>
+      <circle cx={bob.x} cy={bob.y} r={BOB_R} className="pa-bob-body" />
+      <circle
+        cx={bob.x - BOB_R * 0.32}
+        cy={bob.y - BOB_R * 0.36}
+        r={BOB_R * 0.38}
+        className="pa-bob-light"
+      />
+      <circle cx={bob.x} cy={bob.y} r={BOB_R} className="pa-bob-edge" />
+      <circle cx={top.x} cy={top.y} r={1.1} className="pa-bob-hook" />
+    </g>
+  );
+  const slotNode = (slot: "thread" | "bob") => (slot === "thread" ? threadNode : bobNode);
+
   return (
     <svg
       viewBox={viewBox}
@@ -244,42 +275,9 @@ export function PendulumBench({
         : {})}
     >
       {still && <Static items={BEFORE} shown={shown} highlight={highlight} />}
-      {moving && has("thread") && (
-        <g data-part="thread" data-lit={highlight === "thread" ? "" : undefined}>
-          <path
-            className="pa-mark"
-            d={`M${rest.x - ALONG[0] * mark},${rest.y - ALONG[1] * mark}L${rest.x + ALONG[0] * mark},${rest.y + ALONG[1] * mark}`}
-          />
-          {a.thread === "clamp-arm" && (
-            <ellipse
-              className="pa-thread"
-              cx={pivot.x}
-              cy={pivot.y - 1}
-              rx={4}
-              ry={2}
-              fill="none"
-            />
-          )}
-          <path
-            className="pa-thread"
-            d={`M${pivot.x},${pivot.y}L${has("bob") ? top.x : rest.x},${has("bob") ? top.y : rest.y}`}
-          />
-        </g>
-      )}
+      {slotNode(FIRST.slot)}
       {still && <Static items={BETWEEN} shown={shown} highlight={highlight} />}
-      {moving && has("bob") && (
-        <g data-part="bob" className="pa-bob" data-lit={highlight === "bob" ? "" : undefined}>
-          <circle cx={bob.x} cy={bob.y} r={BOB_R} className="pa-bob-body" />
-          <circle
-            cx={bob.x - BOB_R * 0.32}
-            cy={bob.y - BOB_R * 0.36}
-            r={BOB_R * 0.38}
-            className="pa-bob-light"
-          />
-          <circle cx={bob.x} cy={bob.y} r={BOB_R} className="pa-bob-edge" />
-          <circle cx={top.x} cy={top.y} r={1.1} className="pa-bob-hook" />
-        </g>
-      )}
+      {slotNode(SECOND.slot)}
       {still && <Static items={AFTER} shown={shown} highlight={highlight} />}
       {moving && has("watch") && (
         <text
