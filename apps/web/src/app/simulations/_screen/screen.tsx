@@ -434,8 +434,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
                     aria-pressed={pick === e.group}
                     onClick={() => setPick((p) => (p === e.group ? null : e.group))}
                   >
-                    <b>{e.letter}</b>
-                    {e.label}
+                    <b>{e.letter}</b> {e.label}
                   </button>
                 </li>
               ))}

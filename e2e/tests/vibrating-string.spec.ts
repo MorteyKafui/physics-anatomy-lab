@@ -22,7 +22,10 @@ const desktop = (name: string) => name === "desktop";
 /** On a phone the panel is a bottom sheet: open the tab that holds a section. */
 async function show(page: Page, tab: "Change" | "See" | "Readings" | "Try this" | "Why") {
   const tabs = page.getByRole("tablist", { name: "Panel" });
-  if (await tabs.isVisible()) await tabs.getByRole("tab", { name: tab, exact: true }).click();
+  if (!(await tabs.isVisible())) return;
+  const button = tabs.getByRole("tab", { name: tab, exact: true });
+  // Pressing the open tab folds the sheet away, so press it only when it is not open.
+  if ((await button.getAttribute("aria-selected")) !== "true") await button.click();
 }
 
 test.beforeEach(async ({ page }) => {

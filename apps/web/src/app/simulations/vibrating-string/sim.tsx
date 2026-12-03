@@ -27,7 +27,7 @@ const forkLabel = (f: number) => String(f);
 
 /** The live figure, its sound and what it says. */
 function Figure({ ctx }: { ctx: FigureContext<StringState> }) {
-  const { state, set, actions, sounds, say } = ctx;
+  const { state, set, actions, sounds, say, still } = ctx;
   const r = readingsOf(state);
   const wire = useRef<Ringing | undefined>(undefined);
   const stateRef = useRef(state);
@@ -39,7 +39,8 @@ function Figure({ ctx }: { ctx: FigureContext<StringState> }) {
   const strikes = actions.strike ?? 0;
   useEffect(() => {
     if (!strikes) return;
-    say(t("vs.said.struck"));
+    // With reduced motion the rider's fate is told at once by the figure: keep that message.
+    if (!still) say(t("vs.said.struck"));
     if (!sounds) return;
     const s = stateRef.current;
     sounds.play(forkPartials(s.fork, SONOMETER_SETUP.tau), 0.35);
@@ -48,7 +49,7 @@ function Figure({ ctx }: { ctx: FigureContext<StringState> }) {
       [{ frequency: s.fork, gain: 0.6, decay: SONOMETER_SETUP.tau }],
       answer(s),
     );
-  }, [strikes, sounds, say]);
+  }, [strikes, sounds, say, still]);
   // Moving the bridge while the fork rings makes the box swell or fade, as on a real sonometer.
   useEffect(() => {
     wire.current?.level(answer(state));
