@@ -121,4 +121,21 @@ they were not on the list of folders to delete).
 
 ## Space freed
 
-FREED
+|                                                   | Before               | After                | Freed   |
+| ------------------------------------------------- | -------------------- | -------------------- | ------- |
+| Tracked files (`origin/main` against this branch) | 23.5 MB, 1,226 files | 16.1 MB, 1,166 files | 7.4 MB  |
+| The whole project folder (`du -sh`)               | 21 GB                | 4.5 GB               | 16.5 GB |
+
+Locally, 21 worktrees went (with their `node_modules`, `.next`, `.turbo` and `.venv`), and
+9.1 GB of caches in the main checkout, 8.0 GB of it the turbo cache. Both sizes were measured
+while other sessions were working, so they move by a few hundred megabytes as those sessions
+build.
+
+Not done here, for Mortey:
+
+- Four sessions whose worktrees are gone are still in the sidebar, because auto mode would not
+  archive them: "Phase 4: AI features", "Simulation: resonance tube", "Lab: switch practical,
+  share link, hide unbuilt" and "Anonymous usage counts (ADR 0048)". Archive them from the
+  sidebar.
+- `.claude/worktrees/` also holds four log files (`build2.log`, `build3.log`, `check.log`,
+  `osv.log`) written by another session; left in place.
