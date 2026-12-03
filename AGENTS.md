@@ -47,6 +47,18 @@ isometric parts, labels and motion. It is not committed; install it with the com
 drawing apparatus. Lab work is done when someone who knows no physics can finish the practical on
 the Auto help level (`docs/planning/lab-overhaul-plan.md`).
 
+**ui-sdk** (`@ui-sdk/react` and `@ui-sdk/core` in `apps/web`, beta). Before using ui-sdk, follow the
+ui-sdk skill if it's installed, and read `apps/web/node_modules/@ui-sdk/react/docs/llms.txt`. To
+build a new component, also search `apps/web/node_modules/@ui-sdk/react/docs/core.md` by heading,
+and read `rendering.md` next to it. Wrap it behind components in `packages/ui` and keep our design
+rules (square corners, tokens, sentence case), as the plan asks for every beta library. Never load
+`@ui-sdk/core/web.css` across the whole app: it styles `[data-slot="button"]`, `"input"`, `"switch"`
+and more, the names our shadcn and Base UI components use, so it restyles them (it broke contrast on
+seven pages). Load it only around ui-sdk components, scoped to them, and run the accessibility tests.
+
+**stageshow** draws the landing page's product demos: faux product UI and cursor walkthroughs.
+Follow its skill; the apparatus inside a demo is still drawn with the Anatomy kit.
+
 ## Git
 
 - `main` is protected and always deployable. Work on short-lived branches:
