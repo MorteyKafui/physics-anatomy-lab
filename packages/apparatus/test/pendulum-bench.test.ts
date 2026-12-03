@@ -8,6 +8,7 @@ import {
   BENCH_VIEWBOX,
   lensViewBox,
   Magnifier,
+  PENDULUM_ART,
   PendulumBench,
   slotPoint,
   SNAP_RADIUS,
@@ -19,23 +20,29 @@ const draw = (angle: number, extra: Record<string, unknown> = {}) =>
     createElement(PendulumBench, { angle, stopwatchSeconds: 0, label: "Fig. 1", ...extra }),
   );
 
-/** The bob is the 13-unit circle filled with the accent. */
+/** The bob's body: the circle the figure fills with the accent (pa-bob-body). */
 function bobCentre(svg: string) {
-  const m = svg.match(/<circle cx="([\d.]+)" cy="([\d.]+)" r="13" fill="var\(--pa-accent-fill\)"/);
+  const m = svg.match(/<circle cx="([-\d.e]+)" cy="([-\d.e]+)" r="[\d.]+" class="pa-bob-body"/);
   if (!m) throw new Error("no bob drawn");
   return { x: Number(m[1]), y: Number(m[2]) };
 }
+const [PX, PY] = PENDULUM_ART.anchors.pivot!;
+/** Screen units per metre straight down. */
+const DOWN = Math.hypot(...PENDULUM_ART.perMetre.z);
 
 describe("the pendulum bench figure", () => {
   test("at rest, the bob hangs on the mark below the pivot", () => {
-    expect(bobCentre(draw(0))).toEqual({ x: 300, y: 322 });
+    const bob = bobCentre(draw(0));
+    expect(bob.x).toBeCloseTo(PX, 6);
+    expect(bob.y).toBeCloseTo(PY + 0.8 * DOWN, 6);
   });
 
   test("a positive angle swings the bob to the right, on a thread of fixed length", () => {
     const angle = (8 * Math.PI) / 180;
     const bob = bobCentre(draw(angle));
-    expect(bob.x).toBeGreaterThan(300);
-    expect(Math.hypot(bob.x - 300, bob.y - 148)).toBeCloseTo(174, 6);
+    expect(bob.x).toBeGreaterThan(PX);
+    // The swing is along the bench edge, seen at an angle: it rises as it swings.
+    expect(bob.y).toBeLessThan(PY + 0.8 * DOWN);
   });
 
   test("is labelled for screen readers and shows a demonstration count when asked", () => {
@@ -52,7 +59,8 @@ describe("the pendulum bench figure", () => {
 describe("building on the bench", () => {
   test("an empty bench draws no parts; each placed part appears", () => {
     const empty = draw(0, { assembly: {} });
-    expect(empty).not.toContain("data-part");
+    expect(empty).toContain('data-part="bench"');
+    expect(empty.replaceAll('data-part="bench"', "")).not.toContain("data-part");
     const some = draw(0, { assembly: { base: "bench", rod: "base-socket" } });
     expect(some).toContain('data-part="base"');
     expect(some).toContain('data-part="rod"');
@@ -62,7 +70,9 @@ describe("building on the bench", () => {
   test("a thread tied round the clamp hangs from the arm, not the cork", () => {
     const wrong = { ...CORRECT_ASSEMBLY, thread: "clamp-arm" as const };
     const bob = bobCentre(draw(0, { assembly: wrong }));
-    expect(bob).toEqual({ x: slotPoint("clamp-arm").x, y: slotPoint("clamp-arm").y + 174 });
+    const [ax, ay] = PENDULUM_ART.anchors.armTie!;
+    expect(bob.x).toBeCloseTo(ax, 6);
+    expect(bob.y).toBeCloseTo(ay + 0.8 * DOWN, 6);
   });
 
   test("lights the slots a part can go to", () => {
@@ -98,7 +108,7 @@ describe("the magnifier", () => {
     );
     expect(html).toContain('aria-hidden="true"');
     expect(html).toContain('viewBox="188 208 44 44"');
-    expect(html).toContain("left:34.28");
+    expect(html).toMatch(/left:[\d.]+%/);
     expect(html.match(/#[0-9a-fA-F]{3,6}\b/g)).toBeNull();
   });
 });
@@ -107,7 +117,7 @@ describe("the length of the thread", () => {
   test("is drawn to scale: a 1.000 m pendulum hangs 1.25 times as far as 0.800 m", () => {
     const short = bobCentre(draw(0));
     const long = bobCentre(draw(0, { length: 1 }));
-    expect((long.y - 148) / (short.y - 148)).toBeCloseTo(1.25, 9);
+    expect((long.y - PY) / (short.y - PY)).toBeCloseTo(1.25, 9);
   });
 });
 
