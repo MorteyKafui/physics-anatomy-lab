@@ -33,6 +33,7 @@ import type { Skill } from "@pa/analysis";
 import {
   ANALYSIS_RULES,
   ASSEMBLY_RULES,
+  CORRECT_ASSEMBLY,
   expectedAnswers,
   plotsTSquaredAgainstL,
   asReading,
@@ -94,6 +95,7 @@ import {
   toFigure,
   useDragPart,
 } from "./build";
+import { MeetApparatus } from "./meet-apparatus";
 import { CheckItem, Rich } from "./parts";
 import { shownNeighbour } from "./lab-steps";
 import { FormulaBox, Sym } from "./formula";
@@ -169,6 +171,12 @@ export function LabScreen() {
   const [snapshotsTaken, setSnapshotsTaken] = useState<{ n: number; at: number }>();
   const [checkedGraph, setCheckedGraph] = useState<string>();
   const [checkedAnalysis, setCheckedAnalysis] = useState<string>();
+  // Predict: the student's guess, kept as an event like the other practicals'.
+  const prediction = useMemo(() => {
+    const e = handle?.events.findLast((x) => x.kind === "simple-pendulum.predict");
+    const c = (e?.data as { choice?: string } | null)?.choice;
+    return c === "longer" || c === "shorter" || c === "same" ? c : undefined;
+  }, [handle]);
   const answers = useMemo(
     () => (handle ? replay(answersProjection, handle.attempt, handle.events) : {}),
     [handle],
@@ -895,6 +903,13 @@ export function LabScreen() {
   const inHand = held ?? (dragging.drag?.moved ? dragging.drag.part : undefined);
   const lit: PendulumSlot[] = inHand ? slotsFor(assembly, inHand) : demoSlot ? [demoSlot] : [];
   const nextToTouch = levelFor("apparatus") === "auto" ? nextPart(assembly) : undefined;
+  // Check: what a teacher looks at before the timing starts, each from the bench as built.
+  const checks = [
+    ["pivot", assembly.thread === "cork"],
+    ["length", assembly.thread !== undefined],
+    ["angle", amplitudeDeg < 10],
+    ["plane", true],
+  ] as const;
   // The Labels switch: a letter on each part on the bench, keyed beside it (LabLabels board).
   const letters = Object.fromEntries(
     [...PENDULUM_PARTS, ...(assembly.thread !== undefined ? (["rule"] as const) : [])]
@@ -1150,6 +1165,10 @@ export function LabScreen() {
                 }
               />
             </section>
+          ) : state.step === "question" ? (
+            <section className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6">
+              <MeetApparatus whatParams={WHAT_PARAMS} onDone={() => void finishStep()} />
+            </section>
           ) : (
             /* Bench */
             <section
@@ -1195,7 +1214,11 @@ export function LabScreen() {
                       angle: swinging ? bobAngle(time, period, amplitudeDeg) : 0,
                       stopwatchSeconds: shownTimeAt(time),
                       length,
-                      assembly,
+                      // Before building, the bench shows the set-up the student will make.
+                      assembly:
+                        STEPS.indexOf(state.step) < STEPS.indexOf("build")
+                          ? CORRECT_ASSEMBLY
+                          : assembly,
                       lit,
                       markLabel: markLabelAt(time),
                       ...(labels ? { letters } : {}),
@@ -1549,6 +1572,103 @@ export function LabScreen() {
                 {state.completed.includes("tabulate") && next && (
                   <Button className="self-start" onClick={() => void goOn()}>
                     {t("lab.steps.continue", { step: stepName(next) })}
+                  </Button>
+                )}
+              </>
+            ) : state.step === "question" ? (
+              <>
+                <h2 className="font-display text-2xl leading-tight font-bold">
+                  {t("experiments.simple-pendulum.question.title")}
+                </h2>
+                <p className="text-soft">
+                  {t("experiments.simple-pendulum.question.text", {
+                    swings: E.swings,
+                    min: LENGTHS.min.toFixed(1),
+                    max: LENGTHS.max.toFixed(1),
+                  })}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {t("experiments.simple-pendulum.meet.both")}
+                </p>
+                {next && (
+                  <Button className="self-start" onClick={() => void finishStep()}>
+                    {t("lab.steps.continue", { step: stepName(next) })}
+                  </Button>
+                )}
+              </>
+            ) : state.step === "predict" ? (
+              <>
+                <h2 className="font-display text-2xl leading-tight font-bold">
+                  {t("experiments.simple-pendulum.predict.title")}
+                </h2>
+                <p className="text-soft">{t("experiments.simple-pendulum.predict.text")}</p>
+                <div
+                  className="flex flex-col gap-2"
+                  role="group"
+                  aria-label={t("experiments.simple-pendulum.predict.title")}
+                >
+                  {(["longer", "shorter", "same"] as const).map((c) => (
+                    <Button
+                      key={c}
+                      variant={prediction === c ? "default" : "outline"}
+                      aria-pressed={prediction === c}
+                      onClick={() =>
+                        void handle.record([
+                          { kind: "simple-pendulum.predict", data: { choice: c } },
+                        ])
+                      }
+                    >
+                      {t(`experiments.simple-pendulum.predict.${c}`)}
+                    </Button>
+                  ))}
+                </div>
+                {prediction && (
+                  <p className="text-muted-foreground">
+                    {t("experiments.simple-pendulum.predict.saved", {
+                      choice: t(`experiments.simple-pendulum.predict.${prediction}`),
+                    })}
+                  </p>
+                )}
+                {next && (
+                  <Button
+                    className="self-start"
+                    disabled={!prediction}
+                    onClick={() => void finishStep()}
+                  >
+                    {t("lab.steps.continue", { step: stepName(next) })}
+                  </Button>
+                )}
+              </>
+            ) : state.step === "check" ? (
+              <>
+                <h2 className="font-display text-2xl leading-tight font-bold">
+                  {t("experiments.simple-pendulum.check.title")}
+                </h2>
+                <p className="text-soft">{t("experiments.simple-pendulum.check.why")}</p>
+                <div className="flex flex-col gap-2">
+                  {checks.map(([key, ok], i) => (
+                    <CheckItem key={key} n={i + 1} state={ok ? "done" : "current"}>
+                      {t(`experiments.simple-pendulum.check.${key}`)}
+                    </CheckItem>
+                  ))}
+                </div>
+                {checks.every(([, ok]) => ok) ? (
+                  <>
+                    <p className="text-sm text-soft">
+                      {t("experiments.simple-pendulum.check.allGood")}
+                    </p>
+                    {next && (
+                      <Button className="self-start" onClick={() => void finishStep()}>
+                        {t("lab.steps.continue", { step: stepName(next) })}
+                      </Button>
+                    )}
+                  </>
+                ) : (
+                  <Button
+                    className="self-start"
+                    onClick={() => void handle.dispatch({ type: "go-to-step", step: "build" })}
+                  >
+                    {t("experiments.simple-pendulum.check.fix")}
                   </Button>
                 )}
               </>
