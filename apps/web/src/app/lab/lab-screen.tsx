@@ -1154,7 +1154,12 @@ export function LabScreen() {
             /* Bench */
             <section
               aria-label={t("experiments.simple-pendulum.figureTitle")}
-              className="relative flex min-w-0 flex-1 flex-col items-center justify-center gap-4 bg-background p-4 md:p-6"
+              className={cn(
+                "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-4 bg-background p-4 md:p-6",
+                // Building on a wide screen, the tray stands beside the figure, so the
+                // apparatus is drawn as tall as the screen allows.
+                building && "lg:flex-row lg:gap-8 lg:pt-16",
+              )}
             >
               <div className="absolute top-5 left-6 hidden flex-col gap-0.5 md:flex">
                 <span className="text-sm text-muted-foreground">
@@ -1204,7 +1209,7 @@ export function LabScreen() {
                     magnifier={lens}
                     onMagnifier={setLens}
                     target={building && !builtYet && coachIsOn(state)}
-                    reserve={building ? 470 : 230}
+                    reserve={230}
                   />
                 )}
               </Clocked>

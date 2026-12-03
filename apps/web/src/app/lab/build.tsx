@@ -200,7 +200,12 @@ export function BenchStage({
         if (magnifier && box.current) onMagnifier(toFigure(box.current, e.clientX, e.clientY));
       }}
     >
-      <PendulumBench viewBox={VIEW_BOX} {...bench} className="block h-auto w-full" />
+      {/* The view stops above the floor, so the bench legs fade out instead of being cut. */}
+      <PendulumBench
+        viewBox={VIEW_BOX}
+        {...bench}
+        className="block h-auto w-full [mask-image:linear-gradient(to_bottom,black_88%,transparent)]"
+      />
       {target && (
         <div
           aria-hidden
@@ -272,13 +277,13 @@ export function PartsTray({
   return (
     <section
       aria-label={t("lab.build.tray")}
-      className="flex w-full max-w-[1040px] flex-col gap-2.5 border border-border bg-surface p-3"
+      className="flex w-full max-w-[1040px] flex-col gap-2.5 border border-border bg-surface p-3 lg:max-w-[380px]"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 className="font-semibold">{t("lab.build.tray")}</h2>
         <p className="text-xs text-muted-foreground">{t("lab.build.trayHint")}</p>
       </div>
-      <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-7">
+      <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-2">
         {PENDULUM_PARTS.map((part) => {
           const placed = assembly[part] !== undefined;
           const needs = waitsFor(assembly, part);
