@@ -3,253 +3,381 @@
 import { emphasis, t } from "@pa/i18n";
 import "@pa/i18n/landing";
 import { graphPalette, Logo } from "@pa/ui";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
+import "./bento.css";
 import type { BentoData } from "./cards-data";
+import { STAGE_LOOK } from "./stage-look";
+import { Roll } from "./stageshow-kit/motion/Roll";
+import { Bar } from "./stageshow-kit/window";
+import { Stage } from "./stageshow-kit/stage";
+import type { Act } from "./stageshow-kit/act";
 import { stillPage } from "./use-lite";
 
-/** The voice tile's level meter: a drawing of a voice, not data. */
+// The features grid, planned as stageshow's bento rules ask (references/bento.md), before any
+// tile was built:
+//
+//   Tile          Span   Kind        The one thing                          Moves (once, in view)
+//   Results       2 × 1  Component   the T² against l sheet, from the model  points land, the line draws, g rolls
+//   Offline       1 × 1  Statement   the real connection, in a status chip  changes when the connection does
+//   Voice         1 × 1  Component   one coach line and its level meter     the meter fills as the line is said
+//   Snapshots     1 × 1  Object      a stack of exported figures            the newest drops onto the stack
+//   Exam          1 × 1  Stat        the paper's countdown                  ticks while on screen
+//
+// No window chrome anywhere (the coach demo above has the one window). Each picture is its own
+// Stage; the copy is page text. Every number is the physics' (the graph) or the lab's own
+// settings (the exam's time).
+
+/** The voice tile's meter: a drawing of a voice speaking, not data. */
 const LEVELS = [
   0.4, 0.7, 0.5, 0.9, 0.6, 1, 0.8, 0.5, 0.7, 0.4, 0.6, 0.9, 1, 0.7, 0.5, 0.8, 0.6, 0.4, 0.7, 0.9,
   0.5, 0.6, 0.8, 0.4, 0.7, 0.5, 0.3, 0.6,
 ];
+/** How far through the line the voice has got when the beat settles. */
+const SAID = 16;
+/** The tiles' beats, staggered in reading order (stageshow: 80 to 120 ms apart). */
+const LEAD = 450;
+const STEP = 110;
 
-const tile = "flex flex-col gap-3.5 border border-[var(--pa-line)] bg-[var(--pa-ink-850)] p-7";
-const h3 = "m-0 text-2xl font-semibold";
-const body = "m-0 text-[var(--pa-text-soft)]";
+type Beat = { on: boolean };
+const BEFORE: Beat = { on: false };
+const AFTER: Beat = { on: true };
+const beat = (i: number) => async (a: Act<Beat>) => {
+  await a.wait(LEAD + i * STEP);
+  a.set({ on: true });
+  await a.wait(4000);
+};
+const BEATS = [beat(0), beat(1), beat(2)];
+
+const noChange = () => () => {};
+/** Whether the page may move: not in Lite mode, not with reduced motion (the stages show their still). */
+const useMoving = () =>
+  useSyncExternalStore(
+    noChange,
+    () => !stillPage(),
+    () => false,
+  );
+
+function Picture({
+  i,
+  width,
+  height,
+  compact,
+  className,
+  children,
+}: {
+  i: number;
+  width: number;
+  height: number;
+  compact?: { below: number; width: number; height: number };
+  className: string;
+  children: (s: Beat) => ReactNode;
+}) {
+  const moving = useMoving();
+  return (
+    <Stage<Beat>
+      width={width}
+      height={height}
+      compact={compact}
+      initial={BEFORE}
+      poster={AFTER}
+      script={moving ? BEATS[i] : undefined}
+      play="once"
+      theme="dark"
+      tokens={STAGE_LOOK}
+      className={`pa-bento-pic ${className}`}
+    >
+      {(s) => children(s)}
+    </Stage>
+  );
+}
+
+function Copy({ title, about }: { title: string; about: string }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="m-0 text-2xl font-semibold">{title}</h3>
+      <p className="m-0 text-[var(--pa-text-soft)]">{about}</p>
+    </div>
+  );
+}
+
+const tile =
+  "flex min-w-0 flex-col gap-5 overflow-hidden border border-[var(--pa-line)] bg-[var(--pa-ink-850)] p-7";
 
 /**
- * "Everything a real lab gives you" (Main.dc.html, the feature bento). Each tile names something
- * the lab does today; its numbers are the physics' (the graph, from the pendulum's period) or the
- * lab's own settings (the exam's time).
+ * "Everything you need for the practical, in one tab" (Main.dc.html, the features grid), as
+ * stageshow product shots of the lab's own pieces.
  */
 export function Bento({ data }: { data: BentoData }) {
-  const root = useRef<HTMLDivElement>(null);
   const [colour, setColour] = useState(true);
-  const [left, setLeft] = useState(data.examMinutes * 60);
-  const [online, setOnline] = useState(true);
-
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const sync = () => setOnline(navigator.onLine);
-    sync();
-    window.addEventListener("online", sync);
-    window.addEventListener("offline", sync);
-    let timer: ReturnType<typeof setInterval> | undefined;
-    let seen: IntersectionObserver | undefined;
-    if (stillPage()) el.dataset.still = "true";
-    else {
-      seen = new IntersectionObserver(([entry]) => {
-        const on = entry?.isIntersecting ?? false;
-        el.dataset.playing = String(on);
-        clearInterval(timer);
-        if (on)
-          timer = setInterval(() => setLeft((s) => (s > 0 ? s - 1 : data.examMinutes * 60)), 1000);
-      });
-      seen.observe(el);
-    }
-    return () => {
-      window.removeEventListener("online", sync);
-      window.removeEventListener("offline", sync);
-      seen?.disconnect();
-      clearInterval(timer);
-    };
-  }, [data.examMinutes]);
-
-  const mm = String(Math.floor(left / 60)).padStart(2, "0");
-  const ss = String(left % 60).padStart(2, "0");
-  const pal = colour ? graphPalette.colour : graphPalette.mono;
-  const { points, slope, intercept, g } = data.graph;
-  const X = (l: number) => 24 + ((l - 0.4) / 0.65) * 190;
-  const Y = (v: number) => 116 - ((v - 1.5) / 2.8) * 108;
-  const line = (l: number) => slope * l + intercept;
-  const a = [X(0.55), Y(line(0.55))] as const;
-  const b = [X(0.95), Y(line(0.95))] as const;
-  let grid = "";
-  for (let x = 24; x <= 214; x += 9.5) grid += `M${x.toFixed(1)} 8V116`;
-  for (let y = 8; y <= 116; y += 9) grid += `M24 ${y.toFixed(1)}H214`;
+  const { slope, g } = data.graph;
   const segment = (on: boolean) =>
     `px-3 py-1.5 text-sm font-medium ${on ? "bg-[var(--pa-text)] text-[var(--pa-ink-950)]" : "bg-transparent text-[var(--pa-text-soft)]"} focus-visible:outline-2 focus-visible:outline-offset-[2px] focus-visible:outline-[var(--pa-accent)]`;
 
   return (
-    <div ref={root} data-playing="false" className="grid grid-cols-1 gap-4 min-[901px]:grid-cols-3">
-      <div className={`${tile} min-[901px]:col-span-2 flex-row flex-wrap items-center gap-6`}>
-        <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-2.5">
-          <h3 className={h3}>{t("landing.bento.voice")}</h3>
-          <p className={body}>{t("landing.bento.voice.about")}</p>
-        </div>
-        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-3.5 border border-[var(--pa-line)] bg-[var(--pa-ink-950)] p-[18px]">
-          <div className="flex h-12 items-end gap-1" aria-hidden="true">
-            {LEVELS.map((v, i) => (
-              <span
-                key={i}
-                className="pa-bar flex-1"
-                style={{
-                  height: Math.round(v * 48),
-                  background: i < 16 ? "var(--pa-accent)" : "var(--pa-line-strong)",
-                  animationDelay: `${(i * 0.07).toFixed(2)}s`,
-                }}
-              />
-            ))}
+    <div className="grid grid-cols-1 gap-4 min-[901px]:grid-cols-3">
+      <section id="research" className={`${tile} min-[901px]:col-span-2 pb-0`}>
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <div className="max-w-[30em]">
+            <Copy title={t("landing.bento.results")} about={t("landing.bento.results.about")} />
           </div>
-          <span className="text-[15px]">
-            “
-            {emphasis(t("experiments.simple-pendulum.measure.start")).map((part, i) =>
-              part.strong ? <b key={i}>{part.text}</b> : <span key={i}>{part.text}</span>,
-            )}
-            ”
-          </span>
+          <div className="flex flex-col items-start gap-2">
+            <div
+              role="group"
+              aria-label={t("landing.bento.colours")}
+              className="inline-flex border border-[var(--pa-line-strong)]"
+            >
+              <button
+                type="button"
+                aria-pressed={colour}
+                onClick={() => setColour(true)}
+                className={segment(colour)}
+              >
+                {t("landing.bento.colour")}
+              </button>
+              <button
+                type="button"
+                aria-pressed={!colour}
+                onClick={() => setColour(false)}
+                className={segment(!colour)}
+              >
+                {t("landing.bento.mono")}
+              </button>
+            </div>
+            <span className="font-mono text-xs text-[var(--pa-text-muted)]">
+              PNG · SVG · PDF · CSV · XLSX
+            </span>
+          </div>
         </div>
-      </div>
-
-      <div className={tile}>
-        <h3 className={h3}>{t("landing.bento.offline")}</h3>
-        <p className={body}>{t("landing.bento.offline.about")}</p>
-        <p
-          role="status"
-          data-online={online}
-          className="m-0 flex items-center gap-2.5 self-start border border-[var(--pa-line-strong)] px-3 py-2 text-sm"
+        <div
+          role="img"
+          aria-label={t("landing.bento.results.graph", {
+            colour: t(colour ? "landing.bento.colour" : "landing.bento.mono"),
+            slope: slope.toFixed(2),
+            g: g.toFixed(2),
+          })}
+          className="-mx-7 mt-auto"
         >
-          <span
-            className="size-2 rounded-full"
-            style={{ background: online ? "var(--pa-topic-measurement)" : "var(--pa-warn)" }}
+          <Picture
+            i={0}
+            width={760}
+            height={250}
+            compact={{ below: 520, width: 358, height: 230 }}
+            className="pa-bento-results"
+          >
+            {(s) => <GraphSheet data={data} colour={colour} on={s.on} />}
+          </Picture>
+        </div>
+      </section>
+
+      <section className={tile}>
+        <Copy title={t("landing.bento.offline")} about={t("landing.bento.offline.about")} />
+        <Connection />
+      </section>
+
+      <section className={`${tile} pb-0`}>
+        <Copy title={t("landing.bento.voice")} about={t("landing.bento.voice.about")} />
+        <div className="-mx-7 mt-auto" aria-hidden="true">
+          <Picture i={1} width={380} height={170} className="pa-bento-voice">
+            {(s) => (
+              <div className="pa-voice" data-on={s.on || undefined}>
+                <div className="pa-voice-meter">
+                  {LEVELS.map((v, i) => (
+                    <span
+                      key={i}
+                      data-said={i < SAID || undefined}
+                      style={{
+                        height: Math.round(v * 44),
+                        transitionDelay: `${i < SAID ? i * 70 : 0}ms`,
+                      }}
+                    />
+                  ))}
+                </div>
+                <p className="pa-voice-line">
+                  “
+                  {emphasis(t("experiments.simple-pendulum.measure.start")).map((part, i) =>
+                    part.strong ? <b key={i}>{part.text}</b> : <span key={i}>{part.text}</span>,
+                  )}
+                  ”
+                </p>
+              </div>
+            )}
+          </Picture>
+        </div>
+      </section>
+
+      <section className={`${tile} pb-0`}>
+        <Copy title={t("landing.bento.snapshots")} about={t("landing.bento.snapshots.about")} />
+        <div className="-mx-7 mt-auto" aria-hidden="true">
+          <Picture i={2} width={380} height={170} className="pa-bento-snaps">
+            {(s) => (
+              <div className="pa-snaps" data-on={s.on || undefined}>
+                <span className="pa-snap" data-n="1" />
+                <span className="pa-snap" data-n="2" />
+                <span className="pa-snap pa-snap-top">
+                  <span className="pa-snap-head">
+                    <b>{t("landing.bento.snapshots.fig")}</b>
+                    <span>{t("landing.bento.snapshots.caption")}</span>
+                  </span>
+                  <span className="pa-snap-art">
+                    <Bar w="62%" h={8} tone={4} />
+                    <Bar w="44%" h={8} tone={3} />
+                    <Bar w="54%" h={8} tone={3} />
+                  </span>
+                  <span className="pa-snap-mark">
+                    <Logo size={10} />
+                    Physics Anatomy
+                  </span>
+                </span>
+              </div>
+            )}
+          </Picture>
+        </div>
+      </section>
+
+      <section className={tile}>
+        <Copy title={t("landing.bento.exam")} about={t("landing.bento.exam.about")} />
+        <Countdown minutes={data.examMinutes} />
+      </section>
+    </div>
+  );
+}
+
+/** The T² against l sheet: the model's six points land, the fit line draws, g rolls in. */
+function GraphSheet({ data, colour, on }: { data: BentoData; colour: boolean; on: boolean }) {
+  const pal = colour ? graphPalette.colour : graphPalette.mono;
+  const { points, slope, intercept, g } = data.graph;
+  const X = (l: number) => 40 + ((l - 0.4) / 0.65) * 380;
+  const Y = (v: number) => 196 - ((v - 1.5) / 2.8) * 176;
+  const line = (l: number) => slope * l + intercept;
+  const a = [X(0.55), Y(line(0.55))] as const;
+  const b = [X(0.95), Y(line(0.95))] as const;
+  let grid = "";
+  for (let x = 40; x <= 420; x += 19) grid += `M${x} 20V196`;
+  for (let y = 20; y <= 196; y += 16) grid += `M40 ${y}H420`;
+  return (
+    <div className="pa-sheet" data-on={on || undefined}>
+      <svg viewBox="0 0 440 214" className="pa-sheet-graph" aria-hidden="true">
+        <path d={grid} stroke={pal.gridMinor} strokeWidth="0.6" fill="none" />
+        <path d="M40 20 V196 H420" stroke={pal.frame} strokeWidth="1" fill="none" />
+        <polyline
+          className="pa-sheet-triangle"
+          points={`${a[0]},${a[1]} ${b[0]},${a[1]} ${b[0]},${b[1]} ${a[0]},${a[1]}`}
+          fill={colour ? "color-mix(in srgb, var(--pa-topic-light) 14%, transparent)" : "none"}
+          stroke={pal.triangle}
+          strokeWidth="1"
+          strokeDasharray="3 2"
+        />
+        <line
+          className="pa-sheet-fit"
+          pathLength={1}
+          x1={X(0.45)}
+          y1={Y(line(0.45))}
+          x2={X(1.03)}
+          y2={Y(line(1.03))}
+          stroke={pal.fit}
+          strokeWidth="2"
+        />
+        {points.map((p, i) => (
+          <circle
+            key={p.x}
+            className="pa-sheet-point"
+            style={{ transitionDelay: `${i * 90}ms` }}
+            cx={X(p.x)}
+            cy={Y(p.y)}
+            r="4"
+            fill={colour ? pal.point : graphPalette.mono.paper}
+            stroke={pal.point}
+            strokeWidth="1"
           />
-          {t(online ? "landing.bento.online" : "landing.bento.offlineNow")}
-        </p>
-      </div>
-
-      <div className={tile}>
-        <h3 className={h3}>{t("landing.bento.snapshots")}</h3>
-        <p className={body}>{t("landing.bento.snapshots.about")}</p>
-        <div className="relative h-[120px]" aria-hidden="true">
-          <div className="absolute left-[30px] top-[18px] h-24 w-[150px] -rotate-[8deg] bg-[var(--pa-text-soft)]" />
-          <div className="absolute left-[60px] top-2 h-24 w-[150px] rotate-[4deg] bg-[var(--pa-text)]" />
-          <div className="absolute left-[90px] top-1 box-border flex h-[104px] w-40 flex-col justify-between bg-white px-2.5 py-2 text-[11px] text-[var(--pa-on-paper)]">
-            <span className="flex justify-between">
-              <b>{t("landing.bento.snapshots.fig")}</b>
-              <span>{t("landing.bento.snapshots.caption")}</span>
-            </span>
-            <svg width="60" height="40" viewBox="0 0 60 40">
-              <line x1="10" y1="2" x2="10" y2="38" stroke="currentColor" strokeWidth="2" />
-              <line x1="10" y1="6" x2="38" y2="6" stroke="currentColor" strokeWidth="2" />
-              <line x1="38" y1="6" x2="44" y2="30" stroke="currentColor" />
-              <circle cx="45" cy="32" r="4" fill="var(--pa-accent)" />
-            </svg>
-            <span className="flex items-center gap-1 text-[var(--pa-on-paper-muted)]">
-              <Logo size={10} />
-              Physics Anatomy
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div className={tile}>
-        <h3 className={h3}>{t("landing.bento.exam")}</h3>
-        <p className={body}>{t("landing.bento.exam.about")}</p>
-        <span className="font-mono text-[44px] leading-none" aria-hidden="true">
-          {mm}:{ss}
+        ))}
+        <text x="230" y="211" textAnchor="middle" fontSize="10" fill={pal.label}>
+          l / m
+        </text>
+        <text
+          x="16"
+          y="108"
+          textAnchor="middle"
+          fontSize="10"
+          fill={pal.label}
+          transform="rotate(-90 16 108)"
+        >
+          T² / s²
+        </text>
+      </svg>
+      <div className="pa-sheet-result">
+        <span className="pa-sheet-label">g</span>
+        <span className="pa-sheet-value">
+          <Roll delay={on ? 900 : 0}>{on ? g.toFixed(2) : "–"}</Roll>
         </span>
-        <span className="text-[13px] text-[var(--pa-text-muted)]">
-          {t("landing.bento.exam.time", { minutes: data.examMinutes })}
+        <span className="pa-sheet-unit">m s⁻²</span>
+        <span className="pa-sheet-slope">
+          {t("landing.bento.slope", { slope: slope.toFixed(2) })}
         </span>
       </div>
+    </div>
+  );
+}
 
-      <div id="research" className={tile}>
-        <h3 className={h3}>{t("landing.bento.results")}</h3>
-        <p className={body}>{t("landing.bento.results.about")}</p>
-        <div className="bg-white p-2.5">
-          <svg
-            viewBox="0 0 220 132"
-            width={220}
-            height={132}
-            className="block h-auto w-full"
-            role="img"
-            aria-label={t("landing.bento.results.graph", {
-              colour: t(colour ? "landing.bento.colour" : "landing.bento.mono"),
-              slope: slope.toFixed(2),
-              g: g.toFixed(2),
-            })}
-          >
-            <path d={grid} stroke={pal.gridMinor} strokeWidth="0.6" fill="none" />
-            <path d="M24 8 V116 H214" stroke={pal.frame} strokeWidth="1" fill="none" />
-            <polyline
-              points={`${a[0]},${a[1]} ${b[0]},${a[1]} ${b[0]},${b[1]} ${a[0]},${a[1]}`}
-              fill={colour ? "color-mix(in srgb, var(--pa-topic-light) 14%, transparent)" : "none"}
-              stroke={pal.triangle}
-              strokeWidth="1"
-              strokeDasharray="3 2"
-            />
-            <line
-              x1={X(0.45)}
-              y1={Y(line(0.45))}
-              x2={X(1.03)}
-              y2={Y(line(1.03))}
-              stroke={pal.fit}
-              strokeWidth="1.6"
-            />
-            {points.map((p) => (
-              <circle
-                key={p.x}
-                cx={X(p.x)}
-                cy={Y(p.y)}
-                r="3"
-                fill={colour ? pal.point : graphPalette.mono.paper}
-                stroke={pal.point}
-                strokeWidth="0.8"
-              />
-            ))}
-            <text
-              x="119"
-              y="129"
-              textAnchor="middle"
-              fontFamily="var(--font-geist-mono), monospace"
-              fontSize="8"
-              fill={pal.label}
-            >
-              l / m
-            </text>
-            <text
-              x="8"
-              y="62"
-              textAnchor="middle"
-              fontFamily="var(--font-geist-mono), monospace"
-              fontSize="8"
-              fill={pal.label}
-              transform="rotate(-90 8 62)"
-            >
-              T² / s²
-            </text>
-          </svg>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div
-            role="group"
-            aria-label={t("landing.bento.colours")}
-            className="inline-flex border border-[var(--pa-line-strong)]"
-          >
-            <button
-              type="button"
-              aria-pressed={colour}
-              onClick={() => setColour(true)}
-              className={segment(colour)}
-            >
-              {t("landing.bento.colour")}
-            </button>
-            <button
-              type="button"
-              aria-pressed={!colour}
-              onClick={() => setColour(false)}
-              className={segment(!colour)}
-            >
-              {t("landing.bento.mono")}
-            </button>
-          </div>
-          <span className="font-mono text-xs text-[var(--pa-text-muted)]">
-            PNG · SVG · PDF · CSV · XLSX
-          </span>
-        </div>
-      </div>
+/** The real connection, in the lab's own status words. */
+function Connection() {
+  const [online, setOnline] = useState(true);
+  useEffect(() => {
+    const sync = () => setOnline(navigator.onLine);
+    sync();
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    return () => {
+      window.removeEventListener("online", sync);
+      window.removeEventListener("offline", sync);
+    };
+  }, []);
+  return (
+    <p role="status" data-online={online} className="m-0 mt-auto flex flex-col gap-2">
+      <span className="flex items-center gap-3 font-display text-[56px] font-extrabold leading-none tracking-[-0.03em]">
+        <span
+          aria-hidden="true"
+          className="size-3 shrink-0"
+          style={{ background: online ? "var(--pa-topic-measurement)" : "var(--pa-warn)" }}
+        />
+        {t(online ? "landing.bento.online.short" : "landing.bento.offline.short")}
+      </span>
+      <span className="text-[13px] text-[var(--pa-text-muted)]">
+        {t(online ? "landing.bento.online" : "landing.bento.offlineNow")}
+      </span>
+    </p>
+  );
+}
+
+/** The paper's own time, counting down while the tile is on screen (never in Lite mode). */
+function Countdown({ minutes }: { minutes: number }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [left, setLeft] = useState(minutes * 60);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || stillPage()) return;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const seen = new IntersectionObserver(([entry]) => {
+      clearInterval(timer);
+      if (entry?.isIntersecting)
+        timer = setInterval(() => setLeft((s) => (s > 0 ? s - 1 : minutes * 60)), 1000);
+    });
+    seen.observe(el);
+    return () => {
+      seen.disconnect();
+      clearInterval(timer);
+    };
+  }, [minutes]);
+  const mm = String(Math.floor(left / 60)).padStart(2, "0");
+  const ss = String(left % 60).padStart(2, "0");
+  return (
+    <div ref={box} className="mt-auto flex flex-col gap-2">
+      <span className="font-mono text-[64px] leading-none tabular-nums" aria-hidden="true">
+        {mm}:{ss}
+      </span>
+      <span className="text-[13px] text-[var(--pa-text-muted)]">
+        {t("landing.bento.exam.time", { minutes })}
+      </span>
     </div>
   );
 }

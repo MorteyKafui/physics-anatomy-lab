@@ -249,9 +249,9 @@ test.describe("the feature bento", () => {
   test("the connection tile shows the real connection", async ({ page, context }) => {
     await page.goto(WEB);
     const tile = page.locator("[data-online]");
-    await expect(tile).toHaveText("Online: your work is kept on this device");
+    await expect(tile).toContainText("Online: your work is kept on this device");
     await context.setOffline(true);
-    await expect(tile).toHaveText("Offline: the lab keeps working");
+    await expect(tile).toContainText("Offline: the lab keeps working");
     await context.setOffline(false);
   });
 
