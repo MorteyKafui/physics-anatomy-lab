@@ -46,32 +46,25 @@ const thermometer = figure(
       A.slab(pad, -4, 4, { name: "stand.pad", ground: true }, 4),
     ]);
     const F = G.frameAlong([-70, 0, 4], [1, 0, 0]);
+    // A plain glass stem (a cylinder) and a round bulb: light to draw, as a shelf tile needs.
     const stem = [
-      [0, 3.6, 1],
-      [6, 4],
+      [0, 4],
       [140, 4],
-      [143, 3.2, 1],
-      [144, 0, 1],
     ];
     const scale = [];
-    for (let s = 20; s <= 130; s += 5) scale.push(G.arcOf(F, s, 4, P, { from: 0.9, to: 2.2 }));
+    for (let s = 20; s <= 130; s += 10) scale.push(G.arcOf(F, s, 4, P, { from: 0.9, to: 2.2 }));
     put(
       "glass.stem",
       G.pointOf(F, 70, 0, 0),
-      S(G.solidOf(stem, F, P), { tone: "hi" }) + Ln(scale.join(""), { tone: "lo" }),
+      S(G.disc(0, 140, 4, F, P), { tone: "hi" }) + Ln(scale.join(""), { tone: "lo" }),
       [A.solid(F, stem, { name: "glass.stem" })],
     );
-    const bulb = [
-      [-12, 0, 1],
-      [-10, 3.4, 1],
-      [-4, 4.2, 1],
-      [0, 3.6, 1],
-    ];
+    const bulbAt = G.pointOf(F, -4, 0, 0);
     put(
       "glass.bulb",
-      G.pointOf(F, -6, 0, 0),
-      S(G.solidOf(bulb, F, P), { tone: "hi", className: "pa-mercury" }),
-      [A.solid(F, bulb, { name: "glass.bulb" })],
+      bulbAt,
+      S(G.sphereOf(bulbAt, 4, P, { steps: 24 }), { tone: "hi", className: "pa-mercury" }),
+      [A.ball(bulbAt, 4, { name: "glass.bulb" })],
     );
   },
 );
@@ -89,7 +82,7 @@ const beaker = figure(
       [0, 0],
       [0, 28],
       [76, 28],
-      [78, 29.5, 1],
+      [78, 29.5],
     ];
     const marks = [20, 35, 50, 65].map((s) => G.arcOf(F, s, 28, P, { from: 0.2, to: 1.1 }));
     put(
@@ -128,11 +121,11 @@ const spring = figure(
     const front = [];
     const back = [];
     const turns = 14;
-    const steps = turns * 24;
+    const steps = turns * 12;
     let run = [];
     let near = null;
     for (let i = 0; i <= steps; i++) {
-      const a = (i / 24) * 2 * Math.PI;
+      const a = (i / 12) * 2 * Math.PI;
       const p = [5 * Math.cos(a), 5 * Math.sin(a), 138.4 - (68.4 * i) / steps];
       const isNear = Math.cos(a) * V[0] + Math.sin(a) * V[1] >= 0;
       if (near !== null && isNear !== near) {
