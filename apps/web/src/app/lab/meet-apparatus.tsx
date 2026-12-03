@@ -172,26 +172,28 @@ export function MeetApparatus({
               className="max-h-full w-auto"
             />
           </div>
-          <dl className="flex flex-col gap-2 text-sm">
-            <dt className="text-muted-foreground">{t("experiments.simple-pendulum.meet.for")}</dt>
-            <dd>{t(`${P}.${part}.what` as MessageKey, whatParams)}</dd>
-            <dt className="text-muted-foreground">
-              {t("experiments.simple-pendulum.meet.handle")}
-            </dt>
-            <dd>{t(`${P}.${part}.handle` as MessageKey)}</dd>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <dt className="text-muted-foreground">
-                  {t("experiments.simple-pendulum.meet.least")}
-                </dt>
-                <dd>{least}</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">
-                  {t("experiments.simple-pendulum.meet.symbol")}
-                </dt>
-                <dd>{t(`${P}.${part}.symbol` as MessageKey)}</dd>
-              </div>
+          <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+            <div className="col-span-2">
+              <dt className="text-muted-foreground">{t("experiments.simple-pendulum.meet.for")}</dt>
+              <dd>{t(`${P}.${part}.what` as MessageKey, whatParams)}</dd>
+            </div>
+            <div className="col-span-2">
+              <dt className="text-muted-foreground">
+                {t("experiments.simple-pendulum.meet.handle")}
+              </dt>
+              <dd>{t(`${P}.${part}.handle` as MessageKey)}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">
+                {t("experiments.simple-pendulum.meet.least")}
+              </dt>
+              <dd>{least}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">
+                {t("experiments.simple-pendulum.meet.symbol")}
+              </dt>
+              <dd>{t(`${P}.${part}.symbol` as MessageKey)}</dd>
             </div>
           </dl>
           <Button className="self-start" onClick={() => (next ? choose(next) : onDone?.())}>

@@ -60,3 +60,6 @@ loadtest/results/
 .claude/skills/ui-sdk/
 .agents/
 
+# Anatomy figures: the built pages and screenshots come from each figure's build.mjs
+packages/apparatus/figures/*/*.html
+packages/apparatus/figures/*/shots/

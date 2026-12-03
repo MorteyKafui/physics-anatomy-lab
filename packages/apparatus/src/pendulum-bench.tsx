@@ -50,6 +50,13 @@ export interface PendulumBenchProps {
   rule?: boolean;
   /** A part to light, as the part cards and the coach do. */
   highlight?: PendulumPart | "rule";
+  /**
+   * Which layer to draw: everything (the default), the still parts only, or only what moves (the
+   * thread, the bob, the stopwatch's display). The lab lays a moving layer over a still one, so a
+   * frame of the swing repaints a few shapes, not the whole apparatus (master plan, "Performance
+   * budgets": 30 fps on the benchmark phone).
+   */
+  layer?: "all" | "still" | "moving";
   /** Where to place the figure inside another drawing (a nested svg), in that drawing's units. */
   place?: { x: number; y: number; width: number; height: number };
 }
@@ -134,11 +141,12 @@ const visible = (item: PendulumArtItem, shown: Shown) =>
   shown.has(item.part) && !(item.unless && shown.has(item.unless));
 
 const ITEMS = PENDULUM_ART.items;
-const THREAD_AT = ITEMS.findIndex((i) => i.slot === "thread");
-const BOB_AT = ITEMS.findIndex((i) => i.slot === "bob");
-const BEFORE = ITEMS.slice(0, THREAD_AT);
-const BETWEEN = ITEMS.slice(THREAD_AT + 1, BOB_AT);
-const AFTER = ITEMS.slice(BOB_AT + 1);
+/** The two slots, in the painter's order the build settled (either may come first). */
+const SLOTS = ITEMS.flatMap((item, i) => (item.slot ? [{ slot: item.slot, at: i }] : []));
+const [FIRST, SECOND] = SLOTS as [(typeof SLOTS)[number], (typeof SLOTS)[number]];
+const BEFORE = ITEMS.slice(0, FIRST.at);
+const BETWEEN = ITEMS.slice(FIRST.at + 1, SECOND.at);
+const AFTER = ITEMS.slice(SECOND.at + 1);
 
 /**
  * The parts that never move, drawn once for each set of parts on the bench: a frame of the swing
@@ -185,7 +193,10 @@ export function PendulumBench({
   rule,
   highlight,
   place,
+  layer = "all",
 }: PendulumBenchProps) {
+  const still = layer !== "moving";
+  const moving = layer !== "still";
   const a = assembly;
   const has = (p: keyof Assembly) => a[p] !== undefined;
   const pivot = pivotOf(a);
@@ -211,6 +222,36 @@ export function PendulumBench({
         ? { x: bob.x + BOB_R + 10, y: bob.y + 4 }
         : pt(PENDULUM_ART.letters[part]!);
 
+  const threadNode = moving && has("thread") && (
+    <g data-part="thread" data-lit={highlight === "thread" ? "" : undefined}>
+      <path
+        className="pa-mark"
+        d={`M${rest.x - ALONG[0] * mark},${rest.y - ALONG[1] * mark}L${rest.x + ALONG[0] * mark},${rest.y + ALONG[1] * mark}`}
+      />
+      {a.thread === "clamp-arm" && (
+        <ellipse className="pa-thread" cx={pivot.x} cy={pivot.y - 1} rx={4} ry={2} fill="none" />
+      )}
+      <path
+        className="pa-thread"
+        d={`M${pivot.x},${pivot.y}L${has("bob") ? top.x : rest.x},${has("bob") ? top.y : rest.y}`}
+      />
+    </g>
+  );
+  const bobNode = moving && has("bob") && (
+    <g data-part="bob" className="pa-bob" data-lit={highlight === "bob" ? "" : undefined}>
+      <circle cx={bob.x} cy={bob.y} r={BOB_R} className="pa-bob-body" />
+      <circle
+        cx={bob.x - BOB_R * 0.32}
+        cy={bob.y - BOB_R * 0.36}
+        r={BOB_R * 0.38}
+        className="pa-bob-light"
+      />
+      <circle cx={bob.x} cy={bob.y} r={BOB_R} className="pa-bob-edge" />
+      <circle cx={top.x} cy={top.y} r={1.1} className="pa-bob-hook" />
+    </g>
+  );
+  const slotNode = (slot: "thread" | "bob") => (slot === "thread" ? threadNode : bobNode);
+
   return (
     <svg
       viewBox={viewBox}
@@ -233,45 +274,12 @@ export function PendulumBench({
           }
         : {})}
     >
-      <Static items={BEFORE} shown={shown} highlight={highlight} />
-      {has("thread") && (
-        <g data-part="thread" data-lit={highlight === "thread" ? "" : undefined}>
-          <path
-            className="pa-mark"
-            d={`M${rest.x - ALONG[0] * mark},${rest.y - ALONG[1] * mark}L${rest.x + ALONG[0] * mark},${rest.y + ALONG[1] * mark}`}
-          />
-          {a.thread === "clamp-arm" && (
-            <ellipse
-              className="pa-thread"
-              cx={pivot.x}
-              cy={pivot.y - 1}
-              rx={4}
-              ry={2}
-              fill="none"
-            />
-          )}
-          <path
-            className="pa-thread"
-            d={`M${pivot.x},${pivot.y}L${has("bob") ? top.x : rest.x},${has("bob") ? top.y : rest.y}`}
-          />
-        </g>
-      )}
-      <Static items={BETWEEN} shown={shown} highlight={highlight} />
-      {has("bob") && (
-        <g data-part="bob" className="pa-bob" data-lit={highlight === "bob" ? "" : undefined}>
-          <circle cx={bob.x} cy={bob.y} r={BOB_R} className="pa-bob-body" />
-          <circle
-            cx={bob.x - BOB_R * 0.32}
-            cy={bob.y - BOB_R * 0.36}
-            r={BOB_R * 0.38}
-            className="pa-bob-light"
-          />
-          <circle cx={bob.x} cy={bob.y} r={BOB_R} className="pa-bob-edge" />
-          <circle cx={top.x} cy={top.y} r={1.1} className="pa-bob-hook" />
-        </g>
-      )}
-      <Static items={AFTER} shown={shown} highlight={highlight} />
-      {has("watch") && (
+      {still && <Static items={BEFORE} shown={shown} highlight={highlight} />}
+      {slotNode(FIRST.slot)}
+      {still && <Static items={BETWEEN} shown={shown} highlight={highlight} />}
+      {slotNode(SECOND.slot)}
+      {still && <Static items={AFTER} shown={shown} highlight={highlight} />}
+      {moving && has("watch") && (
         <text
           className="pa-lcd-text"
           transform={PENDULUM_ART.lcd}
@@ -282,7 +290,7 @@ export function PendulumBench({
           {stopwatchSeconds.toFixed(2)}
         </text>
       )}
-      {markLabel !== undefined && has("thread") && (
+      {moving && markLabel !== undefined && has("thread") && (
         <text x={rest.x - 22} y={rest.y + 5} textAnchor="end" fontSize={16} className="pa-label">
           {markLabel}
         </text>
@@ -292,6 +300,8 @@ export function PendulumBench({
         <g className="pa-letters">
           {(Object.entries(letters) as [PendulumPart | "rule", string][])
             .filter(([part]) => (part === "rule" ? showRule : a[part] !== undefined))
+            // The thread's and the bob's letters move with them.
+            .filter(([part]) => (part === "thread" || part === "bob" ? moving : still))
             .map(([part, letter]) => {
               const at = letterAt(part);
               return pins ? (
@@ -325,7 +335,7 @@ export function PendulumBench({
         </g>
       )}
       {/* Where the part being placed can go */}
-      {lit.map((s) => {
+      {(still ? lit : []).map((s) => {
         const p = slotPoint(s, a, length);
         return <circle key={s} data-bench-slot={s} cx={p.x} cy={p.y} r={16} className="pa-slot" />;
       })}
