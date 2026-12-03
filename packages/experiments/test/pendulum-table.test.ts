@@ -21,6 +21,7 @@ import {
   PENDULUM_TEMPLATES,
   readingsIntoTable,
   setLength,
+  snapLength,
   stepLength,
 } from "../src";
 
@@ -37,13 +38,18 @@ const asEvents = (news: NewEvent[]): LabEvent[] =>
   news.map((e, i) => ({ ...e, id: `e${i}`, attemptId: "a", seq: i + 1, device: "d", at: i }));
 
 describe("the length of the pendulum", () => {
-  test("starts at 0.800 m and moves in 0.050 m steps between 0.400 m and 1.000 m", () => {
+  test("starts at 0.800 m and is set to the rule's 0.1 cm between 0.400 m and 1.000 m", () => {
     expect(replay(lengthProjection, attempt, [])).toBe(0.8);
     expect(stepLength(0.8, 1)).toBe(0.85);
     expect(stepLength(1.0, 1)).toBe(1.0);
     expect(stepLength(0.4, -1)).toBe(0.4);
     expect(setLength(0.8, 0.8)).toBeUndefined();
-    expect(setLength(0.8, 0.83)).toBeUndefined();
+    // Any length the metre rule can read (to 0.1 cm) within the bench's range, nothing finer.
+    expect(setLength(0.8, 0.83)).toEqual({ kind: "pendulum.set-length", data: { length: 0.83 } });
+    expect(setLength(0.8, 0.8304)).toEqual({ kind: "pendulum.set-length", data: { length: 0.83 } });
+    expect(snapLength(0.83049)).toBe(0.83);
+    expect(snapLength(0.2)).toBe(LENGTHS.min);
+    expect(snapLength(1.7)).toBe(LENGTHS.max);
     expect(setLength(0.8, 1.2)).toBeUndefined();
     const events = [setLength(0.8, 0.6)!, { kind: "pendulum.set-length", data: { length: 7 } }];
     expect(replay(lengthProjection, attempt, asEvents(events))).toBe(0.6);

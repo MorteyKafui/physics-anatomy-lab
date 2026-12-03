@@ -103,17 +103,20 @@ test("no lab mentions a step or section that is not built", async ({ page }) => 
     const text = await page.locator("body").innerText();
     expect(text, id).not.toMatch(/built (next|later)|Phase 1/);
   }
-  // The pendulum's strip starts at Build: Question, Predict and Check are not built for it.
+  // The pendulum's strip has all ten steps, as the other practicals do, and its review.
   await page.goto(LAB);
   const strip = page.getByRole("navigation", { name: "Stages" });
   await expect(strip.getByRole("button")).toHaveText([
-    /01\s*Build/,
-    /02\s*Measure/,
-    /03\s*Tabulate/,
-    /04\s*Plot/,
-    /05\s*Analyse/,
-    /06\s*Conclude/,
-    /07\s*Report/,
+    /01\s*Question/,
+    /02\s*Predict/,
+    /03\s*Build/,
+    /04\s*Check/,
+    /05\s*Measure/,
+    /06\s*Tabulate/,
+    /07\s*Plot/,
+    /08\s*Analyse/,
+    /09\s*Conclude/,
+    /10\s*Report/,
     /Review/,
   ]);
 });

@@ -49,8 +49,13 @@ export {
   PENDULUM_TEMPLATES,
   readingsIntoTable,
   setLength,
+  snapLength,
   STARTING_ROWS,
   stepLength,
+  READING_PLAN,
+  nextReading,
+  allAtOneLength,
+  tableForReadings,
 } from "./pendulum-table";
 export type { PendulumReading, PendulumTemplate } from "./pendulum-table";
 export {

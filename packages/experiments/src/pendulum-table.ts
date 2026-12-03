@@ -11,13 +11,30 @@ import { simplePendulum } from "./simple-pendulum";
  * period T = t / 20 and T², which is what the graph of T² against l needs.
  */
 
-/** The lengths the bench can be set to: 0.400 m to 1.000 m in steps of 0.050 m. */
-export const LENGTHS = { min: 0.4, max: 1.0, step: 0.05 } as const;
+/**
+ * The lengths the bench can be set to: 0.400 m to 1.000 m, to the metre rule's least count
+ * (0.1 cm). `step` is the coarse step of the quick buttons.
+ */
+export const LENGTHS = {
+  min: 0.4,
+  max: 1.0,
+  step: 0.05,
+  leastCount: METRE_RULE.resolution / 100,
+} as const;
 
 const onStep = (l: number) =>
   l >= LENGTHS.min - 1e-9 &&
   l <= LENGTHS.max + 1e-9 &&
-  Math.abs((l - LENGTHS.min) / LENGTHS.step - Math.round((l - LENGTHS.min) / LENGTHS.step)) < 1e-6;
+  Math.abs(l / LENGTHS.leastCount - Math.round(l / LENGTHS.leastCount)) < 1e-6;
+
+/** A length as the bench can take it: within the range, to the metre rule's least count. */
+export const snapLength = (l: number) =>
+  Number(
+    (
+      Math.round(Math.min(LENGTHS.max, Math.max(LENGTHS.min, l)) / LENGTHS.leastCount) *
+      LENGTHS.leastCount
+    ).toFixed(3),
+  );
 
 /** The length the bench is set to, rebuilt from events. Starts at the mockup's 0.800 m. */
 export const lengthProjection: Projection<number> = {
@@ -167,9 +184,70 @@ export function readingsIntoTable(
     const row = design.rows[i]?.id ?? newRowId();
     i += 1;
     out.push({ row, column: lengthCol.id, value: (l * toUnit).toFixed(lengthPlaces) });
-    times.slice(0, timeCols.length).forEach((t, k) => {
+    // With fewer repeat columns than timings, the latest timings are kept (tableForReadings
+    // widens the table so this does not happen).
+    times.slice(-timeCols.length).forEach((t, k) => {
       out.push({ row, column: timeCols[k]!.id, value: t.toFixed(2) });
     });
+  }
+  return out;
+}
+
+/**
+ * The readings the coach asks for, as the WASSCE question sets them: five lengths spread across
+ * the bench's range, each timed twice.
+ */
+export const READING_PLAN = {
+  lengths: [0, 1, 2, 3, 4].map((i) =>
+    Number((LENGTHS.min + ((LENGTHS.max - LENGTHS.min) * i) / 4).toFixed(3)),
+  ),
+  timings: 2,
+} as const;
+
+const same = (a: number, b: number) => Math.abs(a - b) < 1e-6;
+const timedAt = (readings: readonly PendulumReading[], l: number) =>
+  readings.filter((r) => same(r.l, l)).length;
+
+/**
+ * The next reading the coach names ("set l to 0.550 m, timing 1"): the length the bench is at if
+ * the plan still wants it, otherwise the nearest plan length not yet timed twice. Undefined once
+ * every planned length has its timings.
+ */
+export function nextReading(
+  readings: readonly PendulumReading[],
+  current: number,
+): { length: number; timing: number } | undefined {
+  const open = READING_PLAN.lengths.filter((l) => timedAt(readings, l) < READING_PLAN.timings);
+  if (open.length === 0) return undefined;
+  const length =
+    open.find((l) => same(l, current)) ??
+    [...open].sort((a, b) => Math.abs(a - current) - Math.abs(b - current))[0]!;
+  return { length, timing: timedAt(readings, length) + 1 };
+}
+
+/** True when two or more readings were all taken at one length: a graph needs several. */
+export const allAtOneLength = (readings: readonly PendulumReading[]) =>
+  readings.length >= 2 && readings.every((r) => same(r.l, readings[0]!.l));
+
+/**
+ * The table with room for every timing: when one length was timed more often than the table has
+ * repeat columns, more repeats are added, so no reading is left out. The same table if it has room.
+ */
+export function tableForReadings<T extends TableDesign>(
+  design: T,
+  readings: readonly PendulumReading[],
+): T {
+  const most = Math.max(
+    0,
+    ...[...new Set(readings.map((r) => r.l))].map((l) => timedAt(readings, l)),
+  );
+  let out: T = design;
+  for (let guard = 0; guard < 10; guard++) {
+    const cols = out.columns.filter(
+      (c) => c.kind === "time" && (c.role === "repeat" || c.role === "measured"),
+    );
+    if (cols.length >= most || cols.length === 0) break;
+    out = { ...out, ...addRepeat(out, cols.at(-1)!.id) } as T;
   }
   return out;
 }

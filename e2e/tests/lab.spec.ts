@@ -245,7 +245,7 @@ test("the step strip opens only steps the student has reached", async ({ page })
     "true",
   );
   await strip.getByRole("button", { name: /Measure/ }).click({ force: true });
-  await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
+  await expect(page.getByText("Step 1 of 10 · Question")).toBeVisible();
 });
 
 test("the stopwatch works from the keyboard", async ({ page }, info) => {
