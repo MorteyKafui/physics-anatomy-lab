@@ -10,4 +10,5 @@ node build.mjs --audit    # must end "audit passed"
 node ../../kit/scripts/lines.mjs sonometer.html   # must print "line ends: 0"
 ```
 
-The built pages and `shots/` are not committed. Proof screenshots are in `docs/proof/sim-sonometer/`.
+The built pages and `shots/` are not committed. The proof screenshots are in pull request #159
+(https://github.com/MorteyKafui/physics-anatomy-lab/pull/159).
