@@ -55,6 +55,13 @@ export const enGB = {
   "lab.coach.tips": "Tips",
   "lab.coach.done": "Done",
   "lab.coach.showMe": "Show me",
+  "lab.coach.fixForMe": "Fix it for me",
+  "lab.coach.secondTry": "Second try. You can let the coach fix it.",
+  "lab.coach.seeBench": "The coach's note is beside the bench.",
+  "lab.coach.fixedThread":
+    "The coach put the thread between the halves of the cork and hung the bob on it.",
+  "lab.coach.fixedTiming":
+    "The coach timed {swings} oscillations at {length} m: {t} s. The spoilt reading is gone.",
   "lab.coach.resetTryAgain": "Reset and try again",
   "lab.coach.tryAgain": "Try again",
   "lab.coach.ask": "Check my work now",

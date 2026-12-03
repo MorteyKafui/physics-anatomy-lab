@@ -128,3 +128,8 @@
 .pa-figure [data-lit] .iso-edge {
   stroke: var(--pa-accent-fill);
 }
+.pa-figure .pa-wrong {
+  fill: none;
+  stroke: var(--pa-danger-fg);
+  stroke-width: 2px;
+}

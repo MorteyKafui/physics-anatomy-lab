@@ -94,13 +94,24 @@ export async function timeFor(page: Page, seconds: number) {
   await page.getByRole("button", { name: "Stop", exact: true }).click();
 }
 
+/** The precise length control (PreciseControl board): l in centimetres, read on the metre rule. */
+export const lengthBox = (page: Page) =>
+  page.getByRole("textbox", { name: "Length l, read on the metre rule" });
+
+/** Type a length, as a student does: the value in centimetres, then Enter. */
+export async function setLengthCm(page: Page, cm: number) {
+  await lengthBox(page).fill(String(cm));
+  await lengthBox(page).press("Enter");
+  await expect(lengthBox(page)).toHaveValue(cm.toFixed(1));
+}
+
 /** Measure twice at 0.800 m and twice at 0.850 m, then go on to Tabulate. */
 export async function toTabulate(page: Page) {
   await toMeasure(page);
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 3000));
   await timeFor(page, 2);
   await timeFor(page, 2);
-  await page.getByRole("button", { name: "Make the pendulum longer" }).click();
+  await setLengthCm(page, 85);
   await timeFor(page, 2.2);
   await timeFor(page, 2.2);
   await page.getByRole("button", { name: "Finish measuring" }).click();

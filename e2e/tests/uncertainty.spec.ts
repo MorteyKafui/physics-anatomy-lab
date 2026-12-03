@@ -1,7 +1,15 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-import { finishPlotting, LAB, results, tabulateToPlot, timeFor, toMeasure } from "./walk";
+import {
+  finishPlotting,
+  LAB,
+  results,
+  tabulateToPlot,
+  timeFor,
+  toMeasure,
+  setLengthCm,
+} from "./walk";
 
 const serious = async (page: Page) => {
   const { violations } = await new AxeBuilder({ page })
@@ -19,9 +27,9 @@ async function toPlot(page: Page) {
   await toMeasure(page);
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 3000));
   for (const s of [35.9, 35.88]) await timeFor(page, s);
-  await page.getByRole("button", { name: "Make the pendulum longer" }).click();
+  await setLengthCm(page, 85);
   for (const s of [36.99, 37.0]) await timeFor(page, s);
-  await page.getByRole("button", { name: "Make the pendulum longer" }).click();
+  await setLengthCm(page, 90);
   for (const s of [38.05, 38.1]) await timeFor(page, s);
   await page.getByRole("button", { name: "Finish measuring" }).click();
   await tabulateToPlot(page);

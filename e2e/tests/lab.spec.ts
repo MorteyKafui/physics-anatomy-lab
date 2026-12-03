@@ -2,7 +2,14 @@ import AxeBuilder from "@axe-core/playwright";
 import { countFromOneErrorPercent } from "@pa/experiments";
 import { expect, test, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
-import { finishPlotting, pastCheck, pastIntro, pickApparatus } from "./walk";
+import {
+  finishPlotting,
+  lengthBox,
+  pastCheck,
+  pastIntro,
+  pickApparatus,
+  setLengthCm,
+} from "./walk";
 
 const LAB = `${WEB}/lab/simple-pendulum`;
 
@@ -199,6 +206,28 @@ test("a thread tied round the clamp is caught when building ends, and can be let
   await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
 });
 
+test("the coach marks a wrong action on the bench at once, and fixes it from the second try", async ({
+  page,
+}) => {
+  await toBuild(page);
+  for (const [part, slot] of BUILD_ORDER.slice(0, 4)) await put(page, part, slot);
+  await put(page, "Thread", "Put the thread round the clamp arm");
+  // Marked at once: the card beside the bench and a red ring where the thread was tied.
+  const card = page.locator("[data-bench-coach]");
+  await expect(card).toContainText("The thread is tied round the clamp");
+  await expect(page.locator('circle[data-wrong="clamp-arm"]')).toBeVisible();
+  await expect(card.getByRole("button", { name: "Fix it for me" })).toHaveCount(0);
+  for (const [part, slot] of BUILD_ORDER.slice(5)) await put(page, part, slot);
+  // The second try, at Finish building: now the coach offers to fix it.
+  await page.getByRole("button", { name: "Finish building" }).click();
+  await expect(card).toContainText("Second try. You can let the coach fix it.");
+  await card.getByRole("button", { name: "Fix it for me" }).click();
+  await expect(page.locator('circle[data-wrong="clamp-arm"]')).toHaveCount(0);
+  await expect(tray(page).getByRole("status")).toContainText("The coach put the thread");
+  await page.getByRole("button", { name: "Finish building" }).click();
+  await expect(page.getByText("Everything is right. Next, take the readings.")).toBeVisible();
+});
+
 test("taking the thread off clears the coach's card", async ({ page }) => {
   await toBuild(page);
   await buildWithThreadOnClamp(page);
@@ -309,7 +338,7 @@ async function toTabulate(page: Page) {
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 3000));
   await timeFor(page, 2);
   await timeFor(page, 2);
-  await page.getByRole("button", { name: "Make the pendulum longer" }).click();
+  await setLengthCm(page, 85);
   await timeFor(page, 2.2);
   await timeFor(page, 2.2);
   await page.getByRole("button", { name: "Finish measuring" }).click();
@@ -330,20 +359,43 @@ test("the pendulum is timed at several lengths, each reading keeping its length"
   page,
 }) => {
   await toMeasure(page);
-  const length = page.getByRole("group", { name: "Length l" });
-  await expect(length).toContainText("0.800 m");
-  await page.getByRole("button", { name: "Make the pendulum longer" }).click();
-  await expect(length).toContainText("0.850 m");
-  await page.getByRole("button", { name: "Make the pendulum shorter" }).click();
+  // The precise control: typed, nudged by 0.1 cm and 1 cm, moved by arrow keys, snapped to 0.1 cm.
+  await expect(lengthBox(page)).toHaveValue("80.0");
+  await setLengthCm(page, 84.96);
+  await expect(lengthBox(page)).toHaveValue("85.0");
+  await page.getByRole("button", { name: "−0.1 cm" }).click();
+  await expect(lengthBox(page)).toHaveValue("84.9");
+  await lengthBox(page).press("Shift+ArrowUp");
+  await expect(lengthBox(page)).toHaveValue("85.9");
+  await setLengthCm(page, 80);
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 3000));
   await timeFor(page, 2);
-  await page.getByRole("button", { name: "Make the pendulum longer" }).click();
+  await setLengthCm(page, 85);
   await timeFor(page, 2.2);
   await expect(
     page.getByText(/^Readings: 0\.800 m: \d+\.\d{2} s · 0\.850 m: \d+\.\d{2} s$/),
   ).toBeVisible();
+  // The readings table opened at the first reading, one row per length.
+  await expect(page.locator("[data-readings-table] tbody tr")).toHaveCount(2);
   await page.reload();
-  await expect(page.getByRole("group", { name: "Length l" })).toContainText("0.850 m");
+  await expect(lengthBox(page)).toHaveValue("85.0");
+});
+
+test("the coach names the next reading, and warns when every reading is at one length", async ({
+  page,
+}) => {
+  await toMeasure(page);
+  const next = page.locator("[data-next-reading]");
+  await expect(next).toContainText("Next: set l to 0.850 m");
+  await setLengthCm(page, 85);
+  await expect(next).toContainText("Time it at 0.850 m: timing 1 of 2");
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 3000));
+  await timeFor(page, 2.2);
+  await expect(next).toContainText("timing 2 of 2");
+  await timeFor(page, 2.2);
+  await expect(next).toContainText("Next: set l to");
+  await timeFor(page, 2.2);
+  await expect(page.getByText("Every reading so far is at 0.850 m")).toBeVisible();
 });
 
 test("at Auto the standard table fills in the readings and works out t, T and T²", async ({

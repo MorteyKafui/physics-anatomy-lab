@@ -144,6 +144,7 @@ const StillBench = memo(
     a.bench.assembly === b.bench.assembly &&
     a.bench.length === b.bench.length &&
     a.bench.lit === b.bench.lit &&
+    a.bench.wrong === b.bench.wrong &&
     a.bench.label === b.bench.label &&
     a.bench.letters === b.bench.letters &&
     a.bench.highlight === b.bench.highlight,
