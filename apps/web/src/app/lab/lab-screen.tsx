@@ -1191,7 +1191,13 @@ export function LabScreen() {
               {labels && Object.keys(letters).length > 0 && (
                 <figure
                   aria-label={t("experiments.simple-pendulum.labels.key")}
-                  className="order-last flex flex-col gap-1.5 self-stretch border border-border bg-surface px-3.5 py-3 text-sm md:absolute md:top-5 md:right-6 md:order-none md:max-w-60 md:self-auto"
+                  className={cn(
+                    "order-last flex flex-col gap-1.5 self-stretch border border-border bg-surface px-3.5 py-3 text-sm",
+                    // Beside the figure while measuring; in the flow while building, so it never
+                    // covers the parts tray.
+                    !building &&
+                      "md:absolute md:top-5 md:right-6 md:order-none md:max-w-60 md:self-auto",
+                  )}
                 >
                   <figcaption className="font-semibold">
                     {t("experiments.simple-pendulum.labels.key")}

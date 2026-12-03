@@ -30,7 +30,7 @@ export const PENDULUM_ART = {
     benchEdge: [373.14, 501.09],
   } as Record<string, [number, number]>,
   letters: {
-    base: [166.36, 456.81],
+    base: [289.92, 502.59],
     rod: [309.67, 278.44],
     clamp: [289.19, 74.83],
     cork: [432.01, 118.42],
