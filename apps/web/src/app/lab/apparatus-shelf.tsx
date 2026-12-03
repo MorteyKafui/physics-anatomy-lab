@@ -1,13 +1,14 @@
 "use client";
 
-import { PendulumPartView, SHELF_ART } from "@pa/apparatus";
+import { PendulumPartView } from "@pa/apparatus/pendulum-bench";
+import { SHELF_ART } from "@pa/apparatus/shelf-art";
 import type { PendulumPart } from "@pa/experiments";
 import { t } from "@pa/i18n";
 import { cn } from "@pa/ui";
 import { CheckIcon, XIcon } from "@pa/ui/icons";
 
 import { isNeeded, SHELF, shelfName, type ShelfItem } from "./shelf-state";
-import type { ShelfDistractor } from "@pa/apparatus";
+import type { ShelfDistractor } from "@pa/apparatus/shelf-art";
 
 const P = "experiments.simple-pendulum";
 
