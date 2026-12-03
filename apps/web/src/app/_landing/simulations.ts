@@ -42,8 +42,12 @@ export const SONOMETER_SETUP = {
   /** Hanger 0.5 kg and four 0.5 kg slotted masses. */
   load: 2.5,
   pulleyLoss: 0.005,
-  /** The lengths the movable bridge can make, in metres. */
-  reach: [0.15, 0.85] as const,
+  /**
+   * The lengths the movable bridge can make, in metres: the live figure's own reach
+   * (SONOMETER_SETUP in @pa/apparatus/sonometer, which a test holds this to). Kept here so the
+   * header and cards need not load the figure's drawing.
+   */
+  reach: [0.1, 0.88] as const,
 } as const;
 
 export const RESONANCE_TUBE_SETUP: { tube: ResonanceTube; fork: number } = {
@@ -51,12 +55,12 @@ export const RESONANCE_TUBE_SETUP: { tube: ResonanceTube; fork: number } = {
   fork: 512,
 };
 
-const MU = wireLinearDensity(sonometerWireById(SONOMETER_SETUP.wire)!);
+export const SONOMETER_MU = wireLinearDensity(sonometerWireById(SONOMETER_SETUP.wire)!);
 
 /** The landing sonometer's readout at a vibrating length, in metres: v and f₁. */
 export function sonometerAt(length: number) {
   return sonometer({
-    mu: MU,
+    mu: SONOMETER_MU,
     load: SONOMETER_SETUP.load,
     pulleyLoss: SONOMETER_SETUP.pulleyLoss,
     length,

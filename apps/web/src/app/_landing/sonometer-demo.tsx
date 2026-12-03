@@ -2,45 +2,22 @@
 
 import { t } from "@pa/i18n";
 import "@pa/i18n/landing";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState, useSyncExternalStore } from "react";
 
 import { SonometerFigure } from "./sonometer-figure";
-import { SONOMETER_SETUP, SONOMETER_START, sonometerAt } from "./simulations";
+import { SONOMETER_MU, SONOMETER_SETUP, SONOMETER_START, sonometerAt } from "./simulations";
+import { stillPage } from "./use-lite";
 
 /** The slider's step: the millimetre the sonometer's metre scale reads. */
 const STEP_CM = 0.1;
-/** A plucked steel wire rings for about this long, seconds. */
-const RING = 1.6;
-/** The few harmonics a plucked wire sounds, loudest first (amplitude ∝ 1/n). */
-const HARMONICS = [1, 2, 3, 4];
 /** Do not pluck more often than this while the slider moves, ms. */
 const PLUCK_GAP = 140;
-
-/**
- * Plucks the wire once at its fundamental, with a few harmonics, decaying as a steel wire does.
- * Web Audio only starts after a gesture, and this runs only from the slider's own input.
- */
-function pluck(ctx: AudioContext, frequency: number) {
-  const now = ctx.currentTime;
-  const out = ctx.createGain();
-  out.gain.setValueAtTime(0.0001, now);
-  out.gain.exponentialRampToValueAtTime(0.22, now + 0.008);
-  out.gain.exponentialRampToValueAtTime(0.0001, now + RING);
-  out.connect(ctx.destination);
-  for (const n of HARMONICS) {
-    const f = n * frequency;
-    if (f > ctx.sampleRate / 2) break;
-    const osc = ctx.createOscillator();
-    const level = ctx.createGain();
-    osc.frequency.value = f;
-    // Higher harmonics die away sooner, so the note mellows as it rings.
-    level.gain.setValueAtTime(1 / n, now);
-    level.gain.exponentialRampToValueAtTime(0.0001, now + RING / n);
-    osc.connect(level).connect(out);
-    osc.start(now);
-    osc.stop(now + RING);
-  }
-}
+const STILL = "(prefers-reduced-motion: reduce)";
+const watchStill = (changed: () => void) => {
+  const query = window.matchMedia(STILL);
+  query.addEventListener("change", changed);
+  return () => query.removeEventListener("change", changed);
+};
 
 /**
  * The live sonometer in the landing page's Simulations section (LandingSimulations.dc.html): one
@@ -49,26 +26,20 @@ function pluck(ctx: AudioContext, frequency: number) {
  */
 export function SonometerDemo() {
   const [cm, setCm] = useState(Math.round(SONOMETER_START * 1000) / 10);
-  const audio = useRef<AudioContext | null>(null);
+  const [plucks, setPlucks] = useState(0);
   const last = useRef(0);
   const id = useId();
   const length = cm / 100;
   const r = sonometerAt(length);
+  // Reduced motion and Lite mode draw one still frame; the slider and the readout still work.
+  const still = useSyncExternalStore(watchStill, stillPage, () => true);
 
-  useEffect(() => () => void audio.current?.close(), []);
-
-  const sound = useCallback((frequency: number) => {
+  const pluck = () => {
     const now = performance.now();
     if (now - last.current < PLUCK_GAP) return;
     last.current = now;
-    const Ctx =
-      window.AudioContext ??
-      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctx) return;
-    audio.current ??= new Ctx();
-    void audio.current.resume();
-    pluck(audio.current, frequency);
-  }, []);
+    setPlucks((n) => n + 1);
+  };
 
   const [min, max] = SONOMETER_SETUP.reach.map((m) => Math.round(m * 1000) / 10) as [
     number,
@@ -78,7 +49,16 @@ export function SonometerDemo() {
   return (
     <figure className="m-0 flex min-w-0 flex-[1_1_560px] flex-col border border-[var(--pa-line)] bg-[var(--pa-ink-900)]">
       <div className="min-w-0">
-        <SonometerFigure />
+        <SonometerFigure
+          length={length}
+          load={SONOMETER_SETUP.load}
+          mu={SONOMETER_MU}
+          frequency={r?.frequency ?? 0}
+          plucks={plucks}
+          still={still}
+          label={t("landing.sims.figure")}
+          onLength={(l) => setCm(Math.round(l * 1000) / 10)}
+        />
       </div>
       <figcaption className="flex flex-col gap-2 border-t border-[var(--pa-line)] px-3.5 py-3">
         <span className="flex justify-between gap-3 text-sm text-[var(--pa-text-soft)]">
@@ -96,10 +76,8 @@ export function SonometerDemo() {
           value={cm}
           aria-valuetext={t("landing.sims.lengthValue", { length: cm.toFixed(1) })}
           onChange={(e) => {
-            const next = Number(e.target.value);
-            setCm(next);
-            const f = sonometerAt(next / 100)?.frequency;
-            if (f) sound(f);
+            setCm(Number(e.target.value));
+            pluck();
           }}
           className="w-full accent-[var(--pa-topic-waves)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--pa-accent)]"
         />

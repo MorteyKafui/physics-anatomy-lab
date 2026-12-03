@@ -67,6 +67,8 @@ export const enGBLanding = {
     "No steps and no score. When you want the marked version, the practicals are a click away.",
   "landing.sims.open": "Open the simulations",
   "landing.sims.cards": "The simulations",
+  "landing.sims.figure":
+    "A sonometer: a steel wire over two bridges on a hollow sounding box, pulled tight by a hanger of slotted masses. The slider below moves the bridge; the wire's standing wave is drawn slowed down and enlarged.",
   "landing.sims.length": "Length between the bridges",
   "landing.sims.lengthValue": "{length} cm",
   "landing.sims.soundHint": "Sound plays only after you touch the slider",
