@@ -57,6 +57,13 @@ export interface PendulumBenchProps {
    * budgets": 30 fps on the benchmark phone).
    */
   layer?: "all" | "still" | "moving";
+  /**
+   * Taken apart: 0 assembled, 1 fully apart. The stopwatch slides aside, the cork, thread and bob
+   * rise out of the clamp, then the stand lifts out of the base, each starting a little after the
+   * one before (the build's audit proves nothing passes through anything on the way). Animate it
+   * from outside, with a spring; the figure only draws the pose it is given.
+   */
+  apart?: number;
   /** Where to place the figure inside another drawing (a nested svg), in that drawing's units. */
   place?: { x: number; y: number; width: number; height: number };
 }
@@ -149,6 +156,35 @@ const BETWEEN = ITEMS.slice(FIRST.at + 1, SECOND.at);
 const AFTER = ITEMS.slice(SECOND.at + 1);
 
 /**
+ * The whole figure with room above it for the parts that rise when it is taken apart: the view a
+ * part card or the landing page's Assembled ↔ Apart slider needs.
+ */
+export const PENDULUM_APART_VIEWBOX = (() => {
+  const rise = Math.max(0, ...Object.values(PENDULUM_ART.apart.out).map((o) => -o.by[1]));
+  return { x: 0, y: -rise, width: PENDULUM_ART.width, height: PENDULUM_ART.height + rise };
+})();
+
+/** Each assembly's share of the way out at a pose: staggered, each a little after the one before. */
+export function apartShare(piece: string, apart: number): number {
+  const { order, stagger } = PENDULUM_ART.apart;
+  const i = (order as readonly string[]).indexOf(piece);
+  if (i < 0) return 0;
+  const t = apart * (1 + (order.length - 1) * stagger) - i * stagger;
+  return Math.min(1, Math.max(0, t));
+}
+
+/** How far a part has moved on screen, and nearer the viewer, at a pose. */
+function explodeOffset(part: string, apart: number) {
+  const piece = PENDULUM_ART.apart.pieces[part];
+  const out = piece ? PENDULUM_ART.apart.out[piece] : undefined;
+  if (!piece || !out || apart <= 0) return { x: 0, y: 0, lift: 0 };
+  const s = apartShare(piece, apart);
+  return { x: out.by[0] * s, y: out.by[1] * s, lift: out.lift * s };
+}
+const shift = (o: { x: number; y: number }) =>
+  o.x || o.y ? `translate(${o.x.toFixed(2)} ${o.y.toFixed(2)})` : undefined;
+
+/**
  * The parts that never move, drawn once for each set of parts on the bench: a frame of the swing
  * redraws only the thread, the bob and the stopwatch's display (master plan, "Performance budgets").
  */
@@ -194,7 +230,10 @@ export function PendulumBench({
   highlight,
   place,
   layer = "all",
+  apart = 0,
 }: PendulumBenchProps) {
+  const exploded = apart > 0;
+  const offsetOf = (part: string) => explodeOffset(part, apart);
   const still = layer !== "moving";
   const moving = layer !== "still";
   const a = assembly;
@@ -215,19 +254,26 @@ export function PendulumBench({
   ].join(" ");
   // The mark: a short line across the rule, level with the bob at rest, that passes are counted at.
   const mark = 0.035;
-  const letterAt = (part: PendulumPart | "rule"): Pt =>
-    part === "thread"
-      ? bobAt(pivot, length * 0.45, 0)
-      : part === "bob"
-        ? { x: bob.x + BOB_R + 10, y: bob.y + 4 }
-        : pt(PENDULUM_ART.letters[part]!);
+  const letterAt = (part: PendulumPart | "rule"): Pt => {
+    const at =
+      part === "thread"
+        ? bobAt(pivot, length * 0.45, 0)
+        : part === "bob"
+          ? { x: bob.x + BOB_R + 10, y: bob.y + 4 }
+          : pt(PENDULUM_ART.letters[part]!);
+    const o = offsetOf(part);
+    return { x: at.x + o.x, y: at.y + o.y };
+  };
 
   const threadNode = moving && has("thread") && (
     <g data-part="thread" data-lit={highlight === "thread" ? "" : undefined}>
-      <path
-        className="pa-mark"
-        d={`M${rest.x - ALONG[0] * mark},${rest.y - ALONG[1] * mark}L${rest.x + ALONG[0] * mark},${rest.y + ALONG[1] * mark}`}
-      />
+      {/* The timing mark belongs to the assembled bench. */}
+      {!exploded && (
+        <path
+          className="pa-mark"
+          d={`M${rest.x - ALONG[0] * mark},${rest.y - ALONG[1] * mark}L${rest.x + ALONG[0] * mark},${rest.y + ALONG[1] * mark}`}
+        />
+      )}
       {a.thread === "clamp-arm" && (
         <ellipse className="pa-thread" cx={pivot.x} cy={pivot.y - 1} rx={4} ry={2} fill="none" />
       )}
@@ -274,15 +320,39 @@ export function PendulumBench({
           }
         : {})}
     >
-      {still && <Static items={BEFORE} shown={shown} highlight={highlight} />}
-      {slotNode(FIRST.slot)}
-      {still && <Static items={BETWEEN} shown={shown} highlight={highlight} />}
-      {slotNode(SECOND.slot)}
-      {still && <Static items={AFTER} shown={shown} highlight={highlight} />}
+      {exploded ? (
+        // Taken apart: every item moved by its assembly's share and drawn in the order its depth
+        // has at this pose (key + lift × share), as the kit re-sorts an explode.
+        ITEMS.map((item, i) => ({ item, i, o: offsetOf(item.part) }))
+          .filter(({ item }) => item.slot || visible(item, new Set(shown.split(" ")) as Shown))
+          .sort((x, y) => x.item.key + x.o.lift - (y.item.key + y.o.lift))
+          .map(({ item, i, o }) =>
+            item.slot ? (
+              <g key={i} transform={shift(o)}>
+                {slotNode(item.slot)}
+              </g>
+            ) : (
+              <g
+                key={i}
+                data-part={item.part}
+                transform={shift(o)}
+                dangerouslySetInnerHTML={{ __html: item.svg }}
+              />
+            ),
+          )
+      ) : (
+        <>
+          {still && <Static items={BEFORE} shown={shown} highlight={highlight} />}
+          {slotNode(FIRST.slot)}
+          {still && <Static items={BETWEEN} shown={shown} highlight={highlight} />}
+          {slotNode(SECOND.slot)}
+          {still && <Static items={AFTER} shown={shown} highlight={highlight} />}
+        </>
+      )}
       {moving && has("watch") && (
         <text
           className="pa-lcd-text"
-          transform={PENDULUM_ART.lcd}
+          transform={`${shift(offsetOf("watch")) ?? ""} ${PENDULUM_ART.lcd}`.trim()}
           fontSize={8.5}
           textAnchor="middle"
           dominantBaseline="central"
