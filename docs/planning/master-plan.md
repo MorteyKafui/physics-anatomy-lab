@@ -898,7 +898,7 @@ Decided by Mortey on 26 November 2026. Physics Anatomy has two areas: **Practica
 - [ ] Apparatus drawn with the Anatomy kit: sonometer, slotted masses and hanger, paper rider, tuning forks, resonance tube and reservoir, round-bottom flask, signal generator and loudspeaker
 - [x] The simulation screen, shared by all simulations: the bench, sliders with typed values, play, pause and slow motion, layers that show the hidden physics, live readouts and graph, sound, a snapshot, and a link to the related practical
 - [ ] The three simulations built on it
-- [ ] The Simulations page, the header's Simulations link, and simulations in the topic menus (Waves and sound)
+- [x] The Simulations page, the header's Simulations link, and simulations in the topic menus (Waves and sound)
 - [ ] The landing page tells and shows the Simulations area: a section with a live simulation and the three cards
 - [ ] Offline, keyboard, screen reader and phone checks; end-to-end tests for each simulation
 ## Also needed: gaps found in the final review
