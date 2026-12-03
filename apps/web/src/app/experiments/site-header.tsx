@@ -7,6 +7,7 @@ import { Logo } from "@pa/ui";
 import Link from "next/link";
 import { useId, useState } from "react";
 
+import { SIMULATIONS_HREF } from "../_landing/simulations";
 import { type MenuTopic, TopicBar, TopicList } from "../_landing/topic-menu";
 
 const focus =
@@ -16,15 +17,34 @@ const focus =
 export const FIRST_LAB = "/lab/simple-pendulum";
 
 /**
- * The public pages' dark header (Practicals.dc.html): the practicals, about and "Open the lab",
+ * The public pages' dark header (Practicals.dc.html): the practicals, the simulations
+ * (LandingSimulations.dc.html), about and "Open the lab",
  * with a second row of topic menus (after oPhysics). Below 1024px all of it is in the menu. No account links (ADR 0047). `current` is "page" on /experiments itself and
- * "true" on an experiment's page, which is inside the practicals.
+ * "true" on an experiment's page, which is inside the practicals. `area` says which of the two
+ * areas (ADR 0049) the page is in, so its link is the one marked current.
  */
-export function SiteHeader({ current, topics }: { current: "page" | "true"; topics: MenuTopic[] }) {
+export function SiteHeader({
+  current,
+  topics,
+  area = "practicals",
+}: {
+  current: "page" | "true";
+  topics: MenuTopic[];
+  area?: "practicals" | "simulations";
+}) {
   const [open, setOpen] = useState(false);
   const menu = useId();
   const links = [
-    { href: "/experiments", label: t("practicals.nav.practicals"), current },
+    {
+      href: "/experiments",
+      label: t("practicals.nav.practicals"),
+      current: area === "practicals" ? current : undefined,
+    },
+    {
+      href: SIMULATIONS_HREF,
+      label: t("practicals.nav.simulations"),
+      current: area === "simulations" ? current : undefined,
+    },
     { href: "/about", label: t("practicals.nav.about") },
   ];
   const link = (l: (typeof links)[number], small = false) => (

@@ -36,6 +36,12 @@ test("the hero: the headline, its action, and the live slits behind it", async (
   await expect(
     page.locator("#top").getByRole("link", { name: "Open the pendulum lab" }),
   ).toHaveAttribute("href", "/lab/simple-pendulum");
+  await expect(
+    page.locator("#top").getByRole("link", { name: "Explore the simulations" }),
+  ).toHaveAttribute("href", "/simulations");
+  await expect(page.locator("#top")).toContainText(
+    "Or open a simulation and play with the physics.",
+  );
 });
 
 test("particles keep landing, one frame after another, once the page has loaded", async ({
