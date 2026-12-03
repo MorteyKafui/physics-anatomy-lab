@@ -174,17 +174,37 @@ export function SonometerFigure(props: SonometerFigureProps) {
     const host = stage.current;
     const svg = host?.querySelector("svg");
     if (!host || !svg) return;
-    const q = <T extends Element>(sel: string) => svg.querySelector<T>(sel);
+    const ns = "http://www.w3.org/2000/svg";
+    // The parts that move every frame go into a second, small drawing laid exactly over the first,
+    // in the same painter's order (nothing still stands in front of them). The big drawing then
+    // paints once, and a frame repaints only the small one.
+    const top = document.createElementNS(ns, "svg");
+    top.setAttribute("class", `${svg.getAttribute("class") ?? ""} sn-live`);
+    top.setAttribute("viewBox", svg.getAttribute("viewBox") ?? "");
+    top.setAttribute("aria-hidden", "true");
+    const topRig = document.createElementNS(ns, "g");
+    topRig.setAttribute("class", "sn-rig");
+    top.appendChild(topRig);
+    const moving = [...svg.querySelectorAll<SVGGElement>(".sn-rig > .it")].filter(
+      (it) =>
+        it.hasAttribute("data-mover") ||
+        it.hasAttribute("data-tine") ||
+        it.dataset.part === "rider" ||
+        Boolean(it.querySelector('[data-part="span"], [data-part="lead"]')),
+    );
+    const homes = moving.map((it) => [it, it.parentNode, it.nextSibling] as const);
+    for (const it of moving) topRig.appendChild(it);
+    host.insertBefore(top, svg.nextSibling);
+    const q = <T extends Element>(sel: string) => top.querySelector<T>(sel);
     const span = q<SVGGElement>('[data-part="span"]');
     const lead = q<SVGPathElement>('[data-part="lead"]');
     const riderG = q<SVGGElement>('[data-part="rider"]');
-    const movers = [...svg.querySelectorAll<SVGGElement>("[data-mover]")];
-    const tines = [...svg.querySelectorAll<SVGGElement>("[data-tine]")];
-    const ns = "http://www.w3.org/2000/svg";
+    const movers = [...top.querySelectorAll<SVGGElement>("[data-mover]")];
+    const tines = [...top.querySelectorAll<SVGGElement>("[data-tine]")];
     const overlay = document.createElementNS(ns, "g");
     overlay.setAttribute("class", "sn-overlay");
     overlay.setAttribute("aria-hidden", "true");
-    svg.appendChild(overlay);
+    top.appendChild(overlay);
     const S = live.current;
     // What each live part last drew, so an unchanged frame touches nothing.
     const drawn = { span: "", overlay: "", rider: "" };
@@ -455,6 +475,9 @@ export function SonometerFigure(props: SonometerFigureProps) {
       cancelAnimationFrame(S.frame);
       S.frame = 0;
       overlay.remove();
+      // Put the moving parts back where they were, so a remount starts from the same drawing.
+      for (const [it, parent, next] of homes) parent?.insertBefore(it, next);
+      top.remove();
     };
   }, []);
 
@@ -507,11 +530,13 @@ export function SonometerFigure(props: SonometerFigureProps) {
 
   // Choosing a legend entry picks its part out.
   useEffect(() => {
-    const svg = stage.current?.querySelector("svg");
-    if (!svg) return;
-    if (props.pick) svg.dataset.pick = props.pick;
-    else delete svg.dataset.pick;
-    for (const el of svg.querySelectorAll<SVGGElement>(".sn-rig .it"))
+    const host = stage.current;
+    if (!host) return;
+    for (const svg of host.querySelectorAll("svg.sn-svg")) {
+      if (props.pick) svg.setAttribute("data-pick", props.pick);
+      else svg.removeAttribute("data-pick");
+    }
+    for (const el of host.querySelectorAll<SVGGElement>(".sn-rig .it"))
       el.toggleAttribute("data-on", el.dataset.g === props.pick);
   }, [props.pick]);
 

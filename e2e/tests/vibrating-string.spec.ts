@@ -135,7 +135,8 @@ test("the layers and the legend pick out the hidden physics and the parts", asyn
   const part = page.getByRole("button", { name: "C Movable bridge" });
   await part.click();
   await expect(part).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("svg[data-pick='mover']")).toHaveCount(1);
+  // Both drawings (the still one and the moving parts over it) dim everything but the part.
+  await expect(page.locator("svg.sn-svg[data-pick='mover']")).toHaveCount(2);
 });
 
 test("time runs at real time, a hundredth or a thousandth, and pauses", async ({ page }) => {

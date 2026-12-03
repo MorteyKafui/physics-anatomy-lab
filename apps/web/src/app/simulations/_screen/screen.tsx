@@ -129,7 +129,9 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
   const [keysOpen, setKeysOpen] = useState(false);
   const [tab, setTab] = useState<Section>("change");
   const [folded, setFolded] = useState(false);
-  const [notice, setNotice] = useState(false);
+  // The small-screen notice is in the page from the start (CSS shows it on phones only), so it
+  // never arrives late and pushes the apparatus down; a visitor who put it away loses it on load.
+  const [notice, setNotice] = useState(true);
   const [touring, setTouring] = useState(false);
   const [tourSeen, markTourSeen] = useFirstRun(TOUR_SEEN);
   const tourStops = useMemo<TourStop[]>(
@@ -234,11 +236,14 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     }
   };
   const snapshot = async () => {
-    const svg = plate.current?.querySelector("svg");
+    const [svg, ...layers] = [
+      ...(plate.current?.querySelectorAll<SVGSVGElement>("svg.iso-svg") ?? []),
+    ];
     if (!svg) return;
     const styles = getComputedStyle(document.documentElement);
     const blob = await snapshotPng({
       svg,
+      layers,
       title: `${sim.name}, ${sim.subtitle}`,
       lines: sim.readings(state).map((r) => `${r.label}: ${r.value}`),
       background: styles.getPropertyValue("--pa-ink-1000").trim() || "black",
@@ -394,7 +399,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
 
       <div className="sim-grid">
         <section className="sim-bench" aria-label={t("sim.figure")}>
-          {notice && small ? (
+          {notice ? (
             <div className="sim-notice" role="note">
               <span style={{ flex: 1 }}>
                 <b>{t("sim.small.title")}</b>

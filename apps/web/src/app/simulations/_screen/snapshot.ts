@@ -29,12 +29,15 @@ const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").rep
  */
 export async function snapshotPng({
   svg,
+  layers = [],
   title,
   lines,
   background,
   ink,
 }: {
   svg: SVGSVGElement;
+  /** Drawings laid over `svg` with the same viewBox (a figure's moving parts). */
+  layers?: readonly SVGSVGElement[];
   title: string;
   lines: readonly string[];
   background: string;
@@ -45,6 +48,9 @@ export async function snapshotPng({
   const width = Math.round(box.width);
   const height = Math.round(box.height);
   const clone = svg.cloneNode(true) as SVGSVGElement;
+  // A figure may draw its moving parts in a second drawing laid over the first: add them on top.
+  for (const layer of layers)
+    for (const child of layer.children) clone.appendChild(child.cloneNode(true));
   clone.setAttribute("width", String(width));
   clone.setAttribute("height", String(height));
   clone.setAttribute("class", `${clone.getAttribute("class") ?? ""} iso`);
