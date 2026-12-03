@@ -31,7 +31,9 @@ import "@pa/i18n/ohms-law";
 import { imageDistance, periodExact, periodSmallAngle } from "@pa/physics";
 import { topicHue, type Topic } from "@pa/ui";
 import { CircuitStage, LensStage, MixturesStage } from "@pa/ui/illustrations/landing-cards";
-import { PENDULUM_CARD_VIEWBOX, PendulumBench } from "@pa/apparatus";
+import { PENDULUM_CARD_VIEWBOX } from "@pa/apparatus";
+
+import { PendulumFigure } from "./pendulum-figure";
 import { HotSolidStage, PinsStage } from "@pa/ui/illustrations/practicals-figures";
 import type { ReactNode } from "react";
 
@@ -104,7 +106,7 @@ function pendulumDrawing() {
   return (
     <>
       <g data-figure="paper">
-        <PendulumBench
+        <PendulumFigure
           angle={0}
           stopwatchSeconds={0}
           viewBox={cropBox}
@@ -166,7 +168,7 @@ function entries(): Entry[] {
           width: "34%",
           draw: () => (
             <g data-figure="paper">
-              <PendulumBench
+              <PendulumFigure
                 angle={0}
                 stopwatchSeconds={0}
                 viewBox={cropBox}
