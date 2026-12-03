@@ -13,7 +13,7 @@ import {
   toTableView,
   type Finding,
 } from "@pa/analysis";
-import { snapSlot } from "@pa/apparatus";
+import { PENDULUM_ART, snapSlot } from "@pa/apparatus";
 import {
   answersProjection,
   coach,
@@ -24,9 +24,6 @@ import {
   writeAnswer,
   STEPS,
   visibleSnapshots,
-  decideExam,
-  EMPTY_EXAM,
-  examProjection,
   type Advice,
   type HelpLevel,
   type SnapshotKind,
@@ -75,41 +72,15 @@ import {
   type PendulumSlot,
   type Timing,
 } from "@pa/experiments";
-import type { AiStatus } from "@pa/api-client";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 import { ANTICIPATED_EVENT, DEFAULT_ENVIRONMENT } from "@pa/instruments";
 import { placeById } from "@pa/physics";
 import { cn } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@pa/ui/components/tabs";
 import { TooltipProvider } from "@pa/ui/components/tooltip";
-import {
-  BookOpenIcon,
-  CameraIcon,
-  ChevronLeftIcon,
-  LayersIcon,
-  MinusIcon,
-  PauseIcon,
-  PlayIcon,
-  PlusIcon,
-  RotateCcwIcon,
-  SearchIcon,
-  SkipBackIcon,
-  TriangleAlertIcon,
-} from "@pa/ui/icons";
+import { LayersIcon, MinusIcon, PlusIcon, SearchIcon, TriangleAlertIcon } from "@pa/ui/icons";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import {
-  memo,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type Dispatch,
-  type SetStateAction,
-} from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import {
   benchDescription,
@@ -123,34 +94,28 @@ import {
   toFigure,
   useDragPart,
 } from "./build";
-import { CheckItem, Rail, Rich, StepStrip } from "./parts";
-import { percentDone, shownNeighbour, shownSteps } from "./lab-steps";
-import { PracticalSwitch, ShareLink } from "./lab-switch";
+import { CheckItem, Rich } from "./parts";
+import { shownNeighbour } from "./lab-steps";
 import { FormulaBox, Sym } from "./formula";
 import { graphColumnsFor, graphView, headingFor, useGraph } from "./graph-sheet";
-import { AnalysePanel, GraphPanel, PendulumWhatIf, TableBuilder, TutorPanel } from "./lazy-panels";
-import { HelpMenu } from "./tutor/help-menu";
+import { AnalysePanel, GraphPanel, PendulumWhatIf, TableBuilder } from "./lazy-panels";
 import { flagsFor, useTable } from "./table-builder";
-import { backToPractice, startWhatIf, useAttempt, type AttemptHandle } from "./use-attempt";
-import { ExamBar } from "./exam/bar";
+import { backToPractice, startWhatIf, useAttempt } from "./use-attempt";
+import { LabFrame, spokenStepFor } from "./lab-frame";
 import { useAudio } from "./use-audio";
-import { AssistMenu, HelpLevelSelect, SoundMenu } from "./lab-controls";
 
 import { canUse, useAiStatus, notNow } from "./tutor/use-ai-status";
 import { Clocked, useBenchClock, useClockTime, type BenchClock } from "./use-bench-clock";
 import { newSnapshotId, useSnapshots } from "./use-snapshots";
-import { UncertaintySwitch } from "./uncertainty-switch";
 import { useUncertainties } from "./use-uncertainties";
 
 const E = simplePendulum;
-/** The steps the pendulum's lab shows: Question, Predict and Check are not built for it. */
-const PENDULUM_STEPS = shownSteps(E.id);
 const msg = (key: string, params?: Record<string, string | number>) =>
   hasMessage(key) ? t(key, params) : key;
 const stepName = (s: Step) => t(`lab.steps.${s}` as MessageKey);
 const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 /** Where the magnifier starts: over the split cork, the part the mockup's callout points at. */
-const LENS_START = { x: 300, y: 141 };
+const LENS_START = { x: PENDULUM_ART.anchors.cork![0], y: PENDULUM_ART.anchors.cork![1] };
 /** Numbers the parts' descriptions quote, all from the packages (AGENTS.md rule 1). */
 const WHAT_PARAMS = {
   leastCount: E.stopwatch.resolution,
@@ -169,6 +134,15 @@ const LIVE_TABLE_RULES = [
 ];
 const newRowId = () => `row-${globalThis.crypto.randomUUID().slice(0, 8)}`;
 
+/** What the coach says on arriving at a step, and what Read aloud reads. */
+const stepLine = spokenStepFor("experiments.simple-pendulum", { swings: E.swings });
+const spokenStep = (s: Step) =>
+  s === "conclude"
+    ? `${stepName(s)}. ${t("report.concludeHint")}`
+    : s === "report"
+      ? `${stepName(s)}. ${t("report.openHint")}`
+      : stepLine(s);
+
 /** What a snapshot shows at each step: the bench, then the table, then the graph. */
 export const snapshotKindFor = (step: Step): SnapshotKind =>
   step === "tabulate" ? "table" : STEPS.indexOf(step) >= STEPS.indexOf("plot") ? "graph" : "bench";
@@ -176,22 +150,6 @@ export const snapshotKindFor = (step: Step): SnapshotKind =>
 export function LabScreen() {
   const handle = useAttempt(E.id);
   const [uncertain, setUncertain] = useUncertainties();
-  const router = useRouter();
-  // Exam mode: the clock, from the attempt's own events.
-  const exam = useMemo(
-    () => (handle ? replay(examProjection, handle.attempt, handle.events) : EMPTY_EXAM),
-    [handle],
-  );
-  const handIn = useCallback(
-    async (auto: boolean) => {
-      if (!handle) return;
-      const now = replay(examProjection, handle.attempt, handle.events);
-      const d = decideExam(handle.attempt.mode, now, { type: "hand-in", auto });
-      if (d.ok) await handle.record(d.events);
-      router.push(`/lab/${E.id}/exam`);
-    },
-    [handle, router],
-  );
   const clock = useBenchClock();
   const audio = useAudio();
   // The audio callbacks are stable, so effects can list them without running every frame.
@@ -208,7 +166,7 @@ export function LabScreen() {
   const results = useTable(handle);
   const plot = useGraph(handle);
   const shots = useSnapshots(handle);
-  const [snapNote, setSnapNote] = useState<string>();
+  const [snapshotsTaken, setSnapshotsTaken] = useState<{ n: number; at: number }>();
   const [checkedGraph, setCheckedGraph] = useState<string>();
   const [checkedAnalysis, setCheckedAnalysis] = useState<string>();
   const answers = useMemo(
@@ -220,30 +178,12 @@ export function LabScreen() {
   const [advice, setAdvice] = useState<Advice[]>([]);
   const [labels, setLabels] = useState(true);
   const [demoFrom, setDemoFrom] = useState<number | undefined>();
-  const [tab, setTab] = useState("instructions");
   // AI (ADR 0043): asked once, off the critical path; the lab never waits for it.
   const aiStatus = useAiStatus();
-  const showHint = useCallback(() => setTab("tips"), []);
-  const showAsk = useCallback(() => setTab("ask"), []);
   // What if (ai-tutor-brief.md decision 6): open, and opened at least once (it then stays
   // mounted, so it can close smoothly and keep the student's scenario).
   const [whatIf, setWhatIf] = useState({ open: false, used: false });
   const openWhatIf = useCallback(() => setWhatIf({ open: true, used: true }), []);
-  // The rail is drawn again only when its props change (parts.tsx), so its help menu is made
-  // once per change of what it shows, not at every tick of the lab.
-  const examMode = handle?.attempt.mode === "exam";
-  const railHelp = useMemo(
-    () => (
-      <HelpMenu
-        status={aiStatus}
-        onHint={showHint}
-        onAsk={showAsk}
-        coachOn={!examMode}
-        place="rail"
-      />
-    ),
-    [aiStatus, showHint, showAsk, examMode],
-  );
   // Rules the coach has already acted on during this timing: a mistake counts once, however
   // many times the rules are re-checked while the student carries on counting.
   const acted = useRef(new Set<string>());
@@ -277,7 +217,6 @@ export function LabScreen() {
   // The tutor (docs/content/ai-tutor-brief.md): shown only when AI is on for this person, never
   // in an exam. It is sent the step, the summarised events and the length the bench shows; never
   // the bench's hidden g.
-  const tutorOn = state !== undefined && coachIsOn(state) && canUse(aiStatus, "tutor");
   const tutorInput = useMemo(
     () => ({
       experimentId: E.id,
@@ -317,16 +256,10 @@ export function LabScreen() {
         auto: auto !== undefined,
         ...(kind === "bench" ? { bench: { time, stopwatch } } : {}),
       });
-      if (taken)
-        setSnapNote(t("lab.snapshot.taken", { n: visibleSnapshots(snapshotsNow()).length }));
+      if (taken) setSnapshotsTaken({ n: visibleSnapshots(snapshotsNow()).length, at: Date.now() });
     },
     [handle, clock, timing, runSnapshot, snapshotsNow],
   );
-  useEffect(() => {
-    if (!snapNote) return;
-    const id = setTimeout(() => setSnapNote(undefined), 5000);
-    return () => clearTimeout(id);
-  }, [snapNote]);
 
   const consult = useCallback(
     async (findings: Finding[], moment: "live" | "step-exit" | "asked") => {
@@ -553,9 +486,6 @@ export function LabScreen() {
       if ((e.key === "m" || e.key === "M") && plain) {
         e.preventDefault();
         setLens((l) => (l ? undefined : LENS_START));
-      } else if ((e.key === "c" || e.key === "C") && plain) {
-        e.preventDefault();
-        void takeSnapshot();
       } else if (e.key === "Escape" && held) {
         e.preventDefault();
         const part = held;
@@ -566,7 +496,7 @@ export function LabScreen() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [held, takeSnapshot]);
+  }, [held]);
 
   // Keyboard: S starts and stops the stopwatch, Space counts a pass (only while measuring).
   useEffect(() => {
@@ -586,44 +516,6 @@ export function LabScreen() {
     return () => window.removeEventListener("keydown", onKey);
   }, [state?.step, running, start, stop, countPass]);
 
-  // The spoken coach: each step's instructions as the student arrives, and on turning sound on.
-  const step = state?.step;
-  const soundOn = audio.settings.on;
-  useEffect(() => {
-    if (!step || !soundOn) return;
-    const line = (key: string) =>
-      `${t(`experiments.simple-pendulum.${key}.title` as MessageKey, { swings: E.swings })}. ${t(
-        `experiments.simple-pendulum.${key}.why` as MessageKey,
-      )}`;
-    const known = ["build", "measure", "tabulate", "plot", "analyse"];
-    const said =
-      step === "conclude"
-        ? `${stepName(step)}. ${t("report.concludeHint")}`
-        : step === "report"
-          ? `${stepName(step)}. ${t("report.openHint")}`
-          : stepName(step);
-    speak(known.includes(step) ? line(step) : said, "step");
-  }, [step, soundOn, speak]);
-
-  // Every correction the coach raises, said once at each level it reaches.
-  const spokenAdvice = useRef(new Set<string>());
-  useEffect(() => {
-    for (const a of advice) {
-      const id = `${a.finding.rule}:${a.level}`;
-      if (spokenAdvice.current.has(id)) continue;
-      spokenAdvice.current.add(id);
-      const rowIndex = results.table.rows.findIndex((r) => r.id === a.finding.rows?.[0]);
-      const params = { ...a.finding.params, row: rowIndex >= 0 ? rowIndex + 1 : "" };
-      const parts = [
-        `${msg(`${a.finding.key}.title`, params)}.`,
-        msg(`${a.finding.key}.detail`, params),
-      ];
-      if (a.level === "demonstrate" && hasMessage(`${a.finding.key}.demonstrate`))
-        parts.push(msg(`${a.finding.key}.demonstrate`));
-      speak(parts.join(" "), "correction");
-    }
-  }, [advice, speak, results.table.rows]);
-
   // What the bench says as the student builds, for those who asked for everything.
   useEffect(() => {
     if (buildStatus) speak(buildStatus, "status");
@@ -641,33 +533,55 @@ export function LabScreen() {
       !(whatIfRun && (s === "conclude" || s === "report")),
     [state, whatIfRun],
   );
-  const goToStep = useCallback(
-    (step: Step) => void handle?.dispatch({ type: "go-to-step", step }),
-    [handle],
-  );
   const reviewOpen = !whatIfRun && (state?.completed.includes("analyse") ?? false);
   const review = useMemo(() => ({ href: `/lab/${E.id}/review`, open: reviewOpen }), [reviewOpen]);
 
   // The header's two actions, the same function from render to render: each does what the lab
   // would do at the moment of the press.
-  const actions = useRef({ building, resetBench, tryAgain, takeSnapshot });
+  const actions = useRef({ building, resetBench, tryAgain });
   useLayoutEffect(() => {
-    actions.current = { building, resetBench, tryAgain, takeSnapshot };
+    actions.current = { building, resetBench, tryAgain };
   });
   const onReset = useCallback(() => {
     const a = actions.current;
     void (a.building ? a.resetBench() : a.tryAgain());
   }, []);
-  const onSnapshot = useCallback(() => void actions.current.takeSnapshot(), []);
-  // The header's sound settings, the same object until one of them changes.
-  const headerAudio = useMemo(
-    () => ({
-      settings: audio.settings,
-      update: audio.update,
-      canSpeak: audio.canSpeak,
-      voices: audio.voices,
-    }),
-    [audio.settings, audio.update, audio.canSpeak, audio.voices],
+  // The playback bar's own toggles, and the playback itself: the same objects until one of
+  // their settings changes, so the frame's header is not drawn again at every tap.
+  const tools = useMemo(
+    () => (
+      <>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("lab.playback.labels")}
+          aria-pressed={labels}
+          onClick={() => setLabels((v) => !v)}
+        >
+          <LayersIcon />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("lab.magnifier.label")}
+          aria-pressed={lens !== undefined}
+          aria-keyshortcuts="M"
+          onClick={() => setLens((l) => (l ? undefined : LENS_START))}
+        >
+          <SearchIcon />
+        </Button>
+      </>
+    ),
+    [labels, lens],
+  );
+  const { playing, setPlaying, speed, nextSpeed } = clock;
+  const playback = useMemo(
+    () => ({ clock: { playing, setPlaying, speed, nextSpeed }, onReset, tools }),
+    [playing, setPlaying, speed, nextSpeed, onReset, tools],
+  );
+  const quantities = useMemo(
+    () => [{ symbol: "l", name: "Length of the pendulum", value: length, unit: "m" }],
+    [length],
   );
 
   if (!handle || !state) {
@@ -727,7 +641,7 @@ export function LabScreen() {
       ? tableFindings.filter((f) => f.severity !== "good")
       : advice.map((a) => a.finding).filter((f) => f.skill === "tabulation"),
   );
-  const rowOf = (f: Finding) => {
+  const rowOf = (f: { rows?: readonly string[] }) => {
     const i = table.rows.findIndex((r) => r.id === f.rows?.[0]);
     return i >= 0 ? i + 1 : "";
   };
@@ -1088,57 +1002,53 @@ export function LabScreen() {
 
   return (
     <TooltipProvider>
-      <CountAlong
-        clock={clock}
-        runningSince={runningSince}
-        period={period}
-        countAloud={countAloud}
-        playSound={playSound}
-      />
-      <div className="flex min-h-dvh bg-background text-foreground md:h-dvh">
-        <Rail
-          current="lab"
-          help={railHelp}
-          {...(state.mode === "exam" ? {} : { onWhatIf: openWhatIf })}
-        />
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {/* Header */}
-          <LabHeader
-            handle={handle}
-            labels={labels}
-            setLabels={setLabels}
-            lens={lens}
-            setLens={setLens}
-            playing={clock.playing}
-            setPlaying={clock.setPlaying}
-            speed={clock.speed}
-            nextSpeed={clock.nextSpeed}
-            audio={headerAudio}
-            onReset={onReset}
-            onSnapshot={onSnapshot}
-            uncertain={uncertain}
-            setUncertain={setUncertain}
-            aiStatus={aiStatus}
-            onHint={showHint}
-            onAsk={showAsk}
-            onWhatIf={openWhatIf}
-          />
-          {whatIf.used && (
-            <PendulumWhatIf
-              open={whatIf.open}
-              onOpenChange={(open: boolean) => setWhatIf({ open, used: true })}
-              benchLength={length}
-              onOpenBench={(chosen: PendulumScenario) =>
-                void startWhatIf(E.id, whatIfStart(chosen)).then(() => window.location.reload())
-              }
-              ai={{
-                on: canUse(aiStatus, "what-if"),
-                notNow: notNow(aiStatus, "what-if"),
-                input: tutorInput,
-              }}
+      <LabFrame
+        experimentId={E.id}
+        experimentVersion={E.version}
+        handle={handle}
+        audio={audio}
+        uncertain={uncertain}
+        setUncertain={setUncertain}
+        advice={advice}
+        rowOf={rowOf}
+        spokenStep={spokenStep}
+        playback={playback}
+        snapshot={() => void takeSnapshot()}
+        snapshotsTaken={snapshotsTaken}
+        {...(state.mode === "exam" ? {} : { onWhatIf: openWhatIf })}
+        stepOpen={stepOpen}
+        review={review}
+        quantities={quantities}
+        countAlong
+        overlay={
+          <>
+            <CountAlong
+              clock={clock}
+              runningSince={runningSince}
+              period={period}
+              countAloud={countAloud}
+              playSound={playSound}
             />
-          )}
-          {whatIfRun && scenario && (
+            {whatIf.used && (
+              <PendulumWhatIf
+                open={whatIf.open}
+                onOpenChange={(open: boolean) => setWhatIf({ open, used: true })}
+                benchLength={length}
+                onOpenBench={(chosen: PendulumScenario) =>
+                  void startWhatIf(E.id, whatIfStart(chosen)).then(() => window.location.reload())
+                }
+                ai={{
+                  on: canUse(aiStatus, "what-if"),
+                  notNow: notNow(aiStatus, "what-if"),
+                  input: tutorInput,
+                }}
+              />
+            )}
+          </>
+        }
+        banner={
+          whatIfRun &&
+          scenario && (
             <div
               role="status"
               className="relative z-10 flex flex-wrap items-center gap-3 border-b border-border bg-surface px-5 py-3 text-sm"
@@ -1156,893 +1066,614 @@ export function LabScreen() {
                 {t("lab.whatIf.back")}
               </Button>
             </div>
-          )}
-          {handle.attempt.mode === "exam" &&
-            exam.startedAt !== undefined &&
-            exam.handedInAt === undefined && (
-              <ExamBar startedAt={exam.startedAt} onHandIn={(auto) => void handIn(auto)} />
-            )}
-          {handle.attempt.mode === "exam" && exam.handedInAt !== undefined && (
-            <div className="flex flex-wrap items-center gap-3 border-b border-border bg-surface px-5 py-3 text-sm">
-              <span>{exam.auto ? t("exam.timeUp") : t("exam.handedIn")}</span>
-              <Link
-                href={`/lab/${E.id}/exam`}
-                className="font-semibold underline underline-offset-2"
-              >
-                {t("exam.seeScript")}
-              </Link>
-              <button
-                type="button"
-                className="underline underline-offset-2"
-                onClick={() => void backToPractice(E.id).then(() => window.location.reload())}
-              >
-                {t("exam.backToPractice")}
-              </button>
-            </div>
-          )}
-          <div className="h-[3px] bg-border md:hidden" aria-hidden>
-            <div
-              className="h-[3px] bg-primary"
-              style={{ width: `${percentDone(E.id, state.completed)}%` }}
-            />
-          </div>
-
-          <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-            {state.step === "analyse" ? (
-              <section className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6">
-                <AnalysePanel
-                  triangle={graphShown.triangle}
-                  sheet={graphShown.sheet}
-                  symbols={{
-                    x: columnFor(graphColumns.x)?.symbol ?? graphColumns.x,
-                    y: columnFor(graphColumns.y)?.symbol ?? graphColumns.y,
-                  }}
-                  units={graphUnits}
-                  forG={forG}
-                  answers={answers}
-                  expected={expected}
-                  findings={analysisFindings}
-                  assist={analysisAssist}
-                  marks={analysisMarks && !analysisAssist}
-                  onWrite={(id, answer) => {
-                    const e = writeAnswer(answers, id, answer);
-                    if (e) void handle.record([e]);
-                  }}
-                  onBackToPlot={() => void handle.dispatch({ type: "go-to-step", step: "plot" })}
-                  uncertainty={gUncertainty}
-                  below={
-                    advice.length > 0 ? (
-                      <div className="flex flex-col gap-3">{adviceCards}</div>
-                    ) : null
-                  }
-                />
-              </section>
-            ) : state.step === "plot" ? (
-              <section className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6">
-                <GraphPanel
-                  state={plot.graph}
-                  view={graphShown}
-                  data={graphData}
-                  headings={{
-                    x: headingFor(table.columns, graphColumns.x),
-                    y: headingFor(table.columns, graphColumns.y),
-                  }}
-                  numericColumns={numericColumns}
-                  flaggedRows={graphFlagged}
-                  partFindings={partFindings}
-                  showChecks={graphMarks && !graphAssist}
-                  onRun={plot.run}
-                  latest={plot.now}
-                  bars={bars}
-                  below={
-                    advice.length > 0 ? (
-                      <div className="flex flex-col gap-3">{adviceCards}</div>
-                    ) : null
-                  }
-                />
-              </section>
-            ) : state.step === "tabulate" ? (
-              <section className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6">
-                <TableBuilder
-                  table={table}
-                  shown={shownTable}
-                  assist={tableAssist}
-                  marks={tableMarks}
-                  flags={tableFlags}
-                  spec={{
-                    standard: PENDULUM_STANDARD_TABLE,
-                    templates: PENDULUM_TEMPLATES,
-                    defaultTemplate: "two-repeats",
-                    instruments: PENDULUM_INSTRUMENTS,
-                    defaultKind: "time",
-                    rowsNeeded: new Set(readings.map((r) => r.l)).size,
-                    readingsSummary: readings.length ? byLength(readings) : undefined,
-                  }}
-                  onRun={results.run}
-                  onFillReadings={tableAssist ? fillReadings : undefined}
-                  onCommit={tableCommitted}
-                  uncertainties={uncertainties}
-                  below={
-                    advice.length > 0 ? (
-                      <div className="flex flex-col gap-3 px-3 pb-3">{adviceCards}</div>
-                    ) : null
-                  }
-                />
-              </section>
-            ) : (
-              /* Bench */
-              <section
-                aria-label={t("experiments.simple-pendulum.figureTitle")}
-                className="relative flex min-w-0 flex-1 flex-col items-center justify-center gap-4 bg-background p-4 md:p-6"
-              >
-                <div className="absolute top-5 left-6 hidden flex-col gap-0.5 md:flex">
-                  <span className="text-sm text-muted-foreground">
-                    {t("experiments.simple-pendulum.figure")}
-                  </span>
-                  <span className="font-semibold">
-                    {t("experiments.simple-pendulum.figureTitle")}
-                  </span>
-                </div>
-                {labels && Object.keys(letters).length > 0 && (
-                  <figure
-                    aria-label={t("experiments.simple-pendulum.labels.key")}
-                    className="order-last flex flex-col gap-1.5 self-stretch border border-border bg-surface px-3.5 py-3 text-sm md:absolute md:top-5 md:right-6 md:order-none md:max-w-60 md:self-auto"
-                  >
-                    <figcaption className="font-semibold">
-                      {t("experiments.simple-pendulum.labels.key")}
-                    </figcaption>
-                    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-                      {Object.entries(letters).map(([part, letter]) => (
-                        <div key={part} className="contents">
-                          <dt className="font-mono font-semibold">{letter}</dt>
-                          <dd>
-                            {t(`experiments.simple-pendulum.parts.${part}.name` as MessageKey)}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </figure>
+          )
+        }
+        main={
+          state.step === "analyse" ? (
+            <section className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6">
+              <AnalysePanel
+                triangle={graphShown.triangle}
+                sheet={graphShown.sheet}
+                symbols={{
+                  x: columnFor(graphColumns.x)?.symbol ?? graphColumns.x,
+                  y: columnFor(graphColumns.y)?.symbol ?? graphColumns.y,
+                }}
+                units={graphUnits}
+                forG={forG}
+                answers={answers}
+                expected={expected}
+                findings={analysisFindings}
+                assist={analysisAssist}
+                marks={analysisMarks && !analysisAssist}
+                onWrite={(id, answer) => {
+                  const e = writeAnswer(answers, id, answer);
+                  if (e) void handle.record([e]);
+                }}
+                onBackToPlot={() => void handle.dispatch({ type: "go-to-step", step: "plot" })}
+                uncertainty={gUncertainty}
+                below={
+                  advice.length > 0 ? (
+                    <div className="flex flex-col gap-3">{adviceCards}</div>
+                  ) : null
+                }
+              />
+            </section>
+          ) : state.step === "plot" ? (
+            <section className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6">
+              <GraphPanel
+                state={plot.graph}
+                view={graphShown}
+                data={graphData}
+                headings={{
+                  x: headingFor(table.columns, graphColumns.x),
+                  y: headingFor(table.columns, graphColumns.y),
+                }}
+                numericColumns={numericColumns}
+                flaggedRows={graphFlagged}
+                partFindings={partFindings}
+                showChecks={graphMarks && !graphAssist}
+                onRun={plot.run}
+                latest={plot.now}
+                bars={bars}
+                below={
+                  advice.length > 0 ? (
+                    <div className="flex flex-col gap-3">{adviceCards}</div>
+                  ) : null
+                }
+              />
+            </section>
+          ) : state.step === "tabulate" ? (
+            <section className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6">
+              <TableBuilder
+                table={table}
+                shown={shownTable}
+                assist={tableAssist}
+                marks={tableMarks}
+                flags={tableFlags}
+                spec={{
+                  standard: PENDULUM_STANDARD_TABLE,
+                  templates: PENDULUM_TEMPLATES,
+                  defaultTemplate: "two-repeats",
+                  instruments: PENDULUM_INSTRUMENTS,
+                  defaultKind: "time",
+                  rowsNeeded: new Set(readings.map((r) => r.l)).size,
+                  readingsSummary: readings.length ? byLength(readings) : undefined,
+                }}
+                onRun={results.run}
+                onFillReadings={tableAssist ? fillReadings : undefined}
+                onCommit={tableCommitted}
+                uncertainties={uncertainties}
+                below={
+                  advice.length > 0 ? (
+                    <div className="flex flex-col gap-3 px-3 pb-3">{adviceCards}</div>
+                  ) : null
+                }
+              />
+            </section>
+          ) : (
+            /* Bench */
+            <section
+              aria-label={t("experiments.simple-pendulum.figureTitle")}
+              className="relative flex min-w-0 flex-1 flex-col items-center justify-center gap-4 bg-background p-4 md:p-6"
+            >
+              <div className="absolute top-5 left-6 hidden flex-col gap-0.5 md:flex">
+                <span className="text-sm text-muted-foreground">
+                  {t("experiments.simple-pendulum.figure")}
+                </span>
+                <span className="font-semibold">
+                  {t("experiments.simple-pendulum.figureTitle")}
+                </span>
+              </div>
+              {labels && Object.keys(letters).length > 0 && (
+                <figure
+                  aria-label={t("experiments.simple-pendulum.labels.key")}
+                  className="order-last flex flex-col gap-1.5 self-stretch border border-border bg-surface px-3.5 py-3 text-sm md:absolute md:top-5 md:right-6 md:order-none md:max-w-60 md:self-auto"
+                >
+                  <figcaption className="font-semibold">
+                    {t("experiments.simple-pendulum.labels.key")}
+                  </figcaption>
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+                    {Object.entries(letters).map(([part, letter]) => (
+                      <div key={part} className="contents">
+                        <dt className="font-mono font-semibold">{letter}</dt>
+                        <dd>{t(`experiments.simple-pendulum.parts.${part}.name` as MessageKey)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </figure>
+              )}
+              <Clocked clock={clock}>
+                {(time) => (
+                  <BenchStage
+                    box={benchBox}
+                    bench={{
+                      angle: swinging ? bobAngle(time, period, amplitudeDeg) : 0,
+                      stopwatchSeconds: shownTimeAt(time),
+                      length,
+                      assembly,
+                      lit,
+                      markLabel: markLabelAt(time),
+                      ...(labels ? { letters } : {}),
+                      label: builtYet
+                        ? t("experiments.simple-pendulum.figureAlt")
+                        : benchDescription(assembly),
+                    }}
+                    slots={held ? slotsFor(assembly, held) : []}
+                    held={held}
+                    onPlace={(slot) => held && void place(held, slot)}
+                    magnifier={lens}
+                    onMagnifier={setLens}
+                    target={building && !builtYet && coachIsOn(state)}
+                    reserve={building ? 470 : 230}
+                  />
                 )}
-                <Clocked clock={clock}>
-                  {(time) => (
-                    <BenchStage
-                      box={benchBox}
-                      bench={{
-                        angle: swinging ? bobAngle(time, period, amplitudeDeg) : 0,
-                        stopwatchSeconds: shownTimeAt(time),
-                        length,
-                        assembly,
-                        lit,
-                        markLabel: markLabelAt(time),
-                        ...(labels ? { letters } : {}),
-                        label: builtYet
-                          ? t("experiments.simple-pendulum.figureAlt")
-                          : benchDescription(assembly),
-                      }}
-                      slots={held ? slotsFor(assembly, held) : []}
-                      held={held}
-                      onPlace={(slot) => held && void place(held, slot)}
-                      magnifier={lens}
-                      onMagnifier={setLens}
-                      target={building && !builtYet && coachIsOn(state)}
-                      reserve={building ? 470 : 230}
-                    />
+              </Clocked>
+              {lens && (
+                <p className="sr-only" role="status">
+                  {t("lab.magnifier.on")}
+                </p>
+              )}
+              {building ? (
+                <PartsTray
+                  assembly={assembly}
+                  held={held}
+                  lit={nextToTouch}
+                  locked={false}
+                  status={buildStatus}
+                  whatParams={WHAT_PARAMS}
+                  onPick={(part) => {
+                    if (!dragging.takeSuppressedClick()) pick(part);
+                  }}
+                  onPointerDown={dragging.start}
+                  onRemove={(part) => void takeOff(part)}
+                />
+              ) : (
+                <div className="flex flex-col gap-3 self-stretch border border-border bg-surface px-4 py-3 md:absolute md:bottom-5 md:left-6 md:self-auto">
+                  <div className="flex items-end gap-6">
+                    <div className="flex flex-col">
+                      <span className="hidden text-xs text-muted-foreground md:block">
+                        {t("lab.readout.stopwatch", { leastCount: E.stopwatch.resolution })}
+                      </span>
+                      <span
+                        className="font-mono text-[34px] leading-tight font-medium"
+                        aria-live="off"
+                      >
+                        <Clocked clock={clock}>{(time) => shownTimeAt(time).toFixed(2)}</Clocked>{" "}
+                        <span className="text-base text-muted-foreground">s</span>
+                      </span>
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="hidden text-xs text-muted-foreground md:block">
+                        {t("lab.readout.count")}
+                      </span>
+                      <span className="font-mono text-[34px] leading-tight font-medium">
+                        {timing?.counts.length ?? 0}{" "}
+                        <span className="text-base text-muted-foreground">
+                          {t("lab.readout.of", { target: E.swings })}
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+                  {state.step === "measure" && (
+                    <div
+                      role="group"
+                      aria-label={t("lab.readout.length")}
+                      className="flex items-center gap-2"
+                    >
+                      <span className="text-xs text-muted-foreground">
+                        {t("lab.readout.length")}
+                      </span>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        aria-label={t("lab.readout.shorter")}
+                        disabled={running || length <= LENGTHS.min}
+                        onClick={() => changeLength(-1)}
+                      >
+                        <MinusIcon />
+                      </Button>
+                      <span className="min-w-20 text-center font-mono" aria-live="polite">
+                        {t("lab.readout.lengthNow", { length: length.toFixed(3) })}
+                      </span>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        aria-label={t("lab.readout.longer")}
+                        disabled={running || length >= LENGTHS.max}
+                        onClick={() => changeLength(1)}
+                      >
+                        <PlusIcon />
+                      </Button>
+                    </div>
                   )}
-                </Clocked>
-                {lens && (
-                  <p className="sr-only" role="status">
-                    {t("lab.magnifier.on")}
+                  {state.step === "measure" && (
+                    <div className="flex flex-wrap gap-2">
+                      <Button onClick={() => void (running ? stop() : start())}>
+                        {running ? t("lab.readout.stop") : t("lab.readout.start")}
+                      </Button>
+                      <Button variant="outline" disabled={!running} onClick={countPass}>
+                        {t("lab.readout.countPass")}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )}
+              <DragGhost drag={dragging.drag} />
+              <div
+                className={cn(
+                  "absolute right-6 bottom-5 hidden text-right font-mono text-sm text-soft md:block",
+                  building && "md:hidden",
+                )}
+              >
+                <Sym id="l" g={g} /> = {length.toFixed(3)} m · <Sym id="θ" g={g} /> ≈ {amplitudeDeg}
+                °
+              </div>
+            </section>
+          )
+        }
+        instructions={
+          <>
+            {state.step === "build" ? (
+              <>
+                <h2 className="font-display text-2xl leading-tight font-bold">
+                  {t("experiments.simple-pendulum.build.title")}
+                </h2>
+                <p className="text-soft">{t("experiments.simple-pendulum.build.why")}</p>
+                <div className="flex flex-col gap-2">
+                  {PENDULUM_PARTS.map((part, i) => (
+                    <CheckItem
+                      key={part}
+                      n={i + 1}
+                      state={
+                        assembly[part] !== undefined
+                          ? "done"
+                          : part === nextPart(assembly)
+                            ? "current"
+                            : "todo"
+                      }
+                    >
+                      {t(`experiments.simple-pendulum.build.${part}` as MessageKey)}
+                    </CheckItem>
+                  ))}
+                </div>
+                {adviceCards}
+                {levelFor("apparatus") === "on-my-own" &&
+                  coachIsOn(state) &&
+                  assembled(assembly) && (
+                    <Button
+                      variant="link"
+                      className="self-start px-0"
+                      onClick={() => void consult(runRules(ASSEMBLY_RULES, { assembly }), "asked")}
+                    >
+                      {t("lab.coach.ask")}
+                    </Button>
+                  )}
+                <p className="text-xs text-muted-foreground">{t("lab.build.keys")}</p>
+                {building && (
+                  <Button
+                    data-finish-building
+                    className="self-start"
+                    disabled={!assembled(assembly)}
+                    onClick={() => void finishBuilding()}
+                  >
+                    {checkedBuild === JSON.stringify(assembly) && advice.length
+                      ? t("lab.steps.carryOn")
+                      : t("lab.steps.finishBuilding")}
+                  </Button>
+                )}
+                {!building && next && (
+                  <Button className="self-start" onClick={() => void goOn()}>
+                    {t("lab.steps.continue", { step: stepName(next) })}
+                  </Button>
+                )}
+              </>
+            ) : state.step === "analyse" ? (
+              <>
+                <h2 className="font-display text-2xl leading-tight font-bold">
+                  {t("experiments.simple-pendulum.analyse.title")}
+                </h2>
+                <p className="text-soft">{t("experiments.simple-pendulum.analyse.why")}</p>
+                <div className="flex flex-col gap-2">
+                  {(["slope", "g"] as const).map((key, i) => (
+                    <CheckItem
+                      key={key}
+                      n={i + 1}
+                      state={
+                        answered(key)
+                          ? "done"
+                          : key === "slope" || answered("slope")
+                            ? "current"
+                            : "todo"
+                      }
+                    >
+                      {t(`experiments.simple-pendulum.analyse.${key}` as MessageKey)}
+                    </CheckItem>
+                  ))}
+                </div>
+                {levelFor("analysis") !== "auto" && coachIsOn(state) && (
+                  <Button
+                    variant="link"
+                    className="self-start px-0"
+                    onClick={() => void consult(analysisFindings, "asked")}
+                  >
+                    {t("lab.analyse.check")}
+                  </Button>
+                )}
+                {!state.completed.includes("analyse") && (
+                  <Button
+                    data-finish-analysing
+                    className="self-start"
+                    onClick={() => void finishAnalysing()}
+                  >
+                    {checkedAnalysis === analysisSignature && advice.length
+                      ? t("lab.steps.carryOn")
+                      : t("lab.steps.finishAnalysing")}
+                  </Button>
+                )}
+                {state.completed.includes("analyse") && next && (
+                  <Button className="self-start" onClick={() => void goOn()}>
+                    {t("lab.steps.continue", { step: stepName(next) })}
+                  </Button>
+                )}
+              </>
+            ) : state.step === "plot" ? (
+              <>
+                <h2 className="font-display text-2xl leading-tight font-bold">
+                  {t("experiments.simple-pendulum.plot.title")}
+                </h2>
+                <p className="text-soft">{t("experiments.simple-pendulum.plot.why")}</p>
+                <div className="flex flex-col gap-2">
+                  {(
+                    [
+                      ["scale", partFindings.scale.length === 0 && graphData.length >= 2],
+                      [
+                        "points",
+                        graphShown.plotted.length >= graphData.length &&
+                          graphData.length > 0 &&
+                          partFindings.points.length === 0,
+                      ],
+                      ["line", graphShown.line !== undefined && partFindings.line.length === 0],
+                      [
+                        "triangle",
+                        graphShown.triangle !== undefined && partFindings.triangle.length === 0,
+                      ],
+                    ] as const
+                  ).map(([key, done], i, all) => (
+                    <CheckItem
+                      key={key}
+                      n={i + 1}
+                      state={
+                        done ? "done" : all.findIndex(([, d]) => !d) === i ? "current" : "todo"
+                      }
+                    >
+                      {t(`experiments.simple-pendulum.plot.${key}` as MessageKey)}
+                    </CheckItem>
+                  ))}
+                </div>
+                {levelFor("graph") !== "auto" && coachIsOn(state) && (
+                  <Button
+                    variant="link"
+                    className="self-start px-0"
+                    onClick={() => void consult(graphFindings, "asked")}
+                  >
+                    {t("lab.graph.check")}
+                  </Button>
+                )}
+                {!state.completed.includes("plot") && (
+                  <Button
+                    data-finish-plotting
+                    className="self-start"
+                    onClick={() => void finishPlotting()}
+                  >
+                    {checkedGraph === graphSignature && advice.length
+                      ? t("lab.steps.carryOn")
+                      : t("lab.steps.finishPlotting")}
+                  </Button>
+                )}
+                {state.completed.includes("plot") && next && (
+                  <Button className="self-start" onClick={() => void goOn()}>
+                    {t("lab.steps.continue", { step: stepName(next) })}
+                  </Button>
+                )}
+              </>
+            ) : state.step === "tabulate" ? (
+              <>
+                <h2 className="font-display text-2xl leading-tight font-bold">
+                  {t("experiments.simple-pendulum.tabulate.title")}
+                </h2>
+                <p className="text-soft">{t("experiments.simple-pendulum.tabulate.why")}</p>
+                <div className="flex flex-col gap-2">
+                  {(
+                    [
+                      ["layout", table.layout !== undefined],
+                      ["readings", parseTable(toTableView(shownTable)).completeRows.length >= 5],
+                      [
+                        "derived",
+                        table.layout !== undefined &&
+                          !tableFindings.some((f) => f.rule === "table-derived-arithmetic") &&
+                          shownTable.rows.some((r) =>
+                            table.columns.some(
+                              (c) => c.role === "derived" && (r.cells[c.id] ?? "") !== "",
+                            ),
+                          ),
+                      ],
+                      [
+                        "check",
+                        table.layout !== undefined &&
+                          !tableFindings.some((f) => f.rule === "table-heading-unit"),
+                      ],
+                    ] as const
+                  ).map(([key, done], i, all) => (
+                    <CheckItem
+                      key={key}
+                      n={i + 1}
+                      state={
+                        done ? "done" : all.findIndex(([, d]) => !d) === i ? "current" : "todo"
+                      }
+                    >
+                      {t(`experiments.simple-pendulum.tabulate.${key}` as MessageKey)}
+                    </CheckItem>
+                  ))}
+                </div>
+                {levelFor("tabulation") !== "auto" && coachIsOn(state) && table.layout && (
+                  <Button
+                    variant="link"
+                    className="self-start px-0"
+                    onClick={() => {
+                      const found = tableFindings.filter((f) => f.severity !== "good");
+                      void consult(found, "asked");
+                    }}
+                  >
+                    {t("lab.table.check")}
+                  </Button>
+                )}
+                {!state.completed.includes("tabulate") && table.layout && (
+                  <Button
+                    data-finish-tabulating
+                    className="self-start"
+                    onClick={() => void finishTabulating()}
+                  >
+                    {checkedTable &&
+                    checkedTable ===
+                      JSON.stringify(shownTable.rows) + JSON.stringify(table.columns) &&
+                    advice.length
+                      ? t("lab.steps.carryOn")
+                      : t("lab.steps.finishTabulating")}
+                  </Button>
+                )}
+                {state.completed.includes("tabulate") && next && (
+                  <Button className="self-start" onClick={() => void goOn()}>
+                    {t("lab.steps.continue", { step: stepName(next) })}
+                  </Button>
+                )}
+              </>
+            ) : state.step === "measure" ? (
+              <>
+                <h2 className="font-display text-2xl leading-tight font-bold">
+                  {t("experiments.simple-pendulum.measure.title", { swings: E.swings })}
+                </h2>
+                <p className="text-soft">{t("experiments.simple-pendulum.measure.why")}</p>
+                <div className="flex flex-col gap-2">
+                  <CheckItem n={1} state={subStep(1)}>
+                    {t("experiments.simple-pendulum.measure.pullAside")}
+                  </CheckItem>
+                  <CheckItem n={2} state={subStep(2)}>
+                    <Rich text={t("experiments.simple-pendulum.measure.start")} />
+                  </CheckItem>
+                  <CheckItem n={3} state={subStep(3)}>
+                    {t("experiments.simple-pendulum.measure.stop", { swings: E.swings })}
+                  </CheckItem>
+                  <CheckItem n={4} state={subStep(4)}>
+                    {t("experiments.simple-pendulum.measure.record")}
+                  </CheckItem>
+                </div>
+                <p className="text-sm text-soft">
+                  {t("experiments.simple-pendulum.measure.lengths")}
+                </p>
+                {adviceCards}
+                {levelFor("measurement") === "on-my-own" &&
+                  coachIsOn(state) &&
+                  timing?.stoppedAt !== undefined && (
+                    <Button
+                      variant="link"
+                      className="self-start px-0"
+                      onClick={() => void consult(findingsFor(timing), "asked")}
+                    >
+                      {t("lab.coach.ask")}
+                    </Button>
+                  )}
+                {state.readings.length > 0 && (
+                  <p className="font-mono text-sm text-muted-foreground">
+                    {t("lab.readout.readings", { list: byLength(readings) })}
                   </p>
                 )}
-                {building ? (
-                  <PartsTray
-                    assembly={assembly}
-                    held={held}
-                    lit={nextToTouch}
-                    locked={false}
-                    status={buildStatus}
-                    whatParams={WHAT_PARAMS}
-                    onPick={(part) => {
-                      if (!dragging.takeSuppressedClick()) pick(part);
-                    }}
-                    onPointerDown={dragging.start}
-                    onRemove={(part) => void takeOff(part)}
-                  />
-                ) : (
-                  <div className="flex flex-col gap-3 self-stretch border border-border bg-surface px-4 py-3 md:absolute md:bottom-5 md:left-6 md:self-auto">
-                    <div className="flex items-end gap-6">
-                      <div className="flex flex-col">
-                        <span className="hidden text-xs text-muted-foreground md:block">
-                          {t("lab.readout.stopwatch", { leastCount: E.stopwatch.resolution })}
-                        </span>
-                        <span
-                          className="font-mono text-[34px] leading-tight font-medium"
-                          aria-live="off"
-                        >
-                          <Clocked clock={clock}>{(time) => shownTimeAt(time).toFixed(2)}</Clocked>{" "}
-                          <span className="text-base text-muted-foreground">s</span>
-                        </span>
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="hidden text-xs text-muted-foreground md:block">
-                          {t("lab.readout.count")}
-                        </span>
-                        <span className="font-mono text-[34px] leading-tight font-medium">
-                          {timing?.counts.length ?? 0}{" "}
-                          <span className="text-base text-muted-foreground">
-                            {t("lab.readout.of", { target: E.swings })}
-                          </span>
-                        </span>
-                      </div>
-                    </div>
-                    {state.step === "measure" && (
-                      <div
-                        role="group"
-                        aria-label={t("lab.readout.length")}
-                        className="flex items-center gap-2"
-                      >
-                        <span className="text-xs text-muted-foreground">
-                          {t("lab.readout.length")}
-                        </span>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          aria-label={t("lab.readout.shorter")}
-                          disabled={running || length <= LENGTHS.min}
-                          onClick={() => changeLength(-1)}
-                        >
-                          <MinusIcon />
-                        </Button>
-                        <span className="min-w-20 text-center font-mono" aria-live="polite">
-                          {t("lab.readout.lengthNow", { length: length.toFixed(3) })}
-                        </span>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          aria-label={t("lab.readout.longer")}
-                          disabled={running || length >= LENGTHS.max}
-                          onClick={() => changeLength(1)}
-                        >
-                          <PlusIcon />
-                        </Button>
-                      </div>
-                    )}
-                    {state.step === "measure" && (
-                      <div className="flex flex-wrap gap-2">
-                        <Button onClick={() => void (running ? stop() : start())}>
-                          {running ? t("lab.readout.stop") : t("lab.readout.start")}
-                        </Button>
-                        <Button variant="outline" disabled={!running} onClick={countPass}>
-                          {t("lab.readout.countPass")}
-                        </Button>
-                      </div>
-                    )}
-                  </div>
+                <p className="text-xs text-muted-foreground">{t("lab.readout.keys")}</p>
+                {state.readings.length > 0 && !running && (
+                  <Button className="self-start" onClick={() => void finishStep()}>
+                    {t("lab.steps.finishMeasuring")}
+                  </Button>
                 )}
-                <DragGhost drag={dragging.drag} />
-                <div
-                  className={cn(
-                    "absolute right-6 bottom-5 hidden text-right font-mono text-sm text-soft md:block",
-                    building && "md:hidden",
-                  )}
-                >
-                  <Sym id="l" g={g} /> = {length.toFixed(3)} m · <Sym id="θ" g={g} /> ≈{" "}
-                  {amplitudeDeg}°
-                </div>
-              </section>
-            )}
-
-            {/* Coach */}
-            <aside
-              aria-label={t("lab.coach.label")}
-              className="flex min-w-0 flex-col border-border bg-surface md:w-[380px] md:overflow-y-auto md:border-l"
-            >
-              <Tabs value={tab} onValueChange={(v) => setTab(String(v))}>
-                <TabsList
-                  variant="line"
-                  className="h-auto! w-full justify-start gap-5 border-b border-border px-5 py-0"
-                >
-                  <TabsTrigger
-                    value="instructions"
-                    className="flex-none px-0 py-3.5 text-sm after:bg-primary"
-                  >
-                    {t("lab.coach.instructions")}
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="explanation"
-                    className="flex-none px-0 py-3.5 text-sm after:bg-primary"
-                  >
-                    {t("lab.coach.explanation")}
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="tips"
-                    className="flex-none px-0 py-3.5 text-sm after:bg-primary"
-                  >
-                    {t("lab.coach.tips")}
-                  </TabsTrigger>
-                  {tutorOn && (
-                    <TabsTrigger
-                      value="ask"
-                      className="flex-none px-0 py-3.5 text-sm after:bg-primary"
-                    >
-                      {t("lab.coach.askTab")}
-                    </TabsTrigger>
-                  )}
-                </TabsList>
-                <TabsContent value="instructions" className="flex flex-col gap-3.5 p-5">
-                  {state.step === "build" ? (
-                    <>
-                      <h2 className="font-display text-2xl leading-tight font-bold">
-                        {t("experiments.simple-pendulum.build.title")}
-                      </h2>
-                      <p className="text-soft">{t("experiments.simple-pendulum.build.why")}</p>
-                      <div className="flex flex-col gap-2">
-                        {PENDULUM_PARTS.map((part, i) => (
-                          <CheckItem
-                            key={part}
-                            n={i + 1}
-                            state={
-                              assembly[part] !== undefined
-                                ? "done"
-                                : part === nextPart(assembly)
-                                  ? "current"
-                                  : "todo"
-                            }
-                          >
-                            {t(`experiments.simple-pendulum.build.${part}` as MessageKey)}
-                          </CheckItem>
-                        ))}
-                      </div>
-                      {adviceCards}
-                      {levelFor("apparatus") === "on-my-own" &&
-                        coachIsOn(state) &&
-                        assembled(assembly) && (
-                          <Button
-                            variant="link"
-                            className="self-start px-0"
-                            onClick={() =>
-                              void consult(runRules(ASSEMBLY_RULES, { assembly }), "asked")
-                            }
-                          >
-                            {t("lab.coach.ask")}
-                          </Button>
-                        )}
-                      <p className="text-xs text-muted-foreground">{t("lab.build.keys")}</p>
-                      {building && (
-                        <Button
-                          data-finish-building
-                          className="self-start"
-                          disabled={!assembled(assembly)}
-                          onClick={() => void finishBuilding()}
-                        >
-                          {checkedBuild === JSON.stringify(assembly) && advice.length
-                            ? t("lab.steps.carryOn")
-                            : t("lab.steps.finishBuilding")}
-                        </Button>
-                      )}
-                      {!building && next && (
-                        <Button className="self-start" onClick={() => void goOn()}>
-                          {t("lab.steps.continue", { step: stepName(next) })}
-                        </Button>
-                      )}
-                    </>
-                  ) : state.step === "analyse" ? (
-                    <>
-                      <h2 className="font-display text-2xl leading-tight font-bold">
-                        {t("experiments.simple-pendulum.analyse.title")}
-                      </h2>
-                      <p className="text-soft">{t("experiments.simple-pendulum.analyse.why")}</p>
-                      <div className="flex flex-col gap-2">
-                        {(["slope", "g"] as const).map((key, i) => (
-                          <CheckItem
-                            key={key}
-                            n={i + 1}
-                            state={
-                              answered(key)
-                                ? "done"
-                                : key === "slope" || answered("slope")
-                                  ? "current"
-                                  : "todo"
-                            }
-                          >
-                            {t(`experiments.simple-pendulum.analyse.${key}` as MessageKey)}
-                          </CheckItem>
-                        ))}
-                      </div>
-                      {levelFor("analysis") !== "auto" && coachIsOn(state) && (
-                        <Button
-                          variant="link"
-                          className="self-start px-0"
-                          onClick={() => void consult(analysisFindings, "asked")}
-                        >
-                          {t("lab.analyse.check")}
-                        </Button>
-                      )}
-                      {!state.completed.includes("analyse") && (
-                        <Button
-                          data-finish-analysing
-                          className="self-start"
-                          onClick={() => void finishAnalysing()}
-                        >
-                          {checkedAnalysis === analysisSignature && advice.length
-                            ? t("lab.steps.carryOn")
-                            : t("lab.steps.finishAnalysing")}
-                        </Button>
-                      )}
-                      {state.completed.includes("analyse") && next && (
-                        <Button className="self-start" onClick={() => void goOn()}>
-                          {t("lab.steps.continue", { step: stepName(next) })}
-                        </Button>
-                      )}
-                    </>
-                  ) : state.step === "plot" ? (
-                    <>
-                      <h2 className="font-display text-2xl leading-tight font-bold">
-                        {t("experiments.simple-pendulum.plot.title")}
-                      </h2>
-                      <p className="text-soft">{t("experiments.simple-pendulum.plot.why")}</p>
-                      <div className="flex flex-col gap-2">
-                        {(
-                          [
-                            ["scale", partFindings.scale.length === 0 && graphData.length >= 2],
-                            [
-                              "points",
-                              graphShown.plotted.length >= graphData.length &&
-                                graphData.length > 0 &&
-                                partFindings.points.length === 0,
-                            ],
-                            [
-                              "line",
-                              graphShown.line !== undefined && partFindings.line.length === 0,
-                            ],
-                            [
-                              "triangle",
-                              graphShown.triangle !== undefined &&
-                                partFindings.triangle.length === 0,
-                            ],
-                          ] as const
-                        ).map(([key, done], i, all) => (
-                          <CheckItem
-                            key={key}
-                            n={i + 1}
-                            state={
-                              done
-                                ? "done"
-                                : all.findIndex(([, d]) => !d) === i
-                                  ? "current"
-                                  : "todo"
-                            }
-                          >
-                            {t(`experiments.simple-pendulum.plot.${key}` as MessageKey)}
-                          </CheckItem>
-                        ))}
-                      </div>
-                      {levelFor("graph") !== "auto" && coachIsOn(state) && (
-                        <Button
-                          variant="link"
-                          className="self-start px-0"
-                          onClick={() => void consult(graphFindings, "asked")}
-                        >
-                          {t("lab.graph.check")}
-                        </Button>
-                      )}
-                      {!state.completed.includes("plot") && (
-                        <Button
-                          data-finish-plotting
-                          className="self-start"
-                          onClick={() => void finishPlotting()}
-                        >
-                          {checkedGraph === graphSignature && advice.length
-                            ? t("lab.steps.carryOn")
-                            : t("lab.steps.finishPlotting")}
-                        </Button>
-                      )}
-                      {state.completed.includes("plot") && next && (
-                        <Button className="self-start" onClick={() => void goOn()}>
-                          {t("lab.steps.continue", { step: stepName(next) })}
-                        </Button>
-                      )}
-                    </>
-                  ) : state.step === "tabulate" ? (
-                    <>
-                      <h2 className="font-display text-2xl leading-tight font-bold">
-                        {t("experiments.simple-pendulum.tabulate.title")}
-                      </h2>
-                      <p className="text-soft">{t("experiments.simple-pendulum.tabulate.why")}</p>
-                      <div className="flex flex-col gap-2">
-                        {(
-                          [
-                            ["layout", table.layout !== undefined],
-                            [
-                              "readings",
-                              parseTable(toTableView(shownTable)).completeRows.length >= 5,
-                            ],
-                            [
-                              "derived",
-                              table.layout !== undefined &&
-                                !tableFindings.some((f) => f.rule === "table-derived-arithmetic") &&
-                                shownTable.rows.some((r) =>
-                                  table.columns.some(
-                                    (c) => c.role === "derived" && (r.cells[c.id] ?? "") !== "",
-                                  ),
-                                ),
-                            ],
-                            [
-                              "check",
-                              table.layout !== undefined &&
-                                !tableFindings.some((f) => f.rule === "table-heading-unit"),
-                            ],
-                          ] as const
-                        ).map(([key, done], i, all) => (
-                          <CheckItem
-                            key={key}
-                            n={i + 1}
-                            state={
-                              done
-                                ? "done"
-                                : all.findIndex(([, d]) => !d) === i
-                                  ? "current"
-                                  : "todo"
-                            }
-                          >
-                            {t(`experiments.simple-pendulum.tabulate.${key}` as MessageKey)}
-                          </CheckItem>
-                        ))}
-                      </div>
-                      {levelFor("tabulation") !== "auto" && coachIsOn(state) && table.layout && (
-                        <Button
-                          variant="link"
-                          className="self-start px-0"
-                          onClick={() => {
-                            const found = tableFindings.filter((f) => f.severity !== "good");
-                            void consult(found, "asked");
-                          }}
-                        >
-                          {t("lab.table.check")}
-                        </Button>
-                      )}
-                      {!state.completed.includes("tabulate") && table.layout && (
-                        <Button
-                          data-finish-tabulating
-                          className="self-start"
-                          onClick={() => void finishTabulating()}
-                        >
-                          {checkedTable &&
-                          checkedTable ===
-                            JSON.stringify(shownTable.rows) + JSON.stringify(table.columns) &&
-                          advice.length
-                            ? t("lab.steps.carryOn")
-                            : t("lab.steps.finishTabulating")}
-                        </Button>
-                      )}
-                      {state.completed.includes("tabulate") && next && (
-                        <Button className="self-start" onClick={() => void goOn()}>
-                          {t("lab.steps.continue", { step: stepName(next) })}
-                        </Button>
-                      )}
-                    </>
-                  ) : state.step === "measure" ? (
-                    <>
-                      <h2 className="font-display text-2xl leading-tight font-bold">
-                        {t("experiments.simple-pendulum.measure.title", { swings: E.swings })}
-                      </h2>
-                      <p className="text-soft">{t("experiments.simple-pendulum.measure.why")}</p>
-                      <div className="flex flex-col gap-2">
-                        <CheckItem n={1} state={subStep(1)}>
-                          {t("experiments.simple-pendulum.measure.pullAside")}
-                        </CheckItem>
-                        <CheckItem n={2} state={subStep(2)}>
-                          <Rich text={t("experiments.simple-pendulum.measure.start")} />
-                        </CheckItem>
-                        <CheckItem n={3} state={subStep(3)}>
-                          {t("experiments.simple-pendulum.measure.stop", { swings: E.swings })}
-                        </CheckItem>
-                        <CheckItem n={4} state={subStep(4)}>
-                          {t("experiments.simple-pendulum.measure.record")}
-                        </CheckItem>
-                      </div>
-                      <p className="text-sm text-soft">
-                        {t("experiments.simple-pendulum.measure.lengths")}
-                      </p>
-                      {adviceCards}
-                      {levelFor("measurement") === "on-my-own" &&
-                        coachIsOn(state) &&
-                        timing?.stoppedAt !== undefined && (
-                          <Button
-                            variant="link"
-                            className="self-start px-0"
-                            onClick={() => void consult(findingsFor(timing), "asked")}
-                          >
-                            {t("lab.coach.ask")}
-                          </Button>
-                        )}
-                      {state.readings.length > 0 && (
-                        <p className="font-mono text-sm text-muted-foreground">
-                          {t("lab.readout.readings", { list: byLength(readings) })}
-                        </p>
-                      )}
-                      <p className="text-xs text-muted-foreground">{t("lab.readout.keys")}</p>
-                      {state.readings.length > 0 && !running && (
-                        <Button className="self-start" onClick={() => void finishStep()}>
-                          {t("lab.steps.finishMeasuring")}
-                        </Button>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      <h2 className="font-display text-2xl leading-tight font-bold">
-                        {stepName(state.step)}
-                      </h2>
-                      <p className="text-soft">
-                        {state.step === "conclude"
-                          ? t("report.concludeHint")
-                          : t("report.openHint")}
-                      </p>
-                      {state.step === "report" && (
-                        <Link
-                          href={`/lab/${E.id}/report`}
-                          className="flex h-9 items-center self-start bg-primary px-3 text-sm font-semibold text-primary-foreground hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
-                        >
-                          {t("report.open")}
-                        </Link>
-                      )}
-                      {next && !state.completed.includes(state.step) && (
-                        <Button className="self-start" onClick={() => void finishStep()}>
-                          {t("lab.steps.continue", { step: stepName(next) })}
-                        </Button>
-                      )}
-                    </>
-                  )}
-                </TabsContent>
-                <TabsContent value="explanation" className="flex flex-col gap-3.5 p-5">
-                  <h2 className="font-display text-2xl leading-tight font-bold">
-                    {t("experiments.simple-pendulum.explanation.title")}
-                  </h2>
-                  <p className="text-soft">{t("experiments.simple-pendulum.explanation.body")}</p>
-                  <FormulaBox
-                    card={PENDULUM_FORMULAS.find((f) => f.id === "period")!}
-                    g={g}
-                    legend={{
-                      T: t("experiments.simple-pendulum.explanation.T"),
-                      l: t("experiments.simple-pendulum.explanation.l"),
-                      g: t("experiments.simple-pendulum.explanation.g"),
-                    }}
-                  />
-                  <p className="text-soft">{t("experiments.simple-pendulum.explanation.graph")}</p>
-                  <FormulaBox card={PENDULUM_FORMULAS.find((f) => f.id === "graph")!} g={g} />
+              </>
+            ) : (
+              <>
+                <h2 className="font-display text-2xl leading-tight font-bold">
+                  {stepName(state.step)}
+                </h2>
+                <p className="text-soft">
+                  {state.step === "conclude" ? t("report.concludeHint") : t("report.openHint")}
+                </p>
+                {state.step === "report" && (
                   <Link
-                    href={`/lab/${E.id}/sheets`}
-                    className="self-start text-sm text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
+                    href={`/lab/${E.id}/report`}
+                    className="flex h-9 items-center self-start bg-primary px-3 text-sm font-semibold text-primary-foreground hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
                   >
-                    {t("sheets.link")}
+                    {t("report.open")}
                   </Link>
-                  <Link
-                    href={`/lab/${E.id}/check`}
-                    className="self-start text-sm text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
-                  >
-                    {t("labData.check.link")}
-                  </Link>
-                  {handle.attempt.mode !== "exam" && (
-                    <Link
-                      href={`/lab/${E.id}/exam`}
-                      className="self-start text-sm text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
-                    >
-                      {t("exam.try")}
-                    </Link>
-                  )}
-                </TabsContent>
-                <TabsContent value="tips" className="flex flex-col gap-3 p-5">
-                  <h2 className="font-display text-2xl leading-tight font-bold">
-                    {t("experiments.simple-pendulum.tips.title")}
-                  </h2>
-                  <ul className="flex list-disc flex-col gap-2 pl-4.5">
-                    {(["angle", "mark", "cork", "repeat", "plane"] as const).map((k) => (
-                      <li key={k}>{t(`experiments.simple-pendulum.tips.${k}`)}</li>
-                    ))}
-                  </ul>
-                </TabsContent>
-                {tutorOn && (
-                  <TabsContent value="ask" className="flex min-h-[420px] flex-col">
-                    <TutorPanel
-                      key={state.step}
-                      stepName={stepName(state.step)}
-                      input={tutorInput}
-                      {...(audio.canSpeak ? { readAloud: audio.read } : {})}
-                    />
-                  </TabsContent>
                 )}
-              </Tabs>
-            </aside>
-          </div>
-
-          {/* "Fig. n taken", for a few seconds after a snapshot. Clicks pass through it, so it
-              never gets in the way of the bench or the graph sheet. */}
-          <div
-            role="status"
-            className="pointer-events-none fixed right-4 bottom-24 z-40 md:right-7"
-          >
-            {snapNote && (
-              <div className="flex items-center gap-3 bg-foreground px-3.5 py-3 text-sm text-background">
-                <CameraIcon className="size-4" aria-hidden />
-                <span>{snapNote}</span>
-              </div>
+                {next && !state.completed.includes(state.step) && (
+                  <Button className="self-start" onClick={() => void finishStep()}>
+                    {t("lab.steps.continue", { step: stepName(next) })}
+                  </Button>
+                )}
+              </>
             )}
-          </div>
-          {audio.settings.on && (
-            <p
-              role="status"
-              aria-label={t("lab.audio.caption")}
-              className="min-h-10 border-t border-border bg-surface px-5 py-2.5 text-sm"
+          </>
+        }
+        explanation={
+          <>
+            <h2 className="font-display text-2xl leading-tight font-bold">
+              {t("experiments.simple-pendulum.explanation.title")}
+            </h2>
+            <p className="text-soft">{t("experiments.simple-pendulum.explanation.body")}</p>
+            <FormulaBox
+              card={PENDULUM_FORMULAS.find((f) => f.id === "period")!}
+              g={g}
+              legend={{
+                T: t("experiments.simple-pendulum.explanation.T"),
+                l: t("experiments.simple-pendulum.explanation.l"),
+                g: t("experiments.simple-pendulum.explanation.g"),
+              }}
+            />
+            <p className="text-soft">{t("experiments.simple-pendulum.explanation.graph")}</p>
+            <FormulaBox card={PENDULUM_FORMULAS.find((f) => f.id === "graph")!} g={g} />
+            <Link
+              href={`/lab/${E.id}/sheets`}
+              className="self-start text-sm text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
             >
-              {audio.caption}
-            </p>
-          )}
-          <StepStrip
-            steps={PENDULUM_STEPS}
-            current={state.step}
-            completed={state.completed}
-            open={stepOpen}
-            onGo={goToStep}
-            review={review}
-          />
-        </div>
-      </div>
+              {t("sheets.link")}
+            </Link>
+            <Link
+              href={`/lab/${E.id}/check`}
+              className="self-start text-sm text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              {t("labData.check.link")}
+            </Link>
+            {handle.attempt.mode !== "exam" && (
+              <Link
+                href={`/lab/${E.id}/exam`}
+                className="self-start text-sm text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                {t("exam.try")}
+              </Link>
+            )}
+          </>
+        }
+        tips={
+          <>
+            <h2 className="font-display text-2xl leading-tight font-bold">
+              {t("experiments.simple-pendulum.tips.title")}
+            </h2>
+            <ul className="flex list-disc flex-col gap-2 pl-4.5">
+              {(["angle", "mark", "cork", "repeat", "plane"] as const).map((k) => (
+                <li key={k}>{t(`experiments.simple-pendulum.tips.${k}`)}</li>
+              ))}
+            </ul>
+          </>
+        }
+      />
     </TooltipProvider>
   );
 }
-
-type Audio = ReturnType<typeof useAudio>;
-
-/**
- * The lab's header: the experiment and its step, the playback bar, the help level, sound and the
- * camera. It is drawn again only when one of its own settings or the attempt changes, so a tap on
- * Start or Count a pass does not draw it again (master plan, "Performance budgets").
- */
-const LabHeader = memo(function LabHeader({
-  handle,
-  labels,
-  setLabels,
-  lens,
-  setLens,
-  playing,
-  setPlaying,
-  speed,
-  nextSpeed,
-  audio,
-  onReset,
-  onSnapshot,
-  uncertain,
-  setUncertain,
-  aiStatus,
-  onHint,
-  onAsk,
-  onWhatIf,
-}: {
-  handle: AttemptHandle;
-  labels: boolean;
-  setLabels: Dispatch<SetStateAction<boolean>>;
-  lens: { x: number; y: number } | undefined;
-  setLens: Dispatch<SetStateAction<{ x: number; y: number } | undefined>>;
-  playing: BenchClock["playing"];
-  setPlaying: BenchClock["setPlaying"];
-  speed: BenchClock["speed"];
-  nextSpeed: BenchClock["nextSpeed"];
-  audio: Pick<Audio, "settings" | "update" | "canSpeak" | "voices">;
-  onReset: () => void;
-  onSnapshot: () => void;
-  uncertain: boolean;
-  setUncertain: (on: boolean) => void;
-  aiStatus: AiStatus | undefined;
-  onHint: () => void;
-  onAsk: () => void;
-  onWhatIf: () => void;
-}) {
-  const state = handle.state;
-  const back = shownNeighbour(E.id, state.step, -1);
-  return (
-    <header className="flex flex-wrap items-center gap-x-4 gap-y-3 min-[1440px]:gap-x-5 border-b border-border px-5 py-3">
-      <Link
-        prefetch={false}
-        href="/"
-        aria-label={t("lab.header.back")}
-        className="flex size-11 items-center justify-center md:hidden"
-      >
-        <ChevronLeftIcon className="size-5" aria-hidden />
-      </Link>
-      <PracticalSwitch current={E.id} step={state.step} completed={state.completed} />
-      <div
-        role="toolbar"
-        aria-label={t("lab.playback.label")}
-        className="hidden items-center gap-0.5 border border-border bg-surface p-[3px] md:flex"
-      >
-        <Button variant="ghost" size="icon" aria-label={t("lab.playback.reset")} onClick={onReset}>
-          <RotateCcwIcon />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t("lab.playback.labels")}
-          aria-pressed={labels}
-          onClick={() => setLabels((v) => !v)}
-        >
-          <LayersIcon />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t("lab.magnifier.label")}
-          aria-pressed={lens !== undefined}
-          aria-keyshortcuts="M"
-          onClick={() => setLens((l) => (l ? undefined : LENS_START))}
-        >
-          <SearchIcon />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t("lab.playback.stepBack")}
-          disabled={!back}
-          onClick={() => back && void handle.dispatch({ type: "go-to-step", step: back })}
-        >
-          <SkipBackIcon />
-        </Button>
-        <Button
-          size="icon"
-          aria-label={playing ? t("lab.playback.pause") : t("lab.playback.play")}
-          className="bg-foreground text-background hover:bg-soft"
-          onClick={() => setPlaying((p) => !p)}
-        >
-          {playing ? <PauseIcon fill="currentColor" /> : <PlayIcon fill="currentColor" />}
-        </Button>
-        <Button
-          variant="ghost"
-          aria-label={t("lab.playback.speed", { speed: speed })}
-          className="font-mono"
-          onClick={nextSpeed}
-        >
-          {speed}×
-        </Button>
-      </div>
-      <span className="hidden flex-1 md:block" />
-      <HelpLevelSelect handle={handle} />
-      {state.mode !== "exam" && <UncertaintySwitch on={uncertain} onChange={setUncertain} />}
-      <SoundMenu audio={audio} countAlong />
-      <AssistMenu handle={handle} />
-      <HelpMenu
-        status={aiStatus}
-        onHint={onHint}
-        onAsk={onAsk}
-        coachOn={coachIsOn(state)}
-        place="header"
-      />
-      {/* What if: offline and signed out too, never in an exam. On a wide screen it is in the
-          rail, so the header keeps to one row. */}
-      {state.mode !== "exam" && (
-        <Button variant="outline" className="h-11 md:hidden" onClick={onWhatIf}>
-          {t("lab.whatIf.open")}
-        </Button>
-      )}
-      <ShareLink experimentId={E.id} />
-      <Button
-        aria-label={t("lab.snapshot.label")}
-        aria-keyshortcuts="C"
-        className="h-9 gap-2 px-3 font-semibold"
-        onClick={onSnapshot}
-      >
-        <CameraIcon aria-hidden />
-        <span className="hidden md:inline">{t("lab.snapshot.take")}</span>
-      </Button>
-      {/* The rail holds the notebook on a wide screen; the phone has it here. */}
-      <Link
-        href={`/lab/${E.id}/notebook`}
-        aria-label={t("lab.rail.notebook")}
-        className="flex size-11 items-center justify-center border border-input bg-surface md:hidden"
-      >
-        <BookOpenIcon className="size-5" aria-hidden />
-      </Link>
-    </header>
-  );
-});
 
 /**
  * The count-along: a beat and the count at each pass in the counting direction, and the bob's
