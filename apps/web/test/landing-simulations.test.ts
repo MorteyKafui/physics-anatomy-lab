@@ -1,7 +1,10 @@
 import { describe, expect, test } from "bun:test";
 
+import { SONOMETER_SETUP as FIGURE } from "@pa/apparatus/sonometer";
+
 import {
   firstTubeResonance,
+  SONOMETER_SETUP,
   SIMULATIONS,
   SONOMETER_START,
   sonometerAt,
@@ -31,5 +34,10 @@ describe("the landing page's simulations", () => {
 
   test("only the vibrating string is built so far", () => {
     expect(SIMULATIONS.filter((s) => s.live).map((s) => s.id)).toEqual(["vibrating-string"]);
+  });
+
+  test("the landing's set-up is the live figure's: reach and pulley loss", () => {
+    expect(SONOMETER_SETUP.reach).toEqual([...FIGURE.reach]);
+    expect(SONOMETER_SETUP.pulleyLoss).toBe(FIGURE.pulleyLoss);
   });
 });
