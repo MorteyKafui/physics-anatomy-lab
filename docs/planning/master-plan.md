@@ -900,11 +900,11 @@ Decided by Mortey on 26 November 2026. Physics Anatomy has two areas: **Practica
 - [x] Boards approved: the Simulations page, a simulation screen, and the landing page's Simulations section
 - [ ] Physics models for the three, tested against the analytic results and the independent Python models, with a physics reviewer's approval (built and merged in pull requests 159, 160 and 161 on 27 November 2026; the physics reviewer's approval is still to come)
 - [x] Apparatus drawn with the Anatomy kit: sonometer, slotted masses and hanger, paper rider, tuning forks, resonance tube and reservoir, round-bottom flask, signal generator and loudspeaker
-- [ ] The simulation screen, shared by all simulations: the bench, sliders with typed values, play, pause and slow motion, layers that show the hidden physics, live readouts and graph, sound, a snapshot, and a link to the related practical
+- [x] The simulation screen, shared by all simulations: the bench, sliders with typed values, play, pause and slow motion, layers that show the hidden physics, live readouts and graph, sound, a snapshot, and a link to the related practical
 - [ ] The three simulations built on it
 - [ ] The Simulations page, the header's Simulations link, and simulations in the topic menus (Waves and sound)
 - [ ] The landing page tells and shows the Simulations area: a section with a live simulation and the three cards
-- [ ] First-run tour of the simulation screen, as for the practicals: offered on a visitor's first simulation, skippable, replayable from Help
+- [x] First-run tour of the simulation screen, as for the practicals: offered on a visitor's first simulation, skippable, replayable from Help
 - [ ] Offline, keyboard, screen reader and phone checks; end-to-end tests for each simulation
 ## Also needed: gaps found in the final review
 

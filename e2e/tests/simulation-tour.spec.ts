@@ -1,0 +1,56 @@
+import { expect, test } from "@playwright/test";
+import { WEB } from "../playwright.config";
+
+// The simulation screen's first-run tour (Tour.dc.html's look): offered once, skippable,
+// replayable from Help, the same on a phone.
+const SIM = `${WEB}/simulations/vibrating-string`;
+const STOPS = [
+  "This is the apparatus",
+  "Change one thing",
+  "See the hidden physics",
+  "Slow it down",
+  "Watch the graph",
+  "Help",
+];
+
+test("a first visit is offered the tour, which walks every stop and can be replayed", async ({
+  page,
+}) => {
+  await page.goto(SIM);
+  const offer = page.getByRole("dialog", { name: "Tour of the simulation screen" });
+  await expect(offer).toContainText("New here? Take a short tour of this screen.");
+  await offer.getByRole("button", { name: "Take the tour" }).click();
+
+  const card = page.locator("[data-tour-card]");
+  for (const [i, title] of STOPS.entries()) {
+    await expect(card.getByRole("heading", { name: title })).toBeVisible();
+    await expect(card).toContainText(`Stop ${i + 1} of ${STOPS.length}`);
+    // The spotlight sits on a part that is on screen.
+    const spot = await page.locator("[data-tour-spot]").boundingBox();
+    expect(spot?.width).toBeGreaterThan(10);
+    await card.getByRole("button", { name: i === STOPS.length - 1 ? "Finish" : "Next" }).click();
+  }
+  await expect(card).toHaveCount(0);
+  await expect(page.getByRole("status").filter({ hasText: "The tour is in Help" })).toBeVisible();
+
+  // Not offered again; replayed from Help, and the keys work.
+  await page.reload();
+  await expect(page.getByText("New here?")).toHaveCount(0);
+  await page.getByRole("button", { name: "Help" }).click();
+  await page.getByRole("button", { name: "Take the tour" }).click();
+  await expect(card.getByRole("heading", { name: STOPS[0]! })).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(card.getByRole("heading", { name: STOPS[1]! })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(card).toHaveCount(0);
+});
+
+test("the tour can be skipped, or put off", async ({ page }) => {
+  await page.goto(SIM);
+  await page.getByRole("button", { name: "Not now" }).click();
+  await expect(page.getByText("New here?")).toHaveCount(0);
+  await page.getByRole("button", { name: "Help" }).click();
+  await page.getByRole("button", { name: "Take the tour" }).click();
+  await page.getByRole("button", { name: "Skip the tour" }).click();
+  await expect(page.locator("[data-tour-card]")).toHaveCount(0);
+});

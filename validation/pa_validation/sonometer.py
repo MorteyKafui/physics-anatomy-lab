@@ -9,7 +9,8 @@ root-finding (SciPy brentq) rather than from the quadratic in r².
 import math
 
 import numpy as np
-from scipy.linalg import eigh_tridiagonal
+from scipy.integrate import quad
+from scipy.linalg import eigh_tridiagonal, expm
 from scipy.optimize import brentq
 
 STANDARD_GRAVITY = 9.80665
@@ -139,3 +140,69 @@ def resonance_band(
     lo = brentq(excess, 1e-12 * centre, peak, xtol=1e-16, rtol=1e-15, maxiter=500)
     hi = brentq(excess, peak, 10 * centre, xtol=1e-16, rtol=1e-15, maxiter=500)
     return lo, hi
+
+
+def driven_travelling_waves(
+    length: float,
+    speed: float,
+    frequency: float,
+    q: float,
+    x: float,
+    t: float,
+    drive: float,
+    modes: int = 4,
+) -> tuple[float, float]:
+    """The driven wire as two counter-running waves. Mode n's complex amplitude c makes
+    Re(c e^{iωt}) sin(kx); with c = |c| e^{iθ} that is
+    |c|/2 [sin(kx − ωt − θ) + sin(kx + ωt + θ)]."""
+    if x <= 0 or x >= length:
+        return 0.0, 0.0
+    w = 2 * math.pi * frequency
+    right = left = 0.0
+    for n in range(1, modes + 1):
+        c = complex_response(frequency, harmonic_frequency(n, length, speed), q)
+        k = n * math.pi / length
+        theta = float(np.angle(c))
+        right += abs(c) / 2 * math.sin(k * x - w * t - theta)
+        left += abs(c) / 2 * math.sin(k * x + w * t + theta)
+    return drive * right, drive * left
+
+
+def plucked_displacement(
+    length: float,
+    speed: float,
+    q: float,
+    x: float,
+    t: float,
+    height: float,
+    at: float = 0.5,
+    modes: int = 12,
+) -> float:
+    """A triangle pluck let go from rest. Each mode's share of the triangle is found by numerical
+    projection (SciPy quad), and its ringing from the matrix exponential of the damped
+    oscillator ÿ + (ω/Q) ẏ + ω² y = 0 started at y = 1, ẏ = 0 (SciPy expm), not from the closed
+    form."""
+    if x <= 0 or x >= length:
+        return 0.0
+    peak = at * length
+
+    def shape(u: float) -> float:
+        return height * u / peak if u <= peak else height * (length - u) / (length - peak)
+
+    total = 0.0
+    for n in range(1, modes + 1):
+        k = n * math.pi / length
+        share = quad(
+            lambda u, k=k: shape(u) * math.sin(k * u),
+            0,
+            length,
+            points=[peak],
+            epsabs=1e-16,
+            epsrel=1e-13,
+            limit=400,
+        )[0]
+        w = k * speed
+        system = np.array([[0.0, 1.0], [-w * w, -w / q]])
+        ring = float((expm(system * t) @ np.array([1.0, 0.0]))[0])
+        total += 2 / length * share * math.sin(k * x) * ring
+    return total
