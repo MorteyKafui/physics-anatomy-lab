@@ -44,9 +44,16 @@ export async function pastCheck(page: Page) {
   const measuring = page.getByRole("heading", { name: "Time 20 oscillations" });
   const go = page.getByRole("button", { name: /^(Continue to Measure|Carry on as it is)$/ });
   await expect(measuring.or(go.first())).toBeVisible();
-  if (await measuring.isVisible()) return;
-  await go.first().click();
+  if (!(await measuring.isVisible())) await go.first().click();
   await expect(measuring).toBeVisible();
+  await skipDrill(page);
+}
+
+/** Before the first reading the lab offers a short skill drill; the walks skip it. */
+export async function skipDrill(page: Page) {
+  const skip = page.getByRole("button", { name: "Skip the practice" });
+  if (await skip.isVisible()) await skip.click();
+  await expect(page.getByRole("button", { name: "Start", exact: true })).toBeVisible();
 }
 
 /** Open a fresh attempt and walk past Question and Predict to Build, at the parts tray. */

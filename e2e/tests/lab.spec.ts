@@ -381,6 +381,39 @@ test("the pendulum is timed at several lengths, each reading keeping its length"
   await expect(lengthBox(page)).toHaveValue("85.0");
 });
 
+test("before the first reading, a drill on the stopwatch and on reading the rule without parallax", async ({
+  page,
+}) => {
+  await toBuild(page);
+  for (const [part, slot] of BUILD_ORDER) await put(page, part, slot);
+  await page.getByRole("button", { name: "Finish building" }).click();
+  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  const drill = page.locator("[data-skill-drill]");
+  await expect(drill.getByRole("heading", { name: "Practise the skill first" })).toBeVisible();
+  // The stopwatch: its reading, written to the least count, or not.
+  const shown = (
+    await drill.getByRole("img", { name: "The stopwatch's display" }).innerText()
+  ).trim();
+  const answer = drill.getByLabel("What does the stopwatch read?");
+  await answer.fill(shown.slice(0, -1));
+  await drill.getByRole("button", { name: "Check" }).click();
+  await expect(drill.getByText("Right value, now write it to the least count")).toBeVisible();
+  await answer.fill(shown);
+  await drill.getByRole("button", { name: "Check" }).click();
+  await expect(drill.getByText("Right, to the least count")).toBeVisible();
+  // The rule: read with the eye above, the coach says so; level, it counts.
+  await drill.getByRole("tab", { name: "Read a metre rule without parallax" }).click();
+  const rule = drill.getByLabel("What does the rule read at the mark?");
+  await rule.fill("40.0");
+  await drill.getByRole("button", { name: "Check" }).click();
+  await expect(drill.getByText("Your eye is not level with the mark")).toBeVisible();
+  await drill.getByRole("button", { name: "Eye level" }).click();
+  await drill.getByRole("button", { name: "Check" }).click();
+  await expect(drill.getByText("Right, and read without parallax")).toBeVisible();
+  await page.getByRole("button", { name: "Done, take the readings" }).click();
+  await expect(page.getByRole("button", { name: "Start", exact: true })).toBeVisible();
+});
+
 test("the coach names the next reading, and warns when every reading is at one length", async ({
   page,
 }) => {
