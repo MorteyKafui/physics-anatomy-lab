@@ -85,6 +85,18 @@ describe("escalation in Auto", () => {
     expect(out.events.map((e) => e.kind)).toEqual(["coach.hint", "coach.note"]);
   });
 
+  test("a mistake on the bench is marked at once: with a live floor, the first time is a hint", () => {
+    const out = coach(start("guided"), [meanSlip], "live", { liveFloor: "hint" });
+    expect(out.advice).toEqual([{ finding: meanSlip, level: "hint" }]);
+    // Below Auto the floor changes nothing: live findings stay quiet.
+    expect(
+      coach(start("guided", "check-my-work"), [meanSlip], "live", { liveFloor: "hint" }),
+    ).toEqual({
+      advice: [],
+      events: [],
+    });
+  });
+
   test("praise and tips are not hints", () => {
     expect(coach(start("guided"), [praise], "live")).toEqual({ advice: [], events: [] });
   });
