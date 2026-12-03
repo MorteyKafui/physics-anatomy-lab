@@ -99,17 +99,23 @@ import {
   toFigure,
   useDragPart,
 } from "./build";
-import { ApparatusShelf, shelfName, shelfState } from "./apparatus-shelf";
 import { countTries, offersFix } from "./coach-tries";
-import { SkillDrill } from "./drills/skill-drill";
-import { MeetApparatus } from "./meet-apparatus";
 import { PreciseControl } from "./precise-control";
 import { ReadingsTable } from "./readings-table";
+import { shelfName, shelfState } from "./shelf-state";
 import { CheckItem, Rich } from "./parts";
 import { shownNeighbour } from "./lab-steps";
 import { FormulaBox, Sym } from "./formula";
 import { graphColumnsFor, graphView, headingFor, useGraph } from "./graph-sheet";
-import { AnalysePanel, GraphPanel, PendulumWhatIf, TableBuilder } from "./lazy-panels";
+import {
+  AnalysePanel,
+  ApparatusShelf,
+  GraphPanel,
+  MeetApparatus,
+  PendulumWhatIf,
+  SkillDrill,
+  TableBuilder,
+} from "./lazy-panels";
 import { flagsFor, useTable } from "./table-builder";
 import { backToPractice, startWhatIf, useAttempt } from "./use-attempt";
 import { LabFrame, spokenStepFor } from "./lab-frame";
@@ -282,9 +288,14 @@ export function LabScreen() {
   );
 
   const consult = useCallback(
-    async (findings: Finding[], moment: "live" | "step-exit" | "asked") => {
+    async (
+      findings: Finding[],
+      moment: "live" | "step-exit" | "asked",
+      // A mistake made on the bench (building, timing) is marked at once at Auto.
+      onBench = false,
+    ) => {
       if (!handle) return;
-      const out = coach(handle.state, findings, moment);
+      const out = coach(handle.state, findings, moment, onBench ? { liveFloor: "hint" } : {});
       await handle.record(out.events);
       if (out.advice.length || moment !== "live") setAdvice(out.advice);
       // Each time the coach raises a mistake is a try; from the second, it offers to fix it.
@@ -320,7 +331,7 @@ export function LabScreen() {
     setTiming(next);
     const fresh = findingsFor(next).filter((f) => !acted.current.has(f.rule));
     fresh.forEach((f) => acted.current.add(f.rule));
-    if (fresh.length) void consult(fresh, "live");
+    if (fresh.length) void consult(fresh, "live", true);
   }, [timing, clock, consult, findingsFor]);
 
   const stop = useCallback(async () => {
@@ -427,7 +438,7 @@ export function LabScreen() {
         (f) => !acted.current.has(f.rule),
       );
       fresh.forEach((f) => acted.current.add(f.rule));
-      if (fresh.length) await consult(fresh, "live");
+      if (fresh.length) await consult(fresh, "live", true);
     },
     [changeBench, benchNow, consult],
   );
@@ -1319,7 +1330,7 @@ export function LabScreen() {
               )}
               {/* The coach on the bench (LabCoach board): a wrong action is marked at once, with
                   the reason beside the apparatus, not at the foot of the panel. */}
-              {advice.length > 0 && (state.step === "build" || state.step === "measure") && (
+              {advice.length > 0 && state.step === "measure" && (
                 <div
                   data-bench-coach
                   className="z-10 flex w-full flex-col gap-3 md:absolute md:right-6 md:bottom-24 md:max-w-sm"
@@ -1376,6 +1387,13 @@ export function LabScreen() {
                   }}
                   onPointerDown={dragging.start}
                   onRemove={(part) => void takeOff(part)}
+                  notice={
+                    advice.length > 0 ? (
+                      <div data-bench-coach className="flex flex-col gap-3">
+                        {adviceCards}
+                      </div>
+                    ) : undefined
+                  }
                 />
               ) : (
                 <div className="flex flex-col gap-3 self-stretch border border-border bg-surface px-4 py-3 md:absolute md:bottom-5 md:left-6 md:self-auto">

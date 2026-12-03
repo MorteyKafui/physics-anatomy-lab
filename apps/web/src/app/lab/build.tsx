@@ -27,6 +27,7 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
+  type ReactNode,
   type RefObject,
 } from "react";
 
@@ -297,6 +298,7 @@ export function PartsTray({
   onPick,
   onPointerDown,
   onRemove,
+  notice,
 }: {
   assembly: Assembly;
   held: PendulumPart | undefined;
@@ -308,6 +310,8 @@ export function PartsTray({
   onPick: (part: PendulumPart) => void;
   onPointerDown: (part: PendulumPart, e: ReactPointerEvent) => void;
   onRemove: (part: PendulumPart) => void;
+  /** The coach's note on a wrong action, at the top of the tray beside the bench. */
+  notice?: ReactNode;
 }) {
   return (
     <section
@@ -318,6 +322,7 @@ export function PartsTray({
         <h2 className="font-semibold">{t("lab.build.tray")}</h2>
         <p className="text-xs text-muted-foreground">{t("lab.build.trayHint")}</p>
       </div>
+      {notice}
       <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-2">
         {PENDULUM_PARTS.map((part) => {
           const placed = assembly[part] !== undefined;

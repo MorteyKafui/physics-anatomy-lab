@@ -8,7 +8,7 @@ const never = () => () => {};
 // Loaded only when a page draws it: the landing page imports the catalogue for its topic menu,
 // and must not download the figure with it (e2e performance.spec.ts, the shell's budget).
 const PendulumBench = lazy(() =>
-  import("@pa/apparatus").then((m) => ({ default: m.PendulumBench })),
+  import("@pa/apparatus/pendulum-bench").then((m) => ({ default: m.PendulumBench })),
 );
 
 /**
