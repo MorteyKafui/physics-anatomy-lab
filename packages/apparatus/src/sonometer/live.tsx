@@ -75,6 +75,8 @@ export interface SonometerFigureProps {
 const P = L.P as unknown as Projection;
 const at3 = (p: Point3): Flat => iso(p, P);
 const N = 96;
+/** The shortest time between two drawings, ms: about 30 a second. */
+const FRAME_MS = 1000 / 30 - 2;
 const bridgeAt = (l: number) => L.fixedX + l * L.perM;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const RIDER = { half: 2.4, leg: 3.4, drop: 4.4 };
@@ -184,6 +186,8 @@ export function SonometerFigure(props: SonometerFigureProps) {
     overlay.setAttribute("aria-hidden", "true");
     svg.appendChild(overlay);
     const S = live.current;
+    // What each live part last drew, so an unchanged frame touches nothing.
+    const drawn = { span: "", overlay: "", rider: "" };
 
     const setup = () => {
       const p = latest.current;
@@ -285,12 +289,14 @@ export function SonometerFigure(props: SonometerFigureProps) {
         const legs = riderLegs(S.rider.x, wireZ(S.rider.x), 0);
         back = legs.back;
         front = legs.front;
-        if (riderG) riderG.innerHTML = "";
+        if (riderG && drawn.rider) riderG.innerHTML = drawn.rider = "";
       } else if (riderG) {
         const legs = riderLegs(S.rider.x, S.rider.z, S.rider.turn, S.rider.y);
-        riderG.innerHTML = legs.back + legs.front;
+        const riderHtml = legs.back + legs.front;
+        if (riderHtml !== drawn.rider) riderG.innerHTML = drawn.rider = riderHtml;
       }
-      if (span) span.innerHTML = back + env + running + wire + front;
+      const spanHtml = back + env + running + wire + front;
+      if (span && spanHtml !== drawn.span) span.innerHTML = drawn.span = spanHtml;
       lead?.setAttribute(
         "d",
         pathOf([[bx, 0, L.wc] as Point3, L.leadEnd as unknown as Point3].map(at3)),
@@ -345,7 +351,7 @@ export function SonometerFigure(props: SonometerFigureProps) {
           over += `<path class="iso-line" data-tone="mid" d="M${ax.toFixed(1)} ${ay.toFixed(1)}L${ax.toFixed(1)} ${(ty + 6).toFixed(1)}"/><rect class="sn-letter-box" x="${(ax - 6).toFixed(1)}" y="${(ty - 6).toFixed(1)}" width="12" height="12"/><text class="sn-letter" x="${ax.toFixed(1)}" y="${(ty + 3.5).toFixed(1)}">${letter}</text>`;
         }
       }
-      overlay.innerHTML = over;
+      if (over !== drawn.overlay) overlay.innerHTML = drawn.overlay = over;
       return { wireZ };
     };
 
@@ -378,7 +384,13 @@ export function SonometerFigure(props: SonometerFigureProps) {
     // ---------- the loop ----------
     const tick = (now: number) => {
       const p = latest.current;
-      const dt = S.last ? Math.min((now - S.last) / 1000, 1 / 30) : 1 / 60;
+      // Thirty drawings a second: the wire's motion is slowed 100 or 1000 times (or blurred at
+      // real time), so more would only take time from the visitor's presses on a slow phone.
+      if (S.last && now - S.last < FRAME_MS) {
+        S.frame = requestAnimationFrame(tick);
+        return;
+      }
+      const dt = S.last ? Math.min((now - S.last) / 1000, 1 / 15) : 1 / 30;
       S.last = now;
       S.l += (p.length - S.l) * (1 - Math.exp(-dt / 0.28));
       if (Math.abs(p.length - S.l) < 1e-5) S.l = p.length;

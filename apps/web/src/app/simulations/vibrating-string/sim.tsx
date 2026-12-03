@@ -23,11 +23,23 @@ import {
 } from "./model";
 
 const one = (v: number) => v.toFixed(1);
+
+/** Run `work` once the browser has painted the next frame; returns a cancel. */
+function afterPaint(work: () => void) {
+  let timer = 0;
+  const frame = requestAnimationFrame(() => {
+    timer = window.setTimeout(work, 0);
+  });
+  return () => {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+  };
+}
 const forkLabel = (f: number) => String(f);
 
 /** The live figure, its sound and what it says. */
 function Figure({ ctx }: { ctx: FigureContext<StringState> }) {
-  const { state, set, actions, sounds, say, still } = ctx;
+  const { state, set, actions, sounds, say } = ctx;
   const r = readingsOf(state);
   const wire = useRef<Ringing | undefined>(undefined);
   const stateRef = useRef(state);
@@ -35,21 +47,25 @@ function Figure({ ctx }: { ctx: FigureContext<StringState> }) {
     stateRef.current = state;
   }, [state]);
 
-  // A strike: the fork's note, and the wire singing along as loudly as it answers the fork.
+  // A strike: the fork's note, and the wire singing along as loudly as it answers the fork. The
+  // sound starts just after the next paint, so the press itself answers at once (the first sound
+  // also makes the audio context, which takes a moment).
   const strikes = actions.strike ?? 0;
+  const heard = useRef({ strikes: 0, plucks: 0 });
   useEffect(() => {
-    if (!strikes) return;
-    // With reduced motion the rider's fate is told at once by the figure: keep that message.
-    if (!still) say(t("vs.said.struck"));
-    if (!sounds) return;
+    // Each press sounds once: turning sound back on later does not replay it.
+    if (!strikes || !sounds || heard.current.strikes === strikes) return;
+    heard.current.strikes = strikes;
     const s = stateRef.current;
-    sounds.play(forkPartials(s.fork, SONOMETER_SETUP.tau), 0.35);
-    wire.current?.stop();
-    wire.current = sounds.play(
-      [{ frequency: s.fork, gain: 0.6, decay: SONOMETER_SETUP.tau }],
-      answer(s),
-    );
-  }, [strikes, sounds, say, still]);
+    return afterPaint(() => {
+      sounds.play(forkPartials(s.fork, SONOMETER_SETUP.tau), 0.35);
+      wire.current?.stop();
+      wire.current = sounds.play(
+        [{ frequency: s.fork, gain: 0.6, decay: SONOMETER_SETUP.tau }],
+        answer(s),
+      );
+    });
+  }, [strikes, sounds]);
   // Moving the bridge while the fork rings makes the box swell or fade, as on a real sonometer.
   useEffect(() => {
     wire.current?.level(answer(state));
@@ -61,10 +77,11 @@ function Figure({ ctx }: { ctx: FigureContext<StringState> }) {
   const plucks = actions.pluck ?? 0;
   useEffect(() => {
     if (!plucks) return;
-    const s = stateRef.current;
-    const { f1 } = readingsOf(s);
+    const { f1 } = readingsOf(stateRef.current);
     say(t("vs.said.plucked", { f: one(f1) }));
-    sounds?.play(pluckPartials(f1, SONOMETER_SETUP.q), 0.5);
+    if (!sounds || heard.current.plucks === plucks) return;
+    heard.current.plucks = plucks;
+    return afterPaint(() => sounds.play(pluckPartials(f1, SONOMETER_SETUP.q), 0.5));
   }, [plucks, sounds, say]);
 
   return (

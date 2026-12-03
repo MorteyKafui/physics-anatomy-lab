@@ -303,9 +303,11 @@ test("the vibrating string answers a press within 200 ms on the benchmark phone 
       for (const e of list.getEntries()) seen.push(e.duration);
     }).observe({ type: "event", buffered: true, durationThreshold: 16 } as PerformanceObserverInit);
   });
-  await page.getByRole("button", { name: "Strike the fork" }).click();
-  await page.getByRole("button", { name: "More by 1 cm" }).click();
-  await page.getByRole("tab", { name: "Readings" }).click();
+  // CSS locators, not role queries: at 6× a role query walks the drawing's thousands of nodes
+  // inside the very press being timed, and that is Playwright's time, not the page's.
+  await page.locator('[data-control="strike"] button').click();
+  await page.locator('[data-control="length"] button[aria-label="More by 1 cm"]').click();
+  await page.locator("#sim-tab-readings").click();
   await page.waitForTimeout(1000);
   const worst = await page.evaluate(() =>
     Math.max(0, ...(window as unknown as { seen: number[] }).seen),
