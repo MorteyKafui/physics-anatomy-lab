@@ -1,12 +1,26 @@
 {
-  "version": 2,
   "skills": {
     "anatomy": {
-      "source": "wheresryan22/anatomy",
       "commit": "1482e8469b0a9e0d8cc18ea2740a01423d29ae80",
-      "sourceType": "github",
+      "computedHash": "a9a04fcc6d8e5e8229657523b02779954821b31d630617cdb6457dfd34cd0993",
       "skillPath": "SKILL.md",
-      "computedHash": "a9a04fcc6d8e5e8229657523b02779954821b31d630617cdb6457dfd34cd0993"
+      "source": "wheresryan22/anatomy",
+      "sourceType": "github"
+    },
+    "stageshow": {
+      "commit": "299140fafd08df55a9c234e610c3f64af3f45531",
+      "computedHash": "faaf72b41c206b98da5788093eb07fcdceb80dee90b5dc6dd921048196279474",
+      "skillPath": "stageshow/SKILL.md",
+      "source": "benjitaylor/skills",
+      "sourceType": "github"
+    },
+    "ui-sdk": {
+      "commit": "efc9b6b68bb9a5efc0d3451ef0cbd30da0d0d37c",
+      "computedHash": "06f3b3898dc01a3afa482fa182bfa4bc37a849c17aebb34b4caeb0b829fc9f28",
+      "skillPath": "packages/core/skills/ui-sdk/SKILL.md",
+      "source": "vercel-labs/ui",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
