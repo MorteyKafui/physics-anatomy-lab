@@ -62,8 +62,11 @@ import {
   readySlots,
   recordedTime,
   setLength,
+  nextReading,
+  READING_PLAN,
+  allAtOneLength,
+  tableForReadings,
   simplePendulum,
-  stepLength,
   TIMING_RULES,
   waitsFor,
   type Assembly,
@@ -79,7 +82,7 @@ import { placeById } from "@pa/physics";
 import { cn } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
 import { TooltipProvider } from "@pa/ui/components/tooltip";
-import { LayersIcon, MinusIcon, PlusIcon, SearchIcon, TriangleAlertIcon } from "@pa/ui/icons";
+import { LayersIcon, SearchIcon, TriangleAlertIcon } from "@pa/ui/icons";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
@@ -97,6 +100,8 @@ import {
 } from "./build";
 import { ApparatusShelf, shelfName, shelfState } from "./apparatus-shelf";
 import { MeetApparatus } from "./meet-apparatus";
+import { PreciseControl } from "./precise-control";
+import { ReadingsTable } from "./readings-table";
 import { CheckItem, Rich } from "./parts";
 import { shownNeighbour } from "./lab-steps";
 import { FormulaBox, Sym } from "./formula";
@@ -135,6 +140,7 @@ const LIVE_TABLE_RULES = [
   "table-unit-slip",
   "table-derived-arithmetic",
 ];
+const same = (a: number, b: number) => Math.abs(a - b) < 1e-6;
 const newRowId = () => `row-${globalThis.crypto.randomUUID().slice(0, 8)}`;
 
 /** What the coach says on arriving at a step, and what Read aloud reads. */
@@ -619,10 +625,6 @@ export function LabScreen() {
         }),
       )
       .join(" · ");
-  const changeLength = (direction: 1 | -1) => {
-    const e = setLength(length, stepLength(length, direction));
-    if (e) void handle.record([e]);
-  };
 
   // The results table. At Auto the means and worked-out columns are filled in for the student;
   // at Auto and Check my work each cell is ticked or flagged as they go; On my own shows only
@@ -632,6 +634,9 @@ export function LabScreen() {
   // for its own skill, which follows the overall level unless it was set on its own.
   const levelFor = (skill: Skill): HelpLevel =>
     coachIsOn(state) ? helpLevelFor(state, skill) : "on-my-own";
+  // Guided measuring: at Auto and Check my work the coach names the next reading.
+  const plan = nextReading(readings, length);
+  const guideOn = coachIsOn(state) && levelFor("measurement") !== "on-my-own";
   const tableAssist = levelFor("tabulation") === "auto";
   const tableMarks = levelFor("tabulation") !== "on-my-own";
   const graphAssist = levelFor("graph") === "auto";
@@ -667,7 +672,11 @@ export function LabScreen() {
     if (fresh.length) void consult(fresh, "live");
   };
 
-  const fillReadings = () => {
+  const fillReadings = async () => {
+    // Every timing finds a place: a length timed more often than the table has repeats widens it.
+    const before = results.now();
+    const wide = tableForReadings(before, readings);
+    if (wide !== before) await results.run([{ type: "set-columns", columns: wide.columns }]);
     const now = results.now();
     const cells = readingsIntoTable(now, readings, newRowId);
     const newRows = [...new Set(cells.map((c) => c.row))].filter(
@@ -1308,36 +1317,21 @@ export function LabScreen() {
                     </div>
                   </div>
                   {state.step === "measure" && (
-                    <div
-                      role="group"
-                      aria-label={t("lab.readout.length")}
-                      className="flex items-center gap-2"
-                    >
-                      <span className="text-xs text-muted-foreground">
-                        {t("lab.readout.length")}
-                      </span>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        aria-label={t("lab.readout.shorter")}
-                        disabled={running || length <= LENGTHS.min}
-                        onClick={() => changeLength(-1)}
-                      >
-                        <MinusIcon />
-                      </Button>
-                      <span className="min-w-20 text-center font-mono" aria-live="polite">
-                        {t("lab.readout.lengthNow", { length: length.toFixed(3) })}
-                      </span>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        aria-label={t("lab.readout.longer")}
-                        disabled={running || length >= LENGTHS.max}
-                        onClick={() => changeLength(1)}
-                      >
-                        <PlusIcon />
-                      </Button>
-                    </div>
+                    <PreciseControl
+                      label={t("lab.readout.lengthCm")}
+                      value={Number((length * 100).toFixed(1))}
+                      unit="cm"
+                      min={LENGTHS.min * 100}
+                      max={LENGTHS.max * 100}
+                      leastCount={LENGTHS.leastCount * 100}
+                      fine={LENGTHS.leastCount * 100}
+                      coarse={1}
+                      disabled={running}
+                      onChange={(cm) => {
+                        const e = setLength(length, cm / 100);
+                        if (e) void handle.record([e]);
+                      }}
+                    />
                   )}
                   {state.step === "measure" && (
                     <div className="flex flex-wrap gap-2">
@@ -1786,9 +1780,54 @@ export function LabScreen() {
                     {t("experiments.simple-pendulum.measure.record")}
                   </CheckItem>
                 </div>
-                <p className="text-sm text-soft">
-                  {t("experiments.simple-pendulum.measure.lengths")}
-                </p>
+                {guideOn && (
+                  <div
+                    role="status"
+                    data-next-reading
+                    className="flex flex-col gap-1 border border-primary bg-accent-wash p-3.5"
+                  >
+                    <span className="font-semibold">
+                      {!plan
+                        ? t("experiments.simple-pendulum.measure.next.done")
+                        : same(plan.length, length)
+                          ? t("experiments.simple-pendulum.measure.next.time", {
+                              length: plan.length.toFixed(3),
+                              n: plan.timing,
+                              of: READING_PLAN.timings,
+                            })
+                          : t("experiments.simple-pendulum.measure.next.set", {
+                              length: plan.length.toFixed(3),
+                            })}
+                    </span>
+                    <span className="text-soft">
+                      {!plan
+                        ? t("experiments.simple-pendulum.measure.next.doneWhy")
+                        : same(plan.length, length)
+                          ? t("experiments.simple-pendulum.measure.next.timeHow")
+                          : t("experiments.simple-pendulum.measure.next.setHow", {
+                              cm: (plan.length * 100).toFixed(1),
+                            })}
+                    </span>
+                  </div>
+                )}
+                {coachIsOn(state) && allAtOneLength(readings) && plan && (
+                  <div
+                    role="status"
+                    className="flex flex-col gap-1 border border-warn bg-warn-wash p-3.5"
+                  >
+                    <span className="font-semibold text-warn">
+                      {t("experiments.simple-pendulum.measure.oneLength.title", {
+                        length: readings[0]!.l.toFixed(3),
+                      })}
+                    </span>
+                    <span>{t("experiments.simple-pendulum.measure.oneLength.detail")}</span>
+                  </div>
+                )}
+                {!guideOn && (
+                  <p className="text-sm text-soft">
+                    {t("experiments.simple-pendulum.measure.lengths")}
+                  </p>
+                )}
                 {adviceCards}
                 {levelFor("measurement") === "on-my-own" &&
                   coachIsOn(state) &&
@@ -1802,9 +1841,12 @@ export function LabScreen() {
                     </Button>
                   )}
                 {state.readings.length > 0 && (
-                  <p className="font-mono text-sm text-muted-foreground">
-                    {t("lab.readout.readings", { list: byLength(readings) })}
-                  </p>
+                  <>
+                    <p className="sr-only">
+                      {t("lab.readout.readings", { list: byLength(readings) })}
+                    </p>
+                    <ReadingsTable readings={readings} timings={READING_PLAN.timings} />
+                  </>
                 )}
                 <p className="text-xs text-muted-foreground">{t("lab.readout.keys")}</p>
                 {state.readings.length > 0 && !running && (

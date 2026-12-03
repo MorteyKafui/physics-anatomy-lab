@@ -30,6 +30,11 @@ export const enGB = {
   "lab.share.copied": "Link copied",
   "lab.share.field": "Link to this practical",
 
+  "lab.precise.by": "{by} {unit}",
+  "lab.precise.hint":
+    "Arrow keys move {fine} {unit}; hold Shift for {coarse} {unit}. Page Up and Page Down move {page} {unit}. {min} to {max} {unit}, to the least count of {leastCount} {unit}.",
+  "lab.readout.lengthCm": "Length l, read on the metre rule",
+  "lab.readout.tableCaption": "Your readings so far",
   "lab.playback.label": "Playback",
   "lab.playback.reset": "Reset the step",
   "lab.playback.labels": "Labels",
@@ -962,6 +967,19 @@ export const enGB = {
   "experiments.simple-pendulum.shelf.spring.name": "Spiral spring",
   "experiments.simple-pendulum.shelf.spring.why":
     "Not needed here. The bob hangs on a thread that does not stretch. On a spring it would bounce up and down as well as swing, and the length would keep changing.",
+
+  "experiments.simple-pendulum.measure.next.set": "Next: set l to {length} m",
+  "experiments.simple-pendulum.measure.next.setHow":
+    "Type {cm} in the length box, or use the buttons. Then start the stopwatch as the bob passes the mark.",
+  "experiments.simple-pendulum.measure.next.time": "Time it at {length} m: timing {n} of {of}",
+  "experiments.simple-pendulum.measure.next.timeHow":
+    "Start the stopwatch as the bob passes the mark and say zero. Stop it on the 20th pass.",
+  "experiments.simple-pendulum.measure.next.done": "Every length is timed",
+  "experiments.simple-pendulum.measure.next.doneWhy":
+    "You have two timings at each of five lengths: enough for a good graph. Finish measuring.",
+  "experiments.simple-pendulum.measure.oneLength.title": "Every reading so far is at {length} m",
+  "experiments.simple-pendulum.measure.oneLength.detail":
+    "A graph of T² against l needs several lengths. Change l, then time the pendulum again.",
 
   "experiments.simple-pendulum.slots.bench": "on the bench",
   "experiments.simple-pendulum.slots.base-socket": "into the base plate",
