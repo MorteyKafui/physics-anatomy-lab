@@ -1,9 +1,15 @@
 "use client";
 
-import { PendulumBench, type PendulumBenchProps } from "@pa/apparatus";
-import { useSyncExternalStore } from "react";
+import type { PendulumBenchProps } from "@pa/apparatus";
+import { lazy, Suspense, useSyncExternalStore } from "react";
 
 const never = () => () => {};
+
+// Loaded only when a page draws it: the landing page imports the catalogue for its topic menu,
+// and must not download the figure with it (e2e performance.spec.ts, the shell's budget).
+const PendulumBench = lazy(() =>
+  import("@pa/apparatus").then((m) => ({ default: m.PendulumBench })),
+);
 
 /**
  * The pendulum's Anatomy figure on a public page, drawn in the browser once the page has loaded:
@@ -17,5 +23,9 @@ export function PendulumFigure(props: PendulumBenchProps) {
     () => true,
     () => false,
   );
-  return shown ? <PendulumBench {...props} /> : null;
+  return shown ? (
+    <Suspense fallback={null}>
+      <PendulumBench {...props} />
+    </Suspense>
+  ) : null;
 }
