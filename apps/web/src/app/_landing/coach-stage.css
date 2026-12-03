@@ -37,6 +37,12 @@
     white-space: nowrap;
   }
 
+  /* Dark text on the accent, as every accent button on the site has it: the kit's white on our
+     orange is 3.7:1, under WCAG's 4.5:1. */
+  .ss-button[data-variant="primary"] {
+    color: var(--pa-ink-950);
+  }
+
   .pa-coach-body {
     position: relative;
     height: 100%;
