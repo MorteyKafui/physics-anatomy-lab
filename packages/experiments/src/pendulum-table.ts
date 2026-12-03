@@ -1,4 +1,9 @@
-import { addRepeat, type DesignColumn, type TableDesign } from "@pa/analysis";
+import {
+  addRepeat,
+  decimalsForResolution,
+  type DesignColumn,
+  type TableDesign,
+} from "@pa/analysis";
 import type { Json, LabEvent, NewEvent, Projection } from "@pa/engine";
 import { METRE_RULE } from "@pa/instruments";
 
@@ -76,6 +81,9 @@ export function asReading(r: { id: string; data: Json }): PendulumReading | unde
   if (typeof d.t !== "number") return undefined;
   return { id: r.id, t: d.t, l: typeof d.l === "number" ? d.l : simplePendulum.length };
 }
+
+/** Timings are written to the stopwatch's least count (digital, 0.01 s: two decimal places). */
+const TIME_PLACES = decimalsForResolution(simplePendulum.stopwatch.resolution);
 
 // The columns the pendulum table is built from. Lengths are read on a metre rule to 0.1 cm,
 // timings on the 0.01 s stopwatch (ADR 0035).
@@ -187,7 +195,7 @@ export function readingsIntoTable(
     // With fewer repeat columns than timings, the latest timings are kept (tableForReadings
     // widens the table so this does not happen).
     times.slice(-timeCols.length).forEach((t, k) => {
-      out.push({ row, column: timeCols[k]!.id, value: t.toFixed(2) });
+      out.push({ row, column: timeCols[k]!.id, value: t.toFixed(TIME_PLACES) });
     });
   }
   return out;

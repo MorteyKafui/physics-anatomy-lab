@@ -1,7 +1,11 @@
 "use client";
 
-import type { PendulumReading } from "@pa/experiments";
+import { decimalsForResolution } from "@pa/analysis";
+import { simplePendulum, type PendulumReading } from "@pa/experiments";
 import { t } from "@pa/i18n";
+
+/** Timings to the stopwatch's least count. */
+const PLACES = decimalsForResolution(simplePendulum.stopwatch.resolution);
 
 /**
  * The readings as they are taken, from the first one: one row per length, a column for each
@@ -45,7 +49,7 @@ export function ReadingsTable({
               </th>
               {Array.from({ length: most }, (_, k) => (
                 <td key={k} className="border border-border px-2 py-1">
-                  {times[k] ? times[k].t.toFixed(2) : ""}
+                  {times[k] ? times[k].t.toFixed(PLACES) : ""}
                 </td>
               ))}
             </tr>
