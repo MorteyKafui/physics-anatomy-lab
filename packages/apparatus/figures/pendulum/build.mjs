@@ -657,7 +657,7 @@ const anchors = {
   benchEdge: pt([0, 0, 0]),
 };
 const letters = {
-  base: pt([BASE.x + 20, BASE.y + BASE.d + 6, BASE_H]),
+  base: pt([BASE.x + BASE.w - 4, BASE.y + BASE.d + 10, BASE_H]),
   rod: pt([ROD[0], ROD_R + 4, 150]),
   clamp: pt([BOSS.x + 6, BOSS.y + BOSS.d + 14, BOSS_Z[1] + 8]),
   cork: pt([CORK.x + 12, 14, CORK.z1 + 4]),
