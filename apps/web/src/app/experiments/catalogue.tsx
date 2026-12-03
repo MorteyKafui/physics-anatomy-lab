@@ -30,11 +30,7 @@ import "@pa/i18n/method-of-mixtures";
 import "@pa/i18n/ohms-law";
 import { imageDistance, periodExact, periodSmallAngle } from "@pa/physics";
 import { topicHue, type Topic } from "@pa/ui";
-import {
-  CircuitStage,
-  LensStage,
-  MixturesStage,
-} from "@pa/ui/illustrations/landing-cards";
+import { CircuitStage, LensStage, MixturesStage } from "@pa/ui/illustrations/landing-cards";
 import { PENDULUM_CARD_VIEWBOX, PendulumBench } from "@pa/apparatus";
 import { HotSolidStage, PinsStage } from "@pa/ui/illustrations/practicals-figures";
 import type { ReactNode } from "react";

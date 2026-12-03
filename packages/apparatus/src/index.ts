@@ -1,5 +1,13 @@
 // @pa/apparatus: the Anatomy kit and the figure for every part of every apparatus.
-export { BENCH_VIEWBOX, PENDULUM_CARD_VIEWBOX, PendulumBench, slotPoint, snapSlot, SNAP_RADIUS } from "./pendulum-bench";
+export {
+  BENCH_VIEWBOX,
+  PENDULUM_CARD_VIEWBOX,
+  PENDULUM_LAB_VIEWBOX,
+  PendulumBench,
+  slotPoint,
+  snapSlot,
+  SNAP_RADIUS,
+} from "./pendulum-bench";
 export type { PendulumBenchProps } from "./pendulum-bench";
 export { PENDULUM_ART } from "./pendulum-art";
 export type { PendulumArtItem } from "./pendulum-art";

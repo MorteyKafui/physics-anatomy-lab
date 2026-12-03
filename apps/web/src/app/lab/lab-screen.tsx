@@ -1295,7 +1295,9 @@ export function LabScreen() {
                       {Object.entries(letters).map(([part, letter]) => (
                         <div key={part} className="contents">
                           <dt className="font-mono font-semibold">{letter}</dt>
-                          <dd>{t(`experiments.simple-pendulum.parts.${part}.name` as MessageKey)}</dd>
+                          <dd>
+                            {t(`experiments.simple-pendulum.parts.${part}.name` as MessageKey)}
+                          </dd>
                         </div>
                       ))}
                     </dl>

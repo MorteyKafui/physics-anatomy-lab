@@ -1,5 +1,6 @@
 import {
   CORRECT_ASSEMBLY,
+  LENGTHS,
   type Assembly,
   type PendulumPart,
   type PendulumSlot,
@@ -70,7 +71,22 @@ const BOB_R = PENDULUM_ART.bobRadius;
 export const PENDULUM_CARD_VIEWBOX = (() => {
   const bob = PIVOT.y + 0.8 * Math.hypot(...UP) + BOB_R;
   const top = Math.min(...Object.values(A).map(([, y]) => y)) - 40;
-  return { x: 0, y: Math.max(0, top), width: PENDULUM_ART.width, height: bob + 24 - Math.max(0, top) };
+  return {
+    x: 0,
+    y: Math.max(0, top),
+    width: PENDULUM_ART.width,
+    height: bob + 24 - Math.max(0, top),
+  };
+})();
+
+/**
+ * The lab's view: the whole stand and the pendulum at its longest length (packages/experiments,
+ * LENGTHS), without the bench's legs, so the apparatus is drawn as large as the screen allows.
+ */
+export const PENDULUM_LAB_VIEWBOX = (() => {
+  const bob = PIVOT.y + LENGTHS.max * Math.hypot(...UP) + BOB_R;
+  const top = Math.max(0, Math.min(...Object.values(A).map(([, y]) => y)) - 40);
+  return { x: 0, y: top, width: PENDULUM_ART.width, height: bob + 28 - top };
 })();
 
 /** Where the thread hangs from: the cork, or the clamp arm it was wrongly tied round. */
@@ -176,7 +192,10 @@ export function PendulumBench({
   const swing = has("bob") ? angle : 0;
   const bob = bobAt(pivot, length, swing);
   const rest = bobAt(pivot, length, 0);
-  const top = { x: bob.x + UP[0] * (BOB_R / Math.hypot(...UP)), y: bob.y + UP[1] * (BOB_R / Math.hypot(...UP)) };
+  const top = {
+    x: bob.x + UP[0] * (BOB_R / Math.hypot(...UP)),
+    y: bob.y + UP[1] * (BOB_R / Math.hypot(...UP)),
+  };
   const showRule = rule ?? has("thread");
   const shown = [
     "bench",
@@ -222,16 +241,31 @@ export function PendulumBench({
             d={`M${rest.x - ALONG[0] * mark},${rest.y - ALONG[1] * mark}L${rest.x + ALONG[0] * mark},${rest.y + ALONG[1] * mark}`}
           />
           {a.thread === "clamp-arm" && (
-            <ellipse className="pa-thread" cx={pivot.x} cy={pivot.y - 1} rx={4} ry={2} fill="none" />
+            <ellipse
+              className="pa-thread"
+              cx={pivot.x}
+              cy={pivot.y - 1}
+              rx={4}
+              ry={2}
+              fill="none"
+            />
           )}
-          <path className="pa-thread" d={`M${pivot.x},${pivot.y}L${has("bob") ? top.x : rest.x},${has("bob") ? top.y : rest.y}`} />
+          <path
+            className="pa-thread"
+            d={`M${pivot.x},${pivot.y}L${has("bob") ? top.x : rest.x},${has("bob") ? top.y : rest.y}`}
+          />
         </g>
       )}
       <Static items={BETWEEN} shown={shown} highlight={highlight} />
       {has("bob") && (
         <g data-part="bob" className="pa-bob" data-lit={highlight === "bob" ? "" : undefined}>
           <circle cx={bob.x} cy={bob.y} r={BOB_R} className="pa-bob-body" />
-          <circle cx={bob.x - BOB_R * 0.32} cy={bob.y - BOB_R * 0.36} r={BOB_R * 0.38} className="pa-bob-light" />
+          <circle
+            cx={bob.x - BOB_R * 0.32}
+            cy={bob.y - BOB_R * 0.36}
+            r={BOB_R * 0.38}
+            className="pa-bob-light"
+          />
           <circle cx={bob.x} cy={bob.y} r={BOB_R} className="pa-bob-edge" />
           <circle cx={top.x} cy={top.y} r={1.1} className="pa-bob-hook" />
         </g>
@@ -249,13 +283,7 @@ export function PendulumBench({
         </text>
       )}
       {markLabel !== undefined && has("thread") && (
-        <text
-          x={rest.x - 22}
-          y={rest.y + 5}
-          textAnchor="end"
-          fontSize={16}
-          className="pa-label"
-        >
+        <text x={rest.x - 22} y={rest.y + 5} textAnchor="end" fontSize={16} className="pa-label">
           {markLabel}
         </text>
       )}
@@ -269,14 +297,26 @@ export function PendulumBench({
               return pins ? (
                 <g key={part} data-letter={part}>
                   <circle cx={at.x} cy={at.y} r={9} className="pa-pin" />
-                  <text x={at.x} y={at.y + 4} textAnchor="middle" fontSize={11} className="pa-pin-text">
+                  <text
+                    x={at.x}
+                    y={at.y + 4}
+                    textAnchor="middle"
+                    fontSize={11}
+                    className="pa-pin-text"
+                  >
                     {letter}
                   </text>
                 </g>
               ) : (
                 <g key={part} data-letter={part}>
                   <rect x={at.x - 8} y={at.y - 8} width={16} height={16} className="pa-tag" />
-                  <text x={at.x} y={at.y + 4} textAnchor="middle" fontSize={11} className="pa-tag-text">
+                  <text
+                    x={at.x}
+                    y={at.y + 4}
+                    textAnchor="middle"
+                    fontSize={11}
+                    className="pa-tag-text"
+                  >
                     {letter}
                   </text>
                 </g>

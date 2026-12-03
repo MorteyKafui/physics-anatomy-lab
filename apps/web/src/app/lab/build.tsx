@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  BENCH_VIEWBOX,
+  PENDULUM_LAB_VIEWBOX,
   Magnifier,
   PendulumBench,
   slotPoint,
@@ -119,11 +119,14 @@ export function DragGhost({ drag }: { drag: Drag | undefined }) {
 export function toFigure(box: HTMLElement, x: number, y: number) {
   const r = box.getBoundingClientRect();
   return {
-    x: ((x - r.left) / r.width) * BENCH_VIEWBOX.width,
-    y: ((y - r.top) / r.height) * BENCH_VIEWBOX.height,
+    x: VIEW.x + ((x - r.left) / r.width) * VIEW.width,
+    y: VIEW.y + ((y - r.top) / r.height) * VIEW.height,
   };
 }
 
+/** What the lab shows of the figure: the stand and the longest pendulum, not the bench legs. */
+const VIEW = PENDULUM_LAB_VIEWBOX;
+const VIEW_BOX = `${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`;
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
 /**
@@ -177,8 +180,8 @@ export function BenchStage({
     if (!d) return;
     e.preventDefault();
     onMagnifier({
-      x: Math.min(BENCH_VIEWBOX.width, Math.max(0, magnifier.x + d[0]!)),
-      y: Math.min(BENCH_VIEWBOX.height, Math.max(0, magnifier.y + d[1]!)),
+      x: Math.min(VIEW.x + VIEW.width, Math.max(VIEW.x, magnifier.x + d[0]!)),
+      y: Math.min(VIEW.y + VIEW.height, Math.max(VIEW.y, magnifier.y + d[1]!)),
     });
   };
 
@@ -187,7 +190,7 @@ export function BenchStage({
       ref={box}
       className={cn("relative w-full outline-offset-4", className)}
       style={{
-        maxWidth: `min(600px, max(240px, calc((100dvh - ${reserve}px) * ${BENCH_VIEWBOX.width / BENCH_VIEWBOX.height})))`,
+        maxWidth: `min(600px, max(240px, calc((100dvh - ${reserve}px) * ${VIEW.width / VIEW.height})))`,
       }}
       tabIndex={magnifier ? 0 : undefined}
       role={magnifier ? "group" : undefined}
@@ -197,7 +200,7 @@ export function BenchStage({
         if (magnifier && box.current) onMagnifier(toFigure(box.current, e.clientX, e.clientY));
       }}
     >
-      <PendulumBench {...bench} className="block h-auto w-full" />
+      <PendulumBench viewBox={VIEW_BOX} {...bench} className="block h-auto w-full" />
       {target && (
         <div
           aria-hidden
@@ -208,6 +211,7 @@ export function BenchStage({
             angle={0}
             stopwatchSeconds={0}
             {...(bench.length === undefined ? {} : { length: bench.length })}
+            viewBox={VIEW_BOX}
             className="block h-auto w-full"
           />
         </div>
@@ -224,15 +228,15 @@ export function BenchStage({
               aria-label={t("lab.build.place", { part: partThe(held), slot: slotPhrase(s) })}
               className="absolute size-11 -translate-x-1/2 -translate-y-1/2 focus-visible:outline-2 focus-visible:outline-ring"
               style={{
-                left: pct(p.x, BENCH_VIEWBOX.width),
-                top: pct(p.y, BENCH_VIEWBOX.height),
+                left: pct(p.x - VIEW.x, VIEW.width),
+                top: pct(p.y - VIEW.y, VIEW.height),
               }}
               onClick={() => onPlace(s)}
             />
           );
         })}
       {magnifier && (
-        <Magnifier at={magnifier} figure={BENCH_VIEWBOX}>
+        <Magnifier at={magnifier} figure={VIEW}>
           {(viewBox) => (
             <PendulumBench {...bench} label={undefined} viewBox={viewBox} className="size-full" />
           )}

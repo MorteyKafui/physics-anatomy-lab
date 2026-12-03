@@ -16,7 +16,7 @@ export const PENDULUM_ART = {
   /** Screen units per metre along each world axis (y is along the bench edge, z up). */
   perMetre: { x: [612.44503,209.75817999999998], y: [-478.4945,268.47823], z: [0,-698.54624] },
   bobRadius: 10.88,
-  anchors: {"pivot":[430.71,150.58],"armTie":[387.84,120.53],"bench":[260.45,462.5],"base-socket":[319.24,460.28],"rod":[319.24,91.45],"clamp-jaw":[430.71,129.62],"cork":[430.71,144.99],"clamp-arm":[387.84,114.94],"bench-corner":[151.54,472.29],"rule":[398.86,139.67],"benchEdge":[373.14,501.09]} as Record<string, [number, number]>,
+  anchors: {"pivot":[430.71,150.58],"armTie":[342.52,105.01],"bench":[260.45,462.5],"base-socket":[319.24,460.28],"rod":[319.24,91.45],"clamp-jaw":[430.71,129.62],"cork":[430.71,144.99],"clamp-arm":[342.52,99.42],"bench-corner":[151.54,472.29],"rule":[398.86,139.67],"benchEdge":[373.14,501.09]} as Record<string, [number, number]>,
   letters: {"base":[166.36,456.81],"rod":[309.67,278.44],"clamp":[289.19,74.83],"cork":[432.01,118.42],"watch":[152.19,506.24],"rule":[415.13,549.67]} as Record<string, [number, number]>,
   /** The stopwatch's display: a transform that lays text on it. */
   lcd: "matrix(0.957 -0.537 1.225 0.42 154.415 470.609)",
