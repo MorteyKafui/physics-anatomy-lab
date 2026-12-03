@@ -184,6 +184,5 @@ export const enGBSimulations = {
   "vs.readout.resonance": "l {l} cm · resonance, n = {n}",
   "vs.readout.fork": "l {l} cm · fork {f} Hz",
   "vs.said.thrown": "The rider is thrown off: resonance at l = {l} cm with the {f} Hz fork.",
-  "vs.said.struck": "Fork struck.",
   "vs.said.plucked": "Wire plucked: f₁ = {f} Hz.",
 } as const;

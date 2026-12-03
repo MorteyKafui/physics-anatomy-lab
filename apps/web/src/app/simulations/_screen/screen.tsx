@@ -121,7 +121,6 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
   const [paused, setPaused] = useState(false);
   const [actions, setActions] = useState<Record<string, number>>({});
   const [soundOn, setSoundOn] = useState(true);
-  const [touched, setTouched] = useState(false);
   const [said, setSaid] = useState("");
   const [toast, setToast] = useState<ReactNode>(null);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -171,23 +170,11 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     history.current = remember(history.current, state, sim.same);
   }, [state, sim]);
 
-  // Sound: made on the first press anywhere on the screen, and only while it is on.
-  const sounds = useRef<SimSounds | null>(null);
-  useEffect(() => {
-    const first = () => setTouched(true);
-    window.addEventListener("pointerdown", first, { once: true, capture: true });
-    window.addEventListener("keydown", first, { once: true, capture: true });
-    return () => {
-      window.removeEventListener("pointerdown", first, { capture: true });
-      window.removeEventListener("keydown", first, { capture: true });
-    };
-  }, []);
-  const [player, setPlayer] = useState<SimSounds | null>(null);
-  useEffect(() => {
-    if (!touched || sounds.current) return;
-    sounds.current = createSimSounds();
-    setPlayer(sounds.current);
-  }, [touched]);
+  // Sound: one player for the screen. It makes its audio context on its first sound, which only
+  // ever follows a press (a strike, a pluck), as browsers require; making it costs nothing, so a
+  // press re-renders nothing extra for it.
+  const [player] = useState<SimSounds>(() => createSimSounds());
+  const sounds = useRef<SimSounds>(player);
   useEffect(() => {
     if (!soundOn) sounds.current?.hush();
   }, [soundOn]);
@@ -203,7 +190,6 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
   }, [toast]);
 
   const act = useCallback((id: string) => {
-    setTouched(true);
     setActions((a) => ({ ...a, [id]: (a[id] ?? 0) + 1 }));
   }, []);
   const letters = useMemo(
@@ -303,7 +289,6 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
             aria-pressed={soundOn}
             aria-label={small ? t("sim.sound.label") : undefined}
             onClick={() => {
-              setTouched(true);
               setSoundOn((on) => !on);
             }}
           >
@@ -525,7 +510,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
                 ) : c.kind === "choice" ? (
                   <ChoiceField key={c.id} control={c} state={state} onChange={setState} />
                 ) : (
-                  <div key={c.id} className="sim-ctl">
+                  <div key={c.id} className="sim-ctl" data-control={c.id}>
                     <button
                       type="button"
                       className="sim-btn"
