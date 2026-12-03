@@ -510,6 +510,7 @@
   color: var(--pa-on-paper-muted);
 }
 .sim-notice {
+  /* Phones only: see the media query below. */
   display: flex;
   gap: 12px;
   align-items: flex-start;
@@ -613,4 +614,11 @@
   text-decoration: underline;
   cursor: pointer;
   min-height: 36px;
+}
+
+/* The small-screen notice shows on phones only. */
+@media (min-width: 641px) {
+  .sim-notice {
+    display: none !important;
+  }
 }
