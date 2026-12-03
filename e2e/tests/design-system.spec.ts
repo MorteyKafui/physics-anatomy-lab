@@ -19,6 +19,10 @@ for (const theme of THEMES) {
     await page.goto(CATALOGUE);
     await page.getByRole("button", { name: THEME_BUTTON[theme], exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    // The tap that chose the theme leaves the pointer where it was; when the page reflows for the
+    // new theme a button can land under it, and axe would measure that button's hover colour
+    // part-way through its transition. Move the pointer off the page first.
+    await page.mouse.move(0, 0);
 
     const { violations } = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])

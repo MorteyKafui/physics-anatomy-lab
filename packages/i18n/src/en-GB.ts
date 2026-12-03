@@ -863,6 +863,10 @@ export const enGB = {
   "experiments.simple-pendulum.parts.watch.what":
     "Reads to {leastCount} s, but your reaction time is about {reaction} s. That is why you time {swings} swings.",
 
+  "experiments.simple-pendulum.parts.rule.name": "Metre rule, held upright behind the thread",
+  "experiments.simple-pendulum.labels.key": "Key",
+  "experiments.simple-pendulum.labels.hint": "Letters name each part, as an exam diagram does.",
+
   "experiments.simple-pendulum.slots.bench": "on the bench",
   "experiments.simple-pendulum.slots.base-socket": "into the base plate",
   "experiments.simple-pendulum.slots.rod": "on the rod",

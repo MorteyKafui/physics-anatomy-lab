@@ -13,7 +13,7 @@ import {
   toTableView,
   type Finding,
 } from "@pa/analysis";
-import { snapSlot } from "@pa/apparatus";
+import { PENDULUM_ART, snapSlot } from "@pa/apparatus";
 import {
   answersProjection,
   coach,
@@ -115,7 +115,7 @@ const msg = (key: string, params?: Record<string, string | number>) =>
 const stepName = (s: Step) => t(`lab.steps.${s}` as MessageKey);
 const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 /** Where the magnifier starts: over the split cork, the part the mockup's callout points at. */
-const LENS_START = { x: 300, y: 141 };
+const LENS_START = { x: PENDULUM_ART.anchors.cork![0], y: PENDULUM_ART.anchors.cork![1] };
 /** Numbers the parts' descriptions quote, all from the packages (AGENTS.md rule 1). */
 const WHAT_PARAMS = {
   leastCount: E.stopwatch.resolution,
@@ -895,6 +895,12 @@ export function LabScreen() {
   const inHand = held ?? (dragging.drag?.moved ? dragging.drag.part : undefined);
   const lit: PendulumSlot[] = inHand ? slotsFor(assembly, inHand) : demoSlot ? [demoSlot] : [];
   const nextToTouch = levelFor("apparatus") === "auto" ? nextPart(assembly) : undefined;
+  // The Labels switch: a letter on each part on the bench, keyed beside it (LabLabels board).
+  const letters = Object.fromEntries(
+    [...PENDULUM_PARTS, ...(assembly.thread !== undefined ? (["rule"] as const) : [])]
+      .filter((p) => p === "rule" || assembly[p] !== undefined)
+      .map((p, i) => [p, String.fromCharCode(65 + i)]),
+  ) as Partial<Record<PendulumPart | "rule", string>>;
 
   const aboutTable = (a: Advice) =>
     a.finding.rule.startsWith("table-") ||
@@ -1148,7 +1154,12 @@ export function LabScreen() {
             /* Bench */
             <section
               aria-label={t("experiments.simple-pendulum.figureTitle")}
-              className="relative flex min-w-0 flex-1 flex-col items-center justify-center gap-4 bg-background p-4 md:p-6"
+              className={cn(
+                "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-4 bg-background p-4 md:p-6",
+                // Building on a wide screen, the tray stands beside the figure, so the
+                // apparatus is drawn as tall as the screen allows.
+                building && "lg:flex-row lg:gap-8 lg:pt-16",
+              )}
             >
               <div className="absolute top-5 left-6 hidden flex-col gap-0.5 md:flex">
                 <span className="text-sm text-muted-foreground">
@@ -1158,11 +1169,29 @@ export function LabScreen() {
                   {t("experiments.simple-pendulum.figureTitle")}
                 </span>
               </div>
-              {labels && assembly.cork !== undefined && (
-                <div className="absolute top-5 right-6 hidden items-center gap-2 border border-border bg-surface px-3 py-2 text-sm md:flex">
-                  <span aria-hidden className="size-2 bg-[var(--pa-figure-cork)]" />
-                  {t("experiments.simple-pendulum.callout.cork")}
-                </div>
+              {labels && Object.keys(letters).length > 0 && (
+                <figure
+                  aria-label={t("experiments.simple-pendulum.labels.key")}
+                  className={cn(
+                    "order-last flex flex-col gap-1.5 self-stretch border border-border bg-surface px-3.5 py-3 text-sm",
+                    // Beside the figure while measuring; in the flow while building, so it never
+                    // covers the parts tray.
+                    !building &&
+                      "md:absolute md:top-5 md:right-6 md:order-none md:max-w-60 md:self-auto",
+                  )}
+                >
+                  <figcaption className="font-semibold">
+                    {t("experiments.simple-pendulum.labels.key")}
+                  </figcaption>
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+                    {Object.entries(letters).map(([part, letter]) => (
+                      <div key={part} className="contents">
+                        <dt className="font-mono font-semibold">{letter}</dt>
+                        <dd>{t(`experiments.simple-pendulum.parts.${part}.name` as MessageKey)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </figure>
               )}
               <Clocked clock={clock}>
                 {(time) => (
@@ -1175,6 +1204,7 @@ export function LabScreen() {
                       assembly,
                       lit,
                       markLabel: markLabelAt(time),
+                      ...(labels ? { letters } : {}),
                       label: builtYet
                         ? t("experiments.simple-pendulum.figureAlt")
                         : benchDescription(assembly),
@@ -1185,9 +1215,7 @@ export function LabScreen() {
                     magnifier={lens}
                     onMagnifier={setLens}
                     target={building && !builtYet && coachIsOn(state)}
-                    className={
-                      building ? "max-w-[min(600px,calc((100dvh-470px)*0.913))]" : undefined
-                    }
+                    reserve={230}
                   />
                 )}
               </Clocked>
