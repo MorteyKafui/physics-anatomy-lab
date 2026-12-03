@@ -1,3 +1,7 @@
+/* ui-sdk's stylesheet is NOT loaded across the app: it styles its parts through data-slot names
+   ("button", "input", "switch" and more) that our shadcn and Base UI components use too, so
+   loading it here restyled every button and input (a disabled button fell to 2.2:1 contrast).
+   Load it only around ui-sdk components, scoped, when the first one is used; see AGENTS.md. */
 @import "tailwindcss";
 @import "@pa/ui/styles.css";
 
