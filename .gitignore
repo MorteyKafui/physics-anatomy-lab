@@ -56,5 +56,7 @@ loadtest/results/
 
 # Third-party agent skills: reinstall from skills-lock.json with `bunx skills experimental_install`, or see AGENTS.md
 .claude/skills/anatomy/
+.claude/skills/stageshow/
+.claude/skills/ui-sdk/
 .agents/
 
