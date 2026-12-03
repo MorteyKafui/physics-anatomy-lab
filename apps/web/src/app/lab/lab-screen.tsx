@@ -99,16 +99,22 @@ import {
   toFigure,
   useDragPart,
 } from "./build";
-import { ApparatusShelf, shelfName, shelfState } from "./apparatus-shelf";
 import { countTries, offersFix } from "./coach-tries";
-import { MeetApparatus } from "./meet-apparatus";
 import { PreciseControl } from "./precise-control";
 import { ReadingsTable } from "./readings-table";
+import { shelfName, shelfState } from "./shelf-state";
 import { CheckItem, Rich } from "./parts";
 import { shownNeighbour } from "./lab-steps";
 import { FormulaBox, Sym } from "./formula";
 import { graphColumnsFor, graphView, headingFor, useGraph } from "./graph-sheet";
-import { AnalysePanel, GraphPanel, PendulumWhatIf, TableBuilder } from "./lazy-panels";
+import {
+  AnalysePanel,
+  ApparatusShelf,
+  GraphPanel,
+  MeetApparatus,
+  PendulumWhatIf,
+  TableBuilder,
+} from "./lazy-panels";
 import { flagsFor, useTable } from "./table-builder";
 import { backToPractice, startWhatIf, useAttempt } from "./use-attempt";
 import { LabFrame, spokenStepFor } from "./lab-frame";
