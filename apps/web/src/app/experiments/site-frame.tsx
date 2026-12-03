@@ -15,10 +15,13 @@ import { SiteHeader } from "./site-header";
 export function SiteFrame({
   children,
   current = "true",
+  area = "practicals",
 }: {
   children: ReactNode;
   /** "page" on /experiments itself; an experiment's page is inside the practicals. */
   current?: "page" | "true";
+  /** The area the page is in (ADR 0049): its header link is marked current. */
+  area?: "practicals" | "simulations";
 }) {
   return (
     <div className="bg-[var(--pa-paper)] text-[var(--pa-on-paper)]">
@@ -28,7 +31,7 @@ export function SiteFrame({
       >
         {t("landing.skip")}
       </a>
-      <SiteHeader current={current} topics={topicMenu()} />
+      <SiteHeader current={current} area={area} topics={topicMenu()} />
       <main id="content">{children}</main>
       <footer
         aria-label={t("landing.footer.label")}
