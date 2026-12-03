@@ -5,7 +5,9 @@ import { t } from "@pa/i18n";
 import "@pa/i18n/simulations";
 import Link from "next/link";
 import {
+  startTransition,
   useCallback,
+  useDeferredValue,
   useEffect,
   useMemo,
   useRef,
@@ -156,19 +158,30 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
   const query = encodeState(sim.encode(state));
   useEffect(() => {
     if (!linked) return;
-    const next = `${window.location.pathname}?${query}`;
-    if (`${window.location.pathname}${window.location.search}` !== next)
-      window.history.replaceState(null, "", next);
+    // After a short pause, not inside the press: a slider dragged end to end writes it once.
+    const timer = setTimeout(() => {
+      const next = `${window.location.pathname}?${query}`;
+      if (`${window.location.pathname}${window.location.search}` !== next)
+        window.history.replaceState(null, "", next);
+    }, 150);
+    return () => clearTimeout(timer);
   }, [query, linked]);
 
-  // The prompts check themselves against what the visitor has done.
+  // A press answers first with the control and the apparatus; the readings, the graph and the
+  // prompts follow a moment later from this deferred copy, so a slow phone never waits for them.
+  const shownState = useDeferredValue(state);
+
+  // The prompts check themselves against what the visitor has done, out of the press's way.
   useEffect(() => {
-    setFound((before) => {
-      const next = foundPrompts(sim.prompts, state, history.current, before);
-      return next.size === before.size ? before : next;
-    });
-    history.current = remember(history.current, state, sim.same);
-  }, [state, sim]);
+    const before = history.current;
+    history.current = remember(before, shownState, sim.same);
+    startTransition(() =>
+      setFound((was) => {
+        const next = foundPrompts(sim.prompts, shownState, before, was);
+        return next.size === was.size ? was : next;
+      }),
+    );
+  }, [shownState, sim]);
 
   // Sound: one player for the screen. It makes its audio context on its first sound, which only
   // ever follows a press (a strike, a pluck), as browsers require; making it costs nothing, so a
@@ -252,8 +265,8 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     say: setSaid,
     act,
   });
-  const readings = sim.readings(state);
-  const graph = sim.graph(state);
+  const readings = sim.readings(shownState);
+  const graph = sim.graph(shownState);
 
   const section = (id: Section, title: string, body: ReactNode) => (
     <section
@@ -403,7 +416,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
             {figure}
             <div className="sim-plate-foot">
               <span>{sim.hint}</span>
-              <span data-readout="">{sim.readout(state)}</span>
+              <span data-readout="">{sim.readout(shownState)}</span>
             </div>
           </div>
           <p className="sim-said" role="status" aria-live="polite">
@@ -568,7 +581,8 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
                         {p.text}
                         {done ? (
                           <p role="status">
-                            <span className="sim-found">{t("sim.try.found")}</span> {p.why(state)}
+                            <span className="sim-found">{t("sim.try.found")}</span>{" "}
+                            {p.why(shownState)}
                           </p>
                         ) : (
                           <span className="sim-sr"> {t("sim.try.open")}</span>
