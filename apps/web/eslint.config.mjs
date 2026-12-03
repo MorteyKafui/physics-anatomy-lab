@@ -13,5 +13,7 @@ export default defineConfig([
     "next-env.d.ts",
     "public/sw.js",
     "pwa/.sw.bundled.js",
+    // The stageshow kit, vendored unchanged from the skill (MIT; see its LICENSE)
+    "src/app/_landing/stageshow-kit/**",
   ]),
 ]);
