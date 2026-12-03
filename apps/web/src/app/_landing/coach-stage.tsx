@@ -8,7 +8,8 @@ import { Roll } from "./stageshow-kit/motion/Roll";
 import { States } from "./stageshow-kit/motion/States";
 import { Popover } from "./stageshow-kit/motion/Popover";
 import { Bar, Window } from "./stageshow-kit/window";
-import { Stage, type LookTokens } from "./stageshow-kit/stage";
+import { STAGE_LOOK } from "./stage-look";
+import { Stage } from "./stageshow-kit/stage";
 import type { Act } from "./stageshow-kit/act";
 import { stillPage } from "./use-lite";
 
@@ -40,33 +41,6 @@ type S = {
 const noChange = () => () => {};
 
 const initial: S = { val: "", edit: false, flagged: false, note: false, done: false };
-
-/** Our tokens on the kit's names (AGENTS.md rule 3): square corners, the lab's dark window. */
-const TOKENS: LookTokens = {
-  "--ss-font": "var(--font-sans)",
-  "--ss-mono": "var(--font-mono)",
-  "--ss-radius-sm": "0px",
-  "--ss-radius-md": "0px",
-  "--ss-radius-lg": "0px",
-  "--ss-radius-window": "0px",
-  "--ss-radius-pill": "0px",
-  "--ss-surface": "var(--pa-ink-850)",
-  "--ss-chrome": "var(--pa-ink-900)",
-  "--ss-raised": "var(--pa-ink-800)",
-  "--ss-canvas": "var(--pa-ink-900)",
-  "--ss-line": "var(--pa-line)",
-  "--ss-line-faint": "var(--pa-line)",
-  "--ss-text": "var(--pa-text-muted)",
-  "--ss-text-strong": "var(--pa-text)",
-  "--ss-text-faint": "var(--pa-text-faint)",
-  "--ss-accent": "var(--pa-accent)",
-  "--ss-accent-soft": "color-mix(in srgb, var(--pa-accent) 16%, transparent)",
-  "--ss-accent-text": "var(--pa-ink-950)",
-  "--ss-danger": "var(--pa-accent)",
-  "--ss-danger-soft": "var(--pa-dash-chip-red-bg)",
-  "--ss-success": "var(--pa-topic-measurement)",
-  "--ss-success-soft": "var(--pa-dash-chip-green-bg)",
-};
 
 /** The demo's beats, timed for reading; the values are the demo data's. */
 function scriptFor(slip: string, fixed: string) {
@@ -133,7 +107,7 @@ export function CoachStage({ data }: { data: CoachStageData }) {
       script={moving ? script : undefined}
       play="once"
       theme="dark"
-      tokens={TOKENS}
+      tokens={STAGE_LOOK}
       cursor={{ at: { x: 560, y: 360 } }}
       className="pa-coach"
     >
