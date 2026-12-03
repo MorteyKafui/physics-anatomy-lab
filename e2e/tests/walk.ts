@@ -18,11 +18,24 @@ export const BUILD_ORDER = [
   ["Stopwatch", "Put the stopwatch on the bench beside the stand"],
 ] as const;
 
-/** From a fresh attempt's Question, through Predict (the thread made longer takes longer), to Build. */
+/** The parts the pendulum needs, as the shelf names them (data-shelf). */
+export const SHELF_PARTS = ["base", "rod", "clamp", "cork", "thread", "bob", "watch"] as const;
+
+/** Pick every part the practical needs from the shelf, and go on to building. */
+export async function pickApparatus(page: Page) {
+  for (const p of SHELF_PARTS) await page.locator(`button[data-shelf="${p}"]`).click();
+  await page.getByRole("button", { name: "Continue to building" }).click();
+}
+
+/**
+ * From a fresh attempt's Question, through Predict (the thread made longer takes longer) and the
+ * apparatus shelf, to building at the parts tray.
+ */
 export async function pastIntro(page: Page) {
   await page.getByRole("button", { name: "Continue to Predict" }).click();
   await page.getByRole("button", { name: "It takes longer" }).click();
   await page.getByRole("button", { name: "Continue to Build" }).click();
+  await pickApparatus(page);
   await expect(page.getByRole("heading", { name: "Set up the pendulum" })).toBeVisible();
 }
 

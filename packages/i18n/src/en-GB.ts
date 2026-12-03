@@ -944,6 +944,25 @@ export const enGB = {
   "experiments.simple-pendulum.meet.next": "Got it, next part",
   "experiments.simple-pendulum.meet.done": "Got it",
 
+  "experiments.simple-pendulum.shelf.fig": "Fig. 3",
+  "experiments.simple-pendulum.shelf.title": "Pick your apparatus",
+  "experiments.simple-pendulum.shelf.text":
+    "The shelf holds more than this practical needs. Tap each thing you will use. If you pick something you don't need, the coach says why.",
+  "experiments.simple-pendulum.shelf.bench": "Your bench",
+  "experiments.simple-pendulum.shelf.count": "{n} of {total}",
+  "experiments.simple-pendulum.shelf.back": "{name} went back on the shelf",
+  "experiments.simple-pendulum.shelf.continue": "Continue to building",
+  "experiments.simple-pendulum.shelf.next": "Next, pick the {name}.",
+  "experiments.simple-pendulum.shelf.thermometer.name": "Thermometer",
+  "experiments.simple-pendulum.shelf.thermometer.why":
+    "Not needed here. Temperature hardly changes a pendulum's swing, so nothing in this practical is measured with a thermometer.",
+  "experiments.simple-pendulum.shelf.beaker.name": "Beaker",
+  "experiments.simple-pendulum.shelf.beaker.why":
+    "Not needed here. Nothing in this practical holds a liquid.",
+  "experiments.simple-pendulum.shelf.spring.name": "Spiral spring",
+  "experiments.simple-pendulum.shelf.spring.why":
+    "Not needed here. The bob hangs on a thread that does not stretch. On a spring it would bounce up and down as well as swing, and the length would keep changing.",
+
   "experiments.simple-pendulum.slots.bench": "on the bench",
   "experiments.simple-pendulum.slots.base-socket": "into the base plate",
   "experiments.simple-pendulum.slots.rod": "on the rod",

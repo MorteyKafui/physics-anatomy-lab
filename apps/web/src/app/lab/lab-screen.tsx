@@ -95,6 +95,7 @@ import {
   toFigure,
   useDragPart,
 } from "./build";
+import { ApparatusShelf, shelfName, shelfState } from "./apparatus-shelf";
 import { MeetApparatus } from "./meet-apparatus";
 import { CheckItem, Rich } from "./parts";
 import { shownNeighbour } from "./lab-steps";
@@ -903,6 +904,13 @@ export function LabScreen() {
   const inHand = held ?? (dragging.drag?.moved ? dragging.drag.part : undefined);
   const lit: PendulumSlot[] = inHand ? slotsFor(assembly, inHand) : demoSlot ? [demoSlot] : [];
   const nextToTouch = levelFor("apparatus") === "auto" ? nextPart(assembly) : undefined;
+  // The shelf: picking the apparatus comes before building. An attempt that has built already
+  // (or was built before there was a shelf) goes straight to the bench.
+  const shelf = shelfState(handle.events);
+  const shelfDone =
+    shelf.done || Object.keys(assembly).length > 0 || state.completed.includes("build");
+  const shelfLit =
+    levelFor("apparatus") === "auto" ? PENDULUM_PARTS.find((p) => !shelf.picked.has(p)) : undefined;
   // Check: what a teacher looks at before the timing starts, each from the bench as built.
   const checks = [
     ["pivot", assembly.thread === "cork"],
@@ -1165,6 +1173,17 @@ export function LabScreen() {
                 }
               />
             </section>
+          ) : state.step === "build" && !shelfDone ? (
+            <section className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6">
+              <ApparatusShelf
+                picked={shelf.picked}
+                wrong={shelf.wrong}
+                lit={shelfLit}
+                onPick={(item) =>
+                  void handle.record([{ kind: "simple-pendulum.shelf", data: { pick: item } }])
+                }
+              />
+            </section>
           ) : state.step === "question" ? (
             <section className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6">
               <MeetApparatus whatParams={WHAT_PARAMS} onDone={() => void finishStep()} />
@@ -1347,7 +1366,69 @@ export function LabScreen() {
         }
         instructions={
           <>
-            {state.step === "build" ? (
+            {state.step === "build" && !shelfDone ? (
+              <>
+                <div className="flex items-baseline justify-between">
+                  <h2 className="font-display text-2xl leading-tight font-bold">
+                    {t("experiments.simple-pendulum.shelf.bench")}
+                  </h2>
+                  <span className="font-mono text-sm text-muted-foreground">
+                    {t("experiments.simple-pendulum.shelf.count", {
+                      n: shelf.picked.size,
+                      total: PENDULUM_PARTS.length,
+                    })}
+                  </span>
+                </div>
+                <div className="h-1 bg-border" aria-hidden>
+                  <div
+                    className="h-1 bg-primary"
+                    style={{ width: `${(100 * shelf.picked.size) / PENDULUM_PARTS.length}%` }}
+                  />
+                </div>
+                {shelf.wrong && (
+                  <div
+                    role="status"
+                    className="flex flex-col gap-1.5 border border-danger bg-warn-wash p-3.5"
+                  >
+                    <span className="font-semibold">
+                      {t("experiments.simple-pendulum.shelf.back", {
+                        name: shelfName(shelf.wrong),
+                      })}
+                    </span>
+                    <span>{t(`experiments.simple-pendulum.shelf.${shelf.wrong}.why`)}</span>
+                  </div>
+                )}
+                {shelfLit && !shelf.wrong && (
+                  <p className="text-soft">
+                    {t("experiments.simple-pendulum.shelf.next", {
+                      name: shelfName(shelfLit).toLowerCase(),
+                    })}
+                  </p>
+                )}
+                <ul className="flex flex-col gap-1.5">
+                  {PENDULUM_PARTS.filter((p) => shelf.picked.has(p)).map((p) => (
+                    <li key={p} className="border border-border bg-background px-3 py-2 text-sm">
+                      <span className="font-semibold">{shelfName(p)}</span>
+                      <span className="block text-soft">
+                        {t(
+                          `experiments.simple-pendulum.parts.${p}.what` as MessageKey,
+                          WHAT_PARAMS,
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <Button
+                  className="self-start"
+                  disabled={!shelf.all}
+                  onClick={() =>
+                    void handle.record([{ kind: "simple-pendulum.shelf", data: { done: true } }])
+                  }
+                >
+                  {t("experiments.simple-pendulum.shelf.continue")}
+                </Button>
+              </>
+            ) : state.step === "build" ? (
               <>
                 <h2 className="font-display text-2xl leading-tight font-bold">
                   {t("experiments.simple-pendulum.build.title")}

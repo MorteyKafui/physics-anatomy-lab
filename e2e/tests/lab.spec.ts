@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { countFromOneErrorPercent } from "@pa/experiments";
 import { expect, test, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
-import { finishPlotting, pastIntro, pastCheck } from "./walk";
+import { finishPlotting, pastCheck, pastIntro, pickApparatus } from "./walk";
 
 const LAB = `${WEB}/lab/simple-pendulum`;
 
@@ -90,7 +90,11 @@ test("opens a fresh attempt on step 1 and walks to Measure", async ({ page }) =>
   await expect(page.getByText("You said: It takes longer. Measure and see.")).toBeVisible();
   await page.getByRole("button", { name: "Continue to Build" }).click();
   await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
-  await page.clock.install();
+  // The shelf: a wrong pick goes back with its reason; building opens once every part is picked.
+  await page.locator('button[data-shelf="spring"]').click();
+  await expect(page.getByText("Spiral spring went back on the shelf")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue to building" })).toBeDisabled();
+  await pickApparatus(page);
   for (const [part, slot] of BUILD_ORDER) await put(page, part, slot);
   await page.getByRole("button", { name: "Finish building" }).click();
   // Check: built the right way, every check passes and the lab goes on to Measure.
