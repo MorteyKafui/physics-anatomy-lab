@@ -8,9 +8,7 @@ import { ADMIN } from "../playwright.config";
  * consequences); its numbers are in the ADR. This checks that the bench draws and moves, not
  * the budgets.
  */
-const BENCHES = [
-  { name: "Anatomy 3D", path: "/spikes/3d-bench/anatomy" },
-] as const;
+const BENCHES = [{ name: "Anatomy 3D", path: "/spikes/3d-bench/anatomy" }] as const;
 const CPU = 6;
 const KB = 1024;
 const MB = 1024 * 1024;

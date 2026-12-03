@@ -11,8 +11,8 @@ export default function SpikeIndex() {
     >
       <h1 className="font-display text-3xl font-bold">3D bench spike</h1>
       <p className="text-muted-foreground">
-        The simple pendulum on a bench you can turn, drawn with Anatomy 3D. The swing comes from
-        the physics packages.
+        The simple pendulum on a bench you can turn, drawn with Anatomy 3D. The swing comes from the
+        physics packages.
       </p>
       <ul className="flex flex-col gap-2">
         <li>
