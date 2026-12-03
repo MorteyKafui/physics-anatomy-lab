@@ -84,6 +84,12 @@ export function Tour({ stops, words, onClose, onStop }: TourProps) {
   const card = useRef<HTMLDivElement>(null);
   const next = useRef<HTMLButtonElement>(null);
   const opener = useRef<Element | null>(null);
+  const heading = useRef(1);
+  // The parent's callbacks, kept current without making each stop run again on its renders.
+  const calls = useRef({ onClose, onStop });
+  useEffect(() => {
+    calls.current = { onClose, onStop };
+  });
   const stop = stops[index];
   const last = index === stops.length - 1;
 
@@ -117,10 +123,18 @@ export function Tour({ stops, words, onClose, onStop }: TourProps) {
 
   useLayoutEffect(() => {
     if (!stop) return;
-    onStop?.(index, stop);
+    calls.current.onStop?.(index, stop);
     const el = document.querySelector(stop.target);
     el?.scrollIntoView({ block: "nearest", behavior: stillMotion() ? "auto" : "smooth" });
     const frame = requestAnimationFrame(() => {
+      // A part that is not on this screen (a panel a phone hides) is skipped, in the direction
+      // the visitor is going; at the start, forward.
+      if (!document.querySelector(stop.target)) {
+        const to = heading.current < 0 && index > 0 ? index - 1 : index + 1;
+        if (to >= stops.length) calls.current.onClose(true);
+        else setIndex(to);
+        return;
+      }
       measure();
       next.current?.focus();
     });
@@ -129,7 +143,7 @@ export function Tour({ stops, words, onClose, onStop }: TourProps) {
       cancelAnimationFrame(frame);
       clearTimeout(settle);
     };
-  }, [index, stop, onStop, measure]);
+  }, [index, stop, stops.length, measure]);
 
   useEffect(() => {
     window.addEventListener("resize", measure);
@@ -141,6 +155,7 @@ export function Tour({ stops, words, onClose, onStop }: TourProps) {
   }, [measure]);
 
   const go = (delta: number) => {
+    heading.current = delta;
     const to = index + delta;
     if (to < 0) return;
     if (to >= stops.length) onClose(true);
