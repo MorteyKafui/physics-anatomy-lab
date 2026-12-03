@@ -31,7 +31,9 @@ function Figure({ ctx }: { ctx: FigureContext<StringState> }) {
   const r = readingsOf(state);
   const wire = useRef<Ringing | undefined>(undefined);
   const stateRef = useRef(state);
-  stateRef.current = state;
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
   // A strike: the fork's note, and the wire singing along as loudly as it answers the fork.
   const strikes = actions.strike ?? 0;
@@ -42,7 +44,10 @@ function Figure({ ctx }: { ctx: FigureContext<StringState> }) {
     const s = stateRef.current;
     sounds.play(forkPartials(s.fork, SONOMETER_SETUP.tau), 0.35);
     wire.current?.stop();
-    wire.current = sounds.play([{ frequency: s.fork, gain: 0.6, decay: SONOMETER_SETUP.tau }], answer(s));
+    wire.current = sounds.play(
+      [{ frequency: s.fork, gain: 0.6, decay: SONOMETER_SETUP.tau }],
+      answer(s),
+    );
   }, [strikes, sounds, say]);
   // Moving the bridge while the fork rings makes the box swell or fade, as on a real sonometer.
   useEffect(() => {
@@ -222,7 +227,8 @@ export const VIBRATING_STRING: Simulation<StringState> = {
             Math.abs(b.length - s.length) < 0.05 &&
             Math.abs(s.load / b.load - 4) < 0.03,
         ),
-      why: (s) => t("vs.try.load.why", { ratio: (readingsOf(s).f1 / f1With(s, s.load / 4)).toFixed(2) }),
+      why: (s) =>
+        t("vs.try.load.why", { ratio: (readingsOf(s).f1 / f1With(s, s.load / 4)).toFixed(2) }),
     },
     {
       id: "loops",
@@ -264,7 +270,8 @@ export const VIBRATING_STRING: Simulation<StringState> = {
       fork: fork !== undefined && FORKS.includes(fork) ? fork : initial.fork,
     };
   },
-  same: (a, b) => a.load === b.load && a.length === b.length && a.wire === b.wire && a.fork === b.fork,
+  same: (a, b) =>
+    a.load === b.load && a.length === b.length && a.wire === b.wire && a.fork === b.fork,
   figure: (ctx) => <Figure ctx={ctx} />,
 };
 

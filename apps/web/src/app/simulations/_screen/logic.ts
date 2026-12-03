@@ -100,7 +100,12 @@ export function foundPrompts<S>(
 }
 
 /** Keep the history short: the states the visitor settled on, newest last, at most `limit`. */
-export function remember<S>(history: readonly S[], state: S, same: (a: S, b: S) => boolean, limit = 40) {
+export function remember<S>(
+  history: readonly S[],
+  state: S,
+  same: (a: S, b: S) => boolean,
+  limit = 40,
+) {
   const last = history.at(-1);
   if (last !== undefined && same(last, state)) return history;
   return [...history, state].slice(-limit);

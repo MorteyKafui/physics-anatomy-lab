@@ -553,3 +553,61 @@
     display: none;
   }
 }
+
+/* On a phone the tools take their own row under the name. */
+@media (max-width: 640px) {
+  .sim-top {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .sim-tools {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .sim-grid {
+    min-height: 0;
+  }
+}
+
+/* ---------- the tour's offer (Tour.dc.html's light card) ---------- */
+.sim-offer {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: min(360px, calc(100vw - 32px));
+  background: var(--pa-text);
+  color: var(--pa-ink-950);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 45;
+  box-shadow: 0 30px 60px -20px var(--pa-ink-1000);
+}
+@media (max-width: 640px) {
+  .sim-offer {
+    right: 16px;
+    bottom: calc(var(--sim-sheet) + 12px);
+  }
+}
+.sim-btn-dark {
+  background: var(--pa-ink-950);
+  color: var(--pa-text);
+  border-color: var(--pa-ink-950);
+  font-weight: 600;
+}
+.sim-btn-dark:hover {
+  background: var(--pa-ink-800);
+}
+.sim-link {
+  background: none;
+  border: 0;
+  padding: 0 6px;
+  color: var(--pa-dash-quiet);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+  min-height: 36px;
+}

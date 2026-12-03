@@ -94,7 +94,7 @@ describe("the Try this prompts", () => {
 
   test("the history keeps the states visited, without repeats, up to a limit", () => {
     const same = (a: S, b: S) => a.load === b.load;
-    let h: S[] = [];
+    let h: readonly S[] = [];
     h = remember(h, { load: 1, note: 0 }, same);
     h = remember(h, { load: 1, note: 0 }, same);
     h = remember(h, { load: 2, note: 0 }, same);

@@ -21,8 +21,7 @@ function figureStyles(): string {
   return out.join("\n");
 }
 
-const escape = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /**
  * Draw the figure and the lines of text under it on a canvas and return a PNG blob. `theme` is

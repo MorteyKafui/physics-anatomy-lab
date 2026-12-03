@@ -67,7 +67,8 @@ export function readingsOf(s: StringState): StringReadings {
   const mu = muOf(s.wire);
   const load = massStack(s.load).load;
   const l = s.length / 100;
-  const tension = tensionFromLoad(load, SONOMETER_SETUP.g, SONOMETER_SETUP.pulleyLoss) ?? Number.NaN;
+  const tension =
+    tensionFromLoad(load, SONOMETER_SETUP.g, SONOMETER_SETUP.pulleyLoss) ?? Number.NaN;
   const speed = waveSpeed(tension, mu) ?? Number.NaN;
   const f1 = harmonicFrequency(1, l, speed) ?? Number.NaN;
   const lambda = harmonicWavelength(1, l) ?? Number.NaN;

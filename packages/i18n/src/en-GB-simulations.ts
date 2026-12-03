@@ -81,8 +81,7 @@ export const enGBSimulations = {
   "sim.tour.time.text":
     "Some things happen too fast to see. Pause, or slow time to a hundredth or a thousandth.",
   "sim.tour.graph.title": "Watch the graph",
-  "sim.tour.graph.text":
-    "The graph follows every change. The red point is where you are now.",
+  "sim.tour.graph.text": "The graph follows every change. The red point is where you are now.",
   "sim.tour.help.title": "Help",
   "sim.tour.help.text": "This tour again, and the keyboard keys. Help works offline.",
 

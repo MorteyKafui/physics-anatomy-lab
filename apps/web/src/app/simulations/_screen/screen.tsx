@@ -15,6 +15,8 @@ import {
 } from "react";
 
 import { ChoiceField, LiveGraph, NumberField } from "./controls";
+import { Tour, useFirstRun, type TourStop } from "@pa/ui/components/tour";
+
 import { encodeState, foundPrompts, remember } from "./logic";
 import { download, snapshotPng } from "./snapshot";
 import type { Simulation } from "./types";
@@ -98,7 +100,18 @@ const ICONS = {
  * bar, the live figure with its lettered legend, time controls, the live graph, and the panel of
  * Change, See, Readings, Try this and Why. A simulation plugs in as one `Simulation` definition.
  */
-export function SimulationScreen<S>({ sim, tour }: { sim: Simulation<S>; tour?: ReactNode }) {
+/** The tour's stops, in the screen's own words; each simulation's parts carry the data-tour marks. */
+const TOUR: readonly { id: string; section?: Section }[] = [
+  { id: "apparatus" },
+  { id: "change", section: "change" },
+  { id: "see", section: "see" },
+  { id: "time" },
+  { id: "graph" },
+  { id: "help" },
+];
+const TOUR_SEEN = "pa.sim.tour";
+
+export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
   const [state, setState] = useState<S>(sim.initial);
   const [layers, setLayers] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(sim.layers.map((l) => [l.id, l.on])),
@@ -116,23 +129,38 @@ export function SimulationScreen<S>({ sim, tour }: { sim: Simulation<S>; tour?: 
   const [tab, setTab] = useState<Section>("change");
   const [folded, setFolded] = useState(false);
   const [notice, setNotice] = useState(false);
+  const [touring, setTouring] = useState(false);
+  const [tourSeen, markTourSeen] = useFirstRun(TOUR_SEEN);
+  const tourStops = useMemo<TourStop[]>(
+    () =>
+      TOUR.map(({ id }) => ({
+        target: `[data-tour="${id}"]`,
+        title: t(`sim.tour.${id}.title` as Parameters<typeof t>[0]),
+        text: t(`sim.tour.${id}.text` as Parameters<typeof t>[0]),
+      })),
+    [],
+  );
   const [found, setFound] = useState<ReadonlySet<string>>(new Set());
-  const history = useRef<S[]>([sim.initial]);
+  const history = useRef<readonly S[]>([sim.initial]);
   const still = useMedia(STILLNESS);
   const small = useMedia("(max-width: 640px)");
   const plate = useRef<HTMLDivElement>(null);
 
   // A share link opens on its set-up; the address follows every change.
+  // The link is read before the address starts following the state, so nothing overwrites it.
+  const [linked, setLinked] = useState(false);
   useEffect(() => {
     if (window.location.search) setState(sim.decode(window.location.search.slice(1), sim.initial));
     setNotice(!readFlag(SMALL_NOTICE));
+    setLinked(true);
   }, [sim]);
   const query = encodeState(sim.encode(state));
   useEffect(() => {
+    if (!linked) return;
     const next = `${window.location.pathname}?${query}`;
     if (`${window.location.pathname}${window.location.search}` !== next)
       window.history.replaceState(null, "", next);
-  }, [query]);
+  }, [query, linked]);
 
   // The prompts check themselves against what the visitor has done.
   useEffect(() => {
@@ -154,7 +182,12 @@ export function SimulationScreen<S>({ sim, tour }: { sim: Simulation<S>; tour?: 
       window.removeEventListener("keydown", first, { capture: true });
     };
   }, []);
-  if (touched && !sounds.current && typeof window !== "undefined") sounds.current = createSimSounds();
+  const [player, setPlayer] = useState<SimSounds | null>(null);
+  useEffect(() => {
+    if (!touched || sounds.current) return;
+    sounds.current = createSimSounds();
+    setPlayer(sounds.current);
+  }, [touched]);
   useEffect(() => {
     if (!soundOn) sounds.current?.hush();
   }, [soundOn]);
@@ -195,7 +228,8 @@ export function SimulationScreen<S>({ sim, tour }: { sim: Simulation<S>; tour?: 
     } catch {
       showToast(
         <>
-          {t("sim.share.manual")} <span style={{ fontFamily: "var(--font-geist-mono)" }}>{url}</span>
+          {t("sim.share.manual")}{" "}
+          <span style={{ fontFamily: "var(--font-geist-mono)" }}>{url}</span>
         </>,
       );
     }
@@ -228,7 +262,7 @@ export function SimulationScreen<S>({ sim, tour }: { sim: Simulation<S>; tour?: 
     still,
     actions,
     letters,
-    sounds: soundOn && touched ? sounds.current : null,
+    sounds: soundOn ? player : null,
     say: setSaid,
     act,
   });
@@ -278,19 +312,34 @@ export function SimulationScreen<S>({ sim, tour }: { sim: Simulation<S>; tour?: 
             </span>
             <span className="sim-btn-text">{soundOn ? t("sim.sound.on") : t("sim.sound.off")}</span>
           </button>
-          <button type="button" className="sim-btn" aria-label={small ? t("sim.snapshot") : undefined} onClick={() => void snapshot()}>
+          <button
+            type="button"
+            className="sim-btn"
+            aria-label={small ? t("sim.snapshot") : undefined}
+            onClick={() => void snapshot()}
+          >
             <span className="sim-btn-icon">
               <Icon d={ICONS.camera} />
             </span>
             <span className="sim-btn-text">{t("sim.snapshot")}</span>
           </button>
-          <button type="button" className="sim-btn" aria-label={small ? t("sim.reset") : undefined} onClick={reset}>
+          <button
+            type="button"
+            className="sim-btn"
+            aria-label={small ? t("sim.reset") : undefined}
+            onClick={reset}
+          >
             <span className="sim-btn-icon">
               <Icon d={ICONS.reset} />
             </span>
             <span className="sim-btn-text">{t("sim.reset")}</span>
           </button>
-          <button type="button" className="sim-btn" aria-label={small ? t("sim.share") : undefined} onClick={() => void share()}>
+          <button
+            type="button"
+            className="sim-btn"
+            aria-label={small ? t("sim.share") : undefined}
+            onClick={() => void share()}
+          >
             <span className="sim-btn-icon">
               <Icon d={ICONS.link} />
             </span>
@@ -304,7 +353,13 @@ export function SimulationScreen<S>({ sim, tour }: { sim: Simulation<S>; tour?: 
             aria-expanded={helpOpen}
             aria-controls="sim-help"
             onClick={() => setHelpOpen((o) => !o)}
-            style={{ width: 40, padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center" }}
+            style={{
+              width: 40,
+              padding: 0,
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
             <Icon d={ICONS.help} />
           </button>
@@ -318,7 +373,15 @@ export function SimulationScreen<S>({ sim, tour }: { sim: Simulation<S>; tour?: 
                 if (e.key === "Escape") setHelpOpen(false);
               }}
             >
-              {tour}
+              <button
+                type="button"
+                onClick={() => {
+                  setHelpOpen(false);
+                  setTouring(true);
+                }}
+              >
+                {t("sim.help.tour")}
+              </button>
               <button type="button" aria-expanded={keysOpen} onClick={() => setKeysOpen((o) => !o)}>
                 {t("sim.help.keys")}
               </button>
@@ -381,7 +444,12 @@ export function SimulationScreen<S>({ sim, tour }: { sim: Simulation<S>; tour?: 
           </div>
 
           <div className="sim-time" role="group" aria-label={t("sim.time")} data-tour="time">
-            <button type="button" className="sim-btn" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
+            <button
+              type="button"
+              className="sim-btn"
+              aria-pressed={paused}
+              onClick={() => setPaused((p) => !p)}
+            >
               {paused ? t("sim.time.play") : t("sim.time.pause")}
             </button>
             <span className="sim-muted" style={{ marginLeft: 6 }}>
@@ -404,7 +472,11 @@ export function SimulationScreen<S>({ sim, tour }: { sim: Simulation<S>; tour?: 
           <LiveGraph graph={graph} />
         </section>
 
-        <aside className="sim-panel" aria-label={t("sim.panel")} data-folded={small && folded ? "" : undefined}>
+        <aside
+          className="sim-panel"
+          aria-label={t("sim.panel")}
+          data-folded={small && folded ? "" : undefined}
+        >
           {small ? (
             <div className="sim-tabs" role="tablist" aria-label={t("sim.panel.tabs")}>
               {SECTIONS.map((id) => (
@@ -426,7 +498,11 @@ export function SimulationScreen<S>({ sim, tour }: { sim: Simulation<S>; tour?: 
                   onKeyDown={(e) => {
                     const at = SECTIONS.indexOf(id);
                     const to =
-                      e.key === "ArrowRight" ? (at + 1) % SECTIONS.length : e.key === "ArrowLeft" ? (at + SECTIONS.length - 1) % SECTIONS.length : -1;
+                      e.key === "ArrowRight"
+                        ? (at + 1) % SECTIONS.length
+                        : e.key === "ArrowLeft"
+                          ? (at + SECTIONS.length - 1) % SECTIONS.length
+                          : -1;
                     if (to < 0) return;
                     e.preventDefault();
                     const next = SECTIONS[to]!;
@@ -451,7 +527,12 @@ export function SimulationScreen<S>({ sim, tour }: { sim: Simulation<S>; tour?: 
                   <ChoiceField key={c.id} control={c} state={state} onChange={setState} />
                 ) : (
                   <div key={c.id} className="sim-ctl">
-                    <button type="button" className="sim-btn" style={{ alignSelf: "flex-start" }} onClick={() => act(c.id)}>
+                    <button
+                      type="button"
+                      className="sim-btn"
+                      style={{ alignSelf: "flex-start" }}
+                      onClick={() => act(c.id)}
+                    >
                       {c.label}
                     </button>
                   </div>
@@ -524,7 +605,11 @@ export function SimulationScreen<S>({ sim, tour }: { sim: Simulation<S>; tour?: 
                 <p className="sim-why">{sim.why}</p>
                 {sim.related ? (
                   <p className="sim-why">
-                    <Link prefetch={false} href={sim.related.href} style={{ color: "var(--pa-text)" }}>
+                    <Link
+                      prefetch={false}
+                      href={sim.related.href}
+                      style={{ color: "var(--pa-text)" }}
+                    >
                       {t("sim.related", { name: sim.related.name })}
                     </Link>
                   </p>
@@ -534,6 +619,57 @@ export function SimulationScreen<S>({ sim, tour }: { sim: Simulation<S>; tour?: 
           </div>
         </aside>
       </div>
+      {tourSeen === false && !touring ? (
+        <div className="sim-offer" role="dialog" aria-label={t("sim.tour.label")}>
+          <span>{t("sim.tour.offer")}</span>
+          <span className="sim-row">
+            <button
+              type="button"
+              className="sim-btn sim-btn-dark"
+              onClick={() => {
+                markTourSeen();
+                setTouring(true);
+              }}
+            >
+              {t("sim.tour.start")}
+            </button>
+            <button
+              type="button"
+              className="sim-link"
+              onClick={() => {
+                markTourSeen();
+                showToast(t("sim.tour.done"));
+              }}
+            >
+              {t("sim.tour.notNow")}
+            </button>
+          </span>
+        </div>
+      ) : null}
+      {touring ? (
+        <Tour
+          stops={tourStops}
+          words={{
+            label: t("sim.tour.label"),
+            stop: (n, count) => t("sim.tour.stop", { n, count }),
+            skip: t("sim.tour.skip"),
+            back: t("sim.tour.back"),
+            next: t("sim.tour.next"),
+            finish: t("sim.tour.finish"),
+          }}
+          onStop={(i) => {
+            const section = TOUR[i]?.section;
+            if (section) {
+              setTab(section);
+              setFolded(false);
+            }
+          }}
+          onClose={() => {
+            setTouring(false);
+            showToast(t("sim.tour.done"));
+          }}
+        />
+      ) : null}
       {toast ? (
         <div className="sim-toast" role="status">
           {toast}

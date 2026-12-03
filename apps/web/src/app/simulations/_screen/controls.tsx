@@ -1,7 +1,7 @@
 "use client";
 
 import { t } from "@pa/i18n";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 
 import { niceTicks, nudge, readTyped, shown } from "./logic";
 import type { ChoiceControl, Graph, NumberControl } from "./types";
@@ -23,8 +23,14 @@ export function NumberField<S>({
   const id = useId();
   const { spec, unit, unitName, label } = control;
   const value = control.get(state);
-  const [typed, setTyped] = useState(shown(value, spec));
-  useEffect(() => setTyped(shown(value, spec)), [value, spec]);
+  // What the visitor is typing, until they press Enter or leave the box; else the value.
+  const [draft, setDraft] = useState<string | null>(null);
+  const typed = draft ?? shown(value, spec);
+  const commit = () => {
+    const next = draft === null ? undefined : readTyped(draft, spec);
+    setDraft(null);
+    if (next !== undefined) go(next);
+  };
   const go = (next: number) => onChange(control.set(state, next));
   const steps: [number, string][] = [
     [-spec.coarse, "−1"],
@@ -84,18 +90,11 @@ export function NumberField<S>({
           autoComplete="off"
           aria-label={t("sim.typed", { label, unit: unitName })}
           value={typed}
-          onChange={(e) => setTyped(e.currentTarget.value)}
-          onBlur={() => {
-            const next = readTyped(typed, spec);
-            if (next === undefined) setTyped(shown(value, spec));
-            else go(next);
-          }}
+          onChange={(e) => setDraft(e.currentTarget.value)}
+          onBlur={commit}
           onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              const next = readTyped(typed, spec);
-              if (next === undefined) setTyped(shown(value, spec));
-              else go(next);
-            } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+            if (e.key === "Enter") commit();
+            else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
               e.preventDefault();
               const delta = (e.shiftKey ? spec.coarse : spec.fine) * (e.key === "ArrowUp" ? 1 : -1);
               go(nudge(value, delta, spec));
@@ -156,7 +155,9 @@ export function LiveGraph({ graph }: { graph: Graph }) {
   const xs = niceTicks(graph.xMax, 5).filter((v) => v <= graph.xMax);
   const ys = niceTicks(graph.yMax, 4).filter((v) => v <= graph.yMax);
   const clipId = useId().replace(/:/g, "");
-  const line = graph.line.map(([x, y], i) => `${i ? "L" : "M"}${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`).join("");
+  const line = graph.line
+    .map(([x, y], i) => `${i ? "L" : "M"}${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`)
+    .join("");
   const [px, py] = graph.point;
   const inside = px >= 0 && px <= graph.xMax && py >= 0 && py <= graph.yMax;
   return (
@@ -168,7 +169,12 @@ export function LiveGraph({ graph }: { graph: Graph }) {
       <svg viewBox="0 0 520 220" role="img" aria-label={graph.label}>
         <defs>
           <clipPath id={clipId}>
-            <rect x={FRAME.left} y={FRAME.top - 6} width={FRAME.right - FRAME.left + 6} height={FRAME.bottom - FRAME.top + 6} />
+            <rect
+              x={FRAME.left}
+              y={FRAME.top - 6}
+              width={FRAME.right - FRAME.left + 6}
+              height={FRAME.bottom - FRAME.top + 6}
+            />
           </clipPath>
         </defs>
         <g className="grid">
@@ -179,7 +185,10 @@ export function LiveGraph({ graph }: { graph: Graph }) {
             <line key={`y${v}`} x1={FRAME.left} x2={FRAME.right} y1={sy(v)} y2={sy(v)} />
           ))}
         </g>
-        <path className="axis" d={`M${FRAME.left} ${FRAME.bottom}H${FRAME.right + 5}M${FRAME.left} ${FRAME.bottom}V${FRAME.top - 5}`} />
+        <path
+          className="axis"
+          d={`M${FRAME.left} ${FRAME.bottom}H${FRAME.right + 5}M${FRAME.left} ${FRAME.bottom}V${FRAME.top - 5}`}
+        />
         <path className="line" d={line} clipPath={`url(#${clipId})`} />
         {inside ? <circle className="now" cx={sx(px)} cy={sy(py)} r={5} /> : null}
         {xs.map((v) => (
