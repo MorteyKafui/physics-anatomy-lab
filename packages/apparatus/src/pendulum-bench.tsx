@@ -378,7 +378,7 @@ export function PendulumPartView({
   label?: string;
   className?: string;
 }) {
-  const items = ITEMS.filter((i) => i.part === part && !i.slot && !i.unless);
+  const items = ITEMS.filter((i) => i.part === part && !i.slot);
   const step = { x: 14, y: -10 };
   const spread = apart ? items.length - 1 : 0;
   const b = partBox(part);

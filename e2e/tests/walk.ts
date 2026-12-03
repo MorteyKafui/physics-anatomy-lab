@@ -41,9 +41,12 @@ export async function pastIntro(page: Page) {
 
 /** From Check, on to Measure, whether or not the set-up passed every check. */
 export async function pastCheck(page: Page) {
-  await expect(page.getByRole("heading", { name: "Check the set-up" })).toBeVisible();
+  const measuring = page.getByRole("heading", { name: "Time 20 oscillations" });
   const go = page.getByRole("button", { name: /^(Continue to Measure|Carry on as it is)$/ });
+  await expect(measuring.or(go.first())).toBeVisible();
+  if (await measuring.isVisible()) return;
   await go.first().click();
+  await expect(measuring).toBeVisible();
 }
 
 /** Open a fresh attempt and walk past Question and Predict to Build, at the parts tray. */
