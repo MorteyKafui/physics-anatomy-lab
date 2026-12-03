@@ -37,6 +37,16 @@ export const PENDULUM_ART = {
     watch: [152.19, 506.24],
     rule: [415.13, 549.67],
   } as Record<string, [number, number]>,
+  /** Each part's box in the drawing [x0, y0, x1, y1], for close-ups. */
+  boxes: {
+    bench: [17.3, 352.1, 496.3, 984.3],
+    base: [150.2, 407.7, 370.7, 505.9],
+    watch: [101.8, 450.4, 199.9, 506.8],
+    rod: [309.9, 19.4, 328.6, 464.4],
+    rule: [293.4, 133.7, 414.3, 841.4],
+    clamp: [287.7, 64.7, 457.5, 153.8],
+    cork: [419.8, 106.7, 441.6, 154.8],
+  } as Record<string, [number, number, number, number]>,
   /** The stopwatch's display: a transform that lays text on it. */
   lcd: "matrix(0.957 -0.537 1.225 0.42 154.415 470.609)",
   items: [

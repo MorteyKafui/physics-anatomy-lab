@@ -46,3 +46,11 @@ export const PendulumWhatIf = lazyPanel(
   () => import("./what-if/pendulum-sheet").then((m) => m.PendulumWhatIf),
   false,
 );
+
+// The steps before Build has begun: the part cards and the apparatus shelf, with their art.
+export const MeetApparatus = lazyPanel(() =>
+  import("./meet-apparatus").then((m) => m.MeetApparatus),
+);
+export const ApparatusShelf = lazyPanel(() =>
+  import("./apparatus-shelf").then((m) => m.ApparatusShelf),
+);

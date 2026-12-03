@@ -5,12 +5,9 @@ import { STEPS, type Command, type GuidedState, type Step } from "@pa/engine";
  * activity is not built yet stays out of the step strip, the header and the review, and the lab
  * carries an attempt straight past it (use-attempt.ts), so no screen mentions it.
  *
- * The simple pendulum was built first, before the lab had Question, Predict and Check activities;
- * the five later practicals build all ten.
+ * Every practical now builds all ten; the pendulum gained Question, Predict and Check last.
  */
-const HIDDEN: Readonly<Record<string, readonly Step[]>> = {
-  "simple-pendulum": ["question", "predict", "check"],
-};
+const HIDDEN: Readonly<Record<string, readonly Step[]>> = {};
 
 /** The steps a practical's lab shows, in order. */
 export const shownSteps = (experimentId: string): readonly Step[] => {

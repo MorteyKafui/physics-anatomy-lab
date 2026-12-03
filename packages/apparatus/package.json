@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./figure.css": "./src/figure.css"
+    "./figure.css": "./src/figure.css",
+    "./shelf-art": "./src/shelf-art.ts",
+    "./pendulum-bench": "./src/pendulum-bench.tsx"
   },
   "scripts": {
     "lint": "eslint .",
@@ -23,5 +25,8 @@
   },
   "dependencies": {
     "@pa/experiments": "workspace:*"
-  }
+  },
+  "sideEffects": [
+    "*.css"
+  ]
 }

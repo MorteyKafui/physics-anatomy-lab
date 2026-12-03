@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { pastIntro } from "./walk";
 import { WEB } from "../playwright.config";
 
 const LAB = `${WEB}/lab/simple-pendulum`;
@@ -21,6 +22,7 @@ const BUILD_ORDER = [
 
 async function toBuild(page: Page) {
   await page.goto(LAB);
+  await pastIntro(page);
   await expect(page.getByRole("heading", { name: "Set up the pendulum" })).toBeVisible();
 }
 
@@ -42,7 +44,8 @@ const details = (page: Page) => page.getByRole("complementary", { name: "Snapsho
 /** Take two snapshots of your own at the start of the lab, then open the notebook. */
 async function twoOfMine(page: Page) {
   await page.goto(LAB);
-  await expect(page.getByText("Step 1 of 7 · Build")).toBeVisible();
+  await pastIntro(page);
+  await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
   await snapshotButton(page).click();
   await expect(page.getByRole("status").filter({ hasText: "Fig. 1 taken" })).toBeVisible();
   await snapshotButton(page).click();
@@ -67,13 +70,14 @@ test("finishing building puts a labelled figure of the bench in the notebook", a
   await expect(figure.getByText("G: Stopwatch")).toBeVisible();
   await expect(figure.getByText("l = 0.800 m")).toBeVisible();
   await expect(figure.getByText(/Simple pendulum, version 1 · .* · seed \d+/)).toBeVisible();
-  await expect(details(page).getByText("Step 1: Build")).toBeVisible();
+  await expect(details(page).getByText("Step 3: Build")).toBeVisible();
 });
 
 test("C takes a snapshot anywhere in the lab", async ({ page }, info) => {
   test.skip(info.project.name === "phone", "Keyboard shortcuts are for desktop");
   await page.goto(LAB);
-  await expect(page.getByText("Step 1 of 7 · Build")).toBeVisible();
+  await pastIntro(page);
+  await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
   await page.keyboard.press("c");
   await expect(page.getByRole("status").filter({ hasText: "Fig. 1 taken" })).toBeVisible();
   await page.goto(NOTEBOOK);
