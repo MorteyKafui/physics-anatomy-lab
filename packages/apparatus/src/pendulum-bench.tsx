@@ -50,6 +50,13 @@ export interface PendulumBenchProps {
   rule?: boolean;
   /** A part to light, as the part cards and the coach do. */
   highlight?: PendulumPart | "rule";
+  /**
+   * Which layer to draw: everything (the default), the still parts only, or only what moves (the
+   * thread, the bob, the stopwatch's display). The lab lays a moving layer over a still one, so a
+   * frame of the swing repaints a few shapes, not the whole apparatus (master plan, "Performance
+   * budgets": 30 fps on the benchmark phone).
+   */
+  layer?: "all" | "still" | "moving";
   /** Where to place the figure inside another drawing (a nested svg), in that drawing's units. */
   place?: { x: number; y: number; width: number; height: number };
 }
@@ -185,7 +192,10 @@ export function PendulumBench({
   rule,
   highlight,
   place,
+  layer = "all",
 }: PendulumBenchProps) {
+  const still = layer !== "moving";
+  const moving = layer !== "still";
   const a = assembly;
   const has = (p: keyof Assembly) => a[p] !== undefined;
   const pivot = pivotOf(a);
@@ -233,8 +243,8 @@ export function PendulumBench({
           }
         : {})}
     >
-      <Static items={BEFORE} shown={shown} highlight={highlight} />
-      {has("thread") && (
+      {still && <Static items={BEFORE} shown={shown} highlight={highlight} />}
+      {moving && has("thread") && (
         <g data-part="thread" data-lit={highlight === "thread" ? "" : undefined}>
           <path
             className="pa-mark"
@@ -256,8 +266,8 @@ export function PendulumBench({
           />
         </g>
       )}
-      <Static items={BETWEEN} shown={shown} highlight={highlight} />
-      {has("bob") && (
+      {still && <Static items={BETWEEN} shown={shown} highlight={highlight} />}
+      {moving && has("bob") && (
         <g data-part="bob" className="pa-bob" data-lit={highlight === "bob" ? "" : undefined}>
           <circle cx={bob.x} cy={bob.y} r={BOB_R} className="pa-bob-body" />
           <circle
@@ -270,8 +280,8 @@ export function PendulumBench({
           <circle cx={top.x} cy={top.y} r={1.1} className="pa-bob-hook" />
         </g>
       )}
-      <Static items={AFTER} shown={shown} highlight={highlight} />
-      {has("watch") && (
+      {still && <Static items={AFTER} shown={shown} highlight={highlight} />}
+      {moving && has("watch") && (
         <text
           className="pa-lcd-text"
           transform={PENDULUM_ART.lcd}
@@ -282,7 +292,7 @@ export function PendulumBench({
           {stopwatchSeconds.toFixed(2)}
         </text>
       )}
-      {markLabel !== undefined && has("thread") && (
+      {moving && markLabel !== undefined && has("thread") && (
         <text x={rest.x - 22} y={rest.y + 5} textAnchor="end" fontSize={16} className="pa-label">
           {markLabel}
         </text>
@@ -292,6 +302,8 @@ export function PendulumBench({
         <g className="pa-letters">
           {(Object.entries(letters) as [PendulumPart | "rule", string][])
             .filter(([part]) => (part === "rule" ? showRule : a[part] !== undefined))
+            // The thread's and the bob's letters move with them.
+            .filter(([part]) => (part === "thread" || part === "bob" ? moving : still))
             .map(([part, letter]) => {
               const at = letterAt(part);
               return pins ? (
@@ -325,7 +337,7 @@ export function PendulumBench({
         </g>
       )}
       {/* Where the part being placed can go */}
-      {lit.map((s) => {
+      {(still ? lit : []).map((s) => {
         const p = slotPoint(s, a, length);
         return <circle key={s} data-bench-slot={s} cx={p.x} cy={p.y} r={16} className="pa-slot" />;
       })}
