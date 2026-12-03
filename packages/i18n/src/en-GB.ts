@@ -35,6 +35,55 @@ export const enGB = {
     "Arrow keys move {fine} {unit}; hold Shift for {coarse} {unit}. Page Up and Page Down move {page} {unit}. {min} to {max} {unit}, to the least count of {leastCount} {unit}.",
   "lab.readout.lengthCm": "Length l, read on the metre rule",
   "lab.readout.tableCaption": "Your readings so far",
+  "lab.drill.kicker": "Before your first reading",
+  "lab.drill.title": "Practise the skill first",
+  "lab.drill.text":
+    "A short drill on each instrument you are about to use. It takes about a minute and is not marked.",
+  "lab.drill.done": "Done, take the readings",
+  "lab.drill.skip": "Skip the practice",
+  "lab.drill.check": "Check",
+  "lab.drill.another": "Another reading",
+  "lab.drill.count": "Reading {n} of {of}",
+  "lab.drill.watch.tab": "Read the stopwatch",
+  "lab.drill.watch.displayLabel": "The stopwatch's display",
+  "lab.drill.watch.step1": "The last digit on the display is the least count: {leastCount} s.",
+  "lab.drill.watch.step2": "Write every digit you see. Don't round it off.",
+  "lab.drill.watch.step3":
+    "Write the unit, s, beside it in your table's heading, not in each cell.",
+  "lab.drill.watch.ask": "What does the stopwatch read?",
+  "lab.drill.watch.right": "Right, to the least count",
+  "lab.drill.watch.rightWhy": "{reading} s, every digit the stopwatch shows.",
+  "lab.drill.watch.short": "Right value, now write it to the least count",
+  "lab.drill.watch.shortWhy":
+    "The stopwatch reads to {leastCount} s, so write {places} decimal places: {reading} s.",
+  "lab.drill.watch.wrong": "Not quite",
+  "lab.drill.watch.wrongWhy":
+    "Read the digits from left to right, exactly as the display shows them.",
+  "lab.drill.watch.source":
+    "These readings are 20 oscillations of the bench's pendulum at the lengths you will use.",
+  "lab.drill.rule.tab": "Read a metre rule without parallax",
+  "lab.drill.rule.faceLabel":
+    "The metre rule close up, with the mark at the centre of the bob, seen with the eye {eye}",
+  "lab.drill.rule.eyeLabel": "Where your eye is",
+  "lab.drill.rule.eye.above": "Eye above",
+  "lab.drill.rule.eye.level": "Eye level",
+  "lab.drill.rule.eye.below": "Eye below",
+  "lab.drill.rule.step1":
+    "Bring your eye level with the mark. From above or below, the mark seems to move along the scale.",
+  "lab.drill.rule.step2":
+    "Count the small divisions after the last numbered mark. Each is {leastCount} cm.",
+  "lab.drill.rule.step3": "Write the reading in centimetres to one decimal place.",
+  "lab.drill.rule.ask": "What does the rule read at the mark?",
+  "lab.drill.rule.right": "Right, and read without parallax",
+  "lab.drill.rule.rightWhy": "{reading} cm, with your eye level with the mark.",
+  "lab.drill.rule.short": "Right value, now write it to the least count",
+  "lab.drill.rule.shortWhy": "The rule reads to 0.1 cm, so write one decimal place: {reading} cm.",
+  "lab.drill.rule.parallax": "Your eye is not level with the mark",
+  "lab.drill.rule.parallaxWhy":
+    "From above or below, the mark seems to sit at the wrong place on the scale. Choose Eye level, then read again.",
+  "lab.drill.rule.wrong": "Not quite",
+  "lab.drill.rule.wrongWhy":
+    "Find the last numbered mark above the line, then count the small divisions to it.",
   "lab.playback.label": "Playback",
   "lab.playback.reset": "Reset the step",
   "lab.playback.labels": "Labels",

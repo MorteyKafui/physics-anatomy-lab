@@ -101,6 +101,7 @@ import {
 } from "./build";
 import { ApparatusShelf, shelfName, shelfState } from "./apparatus-shelf";
 import { countTries, offersFix } from "./coach-tries";
+import { SkillDrill } from "./drills/skill-drill";
 import { MeetApparatus } from "./meet-apparatus";
 import { PreciseControl } from "./precise-control";
 import { ReadingsTable } from "./readings-table";
@@ -942,6 +943,12 @@ export function LabScreen() {
     shelf.done || Object.keys(assembly).length > 0 || state.completed.includes("build");
   const shelfLit =
     levelFor("apparatus") === "auto" ? PENDULUM_PARTS.find((p) => !shelf.picked.has(p)) : undefined;
+  // Skill drills: before the first reading, unless the student has done or skipped them, or is
+  // sitting an exam.
+  const showDrill =
+    state.mode !== "exam" &&
+    state.readings.length === 0 &&
+    !handle.events.some((e) => e.kind === "simple-pendulum.drill");
   // Check: what a teacher looks at before the timing starts, each from the bench as built.
   const checks = [
     ["pivot", assembly.thread === "cork"],
@@ -1241,6 +1248,14 @@ export function LabScreen() {
                   advice.length > 0 ? (
                     <div className="flex flex-col gap-3 px-3 pb-3">{adviceCards}</div>
                   ) : null
+                }
+              />
+            </section>
+          ) : state.step === "measure" && showDrill ? (
+            <section className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6">
+              <SkillDrill
+                onDone={() =>
+                  void handle.record([{ kind: "simple-pendulum.drill", data: { done: true } }])
                 }
               />
             </section>
