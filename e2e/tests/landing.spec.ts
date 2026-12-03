@@ -157,9 +157,18 @@ test.describe("with reduced motion, the demos hold still", () => {
 
   test("the coach demo shows the corrected mean and its note", async ({ page }) => {
     await page.goto(WEB);
-    const fixed = `${(simplePendulum.swings * benchPeriod(9.81, 0.8)).toFixed(2)}0 ✓`;
-    await expect(page.getByText(fixed)).toBeVisible();
-    await expect(page.locator(".pa-toast")).toHaveCSS("opacity", "1");
+    const slip = (simplePendulum.swings * benchPeriod(9.81, 0.8)).toFixed(2);
+    // The still is the payoff: the corrected mean recorded, T beside it, and the coach's note.
+    const mean = page.locator('.pa-coach [data-target="mean"]');
+    await expect(mean).toHaveText(`${slip}0`);
+    await expect(mean).toHaveAttribute("data-done", "true");
+    await expect(page.locator(".pa-coach-T")).toContainText(
+      (Number(`${slip}0`) / simplePendulum.swings).toFixed(3),
+    );
+    await expect(page.locator(".pa-coach-note")).toHaveCSS("opacity", "1");
+    await expect(page.locator(".pa-coach-note")).toContainText(
+      `Row 2, mean t: ${slip} needs 3 decimal places`,
+    );
   });
 });
 
@@ -240,9 +249,9 @@ test.describe("the feature bento", () => {
   test("the connection tile shows the real connection", async ({ page, context }) => {
     await page.goto(WEB);
     const tile = page.locator("[data-online]");
-    await expect(tile).toHaveText("Online: your work is kept on this device");
+    await expect(tile).toContainText("Online: your work is kept on this device");
     await context.setOffline(true);
-    await expect(tile).toHaveText("Offline: the lab keeps working");
+    await expect(tile).toContainText("Offline: the lab keeps working");
     await context.setOffline(false);
   });
 

@@ -42,13 +42,19 @@ async function centreGauze(page: Page) {
   }
 }
 
-/** Move the screen out from the lens until the image looks sharp. */
+/**
+ * Move the screen out from the lens (at 30.0 cm, so u = 20 cm) until the image looks sharp,
+ * through LOOK's window in 0.4 cm steps, as the Auto test does. A fixed 84 to 92 cm scan missed
+ * about one lens in 400 that the seed can build: those are sharp from v = 52.3 cm.
+ */
 async function findSharp(page: Page) {
-  for (let cm = 84; cm <= 92; cm += 0.5) {
+  const [from, to] = LOOK[20]!;
+  for (let v = from; v <= to + 1e-9; v += 0.4) {
+    const cm = Number((30 + v).toFixed(1));
     await slide(page, "Screen position", cm);
     if ((await chip(page).textContent()) === "Sharp") return cm;
   }
-  throw new Error("no sharp image found between 84 and 92 cm");
+  throw new Error(`no sharp image found with the screen ${from} to ${to} cm beyond the lens`);
 }
 
 test("the student sets up the bench, the check passes, and the screen finds the sharp image", async ({
@@ -88,7 +94,8 @@ test("the student sets up the bench, the check passes, and the screen finds the 
 /**
  * Where to look for the sharp image at each u, cm from the lens: around every lens the seed can
  * build (f = 15.0 cm ± 2%), sharpest short of the thin-lens v. Each sharp window is at least
- * 0.5 cm wide, so a 0.4 cm scan cannot miss it.
+ * 0.5 cm wide and overlaps its range here by more than 0.4 cm, so a 0.4 cm scan cannot miss it
+ * (checked with sharpScreenRange over 20,000 seeds).
  */
 const LOOK: Record<number, [number, number]> = {
   20: [52.5, 62.5],
