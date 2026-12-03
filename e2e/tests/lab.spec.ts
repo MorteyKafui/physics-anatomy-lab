@@ -107,15 +107,16 @@ test("a part dragged from the tray snaps into place on the bench", async ({ page
   await toBuild(page);
   const figure = (await page.getByRole("img", { name: "The bench is empty." }).boundingBox())!;
   const from = (await trayPart(page, "Base plate").boundingBox())!;
-  // Drop a little off the base plate's slot (215, 362 in the 420 × 460 drawing): it snaps.
-  const to = {
-    x: figure.x + ((215 + 20) / 420) * figure.width,
-    y: figure.y + ((362 - 15) / 460) * figure.height,
-  };
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
+  // Over the bench, the slot the part can go to lights up.
+  await page.mouse.move(figure.x + figure.width / 2, figure.y + figure.height / 2, { steps: 8 });
+  const slot = page.locator('circle[data-bench-slot="bench"]');
+  await expect(slot).toBeVisible();
+  // Drop a little off the slot: it snaps.
+  const at = (await slot.boundingBox())!;
+  const to = { x: at.x + at.width / 2 + 8, y: at.y + at.height / 2 - 6 };
   await page.mouse.move(to.x, to.y, { steps: 8 });
-  await expect(page.locator('circle[data-bench-slot="bench"]')).toBeVisible();
   await page.mouse.up();
   await expect(tray(page).getByRole("status")).toHaveText("You put the base plate on the bench.");
 
