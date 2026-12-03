@@ -37,6 +37,9 @@
   z-index: 20;
 }
 .sim-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
   color: var(--pa-text-soft);
   text-decoration: none;
   font-size: 14px;
@@ -208,7 +211,7 @@
 .sim-legend b {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   color: var(--pa-text);
-  margin-right: 4px;
+  margin-right: 0;
 }
 .sim-time {
   display: flex;
@@ -419,8 +422,8 @@
   cursor: pointer;
 }
 .sim-check input {
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   accent-color: var(--pa-topic-waves);
   margin: 0;
 }
