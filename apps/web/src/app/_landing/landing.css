@@ -242,14 +242,41 @@
 }
 
 /* The hero bench's Anatomy pendulum: cropped to the stand (the kit draws past its viewBox), no
-   taller than the bench's other figures, and fading out at its foot as the practical card does. */
-.pa-hero-pendulum.iso-svg {
+   taller than the bench's other figures, and fading out at its foot as the practical card does.
+   The thread and bob swing about the cork (the drawing's units, set by hero-pendulum.tsx) at the
+   model's half period; the mark the passes are counted at stays put. */
+.pa-hero-pendulum .iso-svg {
   width: auto;
   height: min(340px, 62vw);
   max-width: 100%;
   margin-inline: auto;
   overflow: hidden;
   mask-image: linear-gradient(to bottom, black 94%, transparent);
+}
+.pa-hero-pendulum :is([data-part="bob"], .pa-thread) {
+  transform-box: view-box;
+  transform-origin: var(--pa-pivot);
+  animation: pa-swing var(--pa-half-period) cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+}
+@keyframes pa-swing {
+  from {
+    transform: rotate(var(--pa-amplitude));
+  }
+  to {
+    transform: rotate(calc(-1 * var(--pa-amplitude)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pa-hero-pendulum :is([data-part="bob"], .pa-thread) {
+    animation: none;
+  }
+}
+[data-still="true"] .pa-hero-pendulum :is([data-part="bob"], .pa-thread),
+[data-playing="false"] .pa-hero-pendulum :is([data-part="bob"], .pa-thread) {
+  animation-play-state: paused;
+}
+[data-still="true"] .pa-hero-pendulum :is([data-part="bob"], .pa-thread) {
+  animation: none;
 }
 
 /* A practical's set-up comes in when its tab is chosen. */
