@@ -5,6 +5,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./sonometer": "./src/sonometer/index.ts",
+    "./iso.css": "./kit/iso.css",
+    "./sonometer.css": "./src/sonometer/sonometer.css",
     "./figure.css": "./src/figure.css"
   },
   "scripts": {
@@ -22,6 +25,7 @@
     "react": "^19"
   },
   "dependencies": {
-    "@pa/experiments": "workspace:*"
+    "@pa/experiments": "workspace:*",
+    "@pa/physics": "workspace:*"
   }
 }
