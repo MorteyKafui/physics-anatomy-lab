@@ -92,6 +92,39 @@ test("the header's topic menus list each topic's practicals", async ({ page, isM
   await expect(topics.getByText("Coming soon").filter({ visible: true })).toHaveCount(1);
 });
 
+test("Waves and sound lists the simulations; only built ones link (ADR 0049)", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "below 1024px the topics are in the menu");
+  await page.goto(`${WEB}/experiments`);
+  const topics = page.getByRole("navigation", { name: "Practicals by topic" });
+  await topics.getByRole("button", { name: "Waves and sound" }).click();
+  await expect(topics.getByText("Simulations").filter({ visible: true })).toHaveCount(1);
+  await expect(topics.getByRole("link", { name: "Vibrating string" })).toHaveAttribute(
+    "href",
+    "/simulations/vibrating-string",
+  );
+  for (const name of ["Resonance tube", "Singing flask"]) {
+    await expect(topics.getByRole("link", { name })).toHaveCount(0);
+    await expect(topics.getByText(name).filter({ visible: true })).toHaveCount(1);
+  }
+  await expect(topics.getByText("Coming next").filter({ visible: true })).toHaveCount(2);
+  await expect(topics.getByText("Coming soon").filter({ visible: true })).toHaveCount(0);
+});
+
+test("Simulations is in the main navigation on every page, and in the footer", async ({ page }) => {
+  for (const path of ["/", "/experiments", "/about"]) {
+    await page.goto(`${WEB}${path}`);
+    // On a phone the main nav is behind the menu button, so this reads the header's markup.
+    await expect(page.locator('header a[href="/simulations"]').first(), path).toHaveText(
+      "Simulations",
+    );
+  }
+  await page.goto(WEB);
+  await expect(page.locator('footer a[href="/simulations"]')).toHaveText("Simulations");
+});
+
 test("the header has no account links, and Practicals is the current page", async ({ page }) => {
   await page.goto(`${WEB}/experiments`);
   // On a phone the main nav is behind the menu button, so this reads the header's markup.

@@ -16,7 +16,18 @@ export interface MenuTopic {
   /** "Coming soon", for a topic with no practicals yet. */
   soon: string;
   practicals: { id: string; title: string; href: string }[];
+  /**
+   * The topic's simulations (ADR 0049), under their own heading. One not built yet has no
+   * `href` and shows `soon` ("Coming next") instead of a link.
+   */
+  simulations?: {
+    heading: string;
+    items: { id: string; title: string; href?: string; soon?: string }[];
+  };
 }
+
+const isEmpty = (topic: MenuTopic) =>
+  topic.practicals.length === 0 && (topic.simulations?.items.length ?? 0) === 0;
 
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--pa-accent)]";
@@ -42,7 +53,7 @@ function TopicDropdown({ t: topic, end }: { t: MenuTopic; end: boolean }) {
   // A mouse has already opened the menu by hovering, so its click keeps it open rather than
   // toggling it shut; touch and keyboard toggle.
   const byMouse = useRef(false);
-  const empty = topic.practicals.length === 0;
+  const empty = isEmpty(topic);
 
   useEffect(() => {
     if (!open) return;
@@ -125,6 +136,38 @@ function TopicDropdown({ t: topic, end }: { t: MenuTopic; end: boolean }) {
               </Link>
             </li>
           ))}
+          {topic.simulations && topic.simulations.items.length > 0 && (
+            <li
+              className={
+                topic.practicals.length > 0 ? "mt-1 border-t border-[var(--pa-line)] pt-1" : ""
+              }
+            >
+              <span className="block px-3 pb-1 pt-2 text-xs font-semibold text-[var(--pa-text-soft)]">
+                {topic.simulations.heading}
+              </span>
+              <ul className="m-0 list-none p-0">
+                {topic.simulations.items.map((s) => (
+                  <li key={s.id}>
+                    {s.href ? (
+                      <Link
+                        prefetch={false}
+                        href={s.href}
+                        onClick={() => setOpen(false)}
+                        className={`block px-3 py-2.5 text-[15px] text-[var(--pa-text)] no-underline hover:bg-[var(--pa-dash-hover)] ${focus}`}
+                      >
+                        {s.title}
+                      </Link>
+                    ) : (
+                      <span className="flex items-baseline justify-between gap-4 px-3 py-2.5 text-[15px] text-[var(--pa-text-soft)]">
+                        {s.title}
+                        <span className="text-xs">{s.soon}</span>
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          )}
           {topic.all && (
             <li className="mt-1 border-t border-[var(--pa-line)] pt-1">
               <Link
@@ -161,9 +204,9 @@ export function TopicList({ topics, onPick }: { topics: MenuTopic[]; onPick: () 
       {topics.map((tp) => (
         <div key={tp.topic} className="flex flex-col border-b border-[var(--pa-line)] py-2">
           <span className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-[var(--pa-text-soft)]">
-            <Swatch topic={tp.topic} dim={tp.practicals.length === 0} />
+            <Swatch topic={tp.topic} dim={isEmpty(tp)} />
             {tp.name}
-            {tp.practicals.length === 0 && <span className="ml-auto text-xs">{tp.soon}</span>}
+            {isEmpty(tp) && <span className="ml-auto text-xs">{tp.soon}</span>}
           </span>
           {tp.practicals.map((p) => (
             <Link
@@ -176,6 +219,34 @@ export function TopicList({ topics, onPick }: { topics: MenuTopic[]; onPick: () 
               {p.title}
             </Link>
           ))}
+          {tp.simulations && tp.simulations.items.length > 0 && (
+            <>
+              <span className="px-3 pb-0.5 pt-2 pl-7 text-xs font-semibold text-[var(--pa-text-soft)]">
+                {tp.simulations.heading}
+              </span>
+              {tp.simulations.items.map((s) =>
+                s.href ? (
+                  <Link
+                    key={s.id}
+                    prefetch={false}
+                    href={s.href}
+                    onClick={onPick}
+                    className={`py-2.5 pl-7 pr-3 text-[15px] text-[var(--pa-text)] no-underline ${focus}`}
+                  >
+                    {s.title}
+                  </Link>
+                ) : (
+                  <span
+                    key={s.id}
+                    className="flex items-baseline justify-between gap-4 py-2.5 pl-7 pr-3 text-[15px] text-[var(--pa-text-soft)]"
+                  >
+                    {s.title}
+                    <span className="text-xs">{s.soon}</span>
+                  </span>
+                ),
+              )}
+            </>
+          )}
         </div>
       ))}
     </div>
