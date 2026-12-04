@@ -36,6 +36,12 @@ test("the hero: the headline, its action, and the live slits behind it", async (
   await expect(
     page.locator("#top").getByRole("link", { name: "Open the pendulum lab" }),
   ).toHaveAttribute("href", "/lab/simple-pendulum");
+  await expect(
+    page.locator("#top").getByRole("link", { name: "Explore the simulations" }),
+  ).toHaveAttribute("href", "/simulations");
+  await expect(page.locator("#top")).toContainText(
+    "Or open a simulation and play with the physics.",
+  );
 });
 
 test("particles keep landing, one frame after another, once the page has loaded", async ({
@@ -260,5 +266,32 @@ test.describe("the feature bento", () => {
     await expect(
       page.getByText(`The pendulum paper allows ${EXAM_MINUTES} minutes.`),
     ).toBeVisible();
+  });
+});
+
+test.describe("Or just play with the physics", () => {
+  const section = (page: Page) => page.locator("#simulations");
+
+  test("the live sonometer's readout follows its slider, from the model", async ({ page }) => {
+    await page.goto(WEB);
+    const slider = section(page).getByRole("slider", { name: "Length between the bridges" });
+    await expect(slider).toHaveValue("39");
+    await expect(section(page)).toContainText("f₁ = 256.0 Hz · v = 199.7 m/s");
+    // Half the length, twice the note: f = v / 2l.
+    await slider.fill("78");
+    await expect(section(page)).toContainText("78.0 cm");
+    await expect(section(page)).toContainText("f₁ = 128.0 Hz · v = 199.7 m/s");
+  });
+
+  test("three simulations; only the built one links, the others are coming next", async ({
+    page,
+  }) => {
+    await page.goto(WEB);
+    const cards = section(page).getByRole("list", { name: "The simulations" });
+    await expect(cards.getByRole("listitem")).toHaveCount(3);
+    await expect(cards.getByRole("link")).toHaveCount(1);
+    await expect(cards.getByRole("link")).toHaveAttribute("href", "/simulations/vibrating-string");
+    await expect(cards.getByText("Coming next")).toHaveCount(2);
+    await expect(cards).toContainText("at 15.8 cm for a 512 Hz fork");
   });
 });

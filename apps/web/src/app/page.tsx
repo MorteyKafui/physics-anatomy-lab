@@ -16,6 +16,8 @@ import "./_landing/landing.css";
 import { PlayWhenSeen } from "./_landing/play-when-seen";
 import { OpenBand } from "./_landing/open-band";
 import { PracticalProvider } from "./_landing/practicals";
+import { SIMULATIONS_HREF } from "./_landing/simulations";
+import { SimulationsSection } from "./_landing/simulations-section";
 import { TimeIt } from "./_landing/time-it";
 import { topicMenu } from "./experiments/catalogue";
 
@@ -46,6 +48,7 @@ export default function Home() {
         <LandingHeader
           links={[
             { href: "/experiments", label: t("landing.nav.practicals") },
+            { href: SIMULATIONS_HREF, label: t("landing.nav.simulations") },
             { href: "/about", label: t("landing.nav.about") },
           ]}
           topics={topicMenu()}
@@ -80,10 +83,10 @@ export default function Home() {
               />
               <Link
                 prefetch={false}
-                href="#anatomy"
+                href={SIMULATIONS_HREF}
                 className={`border border-[var(--pa-dash-quiet)] bg-[color-mix(in_srgb,var(--pa-ink-950)_85%,transparent)] px-6 py-[15px] text-[17px] font-medium text-[var(--pa-text)] no-underline ${focus}`}
               >
-                {t("landing.hero.how")}
+                {t("landing.hero.explore")}
               </Link>
             </div>
           </HeroStage>
@@ -152,6 +155,8 @@ export default function Home() {
             </div>
           </section>
 
+          <SimulationsSection />
+
           <section
             aria-label={t("landing.bento.label")}
             className="bg-[var(--pa-ink-950)] [contain-intrinsic-size:auto_1100px] [content-visibility:auto]"
@@ -181,6 +186,7 @@ export default function Home() {
         <LandingFooter
           product={[
             { href: "/experiments", label: t("landing.footer.all") },
+            { href: SIMULATIONS_HREF, label: t("landing.footer.simulations") },
             { href: START, label: t("landing.cards.pendulum.title") },
             { href: "/lab/ohms-law", label: t("landing.cards.circuit.title") },
             { href: "/lab/converging-lens", label: t("landing.cards.lens.title") },
