@@ -126,6 +126,9 @@ export const enGB = {
   "lab.tour.pick.start": "Start",
   "lab.tour.pick.close": "Stay here",
   "lab.tour.pick.replay": "The tour is in Help whenever you want it.",
+  "lab.smallScreen.text":
+    "The lab works on a phone. On a tablet or a computer the bench is larger and easier to use.",
+  "lab.smallScreen.ok": "Carry on here",
   "lab.playback.label": "Playback",
   "lab.playback.reset": "Reset the step",
   "lab.playback.labels": "Labels",

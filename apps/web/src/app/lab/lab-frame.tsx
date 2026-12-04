@@ -246,6 +246,7 @@ export function LabFrame({
   // exam, and replayed from Help. It points at what the frame itself draws, so every practical
   // has it.
   const [tourSeen, markTourSeen] = useFirstRun(`tour:lab:${experimentId}`);
+  const [smallSeen, markSmallSeen] = useFirstRun("lab:small-screen");
   const [touring, setTouring] = useState(false);
   const [picking, setPicking] = useState(false);
   const openTour = useCallback(() => {
@@ -310,6 +311,18 @@ export function LabFrame({
             countAlong={countAlong}
           />
           {banner}
+          {/* On a phone the lab works, but the bench is small: say so once, and let them carry on. */}
+          {smallSeen === false && (
+            <div
+              role="note"
+              className="flex items-start gap-3 border-b border-border bg-surface px-5 py-2.5 text-sm md:hidden"
+            >
+              <span className="flex-1">{t("lab.smallScreen.text")}</span>
+              <Button size="sm" variant="ghost" onClick={markSmallSeen}>
+                {t("lab.smallScreen.ok")}
+              </Button>
+            </div>
+          )}
           {!examMode && tourSeen === false && !touring && (
             <div
               role="region"
