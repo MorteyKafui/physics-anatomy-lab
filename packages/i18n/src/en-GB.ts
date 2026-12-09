@@ -647,6 +647,7 @@ export const enGB = {
 
   "lab.readout.stopwatch": "Stopwatch, reads to {leastCount} s",
   "lab.readout.count": "Count",
+  "lab.readout.pullAside": "Pull the bob aside",
   "lab.readout.of": "of {target}",
   "lab.readout.start": "Start",
   "lab.readout.stop": "Stop",
@@ -1242,6 +1243,12 @@ export const enGB = {
   "findings.pendulum.stoppedEarly.title": "You stopped at {count} of {target}",
   "findings.pendulum.stoppedEarly.detail":
     "Time all {target} oscillations, so your reaction time is a small part of t.",
+  "findings.pendulum.wideSwing.title": "Pulled aside {angle}°, the swing is too wide",
+  "findings.pendulum.wideSwing.detail":
+    "T = 2π√(l/g) holds only for small swings. At {angle}° each oscillation takes {percent}% longer, so g comes out too low. Pull the bob aside less than 10°.",
+  "findings.pendulum.wideSwing.demonstrate":
+    "Watch: pulled aside a few degrees, the bob swings through a small arc and the formula holds.",
+  "findings.pendulum.wideSwing.fix": "Pull it aside {angle}° and time again",
   "lab.analyse.name.E": "E",
   "lab.analyse.name.r": "r",
 

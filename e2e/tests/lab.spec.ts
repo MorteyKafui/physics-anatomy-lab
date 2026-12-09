@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { countFromOneErrorPercent } from "@pa/experiments";
+import { benchPeriod, countFromOneErrorPercent, wideSwing } from "@pa/experiments";
 import { expect, test, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
 import {
@@ -249,6 +249,36 @@ test("counting from one is caught, with the size of the error worked out from th
   // Rule 1: the percentage is computed by packages/experiments from packages/physics.
   await expect(card).toContainText(`about ${countFromOneErrorPercent(9.81)}% too high`);
   await expect(card).toContainText("times 19 swings");
+});
+
+test("a swing pulled too wide is a safe failure: the coach explains it, and fixes it", async ({
+  page,
+}) => {
+  await toMeasure(page);
+  const pull = page.getByRole("textbox", { name: "Pull the bob aside" });
+  await pull.fill("30");
+  await pull.press("Enter");
+  // Time all 20 oscillations properly, counting each pass, so only the wide swing is wrong.
+  const T = benchPeriod(9.81, 0.8, 30);
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  for (let k = 0; k < 20; k++) {
+    await page.clock.runFor(T * 1000);
+    await page.getByRole("button", { name: "Count a pass" }).click();
+  }
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
+  const card = page.getByRole("status").filter({ hasText: "the swing is too wide" });
+  await expect(card).toBeVisible();
+  // Rule 1: the percentage comes from packages/experiments, worked out from the exact period.
+  const [f] = wideSwing.check({
+    timing: { startedAt: 0, counts: [] },
+    period: 0,
+    g: 9.81,
+    amplitudeDeg: 30,
+    length: 0.8,
+  });
+  await expect(card).toContainText(`${String(f?.params?.percent)}% longer`);
+  await card.getByRole("button", { name: "Pull it aside 8° and time again" }).click();
+  await expect(pull).toHaveValue("8");
 });
 
 test("a reading survives a reload, and Reset and try again removes it", async ({ page }) => {

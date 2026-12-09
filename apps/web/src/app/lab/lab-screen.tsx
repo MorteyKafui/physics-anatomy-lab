@@ -181,7 +181,9 @@ export function LabScreen() {
   );
   const whatIfRun = handle?.attempt.mode === "what-if";
   const g = scenario ? placeById(scenario.place).g : DEFAULT_ENVIRONMENT.g;
-  const amplitudeDeg = scenario?.amplitudeDeg ?? E.amplitudeDeg;
+  // How far the student pulls the bob aside before letting go; a what-if scenario sets it.
+  const [pulledDeg, setPulledDeg] = useState<number>(E.amplitudeDeg);
+  const amplitudeDeg = scenario?.amplitudeDeg ?? pulledDeg;
   const results = useTable(handle);
   const plot = useGraph(handle);
   const shots = useSnapshots(handle);
@@ -315,8 +317,8 @@ export function LabScreen() {
   );
 
   const findingsFor = useCallback(
-    (tm: Timing) => runRules(TIMING_RULES, { timing: tm, period, g }),
-    [period, g],
+    (tm: Timing) => runRules(TIMING_RULES, { timing: tm, period, g, amplitudeDeg, length }),
+    [period, g, amplitudeDeg, length],
   );
 
   const start = useCallback(() => {
@@ -999,8 +1001,8 @@ export function LabScreen() {
       ? t("lab.table.backToMeasure")
       : aboutTable(a)
         ? t("lab.table.goToCell")
-        : a.finding.rule === "pendulum-thread-on-clamp"
-          ? msg(`${a.finding.key}.fix`)
+        : a.finding.rule === "pendulum-thread-on-clamp" || a.finding.rule === "pendulum-wide-swing"
+          ? msg(`${a.finding.key}.fix`, { angle: E.amplitudeDeg })
           : t("lab.coach.resetTryAgain");
 
   /** What each advice card does, run only when its buttons are pressed. */
@@ -1046,10 +1048,19 @@ export function LabScreen() {
                 ]);
               },
             }
-          : {
-              run: () => void tryAgain(),
-              show: () => void showMe(a),
-            };
+          : a.finding.rule === "pendulum-wide-swing"
+            ? {
+                // Pull it aside less far and time again: the spoilt reading goes.
+                run: () => {
+                  setPulledDeg(E.amplitudeDeg);
+                  void tryAgain();
+                },
+                show: () => void showMe(a),
+              }
+            : {
+                run: () => void tryAgain(),
+                show: () => void showMe(a),
+              };
 
   /** What "Fix it for me" does: the right action, done for the student, then on to the next. */
   const fixItForMe = async (a: Advice) => {
@@ -1065,8 +1076,14 @@ export function LabScreen() {
     const last = state.readings.at(-1);
     if (last && timing?.stoppedAt !== undefined)
       await handle.dispatch({ type: "delete-reading", id: last.id });
+    // A wide swing is fixed too: the coach pulls the bob aside the lab's few degrees.
+    const fixedPeriod =
+      a.finding.rule === "pendulum-wide-swing" ? benchPeriod(g, length, E.amplitudeDeg) : period;
+    if (a.finding.rule === "pendulum-wide-swing") setPulledDeg(E.amplitudeDeg);
     const r = E.stopwatch.resolution;
-    const tt = Number((Math.round((E.swings * period) / r) * r).toFixed(decimalsForResolution(r)));
+    const tt = Number(
+      (Math.round((E.swings * fixedPeriod) / r) * r).toFixed(decimalsForResolution(r)),
+    );
     await handle.dispatch({
       type: "record-reading",
       id: globalThis.crypto.randomUUID(),
@@ -1451,6 +1468,20 @@ export function LabScreen() {
                         const e = setLength(length, cm / 100);
                         if (e) void handle.record([e]);
                       }}
+                    />
+                  )}
+                  {state.step === "measure" && !scenario && (
+                    <PreciseControl
+                      label={t("lab.readout.pullAside")}
+                      value={pulledDeg}
+                      unit="°"
+                      min={2}
+                      max={30}
+                      leastCount={1}
+                      fine={1}
+                      coarse={5}
+                      disabled={running}
+                      onChange={setPulledDeg}
                     />
                   )}
                   {state.step === "measure" && (

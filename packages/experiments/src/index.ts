@@ -11,6 +11,8 @@ export {
   simplePendulum,
   stoppedEarly,
   TIMING_RULES,
+  WIDE_SWING_DEG,
+  wideSwing,
 } from "./simple-pendulum";
 export type { Timing, TimingContext } from "./simple-pendulum";
 export {
