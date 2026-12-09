@@ -10,7 +10,7 @@ import {
   type PendulumPart,
   type PendulumSheet,
 } from "@pa/experiments";
-import type { Ref } from "react";
+import { useSyncExternalStore, type Ref } from "react";
 
 import { GRAPH_VIEWBOX, GraphDrawing, graphView } from "../graph-sheet";
 
@@ -20,6 +20,16 @@ import { GRAPH_VIEWBOX, GraphDrawing, graphView } from "../graph-sheet";
  * rest greyed, and the graph of T² against l from the model. Each is one SVG, so it is drawn on
  * the page and printed from the same markup.
  */
+
+const never = () => () => {};
+/** True in the browser after the first render: the sheets draw the large figure there, not into
+ * the page's HTML (e2e performance.spec.ts, the offline pack's budget). */
+const useInBrowser = () =>
+  useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
 
 export const SHEET_BENCH = { width: BENCH_VIEWBOX.width, height: BENCH_VIEWBOX.height };
 export const SHEET_GRAPH = { width: 234 * 2, height: 276 * 2 };
@@ -71,6 +81,7 @@ export function SheetBench({
   pins?: boolean;
   ref?: Ref<SVGSVGElement>;
 }) {
+  const inBrowser = useInBrowser();
   // Lit parts stay black; everything else fades back, as the Anatomy sheets show a step.
   const lit = focus
     ? `[data-part]{opacity:.22}${focus.map((p) => `[data-part="${p}"]`).join(",")}{opacity:1}`
@@ -88,14 +99,16 @@ export function SheetBench({
       {lit && <style>{lit}</style>}
       <rect width={SHEET_BENCH.width} height={SHEET_BENCH.height} fill="var(--pa-graph-paper)" />
       <svg x={0} y={0} width={SHEET_BENCH.width} height={SHEET_BENCH.height}>
-        <PendulumBench
-          angle={angle}
-          stopwatchSeconds={0}
-          length={simplePendulum.length}
-          assembly={assembly}
-          letters={pins ? PIN_NUMBERS : undefined}
-          pins={pins}
-        />
+        {inBrowser && (
+          <PendulumBench
+            angle={angle}
+            stopwatchSeconds={0}
+            length={simplePendulum.length}
+            assembly={assembly}
+            letters={pins ? PIN_NUMBERS : undefined}
+            pins={pins}
+          />
+        )}
       </svg>
     </svg>
   );

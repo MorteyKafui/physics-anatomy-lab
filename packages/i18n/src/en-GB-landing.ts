@@ -238,6 +238,8 @@ export const enGBLanding = {
     "Install it once. The lab, sounds and print sheets keep working when the network doesn't.",
   "landing.bento.online": "Online: your work is kept on this device",
   "landing.bento.offlineNow": "Offline: the lab keeps working",
+  "landing.bento.online.short": "Online",
+  "landing.bento.offline.short": "Offline",
   "landing.bento.snapshots": "Snapshots, labelled",
   "landing.bento.snapshots.about":
     "Capture any moment. Every image you export carries its figure number, caption and our mark.",
@@ -252,6 +254,7 @@ export const enGBLanding = {
     "Download the graph in colour or black and white, the table as CSV or Excel, and the whole report as PDF. Every file keeps its labels and units.",
   "landing.bento.results.graph":
     "{colour} graph of T² against l for six lengths, with the line of best fit and a slope triangle. Slope {slope} s² m⁻¹ gives g = {g} m s⁻².",
+  "landing.bento.slope": "slope {slope} s² m⁻¹",
   "landing.bento.colours": "Graph colours",
   "landing.bento.colour": "Colour",
   "landing.bento.mono": "Black and white",

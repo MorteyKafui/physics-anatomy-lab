@@ -131,6 +131,10 @@ export const figureTone = {
   image: "#5A4318",
   imageLight: "#FFF3D2",
   mark: "#F0482A",
+  wood: "#D9C48F",
+  woodSide: "#A68F5C",
+  lcd: "#B8C4A8",
+  lcdInk: "#1D231A",
 } as const;
 
 /**
@@ -170,4 +174,8 @@ export const figureTonePaper: Record<keyof typeof figureTone, string> = {
   image: "#3D2E10",
   imageLight: "#FFF3D2",
   mark: "#B8352A",
+  wood: "#EFE2BC",
+  woodSide: "#BFA874",
+  lcd: "#DDE5D2",
+  lcdInk: "#141414",
 };

@@ -105,6 +105,11 @@
   --pa-figure-water: #6fa8c9;
   --pa-figure-hot-water: #f5a524;
   --pa-figure-mercury: #e8e4dc;
+  /* Materials the Anatomy kit leaves to a figure: boxwood rules, a stopwatch display */
+  --pa-figure-wood: #d9c48f;
+  --pa-figure-wood-side: #a68f5c;
+  --pa-figure-lcd: #b8c4a8;
+  --pa-figure-lcd-ink: #1d231a;
 
   /* Dashboards, teacher and admin (D30): rows, chips and hatched bars, from design/mockups/Admin.dc.html */
   --pa-dash-hover: #1a1a19;
@@ -184,6 +189,10 @@
   --pa-figure-water: #bbd8e8;
   --pa-figure-hot-water: #f2c46b;
   --pa-figure-mercury: #3d3b37;
+  --pa-figure-wood: #efe2bc;
+  --pa-figure-wood-side: #bfa874;
+  --pa-figure-lcd: #dde5d2;
+  --pa-figure-lcd-ink: #141414;
 }
 
 @media (prefers-reduced-motion: reduce) {
