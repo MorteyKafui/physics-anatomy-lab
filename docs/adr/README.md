@@ -54,4 +54,3 @@ One record per lasting decision. They mirror the decision log kept during planni
 | [0047](./0047-open-lab-accounts-off.md)                    | An open lab: accounts are switched off                               | 2026-11-26 |
 | [0048](./0048-anonymous-usage-counts.md)                   | Anonymous usage counts, with an id that changes every day            | 2026-11-26 |
 | [0049](./0049-simulations-beside-practicals.md)            | Simulations: a second area beside the practicals                     | 2026-11-26 |
-| [0050](./0050-offline-pack-budget-3-5-mb.md)               | The offline pack's budget is 3.5 MB                                  | 2026-12-09 |
