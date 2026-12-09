@@ -85,6 +85,41 @@ export const enGBSimulations = {
   "sim.tour.help.title": "Help",
   "sim.tour.help.text": "This tour again, and the keyboard keys. Help works offline.",
 
+  // ---------- the Simulations page (Simulations.dc.html) ----------
+  "page.title": "Simulations",
+  "page.lede":
+    "Change one thing and watch the physics answer. Real apparatus, real sound, and the hidden physics drawn on top. No steps and no marks: play for as long as you like.",
+  "page.filter": "Filter by topic",
+  "page.all": "All",
+  "page.topic.waves": "Waves and sound",
+  "page.change": "You change:",
+  "page.open": "Open the simulation",
+  "page.next": "Coming next",
+  "page.nextNote": "Its model and apparatus are ready; the simulation is being built.",
+  "page.explore.title": "Simulations: explore",
+  "page.explore.text":
+    "Move anything, as far as it goes. Turn on layers to see what your eyes can't: the standing wave on a wire, the air moving in a tube. Hear every change. Nothing is marked.",
+  "page.perform.title": "Practicals: perform",
+  "page.perform.text":
+    "Build the apparatus, take readings, then tabulate, plot and report the way the WASSCE marks it, with a coach at every step.",
+  "page.perform.link": "See the practicals",
+  "page.card.vibrating-string.text":
+    "Pull a wire tighter and its note rises. Find out by how much, and see the standing wave that makes the sound.",
+  "page.card.vibrating-string.change": "the load, the length, the wire, the tuning fork",
+  "page.card.vibrating-string.figure":
+    "The Anatomy figure of a sonometer: a hollow sounding box with two sound holes and a metre scale, a hitch pin, fixed and wedge bridges, the steel wire with a paper rider, a pulley with a hanger of slotted masses, and a tuning fork",
+  "page.card.resonance-tube.text":
+    "Lower the water under a ringing fork until the tube booms. Watch the air inside move, and measure the speed of sound.",
+  "page.card.resonance-tube.change": "the water level, the tuning fork, the room temperature",
+  "page.card.resonance-tube.figure":
+    "The Anatomy figure of a resonance tube: a 1 m glass tube clamped to a retort stand beside a metre rule, a reservoir on a ring joined by rubber tubing, a tuning fork over the mouth and a thermometer",
+  "page.card.helmholtz-resonator.text":
+    "Blow across a bottle and it hums. Add water and the note climbs. See the plug of air bouncing on the spring of air below it.",
+  "page.card.helmholtz-resonator.change":
+    "the water in the flask, the signal generator's frequency",
+  "page.card.helmholtz-resonator.figure":
+    "The Anatomy figure of a Helmholtz resonator: a round-bottom flask with water on a cork ring, held at the neck by a clamp, a loudspeaker above the mouth, a sound-level meter, a signal generator and a measuring cylinder",
+
   // ---------- the vibrating string ----------
   "vs.name": "Vibrating string",
   "vs.on": "on a sonometer",
