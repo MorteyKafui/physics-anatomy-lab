@@ -15,6 +15,7 @@ const pages = [
   { name: "partners", url: `${WEB}/partners` },
   { name: "contribute", url: `${WEB}/contribute` },
   { name: "donate", url: `${WEB}/donate` },
+  { name: "the vibrating string simulation", url: `${WEB}/simulations/vibrating-string` },
   { name: "admin home", url: ADMIN },
   { name: "design system catalogue", url: `${ADMIN}/design-system` },
 ];
