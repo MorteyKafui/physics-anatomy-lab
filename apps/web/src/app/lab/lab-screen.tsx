@@ -1284,7 +1284,7 @@ export function LabScreen() {
             <section
               aria-label={t("experiments.simple-pendulum.figureTitle")}
               className={cn(
-                "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-4 bg-background p-4 md:p-6",
+                "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-4 bg-background p-4 md:overflow-y-auto md:p-6",
                 // Building on a wide screen, the tray stands beside the figure, so the
                 // apparatus is drawn as tall as the screen allows.
                 building && "lg:flex-row lg:gap-8 lg:pt-16",
