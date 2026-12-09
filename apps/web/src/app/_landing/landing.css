@@ -260,6 +260,20 @@
   }
 }
 
+/* "Every part has a job": the Anatomy pendulum, taken apart, filling its box (anatomy.tsx). */
+.pa-anatomy-figure {
+  width: auto;
+  height: min(640px, 125vw);
+  max-width: 100%;
+  margin-inline: auto;
+}
+.pa-anatomy-figure > .iso-svg {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, black 90%, transparent);
+}
+
 /* A practical's set-up comes in when its tab is chosen. */
 .pa-stage-in {
   animation: pa-stage-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;

@@ -81,3 +81,25 @@ def _close(a: object, b: object) -> None:
         assert a == pytest.approx(b, rel=1e-12, abs=1e-300)
     else:
         assert a == b
+
+
+def test_running_waves_add_to_the_standing_wave() -> None:
+    mu = s.linear_density(0.0124 * s.INCH, s.STEEL_DENSITY)
+    v = s.wave_speed(s.tension(2.5), mu)
+    for frequency in (256.0, 400.0):
+        for x in (0.05, 0.2, 0.33):
+            for t in (0.0, 0.0009):
+                right, left = s.driven_travelling_waves(0.39, v, frequency, 170.0, x, t, 1e-5)
+                whole = s.driven_displacement(0.39, v, frequency, 170.0, x, t, 1e-5)
+                assert abs(right + left - whole) < 1e-15
+
+
+def test_a_pluck_starts_as_its_triangle_and_rings_down() -> None:
+    v = 199.7
+    peak = s.plucked_displacement(0.39, v, 170.0, 0.195, 0.0, 0.002, 0.5, 64)
+    assert abs(peak - 0.002) < 2e-5
+    side = s.plucked_displacement(0.39, v, 170.0, 0.0975, 0.0, 0.002, 0.5, 64)
+    assert abs(side - 0.001) < 1e-6
+    period = 2 * 0.39 / v
+    later = s.plucked_displacement(0.39, v, 170.0, 0.195, 40 * period, 0.002, 0.5, 12)
+    assert abs(later) < peak
