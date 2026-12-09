@@ -8,6 +8,7 @@ import {
   type PendulumBenchProps,
 } from "@pa/apparatus";
 import {
+  CORRECT_ASSEMBLY,
   PENDULUM_PARTS,
   readySlots,
   waitsFor,
@@ -266,6 +267,8 @@ export function BenchStage({
               ref={i === 0 ? firstSlot : undefined}
               type="button"
               data-bench-slot={s}
+              // At Auto the right place is the one marked as the next step.
+              aria-current={target && s === CORRECT_ASSEMBLY[held] ? "step" : undefined}
               aria-label={t("lab.build.place", { part: partThe(held), slot: slotPhrase(s) })}
               className="absolute size-11 -translate-x-1/2 -translate-y-1/2 focus-visible:outline-2 focus-visible:outline-ring"
               style={{
@@ -363,6 +366,7 @@ export function PartsTray({
                   type="button"
                   disabled={locked}
                   aria-pressed={held === part}
+                  aria-current={part === lit ? "step" : undefined}
                   aria-describedby={`what-${part}`}
                   className="flex flex-1 touch-none flex-col justify-between gap-0.5 px-2.5 py-2 text-left focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60"
                   onPointerDown={(e) => !locked && onPointerDown(part, e)}
