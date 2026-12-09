@@ -13,3 +13,11 @@ export {
 export type { AudioSettings, LineKind, SpeechEngine, Speaker, Verbosity, Voice } from "./speaker";
 export { createLabSounds, LAB_SOUNDS, playSound, SOUND_RECIPES, soundLength } from "./sounds";
 export type { LabSound, Tone } from "./sounds";
+export {
+  createSimSounds,
+  forkPartials,
+  HIGHEST_PARTIAL,
+  playPartials,
+  pluckPartials,
+} from "./resonance";
+export type { Partial, Ringing, SimSounds } from "./resonance";

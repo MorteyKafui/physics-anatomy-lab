@@ -19,6 +19,11 @@ const THEME = process.argv.includes("--light") ? "light" : "dark";
 const WIRE = M.sonometerWireById("steel-30");
 const MU = M.wireLinearDensity(WIRE);
 const HANGER_KG = 0.5;
+// The hanger carries up to nine 0.5 kg slotted masses and four 0.1 kg ones, so the load runs from
+// 0.5 kg (the hanger alone) to 5.0 kg in steps of 0.1 kg. Every mass is drawn; the live layer
+// shows the ones on the hanger (massStack). The page opens at 2.5 kg: four 0.5 kg masses.
+const HALF_KG = 9;
+const TENTH_KG = 4;
 const SLOTTED = [0.5, 0.5, 0.5, 0.5];
 const LOAD = HANGER_KG + SLOTTED.reduce((a, b) => a + b, 0);
 const G_LOCAL = M.STANDARD_GRAVITY;
@@ -40,7 +45,7 @@ const LID = 48;
 const WZ = 58; // bridge edges
 const WC = WZ + WIRE_R; // wire centreline over the bridges
 const FIXED_X = xOfCm(10);
-const REACH = [0.15, 0.85]; // vibrating lengths the movable bridge can make, m
+const REACH = [0.1, 0.88]; // vibrating lengths the movable bridge can make, m (at 88.6 cm it meets the pulley clamp)
 const REST_L = L1;
 const bridgeX = (l) => FIXED_X + l * PER_M;
 
@@ -72,9 +77,10 @@ const FERRULE_TOP = 18;
 const FERRULE_H = 2.6;
 const EYE = { rIn: 1.4, rOut: 2.9 };
 const EYE_Z = FERRULE_TOP - FERRULE_H - EYE.rOut;
-const STEM = { r: 1.3, top: EYE_Z - EYE.rOut, bottom: -46 };
+const STEM = { r: 1.3, top: EYE_Z - EYE.rOut, bottom: -84 };
 const MASS_R = 13.5;
 const MASS_H = 8.5;
+const TENTH_H = 1.7;
 const BASE_DISC = { z: STEM.bottom, h: 4 };
 const PAD = { x: -146, y: -16, w: 44, d: 30, r: 5 };
 
@@ -359,26 +365,8 @@ back.push(
 }
 
 // ---------- hitch pin and the fixed bridge ----------
-cyl(
-  "hitch.collar",
-  HITCH[0],
-  HITCH[1],
-  3.2,
-  LID,
-  1.4,
-  { tone: "mid" },
-  { g: "bridges", steps: 24 },
-);
-cyl(
-  "hitch.pin",
-  HITCH[0],
-  HITCH[1],
-  2,
-  LID + 1.4,
-  6.6,
-  { tone: "hi" },
-  { g: "bridges", steps: 20 },
-);
+cyl("hitch.collar", HITCH[0], HITCH[1], 3.2, LID, 1.4, { tone: "mid" }, { g: "fixed", steps: 24 });
+cyl("hitch.pin", HITCH[0], HITCH[1], 2, LID + 1.4, 6.6, { tone: "hi" }, { g: "fixed", steps: 20 });
 cyl(
   "hitch.head",
   HITCH[0],
@@ -387,7 +375,7 @@ cyl(
   LID + 8,
   1.6,
   { tone: "hi" },
-  { g: "bridges", steps: 24, bevel: 0.3 },
+  { g: "fixed", steps: 24, bevel: 0.3 },
 );
 
 const BRIDGE_POLY = [
@@ -396,7 +384,7 @@ const BRIDGE_POLY = [
   [0.45, WZ - LID - 2],
   [-0.45, WZ - LID - 2],
 ];
-function bridge(name, x, { g = "bridges", move } = {}) {
+function bridge(name, x, { g = "fixed" } = {}) {
   const base = { x: x - 8, y: -14, w: 16, d: 28, r: 1 };
   const plinth = slab(
     `${name}.plinth`,
@@ -438,7 +426,7 @@ bridge("fixed", FIXED_X);
 const MOVER = [];
 {
   const x = bridgeX(REST_L);
-  MOVER.push(...bridge("mover", x, { g: "bridges" }));
+  MOVER.push(...bridge("mover", x, { g: "mover" }));
   const tab = { x: x - 1.8, y: 14, w: 3.6, d: 11, r: 0.6 };
   MOVER.push(
     slab(
@@ -448,7 +436,7 @@ const MOVER = [];
       0.6,
       { tone: "hi", crease: "lo" },
       {
-        g: "bridges",
+        g: "mover",
         steps: 2,
         bevel: 0,
         extra: Ln(k.lineOnTop([x, 14], [x, 25], SCALE_TOP + 0.6, P), { tone: "lit" }),
@@ -703,20 +691,26 @@ wirePiece("wire.drop", [
     [A.ring(EF, -0.7, 0.7, EYE.rIn, EYE.rOut, { name: "hanger.eye" })],
     { g },
   );
-  const massesTop = BASE_DISC.z + BASE_DISC.h + SLOTTED.length * MASS_H;
-  cyl(
+  // Every mass the hanger can carry is drawn, stacked: nine 0.5 kg masses, then four 0.1 kg ones.
+  // The live layer hides the ones not on the hanger and lowers the 0.1 kg masses onto the top
+  // 0.5 kg one, so the audit checks the full stack.
+  const stackFloor = BASE_DISC.z + BASE_DISC.h;
+  const fullTop = stackFloor + HALF_KG * MASS_H + TENTH_KG * TENTH_H;
+  // The stem runs from the base to the eye. Only the part above the masses shows: a clip, moved by
+  // the live layer, cuts it at the top of the stack. Its audit shape is the part above a full stack.
+  const stemSvg =
+    S(k.cylinder(DROP_X, 0, STEM.r, stackFloor, STEM.top - stackFloor, P, 16, 0), {
+      tone: "mid",
+      crease: "none",
+    }) + Ln(k.sideArc(DROP_X, 0, STEM.r, STEM.top - 6, P, 12), { tone: "faint" });
+  const cutAt = (top) => at([DROP_X, 0, top])[1];
+  const restTop = stackFloor + SLOTTED.length * MASS_H;
+  put(
     "hanger.stem",
-    DROP_X,
-    0,
-    STEM.r,
-    massesTop,
-    STEM.top - massesTop,
-    { tone: "mid", crease: "none" },
-    {
-      g,
-      steps: 16,
-      extra: Ln(k.sideArc(DROP_X, 0, STEM.r, massesTop + 10, P, 12), { tone: "faint" }),
-    },
+    [DROP_X, 0, (fullTop + STEM.top) / 2],
+    `<clipPath id="sn-stem-cut"><rect data-part="stem-cut" x="0" y="-2000" width="${W}" height="${(cutAt(restTop) + 2000).toFixed(2)}"/></clipPath><g clip-path="url(#sn-stem-cut)">${stemSvg}</g>`,
+    [A.cylinder(DROP_X, 0, STEM.r, stackFloor, STEM.top - stackFloor, meta("hanger.stem"))],
+    { g },
   );
   cyl(
     "hanger.base",
@@ -728,50 +722,50 @@ wirePiece("wire.drop", [
     { tone: "mid" },
     { g, steps: 56, bevel: 0.4 },
   );
-  SLOTTED.forEach((_, i) => {
-    const z = BASE_DISC.z + BASE_DISC.h + i * MASS_H;
-    const top = i === SLOTTED.length - 1;
-    // Each mass is slotted from the stem to its rim; the slots turn away from the viewer, staggered.
-    const turn = -Math.PI / 2 - 0.35;
-    const slot = top
-      ? (() => {
-          const d = [Math.cos(turn), Math.sin(turn)];
-          const n = [-d[1], d[0]];
-          const w = STEM.r + 0.3;
-          const pts = [
-            [DROP_X + n[0] * w, n[1] * w],
-            [DROP_X + d[0] * (MASS_R - 0.2) + n[0] * w, d[1] * (MASS_R - 0.2) + n[1] * w],
-            [DROP_X + d[0] * (MASS_R - 0.2) - n[0] * w, d[1] * (MASS_R - 0.2) - n[1] * w],
-            [DROP_X - n[0] * w, -n[1] * w],
-          ];
-          return (
-            `<path class="sn-void" d="${k.onTop(pts, z + MASS_H, P, true)}"/>` +
-            Ln(k.onTop(pts, z + MASS_H, P, true), { tone: "lo" })
-          );
-        })()
-      : "";
-    const ring = top
-      ? Ln(k.ring(DROP_X, 0, MASS_R - 2.2, z + MASS_H, P, 64), { tone: "faint" })
-      : "";
-    cyl(
-      `hanger.mass.${i + 1}`,
-      DROP_X,
-      0,
-      MASS_R,
-      z,
-      MASS_H,
-      { tone: "hi", crease: "lo" },
-      {
-        g,
-        steps: 64,
-        bevel: 0.5,
-        extra:
-          ring +
-          slot +
-          (top ? Ln(k.ring(DROP_X, 0, STEM.r + 0.5, z + MASS_H, P, 20), { tone: "lo" }) : ""),
-      },
+  // Each mass is slotted from the stem to its rim; the slots turn away from the viewer.
+  const turn = -Math.PI / 2 - 0.35;
+  const slotOn = (z, r) => {
+    const d = [Math.cos(turn), Math.sin(turn)];
+    const n = [-d[1], d[0]];
+    const w = STEM.r + 0.3;
+    const pts = [
+      [DROP_X + n[0] * w, n[1] * w],
+      [DROP_X + d[0] * (r - 0.2) + n[0] * w, d[1] * (r - 0.2) + n[1] * w],
+      [DROP_X + d[0] * (r - 0.2) - n[0] * w, d[1] * (r - 0.2) - n[1] * w],
+      [DROP_X - n[0] * w, -n[1] * w],
+    ];
+    return (
+      `<path class="sn-void" d="${k.onTop(pts, z, P, true)}"/>` +
+      Ln(k.onTop(pts, z, P, true), { tone: "lo" }) +
+      Ln(k.ring(DROP_X, 0, STEM.r + 0.5, z, P, 20), { tone: "lo" })
     );
-  });
+  };
+  const stack = [
+    ...Array.from({ length: HALF_KG }, (_, i) => ({ id: `h${i + 1}`, h: MASS_H, tone: "hi" })),
+    ...Array.from({ length: TENTH_KG }, (_, i) => ({ id: `t${i + 1}`, h: TENTH_H, tone: "mid" })),
+  ];
+  let z = stackFloor;
+  for (const mass of stack) {
+    const top = z + mass.h;
+    const ring =
+      mass.h === MASS_H ? Ln(k.ring(DROP_X, 0, MASS_R - 2.2, top, P, 64), { tone: "faint" }) : "";
+    // A slotted mass is a ring round the stem: its audit shape has the stem's hole.
+    const name = `hanger.mass.${mass.id}`;
+    const item = put(
+      name,
+      [DROP_X, 0, z + mass.h / 2],
+      S(k.cylinder(DROP_X, 0, MASS_R, z, mass.h, P, 64, mass.h === MASS_H ? 0.5 : 0.25), {
+        tone: mass.tone,
+        crease: "lo",
+      }) +
+        ring +
+        slotOn(top, MASS_R),
+      [A.ring(UP([DROP_X, 0, 0]), z, top, STEM.r + 0.3, MASS_R, meta(name))],
+      { g },
+    );
+    item.attrs = ` data-mass="${mass.id}"`;
+    z = top;
+  }
 }
 
 // ---------- the tuning fork, standing on its stem on the lid, and the rubber pad ----------
@@ -904,11 +898,12 @@ const readings = `<dl class="sn-readings">${ROWS.map(([key, label]) => `<div><dt
 
 const KEYS = [
   { mark: "lit", g: "wire", label: "Steel wire: the vibrating length between the bridges" },
-  { mark: "raised", g: "bridges", label: "Hitch pin, fixed bridge and movable wedge bridge" },
+  { mark: "raised", g: "fixed", label: "Hitch pin and fixed bridge" },
+  { mark: "raised", g: "mover", label: "Movable wedge bridge" },
   { mark: "raised", g: "scale", label: "Metre scale on the lid" },
   { mark: "raised", g: "box", label: "Hollow sounding box with two sound holes" },
   { mark: "raised", g: "pulley", label: "Pulley on a clamp at the far end" },
-  { mark: "raised", g: "hanger", label: "Hanger and four 0.5 kg slotted masses" },
+  { mark: "raised", g: "hanger", label: "Hanger and slotted masses" },
   { mark: "raised", g: "rider", label: "Paper rider astride the wire" },
   { mark: "raised", g: "fork", label: "Tuning fork and rubber pad" },
 ];
@@ -958,7 +953,47 @@ const DATA = {
   lid: LID,
   scaleY: SCALE.y,
   forkFace: [FORK_AT[0], FORK_AT[1] + 2.6, 86.2],
+  dropX: DROP_X,
+  stackFloor: BASE_DISC.z + BASE_DISC.h,
+  massH: MASS_H,
+  tenthH: TENTH_H,
+  halfKg: HALF_KG,
+  tenthKg: TENTH_KG,
+  hanger: HANGER_KG,
+  width: W,
+  height: H,
+  // Where each part's letter points, in world units (the wire, the movable bridge and the rider
+  // move, so the live layer places theirs).
+  anchors: {
+    box: [HOLES[0], BOX.y + BOX.d, HOLE_Z + HOLE_R + 4],
+    fixed: [FIXED_X, 0, WZ],
+    pulley: [PULLEY.x, 0, PULLEY.z + PULLEY.rim],
+    hanger: [DROP_X, 0, FERRULE_TOP],
+    fork: [FORK_AT[0], FORK_AT[1], 166],
+    scale: [xOfCm(95), SCALE.y + SCALE.d, SCALE_TOP],
+  },
 };
+
+// --module writes the drawing and its data as a TypeScript module for the React live layer
+// (packages/apparatus/src/sonometer), so the app draws the same figure the audit passed.
+if (process.argv.includes("--module")) {
+  const OUT = join(HERE, "..", "..", "src", "sonometer", "art.ts");
+  const round = (v) => (typeof v === "number" ? Math.round(v * 1e6) / 1e6 : v);
+  const data = JSON.parse(JSON.stringify(DATA, (key, v) => round(v)));
+  delete data.mu;
+  delete data.load;
+  delete data.forks;
+  delete data.fork0;
+  const ts = `// Generated by packages/apparatus/figures/sonometer/build.mjs --module. Do not edit by hand.
+// The sonometer's static drawing (the kit's audited items in painter's order) and the layout the
+// live layer needs. Physics values are not here: the live layer takes them from @pa/physics.
+export const SONOMETER_SVG = ${JSON.stringify(svg)};
+
+export const SONOMETER_LAYOUT = ${JSON.stringify(data, null, 2)} as const;
+`;
+  writeFileSync(OUT, ts);
+  console.log("wrote", OUT, `${(ts.length / 1024).toFixed(0)} KB`);
+}
 
 const CSS = readFileSync(join(HERE, "sonometer.css"), "utf8");
 const MODEL = stripTypeScriptTypes(readFileSync(MODEL_FILE, "utf8")).replace(/^export /gm, "");
@@ -980,7 +1015,9 @@ console.log(
   `${R.solids.length} solids`,
 );
 
-A.auditOrExit(R, P, {});
+// The stem runs through the slotted masses; it is drawn after them and clipped at the top of the
+// stack (sn-stem-cut), so the part inside the rings never shows. Checked at 8x in the proof shots.
+A.auditOrExit(R, P, { allow: [["hanger.stem", "hanger.mass.*"]] });
 void round3;
 void ALONG_X;
 void UP;
