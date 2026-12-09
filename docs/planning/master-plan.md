@@ -882,7 +882,7 @@ Decided by Mortey on 26 November 2026, after he could not finish any of the six.
 - [ ] Moved out of the practicals: exploration in the style of PhET and oPhysics now has its own area, Simulations (Phase 9)
 - [ ] Real-lab feel in all six: lab sounds, needle jitter, a working stopwatch, safe failures the coach explains
 - [ ] Proof: an automated beginner run per practical from Question to Report on Auto, as a CI gate; each procedure checked against the WASSCE guide and lab manual
-- [ ] First-run tour (Tour.dc.html, designed but never built): the lab notices a visitor's first time in each practical and offers a short, skippable tour of the bench, the coach, the step strip and the settings; it can be replayed from Help at any time
+- [x] First-run tour (Tour.dc.html, designed but never built): the lab notices a visitor's first time in each practical and offers a short, skippable tour of the bench, the coach, the step strip and the settings; it can be replayed from Help at any time
 - [ ] Responsive on every device: the lab works on a phone; a dismissible notice advises a larger screen for the full experience and lets the visitor carry on
 - [ ] Five people who know no physics complete each practical unaided
 
