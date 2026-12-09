@@ -160,6 +160,7 @@ export const enGBCatalogue = {
     "A solid on a thread lifted from a beaker of boiling water on a tripod, on its way to a lagged calorimeter with a thermometer and stirrer.",
   "practicals.nav.main": "Main",
   "practicals.nav.practicals": "Practicals",
+  "practicals.nav.simulations": "Simulations",
   "practicals.nav.about": "About",
   "practicals.footer.made": "© {year} Physics Anatomy. Made in Winneba, Ghana.",
 } as const;
