@@ -41,6 +41,7 @@
   "findings.pendulum.countFromOne",
   "findings.pendulum.stoppedEarly",
   "findings.pendulum.threadOnClamp",
+  "findings.pendulum.wideSwing",
   "findings.pins.eyeOffAxis",
   "findings.pins.parallaxLeft",
   "findings.pins.readFromEdge",
