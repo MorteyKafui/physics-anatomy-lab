@@ -1364,7 +1364,7 @@ export function LabScreen() {
               {advice.length > 0 && state.step === "measure" && (
                 <div
                   data-bench-coach
-                  className="z-10 flex w-full flex-col gap-3 md:absolute md:right-6 md:bottom-24 md:max-w-sm"
+                  className="z-20 flex w-full flex-col gap-3 md:absolute md:right-6 md:bottom-24 md:max-w-sm"
                 >
                   {adviceCards}
                 </div>
@@ -1427,7 +1427,7 @@ export function LabScreen() {
                   }
                 />
               ) : (
-                <div className="flex flex-col gap-3 self-stretch border border-border bg-surface px-4 py-3 md:absolute md:bottom-5 md:left-6 md:self-auto">
+                <div className="relative z-10 flex flex-col gap-3 self-stretch border border-border bg-surface px-4 py-3 md:absolute md:bottom-5 md:left-6 md:w-[400px] md:self-auto">
                   <div className="flex items-end gap-6">
                     <div className="flex flex-col">
                       <span className="hidden text-xs text-muted-foreground md:block">
@@ -1454,35 +1454,37 @@ export function LabScreen() {
                     </div>
                   </div>
                   {state.step === "measure" && (
-                    <PreciseControl
-                      label={t("lab.readout.lengthCm")}
-                      value={Number((length * 100).toFixed(1))}
-                      unit="cm"
-                      min={LENGTHS.min * 100}
-                      max={LENGTHS.max * 100}
-                      leastCount={LENGTHS.leastCount * 100}
-                      fine={LENGTHS.leastCount * 100}
-                      coarse={1}
-                      disabled={running}
-                      onChange={(cm) => {
-                        const e = setLength(length, cm / 100);
-                        if (e) void handle.record([e]);
-                      }}
-                    />
-                  )}
-                  {state.step === "measure" && !scenario && (
-                    <PreciseControl
-                      label={t("lab.readout.pullAside")}
-                      value={pulledDeg}
-                      unit="°"
-                      min={2}
-                      max={30}
-                      leastCount={1}
-                      fine={1}
-                      coarse={5}
-                      disabled={running}
-                      onChange={setPulledDeg}
-                    />
+                    <div className="flex flex-col gap-3">
+                      <PreciseControl
+                        label={t("lab.readout.lengthCm")}
+                        value={Number((length * 100).toFixed(1))}
+                        unit="cm"
+                        min={LENGTHS.min * 100}
+                        max={LENGTHS.max * 100}
+                        leastCount={LENGTHS.leastCount * 100}
+                        fine={LENGTHS.leastCount * 100}
+                        coarse={1}
+                        disabled={running}
+                        onChange={(cm) => {
+                          const e = setLength(length, cm / 100);
+                          if (e) void handle.record([e]);
+                        }}
+                      />
+                      {!scenario && (
+                        <PreciseControl
+                          label={t("lab.readout.pullAside")}
+                          value={pulledDeg}
+                          unit="°"
+                          min={2}
+                          max={30}
+                          leastCount={1}
+                          fine={1}
+                          coarse={5}
+                          disabled={running}
+                          onChange={setPulledDeg}
+                        />
+                      )}
+                    </div>
                   )}
                   {state.step === "measure" && (
                     <div className="flex flex-wrap gap-2">

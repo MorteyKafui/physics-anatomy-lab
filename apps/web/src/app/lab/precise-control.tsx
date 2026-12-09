@@ -84,9 +84,13 @@ export function PreciseControl({
     setTyped(undefined);
     go(value + by);
   };
+  // A degree sign sits against its number (8°); other units after a space (0.1 cm).
+  const withUnit = (n: number | string) => (unit === "°" ? `${n}°` : `${n} ${unit}`);
   const fmt = (n: number) => `${n > 0 ? "+" : "−"}${Math.abs(n)}`;
+  // Page Up and Page Down move ten large steps, said only when that is within the range.
+  const page = 10 * coarse;
   return (
-    <div role="group" aria-labelledby={`${id}-label`} className="flex flex-col gap-1.5">
+    <div role="group" aria-labelledby={`${id}-label`} className="group flex flex-col gap-1.5">
       <span id={`${id}-label`} className="text-xs text-muted-foreground">
         {label}
       </span>
@@ -98,7 +102,7 @@ export function PreciseControl({
             size="sm"
             className="min-w-11 font-mono"
             disabled={disabled || value <= min}
-            aria-label={t("lab.precise.by", { by: fmt(by), unit })}
+            aria-label={t("lab.precise.by", { by: withUnit(fmt(by)) })}
             onClick={() => go(value + by)}
           >
             {fmt(by)}
@@ -124,22 +128,26 @@ export function PreciseControl({
             size="sm"
             className="min-w-11 font-mono"
             disabled={disabled || value >= max}
-            aria-label={t("lab.precise.by", { by: fmt(by), unit })}
+            aria-label={t("lab.precise.by", { by: withUnit(fmt(by)) })}
             onClick={() => go(value + by)}
           >
             {fmt(by)}
           </Button>
         ))}
       </div>
-      <span id={`${id}-hint`} className="text-xs text-muted-foreground">
+      {/* On a wide screen the keys are shown while the control is in use, so the bench stays in
+          view; the panel is pinned to the bottom there, so the buttons do not move. */}
+      <span
+        id={`${id}-hint`}
+        className="max-w-xs text-xs text-muted-foreground md:sr-only md:group-focus-within:not-sr-only"
+      >
         {t("lab.precise.hint", {
-          fine,
-          coarse,
-          page: 10 * coarse,
-          unit,
+          fine: withUnit(fine),
+          coarse: withUnit(coarse),
+          page: page < max - min ? t("lab.precise.page", { page: withUnit(page) }) : "",
           min: min.toFixed(places),
-          max: max.toFixed(places),
-          leastCount,
+          max: withUnit(max.toFixed(places)),
+          leastCount: withUnit(leastCount),
         })}
       </span>
     </div>

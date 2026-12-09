@@ -149,11 +149,13 @@ export const wideSwing: Rule<TimingContext> = {
   id: "pendulum-wide-swing",
   skill: "measurement",
   check: ({
+    timing,
     g,
     amplitudeDeg = simplePendulum.amplitudeDeg,
     length = simplePendulum.length,
   }): Finding[] => {
-    if (amplitudeDeg < WIDE_SWING_DEG) return [];
+    // Judged once a timing is done, so one timing is one try.
+    if (timing.stoppedAt === undefined || amplitudeDeg < WIDE_SWING_DEG) return [];
     const exact = benchPeriod(g, length, amplitudeDeg);
     const small = periodSmallAngle({ length, g });
     return [

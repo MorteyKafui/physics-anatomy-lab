@@ -30,9 +30,10 @@ export const enGB = {
   "lab.share.copied": "Link copied",
   "lab.share.field": "Link to this practical",
 
-  "lab.precise.by": "{by} {unit}",
+  "lab.precise.by": "{by}",
   "lab.precise.hint":
-    "Arrow keys move {fine} {unit}; hold Shift for {coarse} {unit}. Page Up and Page Down move {page} {unit}. {min} to {max} {unit}, to the least count of {leastCount} {unit}.",
+    "Arrow keys move {fine}; hold Shift for {coarse}.{page} {min} to {max}, to the least count of {leastCount}.",
+  "lab.precise.page": " Page Up and Page Down move {page}.",
   "lab.readout.lengthCm": "Length l, read on the metre rule",
   "lab.readout.tableCaption": "Your readings so far",
   "lab.drill.kicker": "Before your first reading",

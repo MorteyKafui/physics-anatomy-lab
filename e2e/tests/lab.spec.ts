@@ -270,13 +270,15 @@ test("a swing pulled too wide is a safe failure: the coach explains it, and fixe
   await expect(card).toBeVisible();
   // Rule 1: the percentage comes from packages/experiments, worked out from the exact period.
   const [f] = wideSwing.check({
-    timing: { startedAt: 0, counts: [] },
+    timing: { startedAt: 0, counts: [], stoppedAt: 36 },
     period: 0,
     g: 9.81,
     amplitudeDeg: 30,
     length: 0.8,
   });
   await expect(card).toContainText(`${String(f?.params?.percent)}% longer`);
+  // One timing is one try: the first wide swing is not a second try.
+  await expect(card).not.toContainText("Second try");
   await card.getByRole("button", { name: "Pull it aside 8° and time again" }).click();
   await expect(pull).toHaveValue("8");
 });

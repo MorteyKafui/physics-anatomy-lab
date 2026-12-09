@@ -13,6 +13,10 @@ const ctx = (amplitudeDeg: number) => ({
 });
 
 describe("a swing pulled too wide (a safe failure the coach explains)", () => {
+  test("judged once the timing is stopped, so one timing is one try", () => {
+    expect(wideSwing.check({ ...ctx(30), timing: { startedAt: 0, counts: [1.8] } })).toEqual([]);
+  });
+
   test("the WASSCE precaution: under 10° is fine", () => {
     expect(WIDE_SWING_DEG).toBe(10);
     expect(wideSwing.check(ctx(simplePendulum.amplitudeDeg))).toEqual([]);
