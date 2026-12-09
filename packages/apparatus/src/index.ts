@@ -3,6 +3,8 @@ export {
   BENCH_VIEWBOX,
   PENDULUM_CARD_VIEWBOX,
   PENDULUM_LAB_VIEWBOX,
+  apartShare,
+  PENDULUM_APART_VIEWBOX,
   PendulumBench,
   PendulumPartView,
   partBox,

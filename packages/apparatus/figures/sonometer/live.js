@@ -360,3 +360,18 @@ if (still.matches) {
   };
 }
 render();
+
+// The hanger carries D.load: the masses not on it are hidden, and the 0.1 kg ones sit on the top
+// 0.5 kg mass (the drawing stacks every mass the hanger can take).
+{
+  const tenths = Math.round((D.load - D.hanger) * 10);
+  const half = Math.floor(tenths / 5);
+  const tenth = tenths % 5;
+  for (const el of svgEl.querySelectorAll("[data-mass]")) {
+    const [kind, count] = [el.dataset.mass[0], Number(el.dataset.mass.slice(1))];
+    const on = kind === "h" ? count <= half : count <= tenth;
+    el.style.display = on ? "" : "none";
+    if (kind === "t")
+      el.setAttribute("transform", translateAlong(P, [0, 0, -(D.halfKg - half) * D.massH]));
+  }
+}

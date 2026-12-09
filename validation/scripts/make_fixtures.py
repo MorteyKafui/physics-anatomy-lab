@@ -976,6 +976,38 @@ def build_sonometer() -> dict[str, object]:
                             "band": list(band) if band else None,
                         }
                     )
+    travelling = [
+        {
+            "length": 0.4,
+            "speed": v,
+            "frequency": frequency,
+            "q": 170.0,
+            "x": x,
+            "t": t,
+            "drive": 1e-5,
+            "waves": list(sono.driven_travelling_waves(0.4, v, frequency, 170.0, x, t, 1e-5)),
+        }
+        for frequency in (sono.harmonic_frequency(1, 0.4, v) * 1.002, 2 * v / 0.8)
+        for x in (0.05, 0.2, 0.31)
+        for t in (0.0, 0.00073)
+    ]
+    plucked = [
+        {
+            "length": 0.39,
+            "speed": v,
+            "q": q,
+            "x": x,
+            "t": t,
+            "height": 0.002,
+            "at": at,
+            "modes": 12,
+            "displacement": sono.plucked_displacement(0.39, v, q, x, t, 0.002, at, 12),
+        }
+        for q in (170.0, 20.0)
+        for at in (0.5, 0.2)
+        for x in (0.05, 0.13, 0.195)
+        for t in (0.0, 0.0011, 0.0157)
+    ]
     return {
         "model": "sonometer: string eigenvalues (SciPy), complex driven response, brentq bands",
         "units": {
@@ -996,6 +1028,8 @@ def build_sonometer() -> dict[str, object]:
         "modes": modes,
         "riders": riders,
         "bands": bands,
+        "travelling": travelling,
+        "plucked": plucked,
     }
 
 
