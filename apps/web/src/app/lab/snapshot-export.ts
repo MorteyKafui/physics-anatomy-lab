@@ -8,6 +8,22 @@ import { zipSync } from "fflate";
  * works with no connection (AGENTS.md rule 5).
  */
 
+/** The presentation properties a class may set on a figure's shapes. */
+const PAINT = [
+  "fill",
+  "fill-opacity",
+  "stroke",
+  "stroke-width",
+  "stroke-opacity",
+  "stroke-linecap",
+  "stroke-linejoin",
+  "stroke-dasharray",
+  "opacity",
+  "font-family",
+  "font-size",
+  "font-weight",
+] as const;
+
 const VAR = /var\((--[\w-]+)\s*(?:,\s*((?:[^()]|\([^()]*\))*))?\)/g;
 
 /** Replace var(--x) with the value it has on an element, or its fallback. */
@@ -37,6 +53,13 @@ export function svgText(svg: SVGSVGElement): string {
       if (attr.value.includes("var("))
         target.setAttribute(attr.name, resolveVars(attr.value, style));
     }
+    // Figures drawn with the Anatomy kit paint through classes (packages/apparatus figure.css):
+    // write what each shape is painted with into the file, since the classes go.
+    if (target.hasAttribute("class") && !(el instanceof SVGSVGElement))
+      for (const prop of PAINT) {
+        const value = style.getPropertyValue(prop);
+        if (value && !target.hasAttribute(prop)) target.setAttribute(prop, value);
+      }
     target.removeAttribute("class");
   });
   copy.removeAttribute("data-theme");
