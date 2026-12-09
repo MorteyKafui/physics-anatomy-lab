@@ -29,10 +29,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
-import { Tour, useFirstRun, type TourStop } from "@pa/ui/components/tour";
+import type { TourStop } from "@pa/ui/components/tour";
 
 import { ExamBar } from "./exam/bar";
-import { StartPicker } from "./start-picker";
+import { useDeviceFlag } from "./drills/use-device-flag";
+import { StartPicker, Tour } from "./lazy-panels";
 import { AssistMenu, HelpLevelSelect, SoundMenu } from "./lab-controls";
 import { percentDone, shownNeighbour, shownSteps } from "./lab-steps";
 import { PracticalSwitch, ShareLink } from "./lab-switch";
@@ -245,8 +246,8 @@ export function LabFrame({
   // The first-run tour (Tour board): offered once per practical on this device, never in an
   // exam, and replayed from Help. It points at what the frame itself draws, so every practical
   // has it.
-  const [tourSeen, markTourSeen] = useFirstRun(`tour:lab:${experimentId}`);
-  const [smallSeen, markSmallSeen] = useFirstRun("lab:small-screen");
+  const [tourSeen, markTourSeen] = useDeviceFlag(`tour:lab:${experimentId}`);
+  const [smallSeen, markSmallSeen] = useDeviceFlag("lab:small-screen");
   const [touring, setTouring] = useState(false);
   const [picking, setPicking] = useState(false);
   const openTour = useCallback(() => {
