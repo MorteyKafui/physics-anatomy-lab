@@ -263,3 +263,55 @@ test.describe("the benchmark phone, emulated", () => {
     expect(heap).toBeLessThanOrEqual(150 * MB);
   });
 });
+
+test("the vibrating string's LCP over slow 4G is within budget", async ({
+  page,
+  browserName,
+}, info) => {
+  // Simulations (ADR 0049) share the lab's budget: the apparatus paints in 2.5 s on slow 4G.
+  test.skip(browserName !== "chromium", "Network throttling needs the Chrome DevTools Protocol");
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Network.enable");
+  await cdp.send("Network.emulateNetworkConditions", SLOW_4G);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await page.goto(`${WEB}/simulations/vibrating-string`, { waitUntil: "load" });
+  const lcp = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        new PerformanceObserver((list) => {
+          const entries = list.getEntries();
+          const last = entries[entries.length - 1];
+          if (last) resolve(last.startTime);
+        }).observe({ type: "largest-contentful-paint", buffered: true });
+      }),
+  );
+  info.annotations.push({ type: "LCP", description: `${Math.round(lcp)} ms` });
+  expect(lcp).toBeLessThanOrEqual(LCP_BUDGET_MS);
+});
+
+test("the vibrating string answers a press within 200 ms on the benchmark phone (INP)", async ({
+  page,
+}, info) => {
+  await page.goto(`${WEB}/simulations/vibrating-string`, { waitUntil: "load" });
+  await expect(page.getByRole("tablist", { name: "Panel" })).toBeVisible();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+  await page.evaluate(() => {
+    const seen: number[] = [];
+    (window as unknown as { seen: number[] }).seen = seen;
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) seen.push(e.duration);
+    }).observe({ type: "event", buffered: true, durationThreshold: 16 } as PerformanceObserverInit);
+  });
+  // CSS locators, not role queries: at 6× a role query walks the drawing's thousands of nodes
+  // inside the very press being timed, and that is Playwright's time, not the page's.
+  await page.locator('[data-control="strike"] button').click();
+  await page.locator('[data-control="length"] button[aria-label="More by 1 cm"]').click();
+  await page.locator("#sim-tab-readings").click();
+  await page.waitForTimeout(1000);
+  const worst = await page.evaluate(() =>
+    Math.max(0, ...(window as unknown as { seen: number[] }).seen),
+  );
+  info.annotations.push({ type: "INP", description: `${Math.round(worst)} ms` });
+  expect(worst).toBeLessThanOrEqual(200);
+});
