@@ -618,10 +618,14 @@ async function clickAt(page: Page, x: number, y: number) {
   // The sheet's viewBox: -26 -10 234 276, paper 200 × 240 mm with y measured up.
   const mmX = ((x - ax.start) / ax.per) * 20;
   const mmY = ((y - ay.start) / ay.per) * 20;
-  await page.mouse.click(
-    box.x + ((mmX + 26) / 234) * box.width,
-    box.y + ((240 - mmY + 10) / 276) * box.height,
-  );
+  // Relative to the sheet, so Playwright scrolls it into view first: the lab's top bars (a first-
+  // run offer, say) can push it below the fold.
+  await sheetSvg(page).click({
+    position: {
+      x: ((mmX + 26) / 234) * box.width,
+      y: ((240 - mmY + 10) / 276) * box.height,
+    },
+  });
 }
 
 /**
