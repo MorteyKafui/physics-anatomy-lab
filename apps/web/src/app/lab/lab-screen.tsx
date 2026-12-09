@@ -760,7 +760,16 @@ export function LabScreen() {
       const out = coach(handle.state, findings, "step-exit");
       await handle.record(out.events);
       setAdvice(out.advice);
-      if (out.advice.length) return;
+      // Raised again at Finish building, it is a try too: from the second, the coach can fix it.
+      if (out.advice.length) {
+        setTries((now) =>
+          countTries(
+            now,
+            out.advice.map((a) => a.finding.rule),
+          ),
+        );
+        return;
+      }
     }
     await finishStep();
   };
