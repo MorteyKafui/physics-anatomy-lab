@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { CORRECT_ASSEMBLY } from "@pa/experiments";
 
 import {
+  apartShare,
   BENCH_VIEWBOX,
   lensViewBox,
   Magnifier,
@@ -130,5 +131,28 @@ describe("letters for a labelled figure", () => {
     expect(svg).toContain('data-letter="rod"');
     expect(svg).toContain('data-letter="base"');
     expect(svg).not.toContain('data-letter="bob"');
+  });
+});
+
+describe("taken apart", () => {
+  test("assembled at 0, every assembly fully out at 1, each starting after the one before", () => {
+    for (const piece of PENDULUM_ART.apart.order) {
+      expect(apartShare(piece, 0)).toBe(0);
+      expect(apartShare(piece, 1)).toBe(1);
+    }
+    const [first, second] = PENDULUM_ART.apart.order;
+    expect(apartShare(first!, 0.2)).toBeGreaterThan(apartShare(second!, 0.2));
+    expect(apartShare("no-such-part", 0.5)).toBe(0);
+  });
+
+  test("the stand lifts out of the base and the base stays where it is", () => {
+    const together = draw(0);
+    const apart = draw(0, { apart: 1 });
+    expect(together).not.toContain("translate(");
+    expect(apart).toContain("translate(");
+    // The base's items carry no move; the rod's do.
+    const baseMoved = /<g data-part="base" transform=/.test(apart);
+    expect(baseMoved).toBe(false);
+    expect(/<g data-part="rod" transform="translate/.test(apart)).toBe(true);
   });
 });

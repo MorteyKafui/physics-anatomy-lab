@@ -136,12 +136,21 @@ test("Every part has a job: each part's note, and the stand pulled apart", async
   await expect(section.getByRole("tooltip")).toContainText(
     `Reads to ${simplePendulum.stopwatch.resolution} s`,
   );
-  const bob = section.locator('[data-part="bob"]');
-  const at = async () => bob.evaluate((el) => (el as SVGGElement).style.transform);
+  // The Anatomy figure (packages/apparatus) loads as the section nears; taken apart, the bob
+  // rises out of the clamp with its thread and cork.
+  const bob = section.locator('[data-part="bob"]').first();
+  await expect(bob).toBeAttached();
+  // Measured from the figure's own top, so scrolling to the slider (on a phone) cannot move it.
+  const top = async () =>
+    bob.evaluate(
+      (el) =>
+        el.getBoundingClientRect().top -
+        el.closest(".pa-anatomy-figure")!.getBoundingClientRect().top,
+    );
   await section.getByRole("slider").fill("0");
-  await expect.poll(at).toBe("translate(0px, 0px)");
+  const assembled = await top();
   await section.getByRole("slider").fill("100");
-  await expect.poll(at).toBe("translate(90px, 6px)");
+  await expect.poll(top).toBeLessThan(assembled - 10);
 });
 
 test("Caught the moment it happens: the coach says what the lab says", async ({ page }) => {
