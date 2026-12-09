@@ -14,6 +14,7 @@ import type { enGBTeach } from "./en-GB-teach";
 import type { enGBReview } from "./en-GB-review";
 import type { enGBTutor } from "./en-GB-tutor";
 import type { enGBWhatIf } from "./en-GB-what-if";
+import type { enGBSimulations } from "./en-GB-simulations";
 
 export { enGB };
 
@@ -36,7 +37,8 @@ export type MessageKey =
   | keyof typeof enGBLanding
   | keyof typeof enGBAccess
   | keyof typeof enGBCatalogue
-  | keyof typeof enGBPeople;
+  | keyof typeof enGBPeople
+  | keyof typeof enGBSimulations;
 
 const messages: Record<string, string> = { ...enGB };
 
