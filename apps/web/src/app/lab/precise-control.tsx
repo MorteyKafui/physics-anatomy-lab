@@ -144,7 +144,7 @@ export function PreciseControl({
         {t("lab.precise.hint", {
           fine: withUnit(fine),
           coarse: withUnit(coarse),
-          page: page < max - min ? t("lab.precise.page", { page: withUnit(page) }) : "",
+          page: page < max - min ? ` ${t("lab.precise.page", { page: withUnit(page) })}` : "",
           min: min.toFixed(places),
           max: withUnit(max.toFixed(places)),
           leastCount: withUnit(leastCount),

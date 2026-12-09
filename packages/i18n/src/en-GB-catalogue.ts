@@ -50,6 +50,7 @@ export const enGBCatalogue = {
 
   "catalogue.rule.pendulum-count-from-one": "Counting the first pass as one",
   "catalogue.rule.pendulum-stopped-early": "Stopping the stopwatch early",
+  "catalogue.rule.pendulum-wide-swing": "Pulling the bob aside 10° or more",
   "catalogue.rule.pendulum-thread-on-clamp":
     "The thread tied round the clamp, not held in the cork",
   "catalogue.rule.ohms-law-key-left-closed": "Leaving the key closed, so the cells run down",
