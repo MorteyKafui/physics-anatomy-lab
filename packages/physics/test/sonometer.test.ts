@@ -3,6 +3,7 @@ import fixtures from "../../../validation/fixtures/sonometer.json";
 import {
   antinodePositions,
   drivenDisplacement,
+  drivenTravellingWaves,
   drivenPhase,
   drivenResponse,
   forkAmplitude,
@@ -11,6 +12,7 @@ import {
   linearDensity,
   modeDisplacement,
   nodePositions,
+  pluckedDisplacement,
   resonanceBand,
   resonantLength,
   riderExcitation,
@@ -145,6 +147,81 @@ describe("level 1: model against the analytic results", () => {
   });
 });
 
+describe("level 1: the running waves and the plucked wire", () => {
+  const d = { length: 0.39, speed: 199.7, frequency: 256, q: 170 };
+  test("the two running waves add up to the driven standing wave", () => {
+    for (const x of [0.01, 0.1, 0.2, 0.3]) {
+      for (const t of [0, 0.0007, 0.0031]) {
+        const [right, left] = must(drivenTravellingWaves(d, x, t, 1e-6));
+        expect(right + left).toBeCloseTo(must(drivenDisplacement(d, x, t, 1e-6)), 18);
+      }
+    }
+  });
+
+  test("each running wave moves: the right-hand one a little later is shifted to +x", () => {
+    // One mode alone (far from the others' resonances, its own term dominates near resonance).
+    const one = { ...d, modes: 1 };
+    const v = d.speed;
+    const dt = 1e-5;
+    const [r0] = must(drivenTravellingWaves(one, 0.15, 0, 1));
+    const [r1] = must(drivenTravellingWaves(one, 0.15 + v * dt, dt, 1));
+    // A single mode's running wave moves at ω/k = 2lf/n, which is v only at resonance.
+    const c = 2 * d.length * d.frequency;
+    const [r2] = must(drivenTravellingWaves(one, 0.15 + c * dt, dt, 1));
+    expect(r2).toBeCloseTo(r0, 9);
+    expect(Math.abs(r1 - r0)).toBeGreaterThan(0);
+  });
+
+  test("outside the bridges both waves are zero; bad input gives no result", () => {
+    expect(drivenTravellingWaves(d, 0, 0, 1)).toEqual([0, 0]);
+    expect(drivenTravellingWaves(d, 0.39, 0, 1)).toEqual([0, 0]);
+    expect(drivenTravellingWaves({ ...d, q: 0 }, 0.1, 0, 1)).toBeUndefined();
+    expect(drivenTravellingWaves(d, 0.1, 0, -1)).toBeUndefined();
+  });
+
+  const p = { length: 0.39, speed: 199.7, q: 170 };
+  test("at t = 0 the modes add up to the triangle the wire was pulled into", () => {
+    const many = { ...p, modes: 256 };
+    for (const at of [0.5, 0.2]) {
+      for (const x of [0.05, 0.1, 0.195, 0.3]) {
+        const peak = at * p.length;
+        const want = x <= peak ? (0.002 * x) / peak : (0.002 * (p.length - x)) / (p.length - peak);
+        expect(Math.abs(must(pluckedDisplacement(many, x, 0, 0.002, at)) - want)).toBeLessThan(
+          // The series converges as 1/N at the corner: 256 modes are within 0.5 % of the height.
+          1e-5,
+        );
+      }
+    }
+  });
+
+  test("plucked in the middle, the shape stays symmetric: only odd harmonics", () => {
+    for (const t of [0, 0.001, 0.0042]) {
+      const a = must(pluckedDisplacement(p, 0.1, t, 0.002));
+      const b = must(pluckedDisplacement(p, p.length - 0.1, t, 0.002));
+      expect(a).toBeCloseTo(b, 15);
+    }
+  });
+
+  test("the plucked wire returns after one period of its fundamental, a little smaller", () => {
+    const f1 = must(harmonicFrequency(1, p.length, p.speed));
+    const period = 1 / f1;
+    const y0 = must(pluckedDisplacement(p, p.length / 2, 0, 0.002));
+    const y1 = must(pluckedDisplacement(p, p.length / 2, period, 0.002));
+    expect(y1).toBeLessThan(y0);
+    expect(y1).toBeGreaterThan(0.9 * y0);
+    // And it dies away: after Q / (π f₁) seconds the fundamental is down to 1/e.
+    const late = must(pluckedDisplacement(p, p.length / 2, 50 * period, 0.002));
+    expect(Math.abs(late)).toBeLessThan(0.5 * y0);
+  });
+
+  test("outside the bridges it is zero; bad input gives no result", () => {
+    expect(pluckedDisplacement(p, 0, 0, 0.002)).toBe(0);
+    expect(pluckedDisplacement(p, 0.1, -1, 0.002)).toBeUndefined();
+    expect(pluckedDisplacement(p, 0.1, 0, 0.002, 1)).toBeUndefined();
+    expect(pluckedDisplacement({ ...p, q: 0.4 }, 0.1, 0, 0.002)).toBeUndefined();
+  });
+});
+
 describe("level 2: agrees with the independent Python model", () => {
   test("wires: μ from diameter and density", () => {
     expect(fixtures.wires.length).toBe(5);
@@ -197,6 +274,24 @@ describe("level 2: agrees with the independent Python model", () => {
     for (const c of fixtures.riders) {
       const e = must(riderExcitation(c, c.riderAt, c.strength));
       expect(rel(e, c.excitation)).toBeLessThan(1e-12);
+    }
+  });
+
+  test("the two running waves", () => {
+    expect(fixtures.travelling.length).toBeGreaterThan(10);
+    for (const c of fixtures.travelling) {
+      const [right, left] = must(drivenTravellingWaves(c, c.x, c.t, c.drive));
+      const scale = Math.max(Math.abs(c.waves[0]!), Math.abs(c.waves[1]!), 1e-12);
+      expect(Math.abs(right - c.waves[0]!) / scale).toBeLessThan(1e-11);
+      expect(Math.abs(left - c.waves[1]!) / scale).toBeLessThan(1e-11);
+    }
+  });
+
+  test("the plucked wire, closed form against projection and an ODE solver", () => {
+    expect(fixtures.plucked.length).toBeGreaterThan(30);
+    for (const c of fixtures.plucked) {
+      const y = must(pluckedDisplacement(c, c.x, c.t, c.height, c.at));
+      expect(Math.abs(y - c.displacement)).toBeLessThan(1e-11);
     }
   });
 

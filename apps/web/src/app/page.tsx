@@ -1,16 +1,18 @@
+import { PENDULUM_APART_VIEWBOX, PENDULUM_CARD_VIEWBOX } from "@pa/apparatus";
 import { t } from "@pa/i18n";
 import "@pa/i18n/landing";
 import { CircuitStage, LensStage, MixturesStage } from "@pa/ui/illustrations/landing-cards";
 import { HotSolidStage, PinsStage } from "@pa/ui/illustrations/practicals-figures";
 import Link from "next/link";
 
-import { Anatomy, StandFigure } from "./_landing/anatomy";
+import { Anatomy } from "./_landing/anatomy";
 import { Bento } from "./_landing/bento";
 import { bentoData, cardsData } from "./_landing/cards-data";
 import { CoachDemo } from "./_landing/coach-demo";
 import { LandingFooter } from "./_landing/footer";
 import { LandingHeader } from "./_landing/header";
 import { HeroBench, OpenChosen } from "./_landing/hero-bench";
+import { HeroPendulum } from "./_landing/hero-pendulum";
 import { HeroStage } from "./_landing/hero-stage";
 import "./_landing/landing.css";
 import { PlayWhenSeen } from "./_landing/play-when-seen";
@@ -22,6 +24,19 @@ import { topicMenu } from "./experiments/catalogue";
 // Links here never prefetch: the lab is the biggest download on the site, and a visitor on a
 // low-cost phone pays for it only if they choose to go (Lite mode; brief, decision 9).
 const START = "/lab/simple-pendulum";
+/**
+ * The pendulum taken apart: the stand without the bench's legs (the card's crop), with room above
+ * it for the parts that rise (read on the server, so the figure's drawing stays out of the page).
+ */
+/** Drawing units added below the card crop for the fade. */
+const APART_FOOT = 60;
+const APART_VIEW = [
+  PENDULUM_CARD_VIEWBOX.x,
+  PENDULUM_APART_VIEWBOX.y,
+  PENDULUM_CARD_VIEWBOX.width,
+  // Room below the bob at rest, so the fade at the foot falls on the bench's legs, not on it.
+  PENDULUM_CARD_VIEWBOX.y + PENDULUM_CARD_VIEWBOX.height + APART_FOOT - PENDULUM_APART_VIEWBOX.y,
+].join(" ");
 
 const H2 =
   "m-0 text-balance font-display text-[clamp(38px,5vw,64px)] font-extrabold leading-[0.95] tracking-[-0.03em]";
@@ -34,6 +49,9 @@ const focus =
  * docs/content/redesign-brief.md). Open to anyone: no account links (ADR 0047).
  */
 export default function Home() {
+  const cards = cardsData();
+  // The bench shows the 0.800 m row: the badge and the swing both read it from the model.
+  const shown = cards.pendulum.bars[3]!;
   return (
     <PracticalProvider>
       <div className="bg-[var(--pa-ink-950)] text-[var(--pa-text)]">
@@ -55,9 +73,9 @@ export default function Home() {
           <HeroStage
             bench={
               <HeroBench
-                data={cardsData()}
+                data={cards}
                 stages={{
-                  pendulum: <StandFigure />,
+                  pendulum: <HeroPendulum length={shown.l} period={shown.T} />,
                   circuit: <CircuitStage />,
                   lens: <LensStage />,
                   pins: <PinsStage />,
@@ -120,7 +138,7 @@ export default function Home() {
                   {t("landing.anatomy.lede")}
                 </p>
               </div>
-              <Anatomy />
+              <Anatomy viewBox={APART_VIEW} />
             </div>
           </section>
 
