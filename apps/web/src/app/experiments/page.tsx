@@ -6,7 +6,6 @@ import Link from "next/link";
 import { absolute } from "../site";
 import { CATALOGUE, labLinks, type Entry } from "./catalogue";
 import { PracticalsGrid } from "./practicals-grid";
-import { page } from "./seo";
 import { SiteFrame } from "./site-frame";
 
 export const metadata: Metadata = {
