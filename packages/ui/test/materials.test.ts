@@ -5,14 +5,15 @@ import { join } from "node:path";
 import { MATERIALS } from "../src/materials";
 
 const css = readFileSync(join(import.meta.dir, "../src/materials.css"), "utf8");
-const inCss = [...css.matchAll(/\[data-material="([a-z-]+)"\]/g)].map((m) => m[1]);
+const inCss: string[] = [...css.matchAll(/\[data-material="([a-z-]+)"\]/g)].map((m) => m[1]!);
 
 describe("materials.css and materials.ts list the same materials", () => {
   test.each([...MATERIALS])("%s has its tones", (name) => {
     expect(inCss).toContain(name);
   });
   test("no material in the CSS is missing from the list", () => {
-    for (const name of inCss) expect(MATERIALS as readonly string[]).toContain(name);
+    const names: readonly string[] = MATERIALS;
+    for (const name of inCss) expect(names.includes(name)).toBe(true);
   });
   test("every solid material sets all four side tones, the top and its edges", () => {
     for (const name of MATERIALS.filter((m) => m !== "thread")) {
