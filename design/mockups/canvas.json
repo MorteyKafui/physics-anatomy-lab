@@ -2,22 +2,6 @@
   "v": 3,
   "attachments": {},
   "boards": {
-    "Admin.dc.html": {
-      "expand": "fill",
-      "h": 1080,
-      "title": "Admin portal: overview (dark, interactive)",
-      "w": 1440,
-      "x": 3120,
-      "y": 1020,
-      "is_interactive": true
-    },
-    "Join.dc.html": {
-      "h": 844,
-      "title": "Joining a class: notices and consent",
-      "w": 390,
-      "x": 3590,
-      "y": 0
-    },
     "Lab.dc.html": {
       "expand": "fill",
       "h": 900,
@@ -57,15 +41,6 @@
       "w": 1440,
       "x": 1560,
       "y": 1020,
-      "is_interactive": true
-    },
-    "Teacher.dc.html": {
-      "expand": "fill",
-      "h": 980,
-      "title": "Teacher: live class (interactive)",
-      "w": 1440,
-      "x": 1560,
-      "y": 2080,
       "is_interactive": true
     },
     "Report.dc.html": {
@@ -244,7 +219,6 @@
     "Main.dc.html",
     "Lab.dc.html",
     "LabPhone.dc.html",
-    "Join.dc.html",
     "Table.dc.html",
     "Report.dc.html",
     "Notebook.dc.html",
@@ -253,8 +227,6 @@
     "Exam.dc.html",
     "Ohms.dc.html",
     "Lens.dc.html",
-    "Teacher.dc.html",
-    "Admin.dc.html",
     "Logo.dc.html",
     "Pins.dc.html",
     "Mixtures.dc.html",

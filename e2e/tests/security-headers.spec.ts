@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { ADMIN, WEB } from "../playwright.config";
+import { WEB } from "../playwright.config";
 
 // docs/security/asvs-review-brief.md: every page carries a Content Security Policy with a nonce of
 // its own, and the fixed security headers; no page breaks the policy. The policy is enforced, so a
@@ -33,7 +33,7 @@ async function watchViolations(page: Page): Promise<() => Promise<string[]>> {
     page.evaluate(() => (window as unknown as { __violations: string[] }).__violations ?? []);
 }
 
-test("the fixed security headers are on pages, files and the API", async ({ request }) => {
+test("the fixed security headers are on pages and files", async ({ request }) => {
   for (const path of ["/", "/lab/simple-pendulum", "/icon.svg", "/sw.js"]) {
     const h = (await request.get(WEB + path)).headers();
     expect(h["strict-transport-security"], path).toBe("max-age=63072000; includeSubDomains");
@@ -43,9 +43,6 @@ test("the fixed security headers are on pages, files and the API", async ({ requ
     expect(h["cross-origin-opener-policy"], path).toBe("same-origin");
     expect(h["permissions-policy"], path).toContain("microphone=()");
   }
-  const admin = (await request.get(ADMIN + "/design-system")).headers();
-  expect(admin["x-frame-options"]).toBe("DENY");
-  expect(admin[CSP]).toContain("frame-ancestors 'none'");
 });
 
 test("every page has a nonce of its own, and every script it sends carries it", async ({
@@ -74,11 +71,10 @@ test("every page has a nonce of its own, and every script it sends carries it", 
   }
 });
 
-test("Turnstile's frame is allowed on the sign-in and join screens only", async ({ request }) => {
+test("no page may frame another site", async ({ request }) => {
   const frames = async (path: string) =>
     /frame-src ([^;]+)/.exec((await request.get(WEB + path)).headers()[CSP]!)?.[1];
-  expect(await frames("/sign-in")).toBe("https://challenges.cloudflare.com");
-  expect(await frames("/join")).toBe("https://challenges.cloudflare.com");
+  expect(await frames("/")).toBe("'none'");
   expect(await frames("/lab/simple-pendulum")).toBe("'none'");
 });
 
@@ -91,18 +87,11 @@ test("no page of the web app breaks the policy as it loads", async ({ page }) =>
   }
 });
 
-test("no admin page breaks the policy as it loads", async ({ page }) => {
-  const violations = await watchViolations(page);
-  for (const path of ["/design-system", "/spikes/3d-bench/anatomy"]) {
-    await page.goto(ADMIN + path, { waitUntil: "networkidle" });
-    expect(await violations(), path).toEqual([]);
-  }
-});
-
-test("the public site does not pass staff routes on to the API", async ({ request }) => {
-  // Only the admin portal's server calls /admin (ADR 0040). Through the public site they are not
-  // found; they never reach the API, which in this run is not even started.
-  for (const path of ["/api/admin/me", "/api/admin/summary", "/api/admin/questions"]) {
+test("the site passes nothing on to a server: the old API routes are not found", async ({
+  request,
+}) => {
+  // The API is gone (ADR 0050); the web app no longer forwards /api to anything.
+  for (const path of ["/api/admin/me", "/api/ai/status", "/api/usage/events"]) {
     expect((await request.get(WEB + path)).status(), path).toBe(404);
   }
 });

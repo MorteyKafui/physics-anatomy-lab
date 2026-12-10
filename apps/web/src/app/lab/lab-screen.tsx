@@ -122,7 +122,6 @@ import { backToPractice, startWhatIf, useAttempt } from "./use-attempt";
 import { LabFrame, spokenStepFor } from "./lab-frame";
 import { useAudio } from "./use-audio";
 
-import { canUse, useAiStatus, notNow } from "./tutor/use-ai-status";
 import { Clocked, useBenchClock, useClockTime, type BenchClock } from "./use-bench-clock";
 import { newSnapshotId, useSnapshots } from "./use-snapshots";
 import { useUncertainties } from "./use-uncertainties";
@@ -209,8 +208,6 @@ export function LabScreen() {
   const [tries, setTries] = useState<Record<string, number>>({});
   const [labels, setLabels] = useState(true);
   const [demoFrom, setDemoFrom] = useState<number | undefined>();
-  // AI (ADR 0043): asked once, off the critical path; the lab never waits for it.
-  const aiStatus = useAiStatus();
   // What if (ai-tutor-brief.md decision 6): open, and opened at least once (it then stays
   // mounted, so it can close smoothly and keep the student's scenario).
   const [whatIf, setWhatIf] = useState({ open: false, used: false });
@@ -245,20 +242,6 @@ export function LabScreen() {
     [handle],
   );
   const period = useMemo(() => benchPeriod(g, length, amplitudeDeg), [g, length, amplitudeDeg]);
-  // The tutor (docs/content/ai-tutor-brief.md): shown only when AI is on for this person, never
-  // in an exam. It is sent the step, the summarised events and the length the bench shows; never
-  // the bench's hidden g.
-  const tutorInput = useMemo(
-    () => ({
-      experimentId: E.id,
-      experimentVersion: E.version,
-      step: handle?.state.step ?? ("question" as const),
-      helpLevel: handle?.state.helpLevel ?? ("auto" as const),
-      events: handle?.events ?? [],
-      quantities: [{ symbol: "l", name: "Length of the pendulum", value: length, unit: "m" }],
-    }),
-    [handle, length],
-  );
   const [checkedTable, setCheckedTable] = useState<string>();
   const running = timing !== undefined && timing.stoppedAt === undefined;
 
@@ -622,10 +605,6 @@ export function LabScreen() {
   const playback = useMemo(
     () => ({ clock: { playing, setPlaying, speed, nextSpeed }, onReset, tools }),
     [playing, setPlaying, speed, nextSpeed, onReset, tools],
-  );
-  const quantities = useMemo(
-    () => [{ symbol: "l", name: "Length of the pendulum", value: length, unit: "m" }],
-    [length],
   );
 
   if (!handle || !state) {
@@ -1146,7 +1125,6 @@ export function LabScreen() {
     <TooltipProvider>
       <LabFrame
         experimentId={E.id}
-        experimentVersion={E.version}
         handle={handle}
         audio={audio}
         uncertain={uncertain}
@@ -1160,7 +1138,6 @@ export function LabScreen() {
         {...(state.mode === "exam" ? {} : { onWhatIf: openWhatIf })}
         stepOpen={stepOpen}
         review={review}
-        quantities={quantities}
         countAlong
         overlay={
           <>
@@ -1179,11 +1156,6 @@ export function LabScreen() {
                 onOpenBench={(chosen: PendulumScenario) =>
                   void startWhatIf(E.id, whatIfStart(chosen)).then(() => window.location.reload())
                 }
-                ai={{
-                  on: canUse(aiStatus, "what-if"),
-                  notNow: notNow(aiStatus, "what-if"),
-                  input: tutorInput,
-                }}
               />
             )}
           </>

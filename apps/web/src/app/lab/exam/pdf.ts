@@ -1,19 +1,12 @@
 import fontkit from "@pdf-lib/fontkit";
 import type { MarkedSection } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
-import { colour } from "@pa/ui";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 
-import { PAPER, wrap, type Fonts, type Paper } from "../report/pdf";
+import { INK, MUTED, PAPER, wrap, type Fonts, type Paper } from "../report/pdf";
 
 /** The marked script as a PDF: the mark, each section's criteria, and the follow-up questions. */
 
-const hex = (h: string) => {
-  const n = Number.parseInt(h.slice(1), 16);
-  return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
-};
-const INK = hex(colour.onPaper);
-const MUTED = hex(colour.onPaperMuted);
 const M = 56;
 
 export interface ScriptPdf {

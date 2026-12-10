@@ -34,17 +34,14 @@ describe("the logo set (logo set brief)", () => {
     }
   });
 
-  test("the tab icons have no thread or bob, which blur at 16 px (decision 3)", () => {
-    for (const app of ["web", "admin"]) {
-      const svg = files[`apps/${app}/src/app/icon.svg`] as string;
-      expect(svg).not.toContain("<circle");
-      expect(svg).not.toContain("<line");
-    }
+  test("the tab icon has no thread or bob, which blur at 16 px (decision 3)", () => {
+    const svg = files["apps/web/src/app/icon.svg"] as string;
+    expect(svg).not.toContain("<circle");
+    expect(svg).not.toContain("<line");
   });
 
-  test("the site's tab icon is red-orange and the admin portal's is ink", () => {
+  test("the site's tab icon is red-orange", () => {
     expect(fills(files["apps/web/src/app/icon.svg"] as string)[0]).toBe(logo.bobColour);
-    expect(fills(files["apps/admin/src/app/icon.svg"] as string)[0]).not.toBe(logo.bobColour);
   });
 
   test("the lockups' name is outlines, so it needs no font", () => {
@@ -56,12 +53,10 @@ describe("the logo set (logo set brief)", () => {
   });
 
   test("favicon.ico holds the tab icon at 16, 32 and 48 px", () => {
-    for (const app of ["web", "admin"]) {
-      const ico = Buffer.from(files[`apps/${app}/src/app/favicon.ico`] as Uint8Array);
-      expect(ico.readUInt16LE(2)).toBe(1);
-      const count = ico.readUInt16LE(4);
-      const sizes = Array.from({ length: count }, (_, i) => ico.readUInt8(6 + 16 * i));
-      expect(sizes).toEqual([16, 32, 48]);
-    }
+    const ico = Buffer.from(files["apps/web/src/app/favicon.ico"] as Uint8Array);
+    expect(ico.readUInt16LE(2)).toBe(1);
+    const count = ico.readUInt16LE(4);
+    const sizes = Array.from({ length: count }, (_, i) => ico.readUInt8(6 + 16 * i));
+    expect(sizes).toEqual([16, 32, 48]);
   });
 });

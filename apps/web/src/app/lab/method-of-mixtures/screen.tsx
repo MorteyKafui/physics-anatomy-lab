@@ -817,7 +817,6 @@ export function MethodOfMixturesScreen() {
   return (
     <LabFrame
       experimentId={E.id}
-      experimentVersion={E.version}
       handle={handle}
       audio={audio}
       uncertain={uncertain}

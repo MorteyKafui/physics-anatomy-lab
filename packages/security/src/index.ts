@@ -1,5 +1,5 @@
 /**
- * The browser security headers for the web app and the admin portal (master plan, "Security,
+ * The browser security headers for the web app (master plan, "Security,
  * privacy and minors"; ASVS 5.0.0 chapter 3, web frontend security).
  *
  * Two parts:
@@ -22,17 +22,12 @@ export interface CspOptions {
   dev: boolean;
   /** The page was served over HTTPS, so subresources may be upgraded. */
   https: boolean;
-  /** Extra origins a page may frame, such as Cloudflare Turnstile's challenge. */
-  frames?: readonly string[];
   /**
    * Sources an `<object>` may show. The print sheets preview their own PDF from a `blob:` URL,
    * which only this origin's scripts can make; plugins from anywhere else stay refused.
    */
   objects?: readonly string[];
 }
-
-/** Cloudflare Turnstile loads its script from, and draws its challenge in a frame on, this origin. */
-export const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com";
 
 /** A random 128-bit nonce, base64. A new one for every page. */
 export function newNonce(): string {
@@ -45,20 +40,14 @@ export function newNonce(): string {
  * The policy, as one header value.
  *
  * - Scripts run only with this page's nonce. `'strict-dynamic'` lets a script with the nonce load
- *   the app's other chunks (and Turnstile's script), so no list of hosts is needed.
+ *   the app's other chunks, so no list of hosts is needed.
  * - Styles allow `'unsafe-inline'`: React writes `style` attributes for the bench and the graphs,
  *   and a nonce cannot cover an attribute. Injected CSS cannot run code, so the gain from going
  *   further is small (recorded in the ASVS checklist).
  * - Everything else is this origin only. The page cannot be framed, and plugins (except the
  *   `objects` asked for) and `<base>` are refused.
  */
-export function contentSecurityPolicy({
-  nonce,
-  dev,
-  https,
-  frames = [],
-  objects = [],
-}: CspOptions): string {
+export function contentSecurityPolicy({ nonce, dev, https, objects = [] }: CspOptions): string {
   const directives: [string, ...string[]][] = [
     ["default-src", "'self'"],
     ["script-src", `'nonce-${nonce}'`, "'strict-dynamic'", ...(dev ? ["'unsafe-eval'"] : [])],
@@ -69,7 +58,7 @@ export function contentSecurityPolicy({
     ["media-src", "'self'", "blob:"],
     ["worker-src", "'self'"],
     ["manifest-src", "'self'"],
-    ["frame-src", ...(frames.length > 0 ? frames : ["'none'"])],
+    ["frame-src", "'none'"],
     ["object-src", ...(objects.length > 0 ? objects : ["'none'"])],
     ["base-uri", "'none'"],
     ["form-action", "'self'"],

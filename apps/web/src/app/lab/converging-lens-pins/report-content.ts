@@ -6,7 +6,6 @@ import {
   largestPercentUncertainty,
   quotedUncertainty,
   tableUncertainties,
-  formatQuantity,
   formulaUnitFindings,
   GRAPH_RULES,
   heading,
@@ -17,22 +16,16 @@ import {
   TABLE_RULES,
   toTableView,
   type Finding,
-  type Quantity,
-  type Skill,
 } from "@pa/analysis";
 import {
   answersProjection,
-  coachIsOn,
   coachProjection,
   graphProjection,
-  helpLevelFor,
   replay,
   reportProjection,
   tableProjection,
   type Attempt,
-  type CoachState,
   type LabEvent,
-  type Snapshot,
 } from "@pa/engine";
 import {
   asPinsReading,
@@ -61,6 +54,7 @@ import {
   type ReportContent,
   type ReportSection,
 } from "../report/content";
+import { answerText, figureAtTheEnd, levelOf } from "../report/shared";
 import { figureDate, type FigureScene } from "../snapshot-figure";
 
 /**
@@ -85,40 +79,6 @@ const FROM_EDGE = "pins-read-from-edge";
 /** Mistakes in how the readings were taken: they stay in the readings, so they are sources of error. */
 const PROCEDURE = new Set([EYE_OFF, TIPS_OFF, PARALLAX_LEFT, FROM_EDGE]);
 const cm = (m: number) => (m * 100).toFixed(1);
-
-const levelOf = (state: CoachState, skill: Skill) =>
-  coachIsOn(state) ? helpLevelFor(state, skill) : "on-my-own";
-
-/** A typed answer as the student wrote it, or the worked-out value in the unit given. */
-const answerText = (
-  typed: { value: string; unit: string } | undefined,
-  worked: Quantity | undefined,
-  unit: string,
-) =>
-  typed && typed.value.trim() !== ""
-    ? `${typed.value.trim()} ${typed.unit}`.trim()
-    : worked
-      ? formatQuantity(worked, 3, unit)
-      : undefined;
-
-function figureAtTheEnd(
-  kind: "bench" | "graph",
-  events: readonly LabEvent[],
-  caption: string,
-): Snapshot {
-  const last = events.at(-1);
-  return {
-    id: `report-${kind}`,
-    kind,
-    step: "report",
-    caption,
-    auto: true,
-    takenAt: last?.at ?? 0,
-    point: { seq: Number.MAX_SAFE_INTEGER, device: "~", id: "~" },
-    bench: undefined,
-    deleted: false,
-  };
-}
 
 /** The whole two-pin report for one run. Pure. */
 export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): ReportContent {

@@ -9,7 +9,6 @@ apps is rebuilt from its mockup: same layout, copy, colours, spacing, states and
 | Landing page                       | `Main.dc.html`               | `screens/Main.jpg`     | `apps/web` `/`                                             |
 | Lab, desktop                       | `Lab.dc.html`                | `screens/Lab.jpg`      | `apps/web` lab                                             |
 | Lab, phone                         | `LabPhone.dc.html`           | `screens/LabPhone.jpg` | `apps/web` lab at phone width                              |
-| Joining a class                    | `Join.dc.html`               | `screens/Join.jpg`     | `apps/web` join flow                                       |
 | Table builder and graph sheet      | `Table.dc.html`              | `screens/Table.jpg`    | `apps/web` steps 6 and 7                                   |
 | Report and labelled export         | `Report.dc.html`             | `screens/Report.jpg`   | `apps/web` step 10                                         |
 | Snapshot notebook                  | `Notebook.dc.html`           | `screens/Notebook.jpg` | `apps/web` notebook                                        |
@@ -23,15 +22,7 @@ apps is rebuilt from its mockup: same layout, copy, colours, spacing, states and
 | Model check, your lab data         | `ModelCheck.dc.html`         | on the canvas only     | `apps/web` `/lab/<id>/check`                               |
 | Uncertainties, advanced layer      | `Uncertainty.dc.html`        | on the canvas only     | `apps/web` steps 6 to 8                                    |
 | First-run tour                     | `Tour.dc.html`               | `screens/Tour.jpg`     | `apps/web` onboarding                                      |
-| Adding signed-out work             | `Adopt.dc.html`              | approved 2026-11-19    | `apps/web` after sign-in or join                           |
-| Teacher sign-in                    | `SignIn.dc.html`             | approved 2026-11-19    | `apps/web` `/sign-in` (built)                              |
-| Consent and your data              | `Privacy.dc.html`            | approved 2026-11-19    | `apps/web` settings, class page                            |
-| AI help                            | `AI.dc.html`                 | approved 2026-11-19    | `apps/web` lab, report, `/teach`                           |
-| Questions                          | `Questions.dc.html`          | approved 2026-11-19    | `/teach/questions`, admin bank                             |
-| Admin AI                           | `AiAdmin.dc.html`            | approved 2026-11-19    | `apps/admin` `/ai`                                         |
-| Teacher live class                 | `Teacher.dc.html`            | `screens/Teacher.jpg`  | `apps/web` teacher dashboard                               |
-| Teacher classes, start             | `TeacherStart.dc.html`       | approved 2026-11-19    | `apps/web` `/teach`, live extras                           |
-| Admin portal                       | `Admin.dc.html`              | `screens/Admin.jpg`    | `apps/admin`                                               |
+| AI help                            | `AI.dc.html`                 | approved 2026-11-19    | `apps/web` lab: the help menu and What if (no AI, ADR 0050) |
 | Logo                               | `Logo.dc.html`               | `screens/Logo.jpg`     | `packages/ui` logo component                               |
 | Logo set                           | `LogoSet.dc.html`            | approved 2026-11-19    | `packages/ui/brand`, app icons                             |
 | Experiment page                    | `ExperimentPage.dc.html`     | approved 2026-11-25    | `apps/web` `/experiments/<id>`                             |
@@ -59,8 +50,7 @@ the reference for type.
 
 ## How a screen is accepted
 
-1. Build it with components and tokens from `packages/ui` (no one-off colours or radii). The
-   catalogue at `/design-system` in the admin app shows every component in all four themes.
+1. Build it with components and tokens from `packages/ui` (no one-off colours or radii).
 2. Take a screenshot at the same size as the mockup and attach both to the pull request.
 3. Any difference from the mockup is either fixed or listed in the pull request and approved
    by Mortey before merge.
@@ -76,11 +66,11 @@ These were agreed in the mockup round and override any mockup that missed them:
   progress rings, the stopwatch.
 - **The pendulum P logo.** The bob is the only red-orange (#F0482A) part.
 - **No dummy content (D29).** Every number is computed from the physics or is a stated fact.
-  Dashboards show example data only behind a visible "Example data" or "Example class" label.
+  Dashboards show example data only behind a visible "Example data" label.
 - **Sentence case.** No all-caps labels or monospace eyebrow text. Monospace is for numbers,
   units and codes.
-- **One dashboard pattern** for teacher and admin: headline tiles with a "View…" link, hatched
-  bar charts, a needs-attention list with chips, a detail drawer with one main action, an undo
+- **One dashboard pattern** for any dashboard: headline tiles with a "View…" link, hatched bar
+  charts, a needs-attention list with chips, a detail drawer with one main action, an undo
   toast, search on / and ⌘K, collapsible navigation groups.
 - **Graphs download in colour or black and white (D31).**
 - **Accessibility floor:** keyboard focus visible, reduced motion respected, contrast checked,

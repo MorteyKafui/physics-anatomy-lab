@@ -1,26 +1,19 @@
 "use client";
-// The lab header's help button (design/mockups/AI.dc.html): a hint from the coach first, which
-// works offline, then the tutor when AI is on for this person, or one line saying why it is not.
-import type { AiStatus } from "@pa/api-client";
+// The lab header's help button (design/mockups/AI.dc.html): a hint from the coach, which works
+// offline, and the lab's tour where it has one.
 import { t } from "@pa/i18n";
 import { Popover, PopoverContent, PopoverTrigger } from "@pa/ui/components/popover";
 import { CircleHelpIcon } from "@pa/ui/icons";
 import { useState } from "react";
 
-import { canUse, whyNot } from "./use-ai-status";
-
 export function HelpMenu({
-  status,
   onHint,
-  onAsk,
   coachOn,
   place,
   onTour,
 }: {
-  status: AiStatus | undefined;
   onHint: () => void;
-  onAsk: () => void;
-  /** Exam mode turns the coach off, and the tutor with it. */
+  /** Exam mode turns the coach off. */
   coachOn: boolean;
   /** The rail on a wide screen, the header on a phone: one Help button shows at a time. */
   place: "rail" | "header";
@@ -29,8 +22,6 @@ export function HelpMenu({
 }) {
   const [open, setOpen] = useState(false);
   if (!coachOn) return null;
-  const tutor = canUse(status, "tutor");
-  const why = whyNot(status, "tutor");
   const pick = (action: () => void) => () => {
     setOpen(false);
     action();
@@ -58,23 +49,6 @@ export function HelpMenu({
           <span className="font-semibold">{t("lab.help.hint")}</span>
           <span className="text-xs text-muted-foreground">{t("lab.help.hintNote")}</span>
         </button>
-        {tutor ? (
-          <button
-            type="button"
-            className={`${item} border-t border-border hover:bg-muted`}
-            onClick={pick(onAsk)}
-          >
-            <span className="font-semibold">{t("lab.help.ask")}</span>
-            <span className="text-xs text-muted-foreground">{t("lab.help.askNote")}</span>
-          </button>
-        ) : (
-          why && (
-            <div aria-disabled="true" className={`${item} border-t border-border`}>
-              <span className="font-semibold text-muted-foreground">{t("lab.help.ask")}</span>
-              <span className="text-xs text-muted-foreground">{why}</span>
-            </div>
-          )
-        )}
         {onTour && (
           <button
             type="button"

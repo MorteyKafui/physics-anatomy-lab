@@ -4,7 +4,6 @@ import {
   fillDerived,
   largestPercentUncertainty,
   tableUncertainties,
-  formatQuantity,
   GRAPH_RULES,
   heading,
   parseTable,
@@ -13,22 +12,16 @@ import {
   TABLE_RULES,
   toTableView,
   type Finding,
-  type Quantity,
-  type Skill,
 } from "@pa/analysis";
 import {
   answersProjection,
-  coachIsOn,
   coachProjection,
   graphProjection,
-  helpLevelFor,
   replay,
   reportProjection,
   tableProjection,
   type Attempt,
-  type CoachState,
   type LabEvent,
-  type Snapshot,
 } from "@pa/engine";
 import {
   asSolidReading,
@@ -60,6 +53,7 @@ import {
   type ReportContent,
   type ReportSection,
 } from "../report/content";
+import { answerText, figureAtTheEnd, levelOf } from "../report/shared";
 import { figureDate, type FigureScene } from "../snapshot-figure";
 import { quoteWithUncertainty } from "../uncertainty-format";
 
@@ -89,40 +83,6 @@ const ANGLE = "solid-thermometer-at-angle";
 const PROCEDURE = new Set([EARLY, SLOW, CARRIED, SPLASHED, UNSTIRRED, UNCOVERED, ANGLE]);
 const deg = (c: number) => c.toFixed(1);
 const g = (grams: number) => grams.toFixed(1);
-
-const levelOf = (state: CoachState, skill: Skill) =>
-  coachIsOn(state) ? helpLevelFor(state, skill) : "on-my-own";
-
-/** A typed answer as the student wrote it, or the worked-out value in the unit given. */
-const answerText = (
-  typed: { value: string; unit: string } | undefined,
-  worked: Quantity | undefined,
-  unit: string,
-) =>
-  typed && typed.value.trim() !== ""
-    ? `${typed.value.trim()} ${typed.unit}`.trim()
-    : worked
-      ? formatQuantity(worked, 3, unit)
-      : undefined;
-
-function figureAtTheEnd(
-  kind: "bench" | "graph",
-  events: readonly LabEvent[],
-  caption: string,
-): Snapshot {
-  const last = events.at(-1);
-  return {
-    id: `report-${kind}`,
-    kind,
-    step: "report",
-    caption,
-    auto: true,
-    takenAt: last?.at ?? 0,
-    point: { seq: Number.MAX_SAFE_INTEGER, device: "~", id: "~" },
-    bench: undefined,
-    deleted: false,
-  };
-}
 
 /** The whole hot-solid report for one run. Pure. */
 export function solidReport(attempt: Attempt, events: readonly LabEvent[]): ReportContent {

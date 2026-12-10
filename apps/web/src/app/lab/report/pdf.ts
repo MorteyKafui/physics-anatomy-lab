@@ -38,12 +38,13 @@ export interface Fonts {
 const M = 56;
 const BODY = 10.5;
 const LEAD = 15;
-const hex = (h: string) => {
+/** A token's colour (#rrggbb) as pdf-lib's. */
+export const hex = (h: string) => {
   const n = Number.parseInt(h.slice(1), 16);
   return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
 };
-const INK = hex(colour.onPaper);
-const MUTED = hex(colour.onPaperMuted);
+export const INK = hex(colour.onPaper);
+export const MUTED = hex(colour.onPaperMuted);
 const RULE = hex(colour.paperLine);
 
 /** Characters the embedded font lacks, written as it has them. A student may type anything. */

@@ -828,7 +828,6 @@ export function MethodOfMixturesSolidScreen() {
   return (
     <LabFrame
       experimentId={H.id}
-      experimentVersion={H.version}
       handle={handle}
       audio={audio}
       uncertain={uncertain}

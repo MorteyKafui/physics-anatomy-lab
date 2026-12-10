@@ -760,7 +760,6 @@ export function ConvergingLensPinsScreen() {
   return (
     <LabFrame
       experimentId={E.id}
-      experimentVersion={E.version}
       handle={handle}
       audio={audio}
       uncertain={uncertain}

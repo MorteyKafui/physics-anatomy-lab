@@ -6,7 +6,6 @@ import { t, type MessageKey } from "@pa/i18n";
  * The apparatus shelf's state, kept apart from its drawing so the lab can know where the student
  * is without loading the shelf's art (e2e performance.spec.ts, the lab's JavaScript budget).
  */
-export const DISTRACTORS: readonly ShelfDistractor[] = ["thermometer", "beaker", "spring"];
 export type ShelfItem = PendulumPart | ShelfDistractor;
 
 /** The shelf's order: fixed, so a student coming back finds things where they left them. */

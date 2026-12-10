@@ -3,9 +3,9 @@ import type { MetadataRoute } from "next";
 import { absolute } from "./site";
 
 /**
- * Search engines may read the public pages; the lab's screens, the teacher's pages and accounts
- * are tools, not pages to find (experiment pages brief, decision 7). With accounts switched off
- * (ADR 0047) the account pages only redirect home; they stay disallowed either way.
+ * Search engines may read the public pages; the lab's screens are tools, not pages to find
+ * (experiment pages brief, decision 7). The old account and class paths only redirect home
+ * (ADR 0050), and stay disallowed so search engines drop them.
  */
 export default function robots(): MetadataRoute.Robots {
   return {

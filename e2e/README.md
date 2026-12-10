@@ -1,11 +1,11 @@
 # @pa/e2e
 
 End-to-end, accessibility and performance gates (master plan, "Gates on every pull request").
-Playwright runs every journey at desktop and phone size against production builds of
-`apps/web` (port 3100) and `apps/admin` (port 3101), so it never collides with `bun run dev`.
+Playwright runs every journey at desktop and phone size against a production build of
+`apps/web` (port 3100), so it never collides with `bun run dev`.
 
 ```powershell
-bun run build                      # build both apps once
+bun run build                      # build the web app once
 bunx playwright install chromium   # first time only
 bun run --cwd e2e e2e
 ```

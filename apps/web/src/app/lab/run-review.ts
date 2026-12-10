@@ -17,11 +17,9 @@ import {
 } from "@pa/analysis";
 import {
   answersProjection,
-  coachIsOn,
   coachProjection,
   eventsBeforeStep,
   graphProjection,
-  helpLevelFor,
   replay,
   runProjection,
   STEPS,
@@ -55,6 +53,7 @@ import {
 
 import { coachHistory } from "./coach-history";
 import { graphColumnsFor, graphView, type GraphView } from "./graph-sheet";
+import { levelOf } from "./report/shared";
 
 /**
  * The review of one run (master plan, "Review, retry and compare"), worked out from its events:
@@ -110,9 +109,6 @@ export interface RunReview {
   /** Every finding as the attempt stands, step finished or not (an exam is marked from these). */
   findings: { assembly: Finding[]; table: Finding[]; graph: Finding[]; analysis: Finding[] };
 }
-
-const levelOf = (state: CoachState, skill: Skill) =>
-  coachIsOn(state) ? helpLevelFor(state, skill) : "on-my-own";
 
 const SEVERE = new Set(["error", "warning"]);
 

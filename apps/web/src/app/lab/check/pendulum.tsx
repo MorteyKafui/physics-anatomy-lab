@@ -10,13 +10,11 @@ import {
 import { DEFAULT_ENVIRONMENT } from "@pa/instruments";
 import { t, type MessageKey } from "@pa/i18n";
 
-import { CheckScreen, type CheckExperiment } from "./screen";
+import { CheckScreen, signed, type CheckExperiment } from "./screen";
 
 const M = "experiments.simple-pendulum.check";
 const swings = simplePendulum.swings;
 const g = DEFAULT_ENVIRONMENT.g;
-const signed = (v: number, places: number) =>
-  (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(places);
 
 /** Decimal places in the table, as the lab's table writes them: l to 3, times to 2, T to 3. */
 const PLACES: Record<string, number> = { l: 2, t1: 2, t2: 2, t: 2, T: 3, T2: 3 };

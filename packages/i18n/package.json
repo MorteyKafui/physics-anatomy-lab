@@ -8,14 +8,8 @@
     "./ohms-law": "./src/ohms-law.ts",
     "./converging-lens": "./src/converging-lens.ts",
     "./method-of-mixtures": "./src/method-of-mixtures.ts",
-    "./teach": "./src/teach.ts",
-    "./privacy": "./src/privacy.ts",
-    "./review": "./src/review.ts",
-    "./tutor": "./src/tutor.ts",
     "./what-if": "./src/what-if.ts",
-    "./flag": "./src/flag.ts",
     "./landing": "./src/landing.ts",
-    "./access": "./src/access.ts",
     "./catalogue": "./src/catalogue.ts",
     "./people": "./src/people.ts",
     "./simulations": "./src/simulations.ts"
@@ -23,7 +17,6 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc -p .",
-    "test": "bun test",
-    "export:finding-keys": "bun scripts/export-finding-keys.ts"
+    "test": "bun test"
   }
 }
