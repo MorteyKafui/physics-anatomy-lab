@@ -5,12 +5,12 @@ import Link from "next/link";
 import {
   firstTubeResonance,
   RESONANCE_TUBE_SETUP,
-  SIMULATIONS,
-  SIMULATIONS_HREF,
-  simulationHref,
-  type SimulationEntry,
-} from "./simulations";
-import { SonometerDemo } from "./sonometer-demo";
+  SONOMETER_SETUP,
+  SONOMETER_START,
+  sonometerAt,
+} from "./simulation-setups";
+import { SIMULATIONS, SIMULATIONS_HREF, simulationHref, type SimulationEntry } from "./simulations";
+import { SonometerSlot } from "./sonometer-slot";
 
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--pa-accent)]";
@@ -79,6 +79,67 @@ function Card({ sim }: { sim: SimulationEntry }) {
 }
 
 /**
+ * The sonometer as the page first shows it, rendered on the server: a still of the Anatomy figure
+ * and the readout at its starting length, from @pa/physics. The live demo takes its place, at the
+ * same size, once the section nears the screen (SonometerSlot); with JavaScript off this is what
+ * reads, and its slider stays disabled.
+ */
+function SonometerStill() {
+  const cm = Math.round(SONOMETER_START * 1000) / 10;
+  const r = sonometerAt(SONOMETER_START);
+  const [min, max] = SONOMETER_SETUP.reach.map((m) => Math.round(m * 1000) / 10) as [
+    number,
+    number,
+  ];
+  return (
+    <figure className="m-0 flex min-w-0 flex-[1_1_560px] flex-col border border-[var(--pa-line)] bg-[var(--pa-ink-900)]">
+      <div className="min-w-0">
+        {/* eslint-disable-next-line @next/next/no-img-element -- the figure's still, until the live demo loads */}
+        <img
+          src="/simulations/vibrating-string.webp"
+          alt={t("landing.sim.vibrating-string.alt")}
+          width={1448}
+          height={539}
+          loading="lazy"
+          decoding="async"
+          className="block h-auto w-full bg-[var(--pa-ink-900)]"
+        />
+      </div>
+      <figcaption className="flex flex-col gap-2 border-t border-[var(--pa-line)] px-3.5 py-3">
+        <span className="flex justify-between gap-3 text-sm text-[var(--pa-text-soft)]">
+          <label htmlFor="pa-sonometer-length">{t("landing.sims.length")}</label>
+          <output htmlFor="pa-sonometer-length" className="font-mono text-[var(--pa-text)]">
+            {t("landing.sims.lengthValue", { length: cm.toFixed(1) })}
+          </output>
+        </span>
+        <input
+          id="pa-sonometer-length"
+          type="range"
+          min={min}
+          max={max}
+          step={0.1}
+          defaultValue={cm}
+          disabled
+          aria-valuetext={t("landing.sims.lengthValue", { length: cm.toFixed(1) })}
+          className="w-full accent-[var(--pa-topic-waves)]"
+        />
+        <span className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[13px]">
+          <span className="text-[var(--pa-text-muted)]">{t("landing.sims.soundHint")}</span>
+          {r && (
+            <span className="font-mono text-[var(--pa-text)]" data-readout="">
+              {t("landing.sims.readout", {
+                frequency: r.frequency.toFixed(1),
+                speed: r.speed.toFixed(1),
+              })}
+            </span>
+          )}
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/**
  * "Or just play with the physics" (LandingSimulations.dc.html), after the coach: why the
  * simulations are worth opening, a live sonometer with one slider and its real note, and the three
  * simulations. Only built ones link (ADR 0049; AGENTS.md rule 2).
@@ -128,7 +189,9 @@ export function SimulationsSection() {
               </Link>
             </div>
           </div>
-          <SonometerDemo />
+          <SonometerSlot>
+            <SonometerStill />
+          </SonometerSlot>
         </div>
         <ul
           aria-label={t("landing.sims.cards")}

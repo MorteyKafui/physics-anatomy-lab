@@ -162,6 +162,8 @@ test("Every part has a job: each part's note, and the stand pulled apart", async
 test("Caught the moment it happens: the coach says what the lab says", async ({ page }) => {
   await page.goto(WEB);
   const slip = (simplePendulum.swings * benchPeriod(9.81, 0.8)).toFixed(2);
+  // The demo loads as its section nears the screen, as when a visitor scrolls down to it.
+  await page.locator("#coach").scrollIntoViewIfNeeded();
   await expect(page.getByRole("img", { name: /A results table being filled in/ })).toContainText(
     `Row 2, mean t: ${slip} needs 3 decimal places`,
   );
@@ -172,6 +174,7 @@ test.describe("with reduced motion, the demos hold still", () => {
 
   test("the coach demo shows the corrected mean and its note", async ({ page }) => {
     await page.goto(WEB);
+    await page.locator("#coach").scrollIntoViewIfNeeded();
     const slip = (simplePendulum.swings * benchPeriod(9.81, 0.8)).toFixed(2);
     // The still is the payoff: the corrected mean recorded, T beside it, and the coach's note.
     const mean = page.locator('.pa-coach [data-target="mean"]');
@@ -286,6 +289,10 @@ test.describe("Or just play with the physics", () => {
     const slider = section(page).getByRole("slider", { name: "Length between the bridges" });
     await expect(slider).toHaveValue("39");
     await expect(section(page)).toContainText("f₁ = 256.0 Hz · v = 199.7 m/s");
+    // The page serves a still with a disabled slider; the live demo loads as the section nears
+    // the screen, as it does when a visitor scrolls down to it.
+    await section(page).scrollIntoViewIfNeeded();
+    await expect(slider).toBeEnabled();
     // Half the length, twice the note: f = v / 2l.
     await slider.fill("78");
     await expect(section(page)).toContainText("78.0 cm");
