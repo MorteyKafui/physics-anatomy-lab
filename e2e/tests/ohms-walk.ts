@@ -67,7 +67,8 @@ export async function readingPlaces(page: Page) {
  * pressing "Finish building") before the last lead shows checks the circuit without it.
  */
 export async function wire(page: Page, leads: [string, string][]) {
-  // At the start of Build the shelf comes first.
+  // At the start of Build the shelf comes first (it loads with the step).
+  await expect(page.locator("[data-shelf], [data-terminal-button]").first()).toBeVisible();
   if (await page.locator("[data-shelf]").first().isVisible()) await pickApparatus(page);
   const drawn = page.getByRole("button", { name: /^Remove the lead from / });
   for (const [a, b] of leads) {

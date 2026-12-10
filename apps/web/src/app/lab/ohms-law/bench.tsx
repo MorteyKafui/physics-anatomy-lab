@@ -127,8 +127,9 @@ export function OhmsLawBenchStage({
                 style={{
                   left: `${((p.x - V.x) / V.width) * 100}%`,
                   top: `${((p.y - V.y) / V.height) * 100}%`,
-                  // Large enough to tap, never overlapping the next terminal's button.
-                  width: "clamp(18px, 3.2%, 40px)",
+                  // At least 24 px to tap (WCAG 2.2 target size); the figure keeps terminals far enough apart
+                  // that two buttons never overlap, even on a phone.
+                  width: "clamp(24px, 3.2%, 40px)",
                 }}
               />
             );

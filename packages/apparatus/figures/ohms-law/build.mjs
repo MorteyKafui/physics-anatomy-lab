@@ -49,11 +49,11 @@ const KNIFE_Z = WIRE.z + WIRE.r;
 const CELLS = { u0: -236, u1: -136, x0: -96, x1: -52 }; // the holder
 const CELL_R = 9;
 const CELL_L = 31;
-const KEY = { u0: -232, u1: -168, x0: 8, x1: 44 };
-const RES = { u0: -24, u1: 56, x0: -94, x1: -54 };
+const KEY = { u0: -228, u1: -150, x0: 8, x1: 44 };
+const RES = { u0: 4, u1: 84, x0: -94, x1: -54 };
 const METER = { w: 74, d: 66, ledge: 16, low: 14, high: 46 };
-const VOLT = { u: -80, x0: -122 };
-const AMM = { u: 150, x0: -118 };
+const VOLT = { u: -66, x0: -122 };
+const AMM = { u: 160, x0: -118 };
 
 const FIT = [
   ...k.boxCorners(TOP, -TOP_H, 0),
@@ -747,8 +747,8 @@ function meter(part, m, letter, spec, labelEvery) {
   );
   // Terminals on the ledge: − on the left, + on the right.
   const tx = (xf + xl) / 2;
-  terminals[`${letter}-`] = terminal(part, `${part}.terminal-`, m.u - 20, tx, METER.low, "black");
-  terminals[`${letter}+`] = terminal(part, `${part}.terminal+`, m.u + 20, tx, METER.low, "red");
+  terminals[`${letter}-`] = terminal(part, `${part}.terminal-`, m.u - 24, tx, METER.low, "black");
+  terminals[`${letter}+`] = terminal(part, `${part}.terminal+`, m.u + 24, tx, METER.low, "red");
   // The + and − moulded beside the terminals.
   const sign = (u, s) =>
     k.faceTextSvg(planeMatrix(W(u, tx + 5, METER.low), [0, -1, 0], [1, 0, 0]), s, {
@@ -763,7 +763,7 @@ function meter(part, m, letter, spec, labelEvery) {
     a1,
     across: ACROSS,
     up,
-    signs: sign(m.u - 11, "−") + sign(m.u + 29, "+"),
+    signs: sign(m.u - 15, "−") + sign(m.u + 33, "+"),
   };
 }
 const volt = meter("voltmeter", VOLT, "V", VOLTMETER, 20);

@@ -28,11 +28,12 @@ describe("the Ohm's law figure", () => {
     }
   });
 
-  test("no two terminals sit on top of each other: each can be pressed on its own", () => {
+  // 38 drawing units is 26 px on a phone-width bench: room for two 24 px buttons (WCAG 2.2).
+  test("no two terminals are closer than a finger's width, even on a phone", () => {
     const pts = TERMINALS.map((t) => terminalAt(t));
     for (let i = 0; i < pts.length; i++)
       for (let j = i + 1; j < pts.length; j++)
-        expect(Math.hypot(pts[i]!.x - pts[j]!.x, pts[i]!.y - pts[j]!.y)).toBeGreaterThan(10);
+        expect(Math.hypot(pts[i]!.x - pts[j]!.x, pts[i]!.y - pts[j]!.y)).toBeGreaterThan(38);
   });
 
   test("the wire runs from P on the left to Q on the right, and a point on it gives back its PJ", () => {
@@ -51,7 +52,7 @@ describe("the Ohm's law figure", () => {
     for (const d of Object.values(OHMS_LAW_ART.dials)) {
       expect(d.from).toBeGreaterThan(Math.PI / 2);
       expect(d.to).toBeLessThan(Math.PI / 2);
-      expect(d.radius).toBeGreaterThan(10);
+      expect(d.radius).toBeGreaterThan(38);
     }
   });
 
