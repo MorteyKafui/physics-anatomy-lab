@@ -98,23 +98,6 @@ export default function Home() {
             </div>
           </HeroStage>
 
-          <section
-            aria-label={t("landing.timeIt.label")}
-            className="border-t border-[var(--pa-ink-800)] bg-[var(--pa-ink-900)] [contain-intrinsic-size:auto_640px] [content-visibility:auto]"
-          >
-            <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-14 px-4 py-[104px] sm:px-8">
-              <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-5">
-                <h2 className={H2}>{t("landing.timeIt.title")}</h2>
-                <p className="m-0 max-w-[30em] text-lg text-[var(--pa-text-soft)]">
-                  {t("landing.timeIt.lede")}
-                </p>
-                <p className="m-0 max-w-[34em] text-[15px] text-[var(--pa-text-muted)]">
-                  {t("landing.timeIt.wassce")}
-                </p>
-              </div>
-              <TimeIt />
-            </div>
-          </section>
 
           <section
             id="anatomy"
@@ -162,6 +145,24 @@ export default function Home() {
             </div>
           </section>
 
+          <section
+            aria-label={t("landing.timeIt.label")}
+            className="border-t border-[var(--pa-ink-800)] bg-[var(--pa-ink-900)] [contain-intrinsic-size:auto_640px] [content-visibility:auto]"
+          >
+            <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-14 px-4 py-[104px] sm:px-8">
+              <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-5">
+                <h2 className={H2}>{t("landing.timeIt.title")}</h2>
+                <p className="m-0 max-w-[30em] text-lg text-[var(--pa-text-soft)]">
+                  {t("landing.timeIt.lede")}
+                </p>
+                <p className="m-0 max-w-[34em] text-[15px] text-[var(--pa-text-muted)]">
+                  {t("landing.timeIt.wassce")}
+                </p>
+              </div>
+              <TimeIt />
+            </div>
+          </section>
+
           <SimulationsSection />
 
           <section
@@ -174,6 +175,36 @@ export default function Home() {
             </div>
           </section>
 
+          <section
+            aria-label={t("landing.close.label")}
+            className="border-t border-[var(--pa-ink-800)] bg-[var(--pa-ink-950)]"
+          >
+            <div className="mx-auto flex max-w-[980px] flex-col items-center gap-6 px-4 py-[104px] text-center sm:px-8">
+              <h2 className={H2}>
+                {t("landing.close.title")}
+                <span aria-hidden="true" className="pa-bob" />
+              </h2>
+              <p className="m-0 max-w-[30em] text-lg text-[var(--pa-text-soft)]">
+                {t("landing.close.lede")}
+              </p>
+              <div className="flex flex-wrap justify-center gap-3 pt-2">
+                <Link
+                  prefetch={false}
+                  href="/experiments"
+                  className={`bg-[var(--pa-accent)] px-[26px] py-4 text-[17px] font-semibold text-[var(--pa-ink-950)] no-underline ${focus}`}
+                >
+                  {t("landing.hero.practicals")}
+                </Link>
+                <Link
+                  prefetch={false}
+                  href={SIMULATIONS_HREF}
+                  className={`border border-[var(--pa-dash-quiet)] px-6 py-[15px] text-[17px] font-medium text-[var(--pa-text)] no-underline ${focus}`}
+                >
+                  {t("landing.hero.explore")}
+                </Link>
+              </div>
+            </div>
+          </section>
         </main>
         <SiteFooter />
       </div>
