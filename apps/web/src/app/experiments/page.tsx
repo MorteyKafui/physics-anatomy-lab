@@ -18,32 +18,30 @@ export const metadata: Metadata = {
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--pa-accent)]";
 
-/** One practical's card: its figure on its topic's pastel ground, its reading, aim and apparatus. */
+/**
+ * One practical's card, kept simple: its figure, its title and its aim. The whole card opens the
+ * lab (the title's link stretches over it); the practical's own page is linked from its title's
+ * page in the search results and the sitemap.
+ */
 function PracticalCard({ e }: { e: Entry }) {
   const heading = `practical-${e.id}`;
-  const { figure, badge } = e.card;
+  const { figure } = e.card;
   return (
     <article
       aria-labelledby={heading}
-      className="flex h-full min-w-0 flex-col bg-white transition-[transform,box-shadow] duration-[250ms] ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-[3px] hover:shadow-[0_18px_32px_-22px_color-mix(in_srgb,var(--pa-on-paper)_45%,transparent)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      className="group relative flex h-full min-w-0 flex-col bg-white transition-[transform,box-shadow] duration-[250ms] ease-[cubic-bezier(.2,.8,.2,1)] focus-within:-translate-y-[3px] hover:-translate-y-[3px] hover:shadow-[0_18px_32px_-22px_color-mix(in_srgb,var(--pa-on-paper)_45%,transparent)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
       <div
-        className="relative flex min-h-[250px] items-center px-2 pb-2 pt-11"
+        className="relative flex h-[280px] items-center overflow-hidden px-2 pb-3 pt-11"
         style={{ background: `color-mix(in srgb, var(--pa-topic-${e.topic}) 14%, white)` }}
       >
         <span className="absolute left-3.5 top-3 flex items-center gap-[7px] text-[13px] text-[var(--pa-on-paper)]">
           <span className="size-[9px]" style={{ background: `var(--pa-topic-${e.topic})` }} />
           {t(`catalogue.topic.${e.topic}` as MessageKey)}
         </span>
-        <span
-          data-badge
-          className="absolute right-3 top-2.5 border border-[var(--pa-paper-line)] bg-white px-2 py-[3px] font-mono text-xs font-medium text-[var(--pa-on-paper)]"
-        >
-          {badge}
-        </span>
         <svg
           viewBox={figure.viewBox}
-          className="mx-auto block h-auto overflow-visible"
+          className="mx-auto block h-full max-w-full overflow-visible transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-[1.03] motion-reduce:transition-none"
           style={{ width: figure.width }}
           role="img"
           aria-label={t(`practicals.figure.${e.id}` as MessageKey)}
@@ -51,34 +49,20 @@ function PracticalCard({ e }: { e: Entry }) {
           {figure.draw()}
         </svg>
       </div>
-      <div className="flex flex-1 flex-col gap-2.5 px-[18px] pb-5 pt-[18px]">
+      <div className="flex flex-1 flex-col gap-2 px-[18px] pb-5 pt-[18px]">
         <h2
           id={heading}
           className="m-0 font-display text-[21px] font-bold leading-[1.15] tracking-[-0.015em]"
         >
-          {e.title}
-        </h2>
-        <p className="m-0 text-[15px] leading-normal text-[var(--pa-on-paper-muted)]">{e.aim}</p>
-        <p className="m-0 text-[13px] leading-[1.45] text-[var(--pa-on-paper-muted)]">
-          <b className="font-semibold text-[var(--pa-on-paper)]">{t("practicals.apparatus")}</b>{" "}
-          {e.apparatus.join(", ")}
-        </p>
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-2">
           <Link
             prefetch={false}
             href={labLinks(e.id).open}
-            className={`bg-[var(--pa-on-paper)] px-4 py-[11px] text-[15px] font-semibold text-[var(--pa-paper)] no-underline ${focus}`}
+            className={`text-[var(--pa-on-paper)] no-underline after:absolute after:inset-0 group-hover:underline group-hover:underline-offset-4 ${focus}`}
           >
-            {t("practicals.open")}
+            {e.title}
           </Link>
-          <Link
-            prefetch={false}
-            href={page(e.id)}
-            className={`text-[15px] font-medium text-[var(--pa-on-paper)] underline-offset-4 ${focus}`}
-          >
-            {t("practicals.about")}
-          </Link>
-        </div>
+        </h2>
+        <p className="m-0 text-[15px] leading-normal text-[var(--pa-on-paper-muted)]">{e.aim}</p>
       </div>
     </article>
   );

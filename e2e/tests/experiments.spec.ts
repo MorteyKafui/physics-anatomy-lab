@@ -14,7 +14,7 @@ const IDS = [
 
 const pngSize = (body: Buffer) => [body.readUInt32BE(16), body.readUInt32BE(20)];
 
-test("the practicals page lists every lab, and each opens its lab and its page", async ({
+test("the practicals page lists every lab: a picture, a title and its aim, and the card opens the lab", async ({
   page,
 }) => {
   await page.goto(`${WEB}/experiments`);
@@ -22,19 +22,13 @@ test("the practicals page lists every lab, and each opens its lab and its page",
   await expect(cards).toHaveCount(IDS.length);
   for (const [i, id] of IDS.entries()) {
     const card = cards.nth(i);
-    await expect(card.getByRole("link", { name: "Open the lab" })).toHaveAttribute(
-      "href",
-      `/lab/${id}`,
-    );
-    await expect(card.getByRole("link", { name: "About this practical" })).toHaveAttribute(
-      "href",
-      `/experiments/${id}`,
-    );
-    await expect(card.locator("[data-badge]")).toHaveText(/^\S+ = \d+\.\d+ \S+$/);
+    await expect(card.getByRole("link")).toHaveCount(1);
+    await expect(card.getByRole("link")).toHaveAttribute("href", `/lab/${id}`);
+    await expect(card.getByRole("img")).toHaveCount(1);
   }
-  await cards.first().getByRole("link", { name: "About this practical" }).click();
-  // The page is rendered on its request (ADR 0046), which can be slow with the whole suite running.
-  await expect(page).toHaveURL(`${WEB}/experiments/${IDS[0]}`, { timeout: 20_000 });
+  // The title's link covers the card: a click anywhere on it opens the lab.
+  await cards.first().click({ position: { x: 40, y: 120 } });
+  await expect(page).toHaveURL(`${WEB}/lab/${IDS[0]}`, { timeout: 20_000 });
 });
 
 test("the topic chips show only that topic's practicals", async ({ page }) => {

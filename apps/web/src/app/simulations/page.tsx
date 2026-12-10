@@ -18,29 +18,35 @@ export const metadata: Metadata = {
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--pa-accent)]";
 
-/** One simulation's card: its figure on its topic's pastel ground, its reading, aim and what you change. */
+/**
+ * One simulation's card, kept simple: its picture, its title and a line on what it shows. A built
+ * simulation's whole card opens it (the title's link stretches over it); one still to come says so.
+ */
 function SimulationCard({ card }: { card: Card }) {
   const heading = `simulation-${card.id}`;
   return (
     <article
       aria-labelledby={heading}
       data-simulation={card.id}
-      className="flex h-full min-w-0 flex-col bg-white"
+      className={`group relative flex h-full min-w-0 flex-col bg-white ${
+        card.href
+          ? "transition-[transform,box-shadow] duration-[250ms] ease-[cubic-bezier(.2,.8,.2,1)] focus-within:-translate-y-[3px] hover:-translate-y-[3px] hover:shadow-[0_18px_32px_-22px_color-mix(in_srgb,var(--pa-on-paper)_45%,transparent)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          : ""
+      }`}
     >
       <div
-        className="relative px-3 pb-3 pt-11"
+        className="relative overflow-hidden px-3 pb-3 pt-11"
         style={{ background: `color-mix(in srgb, var(--pa-topic-${card.topic}) 14%, white)` }}
       >
         <span className="absolute left-3.5 top-3 flex items-center gap-[7px] text-[13px] text-[var(--pa-on-paper)]">
           <span className="size-[9px]" style={{ background: `var(--pa-topic-${card.topic})` }} />
           {t("page.topic.waves")}
         </span>
-        <span
-          data-badge
-          className="absolute right-3 top-2.5 border border-[var(--pa-paper-line)] bg-white px-2 py-[3px] font-mono text-xs font-medium text-[var(--pa-on-paper)]"
-        >
-          {card.badge}
-        </span>
+        {!card.href && (
+          <span className="absolute right-3 top-2.5 border border-[var(--pa-paper-line)] bg-white px-2 py-[3px] text-xs font-medium text-[var(--pa-on-paper-muted)]">
+            {t("page.next")}
+          </span>
+        )}
         {/* A still frame of the figure, drawn from the model (packages/apparatus/scripts/card-svg.mjs).
             An SVG, which next/image would pass through unchanged. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -51,43 +57,29 @@ function SimulationCard({ card }: { card: Card }) {
           height={300}
           loading="lazy"
           decoding="async"
-          className="block aspect-[4/3] h-auto w-full bg-[var(--pa-paper)] object-contain"
+          className="block aspect-[4/3] h-auto w-full bg-[var(--pa-paper)] object-contain transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-[1.03] motion-reduce:transition-none"
         />
       </div>
-      <div className="flex flex-1 flex-col gap-2.5 px-[18px] pb-5 pt-[18px]">
+      <div className="flex flex-1 flex-col gap-2 px-[18px] pb-5 pt-[18px]">
         <h2
           id={heading}
           className="m-0 font-display text-[21px] font-bold leading-[1.15] tracking-[-0.015em]"
         >
-          {t(`landing.sim.${card.id}.title` as MessageKey)}
-        </h2>
-        <p className="m-0 text-[15px] leading-normal text-[var(--pa-on-paper-muted)]">
-          {t(`page.card.${card.id}.text` as MessageKey)}
-        </p>
-        <p className="m-0 text-[13px] leading-[1.45] text-[var(--pa-on-paper-muted)]">
-          <b className="font-semibold text-[var(--pa-on-paper)]">{t("page.change")}</b>{" "}
-          {t(`page.card.${card.id}.change` as MessageKey)}
-        </p>
-        <div className="mt-auto pt-2">
           {card.href ? (
             <Link
               prefetch={false}
               href={card.href}
-              className={`inline-block bg-[var(--pa-on-paper)] px-4 py-[11px] text-[15px] font-semibold text-[var(--pa-paper)] no-underline ${focus}`}
+              className={`text-[var(--pa-on-paper)] no-underline after:absolute after:inset-0 group-hover:underline group-hover:underline-offset-4 ${focus}`}
             >
-              {t("page.open")}
+              {t(`landing.sim.${card.id}.title` as MessageKey)}
             </Link>
           ) : (
-            <span className="flex flex-col gap-1">
-              <span className="inline-block self-start border border-[var(--pa-paper-line)] px-4 py-[10px] text-[15px] font-semibold text-[var(--pa-on-paper-muted)]">
-                {t("page.next")}
-              </span>
-              <span className="text-[13px] text-[var(--pa-on-paper-muted)]">
-                {t("page.nextNote")}
-              </span>
-            </span>
+            t(`landing.sim.${card.id}.title` as MessageKey)
           )}
-        </div>
+        </h2>
+        <p className="m-0 text-[15px] leading-normal text-[var(--pa-on-paper-muted)]">
+          {t(`page.card.${card.id}.text` as MessageKey)}
+        </p>
       </div>
     </article>
   );
