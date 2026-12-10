@@ -4,6 +4,10 @@ Nov 5, 2026 · @Kafui Mortey · Draft for approval
 
 ## Summary
 
+**Where things stand (10 December 2026).** Physics Anatomy is now the web practicals and simulations only (ADR 0050): no accounts, classes, live classes, sync, AI help, admin portal, API or server. Work stays on the visitor's device, the report downloads as a PDF, and teachers set a practical by sending its link. The sections of this plan about the removed features stay for the record, each marked **Removed (ADR 0050)**; the code is in git at commit 59b601d if a school pilot needs it back.
+
+The simple pendulum is the reference practical: real apparatus in real lab colours, zoom and pan, part cards, the apparatus shelf, safe failures and an automated beginner run in CI. The vibrating string is the reference simulation. Next: bring the other five practicals to the pendulum's standard, one pull request each, then the resonance tube and singing flask simulations (see "How a practical is built" and "How a simulation is built").
+
 Physics Anatomy is a virtual physics laboratory where students build an experiment from its parts, take real readings with realistic instruments, and get coached step by step until their table, graph and report are right. Version 1 ships the full platform with four deep experiments: simple pendulum, Ohm's law with a potentiometer, converging lens, and method of mixtures. The platform includes guided coaching, an exam mode, tables, graphs, lab reports, offline use, live classrooms and AI help.
 
 The working name stays **Physics Anatomy**. It matches the Anatomy drawing kit behind every apparatus figure, and "the anatomy of an experiment" says what the app does: it takes physics apart to first principles. One risk: searches for "anatomy and physiology" could bury it, so the tagline ("Physics from first principles") carries the meaning on every page.
@@ -346,6 +350,8 @@ Reports and insights work offline from the attempt's own events. Claude adds a s
 | Report review | Comments on the conclusion, precautions and sources of error | Quotes the rule it relies on; never rewrites the report itself |
 | Question drafting | Drafts follow-up questions for exam mode | A teacher or Dr Acquah approves each question before it enters the bank |
 
+*AI features: removed (ADR 0050). Insights and the lab report are written in the browser from the attempt's own events; no text leaves the device.*
+
 **Cost and safety controls.**
 
 - The API key lives only on the server; every call is metered per user and per IP, with a daily quota. AI features need a signed-in adult or a class whose teacher has turned AI on; signed-out users do not get them (see the Children and Schools policy).
@@ -428,7 +434,11 @@ The app is local-first: experiments, tables, graphs, snapshots and reports run i
 
 **Live classrooms.** A teacher starts a session and the API opens a WebSocket channel for it. PostgreSQL's LISTEN/NOTIFY relays messages between API containers, so a class works no matter which container each student reaches. Each student's bench sends a throttled stream of events. The teacher sees every bench, pushes hints, locks steps or broadcasts an instruction (spoken, if voice is on). A student who drops offline keeps working, and their events catch up from the database on reconnect.
 
+*Sync and live classes: removed (ADR 0050). An attempt lives in the browser's own storage on the device and leaves it only as the student's exported report.*
+
 ## Backend: stack, local setup and deployment
+
+**Removed (ADR 0050, 10 December 2026).** There is no backend: no API, PostgreSQL, Neon, Fly or Anthropic key. The site is static pages and the lab in the browser, served with a per-request security nonce (ADR 0046) and kept offline by a service worker. This section is kept for the record.
 
 The API is one Python service on one PostgreSQL database. On your machine it runs directly against your installed PostgreSQL, with no Docker. Docker appears only in CI, to package the API for deployment, and is never needed on your computer. Exact versions are pinned in `uv.lock` once the Phase 0 spike confirms they work together.
 
@@ -647,6 +657,8 @@ The benchmark device is a low-cost Android phone (2 GB of RAM, a budget processo
 
 ## Dashboards and the admin portal
 
+**Removed (ADR 0050, 10 December 2026).** The teacher dashboards and the admin portal (`apps/admin`) were removed with the API. There are no usage numbers until a privacy-safe analytics service is chosen, which needs a decision record first.
+
 Teacher and lecturer dashboards live inside the main app, because they are features for users. The team's admin portal is a separate app (`apps/admin`) on its own subdomain. Only staff can reach it, signing in through Cloudflare Access with two-factor authentication. It never ships to students' devices and is released on its own schedule. It shares the design system and talks to the same API through admin-only endpoints.
 
 **Inside the main app.**
@@ -762,6 +774,30 @@ Levels 1 and 2 run twice: once against the TypeScript model the app uses, and on
 - A practising teacher signs off on the wording, the steps and the timing.
 - Both sign-offs are recorded on the pull request.
 
+## How a practical is built
+
+Every practical is built to the simple pendulum's standard, one pull request at a time, and is done when someone who knows no physics finishes it on the Auto help level.
+
+1. **Physics model.** The equations live in `packages/physics`, tested against the analytic result and the independent Python model in `validation/`; a physics reviewer approves them. Every number a student sees comes from here.
+2. **Experiment definition.** `packages/experiments` holds the parts, the slots they go in, the readings, the mistakes the coach watches for, the safe failures and the WASSCE marking.
+3. **Apparatus figure.** Drawn with the Anatomy kit in `packages/apparatus/figures/<id>/build.mjs`, which writes the figure's art module; `node build.mjs --audit` must pass. Every part has a real material (`packages/ui` materials.css), a soft contact shadow, an exploded pose and a single-part view for its card.
+4. **The lab, in the shared lab frame.** Ten steps: Question, Predict, Build, Check, Measure, Tabulate, Plot, Analyse, Conclude, Report. The frame brings the spoken coach, captions, help levels, snapshots, pause and speed, uncertainties, What if and exam mode to every practical.
+5. **Meet the apparatus and the shelf.** Part cards (real look, taken apart, purpose, handling, least count, diagram symbol) and an apparatus shelf that also holds things the practical does not need.
+6. **The bench.** Real colour by default, the line drawing a switch away, zoom and pan, precise controls and skill drills before first use.
+7. **Proof.** End-to-end tests including an automated beginner run from Question to Report on Auto, accessibility checks, and the budgets (the shell at most 200 KB of JavaScript, the lab at most 160 KB more, the offline pack at most 3 MB); screenshots from the browser in the pull request.
+
+A new screen needs its board approved first. Each pull request says problem, change, proof and risk; Mortey approves it in chat and it is squash-merged.
+
+## How a simulation is built
+
+Simulations follow the same rules as practicals but have no steps, marks, coach or report (ADR 0049). The vibrating string is the reference.
+
+1. **Physics model** in `packages/physics`, with its Python twin and a reviewer, as for a practical.
+2. **Figure.** The Anatomy kit's build (`packages/apparatus/figures/<id>/build.mjs --module`) writes the still art; a React live layer moves its parts and draws the hidden physics (the standing wave, the moving air) as switchable layers. Parts carry real materials.
+3. **The shared simulation screen.** Sliders with typed values, play, pause and slow motion, layers, live readouts and graph, synthesised sound that works offline, a snapshot, a share link, a first-run tour, zoom and pan, and a link to the related practical.
+4. **Catalogue and pictures.** The simulation joins the catalogue, the Simulations page and the topic menus; its card picture is captured in real colour with `node packages/apparatus/scripts/card-svg.mjs --only=<id>`.
+5. **Proof.** An end-to-end spec for its settings, keyboard, offline use and phone layout, and the accessibility check.
+
 ## Roadmap
 
 Seven phases lead to v1, and each ends at a gate that must be passed before the next phase relies on it. Calendar dates are set at the end of Phase 0, once the real pace of work has been measured; the proposal's research timeline (pilot in months 13 to 18) sets the outer limit.
@@ -817,6 +853,8 @@ Phase 5 runs alongside Phases 3 and 4. Everything else runs in order, because ea
 
 ### Phase 3: Accounts, sync and classrooms
 
+**Removed (ADR 0050, 10 December 2026).** Accounts were switched off on 26 November (ADR 0047), and the sign-in, class codes, sync, teacher dashboards, live classes, admin portal, consent tools and API were removed on 10 December (pull request 192). The ticks below record what was built then; nothing here runs now.
+
 - [x] FastAPI auth: email link and Google for teachers; class codes for students
 - [x] Event sync and adoption of signed-out work
 - [x] Teacher and lecturer dashboards; live sessions over WebSockets
@@ -825,6 +863,8 @@ Phase 5 runs alongside Phases 3 and 4. Everything else runs in order, because ea
 - [ ] k6 load test against the targets
 
 ### Phase 4: AI features
+
+**Removed (ADR 0050, 10 December 2026).** The AI tutor, report review and exam question bank went with the API. The What if panel stays: it runs offline on the scenario model, with no AI. The exam shows the built-in follow-up questions.
 
 - [x] Claude through the Anthropic Python SDK in the API, streamed to the browser
 - [x] Tutor (text and voice), what-if scenarios, report review
@@ -866,13 +906,24 @@ Decided by Mortey on 26 November 2026, after he could not finish any of the six.
 
 **Build order (Mortey, 28 November 2026).** One practical and one simulation are built completely first, every item below included: the simple pendulum and the vibrating string. Mortey reviews both against this plan. Only after his go-ahead are the other practicals and simulations built, each in its own session. The six lab overhaul boards were approved and merged (pull request 155).
 
+**Progress (10 December 2026).** The items below are ticked only when all six practicals have them. The pendulum has them already; the other five are next.
+
+| Practical | Where it stands | Pull requests |
+| --- | --- | --- |
+| Simple pendulum | Reference: shared lab frame, Anatomy figure taken apart, real colours, standing stopwatch, zoom and pan, part cards, shelf, safe failures, beginner run in CI | 154, 170, 176, 181, 182, 189, 194 |
+| Ohm's law and the potentiometer | Shared lab frame and spoken coach; figure not yet redrawn with the Anatomy kit | 154 |
+| Converging lens | Shared lab frame and spoken coach; figure not yet redrawn with the Anatomy kit | 154 |
+| The converging lens: two pins | Shared lab frame and spoken coach; figure not yet redrawn with the Anatomy kit | 154 |
+| Method of mixtures | Shared lab frame and spoken coach; figure not yet redrawn with the Anatomy kit | 154 |
+| Method of mixtures: a hot solid | Shared lab frame and spoken coach; figure not yet redrawn with the Anatomy kit | 154 |
+
 - [x] Install the anatomy skill for the project, pinned in `skills-lock.json`
 - [x] One lab frame for all six practicals: the same settings, spoken coach, captions and Read aloud in each (pull request 154)
 - [ ] Snapshots, reset, step back, pause and speed in every practical, not only the pendulum
 - [x] Boards approved: labelled bench, part card, apparatus shelf, coach on the bench, skill drill, precise controls
 - [ ] Every apparatus redrawn with the Anatomy kit to look like the real object, with a Labels switch and the lettered key, for all six practicals
 - [ ] The same Anatomy figures everywhere a practical appears: the practical cards, the hero bench, the landing page's demos (live and interactive, built from the Anatomy kit's models), the reports and the print sheets. One figure per part, drawn once in packages/apparatus
-- [ ] The landing hero's bench shows the first three practicals: simple pendulum, Ohm's law and the converging lens
+- [ ] The landing hero's bench shows the first three practicals: simple pendulum, Ohm's law and the converging lens (built in pull request 156; the hero bench came off the landing on 10 December 2026, pull request 193, so the headline has the hero to itself)
 - [ ] Part cards and Meet the apparatus: real look, exploded view, purpose, handling, least count and diagram symbol; the diagram and the bench highlight each other
 - [ ] Pick the apparatus from a shelf that also holds things the practical does not need
 - [ ] A coach that unsticks: the next part lit, a wrong action marked at once with the reason beside the bench, Show me, and Fix it for me after two tries; no dead ends
@@ -884,6 +935,7 @@ Decided by Mortey on 26 November 2026, after he could not finish any of the six.
 - [ ] Proof: an automated beginner run per practical from Question to Report on Auto, as a CI gate; each procedure checked against the WASSCE guide and lab manual
 - [x] First-run tour (Tour.dc.html, designed but never built): the lab notices a visitor's first time in each practical and offers a short, skippable tour of the bench, the coach, the step strip and the settings; it can be replayed from Help at any time
 - [x] Responsive on every device: the lab works on a phone; a dismissible notice advises a larger screen for the full experience and lets the visitor carry on
+- [ ] Real lab colours in all six: every part in its real material (cast iron, chrome, brass, wood, glass and so on, tokens in `packages/ui` materials.css), soft contact shadows, the line drawing a switch away; the bench in a view that zooms and pans (done for the pendulum and the sonometer, pull request 194)
 - [ ] Five people who know no physics complete each practical unaided
 
 ### Phase 9: Simulations, beside the practicals (before going live)
@@ -901,9 +953,9 @@ Decided by Mortey on 26 November 2026. Physics Anatomy has two areas: **Practica
 - [ ] Physics models for the three, tested against the analytic results and the independent Python models, with a physics reviewer's approval (built and merged in pull requests 159, 160 and 161 on 27 November 2026; the physics reviewer's approval is still to come)
 - [x] Apparatus drawn with the Anatomy kit: sonometer, slotted masses and hanger, paper rider, tuning forks, resonance tube and reservoir, round-bottom flask, signal generator and loudspeaker
 - [x] The simulation screen, shared by all simulations: the bench, sliders with typed values, play, pause and slow motion, layers that show the hidden physics, live readouts and graph, sound, a snapshot, and a link to the related practical
-- [ ] The three simulations built on it
+- [ ] The three simulations built on it (the vibrating string is built, pull requests 169 and 173; the resonance tube and the singing flask are next)
 - [x] The Simulations page, the header's Simulations link, and simulations in the topic menus (Waves and sound)
-- [x] The landing page tells and shows the Simulations area: a section with a live simulation and the three cards
+- [x] The landing page tells and shows the Simulations area: a section with a live simulation and the three cards (the three cards came off the landing on 10 December 2026, pull request 195; the live sonometer stays and the Simulations page lists all three)
 - [x] First-run tour of the simulation screen, as for the practicals: offered on a visitor's first simulation, skippable, replayable from Help
 - [ ] Offline, keyboard, screen reader and phone checks; end-to-end tests for each simulation
 ## Also needed: gaps found in the final review
