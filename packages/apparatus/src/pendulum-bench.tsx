@@ -498,6 +498,7 @@ export function PendulumPartView({
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
+      data-material={MATERIAL[part]}
       className={`iso iso-svg pa-figure${className ? ` ${className}` : ""}`}
     >
       {items.map((item, i) => (
