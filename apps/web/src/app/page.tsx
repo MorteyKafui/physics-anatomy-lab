@@ -97,6 +97,24 @@ export default function Home() {
           </HeroStage>
 
           <section
+            aria-label={t("landing.timeIt.label")}
+            className="border-t border-[var(--pa-ink-800)] bg-[var(--pa-ink-900)] [contain-intrinsic-size:auto_640px] [content-visibility:auto]"
+          >
+            <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-14 px-4 py-[104px] sm:px-8">
+              <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-5">
+                <h2 className={H2}>{t("landing.timeIt.title")}</h2>
+                <p className="m-0 max-w-[30em] text-lg text-[var(--pa-text-soft)]">
+                  {t("landing.timeIt.lede")}
+                </p>
+                <p className="m-0 max-w-[34em] text-[15px] text-[var(--pa-text-muted)]">
+                  {t("landing.timeIt.wassce")}
+                </p>
+              </div>
+              <TimeIt />
+            </div>
+          </section>
+
+          <section
             id="anatomy"
             aria-label={t("landing.anatomy.label")}
             className="bg-[var(--pa-paper)] text-[var(--pa-on-paper)] [contain-intrinsic-size:auto_900px] [content-visibility:auto]"
@@ -139,24 +157,6 @@ export default function Home() {
               <PlayWhenSeen className="flex min-w-0 flex-[1_1_600px]">
                 <CoachDemo />
               </PlayWhenSeen>
-            </div>
-          </section>
-
-          <section
-            aria-label={t("landing.timeIt.label")}
-            className="border-t border-[var(--pa-ink-800)] bg-[var(--pa-ink-900)] [contain-intrinsic-size:auto_640px] [content-visibility:auto]"
-          >
-            <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-14 px-4 py-[104px] sm:px-8">
-              <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-5">
-                <h2 className={H2}>{t("landing.timeIt.title")}</h2>
-                <p className="m-0 max-w-[30em] text-lg text-[var(--pa-text-soft)]">
-                  {t("landing.timeIt.lede")}
-                </p>
-                <p className="m-0 max-w-[34em] text-[15px] text-[var(--pa-text-muted)]">
-                  {t("landing.timeIt.wassce")}
-                </p>
-              </div>
-              <TimeIt />
             </div>
           </section>
 
