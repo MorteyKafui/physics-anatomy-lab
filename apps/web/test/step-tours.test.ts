@@ -1,0 +1,23 @@
+import { STEPS } from "@pa/engine";
+import "@pa/i18n/tours";
+import { describe, expect, test } from "bun:test";
+
+import { stepTourFor } from "../src/app/lab/step-tours";
+
+// Each practical's step tours (step-tours.ts): every stop it lists has its words, so none is
+// dropped silently, and every step of the reference practical has a tour.
+describe("the simple pendulum's step tours", () => {
+  test.each([...STEPS])("%s has a tour, every stop with a title and a text", (step) => {
+    const stops = stepTourFor("simple-pendulum", step);
+    expect(stops.length).toBeGreaterThan(0);
+    for (const s of stops) {
+      expect(s.title.length).toBeGreaterThan(0);
+      expect(s.text.length).toBeGreaterThan(20);
+      expect(s.target.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+test("a practical without step tours yet has none, so only the screen tour is offered", () => {
+  expect(stepTourFor("ohms-law", "measure")).toEqual([]);
+});

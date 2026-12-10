@@ -89,10 +89,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 
 import {
   benchDescription,
-  BenchStage,
   DragGhost,
   listParts,
-  PartsTray,
   partThe,
   slotPhrase,
   slotsFor,
@@ -110,10 +108,12 @@ import { graphColumnsFor, graphView, headingFor, useGraph } from "./graph-sheet"
 import {
   AnalysePanel,
   ApparatusShelf,
+  BenchStage,
   GraphPanel,
   MeetApparatus,
-  ReadingsTable,
+  PartsTray,
   PendulumWhatIf,
+  ReadingsTable,
   SkillDrill,
   TableBuilder,
 } from "./lazy-panels";
@@ -1177,7 +1177,10 @@ export function LabScreen() {
         }
         main={
           state.step === "analyse" ? (
-            <section className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6">
+            <section
+              data-tour="analyse"
+              className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6"
+            >
               <AnalysePanel
                 triangle={graphShown.triangle}
                 sheet={graphShown.sheet}
@@ -1206,7 +1209,10 @@ export function LabScreen() {
               />
             </section>
           ) : state.step === "plot" ? (
-            <section className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6">
+            <section
+              data-tour="graph"
+              className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6"
+            >
               <GraphPanel
                 state={plot.graph}
                 view={graphShown}
@@ -1230,7 +1236,10 @@ export function LabScreen() {
               />
             </section>
           ) : state.step === "tabulate" ? (
-            <section className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6">
+            <section
+              data-tour="table"
+              className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6"
+            >
               <TableBuilder
                 table={table}
                 shown={shownTable}
@@ -1258,7 +1267,10 @@ export function LabScreen() {
               />
             </section>
           ) : state.step === "measure" && showDrill ? (
-            <section className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6">
+            <section
+              data-tour="drill"
+              className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6"
+            >
               <SkillDrill
                 onDone={() => {
                   markDrillDone();
@@ -1267,7 +1279,10 @@ export function LabScreen() {
               />
             </section>
           ) : state.step === "build" && !shelfDone ? (
-            <section className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6">
+            <section
+              data-tour="shelf"
+              className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6"
+            >
               <ApparatusShelf
                 picked={shelf.picked}
                 wrong={shelf.wrong}
@@ -1278,7 +1293,10 @@ export function LabScreen() {
               />
             </section>
           ) : state.step === "question" ? (
-            <section className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6">
+            <section
+              data-tour="meet"
+              className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6"
+            >
               <MeetApparatus whatParams={WHAT_PARAMS} onDone={() => void finishStep()} />
             </section>
           ) : (
@@ -1392,7 +1410,10 @@ export function LabScreen() {
                   }
                 />
               ) : (
-                <div className="relative z-10 flex flex-col gap-3 self-stretch border border-border bg-surface px-4 py-3 md:absolute md:bottom-5 md:left-6 md:w-[400px] md:self-auto">
+                <div
+                  data-tour="readout"
+                  className="relative z-10 flex flex-col gap-3 self-stretch border border-border bg-surface px-4 py-3 md:absolute md:bottom-5 md:left-6 md:w-[400px] md:self-auto"
+                >
                   <div className="flex items-end gap-6">
                     <div className="flex flex-col">
                       <span className="hidden text-xs text-muted-foreground md:block">
@@ -1419,7 +1440,7 @@ export function LabScreen() {
                     </div>
                   </div>
                   {state.step === "measure" && (
-                    <div className="flex flex-col gap-3">
+                    <div data-tour="length" className="flex flex-col gap-3">
                       <PreciseControl
                         label={t("lab.readout.lengthCm")}
                         value={Number((length * 100).toFixed(1))}
@@ -1452,7 +1473,7 @@ export function LabScreen() {
                     </div>
                   )}
                   {state.step === "measure" && (
-                    <div className="flex flex-wrap gap-2">
+                    <div data-tour="timing" className="flex flex-wrap gap-2">
                       <Button onClick={() => void (running ? stop() : start())}>
                         {running ? t("lab.readout.stop") : t("lab.readout.start")}
                       </Button>
@@ -1804,6 +1825,7 @@ export function LabScreen() {
                 </h2>
                 <p className="text-soft">{t("experiments.simple-pendulum.predict.text")}</p>
                 <div
+                  data-tour="predict"
                   className="flex flex-col gap-2"
                   role="group"
                   aria-label={t("experiments.simple-pendulum.predict.title")}
@@ -1846,7 +1868,7 @@ export function LabScreen() {
                   {t("experiments.simple-pendulum.check.title")}
                 </h2>
                 <p className="text-soft">{t("experiments.simple-pendulum.check.why")}</p>
-                <div className="flex flex-col gap-2">
+                <div data-tour="checks" className="flex flex-col gap-2">
                   {checks.map(([key, ok], i) => (
                     <CheckItem key={key} n={i + 1} state={ok ? "done" : "current"}>
                       {t(`experiments.simple-pendulum.check.${key}`)}
@@ -1987,6 +2009,7 @@ export function LabScreen() {
                 </p>
                 {state.step === "report" && (
                   <Link
+                    data-tour="report"
                     href={`/lab/${E.id}/report`}
                     className="flex h-9 items-center self-start bg-primary px-3 text-sm font-semibold text-primary-foreground hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
                   >

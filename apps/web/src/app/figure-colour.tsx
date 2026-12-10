@@ -1,6 +1,6 @@
 "use client";
 
-import { setFigureColour, storedFigureColour } from "@pa/ui";
+import { setFigureColour, storedFigureColour } from "@pa/ui/materials";
 import { useEffect } from "react";
 
 /**

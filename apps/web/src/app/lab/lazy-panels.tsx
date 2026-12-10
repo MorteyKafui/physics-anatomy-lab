@@ -69,3 +69,11 @@ export const ReadingsTable = lazyPanel(
   () => import("./readings-table").then((m) => m.ReadingsTable),
   false,
 );
+
+// The bench and the parts tray: from Predict on, not on the first screen (Question), so they load
+// when a step first shows the bench, keeping the lab inside its JavaScript budget.
+export const BenchStage = lazyPanel(() => import("./bench-stage").then((m) => m.BenchStage));
+export const PartsTray = lazyPanel(() => import("./bench-stage").then((m) => m.PartsTray), false);
+
+// The exam's clock bar and its hand-in dialog, only in exam mode.
+export const ExamBar = lazyPanel(() => import("./exam/bar").then((m) => m.ExamBar), false);

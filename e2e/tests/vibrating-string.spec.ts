@@ -30,7 +30,7 @@ async function show(page: Page, tab: "Change" | "See" | "Readings" | "Try this" 
 
 test.beforeEach(async ({ page }) => {
   // The first-run tour has its own tests (simulation-tour.spec.ts); here it has been seen.
-  await page.addInitScript(() => window.localStorage.setItem("pa.sim.tour", "1"));
+  await page.addInitScript(() => window.localStorage.setItem("pa.sim.tour:vibrating-string", "1"));
   await page.goto(SIM);
   await expect(page.getByRole("heading", { level: 1, name: /Vibrating string/ })).toBeVisible();
 });
@@ -184,7 +184,7 @@ test("on a phone the panel is a bottom sheet with tabs, and the notice can be pu
 test("with reduced motion the apparatus is drawn still", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
-  await page.addInitScript(() => window.localStorage.setItem("pa.sim.tour", "1"));
+  await page.addInitScript(() => window.localStorage.setItem("pa.sim.tour:vibrating-string", "1"));
   await page.goto(SIM);
   await expect(page.getByText("Your device asks for reduced motion")).toBeVisible();
   await page.getByRole("button", { name: "Strike the fork" }).click();

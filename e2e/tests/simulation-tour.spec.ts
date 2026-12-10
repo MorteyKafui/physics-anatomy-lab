@@ -4,12 +4,14 @@ import { WEB } from "../playwright.config";
 // The simulation screen's first-run tour (Tour.dc.html's look): offered once, skippable,
 // replayable from Help, the same on a phone.
 const SIM = `${WEB}/simulations/vibrating-string`;
+// The vibrating string's own words for each stop (sim.tour.vibrating-string.*); Help keeps the
+// screen's.
 const STOPS = [
-  "This is the apparatus",
-  "Change one thing",
-  "See the hidden physics",
-  "Slow it down",
-  "Watch the graph",
+  "The sonometer",
+  "Load, length, wire and fork",
+  "See the standing wave",
+  "Slow time down",
+  "The note against 1/l",
   "Help",
 ];
 

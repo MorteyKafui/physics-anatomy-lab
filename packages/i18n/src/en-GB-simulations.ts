@@ -84,6 +84,21 @@ export const enGBSimulations = {
   "sim.tour.graph.text": "The graph follows every change. The red point is where you are now.",
   "sim.tour.help.title": "Help",
   "sim.tour.help.text": "This tour again, and the keyboard keys. Help works offline.",
+  "sim.tour.vibrating-string.apparatus.title": "The sonometer",
+  "sim.tour.vibrating-string.apparatus.text":
+    "A steel wire over two bridges on a hollow box. Drag the movable bridge to change the length between them, or click the box to strike the fork and press it on the lid. The arrow keys move the bridge 1 mm at a time.",
+  "sim.tour.vibrating-string.change.title": "Load, length, wire and fork",
+  "sim.tour.vibrating-string.change.text":
+    "More load stretches the wire harder and raises its note; so does a shorter length or a thinner wire. Strike the fork, or pluck the wire, to hear it.",
+  "sim.tour.vibrating-string.see.title": "See the standing wave",
+  "sim.tour.vibrating-string.see.text":
+    "Switch on the standing wave, enlarged, with its nodes (N) and antinodes (A), or the two waves running each way that make it.",
+  "sim.tour.vibrating-string.time.title": "Slow time down",
+  "sim.tour.vibrating-string.time.text":
+    "At real time the wire is a blur, as in a lab. Choose 1/100 or 1/1000, then strike the fork and watch the standing wave form and fade.",
+  "sim.tour.vibrating-string.graph.title": "The note against 1/l",
+  "sim.tour.vibrating-string.graph.text":
+    "The line is the wire's lowest note at every length, for this wire and load; the red point is your set-up. When the point's note matches the fork, the wire resonates and the rider is thrown off.",
 
   // ---------- the Simulations page (Simulations.dc.html) ----------
   "page.title": "Simulations",
