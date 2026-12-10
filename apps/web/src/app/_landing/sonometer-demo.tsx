@@ -5,7 +5,7 @@ import "@pa/i18n/landing";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
 
 import { SonometerFigure } from "./sonometer-figure";
-import { SONOMETER_MU, SONOMETER_SETUP, SONOMETER_START, sonometerAt } from "./simulations";
+import { SONOMETER_MU, SONOMETER_SETUP, SONOMETER_START, sonometerAt } from "./simulation-setups";
 import { stillPage } from "./use-lite";
 
 /** The slider's step: the millimetre the sonometer's metre scale reads. */

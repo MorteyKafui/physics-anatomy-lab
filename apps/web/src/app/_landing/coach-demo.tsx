@@ -3,7 +3,7 @@ import { benchPeriod, simplePendulum } from "@pa/experiments";
 import { t } from "@pa/i18n";
 import "@pa/i18n/landing";
 
-import { CoachStage } from "./coach-stage";
+import { CoachSlot } from "./coach-slot";
 
 const G = 9.81;
 const { swings, stopwatch } = simplePendulum;
@@ -80,7 +80,7 @@ export function CoachDemo() {
       role="img"
       aria-label={t("landing.coach.figure", { slip: demo.slip, fixed: demo.fixed })}
     >
-      <CoachStage
+      <CoachSlot
         data={{
           window: t("landing.coach.window"),
           record: t("landing.coach.record"),
