@@ -297,7 +297,7 @@ export function SonometerFigure(props: SonometerFigureProps) {
         ? (blur || p.still
             ? `<path class="sn-blur" d="${pathOf([...up, ...down.slice().reverse()].map(at3), true)}"/>`
             : "") +
-          `<path class="iso-line" data-tone="lo" d="${pathOf(up.map(at3))}${pathOf(down.map(at3))}"/>`
+          `<path class="iso-line sn-env" data-tone="lo" d="${pathOf(up.map(at3))}${pathOf(down.map(at3))}"/>`
         : "";
       const wire =
         blur && peak > 0.35

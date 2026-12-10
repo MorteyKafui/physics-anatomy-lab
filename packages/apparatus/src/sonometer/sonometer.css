@@ -126,10 +126,16 @@
   inset: 0;
   pointer-events: none;
 }
+/* The standing wave is what the visitor watches: drawn in the waves colour, a clear band and a
+   firm outline, so it reads on the wood of the real-colour box and on the line drawing alike. */
 .sn-blur {
-  fill: var(--anatomy-strong);
-  fill-opacity: 0.16;
+  fill: var(--pa-topic-waves, var(--anatomy-strong));
+  fill-opacity: 0.3;
   stroke: none;
+}
+.iso-line.sn-env[data-tone] {
+  stroke: var(--pa-topic-waves, var(--anatomy-strong));
+  stroke-width: 1.4;
 }
 .sn-node {
   fill: var(--sn-void);
@@ -142,6 +148,14 @@
   font-size: 8px;
   fill: var(--anatomy-strong);
   text-anchor: middle;
+}
+/* N and A sit over the wood: a dark halo keeps them legible. */
+.sn-tag {
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--pa-ink-950, #0d0d0d);
+  stroke-width: 2.4px;
+  stroke-linejoin: round;
 }
 .sn-letter {
   font-weight: 600;
