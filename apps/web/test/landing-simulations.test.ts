@@ -5,10 +5,10 @@ import { SONOMETER_SETUP as FIGURE } from "@pa/apparatus/sonometer";
 import {
   firstTubeResonance,
   SONOMETER_SETUP,
-  SIMULATIONS,
   SONOMETER_START,
   sonometerAt,
-} from "../src/app/_landing/simulations";
+} from "../src/app/_landing/simulation-setups";
+import { SIMULATIONS } from "../src/app/_landing/simulations";
 
 // The numbers the approved board (design/mockups/LandingSimulations.dc.html) prints, which the
 // page must compute from @pa/physics rather than type in.
