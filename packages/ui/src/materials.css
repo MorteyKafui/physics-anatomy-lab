@@ -192,6 +192,71 @@
     --anatomy-lit-shade: #c9cfd5;
   }
 
+  /* Cream vitreous enamel: meter dials, ceramic resistor formers. */
+  & [data-material="enamel"] {
+    --anatomy-paper: #efe8d6;
+    --anatomy-face: #efe8d6;
+    --anatomy-top: #f7f2e4;
+    --anatomy-shade-0: #c9c0a8;
+    --anatomy-shade-1: #d6ceb8;
+    --anatomy-shade-2: #e3dcc7;
+    --anatomy-shade-3: #ebe4d0;
+    --anatomy-lo: #3b372e;
+    --anatomy-faint: #a59d88;
+    --anatomy-mid: #26231d;
+    --anatomy-hi: #111111;
+    --anatomy-lit-top: #fbf8ee;
+    --anatomy-lit-shade: #ebe4d0;
+    --anatomy-dot: #111111;
+  }
+
+  /* Red moulded plastic: the insulated caps of + terminals. */
+  & [data-material="red-plastic"] {
+    --anatomy-paper: #b3261e;
+    --anatomy-face: #b3261e;
+    --anatomy-top: #d63a2f;
+    --anatomy-shade-0: #6e140f;
+    --anatomy-shade-1: #861a14;
+    --anatomy-shade-2: #9e2019;
+    --anatomy-shade-3: #b3261e;
+    --anatomy-lo: #4a0d09;
+    --anatomy-faint: #c9473d;
+    --anatomy-mid: #3a0a07;
+    --anatomy-hi: #220503;
+    --anatomy-lit-top: #e4574b;
+    --anatomy-lit-shade: #b3261e;
+  }
+
+  /* The printed steel jacket of a dry cell, a plain deep blue. */
+  & [data-material="cell-jacket"] {
+    --anatomy-paper: #23407a;
+    --anatomy-face: #23407a;
+    --anatomy-top: #3358a0;
+    --anatomy-shade-0: #12224a;
+    --anatomy-shade-1: #192d5c;
+    --anatomy-shade-2: #2a4d8f;
+    --anatomy-shade-3: #23407a;
+    --anatomy-lo: #0b1530;
+    --anatomy-faint: #c9a43a;
+    --anatomy-mid: #0a1228;
+    --anatomy-hi: #050a18;
+    --anatomy-lit-top: #4369b3;
+    --anatomy-lit-shade: #2a4d8f;
+  }
+
+  /* Bare constantan resistance wire, wound or stretched: a copper-nickel silver. */
+  & [data-material="constantan"] :is(.iso-line) {
+    stroke: #8f8a80;
+  }
+
+  /* Connecting leads: red for the + side, black for the rest, in PVC insulation. */
+  & [data-material="lead-red"] .pa-lead {
+    stroke: #c62828;
+  }
+  & [data-material="lead-black"] .pa-lead {
+    stroke: #26282c;
+  }
+
   /* Cotton thread. */
   & [data-material="thread"] :is(.pa-thread, .iso-line) {
     stroke: #d8ccae;
