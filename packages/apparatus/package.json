@@ -10,7 +10,8 @@
     "./sonometer.css": "./src/sonometer/sonometer.css",
     "./figure.css": "./src/figure.css",
     "./shelf-art": "./src/shelf-art.ts",
-    "./pendulum-bench": "./src/pendulum-bench.tsx"
+    "./pendulum-bench": "./src/pendulum-bench.tsx",
+    "./ohms-law-figure": "./src/ohms-law-figure.tsx"
   },
   "scripts": {
     "lint": "eslint .",

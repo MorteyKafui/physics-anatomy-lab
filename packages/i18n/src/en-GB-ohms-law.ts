@@ -29,6 +29,26 @@ export const enGBOhmsLaw = {
     "From Q, the jockey cuts out the length JQ, so the current falls as you move it further from P, and the lengths in your table no longer mean what the question says. Take the lead to P.",
   "findings.ohmsLaw.jockeyToQ.demonstrate":
     "P is the end of the wire joined to the key. The jockey's lead starts there, so PJ is the length it cuts out.",
+  "findings.ohmsLaw.lead.shortCircuit.title": "That lead joins the cell's + straight to its −",
+  "findings.ohmsLaw.lead.shortCircuit.detail":
+    "Current would run round that lead and nothing else: a short circuit, which flattens the cells and heats the leads. The lab will not let you close the key like this. Take the lead off.",
+  "findings.ohmsLaw.lead.shortCircuit.demonstrate":
+    "Every path from the cell's + back to its − must pass through R, the ammeter and the wire, or through the voltmeter.",
+  "findings.ohmsLaw.lead.ammeterAcrossCell.title":
+    "The ammeter goes between R and Q, not to the cell",
+  "findings.ohmsLaw.lead.ammeterAcrossCell.detail":
+    "An ammeter goes in series, one link in the chain the current flows round: from R into its + terminal, and from its − terminal to Q. Its resistance is tiny, so joined to the cell it would carry far too much current.",
+  "findings.ohmsLaw.lead.ammeterAcrossCell.demonstrate":
+    "Look at the diagram: A sits on the top line, between R and the end Q of the wire.",
+  "findings.ohmsLaw.lead.voltmeterInSeries.title": "The voltmeter goes across the cell",
+  "findings.ohmsLaw.lead.voltmeterInSeries.detail":
+    "A voltmeter measures the p.d. between two points, so its two leads go either side of what it measures: here the cell, + to + and − to −. In the loop, its high resistance would stop the current.",
+  "findings.ohmsLaw.lead.voltmeterInSeries.demonstrate":
+    "In the diagram V hangs beside the cell: one lead to each of the cell's terminals.",
+  "findings.ohmsLaw.lead.notInDiagram.title": "That lead is not in the diagram",
+  "findings.ohmsLaw.lead.notInDiagram.detail":
+    "Those two terminals are not joined in the circuit diagram. Take the lead off, then follow the diagram from the cell's + terminal round to its −.",
+  "findings.ohmsLaw.lead.notInDiagram.demonstrate": "The lit terminals show the next lead to join.",
   "findings.ohmsLaw.wiringWrong.title": "The circuit does not match the diagram",
   "findings.ohmsLaw.wiringWrong.detail":
     "{terminals} terminals are joined to the wrong places. The lit terminals are the ones to check against the circuit diagram.",
