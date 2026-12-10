@@ -33,6 +33,7 @@ export function OhmsLawBenchStage({
   figure,
   wiring,
   chosen,
+  cue,
   onChoose,
   onJoin,
   onCancel,
@@ -42,6 +43,8 @@ export function OhmsLawBenchStage({
   wiring: boolean;
   /** The terminal chosen as a lead's first end. */
   chosen: Terminal | undefined;
+  /** The terminal the coach points to next (Auto, or Show me): marked as the current step. */
+  cue?: Terminal | undefined;
   onChoose: (t: Terminal) => void;
   onJoin: (a: Terminal, b: Terminal) => void;
   onCancel: () => void;
@@ -112,6 +115,7 @@ export function OhmsLawBenchStage({
                 data-terminal-button={x}
                 aria-label={terminalName(x)}
                 aria-pressed={chosen === x}
+                aria-current={cue === x ? "step" : undefined}
                 onPointerDown={(e) => startDrag(x, e)}
                 onClick={() => {
                   if (!dragged.current) onChoose(x);

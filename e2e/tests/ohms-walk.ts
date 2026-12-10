@@ -25,12 +25,50 @@ export const serious = async (page: Page) => {
 
 export const terminal = (page: Page, t: string) => page.locator(`[data-terminal-button="${t}"]`);
 
+/** Everything the practical needs, as the shelf names it. */
+export const APPARATUS = [
+  "cells",
+  "key",
+  "resistor",
+  "ammeter",
+  "voltmeter",
+  "wire",
+  "jockey",
+  "leads",
+];
+
+/** Build starts at the apparatus shelf: take every part the circuit needs, then start wiring. */
+export async function pickApparatus(page: Page) {
+  for (const p of APPARATUS) {
+    const tile = page.locator(`[data-shelf="${p}"]`);
+    await tile.click();
+    await expect(tile).toHaveAttribute("aria-pressed", "true");
+  }
+  await page.getByRole("button", { name: "Start wiring" }).click();
+  await expect(terminal(page, "cell+")).toBeVisible();
+}
+
+/** The jockey's position, typed as a student does: PJ in centimetres, then Enter. */
+export const pjBox = (page: Page) => page.getByRole("textbox", { name: "Jockey position, PJ" });
+export async function setPJ(page: Page, cm: number) {
+  await pjBox(page).fill(String(cm));
+  await pjBox(page).press("Enter");
+  await expect(pjBox(page)).toHaveValue(cm.toFixed(1));
+}
+
+/** The readings taken so far, from the readings table, one row each ("No contact", "40.0", …). */
+export async function readingPlaces(page: Page) {
+  return page.locator("[data-readings-table] tbody tr td:first-child").allTextContents();
+}
+
 /**
  * Join each pair of terminals, as a student does: one lead, then wait to see it in the list of
  * leads before the next. Each join is saved before the screen shows it, so pressing on (or
  * pressing "Finish building") before the last lead shows checks the circuit without it.
  */
 export async function wire(page: Page, leads: [string, string][]) {
+  // At the start of Build the shelf comes first.
+  if (await page.locator("[data-shelf]").first().isVisible()) await pickApparatus(page);
   const drawn = page.getByRole("button", { name: /^Remove the lead from / });
   for (const [a, b] of leads) {
     const before = await drawn.count();

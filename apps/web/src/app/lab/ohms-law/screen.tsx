@@ -318,7 +318,18 @@ export function OhmsLawScreen() {
       : OHMS_LAW_APPARATUS;
   // The next lead: lit at Auto, or when the coach is asked to show it.
   const upNext = nextLead(bench.leads);
-  const shown = demo ?? (building && apparatusAuto && !from ? upNext : undefined);
+  const guideLead = demo ?? (building && apparatusAuto ? upNext : undefined);
+  const shown = from ? undefined : guideLead;
+  // The terminal to press next: the lead's first end, then, once it is chosen, the other.
+  const cueTerminal = guideLead
+    ? !from
+      ? guideLead[0]
+      : from === guideLead[0]
+        ? guideLead[1]
+        : from === guideLead[1]
+          ? guideLead[0]
+          : undefined
+    : undefined;
   const wrongNow = wrongLeadsOf(bench.leads);
   const lit: Terminal[] = from ? TERMINALS.filter((x) => x !== from) : shown ? [...shown] : wrong;
   const keySeconds = Math.round(
@@ -936,6 +947,7 @@ export function OhmsLawScreen() {
         }}
         wiring={building}
         chosen={from}
+        cue={cueTerminal}
         onChoose={choose}
         onJoin={(a, b) => void join(a, b)}
         onCancel={() => setFrom(undefined)}
