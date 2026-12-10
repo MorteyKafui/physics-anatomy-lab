@@ -187,9 +187,7 @@ const terminals = {};
 
 // ---------- the bench ----------
 {
-  const grain = [-60, 60]
-    .map((x) => k.lineOnTop([x, TOP.y], [x, TOP.y + TOP.d], 0, P))
-    .join("");
+  const grain = [-60, 60].map((x) => k.lineOnTop([x, TOP.y], [x, TOP.y + TOP.d], 0, P)).join("");
   slab(
     "bench",
     "stand.top",
@@ -524,7 +522,10 @@ const PLUG = (() => {
   R.put({
     name: "plug.taper",
     at: [px, py, 12],
-    svg: `<g data-material="brass">` + S(G.solidOf(brass, F, P, { steps: 14 }), { tone: "mid" }) + `</g>`,
+    svg:
+      `<g data-material="brass">` +
+      S(G.solidOf(brass, F, P, { steps: 14 }), { tone: "mid" }) +
+      `</g>`,
     slot: "plug",
     part: "plug",
     piece: pieceOf("plug"),
@@ -781,7 +782,13 @@ for (const [part, g] of [
 // ---------- settle, then write the items ----------
 A.settle(R, P);
 R.items.sort((a, b) => a.key - b.key);
-if (process.argv.includes("--sizes")) console.log(R.items.map((i) => [i.svg.length, i.name]).sort((a, b) => b[0] - a[0]).slice(0, 14));
+if (process.argv.includes("--sizes"))
+  console.log(
+    R.items
+      .map((i) => [i.svg.length, i.name])
+      .sort((a, b) => b[0] - a[0])
+      .slice(0, 14),
+  );
 
 const pt = (p) => at(p).map(round);
 const vec = (d) => k.axisVector(P, d).map((v) => round(v * 1000) / 1000);
