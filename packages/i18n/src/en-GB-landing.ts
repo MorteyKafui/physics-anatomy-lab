@@ -37,6 +37,42 @@ export const enGBLanding = {
   "landing.sim.vibrating-string.title": "Vibrating string",
   "landing.sim.resonance-tube.title": "Resonance tube",
   "landing.sim.helmholtz-resonator.title": "Singing flask",
+  "landing.sim.vibrating-string.line": "Tighten the wire, hear the note climb.",
+  "landing.sim.resonance-tube.line":
+    "Find where the air in the tube booms: at {length} cm for a {fork} Hz fork.",
+  "landing.sim.helmholtz-resonator.line": "Add water and the flask's note climbs.",
+  "landing.sim.vibrating-string.alt":
+    "The Anatomy figure of a sonometer: a hollow sounding box with two sound holes and a metre scale, a hitch pin, fixed and wedge bridges, the steel wire with a paper rider, a pulley with a hanger of slotted masses, and a tuning fork",
+  "landing.sim.resonance-tube.alt":
+    "The Anatomy figure of a resonance tube: a 1 m glass tube clamped to a retort stand beside a metre rule, a reservoir on a ring joined by rubber tubing, a tuning fork over the mouth and a thermometer",
+  "landing.sim.helmholtz-resonator.alt":
+    "The Anatomy figure of a Helmholtz resonator: a round-bottom flask with water on a cork ring, held at the neck by a clamp, a loudspeaker above the mouth, a sound-level meter, a signal generator and a measuring cylinder",
+
+  "landing.sims.label": "Simulations",
+  "landing.sims.eyebrow": "Simulations",
+  "landing.sims.title": "Or just play with the physics.",
+  "landing.sims.lede":
+    "Not every question needs a practical. Open a simulation, move anything, and watch the physics answer: on apparatus that looks like the real thing, with the sound it really makes.",
+  "landing.sims.reason.apparatus.title": "Real apparatus",
+  "landing.sims.reason.apparatus.body":
+    "A sonometer, a resonance tube, a flask, drawn part by part as you'd find them in a school lab.",
+  "landing.sims.reason.invisible.title": "See the invisible",
+  "landing.sims.reason.invisible.body":
+    "Slow time down a thousand times and watch the standing wave on a wire, or the air moving in a tube.",
+  "landing.sims.reason.hear.title": "Hear it",
+  "landing.sims.reason.hear.body":
+    "Every change sounds as it would in the lab: the note climbs as the wire tightens.",
+  "landing.sims.reason.unmarked.title": "Nothing marked",
+  "landing.sims.reason.unmarked.body":
+    "No steps and no score. When you want the marked version, the practicals are a click away.",
+  "landing.sims.open": "Open the simulations",
+  "landing.sims.cards": "The simulations",
+  "landing.sims.figure":
+    "A sonometer: a steel wire over two bridges on a hollow sounding box, pulled tight by a hanger of slotted masses. The slider below moves the bridge; the wire's standing wave is drawn slowed down and enlarged.",
+  "landing.sims.length": "Length between the bridges",
+  "landing.sims.lengthValue": "{length} cm",
+  "landing.sims.soundHint": "Sound plays only after you touch the slider",
+  "landing.sims.readout": "f₁ = {frequency} Hz · v = {speed} m/s",
   "landing.nav.open": "Open the lab",
 
   "landing.timeIt.label": "Time a pendulum",
