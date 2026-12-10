@@ -781,7 +781,7 @@ Every practical is built to the simple pendulum's standard, one pull request at 
 1. **Physics model.** The equations live in `packages/physics`, tested against the analytic result and the independent Python model in `validation/`; a physics reviewer approves them. Every number a student sees comes from here.
 2. **Experiment definition.** `packages/experiments` holds the parts, the slots they go in, the readings, the mistakes the coach watches for, the safe failures and the WASSCE marking.
 3. **Apparatus figure.** Drawn with the Anatomy kit in `packages/apparatus/figures/<id>/build.mjs`, which writes the figure's art module; `node build.mjs --audit` must pass. Every part has a real material (`packages/ui` materials.css), a soft contact shadow, an exploded pose and a single-part view for its card.
-4. **The lab, in the shared lab frame.** Ten steps: Question, Predict, Build, Check, Measure, Tabulate, Plot, Analyse, Conclude, Report. The frame brings the spoken coach, captions, help levels, snapshots, pause and speed, uncertainties, What if and exam mode to every practical.
+4. **The lab, in the shared lab frame.** Ten steps: Question, Predict, Build, Check, Measure, Tabulate, Plot, Analyse, Conclude, Report. The frame brings the spoken coach, captions, help levels, snapshots, pause and speed, uncertainties, What if and exam mode to every practical. The practical lists a short tour for each step, in its own words (\step-tours.ts\), offered the first time a student reaches the step and kept in Help.
 5. **Meet the apparatus and the shelf.** Part cards (real look, taken apart, purpose, handling, least count, diagram symbol) and an apparatus shelf that also holds things the practical does not need.
 6. **The bench.** Real colour by default, the line drawing a switch away, zoom and pan, precise controls and skill drills before first use.
 7. **Proof.** End-to-end tests including an automated beginner run from Question to Report on Auto, accessibility checks, and the budgets (the shell at most 200 KB of JavaScript, the lab at most 160 KB more, the offline pack at most 3 MB); screenshots from the browser in the pull request.
@@ -794,7 +794,7 @@ Simulations follow the same rules as practicals but have no steps, marks, coach 
 
 1. **Physics model** in `packages/physics`, with its Python twin and a reviewer, as for a practical.
 2. **Figure.** The Anatomy kit's build (`packages/apparatus/figures/<id>/build.mjs --module`) writes the still art; a React live layer moves its parts and draws the hidden physics (the standing wave, the moving air) as switchable layers. Parts carry real materials.
-3. **The shared simulation screen.** Sliders with typed values, play, pause and slow motion, layers, live readouts and graph, synthesised sound that works offline, a snapshot, a share link, a first-run tour, zoom and pan, and a link to the related practical.
+3. **The shared simulation screen.** Sliders with typed values, play, pause and slow motion, layers, live readouts and graph, synthesised sound that works offline, a snapshot, a share link, a first-run tour, zoom and pan (the tour in the simulation's own words), and a link to the related practical.
 4. **Catalogue and pictures.** The simulation joins the catalogue, the Simulations page and the topic menus; its card picture is captured in real colour with `node packages/apparatus/scripts/card-svg.mjs --only=<id>`.
 5. **Proof.** An end-to-end spec for its settings, keyboard, offline use and phone layout, and the accessibility check.
 
