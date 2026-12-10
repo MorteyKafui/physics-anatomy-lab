@@ -221,7 +221,8 @@ export function FigureViewport({ children, words, className, style }: FigureView
         <button
           type="button"
           className={cn(button, "font-mono tabular-nums")}
-          aria-label={words.fit}
+          // The name starts with what the button shows (WCAG 2.5.3): "100%, show it all".
+          aria-label={`${Math.round(view.s * 100)}%, ${words.fit.toLowerCase()}`}
           onClick={() => setView({ s: 1, x: 0, y: 0 })}
         >
           {Math.round(view.s * 100)}%
