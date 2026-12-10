@@ -214,3 +214,38 @@ export function keyIntervalsAt(b: CircuitBench, at: number): KeyInterval[] {
   if (last) intervals[intervals.length - 1] = { ...last, to: t };
   return intervals;
 }
+
+/**
+ * Several actions done one after another (the coach's "Fix it for me"), each decided against the
+ * bench as the ones before it left it, not against the bench before them all: swapping a meter's
+ * leads with the key open is safe, though each new lead beside the old ones would short the cell.
+ * Returns the events of the actions that were allowed, in order, and any refusal.
+ */
+export function decideSequence(
+  b: CircuitBench,
+  commands: readonly BenchCommand[],
+  at: number,
+): { events: NewEvent[]; refused: BenchRefusal[] } {
+  const events: NewEvent[] = [];
+  const refused: BenchRefusal[] = [];
+  let now = b;
+  for (const command of commands) {
+    const d = decideBench(now, command);
+    if (!d.ok) {
+      refused.push(d.reason);
+      continue;
+    }
+    for (const e of d.events) {
+      events.push(e);
+      now = benchProjection.apply(now, {
+        ...e,
+        id: `sequence-${events.length}`,
+        attemptId: "sequence",
+        seq: 0,
+        device: "sequence",
+        at,
+      } as LabEvent);
+    }
+  }
+  return { events, refused };
+}

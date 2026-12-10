@@ -4,6 +4,7 @@ import { emphasis, enGB, hasMessage, t } from "../src";
 import { enGBConvergingLens } from "../src/converging-lens";
 import { enGBMethodOfMixtures } from "../src/method-of-mixtures";
 import { enGBOhmsLaw } from "../src/ohms-law";
+import { enGBOhmsLawPages } from "../src/ohms-law-pages";
 import { enGBLanding } from "../src/landing";
 
 describe("t", () => {
@@ -37,6 +38,7 @@ describe("the en-GB messages", () => {
   const entries = [
     ...Object.entries(enGB),
     ...Object.entries(enGBOhmsLaw),
+    ...Object.entries(enGBOhmsLawPages),
     ...Object.entries(enGBConvergingLens),
     ...Object.entries(enGBMethodOfMixtures),
   ];

@@ -146,7 +146,7 @@ function disc(part, name, F, s0, s1, r, style, { extra = "", inner = "" } = {}) 
     part,
     name,
     G.pointOf(F, (s0 + s1) / 2, 0, 0),
-    S(G.disc(s0, s1, r, F, P), { ...style, inner }) + extra,
+    S(G.disc(s0, s1, r, F, P, { steps: r < 4 ? 16 : 28 }), { ...style, inner }) + extra,
     [A.disc(F, s0, s1, r, { name })],
   );
 }
@@ -166,7 +166,7 @@ function prism(part, name, F, poly, s0, s1, style, { extra = "", ref } = {}) {
  */
 function terminal(part, name, u, x, z, cap) {
   const [wx, wy] = W(u, x, 0);
-  cyl(part, `${name}.stud`, wx, wy, 1.6, z, 3, { tone: "mid" }, { steps: 14 });
+  cyl(part, `${name}.stud`, wx, wy, 1.6, z, 3, { tone: "mid" }, { steps: 10 });
   const r = cap === "brass" ? 3.4 : 4.2;
   const h = cap === "brass" ? 4.2 : 6.4;
   put(
@@ -174,8 +174,8 @@ function terminal(part, name, u, x, z, cap) {
     `${name}.cap`,
     [wx, wy, z + 3 + h / 2],
     `<g data-material="${cap === "red" ? "red-plastic" : cap === "black" ? "black-plastic" : "brass"}">` +
-      S(k.cylinder(wx, wy, r, z + 3, h, P, 24, 0.4), { tone: "mid" }) +
-      Ln(k.knurl(wx, wy, r, z + 3.4, z + 3 + h - 0.6, 22, P), { tone: "lo" }) +
+      S(k.cylinder(wx, wy, r, z + 3, h, P, 16, 0.4), { tone: "mid" }) +
+      Ln(k.knurl(wx, wy, r, z + 3.4, z + 3 + h - 0.6, 12, P), { tone: "lo" }) +
       `</g>`,
     [A.cylinder(wx, wy, r, z + 3, h, { name: `${name}.cap` })],
   );
@@ -187,7 +187,7 @@ const terminals = {};
 
 // ---------- the bench ----------
 {
-  const grain = [-120, -40, 40, 120]
+  const grain = [-60, 60]
     .map((x) => k.lineOnTop([x, TOP.y], [x, TOP.y + TOP.d], 0, P))
     .join("");
   slab(
@@ -340,13 +340,13 @@ const JOCKEY = (() => {
   const handle = [
     [z0, 3.4],
     [z0 + 30, 4.2],
-    [z0 + 33, 3.6, 1],
-    [z0 + 34, 2.6, 1],
+    [z0 + 33, 3.6],
+    [z0 + 34, 2.6],
   ];
   const HF = G.frameAlong([wx, wy, 0], [0, 0, 1]);
   svg.push(
     `<g data-material="black-plastic">` +
-      S(G.solidOf(handle, HF, P), { tone: "mid" }) +
+      S(G.solidOf(handle, HF, P, { steps: 18 }), { tone: "mid" }) +
       Ln(
         [z0 + 8, z0 + 14, z0 + 20]
           .map((z) => G.arcOf(HF, z, 3.4 + (0.8 * (z - z0)) / 30, P))
@@ -430,6 +430,7 @@ R.put({
             ],
             F,
             P,
+            { steps: 24 },
           ),
           {
             tone: "mid",
@@ -456,7 +457,7 @@ R.put({
       `cells.cap-${i}`,
       G.pointOf(F, CELL_L + gap / 2, 0, 0),
       `<g data-material="brass">` +
-        S(G.disc(CELL_L, CELL_L + gap, 2.6, F, P), { tone: "mid" }) +
+        S(G.disc(CELL_L, CELL_L + gap, 2.6, F, P, { steps: 16 }), { tone: "mid" }) +
         `</g>`,
       [A.disc(F, CELL_L, CELL_L + gap, 2.6, { name: `cells.cap-${i}` })],
     );
@@ -515,15 +516,15 @@ const PLUG = (() => {
   const head = [
     [17, 5.5],
     [24, 5.5],
-    [27, 4.2, 1],
-    [28, 2.4, 1],
+    [27, 4.2],
+    [28, 2.4],
   ];
   // The taper and the head are two items: the taper sits down in the gap, between the blocks,
   // and the head on top of them, so each is drawn in its own place in depth.
   R.put({
     name: "plug.taper",
     at: [px, py, 12],
-    svg: `<g data-material="brass">` + S(G.solidOf(brass, F, P), { tone: "mid" }) + `</g>`,
+    svg: `<g data-material="brass">` + S(G.solidOf(brass, F, P, { steps: 14 }), { tone: "mid" }) + `</g>`,
     slot: "plug",
     part: "plug",
     piece: pieceOf("plug"),
@@ -535,8 +536,8 @@ const PLUG = (() => {
     at: [px, py, 22],
     svg:
       `<g data-material="black-plastic">` +
-      S(G.solidOf(head, F, P), { tone: "mid" }) +
-      Ln(k.knurl(px, py, 5.5, 18, 23.4, 24, P), { tone: "lo" }) +
+      S(G.solidOf(head, F, P, { steps: 18 }), { tone: "mid" }) +
+      Ln(k.knurl(px, py, 5.5, 18, 23.4, 10, P), { tone: "lo" }) +
       `</g>`,
     slot: "plug",
     part: "plug",
@@ -577,12 +578,12 @@ const PLUG = (() => {
   const back = [];
   {
     const turns = 22;
-    const steps = turns * 14;
+    const steps = turns * 10;
     let run = [];
     let near = null;
     for (let i = 0; i <= steps; i++) {
       const s = (len * i) / steps;
-      const a = (i / 14) * 2 * Math.PI;
+      const a = (i / 10) * 2 * Math.PI;
       const p = G.pointOf(F, s, 5.6, a);
       const n = [
         Math.cos(a) * F.u[0] + Math.sin(a) * F.v[0],
@@ -780,6 +781,7 @@ for (const [part, g] of [
 // ---------- settle, then write the items ----------
 A.settle(R, P);
 R.items.sort((a, b) => a.key - b.key);
+if (process.argv.includes("--sizes")) console.log(R.items.map((i) => [i.svg.length, i.name]).sort((a, b) => b[0] - a[0]).slice(0, 14));
 
 const pt = (p) => at(p).map(round);
 const vec = (d) => k.axisVector(P, d).map((v) => round(v * 1000) / 1000);
@@ -796,11 +798,13 @@ const MATERIAL = {
   plug: undefined,
 };
 
+/** One decimal of a drawing unit is finer than a pixel at any zoom the lab offers. */
+const tidy = (svg) => svg.replace(/(\d+\.\d)\d+/g, "$1");
 const items = R.items.map((item) => ({
   part: item.part,
   ...(item.slot ? { slot: item.slot } : {}),
   key: round(item.key),
-  svg: item.svg,
+  svg: tidy(item.svg),
 }));
 const boxes = {};
 for (const item of R.items) {

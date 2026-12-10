@@ -134,6 +134,7 @@ export type { LeadMistake, PlannedReading } from "./ohms-law-guide";
 export {
   benchProjection,
   decideBench,
+  decideSequence,
   initialBench,
   keyIntervalsAt,
   polarisationAt,

@@ -24,6 +24,8 @@ packages/apparatus/kit/
 # Anatomy figure pages, written by each figure's build.mjs; rebuild rather than reformat.
 packages/apparatus/figures/*/*.html
 packages/apparatus/src/*/art.ts
+packages/apparatus/src/ohms-law-art.ts
+packages/apparatus/src/ohms-law-shelf-art.ts
 
 # The stageshow kit, vendored unchanged from the skill
 apps/web/src/app/_landing/stageshow-kit/

@@ -7,6 +7,7 @@ import {
   benchProjection,
   CORRECT_LEADS,
   decideBench,
+  decideSequence,
   initialBench,
   keyIntervalsAt,
   ohmsLaw,
@@ -15,6 +16,7 @@ import {
   wiredRight,
   type BenchCommand,
   type CircuitBench,
+  type Terminal,
 } from "../src";
 
 const attempt: Attempt = {
@@ -151,5 +153,51 @@ describe("working the Ohm's law bench", () => {
     expect(again).toEqual(b);
     const bogus: LabEvent = { ...events[0]!, id: "x", kind: "jockey.press", data: { at: 1.0 } };
     expect(benchProjection.apply(b, bogus)).toBe(b);
+  });
+});
+
+describe("decideSequence: the coach's fixes, one action after another", () => {
+  // The voltmeter joined backwards, and the key closed: its needle kicks against the stop.
+  const backwards: BenchCommand[] = CORRECT_LEADS.map(([from, to]) => {
+    const swap = (t: Terminal): Terminal => (t === "V+" ? "V-" : t === "V-" ? "V+" : t);
+    return { type: "connect", from: swap(from), to: swap(to) };
+  });
+  const swapVoltmeter = (b: CircuitBench): BenchCommand[] => {
+    const touching = b.leads.filter((l) => l.includes("V+") || l.includes("V-"));
+    const swap = (t: Terminal): Terminal => (t === "V+" ? "V-" : t === "V-" ? "V+" : t);
+    return [
+      { type: "open-key" },
+      ...touching.map(([from, to]) => ({ type: "disconnect" as const, from, to })),
+      ...touching.map(([from, to]) => ({
+        type: "connect" as const,
+        from: swap(from),
+        to: swap(to),
+      })),
+    ];
+  };
+
+  test("swapping a meter's leads with the key open is allowed, step by step", () => {
+    const { b, at } = run([...backwards, { type: "close-key" }]);
+    const out = decideSequence(b, swapVoltmeter(b), at + 1000);
+    expect(out.refused).toEqual([]);
+    let fixed = b;
+    out.events.forEach((e, i) => {
+      fixed = benchProjection.apply(fixed, {
+        ...e,
+        id: `f${i}`,
+        attemptId: attempt.id,
+        seq: 100 + i,
+        device: "d",
+        at: at + 1000,
+      } as LabEvent);
+    });
+    expect(wiredRight(fixed.leads)).toBe(true);
+    expect(fixed.keyClosed).toBe(false);
+  });
+
+  test("decided all against the bench before the fix, the new leads would be refused as shorts", () => {
+    const { b } = run([...backwards, { type: "close-key" }]);
+    const reconnect = swapVoltmeter(b).filter((c) => c.type === "connect");
+    expect(reconnect.map((c) => decideBench(b, c).ok)).toContain(false);
   });
 });

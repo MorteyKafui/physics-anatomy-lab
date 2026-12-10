@@ -2,7 +2,7 @@
 
 import { EXAM_MINUTES, markOhmsLawScript, ohmsLaw, ohmsLawFollowUps } from "@pa/experiments";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
-import "@pa/i18n/ohms-law";
+import "@pa/i18n/ohms-law-pages";
 
 import { ExamScreen, sharedLostText, type ExamExperiment } from "../../exam/screen";
 import { ohmsLawExamFacts } from "./facts";
