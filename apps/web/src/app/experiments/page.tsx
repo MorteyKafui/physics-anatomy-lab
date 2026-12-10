@@ -6,6 +6,7 @@ import Link from "next/link";
 import { absolute } from "../site";
 import { CATALOGUE, labLinks, type Entry } from "./catalogue";
 import { PracticalsGrid } from "./practicals-grid";
+import { page } from "./seo";
 import { SiteFrame } from "./site-frame";
 
 export const metadata: Metadata = {
@@ -19,8 +20,8 @@ const focus =
 
 /**
  * One practical's card, kept simple: its figure, its title and its aim. The whole card opens the
- * lab (the title's link stretches over it); the practical's own page is linked from its title's
- * page in the search results and the sitemap.
+ * lab (the title's link stretches over it); "About this practical", drawn above that link, opens
+ * the practical's own page (its aim, apparatus, print sheets, model check and exam).
  */
 function PracticalCard({ e }: { e: Entry }) {
   const heading = `practical-${e.id}`;
@@ -62,6 +63,15 @@ function PracticalCard({ e }: { e: Entry }) {
           </Link>
         </h2>
         <p className="m-0 text-[15px] leading-normal text-[var(--pa-on-paper-muted)]">{e.aim}</p>
+        {/* Above the title's stretched link, so it opens the practical's page, not the lab. */}
+        <Link
+          prefetch={false}
+          href={page(e.id)}
+          aria-label={t("practicals.aboutLabel", { title: e.title })}
+          className={`relative z-10 mt-auto inline-flex min-h-6 items-center self-start text-sm font-medium text-[var(--pa-on-paper)] underline underline-offset-[3px] hover:no-underline ${focus}`}
+        >
+          {t("practicals.about")}
+        </Link>
       </div>
     </article>
   );

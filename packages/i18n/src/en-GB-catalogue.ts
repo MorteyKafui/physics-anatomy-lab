@@ -141,6 +141,7 @@ export const enGBCatalogue = {
   "practicals.apparatus": "Apparatus:",
   "practicals.open": "Open the lab",
   "practicals.about": "About this practical",
+  "practicals.aboutLabel": "About {title}: its aim, apparatus, print sheets and exam",
   "practicals.badge.simple-pendulum": "T = {value} s",
   "practicals.badge.ohms-law": "E = {value} V",
   "practicals.badge.converging-lens": "v = {value} cm",

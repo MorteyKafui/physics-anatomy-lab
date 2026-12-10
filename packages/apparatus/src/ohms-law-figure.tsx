@@ -475,16 +475,21 @@ export function OhmsLawPartView({
   }
   const items = ITEMS.filter((i) => PART_OF[i.part] === part);
   const b = ohmsLawPartBox(part);
-  // The pieces spread over about half the part's own width, however many there are, so a part
-  // of many pieces (the cells and their terminals) stays as large as one of few.
-  const spread = apart ? items.length - 1 : 0;
-  const each = spread ? Math.min(10, (0.5 * b.width) / spread) : 0;
-  const step = { x: each, y: -0.8 * each };
+  // Taken apart, each piece moves the way the part really comes apart (figures/ohms-law/build.mjs):
+  // the view grows to hold them all.
+  const moveOf = (i: OhmsLawArtItem) => (apart && i.card ? i.card : ([0, 0] as const));
+  const moves = items.map(moveOf);
+  const grow = {
+    left: Math.max(0, ...moves.map(([x]) => -x)),
+    right: Math.max(0, ...moves.map(([x]) => x)),
+    up: Math.max(0, ...moves.map(([, y]) => -y)),
+    down: Math.max(0, ...moves.map(([, y]) => y)),
+  };
   const box = {
-    x: b.x,
-    y: b.y + spread * step.y,
-    width: b.width + spread * step.x,
-    height: b.height - spread * step.y,
+    x: b.x - grow.left,
+    y: b.y - grow.up,
+    width: b.width + grow.left + grow.right,
+    height: b.height + grow.up + grow.down,
   };
   return (
     <svg viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`} {...svgProps}>
@@ -492,7 +497,9 @@ export function OhmsLawPartView({
         {items.map((item, i) => (
           <g
             key={i}
-            transform={apart ? `translate(${i * step.x} ${i * step.y})` : undefined}
+            transform={
+              apart && item.card ? `translate(${item.card[0]} ${item.card[1]})` : undefined
+            }
             dangerouslySetInnerHTML={{ __html: item.svg }}
           />
         ))}
