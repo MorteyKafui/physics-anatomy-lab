@@ -136,10 +136,12 @@ export function PreciseControl({
         ))}
       </div>
       {/* On a wide screen the keys are shown while the control is in use, so the bench stays in
-          view; the panel is pinned to the bottom there, so the buttons do not move. */}
+          view. */}
       <span
         id={`${id}-hint`}
-        className="max-w-xs text-xs text-muted-foreground md:sr-only md:group-focus-within:not-sr-only"
+        // Hidden until the control is focused, but always taking its space: when focus leaves, nothing
+        // below it moves, so a click that blurred the box lands where it was aimed.
+        className="max-w-xs text-xs text-muted-foreground md:invisible md:group-focus-within:visible"
       >
         {t("lab.precise.hint", {
           fine: withUnit(fine),
