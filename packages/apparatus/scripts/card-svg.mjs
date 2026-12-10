@@ -1,10 +1,12 @@
 // The Simulations page's card pictures: each figure's light page, opened in Chromium with reduced
 // motion so its live layer draws its still frame, saved as one standalone SVG with the styles it
 // uses. Run from the repository root after the figures are built with --light:
-//   node packages/apparatus/scripts/card-svg.mjs
+//   node packages/apparatus/scripts/card-svg.mjs [--only=vibrating-string]
 // Writes apps/web/public/simulations/<id>.svg. The numbers in the drawing are the model's, as on
-// the figure's own page.
-import { mkdirSync, writeFileSync } from "node:fs";
+// the figure's own page. Figures whose parts carry real materials (data-material, the sonometer)
+// are captured in real colour (packages/ui materials.css), as the site draws them. The sonometer's
+// still for the landing page (<id>.png, turned into .webp) is captured from its dark page.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -20,13 +22,21 @@ const FIGURES = [
   { id: "helmholtz-resonator", page: "helmholtz/helmholtz-light.html" },
 ];
 const OUT = join(ROOT, "apps", "web", "public", "simulations");
+/** `--only=<id>` captures one figure (its pages must be built); otherwise every one. */
+const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7);
+const wanted = ({ id }) => !only || id === only;
 mkdirSync(OUT, { recursive: true });
+
+const MATERIALS = readFileSync(join(ROOT, "packages", "ui", "src", "materials.css"), "utf8");
+/** The landing page's stills: a PNG of the dark page's figure at this width, made a WebP after. */
+const STILLS = [{ id: "vibrating-string", page: "sonometer/sonometer.html", width: 1448 }];
 
 const browser = await chromium.launch();
 const context = await browser.newContext({ reducedMotion: "reduce", colorScheme: "light" });
-for (const { id, page: file } of FIGURES) {
+for (const { id, page: file } of FIGURES.filter(wanted)) {
   const page = await context.newPage();
   await page.goto(pathToFileURL(join(HERE, "..", "figures", file)).href);
+  await page.addStyleTag({ content: MATERIALS });
   await page.waitForTimeout(800);
   const svg = await page.evaluate(() => {
     const figure = document.querySelector("svg.iso-svg");
@@ -62,6 +72,25 @@ for (const { id, page: file } of FIGURES) {
   });
   writeFileSync(join(OUT, `${id}.svg`), `${svg}\n`);
   console.log("wrote", `${id}.svg`, `${(svg.length / 1024).toFixed(0)} KB`);
+  await page.close();
+}
+for (const { id, page: file, width } of STILLS.filter(wanted)) {
+  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(pathToFileURL(join(HERE, "..", "figures", file)).href);
+  await page.addStyleTag({ content: MATERIALS });
+  const figure = page.locator("svg.iso-svg").first();
+  const box = await figure.boundingBox();
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await figure.evaluate((el, w) => el.setAttribute("style", `width:${w}px;height:auto`), width);
+  await page.waitForTimeout(800);
+  // Only the drawing: no page, card or plate behind it (the landing lays it on its own ground).
+  await page.addStyleTag({
+    content:
+      "html,body,body *:not(svg):not(svg *){background:transparent!important;box-shadow:none!important;border-color:transparent!important}",
+  });
+  await figure.screenshot({ path: join(OUT, `${id}.png`), omitBackground: true });
+  console.log("wrote", `${id}.png`, box ? "" : "(no box)");
   await page.close();
 }
 await browser.close();

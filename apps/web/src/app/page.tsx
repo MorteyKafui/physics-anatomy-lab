@@ -97,6 +97,24 @@ export default function Home() {
           </HeroStage>
 
           <section
+            aria-label={t("landing.timeIt.label")}
+            className="border-t border-[var(--pa-ink-800)] bg-[var(--pa-ink-900)] [contain-intrinsic-size:auto_640px] [content-visibility:auto]"
+          >
+            <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-14 px-4 py-[104px] sm:px-8">
+              <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-5">
+                <h2 className={H2}>{t("landing.timeIt.title")}</h2>
+                <p className="m-0 max-w-[30em] text-lg text-[var(--pa-text-soft)]">
+                  {t("landing.timeIt.lede")}
+                </p>
+                <p className="m-0 max-w-[34em] text-[15px] text-[var(--pa-text-muted)]">
+                  {t("landing.timeIt.wassce")}
+                </p>
+              </div>
+              <TimeIt />
+            </div>
+          </section>
+
+          <section
             id="anatomy"
             aria-label={t("landing.anatomy.label")}
             className="bg-[var(--pa-paper)] text-[var(--pa-on-paper)] [contain-intrinsic-size:auto_900px] [content-visibility:auto]"
@@ -142,24 +160,6 @@ export default function Home() {
             </div>
           </section>
 
-          <section
-            aria-label={t("landing.timeIt.label")}
-            className="border-t border-[var(--pa-ink-800)] bg-[var(--pa-ink-900)] [contain-intrinsic-size:auto_640px] [content-visibility:auto]"
-          >
-            <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-14 px-4 py-[104px] sm:px-8">
-              <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-5">
-                <h2 className={H2}>{t("landing.timeIt.title")}</h2>
-                <p className="m-0 max-w-[30em] text-lg text-[var(--pa-text-soft)]">
-                  {t("landing.timeIt.lede")}
-                </p>
-                <p className="m-0 max-w-[34em] text-[15px] text-[var(--pa-text-muted)]">
-                  {t("landing.timeIt.wassce")}
-                </p>
-              </div>
-              <TimeIt />
-            </div>
-          </section>
-
           <SimulationsSection />
 
           <section
@@ -174,14 +174,14 @@ export default function Home() {
 
           <section
             aria-label={t("landing.close.label")}
-            className="border-t border-[var(--pa-ink-800)] bg-[var(--pa-ink-950)]"
+            className="bg-[var(--pa-paper)] text-[var(--pa-on-paper)]"
           >
             <div className="mx-auto flex max-w-[980px] flex-col items-center gap-6 px-4 py-[104px] text-center sm:px-8">
               <h2 className={H2}>
                 {t("landing.close.title")}
                 <span aria-hidden="true" className="pa-bob" />
               </h2>
-              <p className="m-0 max-w-[30em] text-lg text-[var(--pa-text-soft)]">
+              <p className="m-0 max-w-[30em] text-lg text-[var(--pa-on-paper-muted)]">
                 {t("landing.close.lede")}
               </p>
               <div className="flex flex-wrap justify-center gap-3 pt-2">
@@ -195,7 +195,7 @@ export default function Home() {
                 <Link
                   prefetch={false}
                   href={SIMULATIONS_HREF}
-                  className={`border border-[var(--pa-dash-quiet)] px-6 py-[15px] text-[17px] font-medium text-[var(--pa-text)] no-underline ${focus}`}
+                  className={`border border-[var(--pa-on-paper)] px-6 py-[15px] text-[17px] font-medium text-[var(--pa-on-paper)] no-underline ${focus}`}
                 >
                   {t("landing.hero.explore")}
                 </Link>
