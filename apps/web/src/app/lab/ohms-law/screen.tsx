@@ -831,7 +831,7 @@ export function OhmsLawScreen() {
   ) : (
     <section
       aria-label={t(`${P}.figure`)}
-      className="relative flex min-w-0 flex-1 flex-col items-center justify-center gap-4 bg-background p-4 md:overflow-y-auto md:p-6 md:pt-16"
+      className="relative flex min-w-0 flex-1 flex-col items-center justify-center-safe gap-4 bg-background p-4 md:overflow-y-auto md:p-6 md:pt-16"
     >
       <div className="absolute top-5 left-6 hidden flex-col gap-0.5 md:flex">
         <span className="text-sm text-muted-foreground">{t(`${P}.figure`)}</span>
@@ -955,10 +955,10 @@ export function OhmsLawScreen() {
       {labels && (
         <figure
           aria-label={t(`${P}.labels.key`)}
-          className="order-last flex flex-col gap-1.5 self-stretch border border-border bg-surface px-3.5 py-3 text-sm xl:absolute xl:top-5 xl:right-6 xl:order-none xl:max-w-60 xl:self-auto"
+          className="order-last w-full max-w-[920px] border border-border bg-surface px-3.5 py-3 text-sm"
         >
           <figcaption className="font-semibold">{t(`${P}.labels.key`)}</figcaption>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+          <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 sm:grid-cols-[auto_1fr_auto_1fr_auto_1fr_auto_1fr]">
             {onBench.map((p) => (
               <div key={p} className="contents">
                 <dt className="font-mono">{LETTERS[p]}</dt>

@@ -41,7 +41,12 @@ export const OHMS_LAW_LAB_VIEWBOX = (() => {
     .map(([, b]) => b);
   const x0 = Math.max(0, Math.min(...boxes.map((b) => b[0])) - 18);
   const x1 = Math.min(ART.width, Math.max(...boxes.map((b) => b[2])) + 18);
-  const y0 = Math.max(0, Math.min(...boxes.map((b) => b[1])) - 22);
+  // Room above for the letters keying the meters (the Labels switch).
+  const top = Math.min(
+    ...boxes.map((b) => b[1]),
+    ...Object.values(ART.letters).map(([, y]) => y - 10),
+  );
+  const y0 = Math.max(0, top - 10);
   const y1 = Math.min(ART.height, Math.max(...boxes.map((b) => b[3])) + 14);
   return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
 })();
