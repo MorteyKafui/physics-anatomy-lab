@@ -56,8 +56,12 @@ const ARM_TIE = [BOSS.x + BOSS.w + 8, 0, ARM_Z - ARM_R];
 const BOB_R = 7;
 
 // On the bench: the stopwatch and the metre rule.
-const WATCH = { x: -150, y: 40, w: 46, d: 58, r: 12 };
-const WATCH_H = 9;
+// The stopwatch stands on its fold-out strut, its face to the front of the bench, where the
+// student reads it: the plan is its footprint (10 thick along x, 46 wide along y).
+const WATCH = { x: -132, y: 44, w: 10, d: 46, r: 0 };
+const WATCH_H = 58;
+const WATCH_YC = WATCH.y + WATCH.d / 2;
+const WATCH_FRONT = WATCH.x + WATCH.w;
 // The metre rule stands upright behind the thread, its zero level with the pivot, held by a
 // second boss and clamp lower on the rod.
 const RULE = { x: 18, y: -9, t: 3, w: 15, top: CORK.z0, len: 500 };
@@ -625,46 +629,78 @@ R.put({
   );
 }
 {
-  // A digital stopwatch lying face up: a moulded case, a recessed display, three buttons and a
-  // lanyard eye. The display's digits are written by the app.
-  const caseSvg = S(k.slabOf(WATCH, 0, WATCH_H, P, 10, 1.2), {
-    tone: "mid",
-    inner: Ln(k.sideSeam(WATCH, 3.5, P, 10), { tone: "faint" }),
-  });
-  const bezel = k.insetPlan(WATCH, 4);
-  const lcd = { x: WATCH.x + 12, y: WATCH.y + 9, w: 22, d: 34, r: 1.5 };
+  // A digital stopwatch standing on its strut: a moulded case with rounded shoulders, a recessed
+  // display on the face, three buttons on top and a fold-out strut behind. The digits are written
+  // by the app, on the face.
+  const rounded = (u0, u1, v0, v1, rb, rt, steps = 6) => {
+    const arc = (cu, cv, r, a0, a1) =>
+      Array.from({ length: steps + 1 }, (_, i) => {
+        const a = a0 + ((a1 - a0) * i) / steps;
+        return [cu + r * Math.cos(a), cv + r * Math.sin(a)];
+      });
+    return [
+      ...arc(u0 + rb, v0 + rb, rb, Math.PI, 1.5 * Math.PI),
+      ...arc(u1 - rb, v0 + rb, rb, 1.5 * Math.PI, 2 * Math.PI),
+      ...arc(u1 - rt, v1 - rt, rt, 0, 0.5 * Math.PI),
+      ...arc(u0 + rt, v1 - rt, rt, 0.5 * Math.PI, Math.PI),
+    ];
+  };
+  const half = WATCH.d / 2;
+  const caseF = G.frameOf([WATCH.x, WATCH_YC, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]);
+  const casePoly = rounded(-half, half, 0, WATCH_H, 4, 12);
+  const faceF = G.frameOf([WATCH_FRONT, WATCH_YC, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]);
+  const lcdPoly = rounded(-14, 14, 30, 47, 1.5, 1.5, 3);
+  const bezelPoly = rounded(-17.5, 17.5, 26.5, 50.5, 3, 3, 4);
+  const onFace = (poly, lift = 0) =>
+    "M" +
+    poly
+      .map(([u, v]) => at([WATCH_FRONT + lift, WATCH_YC + u, v]).map((n) => n.toFixed(2)).join(" "))
+      .join("L") +
+    "Z";
+  const caseSvg = S(G.prismOf(caseF, casePoly, 0, WATCH.w, P), { tone: "mid" });
   const extra =
-    Ln(k.planOutline(bezel, WATCH_H, P, 8), { tone: "lo" }) +
-    S(k.slabOf(lcd, WATCH_H - 0.6, 0.6, P, 3, 0), { tone: "hi", className: "pa-lcd", flat: true }) +
-    Ln(k.planOutline(k.insetPlan(lcd, -1.6), WATCH_H, P, 3), { tone: "mid" }) +
+    Ln(onFace(bezelPoly), { tone: "lo" }) +
+    S(G.prismOf(faceF, lcdPoly, 0, 0.6, P), { tone: "hi", className: "pa-lcd", flat: true }) +
+    Ln(onFace(rounded(-15.4, 15.4, 28.6, 48.4, 2, 2, 3), 0.6), { tone: "mid" }) +
+    // Three labels under the display (start, lap, reset), as printed rule lines.
     Ln(
-      [0, 1, 2]
-        .map((i) =>
-          k.lineOnTop(
-            [WATCH.x + 7, WATCH.y + 13 + i * 12],
-            [WATCH.x + 9.5, WATCH.y + 13 + i * 12],
-            WATCH_H,
-            P,
-          ),
-        )
+      [-11, 0, 11]
+        .map((u) => k.pathOf?.([at([WATCH_FRONT, WATCH_YC + u - 3.5, 18]), at([WATCH_FRONT, WATCH_YC + u + 3.5, 18])]) ??
+          `M${at([WATCH_FRONT, WATCH_YC + u - 3.5, 18]).join(" ")}L${at([WATCH_FRONT, WATCH_YC + u + 3.5, 18]).join(" ")}`)
         .join(""),
       { tone: "faint", free: true },
     );
   put(
     "watch",
     "watch.case",
-    [WATCH.x + WATCH.w / 2, WATCH.y + WATCH.d / 2, WATCH_H / 2],
+    [WATCH.x + WATCH.w / 2, WATCH_YC, WATCH_H / 2],
     caseSvg + extra,
-    [A.slab(WATCH, 0, WATCH_H, { name: "watch.case" }, 10)],
+    [A.prism(caseF, casePoly, 0, WATCH.w, { name: "watch.case" })],
   );
-  // Buttons on the far end (start/stop in the middle, reset and mode beside it), and the eye.
-  const end = WATCH.x;
+  // The fold-out strut behind the case, from its back down to the bench.
+  const strutF = G.frameOf([0, WATCH_YC, 0], [0, 1, 0], [-1, 0, 0], [0, 0, 1]);
+  const back = -WATCH.x;
+  const strutPoly = [
+    [back, 34],
+    [back, 28],
+    [back + 22, 0],
+    [back + 27, 0],
+  ];
+  put(
+    "watch",
+    "watch.strut",
+    [WATCH.x - 12, WATCH_YC, 16],
+    S(G.prismOf(strutF, strutPoly, -7, 7, P), { tone: "lo" }),
+    [A.prism(strutF, strutPoly, -7, 7, { name: "watch.strut" })],
+    { bias: -1 },
+  );
+  // Buttons on top: start/stop in the middle, lap and reset beside it.
   [
-    [WATCH.y + 14, 3.2],
-    [WATCH.y + 29, 4],
-    [WATCH.y + 44, 3.2],
+    [WATCH_YC - 13, 3.2],
+    [WATCH_YC, 4],
+    [WATCH_YC + 13, 3.2],
   ].forEach(([y, r], i) => {
-    const F = ALONG([end, y, WATCH_H / 2 + 1], [-1, 0, 0]);
+    const F = ALONG([WATCH.x + WATCH.w / 2, y, WATCH_H - (Math.abs(y - WATCH_YC) > 1 ? 1.2 : 0)], [0, 0, 1]);
     disc(
       "watch",
       `watch.button-${i}`,
@@ -676,10 +712,6 @@ R.put({
       { extra: Ln(G.circleOf(F, 3.4, r - 1, P), { tone: "faint" }) },
     );
   });
-  const eye = ALONG([WATCH.x + WATCH.w / 2, WATCH.y + WATCH.d, WATCH_H / 2], [0, 1, 0]);
-  put("watch", "watch.eye", eye.o, S(G.ringBand(0, 4, 2.2, 4.4, eye, P), { tone: "mid" }), [
-    A.ring(eye, 0, 4, 2.2, 4.4, { name: "watch.eye" }),
-  ]);
 }
 
 // ---------- settle, then write the items ----------
@@ -689,7 +721,7 @@ R.items.sort((a, b) => a.key - b.key);
 const round = (v) => Math.round(v * 100) / 100;
 const pt = (p) => at(p).map(round);
 const vec = (d) => k.axisVector(P, d).map((v) => round(v * 1000) / 1000);
-const WATCH_LCD = { at: [WATCH.x + 23, WATCH.y + 26], z: WATCH_H };
+const WATCH_LCD = { at: [WATCH_FRONT + 0.65, WATCH_YC], z: 38.5 };
 
 /** Where things are in the drawing, for the app: slots, letters, the pivot, the stopwatch's face. */
 const anchors = {
@@ -701,7 +733,7 @@ const anchors = {
   "clamp-jaw": pt([CORK.x, 0, ARM_Z]),
   cork: pt([CORK.x, 0, CORK.z0 + 4]),
   "clamp-arm": pt([ARM_TIE[0], 0, ARM_Z]),
-  "bench-corner": pt([WATCH.x + WATCH.w / 2, WATCH.y + WATCH.d / 2, WATCH_H]),
+  "bench-corner": pt([WATCH_FRONT, WATCH_YC, WATCH_H]),
   rule: pt([RULE.x + RULE.t, 0, RULE.top]),
   benchEdge: pt([0, 0, 0]),
 };
@@ -710,7 +742,7 @@ const letters = {
   rod: pt([ROD[0], ROD_R + 4, 150]),
   clamp: pt([BOSS.x + 6, BOSS.y + BOSS.d + 14, BOSS_Z[1] + 8]),
   cork: pt([CORK.x + 12, 14, CORK.z1 + 4]),
-  watch: pt([WATCH.x + WATCH.w + 8, WATCH.y + WATCH.d + 10, WATCH_H]),
+  watch: pt([WATCH_FRONT + 8, WATCH.y + WATCH.d + 10, WATCH_H / 2]),
   rule: pt([RULE.x + RULE.t, RULE.y - 8, RULE.top - 300]),
 };
 
@@ -779,7 +811,7 @@ const V = A.cameraBasis(P).V;
 const apartOut = Object.fromEntries(
   ORDER.map((piece) => [piece, { by: vec(MOVES[piece]), lift: round(G.dot3(MOVES[piece], V)) }]),
 );
-const lcdMatrix = k.topMatrix(WATCH_LCD.at, WATCH_LCD.z + 0.05, P, "y");
+const lcdMatrix = k.sideMatrix(WATCH_LCD.at, WATCH_LCD.z, P, "right");
 
 const ts = `// Generated by packages/apparatus/figures/pendulum/build.mjs from the Anatomy kit. Do not edit:
 // change build.mjs and run it again (\`node build.mjs --audit\` must pass).
