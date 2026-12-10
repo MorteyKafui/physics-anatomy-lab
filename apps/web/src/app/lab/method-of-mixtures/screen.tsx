@@ -170,9 +170,7 @@ export function MethodOfMixturesScreen() {
   const peak = useMemo(() => (bench && poured ? mixturesPeak(bench) : undefined), [bench, poured]);
 
   if (!handle || !bench || !view) {
-    return (
-      <LogoLoader fullScreen label={t("lab.loading")} />
-    );
+    return <LogoLoader fullScreen label={t("lab.loading")} />;
   }
 
   const state = handle.state;

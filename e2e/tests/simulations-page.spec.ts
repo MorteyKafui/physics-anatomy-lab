@@ -4,7 +4,9 @@ import { WEB } from "../playwright.config";
 // The Simulations page (Simulations.dc.html, ADR 0049): three cards, only the live one links.
 const PAGE = `${WEB}/simulations`;
 
-test("three cards: picture, title and a line; only the vibrating string opens", async ({ page }) => {
+test("three cards: picture, title and a line; only the vibrating string opens", async ({
+  page,
+}) => {
   await page.goto(PAGE);
   await expect(page.getByRole("heading", { level: 1, name: "Simulations" })).toBeVisible();
   const card = (id: string) => page.locator(`[data-simulation="${id}"]`);

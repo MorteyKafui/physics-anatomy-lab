@@ -28,11 +28,7 @@ function SimulationCard({ card }: { card: Card }) {
     <article
       aria-labelledby={heading}
       data-simulation={card.id}
-      className={`group relative flex h-full min-w-0 flex-col bg-white ${
-        card.href
-          ? ""
-          : ""
-      }`}
+      className={`group relative flex h-full min-w-0 flex-col bg-white ${card.href ? "" : ""}`}
     >
       <div
         className="relative overflow-hidden px-3 pb-3 pt-11"

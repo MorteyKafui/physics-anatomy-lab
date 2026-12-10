@@ -77,9 +77,7 @@ export function ExamScreen({ experiment: E }: { experiment: ExamExperiment }) {
   }, [attempt, events, exam, E]);
 
   if (!handle || !exam) {
-    return (
-      <LogoLoader fullScreen label={t("lab.loading")} />
-    );
+    return <LogoLoader fullScreen label={t("lab.loading")} />;
   }
 
   const running =

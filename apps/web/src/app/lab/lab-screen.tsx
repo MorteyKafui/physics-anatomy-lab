@@ -608,9 +608,7 @@ export function LabScreen() {
   );
 
   if (!handle || !state) {
-    return (
-      <LogoLoader fullScreen label={t("lab.loading")} />
-    );
+    return <LogoLoader fullScreen label={t("lab.loading")} />;
   }
 
   const readings = state.readings

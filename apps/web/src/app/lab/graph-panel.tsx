@@ -233,7 +233,9 @@ export function GraphPanel({
     const start = round(axis.start);
     const starts = [
       ...new Set(
-        [0, ...Array.from({ length: 6 }, (_, k) => (base - k) * axis.per2cm), axis.start].map(round),
+        [0, ...Array.from({ length: 6 }, (_, k) => (base - k) * axis.per2cm), axis.start].map(
+          round,
+        ),
       ),
     ]
       .filter((v) => v <= lo + 1e-9 || v === start)

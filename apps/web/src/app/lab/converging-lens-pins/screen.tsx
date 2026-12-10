@@ -128,9 +128,7 @@ export function ConvergingLensPinsScreen() {
   const eyeViews = useMemo(() => (shown ? pinsEyeView(shown.world, shown) : undefined), [shown]);
 
   if (!handle || !bench || !shown || !view) {
-    return (
-      <LogoLoader fullScreen label={t("lab.loading")} />
-    );
+    return <LogoLoader fullScreen label={t("lab.loading")} />;
   }
 
   const state = handle.state;

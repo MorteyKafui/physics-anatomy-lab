@@ -19,7 +19,11 @@ export interface LogoLoaderProps {
 export function LogoLoader({ label, size = 56, fullScreen = false, className }: LogoLoaderProps) {
   const { x1, y1 } = logo.thread;
   const mark = (
-    <span role="status" aria-live="polite" className="pa-loader relative inline-grid place-items-center">
+    <span
+      role="status"
+      aria-live="polite"
+      className="pa-loader relative inline-grid place-items-center"
+    >
       <span aria-hidden className="pa-loader-halo absolute inset-[-40%]" />
       <svg
         width={size}

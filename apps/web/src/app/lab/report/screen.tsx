@@ -123,9 +123,7 @@ export function ReportScreen({
   );
 
   if (!handle || !content) {
-    return (
-      <LogoLoader fullScreen label={t("lab.loading")} />
-    );
+    return <LogoLoader fullScreen label={t("lab.loading")} />;
   }
 
   const run = async (c: ReportCommand) => {

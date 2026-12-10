@@ -229,7 +229,6 @@
   mask-image: linear-gradient(to bottom, black 90%, transparent);
 }
 
-
 /* The footer's giant wordmark (glow-word.tsx): faint letters with a soft red-orange light in
    them. The light swings across like the logo's bob; with the pointer over the word it follows
    the pointer instead. Reduced motion keeps it still in the middle. */
@@ -256,7 +255,9 @@
   background-clip: text;
   -webkit-background-clip: text;
   animation: pa-glow-swing 7s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
-  transition: --gx 0.25s ease-out, --gy 0.25s ease-out;
+  transition:
+    --gx 0.25s ease-out,
+    --gy 0.25s ease-out;
 }
 .pa-glow-word[data-follow] {
   animation: none;

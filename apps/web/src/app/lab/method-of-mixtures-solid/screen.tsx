@@ -155,9 +155,7 @@ export function MethodOfMixturesSolidScreen() {
   }, [ticking]);
 
   if (!handle || !bench) {
-    return (
-      <LogoLoader fullScreen label={t("lab.loading")} />
-    );
+    return <LogoLoader fullScreen label={t("lab.loading")} />;
   }
 
   const state = handle.state;

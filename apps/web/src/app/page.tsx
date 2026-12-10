@@ -98,7 +98,6 @@ export default function Home() {
             </div>
           </HeroStage>
 
-
           <section
             id="anatomy"
             aria-label={t("landing.anatomy.label")}
