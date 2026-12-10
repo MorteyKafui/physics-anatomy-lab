@@ -36,15 +36,14 @@ export const OHMS_LAW_VIEWBOX = { x: 0, y: 0, width: ART.width, height: ART.heig
 
 /** The bench without the empty worktop above the apparatus: the view the lab and cards show. */
 export const OHMS_LAW_LAB_VIEWBOX = (() => {
-  const boxes = Object.entries(ART.boxes).filter(([p]) => p !== "bench");
-  const y0 = Math.min(...boxes.map(([, b]) => b[1])) - 24;
-  const y1 = Math.max(...boxes.map(([, b]) => b[3])) + 16;
-  return {
-    x: 0,
-    y: Math.max(0, y0),
-    width: ART.width,
-    height: Math.min(ART.height, y1) - Math.max(0, y0),
-  };
+  const boxes = Object.entries(ART.boxes)
+    .filter(([p]) => p !== "bench")
+    .map(([, b]) => b);
+  const x0 = Math.max(0, Math.min(...boxes.map((b) => b[0])) - 18);
+  const x1 = Math.min(ART.width, Math.max(...boxes.map((b) => b[2])) + 18);
+  const y0 = Math.max(0, Math.min(...boxes.map((b) => b[1])) - 22);
+  const y1 = Math.min(ART.height, Math.max(...boxes.map((b) => b[3])) + 14);
+  return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
 })();
 
 /** Which part each drawn item belongs to, as the cards and the shelf know it. */
@@ -167,6 +166,8 @@ export interface OhmsLawFigureProps {
   litLeads?: readonly Lead[];
   /** Leads marked wrong. */
   wrongLeads?: readonly Lead[];
+  /** Leads the coach is showing, not yet joined: drawn dashed in the accent. */
+  ghostLeads?: readonly Lead[];
   /** The parts on the bench; by default all of them. */
   parts?: readonly OhmsLawPart[];
   /** A part to light, as the part cards and the coach do. */
@@ -227,6 +228,7 @@ export function OhmsLawFigure({
   wrong = [],
   litLeads = [],
   wrongLeads = [],
+  ghostLeads = [],
   parts = OHMS_LAW_PARTS,
   highlight,
   letters,
@@ -354,6 +356,14 @@ export function OhmsLawFigure({
       {!exploded && (
         <g className="pa-leads">
           {leads.map((l) => drawLead(l))}
+          {ghostLeads.map((l) => (
+            <path
+              key={`ghost-${l[0]}~${l[1]}`}
+              data-ghost-lead={`${l[0]}~${l[1]}`}
+              className="pa-lead-pending"
+              d={leadPath(at(l[0]), at(l[1]))}
+            />
+          ))}
           {pending && (
             <path className="pa-lead-pending" d={leadPath(at(pending.from), pending.to)} />
           )}

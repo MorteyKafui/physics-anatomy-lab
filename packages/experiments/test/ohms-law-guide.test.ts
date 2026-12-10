@@ -6,6 +6,7 @@ import {
   nextLead,
   nextOhmsLawReading,
   OHMS_LAW_READING_PLAN,
+  rightLeadFor,
   wiredRight,
   wrongLeadsOf,
   type Lead,
@@ -48,6 +49,10 @@ describe("nextLead: the coach always knows the next lead", () => {
     }
     expect(nextLead(leads)).toBeUndefined();
     expect(wiredRight(leads)).toBe(true);
+  });
+  test("the right lead for a wrong one shares a terminal with it", () => {
+    expect(rightLeadFor(["jockey", "wire.Q"], [])).toEqual(["jockey", "wire.P"]);
+    expect(rightLeadFor(["R.2", "A-"], [])).toEqual(["R.2", "A+"]);
   });
   test("a wrong lead does not count, so it never blocks the next one", () => {
     const leads: Lead[] = [["jockey", "wire.Q"]];

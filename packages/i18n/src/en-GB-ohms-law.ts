@@ -62,6 +62,115 @@ export const enGBOhmsLaw = {
     "Sliding it scraped {centimetres} cm of the wire thinner, so that stretch now has about {percent}% more resistance per centimetre and the wire is no longer uniform. Lift the jockey, move it, then press it down.",
   "findings.ohmsLaw.jockeySlid.demonstrate":
     "Lift the jockey clear of the wire, set it over the next mark, and tap it straight down.",
+  // Meet the apparatus: the part cards.
+  "experiments.ohms-law.meet.fig": "Fig. 1  Meet the apparatus",
+  "experiments.ohms-law.meet.title": "The apparatus, part by part",
+  "experiments.ohms-law.meet.benchAlt": "The Ohm's law bench with the {part} lit",
+  "experiments.ohms-law.meet.diagram": "In the circuit diagram",
+  "experiments.ohms-law.meet.both": "Tap a part on the bench or in the diagram: both light it.",
+  "experiments.ohms-law.meet.real": "Real look",
+  "experiments.ohms-law.meet.apart": "Taken apart",
+  "experiments.ohms-law.meet.for": "What it is for",
+  "experiments.ohms-law.meet.handle": "How to handle it",
+  "experiments.ohms-law.meet.least": "Least count",
+  "experiments.ohms-law.meet.symbol": "In a diagram",
+  "experiments.ohms-law.meet.next": "Next part",
+  "experiments.ohms-law.meet.done": "Got it: on to Predict",
+  "experiments.ohms-law.parts.leastCountNone": "None: it is not read",
+  "experiments.ohms-law.parts.cells.name": "Dry cells",
+  "experiments.ohms-law.parts.cells.what":
+    "Two dry cells in series, in a holder. Together they are the source whose emf E (about {emf} V) and internal resistance r you will find.",
+  "experiments.ohms-law.parts.cells.handle":
+    "Never join the two terminals with a bare lead. A cell giving current runs down, so keep the key open between readings.",
+  "experiments.ohms-law.parts.cells.symbol":
+    "A long line and a short line for each cell; the long line is +.",
+  "experiments.ohms-law.parts.key.name": "Plug key",
+  "experiments.ohms-law.parts.key.what":
+    "Two brass blocks with a gap between them. Pushing the brass plug into the gap closes the circuit; pulling it out opens it.",
+  "experiments.ohms-law.parts.key.handle":
+    "Push the plug in only while you read the meters, and pull it out as soon as you have.",
+  "experiments.ohms-law.parts.key.symbol": "Two small circles with a gap, marked K.",
+  "experiments.ohms-law.parts.resistor.name": "Resistor R",
+  "experiments.ohms-law.parts.resistor.what":
+    "Resistance wire wound on a ceramic former, about {ohms} Ω. It keeps the current inside the ammeter's range.",
+  "experiments.ohms-law.parts.resistor.handle":
+    "Clamp each lead's bare end under a terminal screw, tight, so the contact adds no resistance.",
+  "experiments.ohms-law.parts.resistor.symbol": "A small rectangle, marked R.",
+  "experiments.ohms-law.parts.ammeter.name": "Ammeter",
+  "experiments.ohms-law.parts.ammeter.what":
+    "Measures the current I round the circuit. It goes in series, so all the current flows through it.",
+  "experiments.ohms-law.parts.ammeter.handle":
+    "Red (+) towards the cells' +. Read with your eye straight over the needle, so the needle hides its reflection in the mirror strip.",
+  "experiments.ohms-law.parts.ammeter.leastCount": "{least} A, on a 0 to {max} A scale",
+  "experiments.ohms-law.parts.ammeter.symbol": "A circle with A in it.",
+  "experiments.ohms-law.parts.voltmeter.name": "Voltmeter",
+  "experiments.ohms-law.parts.voltmeter.what":
+    "Measures the potential difference V across the cells. It goes across them, one lead to each terminal.",
+  "experiments.ohms-law.parts.voltmeter.handle":
+    "Red (+) to the cells' +, black (−) to their −. Read it the moment you close the key.",
+  "experiments.ohms-law.parts.voltmeter.leastCount": "{least} V, on a 0 to {max} V scale",
+  "experiments.ohms-law.parts.voltmeter.symbol": "A circle with V in it.",
+  "experiments.ohms-law.parts.wire.name": "Potentiometer wire",
+  "experiments.ohms-law.parts.wire.what":
+    "{wireLength} m of uniform constantan wire stretched between the brass blocks P and Q, over a metre rule. The jockey's lead runs from P, so pressing it at J cuts the length PJ out of the circuit.",
+  "experiments.ohms-law.parts.wire.handle":
+    "Read PJ from the rule straight under the jockey's edge. Do not bend or scratch the wire.",
+  "experiments.ohms-law.parts.wire.leastCount": "{least} cm, on the metre rule",
+  "experiments.ohms-law.parts.wire.symbol": "A straight line PQ.",
+  "experiments.ohms-law.parts.jockey.name": "Jockey",
+  "experiments.ohms-law.parts.jockey.what":
+    "A knife edge on an insulated handle. It touches the wire at one point, J, and carries the current there.",
+  "experiments.ohms-law.parts.jockey.handle":
+    "Press it straight down and lift it straight up. Never slide it along the wire: that scrapes it thinner.",
+  "experiments.ohms-law.parts.jockey.symbol": "An arrow head touching the wire, marked J.",
+  "experiments.ohms-law.parts.leads.name": "Connecting leads",
+  "experiments.ohms-law.parts.leads.what":
+    "Insulated copper wires with bare ends. Red is used on the + side, black on the rest, so the circuit is easy to check.",
+  "experiments.ohms-law.parts.leads.handle":
+    "Join one lead per line of the diagram. Clamp the bare end under the terminal, not the insulation.",
+  "experiments.ohms-law.parts.leads.symbol": "The straight lines joining the symbols.",
+  // The apparatus shelf.
+  "experiments.ohms-law.shelf.fig": "Fig. 1  The apparatus shelf",
+  "experiments.ohms-law.shelf.title": "Take what the circuit needs",
+  "experiments.ohms-law.shelf.text":
+    "Everything in the diagram is here, with a few things it does not need. Tap each part you will use.",
+  "experiments.ohms-law.shelf.bench": "On your bench",
+  "experiments.ohms-law.shelf.count": "{n} of {total} parts",
+  "experiments.ohms-law.shelf.start": "Start wiring",
+  "experiments.ohms-law.shelf.rheostat.name": "Slide rheostat",
+  "experiments.ohms-law.shelf.rheostat.why":
+    "A rheostat varies the current too, but in this practical the jockey on the wire does that. It is not in the diagram.",
+  "experiments.ohms-law.shelf.galvanometer.name": "Galvanometer",
+  "experiments.ohms-law.shelf.galvanometer.why":
+    "A galvanometer finds where no current flows. Here you need the current and the p.d. themselves, from the ammeter and voltmeter.",
+  "experiments.ohms-law.shelf.bulb.name": "Torch bulb in a holder",
+  "experiments.ohms-law.shelf.bulb.why":
+    "A bulb's resistance changes as its filament heats up. The diagram uses the fixed resistor R.",
+  // The coach on the bench.
+  "experiments.ohms-law.coach.takeOff": "Take the lead off",
+  "experiments.ohms-law.coach.next": "Next lead: {from} to {to}.",
+  "experiments.ohms-law.coach.fixedLead":
+    "The coach took the wrong lead off and joined {from} to {to}.",
+  "experiments.ohms-law.coach.fixedMeter":
+    "The coach swapped the leads on the {instrument}'s terminals.",
+  "experiments.ohms-law.coach.swapLeads": "Swap its two leads",
+  "experiments.ohms-law.coach.meterBackwards.ammeter": "ammeter",
+  "experiments.ohms-law.coach.meterBackwards.voltmeter": "voltmeter",
+  // Guided measuring.
+  "experiments.ohms-law.measure.next.none":
+    "Next reading: with the jockey off the wire, close the key and read both meters.",
+  "experiments.ohms-law.measure.next.at":
+    "Next reading: lift the jockey, set it over {pj} cm, press it down, close the key and read both meters.",
+  "experiments.ohms-law.measure.next.done":
+    "Every reading the question asks for is in. Finish measuring, or repeat any you doubt.",
+  "experiments.ohms-law.measure.goTo": "Set the jockey at {pj} cm",
+  "experiments.ohms-law.measure.offWire": "Lift the jockey off the wire",
+  "experiments.ohms-law.measure.table.pj": "PJ / cm",
+  "experiments.ohms-law.measure.table.i": "I / A",
+  "experiments.ohms-law.measure.table.v": "V / V",
+  "experiments.ohms-law.measure.table.caption":
+    "Your readings, one row each, as the table will have them",
+  "experiments.ohms-law.labels.key": "Key to the parts",
   "experiments.ohms-law.title": "Ohm's law and the potentiometer",
   "experiments.ohms-law.figure": "Fig. 1",
   "experiments.ohms-law.build.removeShort": "Remove",
@@ -117,8 +226,8 @@ export const enGBOhmsLaw = {
   "experiments.ohms-law.measure.position": "Jockey position, PJ",
   "experiments.ohms-law.measure.press": "Press the jockey",
   "experiments.ohms-law.measure.lift": "Lift the jockey",
-  "experiments.ohms-law.measure.ammeter": "Ammeter, reads to 0.02 A",
-  "experiments.ohms-law.measure.voltmeter": "Voltmeter, reads to 0.05 V",
+  "experiments.ohms-law.measure.ammeter": "Ammeter, reads to {least} A",
+  "experiments.ohms-law.measure.voltmeter": "Voltmeter, reads to {least} V",
   "experiments.ohms-law.measure.keyClosedFor": "Key closed for",
   "experiments.ohms-law.measure.pinnedLow": "The needle is hard against the stop below zero",
   "experiments.ohms-law.measure.pinnedHigh": "The needle is hard against full scale",

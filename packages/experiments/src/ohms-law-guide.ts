@@ -65,6 +65,21 @@ export function nextLead(leads: readonly Lead[]): Lead | undefined {
   return CORRECT_LEADS.find(([a, b]) => net(a) !== net(b));
 }
 
+/**
+ * The right lead to put in place of a wrong one: the diagram's lead from one of its terminals that
+ * is not joined yet (from the end they started at, first), so "Show me" points at what the
+ * student meant to do; else the next lead.
+ */
+export function rightLeadFor(wrong: Lead, leads: readonly Lead[]): Lead | undefined {
+  const right = leads.filter((l) => checkLead(l) === undefined);
+  const net = netsOf(right);
+  const open = CORRECT_LEADS.filter(([a, b]) => net(a) !== net(b));
+  // The end the student started from first: they meant to join that terminal somewhere.
+  return (
+    open.find((l) => l.includes(wrong[0])) ?? open.find((l) => l.includes(wrong[1])) ?? open[0]
+  );
+}
+
 // Written as `key: "…"` so the message-file test finds every key the coach can raise.
 const KEY: Record<LeadMistake, { key: string }> = {
   "short-circuit": { key: "findings.ohmsLaw.lead.shortCircuit" },

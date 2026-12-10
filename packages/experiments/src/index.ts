@@ -127,6 +127,7 @@ export {
   nextLead,
   nextOhmsLawReading,
   OHMS_LAW_READING_PLAN,
+  rightLeadFor,
   wrongLeadsOf,
 } from "./ohms-law-guide";
 export type { LeadMistake, PlannedReading } from "./ohms-law-guide";

@@ -71,7 +71,8 @@ export const spokenStepFor =
  * toggles in the same toolbar (Labels, the magnifier).
  */
 export type FramePlayback = {
-  clock: Pick<BenchClock, "playing" | "setPlaying" | "speed" | "nextSpeed">;
+  /** A practical whose bench has no clock (Ohm's law) leaves out pause and speed. */
+  clock?: Pick<BenchClock, "playing" | "setPlaying" | "speed" | "nextSpeed">;
   onReset: () => void;
   tools?: ReactNode;
 };

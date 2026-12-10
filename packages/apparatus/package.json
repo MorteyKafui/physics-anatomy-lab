@@ -11,7 +11,8 @@
     "./figure.css": "./src/figure.css",
     "./shelf-art": "./src/shelf-art.ts",
     "./pendulum-bench": "./src/pendulum-bench.tsx",
-    "./ohms-law-figure": "./src/ohms-law-figure.tsx"
+    "./ohms-law-figure": "./src/ohms-law-figure.tsx",
+    "./ohms-law-shelf-art": "./src/ohms-law-shelf-art.ts"
   },
   "scripts": {
     "lint": "eslint .",

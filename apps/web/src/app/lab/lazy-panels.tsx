@@ -13,7 +13,10 @@ import { useEffect, useState, type ComponentType } from "react";
  * Not React.lazy (or next/dynamic, built on it): Suspense waits on a timer before it shows what
  * loaded, and a lab with a stopped clock (the e2e tests' fake clock) would never show it.
  */
-function lazyPanel<P extends object>(load: () => Promise<ComponentType<P>>, placeholder = true) {
+export function lazyPanel<P extends object>(
+  load: () => Promise<ComponentType<P>>,
+  placeholder = true,
+) {
   let loaded: ComponentType<P> | undefined;
   let loading: Promise<ComponentType<P>> | undefined;
   const get = () => (loading ??= load().then((c) => (loaded = c)));
