@@ -65,6 +65,7 @@ import type { OhmsLawWorkProps } from "./work";
 // The bench, the part cards and the shelf carry the Anatomy art: each loads the first time a step
 // shows it, so the first screen stays inside the lab's JavaScript budget.
 const BenchStage = lazyPanel(() => import("./bench").then((m) => m.OhmsLawBenchStage));
+const MeterDials = lazyPanel(() => import("./bench").then((m) => m.MeterDials), false);
 const Meet = lazyPanel(() => import("./meet").then((m) => m.OhmsLawMeet));
 const Shelf = lazyPanel(() => import("./shelf").then((m) => m.OhmsLawShelf));
 // The table, graph and analysis, from Tabulate on.
@@ -616,38 +617,57 @@ export function OhmsLawScreen() {
           })}
         </div>
       )}
-      <BenchStage
-        figure={{
-          leads: bench.leads,
-          keyClosed,
-          jockey,
-          wireLength: world.wireLength,
-          ammeter: meters ? meters.ammeter.shown / world.ammeter.scale![1] : 0,
-          voltmeter: meters ? meters.voltmeter.shown / world.voltmeter.scale![1] : 0,
-          lit,
-          wrong: wrongNow.length ? [...new Set(wrongNow.flat())] : wrong,
-          wrongLeads: wrongNow,
-          ghostLeads: shown && !from && !bench.leads.some((l) => sameLead(l, shown)) ? [shown] : [],
-          parts: onBench,
-          ...(labels ? { letters: Object.fromEntries(onBench.map((p) => [p, LETTERS[p]])) } : {}),
-          label: description,
-        }}
-        wiring={building}
-        chosen={from}
-        cue={cueTerminal}
-        onChoose={choose}
-        onJoin={(a, b) => void join(a, b)}
-        onCancel={() => setFrom(undefined)}
-      />
+      {/* While measuring, the dials' close-ups stand beside the bench on a wide screen and under
+          it on a narrow one, so the readings are always in view with the apparatus. */}
+      <div className="flex w-full flex-col items-center gap-4 2xl:flex-row 2xl:items-start 2xl:justify-center">
+        <BenchStage
+          figure={{
+            leads: bench.leads,
+            keyClosed,
+            jockey,
+            wireLength: world.wireLength,
+            ammeter: meters ? meters.ammeter.shown / world.ammeter.scale![1] : 0,
+            voltmeter: meters ? meters.voltmeter.shown / world.voltmeter.scale![1] : 0,
+            lit,
+            wrong: wrongNow.length ? [...new Set(wrongNow.flat())] : wrong,
+            wrongLeads: wrongNow,
+            ghostLeads:
+              shown && !from && !bench.leads.some((l) => sameLead(l, shown)) ? [shown] : [],
+            parts: onBench,
+            ...(labels ? { letters: Object.fromEntries(onBench.map((p) => [p, LETTERS[p]])) } : {}),
+            label: description,
+          }}
+          wiring={building}
+          // While measuring, the readings (and on a narrower screen the dials) sit under it.
+          reserve={measuring ? 470 : 250}
+          chosen={from}
+          cue={cueTerminal}
+          onChoose={choose}
+          onJoin={(a, b) => void join(a, b)}
+          onCancel={() => setFrom(undefined)}
+        />
+        {measuring && (
+          <MeterDials
+            className="2xl:w-64 2xl:grid-cols-1"
+            ammeter={meters ? meters.ammeter.shown / world.ammeter.scale![1] : 0}
+            voltmeter={meters ? meters.voltmeter.shown / world.voltmeter.scale![1] : 0}
+            captions={{
+              ammeter: t(`${P}.measure.dialAmmeter`, { least: world.ammeter.resolution }),
+              voltmeter: t(`${P}.measure.dialVoltmeter`, { least: world.voltmeter.resolution }),
+            }}
+          />
+        )}
+      </div>
       {labels && (
         <figure
           aria-label={t(`${P}.labels.key`)}
           className="order-last w-full max-w-[920px] border border-border bg-surface px-3.5 py-3 text-sm"
         >
           <figcaption className="font-semibold">{t(`${P}.labels.key`)}</figcaption>
-          <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 sm:grid-cols-[auto_1fr_auto_1fr_auto_1fr_auto_1fr]">
+          {/* As many columns as fit: a name never runs into the next. */}
+          <dl className="mt-1.5 grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-x-4 gap-y-1">
             {onBench.map((p) => (
-              <div key={p} className="contents">
+              <div key={p} className="flex gap-2">
                 <dt className="font-mono">{LETTERS[p]}</dt>
                 <dd>{partName(p)}</dd>
               </div>

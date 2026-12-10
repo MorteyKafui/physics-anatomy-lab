@@ -171,6 +171,10 @@ export const enGBOhmsLaw = {
   "experiments.ohms-law.measure.table.caption":
     "Your readings, one row each, as the table will have them",
   "experiments.ohms-law.labels.key": "Key to the parts",
+  "experiments.ohms-law.workspace.slide": "Slide along the bench",
+  "experiments.ohms-law.measure.dialAmmeter": "The ammeter's dial, close up: read I to {least} A",
+  "experiments.ohms-law.measure.dialVoltmeter":
+    "The voltmeter's dial, close up: read V to {least} V",
   "experiments.ohms-law.title": "Ohm's law and the potentiometer",
   "experiments.ohms-law.figure": "Fig. 1",
   "experiments.ohms-law.build.removeShort": "Remove",

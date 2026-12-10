@@ -16,6 +16,7 @@ export type { PendulumBenchProps } from "./pendulum-bench";
 export { PENDULUM_ART } from "./pendulum-art";
 export type { PendulumArtItem } from "./pendulum-art";
 export {
+  dialViewBox,
   leadPath,
   OHMS_LAW_LAB_VIEWBOX,
   OHMS_LAW_PARTS,
