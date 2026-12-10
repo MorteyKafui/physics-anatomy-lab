@@ -30,6 +30,106 @@ export const enGB = {
   "lab.share.copied": "Link copied",
   "lab.share.field": "Link to this practical",
 
+  "lab.precise.by": "{by}",
+  "lab.precise.hint":
+    "Arrow keys move {fine}; hold Shift for {coarse}.{page} {min} to {max}, to the least count of {leastCount}.",
+  "lab.precise.page": "Page Up and Page Down move {page}.",
+  "lab.readout.lengthCm": "Length l, read on the metre rule",
+  "lab.readout.tableCaption": "Your readings so far",
+  "lab.drill.kicker": "Before your first reading",
+  "lab.drill.title": "Practise the skill first",
+  "lab.drill.text":
+    "A short drill on each instrument you are about to use. It takes about a minute and is not marked.",
+  "lab.drill.done": "Done, take the readings",
+  "lab.drill.skip": "Skip the practice",
+  "lab.drill.check": "Check",
+  "lab.drill.another": "Another reading",
+  "lab.drill.count": "Reading {n} of {of}",
+  "lab.drill.watch.tab": "Read the stopwatch",
+  "lab.drill.watch.displayLabel": "The stopwatch's display",
+  "lab.drill.watch.step1": "The last digit on the display is the least count: {leastCount} s.",
+  "lab.drill.watch.step2": "Write every digit you see. Don't round it off.",
+  "lab.drill.watch.step3":
+    "Write the unit, s, beside it in your table's heading, not in each cell.",
+  "lab.drill.watch.ask": "What does the stopwatch read?",
+  "lab.drill.watch.right": "Right, to the least count",
+  "lab.drill.watch.rightWhy": "{reading} s, every digit the stopwatch shows.",
+  "lab.drill.watch.short": "Right value, now write it to the least count",
+  "lab.drill.watch.shortWhy":
+    "The stopwatch reads to {leastCount} s, so write {places} decimal places: {reading} s.",
+  "lab.drill.watch.wrong": "Not quite",
+  "lab.drill.watch.wrongWhy":
+    "Read the digits from left to right, exactly as the display shows them.",
+  "lab.drill.watch.source":
+    "These readings are 20 oscillations of the bench's pendulum at the lengths you will use.",
+  "lab.drill.rule.tab": "Read a metre rule without parallax",
+  "lab.drill.rule.faceLabel":
+    "The metre rule close up, with the mark at the centre of the bob, seen with the eye {eye}",
+  "lab.drill.rule.eyeLabel": "Where your eye is",
+  "lab.drill.rule.eye.above": "Eye above",
+  "lab.drill.rule.eye.level": "Eye level",
+  "lab.drill.rule.eye.below": "Eye below",
+  "lab.drill.rule.step1":
+    "Bring your eye level with the mark. From above or below, the mark seems to move along the scale.",
+  "lab.drill.rule.step2":
+    "Count the small divisions after the last numbered mark. Each is {leastCount} cm.",
+  "lab.drill.rule.step3": "Write the reading in centimetres to one decimal place.",
+  "lab.drill.rule.ask": "What does the rule read at the mark?",
+  "lab.drill.rule.right": "Right, and read without parallax",
+  "lab.drill.rule.rightWhy": "{reading} cm, with your eye level with the mark.",
+  "lab.drill.rule.short": "Right value, now write it to the least count",
+  "lab.drill.rule.shortWhy": "The rule reads to 0.1 cm, so write one decimal place: {reading} cm.",
+  "lab.drill.rule.parallax": "Your eye is not level with the mark",
+  "lab.drill.rule.parallaxWhy":
+    "From above or below, the mark seems to sit at the wrong place on the scale. Choose Eye level, then read again.",
+  "lab.drill.rule.wrong": "Not quite",
+  "lab.drill.rule.wrongWhy":
+    "Find the last numbered mark above the line, then count the small divisions to it.",
+  "lab.help.tour": "Take the tour",
+  "lab.help.tourNote": "The bench, the coach, the steps and the camera, in a minute.",
+  "lab.tour.offerLabel": "A tour of the lab",
+  "lab.tour.offer": "First time in this practical? A one-minute tour shows you round.",
+  "lab.tour.take": "Take the tour",
+  "lab.tour.notNow": "Not now",
+  "lab.tour.label": "Tour of the lab",
+  "lab.tour.stop": "Stop {n} of {count}",
+  "lab.tour.skip": "Skip the tour",
+  "lab.tour.back": "Back",
+  "lab.tour.next": "Next",
+  "lab.tour.finish": "Finish",
+  "lab.tour.bench.title": "This is your bench",
+  "lab.tour.bench.text":
+    "You build every experiment here from real parts. Put a part in place, fix it, and the readings come from your own set-up.",
+  "lab.tour.coach.title": "The coach",
+  "lab.tour.coach.text":
+    "Instructions for each step, the reason behind it, and tips. It speaks up the moment a reading or a table entry goes wrong.",
+  "lab.tour.steps.title": "Your ten steps",
+  "lab.tour.steps.text":
+    "From the question to the report. Done steps are ticked. You can go back to any of them.",
+  "lab.tour.camera.title": "The camera",
+  "lab.tour.camera.text":
+    "Take a snapshot of the bench, table or graph at any moment. Each one is labelled and kept in your notebook.",
+  "lab.tour.help.title": "Help",
+  "lab.tour.help.text": "Hints, and this tour again. Help works offline.",
+  "lab.tour.pick.title": "Where should we start?",
+  "lab.tour.pick.text": "Two quick choices. They stay on this device.",
+  "lab.tour.pick.level": "I am",
+  "lab.tour.pick.level.shs": "SHS student",
+  "lab.tour.pick.level.university": "University student",
+  "lab.tour.pick.level.exploring": "Just exploring",
+  "lab.tour.pick.goal": "I want to",
+  "lab.tour.pick.goal.wassce": "Prepare for the WASSCE practical",
+  "lab.tour.pick.goal.learn": "Learn a topic properly",
+  "lab.tour.pick.goal.new": "Try something new",
+  "lab.tour.pick.suggest": "We suggest {name}.",
+  "lab.tour.pick.why.simple-pendulum": "A core WASSCE practical, sized to fit one practical hour.",
+  "lab.tour.pick.why.ohms-law": "It matches the level-200 lab manual, with error analysis.",
+  "lab.tour.pick.start": "Start",
+  "lab.tour.pick.close": "Stay here",
+  "lab.tour.pick.replay": "The tour is in Help whenever you want it.",
+  "lab.smallScreen.text":
+    "The lab works on a phone. On a tablet or a computer the bench is larger and easier to use.",
+  "lab.smallScreen.ok": "Carry on here",
   "lab.playback.label": "Playback",
   "lab.playback.reset": "Reset the step",
   "lab.playback.labels": "Labels",
@@ -50,6 +150,13 @@ export const enGB = {
   "lab.coach.tips": "Tips",
   "lab.coach.done": "Done",
   "lab.coach.showMe": "Show me",
+  "lab.coach.fixForMe": "Fix it for me",
+  "lab.coach.secondTry": "Second try. You can let the coach fix it.",
+  "lab.coach.seeBench": "The coach's note is beside the bench.",
+  "lab.coach.fixedThread":
+    "The coach put the thread between the halves of the cork and hung the bob on it.",
+  "lab.coach.fixedTiming":
+    "The coach timed {swings} oscillations at {length} m: {t} s. The spoilt reading is gone.",
   "lab.coach.resetTryAgain": "Reset and try again",
   "lab.coach.tryAgain": "Try again",
   "lab.coach.ask": "Check my work now",
@@ -541,6 +648,7 @@ export const enGB = {
 
   "lab.readout.stopwatch": "Stopwatch, reads to {leastCount} s",
   "lab.readout.count": "Count",
+  "lab.readout.pullAside": "Pull the bob aside",
   "lab.readout.of": "of {target}",
   "lab.readout.start": "Start",
   "lab.readout.stop": "Stop",
@@ -962,6 +1070,19 @@ export const enGB = {
   "experiments.simple-pendulum.shelf.spring.why":
     "Not needed here. The bob hangs on a thread that does not stretch. On a spring it would bounce up and down as well as swing, and the length would keep changing.",
 
+  "experiments.simple-pendulum.measure.next.set": "Next: set l to {length} m",
+  "experiments.simple-pendulum.measure.next.setHow":
+    "Type {cm} in the length box, or use the buttons. Then start the stopwatch as the bob passes the mark.",
+  "experiments.simple-pendulum.measure.next.time": "Time it at {length} m: timing {n} of {of}",
+  "experiments.simple-pendulum.measure.next.timeHow":
+    "Start the stopwatch as the bob passes the mark and say zero. Stop it on the 20th pass.",
+  "experiments.simple-pendulum.measure.next.done": "Every length is timed",
+  "experiments.simple-pendulum.measure.next.doneWhy":
+    "You have two timings at each of five lengths: enough for a good graph. Finish measuring.",
+  "experiments.simple-pendulum.measure.oneLength.title": "Every reading so far is at {length} m",
+  "experiments.simple-pendulum.measure.oneLength.detail":
+    "A graph of T² against l needs several lengths. Change l, then time the pendulum again.",
+
   "experiments.simple-pendulum.slots.bench": "on the bench",
   "experiments.simple-pendulum.slots.base-socket": "into the base plate",
   "experiments.simple-pendulum.slots.rod": "on the rod",
@@ -1123,6 +1244,12 @@ export const enGB = {
   "findings.pendulum.stoppedEarly.title": "You stopped at {count} of {target}",
   "findings.pendulum.stoppedEarly.detail":
     "Time all {target} oscillations, so your reaction time is a small part of t.",
+  "findings.pendulum.wideSwing.title": "Pulled aside {angle}°, the swing is too wide",
+  "findings.pendulum.wideSwing.detail":
+    "T = 2π√(l/g) holds only for small swings. At {angle}° each oscillation takes {percent}% longer, so g comes out too low. Pull the bob aside less than 10°.",
+  "findings.pendulum.wideSwing.demonstrate":
+    "Watch: pulled aside a few degrees, the bob swings through a small arc and the formula holds.",
+  "findings.pendulum.wideSwing.fix": "Pull it aside {angle}° and time again",
   "lab.analyse.name.E": "E",
   "lab.analyse.name.r": "r",
 

@@ -30,6 +30,8 @@ export interface PendulumBenchProps {
   length?: number;
   /** Which parts are on the bench, and where. Defaults to the finished set-up. */
   assembly?: Assembly;
+  /** Slots where something was put wrongly, ringed in red at once. */
+  wrong?: readonly PendulumSlot[];
   /** Slots to light: where the part being placed can go. */
   lit?: readonly PendulumSlot[];
   /** A count to show beside the mark, for the coach's demonstration. */
@@ -220,6 +222,7 @@ export function PendulumBench({
   length = 0.8,
   assembly = CORRECT_ASSEMBLY,
   lit = [],
+  wrong = [],
   markLabel,
   viewBox = `0 0 ${BENCH_VIEWBOX.width} ${BENCH_VIEWBOX.height}`,
   label,
@@ -405,6 +408,12 @@ export function PendulumBench({
         </g>
       )}
       {/* Where the part being placed can go */}
+      {(still ? wrong : []).map((s) => {
+        const p = slotPoint(s, a, length);
+        return (
+          <circle key={`wrong-${s}`} data-wrong={s} cx={p.x} cy={p.y} r={12} className="pa-wrong" />
+        );
+      })}
       {(still ? lit : []).map((s) => {
         const p = slotPoint(s, a, length);
         return <circle key={s} data-bench-slot={s} cx={p.x} cy={p.y} r={16} className="pa-slot" />;

@@ -15,6 +15,7 @@ export function HelpMenu({
   onAsk,
   coachOn,
   place,
+  onTour,
 }: {
   status: AiStatus | undefined;
   onHint: () => void;
@@ -23,6 +24,8 @@ export function HelpMenu({
   coachOn: boolean;
   /** The rail on a wide screen, the header on a phone: one Help button shows at a time. */
   place: "rail" | "header";
+  /** Replays the lab's first-run tour, where the lab has one. */
+  onTour?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   if (!coachOn) return null;
@@ -37,6 +40,7 @@ export function HelpMenu({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         aria-label={t("lab.help.label")}
+        data-tour="help"
         className={
           place === "rail"
             ? "flex size-11 items-center justify-center text-muted-foreground hover:bg-raised hover:text-foreground"
@@ -70,6 +74,16 @@ export function HelpMenu({
               <span className="text-xs text-muted-foreground">{why}</span>
             </div>
           )
+        )}
+        {onTour && (
+          <button
+            type="button"
+            className={`${item} border-t border-border hover:bg-muted`}
+            onClick={pick(onTour)}
+          >
+            <span className="font-semibold">{t("lab.help.tour")}</span>
+            <span className="text-xs text-muted-foreground">{t("lab.help.tourNote")}</span>
+          </button>
         )}
       </PopoverContent>
     </Popover>

@@ -54,3 +54,17 @@ export const MeetApparatus = lazyPanel(() =>
 export const ApparatusShelf = lazyPanel(() =>
   import("./apparatus-shelf").then((m) => m.ApparatusShelf),
 );
+
+// The skill drills, before the first reading only.
+export const SkillDrill = lazyPanel(() => import("./drills/skill-drill").then((m) => m.SkillDrill));
+// The first-run tour and the start picker are shown once, so they load when shown.
+export const Tour = lazyPanel(() => import("@pa/ui/components/tour").then((m) => m.Tour), false);
+export const StartPicker = lazyPanel(
+  () => import("./start-picker").then((m) => m.StartPicker),
+  false,
+);
+// The readings so far appear after the first reading, so their table loads then.
+export const ReadingsTable = lazyPanel(
+  () => import("./readings-table").then((m) => m.ReadingsTable),
+  false,
+);

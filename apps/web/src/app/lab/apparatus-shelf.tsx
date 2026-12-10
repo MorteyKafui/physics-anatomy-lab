@@ -46,6 +46,7 @@ export function ApparatusShelf({
                 type="button"
                 data-shelf={item}
                 aria-pressed={on}
+                aria-current={item === lit && !on ? "step" : undefined}
                 onClick={() => onPick(item)}
                 className={cn(
                   "relative flex aspect-square w-full flex-col items-center justify-end gap-1 border bg-surface p-2 focus-visible:outline-2 focus-visible:outline-ring",

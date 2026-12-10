@@ -8,6 +8,7 @@ import {
   type PendulumBenchProps,
 } from "@pa/apparatus";
 import {
+  CORRECT_ASSEMBLY,
   PENDULUM_PARTS,
   readySlots,
   waitsFor,
@@ -27,6 +28,7 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
+  type ReactNode,
   type RefObject,
 } from "react";
 
@@ -144,6 +146,7 @@ const StillBench = memo(
     a.bench.assembly === b.bench.assembly &&
     a.bench.length === b.bench.length &&
     a.bench.lit === b.bench.lit &&
+    a.bench.wrong === b.bench.wrong &&
     a.bench.label === b.bench.label &&
     a.bench.letters === b.bench.letters &&
     a.bench.highlight === b.bench.highlight,
@@ -264,6 +267,8 @@ export function BenchStage({
               ref={i === 0 ? firstSlot : undefined}
               type="button"
               data-bench-slot={s}
+              // At Auto the right place is the one marked as the next step.
+              aria-current={target && s === CORRECT_ASSEMBLY[held] ? "step" : undefined}
               aria-label={t("lab.build.place", { part: partThe(held), slot: slotPhrase(s) })}
               className="absolute size-11 -translate-x-1/2 -translate-y-1/2 focus-visible:outline-2 focus-visible:outline-ring"
               style={{
@@ -296,6 +301,7 @@ export function PartsTray({
   onPick,
   onPointerDown,
   onRemove,
+  notice,
 }: {
   assembly: Assembly;
   held: PendulumPart | undefined;
@@ -307,6 +313,8 @@ export function PartsTray({
   onPick: (part: PendulumPart) => void;
   onPointerDown: (part: PendulumPart, e: ReactPointerEvent) => void;
   onRemove: (part: PendulumPart) => void;
+  /** The coach's note on a wrong action, at the top of the tray beside the bench. */
+  notice?: ReactNode;
 }) {
   return (
     <section
@@ -317,6 +325,7 @@ export function PartsTray({
         <h2 className="font-semibold">{t("lab.build.tray")}</h2>
         <p className="text-xs text-muted-foreground">{t("lab.build.trayHint")}</p>
       </div>
+      {notice}
       <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-2">
         {PENDULUM_PARTS.map((part) => {
           const placed = assembly[part] !== undefined;
@@ -357,6 +366,7 @@ export function PartsTray({
                   type="button"
                   disabled={locked}
                   aria-pressed={held === part}
+                  aria-current={part === lit ? "step" : undefined}
                   aria-describedby={`what-${part}`}
                   className="flex flex-1 touch-none flex-col justify-between gap-0.5 px-2.5 py-2 text-left focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60"
                   onPointerDown={(e) => !locked && onPointerDown(part, e)}

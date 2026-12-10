@@ -9,6 +9,7 @@ import {
   timeCountingFromOne,
   timeFor,
   toMeasure,
+  setLengthCm,
 } from "./walk";
 
 // A whole run, Build to Conclude, then a redo: longer than the default 30 s.
@@ -21,7 +22,7 @@ async function runWithCountFromOne(page: Page) {
   await toMeasure(page);
   await timeCountingFromOne(page);
   await timeFor(page, 2);
-  await page.getByRole("button", { name: "Make the pendulum longer" }).click();
+  await setLengthCm(page, 85);
   await timeFor(page, 2.2);
   await timeFor(page, 2.2);
   await page.getByRole("button", { name: "Finish measuring" }).click();

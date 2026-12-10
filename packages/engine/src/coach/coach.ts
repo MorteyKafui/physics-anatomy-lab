@@ -109,6 +109,12 @@ export function coach(
   state: CoachState,
   findings: readonly Finding[],
   moment: Moment,
+  /**
+   * The least the coach does live at Auto. A lab passes "hint" for mistakes made on the bench, so
+   * a wrong action is marked at once with its reason (Phase 8, "a coach that unsticks"); tables
+   * and graphs keep the ladder from a silent watch.
+   */
+  { liveFloor = "watch" }: { liveFloor?: Escalation } = {},
 ): { advice: Advice[]; events: NewEvent[] } {
   const none = { advice: [], events: [] };
   if (!coachIsOn(state) || !decide(state, { type: "show-hint", hint: "probe" }).ok) return none;
@@ -126,7 +132,10 @@ export function coach(
   } else if (moment === "live") {
     chosen = top
       .filter((f) => helpLevelFor(state, f.skill) === "auto")
-      .map((finding) => ({ finding, level: levelFor(state, finding.skill) }));
+      .map((finding) => ({
+        finding,
+        level: levelFor(state, finding.skill, ESCALATION.indexOf(liveFloor)),
+      }));
   } else if (moment === "step-exit") {
     chosen = top
       .filter((f) => helpLevelFor(state, f.skill) !== "on-my-own")

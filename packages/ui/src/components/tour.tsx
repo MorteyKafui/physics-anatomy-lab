@@ -90,6 +90,16 @@ export function Tour({ stops, words, onClose, onStop }: TourProps) {
   useEffect(() => {
     calls.current = { onClose, onStop };
   });
+  // Escape ends the tour wherever focus is: a menu that opened it may hand focus back to its
+  // button after the tour has opened (the card's own keys handle the rest).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !card.current?.contains(e.target as Node))
+        calls.current.onClose(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
   const stop = stops[index];
   const last = index === stops.length - 1;
 

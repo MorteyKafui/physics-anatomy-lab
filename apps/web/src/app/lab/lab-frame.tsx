@@ -29,7 +29,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+import type { TourStop } from "@pa/ui/components/tour";
+
 import { ExamBar } from "./exam/bar";
+import { useDeviceFlag } from "./drills/use-device-flag";
+import { StartPicker, Tour } from "./lazy-panels";
 import { AssistMenu, HelpLevelSelect, SoundMenu } from "./lab-controls";
 import { percentDone, shownNeighbour, shownSteps } from "./lab-steps";
 import { PracticalSwitch, ShareLink } from "./lab-switch";
@@ -239,6 +243,19 @@ export function LabFrame({
     quantities: quantities ?? [],
   };
 
+  // The first-run tour (Tour board): offered once per practical on this device, never in an
+  // exam, and replayed from Help. It points at what the frame itself draws, so every practical
+  // has it.
+  const [tourSeen, markTourSeen] = useDeviceFlag(`tour:lab:${experimentId}`);
+  const [smallSeen, markSmallSeen] = useDeviceFlag("lab:small-screen");
+  const [touring, setTouring] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const openTour = useCallback(() => {
+    setTab("instructions");
+    setTouring(true);
+  }, []);
+  const tourStops = useMemo(() => tourStopsFor(experimentId), [experimentId]);
+
   // The rail and the step strip are drawn again only when what they show changes, not at every
   // tap in the lab (master plan, "Performance budgets").
   const railHelp = useMemo(
@@ -249,9 +266,10 @@ export function LabFrame({
         onAsk={showAsk}
         coachOn={!examMode}
         place="rail"
+        onTour={openTour}
       />
     ),
-    [aiStatus, showHint, showAsk, examMode],
+    [aiStatus, showHint, showAsk, examMode, openTour],
   );
   const steps = useMemo(() => shownSteps(experimentId), [experimentId]);
   const defaultOpen = useCallback(
@@ -289,10 +307,57 @@ export function LabFrame({
             onAsk={showAsk}
             playback={playback}
             onSnapshot={takeSnapshot}
+            onTour={examMode ? undefined : openTour}
             onWhatIf={onWhatIf}
             countAlong={countAlong}
           />
           {banner}
+          {/* On a phone the lab works, but the bench is small: say so once, and let them carry on. */}
+          {smallSeen === false && (
+            <div
+              role="note"
+              className="flex items-start gap-3 border-b border-border bg-surface px-5 py-2.5 text-sm md:hidden"
+            >
+              <span className="flex-1">{t("lab.smallScreen.text")}</span>
+              <Button size="sm" variant="ghost" onClick={markSmallSeen}>
+                {t("lab.smallScreen.ok")}
+              </Button>
+            </div>
+          )}
+          {!examMode && tourSeen === false && !touring && (
+            <div
+              role="region"
+              aria-label={t("lab.tour.offerLabel")}
+              className="flex flex-wrap items-center gap-3 border-b border-border bg-accent-wash px-5 py-2.5 text-sm"
+            >
+              <span>{t("lab.tour.offer")}</span>
+              <Button size="sm" onClick={openTour}>
+                {t("lab.tour.take")}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={markTourSeen}>
+                {t("lab.tour.notNow")}
+              </Button>
+            </div>
+          )}
+          {touring && (
+            <Tour
+              stops={tourStops}
+              words={{
+                label: t("lab.tour.label"),
+                stop: (n, count) => t("lab.tour.stop", { n, count }),
+                skip: t("lab.tour.skip"),
+                back: t("lab.tour.back"),
+                next: t("lab.tour.next"),
+                finish: t("lab.tour.finish"),
+              }}
+              onClose={(finished) => {
+                setTouring(false);
+                markTourSeen();
+                if (finished) setPicking(true);
+              }}
+            />
+          )}
+          {picking && <StartPicker onClose={() => setPicking(false)} />}
           {examMode && examNow.startedAt !== undefined && examNow.handedInAt === undefined && (
             <ExamBar startedAt={examNow.startedAt} onHandIn={(auto) => void handIn(auto)} />
           )}
@@ -324,8 +389,11 @@ export function LabFrame({
           </div>
 
           <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-            {main}
+            <div data-tour="bench" className="flex min-h-0 min-w-0 flex-1 flex-col md:flex-row">
+              {main}
+            </div>
             <aside
+              data-tour="coach"
               aria-label={t("lab.coach.label")}
               className="flex min-w-0 flex-col border-border bg-surface md:w-[380px] md:overflow-y-auto md:border-l"
             >
@@ -443,6 +511,7 @@ const FrameHeader = memo(function FrameHeader({
   onSnapshot,
   onWhatIf,
   countAlong,
+  onTour,
 }: {
   experimentId: string;
   handle: AttemptHandle;
@@ -456,6 +525,7 @@ const FrameHeader = memo(function FrameHeader({
   onSnapshot: (() => void) | undefined;
   onWhatIf: (() => void) | undefined;
   countAlong: boolean;
+  onTour: (() => void) | undefined;
 }) {
   const state = handle.state;
   const back = shownNeighbour(experimentId, state.step, -1);
@@ -528,6 +598,7 @@ const FrameHeader = memo(function FrameHeader({
         onAsk={onAsk}
         coachOn={coachIsOn(state)}
         place="header"
+        {...(onTour ? { onTour } : {})}
       />
       {/* What if: offline and signed out too, never in an exam. On a wide screen it is in the
           rail, so the header keeps to one row. */}
@@ -540,6 +611,7 @@ const FrameHeader = memo(function FrameHeader({
       {onSnapshot && (
         <>
           <Button
+            data-tour="camera"
             aria-label={t("lab.snapshot.label")}
             aria-keyshortcuts="C"
             className="h-9 gap-2 px-3 font-semibold"
@@ -561,3 +633,35 @@ const FrameHeader = memo(function FrameHeader({
     </header>
   );
 });
+
+/** The tour's five stops (Tour board): the bench, the coach, the steps, the camera and Help. */
+function tourStopsFor(experimentId: string): TourStop[] {
+  void experimentId;
+  return [
+    {
+      target: '[data-tour="bench"]',
+      title: t("lab.tour.bench.title"),
+      text: t("lab.tour.bench.text"),
+    },
+    {
+      target: '[data-tour="coach"]',
+      title: t("lab.tour.coach.title"),
+      text: t("lab.tour.coach.text"),
+    },
+    {
+      target: 'nav[aria-label="' + t("lab.steps.label") + '"]',
+      title: t("lab.tour.steps.title"),
+      text: t("lab.tour.steps.text"),
+    },
+    {
+      target: '[data-tour="camera"]',
+      title: t("lab.tour.camera.title"),
+      text: t("lab.tour.camera.text"),
+    },
+    {
+      target: '[data-tour="help"]',
+      title: t("lab.tour.help.title"),
+      text: t("lab.tour.help.text"),
+    },
+  ];
+}

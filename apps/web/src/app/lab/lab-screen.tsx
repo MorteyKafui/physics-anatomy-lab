@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  decimalsForResolution,
   fillDerived,
   fitLine,
   formulaUnitFindings,
@@ -62,8 +63,11 @@ import {
   readySlots,
   recordedTime,
   setLength,
+  nextReading,
+  READING_PLAN,
+  allAtOneLength,
+  tableForReadings,
   simplePendulum,
-  stepLength,
   TIMING_RULES,
   waitsFor,
   type Assembly,
@@ -79,7 +83,7 @@ import { placeById } from "@pa/physics";
 import { cn } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
 import { TooltipProvider } from "@pa/ui/components/tooltip";
-import { LayersIcon, MinusIcon, PlusIcon, SearchIcon, TriangleAlertIcon } from "@pa/ui/icons";
+import { LayersIcon, SearchIcon, TriangleAlertIcon } from "@pa/ui/icons";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
@@ -95,6 +99,9 @@ import {
   toFigure,
   useDragPart,
 } from "./build";
+import { countTries, offersFix } from "./coach-tries";
+import { useDeviceFlag } from "./drills/use-device-flag";
+import { PreciseControl } from "./precise-control";
 import { shelfName, shelfState } from "./shelf-state";
 import { CheckItem, Rich } from "./parts";
 import { shownNeighbour } from "./lab-steps";
@@ -105,7 +112,9 @@ import {
   ApparatusShelf,
   GraphPanel,
   MeetApparatus,
+  ReadingsTable,
   PendulumWhatIf,
+  SkillDrill,
   TableBuilder,
 } from "./lazy-panels";
 import { flagsFor, useTable } from "./table-builder";
@@ -141,6 +150,7 @@ const LIVE_TABLE_RULES = [
   "table-unit-slip",
   "table-derived-arithmetic",
 ];
+const same = (a: number, b: number) => Math.abs(a - b) < 1e-6;
 const newRowId = () => `row-${globalThis.crypto.randomUUID().slice(0, 8)}`;
 
 /** What the coach says on arriving at a step, and what Read aloud reads. */
@@ -171,10 +181,14 @@ export function LabScreen() {
   );
   const whatIfRun = handle?.attempt.mode === "what-if";
   const g = scenario ? placeById(scenario.place).g : DEFAULT_ENVIRONMENT.g;
-  const amplitudeDeg = scenario?.amplitudeDeg ?? E.amplitudeDeg;
+  // How far the student pulls the bob aside before letting go; a what-if scenario sets it.
+  const [pulledDeg, setPulledDeg] = useState<number>(E.amplitudeDeg);
+  const amplitudeDeg = scenario?.amplitudeDeg ?? pulledDeg;
   const results = useTable(handle);
   const plot = useGraph(handle);
   const shots = useSnapshots(handle);
+  // The skill drill is offered once on this device (drills/skill-drill.tsx).
+  const [drillDone, markDrillDone] = useDeviceFlag(`drill:lab:${E.id}`);
   const [snapshotsTaken, setSnapshotsTaken] = useState<{ n: number; at: number }>();
   const [checkedGraph, setCheckedGraph] = useState<string>();
   const [checkedAnalysis, setCheckedAnalysis] = useState<string>();
@@ -191,6 +205,8 @@ export function LabScreen() {
 
   const [timing, setTiming] = useState<Timing | undefined>();
   const [advice, setAdvice] = useState<Advice[]>([]);
+  // How many times the coach has raised each mistake in this attempt (rule id to count).
+  const [tries, setTries] = useState<Record<string, number>>({});
   const [labels, setLabels] = useState(true);
   const [demoFrom, setDemoFrom] = useState<number | undefined>();
   // AI (ADR 0043): asked once, off the critical path; the lab never waits for it.
@@ -277,19 +293,32 @@ export function LabScreen() {
   );
 
   const consult = useCallback(
-    async (findings: Finding[], moment: "live" | "step-exit" | "asked") => {
+    async (
+      findings: Finding[],
+      moment: "live" | "step-exit" | "asked",
+      // A mistake made on the bench (building, timing) is marked at once at Auto.
+      onBench = false,
+    ) => {
       if (!handle) return;
-      const out = coach(handle.state, findings, moment);
+      const out = coach(handle.state, findings, moment, onBench ? { liveFloor: "hint" } : {});
       await handle.record(out.events);
       if (out.advice.length || moment !== "live") setAdvice(out.advice);
+      // Each time the coach raises a mistake is a try; from the second, it offers to fix it.
+      if (out.advice.length)
+        setTries((now) =>
+          countTries(
+            now,
+            out.advice.map((a) => a.finding.rule),
+          ),
+        );
       if (out.advice.some((a) => a.level === "demonstrate")) setDemoFrom(clock.now());
     },
     [handle, clock],
   );
 
   const findingsFor = useCallback(
-    (tm: Timing) => runRules(TIMING_RULES, { timing: tm, period, g }),
-    [period, g],
+    (tm: Timing) => runRules(TIMING_RULES, { timing: tm, period, g, amplitudeDeg, length }),
+    [period, g, amplitudeDeg, length],
   );
 
   const start = useCallback(() => {
@@ -307,7 +336,7 @@ export function LabScreen() {
     setTiming(next);
     const fresh = findingsFor(next).filter((f) => !acted.current.has(f.rule));
     fresh.forEach((f) => acted.current.add(f.rule));
-    if (fresh.length) void consult(fresh, "live");
+    if (fresh.length) void consult(fresh, "live", true);
   }, [timing, clock, consult, findingsFor]);
 
   const stop = useCallback(async () => {
@@ -414,7 +443,7 @@ export function LabScreen() {
         (f) => !acted.current.has(f.rule),
       );
       fresh.forEach((f) => acted.current.add(f.rule));
-      if (fresh.length) await consult(fresh, "live");
+      if (fresh.length) await consult(fresh, "live", true);
     },
     [changeBench, benchNow, consult],
   );
@@ -625,10 +654,6 @@ export function LabScreen() {
         }),
       )
       .join(" · ");
-  const changeLength = (direction: 1 | -1) => {
-    const e = setLength(length, stepLength(length, direction));
-    if (e) void handle.record([e]);
-  };
 
   // The results table. At Auto the means and worked-out columns are filled in for the student;
   // at Auto and Check my work each cell is ticked or flagged as they go; On my own shows only
@@ -638,6 +663,9 @@ export function LabScreen() {
   // for its own skill, which follows the overall level unless it was set on its own.
   const levelFor = (skill: Skill): HelpLevel =>
     coachIsOn(state) ? helpLevelFor(state, skill) : "on-my-own";
+  // Guided measuring: at Auto and Check my work the coach names the next reading.
+  const plan = nextReading(readings, length);
+  const guideOn = coachIsOn(state) && levelFor("measurement") !== "on-my-own";
   const tableAssist = levelFor("tabulation") === "auto";
   const tableMarks = levelFor("tabulation") !== "on-my-own";
   const graphAssist = levelFor("graph") === "auto";
@@ -673,7 +701,11 @@ export function LabScreen() {
     if (fresh.length) void consult(fresh, "live");
   };
 
-  const fillReadings = () => {
+  const fillReadings = async () => {
+    // Every timing finds a place: a length timed more often than the table has repeats widens it.
+    const before = results.now();
+    const wide = tableForReadings(before, readings);
+    if (wide !== before) await results.run([{ type: "set-columns", columns: wide.columns }]);
     const now = results.now();
     const cells = readingsIntoTable(now, readings, newRowId);
     const newRows = [...new Set(cells.map((c) => c.row))].filter(
@@ -734,7 +766,16 @@ export function LabScreen() {
       const out = coach(handle.state, findings, "step-exit");
       await handle.record(out.events);
       setAdvice(out.advice);
-      if (out.advice.length) return;
+      // Raised again at Finish building, it is a try too: from the second, the coach can fix it.
+      if (out.advice.length) {
+        setTries((now) =>
+          countTries(
+            now,
+            out.advice.map((a) => a.finding.rule),
+          ),
+        );
+        return;
+      }
     }
     await finishStep();
   };
@@ -908,8 +949,18 @@ export function LabScreen() {
   const swinging = STEPS.indexOf(state.step) >= STEPS.indexOf("measure");
   const builtYet = state.completed.includes("build");
   const inHand = held ?? (dragging.drag?.moved ? dragging.drag.part : undefined);
-  const lit: PendulumSlot[] = inHand ? slotsFor(assembly, inHand) : demoSlot ? [demoSlot] : [];
   const nextToTouch = levelFor("apparatus") === "auto" ? nextPart(assembly) : undefined;
+  // Where things go: the slots of the part in hand, the slot the coach is showing, or at Auto the
+  // next part's place, lit before it is even picked up.
+  const lit: PendulumSlot[] = inHand
+    ? slotsFor(assembly, inHand)
+    : demoSlot
+      ? [demoSlot]
+      : building && nextToTouch
+        ? readySlots(assembly, nextToTouch).slice(0, 1)
+        : [];
+  // A wrong action is marked on the bench at once, where it was made.
+  const wrong: PendulumSlot[] = assembly.thread === "clamp-arm" ? ["clamp-arm"] : [];
   // The shelf: picking the apparatus comes before building. An attempt that has built already
   // (or was built before there was a shelf) goes straight to the bench.
   const shelf = shelfState(handle.events);
@@ -917,6 +968,13 @@ export function LabScreen() {
     shelf.done || Object.keys(assembly).length > 0 || state.completed.includes("build");
   const shelfLit =
     levelFor("apparatus") === "auto" ? PENDULUM_PARTS.find((p) => !shelf.picked.has(p)) : undefined;
+  // Skill drills: before the first reading, unless the student has done or skipped them, or is
+  // sitting an exam.
+  const showDrill =
+    state.mode !== "exam" &&
+    state.readings.length === 0 &&
+    drillDone === false &&
+    !handle.events.some((e) => e.kind === "simple-pendulum.drill");
   // Check: what a teacher looks at before the timing starts, each from the bench as built.
   const checks = [
     ["pivot", assembly.thread === "cork"],
@@ -943,8 +1001,8 @@ export function LabScreen() {
       ? t("lab.table.backToMeasure")
       : aboutTable(a)
         ? t("lab.table.goToCell")
-        : a.finding.rule === "pendulum-thread-on-clamp"
-          ? msg(`${a.finding.key}.fix`)
+        : a.finding.rule === "pendulum-thread-on-clamp" || a.finding.rule === "pendulum-wide-swing"
+          ? msg(`${a.finding.key}.fix`, { angle: E.amplitudeDeg })
           : t("lab.coach.resetTryAgain");
 
   /** What each advice card does, run only when its buttons are pressed. */
@@ -990,10 +1048,61 @@ export function LabScreen() {
                 ]);
               },
             }
-          : {
-              run: () => void tryAgain(),
-              show: () => void showMe(a),
-            };
+          : a.finding.rule === "pendulum-wide-swing"
+            ? {
+                // Pull it aside less far and time again: the spoilt reading goes.
+                run: () => {
+                  setPulledDeg(E.amplitudeDeg);
+                  void tryAgain();
+                },
+                show: () => void showMe(a),
+              }
+            : {
+                run: () => void tryAgain(),
+                show: () => void showMe(a),
+              };
+
+  /** What "Fix it for me" does: the right action, done for the student, then on to the next. */
+  const fixItForMe = async (a: Advice) => {
+    if (a.finding.rule === "pendulum-thread-on-clamp") {
+      await takeOff("thread");
+      await place("thread", "cork");
+      await place("bob", "thread-end");
+      setBuildStatus(t("lab.coach.fixedThread"));
+      return;
+    }
+    // A timing: the coach times the swings properly, from the bench's own period, and the reading
+    // replaces the spoilt one.
+    const last = state.readings.at(-1);
+    if (last && timing?.stoppedAt !== undefined)
+      await handle.dispatch({ type: "delete-reading", id: last.id });
+    // A wide swing is fixed too: the coach pulls the bob aside the lab's few degrees.
+    const fixedPeriod =
+      a.finding.rule === "pendulum-wide-swing" ? benchPeriod(g, length, E.amplitudeDeg) : period;
+    if (a.finding.rule === "pendulum-wide-swing") setPulledDeg(E.amplitudeDeg);
+    const r = E.stopwatch.resolution;
+    const tt = Number(
+      (Math.round((E.swings * fixedPeriod) / r) * r).toFixed(decimalsForResolution(r)),
+    );
+    await handle.dispatch({
+      type: "record-reading",
+      id: globalThis.crypto.randomUUID(),
+      data: { t: tt, count: E.swings, countedFromOne: false, l: length },
+    });
+    setTiming(undefined);
+    setAdvice([]);
+    setDemoFrom(undefined);
+    clock.reset();
+    speak(
+      t("lab.coach.fixedTiming", {
+        swings: E.swings,
+        length: length.toFixed(3),
+        t: tt.toFixed(decimalsForResolution(r)),
+      }),
+      "status",
+    );
+  };
+  const canFix = (a: Advice) => offersFix(tries, a.finding.rule, !aboutTable(a));
 
   const adviceCards = advice.map((a) => {
     return (
@@ -1012,6 +1121,7 @@ export function LabScreen() {
         {(a.level === "demonstrate" || demoSlot) && hasMessage(`${a.finding.key}.demonstrate`) && (
           <span className="text-soft">{msg(`${a.finding.key}.demonstrate`)}</span>
         )}
+        {canFix(a) && <span className="text-sm text-danger">{t("lab.coach.secondTry")}</span>}
         <div className="flex flex-wrap gap-2">
           <Button
             className="bg-foreground text-background hover:bg-soft"
@@ -1023,6 +1133,9 @@ export function LabScreen() {
             <Button variant="outline" onClick={() => fixFor(a).show?.()}>
               {t("lab.coach.showMe")}
             </Button>
+          )}
+          {canFix(a) && (
+            <Button onClick={() => void fixItForMe(a)}>{t("lab.coach.fixForMe")}</Button>
           )}
         </div>
       </div>
@@ -1179,6 +1292,15 @@ export function LabScreen() {
                 }
               />
             </section>
+          ) : state.step === "measure" && showDrill ? (
+            <section className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6">
+              <SkillDrill
+                onDone={() => {
+                  markDrillDone();
+                  void handle.record([{ kind: "simple-pendulum.drill", data: { done: true } }]);
+                }}
+              />
+            </section>
           ) : state.step === "build" && !shelfDone ? (
             <section className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6">
               <ApparatusShelf
@@ -1199,7 +1321,7 @@ export function LabScreen() {
             <section
               aria-label={t("experiments.simple-pendulum.figureTitle")}
               className={cn(
-                "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-4 bg-background p-4 md:p-6",
+                "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-4 bg-background p-4 md:overflow-y-auto md:p-6",
                 // Building on a wide screen, the tray stands beside the figure, so the
                 // apparatus is drawn as tall as the screen allows.
                 building && "lg:flex-row lg:gap-8 lg:pt-16",
@@ -1237,6 +1359,16 @@ export function LabScreen() {
                   </dl>
                 </figure>
               )}
+              {/* The coach on the bench (LabCoach board): a wrong action is marked at once, with
+                  the reason beside the apparatus, not at the foot of the panel. */}
+              {advice.length > 0 && state.step === "measure" && (
+                <div
+                  data-bench-coach
+                  className="z-20 flex w-full flex-col gap-3 md:absolute md:right-6 md:bottom-24 md:max-w-sm"
+                >
+                  {adviceCards}
+                </div>
+              )}
               <Clocked clock={clock}>
                 {(time) => (
                   <BenchStage
@@ -1252,6 +1384,7 @@ export function LabScreen() {
                           : assembly,
                       lit,
                       markLabel: markLabelAt(time),
+                      wrong,
                       ...(labels ? { letters } : {}),
                       label: builtYet
                         ? t("experiments.simple-pendulum.figureAlt")
@@ -1285,9 +1418,16 @@ export function LabScreen() {
                   }}
                   onPointerDown={dragging.start}
                   onRemove={(part) => void takeOff(part)}
+                  notice={
+                    advice.length > 0 ? (
+                      <div data-bench-coach className="flex flex-col gap-3">
+                        {adviceCards}
+                      </div>
+                    ) : undefined
+                  }
                 />
               ) : (
-                <div className="flex flex-col gap-3 self-stretch border border-border bg-surface px-4 py-3 md:absolute md:bottom-5 md:left-6 md:self-auto">
+                <div className="relative z-10 flex flex-col gap-3 self-stretch border border-border bg-surface px-4 py-3 md:absolute md:bottom-5 md:left-6 md:w-[400px] md:self-auto">
                   <div className="flex items-end gap-6">
                     <div className="flex flex-col">
                       <span className="hidden text-xs text-muted-foreground md:block">
@@ -1314,35 +1454,36 @@ export function LabScreen() {
                     </div>
                   </div>
                   {state.step === "measure" && (
-                    <div
-                      role="group"
-                      aria-label={t("lab.readout.length")}
-                      className="flex items-center gap-2"
-                    >
-                      <span className="text-xs text-muted-foreground">
-                        {t("lab.readout.length")}
-                      </span>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        aria-label={t("lab.readout.shorter")}
-                        disabled={running || length <= LENGTHS.min}
-                        onClick={() => changeLength(-1)}
-                      >
-                        <MinusIcon />
-                      </Button>
-                      <span className="min-w-20 text-center font-mono" aria-live="polite">
-                        {t("lab.readout.lengthNow", { length: length.toFixed(3) })}
-                      </span>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        aria-label={t("lab.readout.longer")}
-                        disabled={running || length >= LENGTHS.max}
-                        onClick={() => changeLength(1)}
-                      >
-                        <PlusIcon />
-                      </Button>
+                    <div className="flex flex-col gap-3">
+                      <PreciseControl
+                        label={t("lab.readout.lengthCm")}
+                        value={Number((length * 100).toFixed(1))}
+                        unit="cm"
+                        min={LENGTHS.min * 100}
+                        max={LENGTHS.max * 100}
+                        leastCount={LENGTHS.leastCount * 100}
+                        fine={LENGTHS.leastCount * 100}
+                        coarse={1}
+                        disabled={running}
+                        onChange={(cm) => {
+                          const e = setLength(length, cm / 100);
+                          if (e) void handle.record([e]);
+                        }}
+                      />
+                      {!scenario && (
+                        <PreciseControl
+                          label={t("lab.readout.pullAside")}
+                          value={pulledDeg}
+                          unit="°"
+                          min={2}
+                          max={30}
+                          leastCount={1}
+                          fine={1}
+                          coarse={5}
+                          disabled={running}
+                          onChange={setPulledDeg}
+                        />
+                      )}
                     </div>
                   )}
                   {state.step === "measure" && (
@@ -1457,7 +1598,9 @@ export function LabScreen() {
                     </CheckItem>
                   ))}
                 </div>
-                {adviceCards}
+                {advice.length > 0 && (
+                  <p className="text-sm text-soft">{t("lab.coach.seeBench")}</p>
+                )}
                 {levelFor("apparatus") === "on-my-own" &&
                   coachIsOn(state) &&
                   assembled(assembly) && (
@@ -1792,10 +1935,57 @@ export function LabScreen() {
                     {t("experiments.simple-pendulum.measure.record")}
                   </CheckItem>
                 </div>
-                <p className="text-sm text-soft">
-                  {t("experiments.simple-pendulum.measure.lengths")}
-                </p>
-                {adviceCards}
+                {guideOn && (
+                  <div
+                    role="status"
+                    data-next-reading
+                    className="flex flex-col gap-1 border border-primary bg-accent-wash p-3.5"
+                  >
+                    <span className="font-semibold">
+                      {!plan
+                        ? t("experiments.simple-pendulum.measure.next.done")
+                        : same(plan.length, length)
+                          ? t("experiments.simple-pendulum.measure.next.time", {
+                              length: plan.length.toFixed(3),
+                              n: plan.timing,
+                              of: READING_PLAN.timings,
+                            })
+                          : t("experiments.simple-pendulum.measure.next.set", {
+                              length: plan.length.toFixed(3),
+                            })}
+                    </span>
+                    <span className="text-soft">
+                      {!plan
+                        ? t("experiments.simple-pendulum.measure.next.doneWhy")
+                        : same(plan.length, length)
+                          ? t("experiments.simple-pendulum.measure.next.timeHow")
+                          : t("experiments.simple-pendulum.measure.next.setHow", {
+                              cm: (plan.length * 100).toFixed(1),
+                            })}
+                    </span>
+                  </div>
+                )}
+                {coachIsOn(state) && allAtOneLength(readings) && plan && (
+                  <div
+                    role="status"
+                    className="flex flex-col gap-1 border border-warn bg-warn-wash p-3.5"
+                  >
+                    <span className="font-semibold text-warn">
+                      {t("experiments.simple-pendulum.measure.oneLength.title", {
+                        length: readings[0]!.l.toFixed(3),
+                      })}
+                    </span>
+                    <span>{t("experiments.simple-pendulum.measure.oneLength.detail")}</span>
+                  </div>
+                )}
+                {!guideOn && (
+                  <p className="text-sm text-soft">
+                    {t("experiments.simple-pendulum.measure.lengths")}
+                  </p>
+                )}
+                {advice.length > 0 && (
+                  <p className="text-sm text-soft">{t("lab.coach.seeBench")}</p>
+                )}
                 {levelFor("measurement") === "on-my-own" &&
                   coachIsOn(state) &&
                   timing?.stoppedAt !== undefined && (
@@ -1808,9 +1998,12 @@ export function LabScreen() {
                     </Button>
                   )}
                 {state.readings.length > 0 && (
-                  <p className="font-mono text-sm text-muted-foreground">
-                    {t("lab.readout.readings", { list: byLength(readings) })}
-                  </p>
+                  <>
+                    <p className="sr-only">
+                      {t("lab.readout.readings", { list: byLength(readings) })}
+                    </p>
+                    <ReadingsTable readings={readings} timings={READING_PLAN.timings} />
+                  </>
                 )}
                 <p className="text-xs text-muted-foreground">{t("lab.readout.keys")}</p>
                 {state.readings.length > 0 && !running && (

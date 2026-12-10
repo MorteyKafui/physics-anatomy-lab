@@ -1,8 +1,15 @@
 import AxeBuilder from "@axe-core/playwright";
-import { countFromOneErrorPercent } from "@pa/experiments";
+import { benchPeriod, countFromOneErrorPercent, wideSwing } from "@pa/experiments";
 import { expect, test, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
-import { finishPlotting, pastCheck, pastIntro, pickApparatus } from "./walk";
+import {
+  finishPlotting,
+  lengthBox,
+  pastCheck,
+  pastIntro,
+  pickApparatus,
+  setLengthCm,
+} from "./walk";
 
 const LAB = `${WEB}/lab/simple-pendulum`;
 
@@ -199,6 +206,28 @@ test("a thread tied round the clamp is caught when building ends, and can be let
   await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
 });
 
+test("the coach marks a wrong action on the bench at once, and fixes it from the second try", async ({
+  page,
+}) => {
+  await toBuild(page);
+  for (const [part, slot] of BUILD_ORDER.slice(0, 4)) await put(page, part, slot);
+  await put(page, "Thread", "Put the thread round the clamp arm");
+  // Marked at once: the card beside the bench and a red ring where the thread was tied.
+  const card = page.locator("[data-bench-coach]");
+  await expect(card).toContainText("The thread is tied round the clamp");
+  await expect(page.locator('circle[data-wrong="clamp-arm"]')).toBeVisible();
+  await expect(card.getByRole("button", { name: "Fix it for me" })).toHaveCount(0);
+  for (const [part, slot] of BUILD_ORDER.slice(5)) await put(page, part, slot);
+  // The second try, at Finish building: now the coach offers to fix it.
+  await page.getByRole("button", { name: "Finish building" }).click();
+  await expect(card).toContainText("Second try. You can let the coach fix it.");
+  await card.getByRole("button", { name: "Fix it for me" }).click();
+  await expect(page.locator('circle[data-wrong="clamp-arm"]')).toHaveCount(0);
+  await expect(tray(page).getByRole("status")).toContainText("The coach put the thread");
+  await page.getByRole("button", { name: "Finish building" }).click();
+  await expect(page.getByText("Everything is right. Next, take the readings.")).toBeVisible();
+});
+
 test("taking the thread off clears the coach's card", async ({ page }) => {
   await toBuild(page);
   await buildWithThreadOnClamp(page);
@@ -220,6 +249,38 @@ test("counting from one is caught, with the size of the error worked out from th
   // Rule 1: the percentage is computed by packages/experiments from packages/physics.
   await expect(card).toContainText(`about ${countFromOneErrorPercent(9.81)}% too high`);
   await expect(card).toContainText("times 19 swings");
+});
+
+test("a swing pulled too wide is a safe failure: the coach explains it, and fixes it", async ({
+  page,
+}) => {
+  await toMeasure(page);
+  const pull = page.getByRole("textbox", { name: "Pull the bob aside" });
+  await pull.fill("30");
+  await pull.press("Enter");
+  // Time all 20 oscillations properly, counting each pass, so only the wide swing is wrong.
+  const T = benchPeriod(9.81, 0.8, 30);
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  for (let k = 0; k < 20; k++) {
+    await page.clock.runFor(T * 1000);
+    await page.getByRole("button", { name: "Count a pass" }).click();
+  }
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
+  const card = page.getByRole("status").filter({ hasText: "the swing is too wide" });
+  await expect(card).toBeVisible();
+  // Rule 1: the percentage comes from packages/experiments, worked out from the exact period.
+  const [f] = wideSwing.check({
+    timing: { startedAt: 0, counts: [], stoppedAt: 36 },
+    period: 0,
+    g: 9.81,
+    amplitudeDeg: 30,
+    length: 0.8,
+  });
+  await expect(card).toContainText(`${String(f?.params?.percent)}% longer`);
+  // One timing is one try: the first wide swing is not a second try.
+  await expect(card).not.toContainText("Second try");
+  await card.getByRole("button", { name: "Pull it aside 8° and time again" }).click();
+  await expect(pull).toHaveValue("8");
 });
 
 test("a reading survives a reload, and Reset and try again removes it", async ({ page }) => {
@@ -309,7 +370,7 @@ async function toTabulate(page: Page) {
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 3000));
   await timeFor(page, 2);
   await timeFor(page, 2);
-  await page.getByRole("button", { name: "Make the pendulum longer" }).click();
+  await setLengthCm(page, 85);
   await timeFor(page, 2.2);
   await timeFor(page, 2.2);
   await page.getByRole("button", { name: "Finish measuring" }).click();
@@ -330,20 +391,76 @@ test("the pendulum is timed at several lengths, each reading keeping its length"
   page,
 }) => {
   await toMeasure(page);
-  const length = page.getByRole("group", { name: "Length l" });
-  await expect(length).toContainText("0.800 m");
-  await page.getByRole("button", { name: "Make the pendulum longer" }).click();
-  await expect(length).toContainText("0.850 m");
-  await page.getByRole("button", { name: "Make the pendulum shorter" }).click();
+  // The precise control: typed, nudged by 0.1 cm and 1 cm, moved by arrow keys, snapped to 0.1 cm.
+  await expect(lengthBox(page)).toHaveValue("80.0");
+  await setLengthCm(page, 84.96);
+  await expect(lengthBox(page)).toHaveValue("85.0");
+  await page.getByRole("button", { name: "−0.1 cm" }).click();
+  await expect(lengthBox(page)).toHaveValue("84.9");
+  await lengthBox(page).press("Shift+ArrowUp");
+  await expect(lengthBox(page)).toHaveValue("85.9");
+  await setLengthCm(page, 80);
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 3000));
   await timeFor(page, 2);
-  await page.getByRole("button", { name: "Make the pendulum longer" }).click();
+  await setLengthCm(page, 85);
   await timeFor(page, 2.2);
   await expect(
     page.getByText(/^Readings: 0\.800 m: \d+\.\d{2} s · 0\.850 m: \d+\.\d{2} s$/),
   ).toBeVisible();
+  // The readings table opened at the first reading, one row per length.
+  await expect(page.locator("[data-readings-table] tbody tr")).toHaveCount(2);
   await page.reload();
-  await expect(page.getByRole("group", { name: "Length l" })).toContainText("0.850 m");
+  await expect(lengthBox(page)).toHaveValue("85.0");
+});
+
+test("before the first reading, a drill on the stopwatch and on reading the rule without parallax", async ({
+  page,
+}) => {
+  await toBuild(page);
+  for (const [part, slot] of BUILD_ORDER) await put(page, part, slot);
+  await page.getByRole("button", { name: "Finish building" }).click();
+  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  const drill = page.locator("[data-skill-drill]");
+  await expect(drill.getByRole("heading", { name: "Practise the skill first" })).toBeVisible();
+  // The stopwatch: its reading, written to the least count, or not.
+  const shown = (
+    await drill.getByRole("img", { name: "The stopwatch's display" }).innerText()
+  ).trim();
+  const answer = drill.getByLabel("What does the stopwatch read?");
+  await answer.fill(shown.slice(0, -1));
+  await drill.getByRole("button", { name: "Check" }).click();
+  await expect(drill.getByText("Right value, now write it to the least count")).toBeVisible();
+  await answer.fill(shown);
+  await drill.getByRole("button", { name: "Check" }).click();
+  await expect(drill.getByText("Right, to the least count")).toBeVisible();
+  // The rule: read with the eye above, the coach says so; level, it counts.
+  await drill.getByRole("tab", { name: "Read a metre rule without parallax" }).click();
+  const rule = drill.getByLabel("What does the rule read at the mark?");
+  await rule.fill("40.0");
+  await drill.getByRole("button", { name: "Check" }).click();
+  await expect(drill.getByText("Your eye is not level with the mark")).toBeVisible();
+  await drill.getByRole("button", { name: "Eye level" }).click();
+  await drill.getByRole("button", { name: "Check" }).click();
+  await expect(drill.getByText("Right, and read without parallax")).toBeVisible();
+  await page.getByRole("button", { name: "Done, take the readings" }).click();
+  await expect(page.getByRole("button", { name: "Start", exact: true })).toBeVisible();
+});
+
+test("the coach names the next reading, and warns when every reading is at one length", async ({
+  page,
+}) => {
+  await toMeasure(page);
+  const next = page.locator("[data-next-reading]");
+  await expect(next).toContainText("Next: set l to 0.850 m");
+  await setLengthCm(page, 85);
+  await expect(next).toContainText("Time it at 0.850 m: timing 1 of 2");
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 3000));
+  await timeFor(page, 2.2);
+  await expect(next).toContainText("timing 2 of 2");
+  await timeFor(page, 2.2);
+  await expect(next).toContainText("Next: set l to");
+  await timeFor(page, 2.2);
+  await expect(page.getByText("Every reading so far is at 0.850 m")).toBeVisible();
 });
 
 test("at Auto the standard table fills in the readings and works out t, T and T²", async ({
@@ -533,10 +650,14 @@ async function clickAt(page: Page, x: number, y: number) {
   // The sheet's viewBox: -26 -10 234 276, paper 200 × 240 mm with y measured up.
   const mmX = ((x - ax.start) / ax.per) * 20;
   const mmY = ((y - ay.start) / ay.per) * 20;
-  await page.mouse.click(
-    box.x + ((mmX + 26) / 234) * box.width,
-    box.y + ((240 - mmY + 10) / 276) * box.height,
-  );
+  // Relative to the sheet, so Playwright scrolls it into view first: the lab's top bars (a first-
+  // run offer, say) can push it below the fold.
+  await sheetSvg(page).click({
+    position: {
+      x: ((mmX + 26) / 234) * box.width,
+      y: ((240 - mmY + 10) / 276) * box.height,
+    },
+  });
 }
 
 /**

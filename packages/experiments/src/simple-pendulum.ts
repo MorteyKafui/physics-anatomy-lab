@@ -1,6 +1,6 @@
 import type { Finding, Rule } from "@pa/analysis";
 import { STOPWATCH } from "@pa/instruments";
-import { gFromPeriod, periodExact, recordedPeriod } from "@pa/physics";
+import { gFromPeriod, periodExact, periodSmallAngle, recordedPeriod } from "@pa/physics";
 
 /**
  * The simple pendulum: find g from the period of a pendulum of known length. The settings are the
@@ -93,6 +93,10 @@ export interface TimingContext {
   period: number;
   /** The room's g, for working out the effect of a mistake. */
   g: number;
+  /** How far the bob was pulled aside, degrees (the lab's 8° when not given). */
+  amplitudeDeg?: number;
+  /** Pivot to the centre of the bob, m (the lab's 0.800 m when not given). */
+  length?: number;
 }
 
 /** From the mistake catalogue (master plan, "Off-track"): counting starts at one. */
@@ -134,4 +138,36 @@ export const stoppedEarly: Rule<TimingContext> = {
   },
 };
 
-export const TIMING_RULES: Rule<TimingContext>[] = [countFromOne, stoppedEarly];
+/** The first precaution (WASSCE): swing through less than 10°, so T = 2π√(l/g) holds. */
+export const WIDE_SWING_DEG = 10;
+
+/**
+ * A safe failure the coach explains: the bob pulled aside 10° or more. The bench swings with the
+ * exact period, so T comes out longer than 2π√(l/g) by the percentage given, and g too low.
+ */
+export const wideSwing: Rule<TimingContext> = {
+  id: "pendulum-wide-swing",
+  skill: "measurement",
+  check: ({
+    timing,
+    g,
+    amplitudeDeg = simplePendulum.amplitudeDeg,
+    length = simplePendulum.length,
+  }): Finding[] => {
+    // Judged once a timing is done, so one timing is one try.
+    if (timing.stoppedAt === undefined || amplitudeDeg < WIDE_SWING_DEG) return [];
+    const exact = benchPeriod(g, length, amplitudeDeg);
+    const small = periodSmallAngle({ length, g });
+    return [
+      {
+        rule: "pendulum-wide-swing",
+        severity: "warning",
+        skill: "measurement",
+        key: "findings.pendulum.wideSwing",
+        params: { angle: amplitudeDeg, percent: Number(((exact / small - 1) * 100).toFixed(1)) },
+      },
+    ];
+  },
+};
+
+export const TIMING_RULES: Rule<TimingContext>[] = [countFromOne, stoppedEarly, wideSwing];

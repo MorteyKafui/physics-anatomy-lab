@@ -1,7 +1,7 @@
 // Report review (docs/content/ai-tutor-brief.md, decision 7; design/mockups/AI.dc.html).
 // The API is mocked in the browser: the status, and one checked item, as the API sends it.
 import { expect, test, type Page, type Request } from "@playwright/test";
-import { LAB, plotToConclude, tabulateToPlot, timeFor, toMeasure } from "./walk";
+import { LAB, plotToConclude, tabulateToPlot, timeFor, toMeasure, setLengthCm } from "./walk";
 
 test.describe.configure({ timeout: 90_000 });
 // The mocks are page routes, which a service worker's own requests would go round.
@@ -21,7 +21,7 @@ async function toReport(page: Page) {
   await toMeasure(page);
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 3000));
   for (const s of [35.9, 35.88]) await timeFor(page, s);
-  await page.getByRole("button", { name: "Make the pendulum longer" }).click();
+  await setLengthCm(page, 85);
   for (const s of [36.99, 37.0]) await timeFor(page, s);
   await page.getByRole("button", { name: "Finish measuring" }).click();
   await tabulateToPlot(page);
