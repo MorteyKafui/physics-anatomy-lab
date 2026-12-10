@@ -155,7 +155,7 @@ export function OhmsLawMeet({
               part={part}
               apart={apart}
               label={partName(part)}
-              className="max-h-full w-auto"
+              className="size-full!"
             />
           </div>
           <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">

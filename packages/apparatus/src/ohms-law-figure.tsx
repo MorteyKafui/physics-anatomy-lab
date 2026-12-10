@@ -458,9 +458,12 @@ export function OhmsLawPartView({
     );
   }
   const items = ITEMS.filter((i) => PART_OF[i.part] === part);
-  const step = { x: 10, y: -8 };
-  const spread = apart ? items.length - 1 : 0;
   const b = ohmsLawPartBox(part);
+  // The pieces spread over about half the part's own width, however many there are, so a part
+  // of many pieces (the cells and their terminals) stays as large as one of few.
+  const spread = apart ? items.length - 1 : 0;
+  const each = spread ? Math.min(10, (0.5 * b.width) / spread) : 0;
+  const step = { x: each, y: -0.8 * each };
   const box = {
     x: b.x,
     y: b.y + spread * step.y,

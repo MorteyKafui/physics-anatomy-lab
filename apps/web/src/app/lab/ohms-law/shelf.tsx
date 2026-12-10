@@ -58,14 +58,14 @@ export function OhmsLawShelf({
                   item === lit && !on && "ring-2 ring-primary",
                 )}
               >
-                <span className="flex min-h-0 w-full flex-1 items-center justify-center">
+                <span className="relative min-h-0 w-full flex-1">
                   {isNeeded(item) ? (
-                    <OhmsLawPartView part={item} className="max-h-full w-auto" />
+                    <OhmsLawPartView part={item} className="absolute inset-0 size-full!" />
                   ) : (
                     <svg
                       viewBox={`0 0 ${OHMS_LAW_SHELF_ART.width} ${OHMS_LAW_SHELF_ART.height}`}
                       aria-hidden
-                      className="iso iso-svg pa-figure max-h-full w-auto"
+                      className="iso iso-svg pa-figure absolute inset-0 size-full!"
                       dangerouslySetInnerHTML={{ __html: OHMS_LAW_SHELF_ART.items[item] }}
                     />
                   )}
