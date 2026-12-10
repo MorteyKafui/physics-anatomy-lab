@@ -117,6 +117,8 @@
     --anatomy-hi: #26160a;
     --anatomy-lit-top: #e0aa6c;
     --anatomy-lit-shade: #a8703c;
+    /* The sound holes: the dark inside of a hollow box, in every theme. */
+    --sn-void: #170e07;
   }
 
   /* Boxwood metre rules and scales, black ticks. */
