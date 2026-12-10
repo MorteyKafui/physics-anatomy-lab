@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BENCH_VIEWBOX,
   PENDULUM_LAB_VIEWBOX,
   Magnifier,
   PendulumBench,
@@ -19,6 +20,7 @@ import {
 import { t, type MessageKey } from "@pa/i18n";
 import { cn } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
+import { FigureViewport } from "@pa/ui/components/figure-viewport";
 import { CheckIcon } from "@pa/ui/icons";
 import {
   memo,
@@ -153,9 +155,22 @@ const StillBench = memo(
 );
 
 /** What the lab shows of the figure: the stand and the longest pendulum, not the bench legs. */
-const VIEW = PENDULUM_LAB_VIEWBOX;
+// The whole bench down to the floor, legs and all: nothing fades out (Mortey, 10 December 2026).
+const VIEW = {
+  ...PENDULUM_LAB_VIEWBOX,
+  height: Math.max(PENDULUM_LAB_VIEWBOX.height, BENCH_VIEWBOX.height - PENDULUM_LAB_VIEWBOX.y),
+};
 const VIEW_BOX = `${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`;
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
+
+/** The zoom, pan and line-drawing controls over the bench (the shared figure viewport). */
+const VIEW_WORDS = {
+  label: t("figure.view.label"),
+  zoomIn: t("figure.view.zoomIn"),
+  zoomOut: t("figure.view.zoomOut"),
+  fit: t("figure.view.fit"),
+  lineDrawing: t("figure.view.line"),
+};
 
 /**
  * The bench with what the student has built, the slots the held part can go to (as buttons, so
@@ -214,79 +229,80 @@ export function BenchStage({
   };
 
   return (
-    <div
-      ref={box}
-      className={cn("relative w-full outline-offset-4", className)}
+    <FigureViewport
+      words={VIEW_WORDS}
+      className={cn("w-full", className)}
       style={{
-        maxWidth: `min(600px, max(240px, calc((100dvh - ${reserve}px) * ${VIEW.width / VIEW.height})))`,
-      }}
-      tabIndex={magnifier ? 0 : undefined}
-      role={magnifier ? "group" : undefined}
-      aria-label={magnifier ? t("lab.magnifier.on") : undefined}
-      onKeyDown={onKey}
-      onPointerMove={(e) => {
-        if (magnifier && box.current) onMagnifier(toFigure(box.current, e.clientX, e.clientY));
+        // The zoom controls take a row of their own under the bench (about 40 px).
+        maxWidth: `min(600px, max(240px, calc((100dvh - ${reserve + 40}px) * ${VIEW.width / VIEW.height})))`,
       }}
     >
-      {/* The still apparatus on its own layer, and what moves drawn over it in a light SVG of
-          its own, so a frame of the swing repaints only the thread, the bob and the display. */}
-      <StillBench bench={bench} />
-      <PendulumBench
-        viewBox={VIEW_BOX}
-        {...bench}
-        label={undefined}
-        layer="moving"
-        className="pointer-events-none absolute inset-0 block h-auto w-full"
-      />
-      {/* The view stops above the floor: the bench legs fade into the page, not cut off. */}
       <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[12%] bg-gradient-to-b from-transparent to-background"
-      />
-      {target && (
-        <div
-          aria-hidden
-          data-bench-target
-          className="pointer-events-none absolute inset-0 opacity-20"
-        >
-          <PendulumBench
-            angle={0}
-            stopwatchSeconds={0}
-            {...(bench.length === undefined ? {} : { length: bench.length })}
-            viewBox={VIEW_BOX}
-            className="block h-auto w-full"
-          />
-        </div>
-      )}
-      {held &&
-        slots.map((s, i) => {
-          const p = slotPoint(s, bench.assembly);
-          return (
-            <button
-              key={s}
-              ref={i === 0 ? firstSlot : undefined}
-              type="button"
-              data-bench-slot={s}
-              // At Auto the right place is the one marked as the next step.
-              aria-current={target && s === CORRECT_ASSEMBLY[held] ? "step" : undefined}
-              aria-label={t("lab.build.place", { part: partThe(held), slot: slotPhrase(s) })}
-              className="absolute size-11 -translate-x-1/2 -translate-y-1/2 focus-visible:outline-2 focus-visible:outline-ring"
-              style={{
-                left: pct(p.x - VIEW.x, VIEW.width),
-                top: pct(p.y - VIEW.y, VIEW.height),
-              }}
-              onClick={() => onPlace(s)}
+        ref={box}
+        className="relative w-full outline-offset-4"
+        tabIndex={magnifier ? 0 : undefined}
+        role={magnifier ? "group" : undefined}
+        aria-label={magnifier ? t("lab.magnifier.on") : undefined}
+        onKeyDown={onKey}
+        onPointerMove={(e) => {
+          if (magnifier && box.current) onMagnifier(toFigure(box.current, e.clientX, e.clientY));
+        }}
+      >
+        {/* The still apparatus on its own layer, and what moves drawn over it in a light SVG of
+          its own, so a frame of the swing repaints only the thread, the bob and the display. */}
+        <StillBench bench={bench} />
+        <PendulumBench
+          viewBox={VIEW_BOX}
+          {...bench}
+          label={undefined}
+          layer="moving"
+          className="pointer-events-none absolute inset-0 block h-auto w-full"
+        />
+        {target && (
+          <div
+            aria-hidden
+            data-bench-target
+            className="pointer-events-none absolute inset-0 opacity-20"
+          >
+            <PendulumBench
+              angle={0}
+              stopwatchSeconds={0}
+              {...(bench.length === undefined ? {} : { length: bench.length })}
+              viewBox={VIEW_BOX}
+              className="block h-auto w-full"
             />
-          );
-        })}
-      {magnifier && (
-        <Magnifier at={magnifier} figure={VIEW}>
-          {(viewBox) => (
-            <PendulumBench {...bench} label={undefined} viewBox={viewBox} className="size-full" />
-          )}
-        </Magnifier>
-      )}
-    </div>
+          </div>
+        )}
+        {held &&
+          slots.map((s, i) => {
+            const p = slotPoint(s, bench.assembly);
+            return (
+              <button
+                key={s}
+                ref={i === 0 ? firstSlot : undefined}
+                type="button"
+                data-bench-slot={s}
+                // At Auto the right place is the one marked as the next step.
+                aria-current={target && s === CORRECT_ASSEMBLY[held] ? "step" : undefined}
+                aria-label={t("lab.build.place", { part: partThe(held), slot: slotPhrase(s) })}
+                className="absolute size-11 -translate-x-1/2 -translate-y-1/2 focus-visible:outline-2 focus-visible:outline-ring"
+                style={{
+                  left: pct(p.x - VIEW.x, VIEW.width),
+                  top: pct(p.y - VIEW.y, VIEW.height),
+                }}
+                onClick={() => onPlace(s)}
+              />
+            );
+          })}
+        {magnifier && (
+          <Magnifier at={magnifier} figure={VIEW}>
+            {(viewBox) => (
+              <PendulumBench {...bench} label={undefined} viewBox={viewBox} className="size-full" />
+            )}
+          </Magnifier>
+        )}
+      </div>
+    </FigureViewport>
   );
 }
 

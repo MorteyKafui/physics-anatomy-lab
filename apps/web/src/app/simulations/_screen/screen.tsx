@@ -17,12 +17,22 @@ import {
 } from "react";
 
 import { ChoiceField, LiveGraph, NumberField } from "./controls";
+import { FigureViewport } from "@pa/ui/components/figure-viewport";
 import { Tour, useFirstRun, type TourStop } from "@pa/ui/components/tour";
 
 import { encodeState, foundPrompts, remember } from "./logic";
 import { download, snapshotPng } from "./snapshot";
 import type { Simulation } from "./types";
 import "./screen.css";
+
+/** The zoom, pan and line-drawing controls over the apparatus (the shared figure viewport). */
+const VIEW_WORDS = {
+  label: t("figure.view.label"),
+  zoomIn: t("figure.view.zoomIn"),
+  zoomOut: t("figure.view.zoomOut"),
+  fit: t("figure.view.fit"),
+  lineDrawing: t("figure.view.line"),
+};
 
 /** The panel's parts, in order; on a phone each is a tab of the bottom sheet. */
 const SECTIONS = ["change", "see", "readings", "try", "why"] as const;
@@ -418,7 +428,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
             </div>
           ) : null}
           <div className="sim-plate" ref={plate} data-tour="apparatus">
-            {figure}
+            <FigureViewport words={VIEW_WORDS}>{figure}</FigureViewport>
             <div className="sim-plate-foot">
               <span>{sim.hint}</span>
               <span data-readout="">{sim.readout(shownState)}</span>

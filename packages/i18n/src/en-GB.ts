@@ -7,6 +7,12 @@ export const enGB = {
   "app.offline": "Offline. Your work is saved on this device.",
   "lab.loading": "Opening your attempt…",
   "lab.panelLoading": "Opening this step…",
+  "figure.view.label":
+    "The apparatus. Zoom with the buttons, Ctrl and the wheel, a pinch, or + and −; drag (Shift and drag over a part) or use the arrow keys to look around; 0 shows it all.",
+  "figure.view.zoomIn": "Zoom in",
+  "figure.view.zoomOut": "Zoom out",
+  "figure.view.fit": "Show it all",
+  "figure.view.line": "Line drawing",
   "lab.rail.label": "App",
   "lab.rail.home": "Home",
   "lab.rail.experiments": "Experiments",

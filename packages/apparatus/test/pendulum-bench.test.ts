@@ -151,8 +151,8 @@ describe("taken apart", () => {
     expect(together).not.toContain("translate(");
     expect(apart).toContain("translate(");
     // The base's items carry no move; the rod's do.
-    const baseMoved = /<g data-part="base" transform=/.test(apart);
+    const baseMoved = /<g data-part="base"[^>]*transform=/.test(apart);
     expect(baseMoved).toBe(false);
-    expect(/<g data-part="rod" transform="translate/.test(apart)).toBe(true);
+    expect(/<g data-part="rod"[^>]*transform="translate/.test(apart)).toBe(true);
   });
 });

@@ -16,3 +16,7 @@ export type { LogoProps } from "./logo";
 export { LogoLoader } from "./components/logo-loader";
 export type { LogoLoaderProps } from "./components/logo-loader";
 export { cn } from "./lib/utils";
+export { FIGURE_COLOUR_KEY, MATERIALS, setFigureColour, storedFigureColour } from "./materials";
+export type { FigureColour, Material } from "./materials";
+export { FigureViewport } from "./components/figure-viewport";
+export type { FigureViewportProps, FigureViewportWords } from "./components/figure-viewport";

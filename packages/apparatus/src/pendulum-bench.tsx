@@ -10,6 +10,23 @@ import { memo } from "react";
 import { PENDULUM_ART, type PendulumArtItem } from "./pendulum-art";
 
 /**
+ * Each part's real material (packages/ui materials.css): a cast-iron base, a chrome rod, aluminium
+ * bosses, a brass bob, a boxwood rule, a black stopwatch and an iroko bench. The line drawing
+ * (<html data-colour="line">) ignores them.
+ */
+const MATERIAL: Record<PendulumArtItem["part"], string | undefined> = {
+  bench: "bench-wood",
+  base: "cast-iron",
+  rod: "chrome",
+  clamp: "aluminium",
+  cork: undefined,
+  thread: "thread",
+  bob: "brass",
+  watch: "black-plastic",
+  rule: "rule",
+};
+
+/**
  * The simple pendulum at the edge of a laboratory bench, as the WASSCE guide sets it up, drawn
  * with the Anatomy kit (figures/pendulum/build.mjs): a retort stand with a heavy base, its rod,
  * boss head and clamp; the split cork gripping the thread; the bob; a metre rule clamped upright
@@ -207,6 +224,7 @@ const Static = memo(function Static({
           <g
             key={i}
             data-part={item.part}
+            data-material={MATERIAL[item.part]}
             data-lit={highlight === item.part ? "" : undefined}
             dangerouslySetInnerHTML={{ __html: item.svg }}
           />
@@ -269,7 +287,7 @@ export function PendulumBench({
   };
 
   const threadNode = moving && has("thread") && (
-    <g data-part="thread" data-lit={highlight === "thread" ? "" : undefined}>
+    <g data-part="thread" data-material="thread" data-lit={highlight === "thread" ? "" : undefined}>
       {/* The timing mark belongs to the assembled bench. */}
       {!exploded && (
         <path
@@ -287,7 +305,12 @@ export function PendulumBench({
     </g>
   );
   const bobNode = moving && has("bob") && (
-    <g data-part="bob" className="pa-bob" data-lit={highlight === "bob" ? "" : undefined}>
+    <g
+      data-part="bob"
+      data-material="brass"
+      className="pa-bob"
+      data-lit={highlight === "bob" ? "" : undefined}
+    >
       <circle cx={bob.x} cy={bob.y} r={BOB_R} className="pa-bob-body" />
       <circle
         cx={bob.x - BOB_R * 0.32}
@@ -338,6 +361,7 @@ export function PendulumBench({
               <g
                 key={i}
                 data-part={item.part}
+                data-material={MATERIAL[item.part]}
                 transform={shift(o)}
                 dangerouslySetInnerHTML={{ __html: item.svg }}
               />
@@ -474,6 +498,7 @@ export function PendulumPartView({
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
+      data-material={MATERIAL[part]}
       className={`iso iso-svg pa-figure${className ? ` ${className}` : ""}`}
     >
       {items.map((item, i) => (
