@@ -1,8 +1,7 @@
 # @pa/ui
 
 The design system: tokens, four themes, Lyra components on Base UI, Lucide icons and the
-pendulum P logo. See every part at `/design-system` in the admin app (`bun run dev`, then
-http://localhost:3001/design-system).
+pendulum P logo.
 
 ## Use it in an app
 
@@ -27,7 +26,7 @@ Set `data-theme` on `<html>` (popups open in a portal on `<body>`, so it must be
 
 | Theme       | For                                                       |
 | ----------- | --------------------------------------------------------- |
-| `lab`       | The dark lab, dashboards and admin. The default.          |
+| `lab`       | The dark lab. The default.                                |
 | `bench`     | The light lab, on warm bench paper.                       |
 | `site`      | The public site, reports and printed sheets.              |
 | `projector` | Shared projectors in bright rooms: 7:1 contrast for text. |

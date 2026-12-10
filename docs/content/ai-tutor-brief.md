@@ -1,5 +1,9 @@
 # The tutor, what-if scenarios and report review: brief
 
+> **Since ADR 0050 only the What if panel is built, and it uses no AI:** the panel runs the
+> scenario model offline (decision 6, without "Ask what if"). The tutor, Ask what if and report
+> review were removed with the API; this brief is kept as the What if panel's specification.
+
 The second Phase 4 item (master plan, "Tutor (text and voice), what-if scenarios, report
 review"), written for review before anything is built. It builds on item 1's plumbing (ADR 0043):
 the rule for who may use AI, the typed context, the stream and the log. The plan says:

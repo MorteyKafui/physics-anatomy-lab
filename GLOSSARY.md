@@ -99,50 +99,15 @@ request that introduces it.
 - **Labelled export.** Any downloaded figure, table or report: it carries its figure number,
   caption, legend and the Physics Anatomy mark.
 
-## People and classes
+## People
 
-- **Student.** Anyone doing experiments. In a class, known only by a display name and class code.
-- **Teacher (lecturer).** Runs classes, sees benches live, pushes hints.
-- **Class code.** The short code a teacher shares so students can join, such as 7KQ-42M.
-- **Display name.** The name a student picks to join a class, such as Kofi_A. Two to 24 letters,
-  numbers or spaces; never an email address or phone number. A student is known by nothing else.
-- **Class member.** In code, a student in one class: a display name and that class. Not a user.
-- **Re-join code.** A one-time personal code a teacher gives a student who lost their device, such
-  as 4KQP-7MZX. It works once, for 24 hours, and brings back that student's place in the class.
-- **Sync.** Sending an account's events the server lacks and fetching the ones the device lacks.
-  It runs in the background; the lab never waits for it.
-- **Adopt.** Adding attempts done signed out on this device to an account. The person always
-  chooses which, because school computers are shared.
-- **Sign-in link.** The email link a teacher signs in with. It works once, for 15 minutes.
-- **Live class.** A teaching session where the teacher sees every bench in real time.
-- **Hint push.** One hint sent to every student who is making the same mistake.
-- **Live session.** In code, one live class from start to end: its experiment, lesson length and
-  whether steps are locked. A class has at most one open at a time.
-- **Bench summary.** What a student's device tells the teacher during a live class: the step,
-  the completed steps, the mistakes the coach sees and how many readings. Never the attempt itself.
-- **Lock steps.** The teacher keeps every student on the step they are on until unlocking.
-- **Broadcast.** One instruction from the teacher to every student in a live class.
-- **AI status.** Whether a person may use AI now, and if not, why: signed out, their class has
-  AI off, AI is switched off, or it is not set up. The app shows AI buttons only when it is on.
-- **Tutor.** The coach panel's Ask tab: Claude answering a student's question about the current
-  step, asking a guiding question first, using only the bench's numbers. Online, never in an exam.
-- **Held reply.** A tutor reply hidden because it used a number that is not from the bench.
-- **Thread.** One student's questions and the tutor's replies on one step: at most six questions,
-  kept in memory on the device only, never saved or synced.
+- **Student.** Anyone doing experiments. Nobody signs in: the site has no accounts (ADR 0050).
+- **Teacher (lecturer).** Sets a practical by sending its link, or shows it on a projector.
 - **What if (scenario).** A changed version of an experiment, such as the pendulum on the Moon,
-  within the limits its model supports. The panel runs the real model; Ask what if lets Claude
-  turn a question into one, and a question the model cannot run is declined with the nearest one.
-- **Report review.** Notes from Claude on the conclusion, precautions, sources of error and
-  discussion of a report, each on the student's own words and the report rule it relies on. They
-  sit beside the report, are not saved and never change it.
+  within the limits its model supports. The panel runs the real model, offline.
 - **What-if attempt.** A scenario opened on the bench: an attempt in mode `what-if` that starts at
-  Measure with the bench built. It is not marked, has no conclusion or report, and is left out of
-  a teacher's mistakes and progress. The student's practice run is kept.
-- **Question bank.** Follow-up questions for exam mode, drafted with Claude by teachers and
-  approved by a reviewer in the admin portal. Approved questions are shared with everyone using
-  the experiment.
-- **AI request log.** One row per AI request: what it cost and how it ended, under a pseudonym,
-  never what was asked or answered. Kept 90 days.
+  Measure with the bench built. It is not marked and has no conclusion or report. The student's
+  practice run is kept.
 - **Physics reviewer.** The person who approves changes to physics models and experiment content.
 
 ## Design

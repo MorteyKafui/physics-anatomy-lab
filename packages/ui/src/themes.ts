@@ -2,7 +2,7 @@
  * The four themes (decision D3 and the master plan, "Design system"). Each theme gives the same
  * roles different colours; components only ever use roles, never palette colours.
  *
- *   lab        dark, instrument-like: the lab, the dashboards, the admin portal (default)
+ *   lab        dark, instrument-like: the lab (default)
  *   bench      warm bench paper: the light lab
  *   site       light: the public site, reports, printed sheets
  *   projector  light and high contrast, for shared projectors in bright classrooms

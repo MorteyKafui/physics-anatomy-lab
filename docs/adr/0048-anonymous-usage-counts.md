@@ -2,6 +2,7 @@
 
 - Status: accepted (Mortey, 2026-11-26, in chat)
 - Date: 2026-11-26
+- Superseded by: [0050](./0050-web-practicals-and-simulations-only.md) (the admin portal, classes, accounts and API were removed)
 - Builds on: [0040](./0040-admin-access-audit-aggregates.md), [0047](./0047-open-lab-accounts-off.md),
   and the master plan's list of product events
 - Changes: the admin portal's Usage area, which until now counted only synced attempts

@@ -34,14 +34,14 @@ Anatomy makes you do the practical.
 
 ## Operating Context
 
-- Open to anyone: no sign-in, sign-up or class code (ADR 0047). Work stays on the device.
+- Open to anyone: no sign-in, sign-up or class code (ADR 0050). Work stays on the device.
 - Anonymous usage counts only (ADR 0048).
 - The lab is a darkened practical room; the site around it is light, warm paper (ADR 0003).
 - Presented locally before going live, often on a projector.
 
 ## Capabilities and Constraints
 
-- Next.js web app (`apps/web`), staff-only admin (`apps/admin`), FastAPI API (`apps/api`).
+- One Next.js web app (`apps/web`), all in the browser: no server, admin portal or API (ADR 0050).
 - Design system: shadcn on Base UI, Lyra style: square corners everywhere; only things round in
   reality (status dots, the bob, progress rings, the stopwatch) are round (ADR 0006).
 - Tokens only from `packages/ui`; type is Geist, Geist Mono and Bricolage Grotesque (ADR 0034).

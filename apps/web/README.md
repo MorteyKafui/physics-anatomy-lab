@@ -1,6 +1,6 @@
 # @pa/web
 
-The public site, the lab, and the teacher and lecturer dashboards (Next.js 16, React 19).
+The public site, the practicals and the simulations (Next.js 16, React 19).
 Deployed to Cloudflare Workers with OpenNext (set up in the Phase 0 hosting spike).
 
 ```powershell

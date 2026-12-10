@@ -2,6 +2,7 @@
 
 - Status: accepted (Mortey, 2026-11-19)
 - Date: 2026-11-18
+- Superseded by: [0050](./0050-web-practicals-and-simulations-only.md) (the admin portal, classes, accounts and API were removed)
 - Builds on: [0008](./0008-ai-from-the-api.md), [0011](./0011-accounts-optional.md),
   [0016](./0016-own-backend-fastapi-postgresql.md), and the master plan's "Security, privacy and
   minors" section and "Student account recovery" gap fix

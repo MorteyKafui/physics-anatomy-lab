@@ -2,6 +2,7 @@
 
 - Status: proposed (waiting for Mortey's approval)
 - Date: 2026-11-18
+- Superseded by: [0050](./0050-web-practicals-and-simulations-only.md) (the admin portal, classes, accounts and API were removed)
 - Builds on: [0017](./0017-dashboards.md) (admin portal separate, behind Cloudflare Access),
   [0030](./0030-admin-portal-dark-dashboard-pattern.md) (the dashboard pattern),
   [0029](./0029-no-dummy-content.md), [0011](./0011-accounts-optional.md) and the master plan's
