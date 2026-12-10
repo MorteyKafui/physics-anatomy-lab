@@ -14,7 +14,7 @@ export const enGBLanding = {
   "landing.hero.label": "Introduction",
   "landing.hero.title": "Physics from first principles",
   "landing.hero.lede":
-    "Build real experiments, take your own readings and get coached until your table, graph and report are right. A full physics lab in your browser, free for anyone.",
+    "Build real experiments, take your own readings and get coached until your table, graph and report are right. Or open a simulation and see, hear and play with the physics. A full physics lab in your browser, free for anyone.",
   "landing.hero.open": "Open the {name} lab",
   "landing.hero.practicals": "Browse the practicals",
   "landing.hero.explore": "Explore the simulations",
