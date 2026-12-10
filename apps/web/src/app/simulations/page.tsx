@@ -57,7 +57,7 @@ function SimulationCard({ card }: { card: Card }) {
           height={300}
           loading="lazy"
           decoding="async"
-          className="block aspect-[4/3] h-auto w-full bg-[var(--pa-paper)] object-contain"
+          className="block aspect-[4/3] h-auto w-full bg-[var(--pa-paper)] object-contain transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-[1.04] group-focus-within:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-within:scale-100"
         />
       </div>
       <div className="flex flex-1 flex-col gap-2 px-[18px] pb-5 pt-[18px]">

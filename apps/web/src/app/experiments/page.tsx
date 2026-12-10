@@ -40,7 +40,7 @@ function PracticalCard({ e }: { e: Entry }) {
         </span>
         <svg
           viewBox={figure.viewBox}
-          className="mx-auto block h-full max-w-full overflow-visible"
+          className="mx-auto block h-full max-w-full overflow-visible transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-[1.04] group-focus-within:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-within:scale-100"
           style={{ width: figure.width }}
           role="img"
           aria-label={t(`practicals.figure.${e.id}` as MessageKey)}
