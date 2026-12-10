@@ -633,7 +633,10 @@ export function OhmsLawScreen() {
     : [];
 
   const main = panel ? (
-    <section className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6">
+    <section
+      data-tour={state.step === "tabulate" ? "table" : state.step === "plot" ? "graph" : "analyse"}
+      className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6"
+    >
       {state.step === "tabulate" && (
         <TableBuilder
           table={table}
@@ -1036,6 +1039,7 @@ export function OhmsLawScreen() {
               </h2>
               <p className="text-soft">{t(`${P}.predict.text`)}</p>
               <div
+                data-tour="predict"
                 className="flex flex-col gap-2"
                 role="group"
                 aria-label={t(`${P}.predict.title`)}
@@ -1105,7 +1109,7 @@ export function OhmsLawScreen() {
                   total: CORRECT_LEADS.length,
                 })}
               </p>
-              <div className="flex flex-col gap-1.5">
+              <div data-tour="leads" className="flex flex-col gap-1.5">
                 {CORRECT_LEADS.map((l, i) => (
                   <CheckItem key={leadKey(l)} n={i + 1} state={done(l) ? "done" : "todo"}>
                     {t(`${P}.leads.${leadKey(l)}` as MessageKey)}
@@ -1152,11 +1156,13 @@ export function OhmsLawScreen() {
               <h2 className="font-display text-2xl leading-tight font-bold">
                 {t(`${P}.check.title`)}
               </h2>
-              {wiringFindings.length ? (
-                wiringFindings.map((f) => findingCard(f))
-              ) : (
-                <p className="text-soft">{t(`${P}.check.right`)}</p>
-              )}
+              <div data-tour="checks" className="flex flex-col gap-2">
+                {wiringFindings.length ? (
+                  wiringFindings.map((f) => findingCard(f))
+                ) : (
+                  <p className="text-soft">{t(`${P}.check.right`)}</p>
+                )}
+              </div>
               {wiringFindings.length > 0 && (
                 <Button
                   variant="outline"
@@ -1322,6 +1328,7 @@ export function OhmsLawScreen() {
               </p>
               {state.step === "report" && (
                 <Link
+                  data-tour="report"
                   href={`/lab/${E.id}/report`}
                   className="flex h-9 items-center self-start bg-primary px-3 text-sm font-semibold text-primary-foreground hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
                 >

@@ -42,6 +42,35 @@ const TOURS: Record<string, Stops> = {
     conclude: [{ stop: "coach", target: '[data-tour="coach"]' }],
     report: [{ stop: "report", target: '[data-tour="report"]' }],
   },
+  "ohms-law": {
+    question: [
+      { stop: "meet", target: '[data-tour="meet"]' },
+      { stop: "coach", target: '[data-tour="coach"]' },
+    ],
+    predict: [
+      { stop: "predict", target: '[data-tour="predict"]' },
+      { stop: "bench", target: "[data-viewport-controls]" },
+    ],
+    build: [
+      { stop: "shelf", target: '[data-tour="shelf"]' },
+      { stop: "wiring", target: '[data-tour="bench"]' },
+      { stop: "leads", target: '[data-tour="leads"]' },
+      { stop: "zoom", target: "[data-viewport-controls]" },
+    ],
+    check: [{ stop: "checks", target: '[data-tour="checks"]' }],
+    measure: [
+      { stop: "next", target: "[data-next-reading]" },
+      { stop: "jockey", target: '[data-tour="jockey"]' },
+      { stop: "key", target: '[data-tour="key"]' },
+      { stop: "readout", target: '[data-tour="readout"]' },
+      { stop: "take", target: '[data-tour="take"]' },
+    ],
+    tabulate: [{ stop: "table", target: '[data-tour="table"]' }],
+    plot: [{ stop: "graph", target: '[data-tour="graph"]' }],
+    analyse: [{ stop: "analyse", target: '[data-tour="analyse"]' }],
+    conclude: [{ stop: "coach", target: '[data-tour="coach"]' }],
+    report: [{ stop: "report", target: '[data-tour="report"]' }],
+  },
 };
 
 /** Whether a practical has a tour for this step (its words load only when it is opened). */
