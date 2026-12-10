@@ -13,12 +13,9 @@ import { type MenuTopic, TopicBar, TopicList } from "../_landing/topic-menu";
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--pa-accent)]";
 
-/** The lab a visitor lands in from "Open the lab": the first practical. */
-export const FIRST_LAB = "/lab/simple-pendulum";
-
 /**
  * The public pages' dark header (Practicals.dc.html): the practicals, the simulations
- * (LandingSimulations.dc.html), about and "Open the lab",
+ * (LandingSimulations.dc.html), and about,
  * with a second row of topic menus (after oPhysics). Below 1024px all of it is in the menu. No account links (ADR 0047). `current` is "page" on /experiments itself and
  * "true" on an experiment's page, which is inside the practicals. `area` says which of the two
  * areas (ADR 0049) the page is in, so its link is the one marked current.
@@ -85,13 +82,6 @@ export function SiteHeader({
           {links.map((l) => link(l))}
         </nav>
         <div className="flex items-center gap-1.5">
-          <Link
-            prefetch={false}
-            href={FIRST_LAB}
-            className={`whitespace-nowrap bg-[var(--pa-accent)] px-3.5 py-[9px] text-[15px] font-semibold max-[400px]:px-2.5 text-[var(--pa-ink-950)] no-underline ${focus}`}
-          >
-            {t("practicals.open")}
-          </Link>
           <button
             type="button"
             aria-expanded={open}

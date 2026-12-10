@@ -34,13 +34,13 @@ test("the hero: the headline, its action, and the live slits behind it", async (
 
   // Where it goes; the link test below checks that every page linked from here answers.
   await expect(
-    page.locator("#top").getByRole("link", { name: "Open the pendulum lab" }),
-  ).toHaveAttribute("href", "/lab/simple-pendulum");
+    page.locator("#top").getByRole("link", { name: "Browse the practicals" }),
+  ).toHaveAttribute("href", "/experiments");
   await expect(
     page.locator("#top").getByRole("link", { name: "Explore the simulations" }),
   ).toHaveAttribute("href", "/simulations");
   await expect(page.locator("#top")).toContainText(
-    "Or open a simulation and play with the physics.",
+    "A full physics lab in your browser, free for anyone.",
   );
 });
 
@@ -77,7 +77,7 @@ test("no account links: the lab is open to anyone (ADR 0047)", async ({ page }) 
 });
 
 test("every link goes somewhere real (brief, decision 7)", async ({ page, request }) => {
-  // Every practical's lab is linked now (hero, band, footer), and each is a large page to render.
+  // Each linked page can be large to render.
   test.setTimeout(120_000);
   await page.goto(WEB);
   const hrefs = await page
@@ -188,71 +188,6 @@ test.describe("with reduced motion, the demos hold still", () => {
       `Row 2, mean t: ${slip} needs 3 decimal places`,
     );
   });
-});
-
-test.describe("the hero's bench", () => {
-  test.use({ reducedMotion: "reduce" });
-
-  test("each tab shows its practical's set-up, readings and link, and the main action follows", async ({
-    page,
-  }) => {
-    await page.goto(WEB);
-    const bench = page.locator("[data-practical]");
-    await expect(bench).toHaveAttribute("data-practical", "pendulum");
-    await expect(bench).toContainText(`T ${benchPeriod(9.81, 0.5).toFixed(3)} s`);
-    await page.getByRole("tab", { name: "Converging lens" }).click();
-    await expect(bench).toHaveAttribute("data-practical", "lens");
-    await expect(bench).toContainText("u 20.0 cm");
-    await expect(
-      page.locator("#top").getByRole("link", { name: "Open the lens lab" }),
-    ).toHaveAttribute("href", "/lab/converging-lens");
-    await page.getByRole("tab", { name: "Ohm's law" }).click();
-    await expect(bench.getByRole("link", { name: /Open this lab/ })).toHaveAttribute(
-      "href",
-      "/lab/ohms-law",
-    );
-  });
-
-  test("tours only the first three practicals", async ({ page }) => {
-    await page.goto(WEB);
-    await expect(page.getByRole("tablist", { name: "Practicals" }).getByRole("tab")).toHaveText([
-      "Simple pendulum",
-      "Ohm's law",
-      "Converging lens",
-    ]);
-  });
-
-  test("the arrow keys move between practicals", async ({ page }) => {
-    await page.goto(WEB);
-    await page.getByRole("tab", { name: "Simple pendulum" }).focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(page.getByRole("tab", { name: "Ohm's law" })).toBeFocused();
-    await expect(page.getByRole("tab", { name: "Ohm's law" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-  });
-
-  test("pointing at a part of the circuit says what it does", async ({ page }) => {
-    await page.goto(WEB);
-    await page.getByRole("tab", { name: "Ohm's law" }).click();
-    const bench = page.locator("[data-practical]");
-    await bench.locator('[data-tip="key"]').hover();
-    await expect(bench.getByRole("tooltip")).toContainText("Open it as soon as each reading");
-  });
-
-  test("the share link follows the chosen practical", async ({ page }) => {
-    await page.goto(WEB);
-    await page.getByRole("tab", { name: "Converging lens" }).click();
-    await expect(page.getByLabel("Link to the lens lab")).toHaveValue(/\/lab\/converging-lens$/);
-  });
-});
-
-test("the tour moves on to the next practical by itself", async ({ page }) => {
-  await page.goto(WEB);
-  const bench = page.locator("[data-practical]");
-  await expect(bench).toHaveAttribute("data-practical", "pendulum");
-  await expect(bench).toHaveAttribute("data-practical", "circuit", { timeout: 10_000 });
 });
 
 test.describe("the feature bento", () => {

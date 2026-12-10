@@ -27,12 +27,12 @@ const rgba = (hex: string, a: number) =>
   `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a})`;
 
 /**
- * The hero, around its server-rendered text. Its background (design/mockups/Main.dc.html; landing page brief, decision 1): particles
+ * The hero, around its server-rendered text, centred on the full width. Its background (design/mockups/Main.dc.html; landing page brief, decision 1): particles
  * land one at a time and build the pattern of the slits in front of them. It starts only after the
  * page has loaded and the browser is idle, pauses off screen and in a hidden tab, and in Lite mode
  * or with reduced motion draws one finished pattern and stops.
  */
-export function HeroStage({ children, bench }: { children: ReactNode; bench?: ReactNode }) {
+export function HeroStage({ children }: { children: ReactNode }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState(0);
   const sceneRef = useRef(0);
@@ -153,7 +153,7 @@ export function HeroStage({ children, bench }: { children: ReactNode; bench?: Re
     <section
       id="top"
       aria-label={t("landing.hero.label")}
-      className="relative flex items-center overflow-hidden bg-[var(--pa-ink-950)]"
+      className="relative flex min-h-[min(860px,92svh)] items-center overflow-hidden bg-[var(--pa-ink-950)]"
     >
       <canvas
         ref={canvas}
@@ -162,15 +162,15 @@ export function HeroStage({ children, bench }: { children: ReactNode; bench?: Re
         data-scene={s.id}
         width={1}
         height={1}
-        className="absolute inset-0 block size-full [mask-image:linear-gradient(90deg,#000_0%,#000_34%,transparent_58%)]"
+        className="pa-hero-canvas absolute inset-0 block size-full [mask-image:radial-gradient(ellipse_75%_70%_at_50%_55%,#000_20%,transparent_78%)]"
       />
+      {/* A veil behind the words, so the pattern never fights the headline. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,color-mix(in_srgb,var(--pa-ink-950)_55%,transparent)_0%,color-mix(in_srgb,var(--pa-ink-950)_90%,transparent)_30%,var(--pa-ink-950)_52%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_48%_42%_at_50%_50%,color-mix(in_srgb,var(--pa-ink-950)_88%,transparent)_0%,color-mix(in_srgb,var(--pa-ink-950)_55%,transparent)_60%,transparent_100%)]"
       />
-      <div className="relative mx-auto box-border grid w-full max-w-[1280px] items-center gap-14 px-4 pb-24 pt-[112px] sm:px-8 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:pt-[132px]">
-        <div className="flex min-w-0 flex-col items-start gap-[26px]">{children}</div>
-        {bench}
+      <div className="relative mx-auto box-border flex w-full max-w-[980px] flex-col items-center gap-[26px] px-4 pb-24 pt-[128px] text-center sm:px-8">
+        {children}
       </div>
     </section>
   );

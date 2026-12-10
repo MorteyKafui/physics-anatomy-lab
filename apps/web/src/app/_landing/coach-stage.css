@@ -10,23 +10,16 @@
     background: transparent;
   }
 
-  /* Fade crop (stageshow framing): inset at the top and both sides, fading out at its foot over
-     the pending rows, so the column's edge never cuts the window or its Record button. */
+  /* The whole window, inset on every side: nothing is cropped or faded, as a screenshot of the
+     lab would show it. */
   .pa-coach-win {
     position: absolute;
-    top: 28px;
-    left: 24px;
-    right: 24px;
-    bottom: 0;
+    inset: 28px 24px 32px;
     box-shadow: var(--ss-shadow-hero);
-    mask-image: linear-gradient(to bottom, black 76%, transparent);
   }
 
   .ss-stage[data-layout="compact"] .pa-coach-win {
-    top: 16px;
-    left: 16px;
-    right: 16px;
-    mask-image: linear-gradient(to bottom, black 84%, transparent);
+    inset: 16px 16px 20px;
   }
 
   /* One line in the narrow window: the practical's name, cut before it wraps under the lights. */

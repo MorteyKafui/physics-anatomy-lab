@@ -9,7 +9,7 @@ import {
   type MarkedSection,
 } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
-import { cn, Logo } from "@pa/ui";
+import { cn, Logo, LogoLoader } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
 import { CheckIcon, MinusIcon, XIcon } from "@pa/ui/icons";
 import Link from "next/link";
@@ -77,14 +77,7 @@ export function ExamScreen({ experiment: E }: { experiment: ExamExperiment }) {
   }, [attempt, events, exam, E]);
 
   if (!handle || !exam) {
-    return (
-      <main
-        className="flex min-h-dvh items-center justify-center bg-background text-muted-foreground"
-        aria-busy="true"
-      >
-        {t("lab.loading")}
-      </main>
-    );
+    return <LogoLoader fullScreen label={t("lab.loading")} />;
   }
 
   const running =

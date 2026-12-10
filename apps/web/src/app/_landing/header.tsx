@@ -3,7 +3,6 @@
 import { t } from "@pa/i18n";
 import "@pa/i18n/landing";
 import { Logo } from "@pa/ui";
-import Link from "next/link";
 import { Fragment, useEffect, useId, useState } from "react";
 
 import { type MenuTopic, TopicBar, TopicList } from "./topic-menu";
@@ -25,13 +24,10 @@ const focus =
 export function LandingHeader({
   links,
   topics = [],
-  action,
 }: {
   links: NavLink[];
   /** A menu for each topic, in the bar's second row and in the small-screen menu. */
   topics?: MenuTopic[];
-  /** The one action in the bar: open the lab (no accounts, ADR 0047). */
-  action: NavLink;
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -85,13 +81,6 @@ export function LandingHeader({
               </nav>
             )}
             <div className="flex items-center gap-1.5">
-              <Link
-                prefetch={false}
-                href={action.href}
-                className={`whitespace-nowrap bg-[var(--pa-accent)] px-3.5 py-[9px] text-[15px] max-[400px]:px-2.5 font-semibold text-[var(--pa-ink-950)] no-underline ${focus}`}
-              >
-                {action.label}
-              </Link>
               {(links.length > 0 || topics.length > 0) && (
                 <button
                   type="button"

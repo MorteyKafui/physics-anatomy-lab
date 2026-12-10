@@ -1,5 +1,6 @@
 "use client";
 
+import { LogoLoader } from "@pa/ui";
 import { Calorimeter, ThermometerTrace } from "@pa/apparatus";
 import {
   fillDerived,
@@ -169,14 +170,7 @@ export function MethodOfMixturesScreen() {
   const peak = useMemo(() => (bench && poured ? mixturesPeak(bench) : undefined), [bench, poured]);
 
   if (!handle || !bench || !view) {
-    return (
-      <main
-        className="flex min-h-dvh items-center justify-center text-muted-foreground"
-        aria-busy="true"
-      >
-        {t("lab.loading")}
-      </main>
-    );
+    return <LogoLoader fullScreen label={t("lab.loading")} />;
   }
 
   const state = handle.state;

@@ -1,5 +1,6 @@
 "use client";
 
+import { LogoLoader } from "@pa/ui";
 import { HotSolidBench } from "@pa/apparatus";
 import {
   fillDerived,
@@ -154,14 +155,7 @@ export function MethodOfMixturesSolidScreen() {
   }, [ticking]);
 
   if (!handle || !bench) {
-    return (
-      <main
-        className="flex min-h-dvh items-center justify-center text-muted-foreground"
-        aria-busy="true"
-      >
-        {t("lab.loading")}
-      </main>
-    );
+    return <LogoLoader fullScreen label={t("lab.loading")} />;
   }
 
   const state = handle.state;

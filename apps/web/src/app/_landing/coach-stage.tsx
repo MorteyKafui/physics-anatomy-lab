@@ -162,13 +162,16 @@ export function CoachStage({ data }: { data: CoachStageData }) {
                 <Roll delay={250}>{s.done ? second.T : "…"}</Roll>
               </span>
             </div>
-            <div className="pa-coach-row pa-coach-pending">
-              <span>0.700</span>
-              <Bar w={44} className="pa-coach-wide" />
-              <Bar w={38} className="pa-coach-wide" />
-              <Bar w={40} />
-              <Bar w={34} />
-            </div>
+            {/* The lengths still to time: the table's next rows, empty until they are read. */}
+            {["0.700", "0.600", "0.500"].map((l) => (
+              <div key={l} className="pa-coach-row pa-coach-pending">
+                <span>{l}</span>
+                <Bar w={44} className="pa-coach-wide" />
+                <Bar w={38} className="pa-coach-wide" />
+                <Bar w={40} />
+                <Bar w={34} />
+              </div>
+            ))}
             <Popover show={s.note} origin="top right" className="pa-coach-note">
               <States
                 value={s.done ? "fixed" : "open"}

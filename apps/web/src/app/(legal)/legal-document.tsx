@@ -4,6 +4,9 @@ import { Logo } from "@pa/ui";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import "../_landing/landing.css";
+import { SiteFooter } from "../_landing/site-footer";
+
 /**
  * A legal document from the Legal and Policy Pack (D25), shown as the draft it is until UEW's
  * legal and ethics review. The text is the pack's, word for word, kept as Markdown beside each
@@ -11,7 +14,7 @@ import type { ReactNode } from "react";
  * marked gaps, never filled in with guesses.
  *
  * Only the Markdown the pack uses is read: headings, paragraphs, bullet lists, tables, bold and
- * links. Rendered on the server, so the page ships no script of its own.
+ * links. Rendered on the server; the only script is the shared footer's wordmark glow.
  */
 export function LegalDocument({ markdown }: { markdown: string }) {
   return (
@@ -37,6 +40,7 @@ export function LegalDocument({ markdown }: { markdown: string }) {
         </p>
         {blocks(markdown)}
       </main>
+      <SiteFooter />
     </div>
   );
 }

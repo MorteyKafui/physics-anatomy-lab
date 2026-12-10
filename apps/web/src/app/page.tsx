@@ -1,43 +1,35 @@
-import { PENDULUM_APART_VIEWBOX, PENDULUM_CARD_VIEWBOX } from "@pa/apparatus";
+import { PENDULUM_APART_VIEWBOX } from "@pa/apparatus";
 import { t } from "@pa/i18n";
 import "@pa/i18n/landing";
-import { CircuitStage, LensStage, MixturesStage } from "@pa/ui/illustrations/landing-cards";
-import { HotSolidStage, PinsStage } from "@pa/ui/illustrations/practicals-figures";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
 import { Anatomy } from "./_landing/anatomy";
 import { Bento } from "./_landing/bento";
-import { bentoData, cardsData } from "./_landing/cards-data";
+import { bentoData } from "./_landing/cards-data";
 import { CoachDemo } from "./_landing/coach-demo";
-import { LandingFooter } from "./_landing/footer";
 import { LandingHeader } from "./_landing/header";
-import { HeroBench, OpenChosen } from "./_landing/hero-bench";
-import { HeroPendulum } from "./_landing/hero-pendulum";
 import { HeroStage } from "./_landing/hero-stage";
 import "./_landing/landing.css";
 import { PlayWhenSeen } from "./_landing/play-when-seen";
-import { OpenBand } from "./_landing/open-band";
-import { PracticalProvider } from "./_landing/practicals";
 import { SIMULATIONS_HREF } from "./_landing/simulations";
 import { SimulationsSection } from "./_landing/simulations-section";
+import { SiteFooter } from "./_landing/site-footer";
 import { TimeIt } from "./_landing/time-it";
 import { topicMenu } from "./experiments/catalogue";
 
 // Links here never prefetch: the lab is the biggest download on the site, and a visitor on a
 // low-cost phone pays for it only if they choose to go (Lite mode; brief, decision 9).
-const START = "/lab/simple-pendulum";
 /**
- * The pendulum taken apart: the stand without the bench's legs (the card's crop), with room above
- * it for the parts that rise (read on the server, so the figure's drawing stays out of the page).
+ * The pendulum taken apart: the whole drawing, bench legs to the floor with no fade, and room
+ * above it for the parts that rise (read on the server, so the figure's drawing stays out of the
+ * page).
  */
-/** Drawing units added below the card crop for the fade. */
-const APART_FOOT = 60;
 const APART_VIEW = [
-  PENDULUM_CARD_VIEWBOX.x,
+  PENDULUM_APART_VIEWBOX.x,
   PENDULUM_APART_VIEWBOX.y,
-  PENDULUM_CARD_VIEWBOX.width,
-  // Room below the bob at rest, so the fade at the foot falls on the bench's legs, not on it.
-  PENDULUM_CARD_VIEWBOX.y + PENDULUM_CARD_VIEWBOX.height + APART_FOOT - PENDULUM_APART_VIEWBOX.y,
+  PENDULUM_APART_VIEWBOX.width,
+  PENDULUM_APART_VIEWBOX.height,
 ].join(" ");
 
 const H2 =
@@ -51,11 +43,8 @@ const focus =
  * docs/content/redesign-brief.md). Open to anyone: no account links (ADR 0047).
  */
 export default function Home() {
-  const cards = cardsData();
-  // The bench shows the 0.800 m row: the badge and the swing both read it from the model.
-  const shown = cards.pendulum.bars[3]!;
   return (
-    <PracticalProvider>
+    <>
       <div className="bg-[var(--pa-ink-950)] text-[var(--pa-text)]">
         <a
           href="#content"
@@ -70,35 +59,33 @@ export default function Home() {
             { href: "/about", label: t("landing.nav.about") },
           ]}
           topics={topicMenu()}
-          action={{ href: START, label: t("landing.nav.open") }}
         />
         <main id="content">
-          <HeroStage
-            bench={
-              <HeroBench
-                data={cards}
-                stages={{
-                  pendulum: <HeroPendulum length={shown.l} period={shown.T} />,
-                  circuit: <CircuitStage />,
-                  lens: <LensStage />,
-                  pins: <PinsStage />,
-                  mixtures: <MixturesStage />,
-                  solid: <HotSolidStage />,
-                }}
-              />
-            }
-          >
-            <h1 className="m-0 text-balance font-display text-[clamp(52px,7vw,108px)] font-extrabold leading-[0.9] tracking-[-0.04em]">
+          <HeroStage>
+            <h1
+              className="pa-hero-in m-0 text-balance font-display text-[clamp(52px,8vw,120px)] font-extrabold leading-[0.9] tracking-[-0.04em]"
+              style={{ "--pa-delay": "80ms" } as CSSProperties}
+            >
               {t("landing.hero.title")}
               <span aria-hidden="true" className="pa-bob" />
             </h1>
-            <p className="m-0 max-w-[28em] text-pretty text-xl text-[var(--pa-text-soft)]">
+            <p
+              className="pa-hero-in m-0 max-w-[34em] text-pretty text-xl text-[var(--pa-text-soft)]"
+              style={{ "--pa-delay": "260ms" } as CSSProperties}
+            >
               {t("landing.hero.lede")}
             </p>
-            <div className="flex flex-wrap gap-3">
-              <OpenChosen
+            <div
+              className="pa-hero-in flex flex-wrap justify-center gap-3 pt-2"
+              style={{ "--pa-delay": "440ms" } as CSSProperties}
+            >
+              <Link
+                prefetch={false}
+                href="/experiments"
                 className={`bg-[var(--pa-accent)] px-[26px] py-4 text-[17px] font-semibold text-[var(--pa-ink-950)] no-underline ${focus}`}
-              />
+              >
+                {t("landing.hero.practicals")}
+              </Link>
               <Link
                 prefetch={false}
                 href={SIMULATIONS_HREF}
@@ -186,31 +173,38 @@ export default function Home() {
           </section>
 
           <section
-            id="open"
-            aria-label={t("landing.open.label")}
-            className="bg-[var(--pa-accent)] text-[var(--pa-ink-950)] [contain-intrinsic-size:auto_560px] [content-visibility:auto]"
+            aria-label={t("landing.close.label")}
+            className="border-t border-[var(--pa-ink-800)] bg-[var(--pa-ink-950)]"
           >
-            <div className="mx-auto flex max-w-[1280px] flex-wrap items-stretch gap-8 px-4 py-24 sm:px-8">
-              <div className="flex min-w-0 flex-[1_1_360px] flex-col justify-center gap-4">
-                <h2 className="m-0 font-display text-[clamp(40px,5.4vw,72px)] font-extrabold leading-[0.92] tracking-[-0.035em]">
-                  {t("landing.open.title")}
-                </h2>
-                <p className="m-0 max-w-[26em] text-lg">{t("landing.open.lede")}</p>
+            <div className="mx-auto flex max-w-[980px] flex-col items-center gap-6 px-4 py-[104px] text-center sm:px-8">
+              <h2 className={H2}>
+                {t("landing.close.title")}
+                <span aria-hidden="true" className="pa-bob" />
+              </h2>
+              <p className="m-0 max-w-[30em] text-lg text-[var(--pa-text-soft)]">
+                {t("landing.close.lede")}
+              </p>
+              <div className="flex flex-wrap justify-center gap-3 pt-2">
+                <Link
+                  prefetch={false}
+                  href="/experiments"
+                  className={`bg-[var(--pa-accent)] px-[26px] py-4 text-[17px] font-semibold text-[var(--pa-ink-950)] no-underline ${focus}`}
+                >
+                  {t("landing.hero.practicals")}
+                </Link>
+                <Link
+                  prefetch={false}
+                  href={SIMULATIONS_HREF}
+                  className={`border border-[var(--pa-dash-quiet)] px-6 py-[15px] text-[17px] font-medium text-[var(--pa-text)] no-underline ${focus}`}
+                >
+                  {t("landing.hero.explore")}
+                </Link>
               </div>
-              <OpenBand />
             </div>
           </section>
         </main>
-        <LandingFooter
-          product={[
-            { href: "/experiments", label: t("landing.footer.all") },
-            { href: SIMULATIONS_HREF, label: t("landing.footer.simulations") },
-            { href: START, label: t("landing.cards.pendulum.title") },
-            { href: "/lab/ohms-law", label: t("landing.cards.circuit.title") },
-            { href: "/lab/converging-lens", label: t("landing.cards.lens.title") },
-          ]}
-        />
+        <SiteFooter />
       </div>
-    </PracticalProvider>
+    </>
   );
 }

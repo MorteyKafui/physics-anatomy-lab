@@ -14,8 +14,13 @@ export const enGBLanding = {
   "landing.hero.label": "Introduction",
   "landing.hero.title": "Physics from first principles",
   "landing.hero.lede":
-    "Build real experiments piece by piece, take your own readings, and get coached the moment something goes wrong. Or open a simulation and play with the physics. A full physics lab in your browser, open to anyone.",
+    "Build real experiments, take your own readings and get coached until your table, graph and report are right. Or open a simulation and see, hear and play with the physics. A full physics lab in your browser, free for anyone.",
   "landing.hero.open": "Open the {name} lab",
+  "landing.hero.practicals": "Browse the practicals",
+  "landing.close.label": "Start a practical",
+  "landing.close.title": "Your bench is ready",
+  "landing.close.lede":
+    "Pick a practical and start. No account and nothing to install: your work stays on your device, and your report downloads as a PDF.",
   "landing.hero.explore": "Explore the simulations",
   "landing.scene.twoSlits.aria":
     "Particles landing one at a time behind two slits, building interference stripes.",

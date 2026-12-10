@@ -80,7 +80,7 @@ import {
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 import { ANTICIPATED_EVENT, DEFAULT_ENVIRONMENT } from "@pa/instruments";
 import { placeById } from "@pa/physics";
-import { cn } from "@pa/ui";
+import { cn, LogoLoader } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
 import { TooltipProvider } from "@pa/ui/components/tooltip";
 import { LayersIcon, SearchIcon, TriangleAlertIcon } from "@pa/ui/icons";
@@ -608,14 +608,7 @@ export function LabScreen() {
   );
 
   if (!handle || !state) {
-    return (
-      <main
-        className="flex min-h-dvh items-center justify-center text-muted-foreground"
-        aria-busy="true"
-      >
-        {t("lab.loading")}
-      </main>
-    );
+    return <LogoLoader fullScreen label={t("lab.loading")} />;
   }
 
   const readings = state.readings

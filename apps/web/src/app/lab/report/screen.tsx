@@ -11,7 +11,7 @@ import {
   type ReportCommand,
 } from "@pa/engine";
 import { t, type MessageKey } from "@pa/i18n";
-import { cn, Logo } from "@pa/ui";
+import { cn, Logo, LogoLoader } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
 import { CheckIcon } from "@pa/ui/icons";
 import Link from "next/link";
@@ -123,14 +123,7 @@ export function ReportScreen({
   );
 
   if (!handle || !content) {
-    return (
-      <main
-        className="flex min-h-dvh items-center justify-center bg-background text-muted-foreground"
-        aria-busy="true"
-      >
-        {t("lab.loading")}
-      </main>
-    );
+    return <LogoLoader fullScreen label={t("lab.loading")} />;
   }
 
   const run = async (c: ReportCommand) => {
