@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import { connection } from "next/server";
 import "./globals.css";
+import { FigureColour } from "./figure-colour";
 import { Offline } from "./offline";
 import { SITE_URL } from "./site";
 
@@ -46,6 +47,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body className="font-sans antialiased">
         {children}
         <Offline />
+        <FigureColour />
       </body>
     </html>
   );
