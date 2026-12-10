@@ -63,3 +63,8 @@ export const StartPicker = lazyPanel(
   () => import("./start-picker").then((m) => m.StartPicker),
   false,
 );
+// The readings so far appear after the first reading, so their table loads then.
+export const ReadingsTable = lazyPanel(
+  () => import("./readings-table").then((m) => m.ReadingsTable),
+  false,
+);

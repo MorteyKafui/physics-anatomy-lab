@@ -102,7 +102,6 @@ import {
 import { countTries, offersFix } from "./coach-tries";
 import { useDeviceFlag } from "./drills/use-device-flag";
 import { PreciseControl } from "./precise-control";
-import { ReadingsTable } from "./readings-table";
 import { shelfName, shelfState } from "./shelf-state";
 import { CheckItem, Rich } from "./parts";
 import { shownNeighbour } from "./lab-steps";
@@ -113,6 +112,7 @@ import {
   ApparatusShelf,
   GraphPanel,
   MeetApparatus,
+  ReadingsTable,
   PendulumWhatIf,
   SkillDrill,
   TableBuilder,
