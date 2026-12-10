@@ -218,7 +218,7 @@
 /* "Every part has a job": the Anatomy pendulum, taken apart, filling its box (anatomy.tsx). */
 .pa-anatomy-figure {
   width: auto;
-  height: min(640px, 125vw);
+  height: min(760px, 150vw);
   max-width: 100%;
   margin-inline: auto;
 }
@@ -226,7 +226,6 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  mask-image: linear-gradient(to bottom, black 90%, transparent);
 }
 
 /* The footer's giant wordmark (glow-word.tsx): faint letters with a soft red-orange light in
