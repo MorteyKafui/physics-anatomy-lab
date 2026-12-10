@@ -27,8 +27,6 @@ export interface FigureViewportProps {
   readonly words: FigureViewportWords;
   readonly className?: string;
   readonly style?: CSSProperties;
-  /** Where the buttons sit over the figure. */
-  readonly corner?: "top-right" | "bottom-right";
 }
 
 const MIN = 1;
@@ -53,13 +51,7 @@ interface View {
  * all again. The figure is vector, so it stays sharp at every zoom, and every reading inside it
  * is unchanged: parts are found by their place on screen, which the transform keeps true.
  */
-export function FigureViewport({
-  children,
-  words,
-  className,
-  style,
-  corner = "top-right",
-}: FigureViewportProps) {
+export function FigureViewport({ children, words, className, style }: FigureViewportProps) {
   const box = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>({ s: 1, x: 0, y: 0 });
   const [colour, setColour] = useState<FigureColour>("real");
@@ -127,7 +119,6 @@ export function FigureViewport({
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const target = e.target as Element;
-    if (target.closest("[data-viewport-controls]")) return;
     const second = pointers.current.size === 1 && e.pointerType === "touch";
     // One pointer pans only when zoomed in and not on something that works the apparatus; a
     // second finger always joins the gesture, to pinch or pan.
@@ -191,37 +182,33 @@ export function FigureViewport({
     "flex h-8 min-w-8 items-center justify-center border border-border bg-background/90 px-2 text-sm text-foreground backdrop-blur-sm hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40";
 
   return (
-    <div
-      ref={box}
-      role="group"
-      aria-label={words.label}
-      tabIndex={0}
-      data-zoom={view.s.toFixed(2)}
-      style={style}
-      className={cn(
-        "relative overflow-hidden outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring",
-        view.s > 1 ? "cursor-grab touch-none active:cursor-grabbing" : "touch-pan-y",
-        className,
-      )}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerEnd}
-      onPointerCancel={onPointerEnd}
-      onKeyDown={onKeyDown}
-    >
+    <div style={style} className={cn("flex flex-col gap-1.5", className)}>
       <div
-        className="origin-top-left transition-transform duration-200 ease-out motion-reduce:transition-none"
-        style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
-      >
-        {children}
-      </div>
-      <div
-        data-viewport-controls
+        ref={box}
+        role="group"
+        aria-label={words.label}
+        tabIndex={0}
+        data-zoom={view.s.toFixed(2)}
         className={cn(
-          "absolute z-10 flex gap-1",
-          corner === "top-right" ? "right-2 top-2" : "bottom-2 right-2",
+          "relative overflow-hidden outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring",
+          view.s > 1 ? "cursor-grab touch-none active:cursor-grabbing" : "touch-pan-y",
         )}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
+        onKeyDown={onKeyDown}
       >
+        <div
+          className="origin-top-left transition-transform duration-200 ease-out motion-reduce:transition-none"
+          style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
+        >
+          {children}
+        </div>
+      </div>
+      {/* The controls sit in their own row under the view, never over the apparatus: a button
+          there would cover a part, a slot or the lab's own controls. */}
+      <div data-viewport-controls className="flex justify-end gap-1">
         <button
           type="button"
           className={button}
