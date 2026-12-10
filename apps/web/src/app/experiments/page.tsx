@@ -56,7 +56,7 @@ function PracticalCard({ e }: { e: Entry }) {
           <Link
             prefetch={false}
             href={labLinks(e.id).open}
-            className={`text-[var(--pa-on-paper)] no-underline after:absolute after:inset-0 ${focus}`}
+            className={`text-[var(--pa-on-paper)] no-underline after:absolute after:inset-0 bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-[position:0_100%] bg-no-repeat pb-0.5 transition-[background-size] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:bg-[length:100%_2px] group-focus-within:bg-[length:100%_2px] motion-reduce:transition-none ${focus}`}
           >
             {e.title}
           </Link>
