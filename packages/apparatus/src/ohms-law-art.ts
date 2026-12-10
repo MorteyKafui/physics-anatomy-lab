@@ -40,7 +40,7 @@ export const OHMS_LAW_ART = {
   /** The plug: where its head is when pushed in, and how far it rises when pulled out. */
   plug: { head: [158.39,230.87], out: [0,-15.77807] },
   dials: { ammeter: {"pivot":[419.64,111.65],"radius":24,"from":2.58,"to":0.56,"across":[0.84385,-0.2099],"up":[-0.27573000000000003,-0.84199]}, voltmeter: {"pivot":[224.19,157.85],"radius":24,"from":2.58,"to":0.56,"across":[0.84385,-0.2099],"up":[-0.27573000000000003,-0.84199]} } as Record<"ammeter" | "voltmeter", OhmsLawDial>,
-  letters: {"cells":[113.95,222.12],"key":[201.66,251.07],"resistor":[357.27,153.14],"voltmeter":[190.35,193.45],"ammeter":[468.49,126.68],"wire":[598.28,215.26],"jockey":[359.79,191.4]} as Record<string, [number, number]>,
+  letters: {"cells":[113.95,222.12],"key":[201.66,251.07],"resistor":[357.27,153.14],"voltmeter":[183.03,113.78],"ammeter":[430.8,54.57],"wire":[598.28,215.26],"jockey":[359.79,191.4]} as Record<string, [number, number]>,
   /** Each part's box in the drawing [x0, y0, x1, y1], for close-ups and part cards. */
   boxes: {"bench":[14.6,54.9,625.4,351.2],"resistor":[266.6,122,346.6,172.1],"voltmeter":[178,108.1,262.9,190.9],"ammeter":[373.4,61.9,458.4,144.7],"cells":[87,157,185.2,217.6],"wire":[104.6,162.1,603.6,327.1],"key":[125.8,227.2,191,266.7],"plug":[153.4,229.2,163.4,246.4],"jockey":[345.8,197.5,353.5,230.8]} as Record<string, [number, number, number, number]>,
   apart: {

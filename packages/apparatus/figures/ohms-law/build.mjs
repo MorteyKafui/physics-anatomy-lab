@@ -833,8 +833,8 @@ const letters = {
   cells: pt(W(CELLS.u0 + 10, CELLS.x1 + 12, 0)),
   key: pt(W(KEY.u1 + 12, KEY.x1, 0)),
   resistor: pt(W(RES.u1 + 12, RES.x1, 0)),
-  voltmeter: pt(W(VOLT.u - METER.w / 2 - 12, VOLT.x0 + METER.d, 0)),
-  ammeter: pt(W(AMM.u + METER.w / 2 + 12, AMM.x0 + METER.d, 0)),
+  voltmeter: pt(W(VOLT.u - METER.w / 2 + 6, VOLT.x0, METER.high + 12)),
+  ammeter: pt(W(AMM.u + METER.w / 2 - 6, AMM.x0, METER.high + 12)),
   wire: pt(W(WIRE.u1 + 22, BOARD.x1 + 8, 0)),
   jockey: pt(add(JOCKEY.top, [0, -12, 6])),
 };
