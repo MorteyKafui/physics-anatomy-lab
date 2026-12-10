@@ -23,7 +23,6 @@ import { newSeed } from "@pa/instruments";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { pastHidden } from "./lab-steps";
-import { countLabEvents, countUsage, countView } from "./usage";
 
 /** Per-device conveniences only (AGENTS.md): which attempt to reopen, and this device's id. */
 function remembered(key: string, make?: () => string): string | undefined {
@@ -89,12 +88,8 @@ async function carryPastHidden(attempt: Attempt, events: readonly LabEvent[]) {
   return all;
 }
 
-/** A new attempt, counted as started (ADR 0048). */
-async function newAttempt(spec: Parameters<EventStore["createAttempt"]>[0]) {
-  const attempt = await store().createAttempt(spec);
-  countUsage({ name: "attempt_started", experimentId: attempt.experimentId, mode: attempt.mode });
-  return attempt;
-}
+const newAttempt = (spec: Parameters<EventStore["createAttempt"]>[0]) =>
+  store().createAttempt(spec);
 
 async function openAttempt(experimentId: string) {
   let opening = openings.get(experimentId);
@@ -193,12 +188,6 @@ export async function backToPractice(experimentId: string) {
   openings.delete(experimentId);
 }
 
-/** Open an earlier run in the lab instead of the latest. */
-export function openRun(experimentId: string, attemptId: string) {
-  remember(`pa:attempt:${experimentId}`, attemptId);
-  openings.delete(experimentId);
-}
-
 export interface AttemptHandle {
   attempt: Attempt;
   state: CoachState;
@@ -224,20 +213,16 @@ export function useAttempt(experimentId: string): AttemptHandle | undefined {
       if (cancelled) return;
       latest.current = opened.events;
       setLoaded(opened);
-      countView(opened.attempt);
     });
     return () => {
       cancelled = true;
     };
   }, [experimentId]);
 
-  // `count: false` for the events that carry an attempt past a step its lab leaves out: the
-  // student did not do that step, so the usage counts (ADR 0048) do not count it.
   const save = useCallback(
-    async (news: readonly NewEvent[], count = true) => {
+    async (news: readonly NewEvent[]) => {
       if (!loaded || news.length === 0) return;
       const stored = await store().append(loaded.attempt.id, news);
-      if (count) countLabEvents(loaded.attempt, stored);
       latest.current = [...latest.current, ...stored];
       setLoaded((l) => l && { ...l, events: latest.current });
     },
@@ -260,7 +245,7 @@ export function useAttempt(experimentId: string): AttemptHandle | undefined {
         for (let guard = 0; guard < 2 * STEPS.length; guard++) {
           const news = pastHiddenEvents(loaded.attempt, latest.current);
           if (!news) break;
-          await save(news, false);
+          await save(news);
         }
         return undefined;
       },

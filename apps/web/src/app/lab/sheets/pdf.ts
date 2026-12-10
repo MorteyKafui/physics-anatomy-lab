@@ -3,7 +3,7 @@ import { t } from "@pa/i18n";
 import { colour } from "@pa/ui";
 import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 
-import { PAPER, wrap, type Fonts, type Paper } from "../report/pdf";
+import { hex, INK, MUTED, PAPER, wrap, type Fonts, type Paper } from "../report/pdf";
 import type { SheetContent, SheetKind } from "./content";
 
 /**
@@ -27,12 +27,6 @@ export interface SheetImages {
   steps: Picture[];
 }
 
-const hex = (h: string) => {
-  const n = Number.parseInt(h.slice(1), 16);
-  return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
-};
-const INK = hex(colour.onPaper);
-const MUTED = hex(colour.onPaperMuted);
 const RULE = hex(colour.paperLine);
 const M = 48;
 

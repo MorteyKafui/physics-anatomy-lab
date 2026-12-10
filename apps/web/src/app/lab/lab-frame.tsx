@@ -11,7 +11,6 @@ import {
   type Advice,
   type Step,
 } from "@pa/engine";
-import type { AiStatus } from "@pa/api-client";
 import { hasMessage, t } from "@pa/i18n";
 import { Button } from "@pa/ui/components/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@pa/ui/components/tabs";
@@ -37,10 +36,8 @@ import { StartPicker, Tour } from "./lazy-panels";
 import { AssistMenu, HelpLevelSelect, SoundMenu } from "./lab-controls";
 import { percentDone, shownNeighbour, shownSteps } from "./lab-steps";
 import { PracticalSwitch, ShareLink } from "./lab-switch";
-import { TutorPanel } from "./lazy-panels";
 import { Rail, StepStrip } from "./parts";
-import { HelpMenu } from "./tutor/help-menu";
-import { canUse, useAiStatus } from "./tutor/use-ai-status";
+import { HelpMenu } from "./help-menu";
 import { UncertaintySwitch } from "./uncertainty-switch";
 import type { useAudio } from "./use-audio";
 import { backToPractice, type AttemptHandle } from "./use-attempt";
@@ -89,7 +86,6 @@ export type FramePlayback = {
  */
 export function LabFrame({
   experimentId,
-  experimentVersion,
   handle,
   audio,
   uncertain,
@@ -109,11 +105,9 @@ export function LabFrame({
   overlay,
   stepOpen,
   review,
-  quantities,
   countAlong = false,
 }: {
   experimentId: string;
-  experimentVersion: number;
   handle: AttemptHandle;
   audio: Audio;
   uncertain: boolean;
@@ -149,18 +143,13 @@ export function LabFrame({
   stepOpen?: (step: Step) => boolean;
   /** The review after the steps, where the practical has one. */
   review?: { href: string; open: boolean };
-  /** What the bench shows, for the tutor: never the bench's hidden values. */
-  quantities?: readonly { symbol: string; name: string; value: number; unit: string }[];
   /** Whether the sound menu offers the count-along. */
   countAlong?: boolean;
 }) {
   const router = useRouter();
   const state = handle.state;
   const [tab, setTab] = useState("instructions");
-  // AI (ADR 0043): asked once, off the critical path; the lab never waits for it.
-  const aiStatus = useAiStatus();
   const showHint = useCallback(() => setTab("tips"), []);
-  const showAsk = useCallback(() => setTab("ask"), []);
   const examMode = handle.attempt.mode === "exam";
 
   // Exam mode: the clock, from the attempt's own events.
@@ -233,16 +222,6 @@ export function LabFrame({
     return () => window.removeEventListener("keydown", onKey);
   }, [takeSnapshot]);
 
-  const tutorOn = coachIsOn(state) && canUse(aiStatus, "tutor");
-  const tutorInput = {
-    experimentId,
-    experimentVersion,
-    step: state.step,
-    helpLevel: state.helpLevel,
-    events: handle.events,
-    quantities: quantities ?? [],
-  };
-
   // The first-run tour (Tour board): offered once per practical on this device, never in an
   // exam, and replayed from Help. It points at what the frame itself draws, so every practical
   // has it.
@@ -259,17 +238,8 @@ export function LabFrame({
   // The rail and the step strip are drawn again only when what they show changes, not at every
   // tap in the lab (master plan, "Performance budgets").
   const railHelp = useMemo(
-    () => (
-      <HelpMenu
-        status={aiStatus}
-        onHint={showHint}
-        onAsk={showAsk}
-        coachOn={!examMode}
-        place="rail"
-        onTour={openTour}
-      />
-    ),
-    [aiStatus, showHint, showAsk, examMode, openTour],
+    () => <HelpMenu onHint={showHint} coachOn={!examMode} place="rail" onTour={openTour} />,
+    [showHint, examMode, openTour],
   );
   const steps = useMemo(() => shownSteps(experimentId), [experimentId]);
   const defaultOpen = useCallback(
@@ -302,9 +272,7 @@ export function LabFrame({
             audio={headerAudio}
             uncertain={uncertain}
             setUncertain={setUncertain}
-            aiStatus={aiStatus}
             onHint={showHint}
-            onAsk={showAsk}
             playback={playback}
             onSnapshot={takeSnapshot}
             onTour={examMode ? undefined : openTour}
@@ -411,14 +379,6 @@ export function LabFrame({
                       {t(`lab.coach.${v}`)}
                     </TabsTrigger>
                   ))}
-                  {tutorOn && (
-                    <TabsTrigger
-                      value="ask"
-                      className="flex-none px-0 py-3.5 text-sm after:bg-primary"
-                    >
-                      {t("lab.coach.askTab")}
-                    </TabsTrigger>
-                  )}
                 </TabsList>
 
                 <TabsContent value="instructions" className="flex flex-col gap-3.5 p-5">
@@ -443,16 +403,6 @@ export function LabFrame({
                 <TabsContent value="tips" className="flex flex-col gap-3 p-5">
                   {tips}
                 </TabsContent>
-                {tutorOn && (
-                  <TabsContent value="ask" className="flex min-h-[420px] flex-col">
-                    <TutorPanel
-                      key={state.step}
-                      stepName={t(`lab.steps.${state.step}`)}
-                      input={tutorInput}
-                      {...(audio.canSpeak ? { readAloud: read } : {})}
-                    />
-                  </TabsContent>
-                )}
               </Tabs>
             </aside>
           </div>
@@ -504,9 +454,7 @@ const FrameHeader = memo(function FrameHeader({
   audio,
   uncertain,
   setUncertain,
-  aiStatus,
   onHint,
-  onAsk,
   playback,
   onSnapshot,
   onWhatIf,
@@ -518,9 +466,7 @@ const FrameHeader = memo(function FrameHeader({
   audio: Pick<Audio, "settings" | "update" | "canSpeak" | "voices">;
   uncertain: boolean;
   setUncertain: (on: boolean) => void;
-  aiStatus: AiStatus | undefined;
   onHint: () => void;
-  onAsk: () => void;
   playback: FramePlayback | undefined;
   onSnapshot: (() => void) | undefined;
   onWhatIf: (() => void) | undefined;
@@ -593,9 +539,7 @@ const FrameHeader = memo(function FrameHeader({
       <SoundMenu audio={audio} countAlong={countAlong} />
       <AssistMenu handle={handle} />
       <HelpMenu
-        status={aiStatus}
         onHint={onHint}
-        onAsk={onAsk}
         coachOn={coachIsOn(state)}
         place="header"
         {...(onTour ? { onTour } : {})}

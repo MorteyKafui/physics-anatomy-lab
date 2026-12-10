@@ -4,9 +4,7 @@ import { emphasis, enGB, hasMessage, t } from "../src";
 import { enGBConvergingLens } from "../src/converging-lens";
 import { enGBMethodOfMixtures } from "../src/method-of-mixtures";
 import { enGBOhmsLaw } from "../src/ohms-law";
-import { enGBPrivacy } from "../src/privacy";
 import { enGBLanding } from "../src/landing";
-import { enGBTeach } from "../src/teach";
 
 describe("t", () => {
   test("fills placeholders", () => {
@@ -41,8 +39,6 @@ describe("the en-GB messages", () => {
     ...Object.entries(enGBOhmsLaw),
     ...Object.entries(enGBConvergingLens),
     ...Object.entries(enGBMethodOfMixtures),
-    ...Object.entries(enGBTeach),
-    ...Object.entries(enGBPrivacy),
   ];
 
   test("an experiment's own file repeats no shared key", () => {
@@ -57,29 +53,10 @@ describe("the en-GB messages", () => {
     ).toEqual([]);
   });
 
-  test("the privacy file repeats no shared or teacher key", () => {
-    expect(Object.keys(enGBPrivacy).filter((k) => k in enGB || k in enGBTeach)).toEqual([]);
-  });
-
   test("the landing page's file repeats no shared key, and its copy is in sentence case", () => {
     expect(Object.keys(enGBLanding).filter((k) => k in enGB)).toEqual([]);
     // AGENTS.md rule 6: no all-caps labels.
     expect(Object.values(enGBLanding).filter((v) => /[A-Z]{3,}/.test(v))).toEqual([]);
-  });
-
-  test("the teacher's file repeats no shared key", () => {
-    expect(Object.keys(enGBTeach).filter((k) => k in enGB)).toEqual([]);
-  });
-
-  test("every pendulum mistake the coach can raise has the teacher's words for it", () => {
-    for (const rule of [
-      "pendulum-count-from-one",
-      "pendulum-thread-on-clamp",
-      "pendulum-stopped-early",
-    ]) {
-      for (const suffix of ["", ".chip", ".detail"])
-        expect(hasMessage(`teach.mistake.${rule}${suffix}`)).toBe(true);
-    }
   });
 
   test("an experiment's messages are found once its file is registered", () => {

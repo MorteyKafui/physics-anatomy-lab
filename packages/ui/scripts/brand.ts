@@ -145,7 +145,6 @@ function ico(source: string) {
 /** Every generated file, by its path from the repository root. */
 export function brandFiles(): Record<string, string | Uint8Array> {
   const site = tabIcon(logo.bobColour, colour.onPaper);
-  const admin = tabIcon(colour.ink950, colour.text);
   return {
     "packages/ui/brand/mark.svg": mark(""),
     "packages/ui/brand/mark-on-dark.svg": mark("-on-dark"),
@@ -156,8 +155,6 @@ export function brandFiles(): Record<string, string | Uint8Array> {
     "packages/ui/brand/lockup-black.svg": lockup("-black"),
     "apps/web/src/app/icon.svg": site,
     "apps/web/src/app/favicon.ico": ico(site),
-    "apps/admin/src/app/icon.svg": admin,
-    "apps/admin/src/app/favicon.ico": ico(admin),
   };
 }
 

@@ -22,6 +22,10 @@ import {
 import { sheetXlsx } from "../report/xlsx";
 import { save } from "../snapshot-export";
 
+/** A difference with its sign, to the places given: +0.12, −0.30. */
+export const signed = (v: number, places: number) =>
+  (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(places);
+
 /**
  * The model check (the approved model check board; data templates brief): a student's own lab
  * readings, brought in from a data template, drawn over the model's line, with the verdict and

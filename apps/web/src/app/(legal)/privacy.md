@@ -4,12 +4,11 @@ Version 1.0 (draft) · Effective [[Effective date]] · For review by UEW's legal
 
 **The short version.**
 
-- Most students never give us their name, email or age. Signed-out work stays on your device.
-- We collect only what we need to run the lab, keep it safe, and improve it.
+- There are no accounts. Nobody signs in, so we never ask for your name, email, age or a class code.
+- Your lab work stays on your device. It never reaches our servers.
+- Nothing is stored about you on our servers.
 - We never sell data, never show ads, and never build marketing profiles.
-- Analytics are off until you say yes.
-- Our AI provider may not train its models on what you type.
-- You can see, download and delete your data at any time.
+- There is no AI help, so nothing you type is sent to an AI provider.
 
 ## 1. Who is responsible for your data
 
@@ -17,36 +16,27 @@ Version 1.0 (draft) · Effective [[Effective date]] · For review by UEW's legal
 
 ## 2. What we collect, and why
 
-| Who you are                                | What we collect                                                                                                                                                                                                                        | Why                                                                                |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Anyone, signed out                         | Your lab work, stored **only on your device**. A random device ID, also on your device. If you agree to analytics: anonymous usage events (pages, experiment steps, time on step, errors)                                              | To run the lab offline; analytics only with consent, to improve the lab            |
-| Student in a class                         | A display name you choose (not your real name, if you prefer), your class, your attempts (readings, tables, graphs, answers, snapshots, reports) and the steps you took in the lab. **No email, phone number, date of birth or photo** | So your teacher can see and mark your work, and you can continue on another device |
-| Teacher or lecturer                        | Name, email, school or institution, and your Google profile name and picture if you sign in with Google; your classes and assignments                                                                                                  | To run your account and classes                                                    |
-| Anyone who asks for help or sends feedback | Your message, and the attempt it is about if you choose to attach it                                                                                                                                                                   | To answer you and fix problems                                                     |
-| Anyone using AI features                   | The question or text you send, plus the experiment and step you are on. **We never send your name or email to the AI provider**                                                                                                        | To answer your question                                                            |
-| Everyone                                   | IP address and browser type, processed briefly by our hosting provider for security and abuse prevention; error reports with personal data removed                                                                                     | To keep the Service safe and working                                               |
+| Who you are | What we collect                                                                                                                                    | Why                                  |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Anyone      | Your lab work, stored **only on your device**                                                                                                      | To run the lab, offline too          |
+| Everyone    | IP address and browser type, processed briefly by our hosting provider for security and abuse prevention; error reports with personal data removed | To keep the Service safe and working |
 
-**What we do not collect:** your location, contacts, camera or photos, or recordings of your voice. Spoken coaching is played to you; nothing you say is recorded in this version.
+**What we do not collect:** your name, email, age, location, contacts, camera or photos, or recordings of your voice. Spoken coaching is played to you; nothing you say is recorded in this version.
 
 ## 3. Our lawful bases
 
-- **Providing the Service you asked for:** accounts, classes, sync, reports.
 - **Legitimate interests:** security, preventing abuse, and fixing errors, always balanced against your rights.
-- **Consent:** analytics, research participation and, for students under 18, the school's or parent's permission described in the Children and Schools document. You can withdraw consent at any time; this does not affect what happened before.
 - **Legal obligation:** keeping records the law requires.
 
 ## 4. Who we share data with
 
 We share data only with service providers who process it for us under written contracts, and only as much as each needs:
 
-| Provider                    | What they do for us                             | Data involved                                                                                                                               |
-| --------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cloudflare                  | Hosting, security, file storage, email delivery | All data we hold passes through or is stored on their network                                                                               |
-| Neon                        | Database hosting                                | Account, class and attempt data                                                                                                             |
-| Anthropic                   | AI tutor, scenarios and report review           | The text of AI requests, without names or emails; Anthropic may not train on it ([terms](https://www.anthropic.com/legal/commercial-terms)) |
-| [[Text-to-speech provider]] | Generating the coach's voice                    | Only our scripted lines and the AI tutor's replies, never your personal data                                                                |
-| Sentry                      | Error reports                                   | Technical details, with personal data removed                                                                                               |
-| PostHog                     | Analytics, only with your consent               | Pseudonymous usage events                                                                                                                   |
+| Provider                    | What they do for us          | Data involved                                     |
+| --------------------------- | ---------------------------- | ------------------------------------------------- |
+| Cloudflare                  | Hosting and security         | Every request passes through their network        |
+| [[Text-to-speech provider]] | Generating the coach's voice | Only our scripted lines, never your personal data |
+| Sentry                      | Error reports                | Technical details, with personal data removed     |
 
 We may also disclose data if the law requires it, or to protect a child or anyone else from serious harm (see the Children and Schools document). We never sell personal data.
 
@@ -56,28 +46,22 @@ Our providers store and process data in data centres outside Ghana, including in
 
 ## 6. How long we keep data
 
-| Data                        | Kept for                                                                          |
-| --------------------------- | --------------------------------------------------------------------------------- |
-| Signed-out lab work         | On your device until you delete it; never on our servers                          |
-| Student attempts in a class | While the class exists, then 12 months, then deleted (teachers can delete sooner) |
-| Teacher accounts            | Until you delete the account, then 30 days in backups                             |
-| Help requests               | 24 months                                                                         |
-| AI request logs             | 30 days, then only anonymous counts                                               |
-| Analytics events            | 24 months, pseudonymous                                                           |
-| Security logs               | 90 days                                                                           |
-| Consent records             | Life of the account + 6 years, as proof                                           |
+| Data          | Kept for                                                 |
+| ------------- | -------------------------------------------------------- |
+| Lab work      | On your device until you delete it; never on our servers |
+| Security logs | 90 days                                                  |
 
 ## 7. How we protect it
 
-Encryption in transit and at rest, access limited to staff who need it, two-factor sign-in for staff, audit logs of staff actions, regular security testing, a written security programme reviewed every year, and backups we test every month. If a breach puts your rights at risk, we will tell the Data Protection Commission within 72 hours and tell affected users without delay.
+Encryption in transit and at rest, access limited to staff who need it, two-factor sign-in for staff, audit logs of staff actions, regular security testing, a written security programme reviewed every year, and backups we test every month. If a breach puts your rights at risk, we will tell the Data Protection Commission within 72 hours.
 
 ## 8. Your rights
 
-You may ask to see, correct, download or delete your data, object to how we use it, or withdraw consent. Most of this is self-service under Settings, Your data. Otherwise, write to [[Privacy email]]; we reply within 30 days. Students may also ask their teacher. You may complain to Ghana's Data Protection Commission ([dataprotection.org.gh](https://dataprotection.org.gh/)). If you live in the EU or UK, you may also complain to your local data-protection authority.
+We hold nothing that identifies you, so there is nothing of yours on our servers to see, correct or delete. Your work is on your device: you can export it or delete it there at any time. For any question, write to [[Privacy email]]; we reply within 30 days. You may complain to Ghana's Data Protection Commission ([dataprotection.org.gh](https://dataprotection.org.gh/)). If you live in the EU or UK, you may also complain to your local data-protection authority.
 
 ## 9. Children
 
-The Service is used by children, and we protect them with extra care. The Children and Schools document explains exactly how.
+The Service is used by children, and we protect them with extra care. No child gives us a name, an email, an age or a class code. The Children and Schools document explains how we protect them.
 
 ## 10. Research
 
@@ -85,4 +69,4 @@ Research use of data happens only through a separate, opt-in study with ethics a
 
 ## 11. Changes and contact
 
-We announce material changes 30 days ahead, by email and in the app. Questions: [[Privacy email]] · [[Operator]], [[Postal address]].
+We announce material changes on this page 30 days ahead. Questions: [[Privacy email]] · [[Operator]], [[Postal address]].

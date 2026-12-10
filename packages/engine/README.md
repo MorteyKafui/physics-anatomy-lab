@@ -13,15 +13,14 @@ the same bench, table and step.
   device, then id, which depends only on the events, so any two devices holding the same events
   rebuild the same state.
 - `events/store.ts`: the `EventStore` contract. `append` records this device's events; `merge`
-  adds events from elsewhere (sync, attempt files), skipping ones already held.
+  adds events from elsewhere (attempt files), skipping ones already held.
 - `events/indexeddb-store.ts`: the lab's store, in the device's IndexedDB through Dexie, so it
   works offline. Each append runs in one transaction.
 - `events/memory-store.ts`: the same contract in memory, for tests and scripted students.
 - `events/replay.ts`: `replay` and `resume`.
 - `events/attempt-file.ts`: export and import an attempt as a file.
 
-Events carry plain JSON only, and nothing that identifies a person: an attempt is tied to a
-learner only through the account or class that holds it, on the server (AGENTS.md rule 4).
+Events carry plain JSON only, and nothing that identifies a person (AGENTS.md rule 4).
 
 ## Tests
 

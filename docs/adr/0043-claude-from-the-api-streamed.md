@@ -2,6 +2,7 @@
 
 - Status: accepted (Mortey approved the brief, `docs/content/ai-api-brief.md`, on 2026-11-19)
 - Date: 2026-11-19
+- Superseded by: [0050](./0050-web-practicals-and-simulations-only.md) (the admin portal, classes, accounts and API were removed)
 - Builds on: [0008](./0008-ai-from-the-api.md), [0011](./0011-accounts-optional.md),
   [0038](./0038-sign-in-sessions-and-class-codes.md), and the master plan's "Reports, insights
   and AI" section

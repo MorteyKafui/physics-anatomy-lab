@@ -1,7 +1,5 @@
 /// <reference lib="webworker" />
-import { CacheFirst, NetworkFirst, NetworkOnly, Serwist, type PrecacheEntry } from "serwist";
-
-import { API_PREFIX, isApi } from "./rules";
+import { CacheFirst, NetworkFirst, Serwist, type PrecacheEntry } from "serwist";
 
 declare const self: ServiceWorkerGlobalScope & { __SW_MANIFEST: (PrecacheEntry | string)[] };
 
@@ -10,7 +8,7 @@ declare const self: ServiceWorkerGlobalScope & { __SW_MANIFEST: (PrecacheEntry |
  * At install it precaches the app: Next's static assets, every prerendered page (the lab, the
  * notebook, the review, the report, the print sheets, the exam) and the report's fonts, so after
  * one visit everything works with no connection. The lab never waits on the network: attempts
- * live in IndexedDB, and the server only syncs.
+ * live in IndexedDB.
  */
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
@@ -18,12 +16,6 @@ const serwist = new Serwist({
   clientsClaim: true,
   navigationPreload: false,
   runtimeCaching: [
-    {
-      // The API, always from the network and never kept (pwa/rules.ts). First, so no rule
-      // below can catch it.
-      matcher: ({ url }) => isApi(url, self.location.origin),
-      handler: new NetworkOnly(),
-    },
     {
       // The client router's page payloads (?_rsc=…) always come from the network. Offline the
       // fetch fails, the router loads the page itself, and that comes from the precache below.
@@ -45,14 +37,15 @@ const serwist = new Serwist({
 
 serwist.addEventListeners();
 
-// Workers before this one kept API answers in "assets". Clear them out when this one takes over.
+// Earlier workers kept the old API's answers (about a signed-in person) in "assets".
+// Clear any still on a shared computer when this one takes over.
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       for (const name of await caches.keys()) {
         const cache = await caches.open(name);
         for (const request of await cache.keys()) {
-          if (new URL(request.url).pathname.startsWith(API_PREFIX)) await cache.delete(request);
+          if (new URL(request.url).pathname.startsWith("/api/")) await cache.delete(request);
         }
       }
     })(),

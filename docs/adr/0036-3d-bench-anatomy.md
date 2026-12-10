@@ -2,6 +2,7 @@
 
 - Status: accepted (Mortey, 2026-11-11, on merging PR #26)
 - Date: 2026-11-11
+- Partly superseded by: [0050](./0050-web-practicals-and-simulations-only.md) (no admin portal, classes, accounts or API)
 - Decision log entry: D36 in `docs/planning/00-decisions.md`
 
 ## Decision

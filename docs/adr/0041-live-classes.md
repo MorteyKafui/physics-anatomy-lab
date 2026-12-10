@@ -2,6 +2,7 @@
 
 - Status: proposed (waiting for Mortey's approval)
 - Date: 2026-11-18
+- Superseded by: [0050](./0050-web-practicals-and-simulations-only.md) (the admin portal, classes, accounts and API were removed)
 - Builds on: [0011](./0011-accounts-optional.md), [0016](./0016-own-backend-fastapi-postgresql.md),
   [0017](./0017-dashboards.md), [0030](./0030-admin-portal-dark-dashboard-pattern.md),
   [0038](./0038-sign-in-sessions-and-class-codes.md), [0039](./0039-event-sync-and-adoption.md),

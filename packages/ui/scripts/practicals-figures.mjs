@@ -10,7 +10,7 @@
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { cameraOf, iso } from "../../../apps/admin/src/spikes/anatomy-kit/iso-kit.mjs";
+import { cameraOf, iso } from "../../apparatus/kit/iso-kit.mjs";
 
 // True isometric, as the landing cards are drawn: azimuth 45°, elevation atan(1/√2). The scale
 // makes one unit along x or y 1 px on screen along that axis's 30° line, and one unit up 1 px.

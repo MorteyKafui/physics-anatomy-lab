@@ -6,7 +6,7 @@ brief is `docs/content/logo-set-brief.md`.
 | File                 | Use it for                             |
 | -------------------- | -------------------------------------- |
 | `mark.svg`           | Light pages and colour print           |
-| `mark-on-dark.svg`   | The lab, admin and dark slides         |
+| `mark-on-dark.svg`   | The lab and dark slides                |
 | `mark-black.svg`     | Black-and-white print                  |
 | `mark-white.svg`     | One-colour print on a dark ground      |
 | `lockup.svg`         | The mark and the name, on light        |
@@ -20,7 +20,7 @@ the bob is the only red-orange part.
 ## Do not edit these files
 
 `bun run brand` in `packages/ui` draws every file here, plus the tab icons
-(`apps/web/src/app/icon.svg`, `apps/admin/src/app/icon.svg` and both `favicon.ico`), from
+(`apps/web/src/app/icon.svg` and `favicon.ico`), from
 `src/logo-paths.ts`. `test/brand.test.ts` fails when a committed file differs from what the
 script draws. To change the mark, change `logo-paths.ts` and run the script.
 

@@ -2,6 +2,7 @@
 
 - Status: accepted (Mortey, 2026-11-19; see "Mortey's answers" below)
 - Date: 2026-11-19
+- Superseded by: [0050](./0050-web-practicals-and-simulations-only.md) (the admin portal, classes, accounts and API were removed)
 - Builds on: [0011](./0011-accounts-optional.md), [0025](./0025-legal-pack.md),
   [0038](./0038-sign-in-sessions-and-class-codes.md), [0039](./0039-event-sync-and-adoption.md),
   [0040](./0040-admin-access-audit-aggregates.md), [0041](./0041-live-classes.md), and the master

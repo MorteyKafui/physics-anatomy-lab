@@ -3,8 +3,7 @@
 #   powershell -ExecutionPolicy Bypass -File scripts\setup-windows.ps1
 #
 # It installs every dependency (bun install also turns on the pre-push guard in .githooks), runs
-# every check, optionally creates the local PostgreSQL databases, and tells you if a lockfile
-# changed. It never commits. Safe to run again.
+# every check, and tells you if a lockfile changed. It never commits. Safe to run again.
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
@@ -53,38 +52,19 @@ Write-Host ("bun " + (bun --version) + " | " + (uv --version) + " | " + (git --v
 Step "bun install" { bun install }
 Step "typecheck, lint and tests (TypeScript)" { bun run check }
 
-# 3. API
-Step "API: install (uv sync)" { Set-Location apps\api; uv sync }
-Step "API: lint" { Set-Location apps\api; uv run ruff check . }
-Step "API: formatting" { Set-Location apps\api; uv run ruff format --check . }
-Step "API: types (pyright)" { Set-Location apps\api; uv run pyright }
-Step "API: tests" { Set-Location apps\api; uv run pytest }
-
-# 4. Physics validation
+# 3. Physics validation
 Step "validation: install" { Set-Location validation; uv sync }
 Step "validation: tests" { Set-Location validation; uv run pytest }
 
-# 5. Local databases (optional)
-if (Get-Command psql -ErrorAction SilentlyContinue) {
-  $answer = Read-Host "Create the local dev and test databases on PostgreSQL 18 now? (y/n)"
-  if ($answer -eq "y") {
-    Step "create databases" { Set-Location apps\api; & .\scripts\create-dev-databases.ps1 }
-  }
-} else {
-  Write-Host ""
-  Write-Host "psql is not on PATH, so the database step was skipped." -ForegroundColor Yellow
-  Write-Host "Add your PostgreSQL 18 bin folder (usually C:\Program Files\PostgreSQL\18\bin) to PATH and run apps\api\scripts\create-dev-databases.ps1."
-}
-
-# 6. Check the lockfiles. Nothing is committed here: main only changes through a pull request,
+# 4. Check the lockfiles. Nothing is committed here: main only changes through a pull request,
 # and the pre-push hook (installed by bun install) refuses pushes to main.
 Step "check lockfiles" {
-  git diff --quiet -- bun.lock apps/api/uv.lock validation/uv.lock
+  git diff --quiet -- bun.lock validation/uv.lock
   if ($LASTEXITCODE -ne 0) {
     $global:LASTEXITCODE = 0
     Write-Host "   lockfiles changed. Commit them on a branch and open a pull request:" -ForegroundColor Yellow
     Write-Host "     git switch -c chore/update-lockfiles"
-    Write-Host "     git add bun.lock apps/api/uv.lock validation/uv.lock"
+    Write-Host "     git add bun.lock validation/uv.lock"
     Write-Host "     git commit -m `"chore: update lockfiles`""
     Write-Host "     git push -u origin chore/update-lockfiles"
   } else {
@@ -101,4 +81,4 @@ if ($results.Values -match "FAILED") {
   exit 1
 }
 Write-Host ""
-Write-Host "All done. Start the apps with: bun run dev" -ForegroundColor Green
+Write-Host "All done. Start the web app with: bun run dev" -ForegroundColor Green

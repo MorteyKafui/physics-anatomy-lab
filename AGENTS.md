@@ -14,31 +14,28 @@ Read these before changing anything:
 ## Rules
 
 1. **Physics is never typed in.** Every number a student or visitor sees comes from
-   `packages/physics` (or the API). Physics changes need tests against the analytic result and
+   `packages/physics`. Physics changes need tests against the analytic result and
    the independent Python model in `validation/`, and a physics reviewer's approval.
 2. **No dummy content.** No fake counters, testimonials, version numbers, partner logos, real
    school names or unplanned experiments. Example data in dashboards carries a visible label.
 3. **Design rules** (square corners, pendulum P logo, sentence case, one dashboard pattern,
    colour or black-and-white graphs) are in `design/README.md`. Use tokens from `packages/ui`;
    never hard-code a colour or radius in an app.
-4. **Children's data.** Students give a display name and class code only: no email, age or
-   phone number. AI is off for signed-out users and off by default for classes. Read
-   `docs/adr/0008-ai-from-the-api.md` and `docs/adr/0011-accounts-optional.md` before touching
-   accounts, analytics or AI.
-5. **Offline first.** The lab, tables, graphs and reports work with no connection; the server
-   only syncs. Do not add a network call to the lab's critical path.
+4. **Children's data.** The site has no accounts, classes, AI or server (ADR 0050): nobody
+   signs in and nothing about a visitor leaves the device. Adding any of them, or analytics,
+   needs a new decision record first; read `docs/adr/0050-web-practicals-and-simulations-only.md`.
+5. **Offline first.** The lab, tables, graphs and reports work with no connection. Do not add a
+   network call to the lab's critical path.
 6. **Copy** is plain, active, sentence case, British spelling (en-GB).
 
 ## Commands (Windows, from the repository root)
 
 ```powershell
 bun install                      # TypeScript workspaces
-bun run dev                      # web on :3000, admin on :3001
+bun run dev                      # web on :3000
 bun run check                    # typecheck, lint and test everything
 bun run build; bun run e2e       # end to end, accessibility and performance (Playwright)
-cd apps/api; uv sync; uv run fastapi dev app/main.py   # API on :8000
 cd validation; uv sync; uv run pytest                   # independent physics models
-cd apps/api; uv run python -m evals check                # AI evaluation cases (no key)
 bunx skills experimental_install --agent claude-code     # agent skills in skills-lock.json (anatomy)
 ```
 

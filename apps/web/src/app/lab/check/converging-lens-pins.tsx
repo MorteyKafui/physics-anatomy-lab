@@ -11,11 +11,9 @@ import {
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/converging-lens";
 
-import { CheckScreen, type CheckExperiment } from "./screen";
+import { CheckScreen, signed, type CheckExperiment } from "./screen";
 
 const M = "experiments.converging-lens-pins.check";
-const signed = (v: number, places: number) =>
-  (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(places);
 
 /** Decimal places in the table: lengths to 0.1 cm, as the rule reads; xy to the nearest cm². */
 const PLACES: Record<string, number> = { x: 1, y1: 1, y2: 1, y: 2, xy: 0, xPlusY: 1 };

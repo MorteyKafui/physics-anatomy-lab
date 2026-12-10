@@ -15,8 +15,7 @@ import limits from "./pendulum-scenario-limits.json" with { type: "json" };
 import { CORRECT_ASSEMBLY, PENDULUM_PARTS } from "./pendulum-assembly";
 import { simplePendulum } from "./simple-pendulum";
 
-// The limits are in a JSON file so the API checks an AI-drafted scenario against the same ones
-// (apps/api/app/ai/scenarios.py, whose test compares them). Why each limit is where it is:
+// The limits are physics content, kept in their own JSON file. Why each limit is where it is:
 // length, a short thread to the tallest stand; amplitude, beyond 60° a thread may go slack in
 // practice; mass, any bob the lab has (it has no effect on the period, which is the point).
 export const PENDULUM_LIMITS = {

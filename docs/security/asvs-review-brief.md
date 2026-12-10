@@ -1,5 +1,10 @@
 # ASVS Level 2 review and external penetration test: brief
 
+> **Since ADR 0050 there is no API, admin portal, account or AI.** The site is the web app alone,
+> with nothing kept about a visitor, so the review's scope is the web app's headers, Content
+> Security Policy and dependencies. The parts below about the API, sessions, the admin portal and
+> Anthropic are history.
+
 The first Phase 6 item (master plan, "Hardening and pilot"), written for review before anything
 is built. The plan says OWASP ASVS Level 2 is the checklist where data is kept, every feature has
 a short threat model, and an external penetration test is commissioned before wider rollout

@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Date: 2026-11-06
+- Superseded by: [0050](./0050-web-practicals-and-simulations-only.md) (the admin portal, classes, accounts and API were removed)
 - Decision log entry: D30 in `docs/planning/00-decisions.md`
 
 ## Decision

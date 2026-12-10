@@ -12,11 +12,9 @@ import {
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/method-of-mixtures";
 
-import { CheckScreen, type CheckExperiment } from "./screen";
+import { CheckScreen, signed, type CheckExperiment } from "./screen";
 
 const M = "experiments.method-of-mixtures-solid.check";
-const signed = (v: number, places: number) =>
-  (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(places);
 
 const PLACES: Record<string, number> = { t: 0, theta: 1 };
 

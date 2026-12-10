@@ -13,7 +13,6 @@
   },
   "dependencies": {
     "@pa/analysis": "workspace:*",
-    "@pa/api-client": "workspace:*",
     "@pa/apparatus": "workspace:*",
     "@pa/audio": "workspace:*",
     "@pa/engine": "workspace:*",
@@ -23,7 +22,6 @@
     "@pa/physics": "workspace:*",
     "@pa/security": "workspace:*",
     "@pa/ui": "workspace:*",
-    "@pa/usage": "workspace:*",
     "@pdf-lib/fontkit": "1.1.1",
     "@ui-sdk/core": "^0.1.0-beta.23",
     "@ui-sdk/react": "^0.1.0-beta.23",

@@ -1,17 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import {
-  contentSecurityPolicy,
-  cspHeaderName,
-  cspMode,
-  newNonce,
-  TURNSTILE_ORIGIN,
-} from "@pa/security";
+import { contentSecurityPolicy, cspHeaderName, cspMode, newNonce } from "@pa/security";
 
-import { ACCOUNT_PAGES, accountsEnabled } from "./app/accounts";
-
-/** Turnstile is drawn only on the screens that ask for it (src/app/_access/turnstile.tsx). */
-const WITH_TURNSTILE = /^\/(sign-in|join)(\/|$)/;
+/** The pages that were for accounts and classes; each now redirects to `/` with a 307. */
+const OLD_ACCOUNT_PAGES = /^\/(sign-in|join|account|teach)(\/|$)/;
 
 /**
  * Every page gets a new nonce and a Content Security Policy that names it (ASVS brief, option A).
@@ -20,8 +12,8 @@ const WITH_TURNSTILE = /^\/(sign-in|join)(\/|$)/;
  * `CSP_MODE=report` turns it back to Report-Only (ADR 0046).
  */
 export function proxy(request: NextRequest) {
-  // Accounts switched off (ADR 0047): old links and bookmarks to the account pages land home.
-  if (!accountsEnabled() && ACCOUNT_PAGES.test(request.nextUrl.pathname)) {
+  // The account and class pages are gone (ADR 0050): old links and bookmarks land home.
+  if (OLD_ACCOUNT_PAGES.test(request.nextUrl.pathname)) {
     return NextResponse.redirect(new URL("/", request.url), 307);
   }
   const nonce = newNonce();
@@ -29,7 +21,6 @@ export function proxy(request: NextRequest) {
     nonce,
     dev: process.env.NODE_ENV === "development",
     https: request.nextUrl.protocol === "https:",
-    frames: WITH_TURNSTILE.test(request.nextUrl.pathname) ? [TURNSTILE_ORIGIN] : [],
     // The print sheets preview their PDF in an <object> (src/app/lab/sheets/screen.tsx).
     objects: ["blob:"],
   });

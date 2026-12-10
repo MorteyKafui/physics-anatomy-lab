@@ -1,12 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { ADMIN, WEB } from "../playwright.config";
+import { WEB } from "../playwright.config";
 
 // Every page we ship. Add each new route here when it is built.
 const pages = [
   { name: "landing", url: WEB },
-  { name: "teacher sign-in", url: `${WEB}/sign-in` },
-  { name: "joining a class", url: `${WEB}/join` },
   { name: "terms of use", url: `${WEB}/terms` },
   { name: "privacy policy", url: `${WEB}/privacy` },
   { name: "experiments", url: `${WEB}/experiments` },
@@ -17,8 +15,6 @@ const pages = [
   { name: "donate", url: `${WEB}/donate` },
   { name: "simulations", url: `${WEB}/simulations` },
   { name: "the vibrating string simulation", url: `${WEB}/simulations/vibrating-string` },
-  { name: "admin home", url: ADMIN },
-  { name: "design system catalogue", url: `${ADMIN}/design-system` },
 ];
 
 for (const { name, url } of pages) {

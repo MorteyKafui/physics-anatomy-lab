@@ -1,13 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import {
-  contentSecurityPolicy,
-  cspHeaderName,
-  cspMode,
-  newNonce,
-  securityHeaders,
-  TURNSTILE_ORIGIN,
-} from "../src";
+import { contentSecurityPolicy, cspHeaderName, cspMode, newNonce, securityHeaders } from "../src";
 
 const directives = (policy: string) =>
   new Map(
@@ -37,13 +30,6 @@ describe("the content security policy", () => {
     expect(prod.get("object-src")).toEqual(["'none'"]);
     expect(prod.get("base-uri")).toEqual(["'none'"]);
     expect(prod.get("frame-src")).toEqual(["'none'"]);
-  });
-
-  test("Turnstile's frame is allowed only where it is asked for", () => {
-    const p = directives(
-      contentSecurityPolicy({ nonce, dev: false, https: true, frames: [TURNSTILE_ORIGIN] }),
-    );
-    expect(p.get("frame-src")).toEqual([TURNSTILE_ORIGIN]);
   });
 
   test("an <object> may show only the sources asked for", () => {

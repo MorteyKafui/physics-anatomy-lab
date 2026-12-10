@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { ADMIN, WEB } from "../playwright.config";
+import { WEB } from "../playwright.config";
 
 // The logo set (docs/content/logo-set-brief.md, decision 7): every icon, the manifest and the
 // social card the pages point to answer, with the right type and size.
@@ -47,12 +47,4 @@ test("the site's icons, manifest and social card all resolve", async ({ page, re
     "content",
     "Physics Anatomy: physics from first principles.",
   );
-});
-
-test("the admin portal has its own tab icon", async ({ request }) => {
-  const html = await (await request.get(ADMIN)).text();
-  const href = html.match(/<link rel="icon" href="([^"]+)"[^>]*image\/svg\+xml/)?.[1];
-  expect(href).toBeTruthy();
-  const svg = await (await request.get(local(ADMIN, href!))).text();
-  expect(svg).toContain('fill="#0D0D0D"');
 });
