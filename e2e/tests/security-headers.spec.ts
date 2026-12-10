@@ -51,7 +51,7 @@ test("every page has a nonce of its own, and every script it sends carries it", 
   // Two renders of every page; about 9 s alone, much longer with the whole suite running.
   test.setTimeout(180_000);
   const pages = await webPages();
-  expect(pages.length).toBeGreaterThan(50);
+  expect(pages.length).toBeGreaterThan(40); // 48 when the account and teacher pages went (ADR 0050)
   for (const path of pages) {
     const first = await request.get(WEB + path);
     const second = await request.get(WEB + path);
