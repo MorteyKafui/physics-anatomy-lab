@@ -107,13 +107,10 @@ function Figure({ ctx }: { ctx: FigureContext<StringState> }) {
       onLength={(l) => set({ ...stateRef.current, length: snap(l * 100, LENGTH) })}
       onStrike={() => ctx.act("strike")}
       onRider={(thrown) => {
-        if (thrown)
-          say(
-            t("vs.said.thrown", {
-              l: one(stateRef.current.length),
-              f: forkLabel(stateRef.current.fork),
-            }),
-          );
+        // A strike reseats the rider and says so, so the last strike's news never lingers; at
+        // resonance the rider is thrown a moment later and that is said instead.
+        const vars = { l: one(stateRef.current.length), f: forkLabel(stateRef.current.fork) };
+        say(t(thrown ? "vs.said.thrown" : "vs.said.struck", vars));
       }}
     />
   );
