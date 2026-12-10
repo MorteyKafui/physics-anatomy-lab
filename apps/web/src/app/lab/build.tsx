@@ -233,7 +233,8 @@ export function BenchStage({
       words={VIEW_WORDS}
       className={cn("w-full", className)}
       style={{
-        maxWidth: `min(600px, max(240px, calc((100dvh - ${reserve}px) * ${VIEW.width / VIEW.height})))`,
+        // The zoom controls take a row of their own under the bench (about 40 px).
+        maxWidth: `min(600px, max(240px, calc((100dvh - ${reserve + 40}px) * ${VIEW.width / VIEW.height})))`,
       }}
     >
       <div
