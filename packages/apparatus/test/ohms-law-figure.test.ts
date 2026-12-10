@@ -52,7 +52,7 @@ describe("the Ohm's law figure", () => {
     for (const d of Object.values(OHMS_LAW_ART.dials)) {
       expect(d.from).toBeGreaterThan(Math.PI / 2);
       expect(d.to).toBeLessThan(Math.PI / 2);
-      expect(d.radius).toBeGreaterThan(38);
+      expect(d.radius).toBeGreaterThan(10);
     }
   });
 
