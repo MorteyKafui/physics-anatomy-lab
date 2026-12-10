@@ -6,6 +6,8 @@ export {
   apartShare,
   PENDULUM_APART_VIEWBOX,
   PendulumBench,
+  PendulumPartView,
+  partBox,
   slotPoint,
   snapSlot,
   SNAP_RADIUS,
@@ -45,3 +47,7 @@ export { CALORIMETER_VIEWBOX, Calorimeter, ThermometerTrace, TRACE_VIEWBOX } fro
 export type { CalorimeterProps, ThermometerTraceProps } from "./calorimeter";
 export { HOT_SOLID_VIEWBOX, HotSolidBench } from "./hot-solid-bench";
 export type { HotSolidBenchProps } from "./hot-solid-bench";
+export { DIAGRAM_VIEWBOX, PendulumDiagram } from "./pendulum-diagram";
+export type { PendulumDiagramProps } from "./pendulum-diagram";
+// The shelf's art is imported from "@pa/apparatus/shelf-art" by the one screen that draws it.
+export type { ShelfDistractor } from "./shelf-art";

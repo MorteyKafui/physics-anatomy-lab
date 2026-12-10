@@ -8,7 +8,9 @@
     "./sonometer": "./src/sonometer/index.ts",
     "./iso.css": "./kit/iso.css",
     "./sonometer.css": "./src/sonometer/sonometer.css",
-    "./figure.css": "./src/figure.css"
+    "./figure.css": "./src/figure.css",
+    "./shelf-art": "./src/shelf-art.ts",
+    "./pendulum-bench": "./src/pendulum-bench.tsx"
   },
   "scripts": {
     "lint": "eslint .",
@@ -27,5 +29,8 @@
   "dependencies": {
     "@pa/experiments": "workspace:*",
     "@pa/physics": "workspace:*"
-  }
+  },
+  "sideEffects": [
+    "*.css"
+  ]
 }

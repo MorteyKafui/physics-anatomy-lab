@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-import { BUILD_ORDER, LAB, put } from "./walk";
+import { BUILD_ORDER, LAB, pastIntro, put } from "./walk";
 
 test.describe.configure({ timeout: 90_000 });
 
@@ -56,6 +56,8 @@ test("handing in early asks first, then marks the script and offers follow-up qu
   page,
 }) => {
   await startExam(page);
+  // The exam opens on the question; past Predict and the shelf, the bench is built as usual.
+  await pastIntro(page);
   for (const [part, slot] of BUILD_ORDER) await put(page, part, slot);
 
   await page.getByRole("button", { name: "Hand in" }).click();

@@ -758,6 +758,22 @@ const items = R.items.flatMap((item) => [
     svg: item.svg,
   },
 ]);
+// Each part's box on screen, from the paths it draws: the part cards zoom to it.
+const boxes = {};
+for (const item of R.items) {
+  if (!item.svg) continue;
+  const nums = [...item.svg.matchAll(/ d="([^"]+)"/g)].flatMap((m) =>
+    m[1].match(/-?[\d.]+/g).map(Number),
+  );
+  const b = (boxes[item.part] ??= [Infinity, Infinity, -Infinity, -Infinity]);
+  for (let i = 0; i + 1 < nums.length; i += 2) {
+    b[0] = Math.min(b[0], nums[i]);
+    b[1] = Math.min(b[1], nums[i + 1]);
+    b[2] = Math.max(b[2], nums[i]);
+    b[3] = Math.max(b[3], nums[i + 1]);
+  }
+}
+for (const key of Object.keys(boxes)) boxes[key] = boxes[key].map(round);
 // Each assembly's way out on screen, and how much nearer it comes (its depth lift), for the app.
 const V = A.cameraBasis(P).V;
 const apartOut = Object.fromEntries(
@@ -787,6 +803,8 @@ export const PENDULUM_ART = {
   bobRadius: ${round(BOB_R * k.cameraOf(P).k)},
   anchors: ${JSON.stringify(anchors)} as Record<string, [number, number]>,
   letters: ${JSON.stringify(letters)} as Record<string, [number, number]>,
+  /** Each part's box in the drawing [x0, y0, x1, y1], for close-ups. */
+  boxes: ${JSON.stringify(boxes)} as Record<string, [number, number, number, number]>,
   /**
    * Taken apart: the assemblies in the order they leave, the stagger between them, which assembly
    * each part rides with, and each one's way out on screen (by) and depth lift. Parts with no

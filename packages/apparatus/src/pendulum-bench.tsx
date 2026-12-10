@@ -412,3 +412,89 @@ export function PendulumBench({
     </svg>
   );
 }
+
+/** A part's box in the drawing, with room round it. The thread and bob are drawn at 0.800 m. */
+export function partBox(part: PendulumPart | "rule", pad = 14) {
+  if (part === "thread" || part === "bob") {
+    const bob = bobAt(PIVOT, 0.8, 0);
+    const box =
+      part === "bob"
+        ? [bob.x - BOB_R, bob.y - BOB_R, bob.x + BOB_R, bob.y + BOB_R]
+        : [Math.min(PIVOT.x, bob.x) - 4, PIVOT.y, Math.max(PIVOT.x, bob.x) + 4, bob.y];
+    return {
+      x: box[0]! - pad,
+      y: box[1]! - pad,
+      width: box[2]! - box[0]! + 2 * pad,
+      height: box[3]! - box[1]! + 2 * pad,
+    };
+  }
+  const [x0, y0, x1, y1] = PENDULUM_ART.boxes[part]!;
+  return { x: x0 - pad, y: y0 - pad, width: x1 - x0 + 2 * pad, height: y1 - y0 + 2 * pad };
+}
+
+/**
+ * One part on its own, as a part card shows it: as it is ("real look"), or taken apart, each of
+ * its pieces drawn a step further out along the screen's diagonal so the reader sees what it is
+ * made of.
+ */
+export function PendulumPartView({
+  part,
+  apart = false,
+  label,
+  className,
+}: {
+  part: PendulumPart | "rule";
+  apart?: boolean;
+  label?: string;
+  className?: string;
+}) {
+  const items = ITEMS.filter((i) => i.part === part && !i.slot);
+  const step = { x: 14, y: -10 };
+  const spread = apart ? items.length - 1 : 0;
+  const b = partBox(part);
+  const box = {
+    x: b.x - (apart ? 0 : 0),
+    y: b.y + spread * step.y,
+    width: b.width + spread * step.x,
+    height: b.height - spread * step.y,
+  };
+  const bob = bobAt(PIVOT, 0.8, 0);
+  return (
+    <svg
+      viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      className={`iso iso-svg pa-figure${className ? ` ${className}` : ""}`}
+    >
+      {items.map((item, i) => (
+        <g
+          key={i}
+          transform={apart ? `translate(${i * step.x} ${i * step.y})` : undefined}
+          dangerouslySetInnerHTML={{ __html: item.svg }}
+        />
+      ))}
+      {part === "thread" && (
+        <path className="pa-thread" d={`M${PIVOT.x},${PIVOT.y}L${bob.x},${bob.y - BOB_R}`} />
+      )}
+      {part === "bob" && (
+        <g className="pa-bob">
+          <circle cx={bob.x} cy={bob.y} r={BOB_R} className="pa-bob-body" />
+          <circle
+            cx={bob.x - BOB_R * 0.32}
+            cy={bob.y - BOB_R * 0.36}
+            r={BOB_R * 0.38}
+            className="pa-bob-light"
+          />
+          <circle cx={bob.x} cy={bob.y} r={BOB_R} className="pa-bob-edge" />
+          <circle
+            cx={apart ? bob.x : bob.x}
+            cy={apart ? bob.y - BOB_R - 5 : bob.y - BOB_R}
+            r={1.1}
+            className="pa-bob-hook"
+          />
+        </g>
+      )}
+    </svg>
+  );
+}

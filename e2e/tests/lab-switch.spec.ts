@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
 
-import { LAB } from "./walk";
+import { LAB, pastIntro } from "./walk";
 
 // One test opens all six labs, so these get longer than the default 30 s.
 test.describe.configure({ timeout: 90_000 });
@@ -26,7 +26,8 @@ test("the practical's name opens a menu of all six, each a link, the current one
   page,
 }) => {
   await page.goto(LAB);
-  await expect(page.getByText("Step 1 of 7 · Build")).toBeVisible();
+  await pastIntro(page);
+  await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
   await expect(switchButton(page)).toHaveAttribute("aria-haspopup", "menu");
   await switchButton(page).click();
 
@@ -37,7 +38,7 @@ test("the practical's name opens a menu of all six, each a link, the current one
     await expect(items.nth(i)).toHaveAttribute("href", `/lab/${id}`);
   }
   await expect(items.first()).toHaveAttribute("aria-current", "page");
-  await expect(items.first()).toContainText("Step 1 of 7");
+  await expect(items.first()).toContainText("Step 3 of 10");
   await expect(menu(page)).toContainText("Your work on each practical stays on this device.");
   expect(await serious(page)).toEqual([]);
 });
@@ -102,23 +103,27 @@ test("no lab mentions a step or section that is not built", async ({ page }) => 
     const text = await page.locator("body").innerText();
     expect(text, id).not.toMatch(/built (next|later)|Phase 1/);
   }
-  // The pendulum's strip starts at Build: Question, Predict and Check are not built for it.
+  // The pendulum's strip has all ten steps, as the other practicals do, and its review.
   await page.goto(LAB);
   const strip = page.getByRole("navigation", { name: "Stages" });
   await expect(strip.getByRole("button")).toHaveText([
-    /01\s*Build/,
-    /02\s*Measure/,
-    /03\s*Tabulate/,
-    /04\s*Plot/,
-    /05\s*Analyse/,
-    /06\s*Conclude/,
-    /07\s*Report/,
+    /01\s*Question/,
+    /02\s*Predict/,
+    /03\s*Build/,
+    /04\s*Check/,
+    /05\s*Measure/,
+    /06\s*Tabulate/,
+    /07\s*Plot/,
+    /08\s*Analyse/,
+    /09\s*Conclude/,
+    /10\s*Report/,
     /Review/,
   ]);
 });
 
 test("the pendulum's first step shows the stand to build, not an empty bench", async ({ page }) => {
   await page.goto(LAB);
+  await pastIntro(page);
   await expect(page.getByRole("heading", { name: "Set up the pendulum" })).toBeVisible();
   // The finished stand, drawn faintly over the bench as the target, until Build is done.
   const target = page.locator("[data-bench-target] svg");

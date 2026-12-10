@@ -3,14 +3,15 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
 
-import { BUILD_ORDER, LAB, put } from "./walk";
+import { BUILD_ORDER, LAB, put, pastIntro, pastCheck } from "./walk";
 
 test.describe.configure({ timeout: 90_000 });
 
 /** Open the app once online and wait until the service worker controls the page. */
 async function installed(page: Page) {
   await page.goto(LAB);
-  await expect(page.getByText("Step 1 of 7 · Build")).toBeVisible();
+  await pastIntro(page);
+  await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
@@ -27,7 +28,7 @@ test("after one visit, the lab, the notebook, the report and the sheets open wit
   await context.setOffline(true);
 
   await page.reload();
-  await expect(page.getByText("Step 1 of 7 · Build")).toBeVisible();
+  await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
   await expect(
     page.getByRole("status").filter({ hasText: "Offline. Your work is saved on this device." }),
   ).toBeVisible();
@@ -35,7 +36,8 @@ test("after one visit, the lab, the notebook, the report and the sheets open wit
   // The lab works: build the bench, and the work is kept.
   for (const [part, slot] of BUILD_ORDER) await put(page, part, slot);
   await page.getByRole("button", { name: "Finish building" }).click();
-  await expect(page.getByText("Step 2 of 7 · Measure")).toBeVisible();
+  await pastCheck(page);
+  await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
 
   for (const [path, heading] of [
     ["notebook", "Notebook"],
@@ -61,7 +63,7 @@ test("after one visit, the lab, the notebook, the report and the sheets open wit
   // Back online, the work is still there.
   await context.setOffline(false);
   await page.goto(LAB);
-  await expect(page.getByText("Step 2 of 7 · Measure")).toBeVisible();
+  await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "Offline." })).toHaveCount(0);
 });
 
