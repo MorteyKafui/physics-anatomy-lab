@@ -1,4 +1,4 @@
-import { PENDULUM_APART_VIEWBOX, PENDULUM_CARD_VIEWBOX } from "@pa/apparatus";
+import { PENDULUM_APART_VIEWBOX } from "@pa/apparatus";
 import { t } from "@pa/i18n";
 import "@pa/i18n/landing";
 import Link from "next/link";
@@ -21,17 +21,15 @@ import { topicMenu } from "./experiments/catalogue";
 // Links here never prefetch: the lab is the biggest download on the site, and a visitor on a
 // low-cost phone pays for it only if they choose to go (Lite mode; brief, decision 9).
 /**
- * The pendulum taken apart: the stand without the bench's legs (the card's crop), with room above
- * it for the parts that rise (read on the server, so the figure's drawing stays out of the page).
+ * The pendulum taken apart: the whole drawing, bench legs to the floor with no fade, and room
+ * above it for the parts that rise (read on the server, so the figure's drawing stays out of the
+ * page).
  */
-/** Drawing units added below the card crop for the fade. */
-const APART_FOOT = 60;
 const APART_VIEW = [
-  PENDULUM_CARD_VIEWBOX.x,
+  PENDULUM_APART_VIEWBOX.x,
   PENDULUM_APART_VIEWBOX.y,
-  PENDULUM_CARD_VIEWBOX.width,
-  // Room below the bob at rest, so the fade at the foot falls on the bench's legs, not on it.
-  PENDULUM_CARD_VIEWBOX.y + PENDULUM_CARD_VIEWBOX.height + APART_FOOT - PENDULUM_APART_VIEWBOX.y,
+  PENDULUM_APART_VIEWBOX.width,
+  PENDULUM_APART_VIEWBOX.height,
 ].join(" ");
 
 const H2 =
