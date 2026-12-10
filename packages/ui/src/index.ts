@@ -13,4 +13,6 @@ export type { Theme, ThemeRoles } from "./themes";
 export { logo } from "./logo-paths";
 export { Logo } from "./logo";
 export type { LogoProps } from "./logo";
+export { LogoLoader } from "./components/logo-loader";
+export type { LogoLoaderProps } from "./components/logo-loader";
 export { cn } from "./lib/utils";

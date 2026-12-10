@@ -1,5 +1,6 @@
 "use client";
 
+import { LogoLoader } from "@pa/ui";
 import { EyeView, PinsBench } from "@pa/apparatus";
 import {
   fitLine,
@@ -128,12 +129,7 @@ export function ConvergingLensPinsScreen() {
 
   if (!handle || !bench || !shown || !view) {
     return (
-      <main
-        className="flex min-h-dvh items-center justify-center text-muted-foreground"
-        aria-busy="true"
-      >
-        {t("lab.loading")}
-      </main>
+      <LogoLoader fullScreen label={t("lab.loading")} />
     );
   }
 

@@ -14,7 +14,7 @@ import {
 } from "@pa/engine";
 import { simplePendulum } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
-import { cn, Logo } from "@pa/ui";
+import { cn, Logo, LogoLoader } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@pa/ui/components/popover";
 import { CheckIcon } from "@pa/ui/icons";
@@ -107,12 +107,7 @@ export function NotebookScreen() {
 
   if (!handle) {
     return (
-      <main
-        className="flex min-h-dvh items-center justify-center bg-background text-muted-foreground"
-        aria-busy="true"
-      >
-        {t("lab.loading")}
-      </main>
+      <LogoLoader fullScreen label={t("lab.loading")} />
     );
   }
 

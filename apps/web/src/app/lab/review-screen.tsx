@@ -14,7 +14,7 @@ import {
 import { simplePendulum } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
 import { DEFAULT_ENVIRONMENT } from "@pa/instruments";
-import { cn, Logo } from "@pa/ui";
+import { cn, Logo, LogoLoader } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
 import {
   Dialog,
@@ -109,12 +109,7 @@ export function ReviewScreen() {
   const current = useMemo(() => currentRunId(E.id), []);
   if (!runs) {
     return (
-      <main
-        className="flex min-h-dvh items-center justify-center bg-background text-muted-foreground"
-        aria-busy="true"
-      >
-        {t("lab.loading")}
-      </main>
+      <LogoLoader fullScreen label={t("lab.loading")} />
     );
   }
 

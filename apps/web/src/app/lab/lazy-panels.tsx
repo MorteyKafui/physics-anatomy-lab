@@ -1,6 +1,7 @@
 "use client";
 
 import { t } from "@pa/i18n";
+import { LogoLoader } from "@pa/ui";
 import { useEffect, useState, type ComponentType } from "react";
 
 // The table, graph and analysis panels are needed only from step 6, so each lab loads them when
@@ -28,7 +29,9 @@ function lazyPanel<P extends object>(load: () => Promise<ComponentType<P>>, plac
     }, [Panel]);
     if (Panel) return <Panel {...props} />;
     return placeholder ? (
-      <p className="p-4 text-sm text-muted-foreground">{t("lab.panelLoading")}</p>
+      <div className="flex justify-center p-6">
+        <LogoLoader size={36} label={t("lab.panelLoading")} />
+      </div>
     ) : null;
   };
 }

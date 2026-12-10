@@ -297,3 +297,94 @@
 [data-still="true"] .pa-stage-in {
   animation: none;
 }
+
+/* The footer's giant wordmark (glow-word.tsx): faint letters with a soft red-orange light in
+   them. The light swings across like the logo's bob; with the pointer over the word it follows
+   the pointer instead. Reduced motion keeps it still in the middle. */
+@property --gx {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+@property --gy {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 60%;
+}
+.pa-glow-word {
+  color: transparent;
+  background:
+    radial-gradient(
+      circle at var(--gx) var(--gy),
+      color-mix(in srgb, var(--pa-accent) 85%, white) 0,
+      color-mix(in srgb, var(--pa-accent) 55%, transparent) 9%,
+      transparent 26%
+    ),
+    var(--pa-dash-hover);
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: pa-glow-swing 7s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  transition: --gx 0.25s ease-out, --gy 0.25s ease-out;
+}
+.pa-glow-word[data-follow] {
+  animation: none;
+}
+@keyframes pa-glow-swing {
+  0% {
+    --gx: 12%;
+    --gy: 70%;
+  }
+  50% {
+    --gy: 92%;
+  }
+  100% {
+    --gx: 88%;
+    --gy: 70%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pa-glow-word {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* The hero's words come in one after another: each is revealed top to bottom through a soft
+   mask as it rises and sharpens. A mask, not opacity, so the text's contrast is whole at every
+   moment (an accessibility check run mid-way still passes). */
+.pa-hero-in {
+  mask-image: linear-gradient(180deg, #000 40%, transparent 60%);
+  mask-size: 100% 300%;
+  mask-repeat: no-repeat;
+  mask-position: 0 100%;
+  animation: pa-hero-in 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) var(--pa-delay, 0ms) forwards;
+}
+@keyframes pa-hero-in {
+  from {
+    mask-position: 0 100%;
+    transform: translateY(18px);
+    filter: blur(8px);
+  }
+  to {
+    mask-position: 0 0;
+    transform: none;
+    filter: none;
+  }
+}
+.pa-hero-canvas {
+  animation: pa-hero-glow 1.6s ease-out both;
+}
+@keyframes pa-hero-glow {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pa-hero-in {
+    animation: none;
+    mask-image: none;
+  }
+  .pa-hero-canvas {
+    animation: none;
+  }
+}

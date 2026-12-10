@@ -1,5 +1,6 @@
 "use client";
 
+import { LogoLoader } from "@pa/ui";
 import { Calorimeter, ThermometerTrace } from "@pa/apparatus";
 import {
   fillDerived,
@@ -170,12 +171,7 @@ export function MethodOfMixturesScreen() {
 
   if (!handle || !bench || !view) {
     return (
-      <main
-        className="flex min-h-dvh items-center justify-center text-muted-foreground"
-        aria-busy="true"
-      >
-        {t("lab.loading")}
-      </main>
+      <LogoLoader fullScreen label={t("lab.loading")} />
     );
   }
 

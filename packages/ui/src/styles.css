@@ -117,7 +117,38 @@
   :focus-visible {
     outline-color: var(--ring);
   }
+  /* LogoLoader: the P breathes, the bob swings a small arc, a halo pulses behind. */
+  .pa-loader-mark {
+    animation: pa-loader-breathe 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  .pa-loader-swing {
+    animation: pa-loader-swing 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  .pa-loader-halo {
+    background: radial-gradient(closest-side, var(--pa-accent-wash), transparent);
+    animation: pa-loader-halo 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  @keyframes pa-loader-breathe {
+    0%, 100% { transform: scale(0.94); opacity: 0.78; }
+    50% { transform: scale(1.04); opacity: 1; }
+  }
+  @keyframes pa-loader-swing {
+    0%, 100% { transform: rotate(-9deg); }
+    50% { transform: rotate(9deg); }
+  }
+  @keyframes pa-loader-halo {
+    0%, 100% { transform: scale(0.7); opacity: 0; }
+    50% { transform: scale(1.1); opacity: 0.9; }
+  }
   @media (prefers-reduced-motion: reduce) {
+    .pa-loader-mark,
+    .pa-loader-swing,
+    .pa-loader-halo {
+      animation-name: none !important;
+    }
+    .pa-loader-halo {
+      opacity: 0.5;
+    }
     *,
     *::before,
     *::after {

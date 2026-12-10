@@ -67,7 +67,7 @@ import { createRng } from "@pa/instruments";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The Ohm's law copy is kept apart from the shared messages; this lab registers it.
 import "@pa/i18n/ohms-law";
-import { cn } from "@pa/ui";
+import { cn, LogoLoader } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
 import { TriangleAlertIcon } from "@pa/ui/icons";
 import Link from "next/link";
@@ -144,12 +144,7 @@ export function OhmsLawScreen() {
 
   if (!handle || !bench) {
     return (
-      <main
-        className="flex min-h-dvh items-center justify-center text-muted-foreground"
-        aria-busy="true"
-      >
-        {t("lab.loading")}
-      </main>
+      <LogoLoader fullScreen label={t("lab.loading")} />
     );
   }
 

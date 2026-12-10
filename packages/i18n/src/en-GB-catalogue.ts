@@ -163,5 +163,5 @@ export const enGBCatalogue = {
   "practicals.nav.practicals": "Practicals",
   "practicals.nav.simulations": "Simulations",
   "practicals.nav.about": "About",
-  "practicals.footer.made": "© {year} Physics Anatomy. Made in Winneba, Ghana.",
+  "practicals.footer.made": "© {year} Physics Anatomy.",
 } as const;

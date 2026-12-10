@@ -227,11 +227,16 @@ export function GraphPanel({
     const lo = values.length ? Math.min(...values) : 0;
     const scales = scalesAround((Math.max(...values, lo + 1) - lo) / DIVISIONS[which] || 1, 9);
     const base = Math.floor(lo / axis.per2cm + 1e-9);
+    // Round before removing repeats: (base - k) × 0.2 can land a hair away from 0.6, and two
+    // options with the same value would share a React key.
+    const round = (v: number) => Number(v.toPrecision(10));
+    const start = round(axis.start);
     const starts = [
-      ...new Set([0, ...Array.from({ length: 6 }, (_, k) => (base - k) * axis.per2cm), axis.start]),
+      ...new Set(
+        [0, ...Array.from({ length: 6 }, (_, k) => (base - k) * axis.per2cm), axis.start].map(round),
+      ),
     ]
-      .map((v) => Number(v.toPrecision(10)))
-      .filter((v) => v <= lo + 1e-9 || v === axis.start)
+      .filter((v) => v <= lo + 1e-9 || v === start)
       .sort((a, b) => a - b);
     return (
       <fieldset className="flex flex-wrap items-end gap-2">
@@ -270,7 +275,7 @@ export function GraphPanel({
               }));
             }}
           >
-            {[...new Set([...scales, axis.per2cm])]
+            {[...new Set([...scales, axis.per2cm].map((v) => Number(v.toPrecision(10))))]
               .sort((a, b) => a - b)
               .map((s) => (
                 <option key={s} value={s}>
@@ -283,7 +288,7 @@ export function GraphPanel({
           {t("lab.graph.start")}
           <select
             className={cn(field, "font-mono")}
-            value={axis.start}
+            value={start}
             onChange={(e) => {
               const start = Number(e.target.value);
               setAxis(which, (prev) => ({ ...prev, start }));
