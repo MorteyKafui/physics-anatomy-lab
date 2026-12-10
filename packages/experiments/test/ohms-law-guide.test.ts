@@ -1,0 +1,72 @@
+import { describe, expect, test } from "bun:test";
+
+import {
+  checkLead,
+  CORRECT_LEADS,
+  nextLead,
+  nextOhmsLawReading,
+  OHMS_LAW_READING_PLAN,
+  rightLeadFor,
+  wiredRight,
+  wrongLeadsOf,
+  type Lead,
+  type LeadMistake,
+} from "../src";
+
+describe("checkLead: a lead judged the moment it is joined", () => {
+  test.each([...CORRECT_LEADS])("the diagram's lead %s ~ %s is right", (a, b) => {
+    expect(checkLead([a, b])).toBeUndefined();
+    expect(checkLead([b, a])).toBeUndefined();
+  });
+  test("a lead between two terminals of one net is right however it is routed", () => {
+    // R.1 and V+ are both joined to the cell's + in the diagram.
+    expect(checkLead(["R.1", "V+"])).toBeUndefined();
+  });
+  test.each([
+    [["jockey", "wire.Q"], "jockey-to-q"],
+    [["R.2", "A-"], "ammeter-reversed"],
+    [["A+", "wire.Q"], "ammeter-reversed"],
+    [["V+", "cell-"], "voltmeter-reversed"],
+    [["V-", "cell+"], "voltmeter-reversed"],
+    [["V-", "R.2"], "voltmeter-across-resistor"],
+    [["A+", "cell+"], "ammeter-across-cell"],
+    [["V+", "wire.Q"], "voltmeter-in-series"],
+    [["cell+", "cell-"], "short-circuit"],
+    [["cell+", "key.2"], "short-circuit"],
+    [["R.1", "wire.P"], "not-in-diagram"],
+  ] as [Lead, LeadMistake][])("%j is %s", (lead, mistake) => {
+    expect(checkLead(lead)).toBe(mistake);
+  });
+});
+
+describe("nextLead: the coach always knows the next lead", () => {
+  test("joining each next lead in turn wires the circuit right, and then there is none", () => {
+    const leads: Lead[] = [];
+    for (let i = 0; i < CORRECT_LEADS.length; i++) {
+      const l = nextLead(leads);
+      expect(l).toBeDefined();
+      leads.push(l!);
+    }
+    expect(nextLead(leads)).toBeUndefined();
+    expect(wiredRight(leads)).toBe(true);
+  });
+  test("the right lead for a wrong one shares a terminal with it", () => {
+    expect(rightLeadFor(["jockey", "wire.Q"], [])).toEqual(["jockey", "wire.P"]);
+    expect(rightLeadFor(["R.2", "A-"], [])).toEqual(["R.2", "A+"]);
+  });
+  test("a wrong lead does not count, so it never blocks the next one", () => {
+    const leads: Lead[] = [["jockey", "wire.Q"]];
+    expect(wrongLeadsOf(leads)).toEqual(leads);
+    expect(nextLead(leads)).toEqual(CORRECT_LEADS[0]);
+  });
+});
+
+describe("nextOhmsLawReading: guided measuring in the question's order", () => {
+  test("off the wire first, then 40 to 80 cm", () => {
+    expect(OHMS_LAW_READING_PLAN).toEqual(["none", 0.4, 0.5, 0.6, 0.7, 0.8]);
+    expect(nextOhmsLawReading([])).toBe("none");
+    expect(nextOhmsLawReading([0])).toBe(0.4);
+    expect(nextOhmsLawReading([0, 0.4, 0.5])).toBe(0.6);
+    expect(nextOhmsLawReading([0, 0.4, 0.5, 0.6, 0.7, 0.8])).toBeUndefined();
+  });
+});

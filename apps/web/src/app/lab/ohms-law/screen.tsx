@@ -1,23 +1,6 @@
 "use client";
 
-import { CIRCUIT_VIEWBOX, CircuitBench, terminalPoint, TERMINAL_POINTS } from "@pa/apparatus";
-import {
-  fillDerived,
-  fitLine,
-  formatQuantity,
-  formulaUnitFindings,
-  GRAPH_RULES,
-  parseTable,
-  pointsFor,
-  referenceLine,
-  runRules,
-  tableUncertainties,
-  xIntercept,
-  TABLE_RULES,
-  toTableView,
-  type Finding,
-  type Skill,
-} from "@pa/analysis";
+import { runRules, type Finding, type Skill } from "@pa/analysis";
 import {
   answersProjection,
   coach,
@@ -25,7 +8,6 @@ import {
   helpLevelFor,
   replay,
   STEPS,
-  writeAnswer,
   type Advice,
   type HelpLevel,
   type Step,
@@ -33,22 +15,16 @@ import {
 import {
   asOhmsLawReading,
   benchProjection,
-  OHMS_LAW_ANALYSIS_RULES,
-  OHMS_LAW_INSTRUMENTS,
-  OHMS_LAW_PLOT,
-  OHMS_LAW_ROWS,
-  OHMS_LAW_STANDARD_TABLE,
-  OHMS_LAW_TEMPLATES,
-  ohmsLawExpected,
-  ohmsLawReadingsIntoTable,
-  plotsIAgainstV,
   readingData,
-  slopeOf,
-  typedQuantity,
-  vInterceptOf,
   type OhmsLawReading,
+  checkLead,
   CORRECT_LEADS,
   decideBench,
+  decideSequence,
+  leadFinding,
+  nextLead,
+  nextOhmsLawReading,
+  rightLeadFor,
   keyIntervalsAt,
   meterReadings,
   netsOf,
@@ -58,38 +34,61 @@ import {
   recorded,
   TERMINALS,
   WIRING_RULES,
+  wrongLeadsOf,
   wrongTerminals,
   type BenchCommand,
   type Lead,
   type Terminal,
 } from "@pa/experiments";
-import { createRng } from "@pa/instruments";
+import { createRng, METRE_RULE } from "@pa/instruments";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The Ohm's law copy is kept apart from the shared messages; this lab registers it.
 import "@pa/i18n/ohms-law";
-import { cn, LogoLoader } from "@pa/ui";
+import { LogoLoader } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
-import { TriangleAlertIcon } from "@pa/ui/icons";
+import { LayersIcon, TriangleAlertIcon } from "@pa/ui/icons";
 import Link from "next/link";
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type PointerEvent as ReactPointerEvent,
-} from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { graphColumnsFor, graphView, headingFor, useGraph } from "../graph-sheet";
+import { countTries, offersFix } from "../coach-tries";
 import { LabFrame, spokenStepFor } from "../lab-frame";
 import { CheckItem } from "../parts";
-import { AnswerLine, Calculator, GraphPanel, QuoteLine, TableBuilder } from "../lazy-panels";
-import { showUncertainty } from "../uncertainty-format";
+import { lazyPanel } from "../lazy-panels";
+import { OhmsLawDiagram } from "./diagram";
+import { LETTERS, OHMS_LAW_APPARATUS, ohmsShelfState, partName } from "./shelf-state";
 import { useUncertainties } from "../use-uncertainties";
-import { flagsFor, useTable } from "../table-builder";
+import { useTable } from "../table-builder";
 import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
+import type { OhmsLawWorkProps } from "./work";
+
+// The bench, the part cards and the shelf carry the Anatomy art: each loads the first time a step
+// shows it, so the first screen stays inside the lab's JavaScript budget.
+const BenchStage = lazyPanel(() => import("./bench").then((m) => m.OhmsLawBenchStage));
+const Meet = lazyPanel(() => import("./meet").then((m) => m.OhmsLawMeet));
+const Shelf = lazyPanel(() => import("./shelf").then((m) => m.OhmsLawShelf));
+// The table, graph and analysis, from Tabulate on.
+const Work = lazyPanel(() => import("./work").then((m) => m.OhmsLawWork));
+const WorkFinish = lazyPanel(() => import("./work").then((m) => m.OhmsLawWorkFinish), false);
+const Conclusion = lazyPanel(() => import("./work").then((m) => m.OhmsLawConclusion), false);
+// The jockey's precise control is needed from Measure on.
+const PreciseControl = lazyPanel(
+  () => import("../precise-control").then((m) => m.PreciseControl),
+  false,
+);
 
 const E = ohmsLaw;
+const sameLead = (l: Lead, m: Lead) =>
+  (l[0] === m[0] && l[1] === m[1]) || (l[0] === m[1] && l[1] === m[0]);
+/** Each meter's two leads swapped over: the fix for a meter joined backwards. */
+const swapEnds =
+  (meter: "A" | "V") =>
+  (t: Terminal): Terminal =>
+    t === `${meter}+`
+      ? (`${meter}-` as Terminal)
+      : t === `${meter}-`
+        ? (`${meter}+` as Terminal)
+        : t;
 const P = "experiments.ohms-law";
 const msg = (key: string, params?: Record<string, string | number>) =>
   hasMessage(key) ? t(key, params) : key;
@@ -108,14 +107,15 @@ export function OhmsLawScreen() {
   const [uncertain, setUncertain] = useUncertainties();
   const audio = useAudio();
   const [from, setFrom] = useState<Terminal>();
-  const [pointer, setPointer] = useState<{ x: number; y: number }>();
+  const [tries, setTries] = useState<Record<string, number>>({});
+  const [demo, setDemo] = useState<Lead>();
+  const [labels, setLabels] = useState(true);
+  const [status, setStatus] = useState<string>();
   const [refusal, setRefusal] = useState<string>();
   const [advice, setAdvice] = useState<Advice[]>([]);
   const [checked, setChecked] = useState<string>();
   const [over, setOver] = useState(40);
   const [now, setNow] = useState(() => Date.now());
-  const stage = useRef<HTMLDivElement>(null);
-  const dragged = useRef(false);
 
   const bench = useMemo(
     () => (handle ? replay(benchProjection, handle.attempt, handle.events) : undefined),
@@ -128,7 +128,6 @@ export function OhmsLawScreen() {
   }, [handle]);
 
   const results = useTable(handle);
-  const plot = useGraph(handle);
   const answers = useMemo(
     () => (handle ? replay(answersProjection, handle.attempt, handle.events) : {}),
     [handle],
@@ -138,9 +137,43 @@ export function OhmsLawScreen() {
   const keyClosed = bench?.keyClosed ?? false;
   useEffect(() => {
     if (!keyClosed) return;
-    const id = setInterval(() => setNow(Date.now()), 500);
+    // Often enough for the needles' small flicker (real-lab feel), not so often it costs much.
+    const id = setInterval(() => setNow(Date.now()), 160);
     return () => clearInterval(id);
   }, [keyClosed, handle]);
+
+  const tools = useMemo(
+    () => (
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={t("lab.playback.labels")}
+        aria-pressed={labels}
+        onClick={() => setLabels((v) => !v)}
+      >
+        <LayersIcon />
+      </Button>
+    ),
+    [labels],
+  );
+  const consult = useCallback(
+    async (findings: Finding[]) => {
+      if (!handle) return;
+      // A mistake on the bench is marked at once, with its reason (liveFloor "hint").
+      const out = coach(handle.state, findings, "live", { liveFloor: "hint" });
+      await handle.record(out.events);
+      if (out.advice.length) {
+        setAdvice(out.advice);
+        setTries((now) =>
+          countTries(
+            now,
+            out.advice.map((a) => a.finding.rule),
+          ),
+        );
+      }
+    },
+    [handle],
+  );
 
   if (!handle || !bench) {
     return <LogoLoader fullScreen label={t("lab.loading")} />;
@@ -165,6 +198,12 @@ export function OhmsLawScreen() {
     await handle.record(d.events);
     return true;
   };
+  /** Several actions as one (the coach's fixes, reset): each decided after the ones before it. */
+  const actAll = async (commands: BenchCommand[]) => {
+    const { events } = decideSequence(bench, commands, Date.now());
+    setRefusal(undefined);
+    if (events.length) await handle.record(events);
+  };
   const finishStep = async () => {
     await handle.dispatch({ type: "complete-step" });
     if (next) await handle.dispatch({ type: "go-to-step", step: next });
@@ -172,60 +211,70 @@ export function OhmsLawScreen() {
     setRefusal(undefined);
   };
 
-  // Wiring: choose a terminal, then another; or drag from one to another.
+  // Wiring: choose a terminal, then another; or drag from one to another. Each lead is judged the
+  // moment it is joined: a wrong one is marked on the bench at once, with its reason.
   const join = async (a: Terminal, b: Terminal) => {
     setFrom(undefined);
-    setPointer(undefined);
     if (a === b) return;
-    await act({ type: "connect", from: a, to: b });
+    if (!(await act({ type: "connect", from: a, to: b }))) return;
+    setDemo(undefined);
+    setStatus(t(`${P}.build.connected`, { from: terminalName(a), to: terminalName(b) }));
+    const mistake = checkLead([a, b]);
+    if (mistake) await consult([leadFinding([a, b], mistake)]);
+    else setAdvice((now) => now.filter((x) => x.finding.rule !== "ohms-law-wrong-lead"));
   };
   const choose = (x: Terminal) => {
-    if (dragged.current) return;
     if (!from) setFrom(x);
     else void join(from, x);
   };
-  const toDrawing = (clientX: number, clientY: number) => {
-    const r = stage.current!.getBoundingClientRect();
-    return {
-      x: ((clientX - r.left) / r.width) * CIRCUIT_VIEWBOX.width,
-      y: ((clientY - r.top) / r.height) * CIRCUIT_VIEWBOX.height,
-    };
+  /** Take every wrong lead off the bench. */
+  const takeOffWrong = async () => {
+    await actAll(
+      wrongLeadsOf(bench.leads).map(([from, to]) => ({ type: "disconnect" as const, from, to })),
+    );
+    setAdvice([]);
   };
-  const startDrag = (x: Terminal, e: ReactPointerEvent) => {
-    if (e.button !== 0) return;
-    dragged.current = false;
-    const origin = { x: e.clientX, y: e.clientY };
-    const move = (ev: PointerEvent) => {
-      if (!dragged.current && Math.hypot(ev.clientX - origin.x, ev.clientY - origin.y) < 6) return;
-      dragged.current = true;
-      setFrom(x);
-      setPointer(toDrawing(ev.clientX, ev.clientY));
-    };
-    const up = (ev: PointerEvent) => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      if (dragged.current) {
-        const under = document
-          .elementFromPoint(ev.clientX, ev.clientY)
-          ?.closest("[data-terminal-button]");
-        const target = under?.getAttribute("data-terminal-button") as Terminal | null;
-        if (target) void join(x, target);
-        else {
-          setFrom(undefined);
-          setPointer(undefined);
-        }
-        // The click that follows a drag is not a choice.
-        setTimeout(() => (dragged.current = false), 0);
-      }
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
+  /** "Fix it for me": the wrong leads off and the next right lead joined, for the student. */
+  const fixWiring = async () => {
+    const wrongNow = wrongLeadsOf(bench.leads);
+    const right = bench.leads.filter((l) => !wrongNow.some((m) => sameLead(l, m)));
+    const l = wrongNow[0] ? rightLeadFor(wrongNow[0], right) : nextLead(right);
+    await actAll([
+      ...wrongNow.map(([from, to]) => ({ type: "disconnect" as const, from, to })),
+      ...(l ? [{ type: "connect" as const, from: l[0], to: l[1] }] : []),
+    ]);
+    setAdvice([]);
+    setDemo(undefined);
+    if (l)
+      setStatus(t(`${P}.coach.fixedLead`, { from: terminalName(l[0]), to: terminalName(l[1]) }));
+  };
+  /** "Fix it for me" on a meter joined backwards: open the key, swap its two leads. */
+  const swapMeter = async (meter: "A" | "V") => {
+    const touching = bench.leads.filter(
+      (l) => l.includes(`${meter}+` as Terminal) || l.includes(`${meter}-` as Terminal),
+    );
+    // With the key open first, so no lead joined on the way can short the cells.
+    await actAll([
+      ...(bench.keyClosed ? [{ type: "open-key" as const }] : []),
+      ...touching.map(([from, to]) => ({ type: "disconnect" as const, from, to })),
+      ...touching.map(([from, to]) => ({
+        type: "connect" as const,
+        from: swapEnds(meter)(from),
+        to: swapEnds(meter)(to),
+      })),
+    ]);
+    setAdvice([]);
+    setStatus(
+      t(`${P}.coach.fixedMeter`, {
+        instrument: t(`${P}.coach.meterBackwards.${meter === "A" ? "ammeter" : "voltmeter"}`),
+      }),
+    );
   };
 
   const building = state.step === "build";
   const measuring = state.step === "measure";
   // While wiring, the lifted jockey is parked near Q, clear of every terminal's button.
-  const parked = building && bench.jockey === undefined ? 0.95 : over / 100;
+  const parked = building && bench.jockey === undefined ? 0.92 : over / 100;
   const jockey = {
     at: (bench.jockey ?? parked) * world.wireLength,
     pressed: bench.jockey !== undefined,
@@ -233,15 +282,42 @@ export function OhmsLawScreen() {
   // With the key open nothing ticks: the bench is as it was at its last change.
   const at = keyClosed ? Math.max(now, bench.lastAt) : bench.lastAt;
   const live = { ...bench, polarisation: polarisationAt(bench, at) };
+  // The needles flicker a little while current flows, as a real meter's do (the noise is the
+  // instrument's own, packages/instruments).
   const meters = meterReadings(world, live, {
-    rng: createRng((handle.attempt.seed ^ Math.floor(at / 500)) >>> 0),
+    rng: createRng((handle.attempt.seed ^ Math.floor(at / 160)) >>> 0),
   });
   const amps = meters ? recorded(meters.ammeter, world.ammeter) : 0;
   const volts = meters ? recorded(meters.voltmeter, world.voltmeter) : 0;
   const net = netsOf(bench.leads);
   const done = (l: Lead) => net(l[0]) === net(l[1]);
   const wrong = state.step === "check" ? wrongTerminals(bench.leads) : [];
-  const lit: Terminal[] = from ? TERMINALS.filter((x) => x !== from) : wrong;
+  // The shelf comes first at Build: the parts the student picked are the ones on the bench.
+  const shelf = ohmsShelfState(handle.events);
+  const shelfDone =
+    shelf.done || bench.leads.length > 0 || STEPS.indexOf(state.step) > STEPS.indexOf("build");
+  const apparatusAuto = coachIsOn(state) && helpLevelFor(state, "apparatus") === "auto";
+  const shelfLit = apparatusAuto ? OHMS_LAW_APPARATUS.find((p) => !shelf.picked.has(p)) : undefined;
+  const onBench =
+    state.step === "build" && !shelf.done && bench.leads.length === 0
+      ? OHMS_LAW_APPARATUS.filter((p) => shelf.picked.has(p))
+      : OHMS_LAW_APPARATUS;
+  // The next lead: lit at Auto, or when the coach is asked to show it.
+  const upNext = nextLead(bench.leads);
+  const guideLead = demo ?? (building && apparatusAuto ? upNext : undefined);
+  const shown = from ? undefined : guideLead;
+  // The terminal to press next: the lead's first end, then, once it is chosen, the other.
+  const cueTerminal = guideLead
+    ? !from
+      ? guideLead[0]
+      : from === guideLead[0]
+        ? guideLead[1]
+        : from === guideLead[1]
+          ? guideLead[0]
+          : undefined
+    : undefined;
+  const wrongNow = wrongLeadsOf(bench.leads);
+  const lit: Terminal[] = from ? TERMINALS.filter((x) => x !== from) : shown ? [...shown] : wrong;
   const keySeconds = Math.round(
     keyIntervalsAt(bench, at).reduce(
       (n, k, i, all) => (i === all.length - 1 && keyClosed ? k.to - k.from : n),
@@ -254,6 +330,11 @@ export function OhmsLawScreen() {
     scrapes: bench.scrapes,
   });
   const wiringFindings = runRules(WIRING_RULES, { leads: bench.leads });
+  // A meter joined backwards: its needle kicks against the stop below zero. Safe, and the coach
+  // says why and how to put it right.
+  const backwards = (["ammeter", "voltmeter"] as const).filter(
+    (m) => keyClosed && meters?.[m].pinned === "low",
+  );
 
   const finishBuilding = async () => {
     const signature = JSON.stringify(bench.leads);
@@ -280,6 +361,34 @@ export function OhmsLawScreen() {
   const readings = state.readings
     .map(asOhmsLawReading)
     .filter((r): r is OhmsLawReading => r !== undefined);
+  // Guided measuring: the coach names the next reading, and the button for the next action is lit.
+  const plan = nextOhmsLawReading(readings.map((r) => r.pj));
+  const target = plan === "none" ? undefined : plan;
+  const atTarget =
+    plan === "none"
+      ? bench.jockey === undefined
+      : bench.jockey !== undefined && Math.abs(bench.jockey - plan!) < 0.0005;
+  const nextAction: "lift" | "goto" | "press" | "close" | "take" | "open" | undefined =
+    plan === undefined
+      ? keyClosed
+        ? "open"
+        : undefined
+      : atTarget
+        ? keyClosed
+          ? "take"
+          : "close"
+        : keyClosed
+          ? "open"
+          : bench.jockey !== undefined
+            ? "lift"
+            : target !== undefined && Math.abs(over / 100 - target) > 0.0005
+              ? "goto"
+              : "press";
+  const guide = measuring && coachIsOn(state) && helpLevelFor(state, "measurement") === "auto";
+  const cue = (a: typeof nextAction) =>
+    guide && nextAction === a
+      ? { "aria-current": "step" as const, className: "ring-2 ring-primary" }
+      : {};
   const readingText = (r: OhmsLawReading) =>
     t(`${P}.measure.reading`, {
       position: r.pj === 0 ? t(`${P}.measure.noContact`) : `${(r.pj * 100).toFixed(1)} cm`,
@@ -287,171 +396,6 @@ export function OhmsLawScreen() {
       voltage: r.voltage.toFixed(2),
     });
 
-  // The table (step 6).
-  const table = results.table;
-  const shownTable = tableAssist ? fillDerived(table) : table;
-  const tableFindings = table.layout
-    ? [
-        ...runRules(TABLE_RULES, {
-          table: parseTable(toTableView(shownTable)),
-          plot: OHMS_LAW_PLOT,
-          // The range the student chooses is PJ's, which the question sets; V follows from it.
-          spread: "PJ",
-        }),
-        ...formulaUnitFindings(table),
-      ]
-    : [];
-  const tableFlags = flagsFor(
-    tableMarks
-      ? tableFindings.filter((f) => f.severity !== "good")
-      : advice.map((a) => a.finding).filter((f) => f.skill === "tabulation"),
-  );
-  const fillReadings = () => {
-    const current = results.now();
-    const newRowId = () => `row-${globalThis.crypto.randomUUID().slice(0, 8)}`;
-    const cells = ohmsLawReadingsIntoTable(current, readings, newRowId);
-    const newRows = [...new Set(cells.map((c) => c.row))].filter(
-      (id) => !current.rows.some((r) => r.id === id),
-    );
-    void results.run([
-      ...newRows.map((id) => ({ type: "add-row" as const, id })),
-      ...cells.map((c) => ({ type: "set-cell" as const, ...c })),
-    ]);
-  };
-  const keepWorkedCells = () =>
-    results.run(
-      shownTable.rows.flatMap((row) => {
-        const typed = table.rows.find((r) => r.id === row.id)?.cells ?? {};
-        return table.columns
-          .filter((c) => c.role === "mean" || c.role === "derived")
-          .filter((c) => (row.cells[c.id] ?? "") !== (typed[c.id] ?? ""))
-          .map((c) => ({
-            type: "set-cell" as const,
-            row: row.id,
-            column: c.id,
-            value: row.cells[c.id] ?? "",
-          }));
-      }),
-    );
-
-  // The graph (step 7): I against V by default, or any two columns the student picks.
-  const numericColumns = table.columns.filter((c) => c.role !== "notes");
-  const graphColumns = graphColumnsFor(plot.graph, table.columns, OHMS_LAW_PLOT);
-  const columnFor = (id: string) => table.columns.find((c) => c.id === id);
-  const symbols = {
-    x: columnFor(graphColumns.x)?.symbol ?? graphColumns.x,
-    y: columnFor(graphColumns.y)?.symbol ?? graphColumns.y,
-  };
-  const graphData = pointsFor(shownTable, graphColumns.x, graphColumns.y);
-  const graphShown = graphView(plot.graph, graphData, graphColumns, graphAssist, true);
-
-  // The uncertainty layer (docs/content/uncertainty-brief.md): each cell's uncertainty, error bars
-  // on I against V, and E and r from the least-squares line with theirs: E's where the line meets
-  // the V axis, r's the same percentage as the slope's.
-  const uncertainties = uncertain ? tableUncertainties(fillDerived(table)) : undefined;
-  const bars = uncertainties
-    ? new Map(
-        [...uncertainties].map(([row, u]) => [
-          row,
-          { dx: u[graphColumns.x] ?? 0, dy: u[graphColumns.y] ?? 0 },
-        ]),
-      )
-    : undefined;
-  const lineUncertainty = (() => {
-    if (!uncertain || graphData.length < 3 || new Set(graphData.map((p) => p.x)).size < 2)
-      return undefined;
-    const f = fitLine(graphData);
-    if (!(f.slope < 0)) return undefined;
-    const e = xIntercept(f);
-    const r = -1 / f.slope;
-    const rPercent = (100 * f.slopeError) / Math.abs(f.slope);
-    return {
-      slope: f.slopeError,
-      E: { worked: e.error, percent: (100 * e.error) / Math.abs(e.value) },
-      r: { worked: (r * rPercent) / 100, percent: rPercent },
-    };
-  })();
-  // Where the line meets the V axis: the student's line, or the best fit before they draw one.
-  const reachLine = graphShown.line ?? referenceLine(graphData)?.line;
-  const intercept = reachLine && plotsIAgainstV(graphColumns) ? vInterceptOf(reachLine) : undefined;
-  const graphFindings =
-    graphData.length >= 2
-      ? runRules(GRAPH_RULES, {
-          sheet: graphShown.sheet,
-          symbols,
-          data: graphData,
-          plotted: graphShown.plotted,
-          line: graphShown.line,
-          triangle: graphShown.triangle,
-          // Both axes start from zero, and the line runs on to meet the V axis at E.
-          reach: { x: [0, ...(intercept === undefined ? [] : [intercept])], y: [0] },
-        })
-      : [];
-  const graphPart = (rule: string) =>
-    rule === "graph-scale-small" || rule === "graph-off-sheet"
-      ? "scale"
-      : rule.startsWith("graph-line")
-        ? "line"
-        : rule.startsWith("graph-triangle")
-          ? "triangle"
-          : "points";
-  const partFindings = { scale: [], points: [], line: [], triangle: [] } as Record<
-    "scale" | "points" | "line" | "triangle",
-    Finding[]
-  >;
-  for (const f of graphFindings) partFindings[graphPart(f.rule)].push(f);
-  const graphFlagged = new Set(
-    (graphMarks ? graphFindings : advice.map((a) => a.finding).filter((f) => f.skill === "graph"))
-      .filter((f) => f.rule === "graph-misplotted" || f.rule === "graph-off-sheet")
-      .flatMap((f) => f.rows ?? []),
-  );
-
-  // The analysis (step 8): the slope from the triangle, E where the line meets the V axis, and r.
-  const graphUnits = {
-    x: columnFor(graphColumns.x)?.unit ?? "",
-    y: columnFor(graphColumns.y)?.unit ?? "",
-  };
-  const expected = ohmsLawExpected(
-    graphShown.triangle,
-    graphShown.line,
-    graphColumns,
-    graphUnits,
-    answers,
-  );
-  const analysisFindings = runRules(OHMS_LAW_ANALYSIS_RULES, { answers, expected });
-  const slope = graphShown.triangle && slopeOf(graphShown.triangle, graphUnits);
-  const slopeUsed = slope && (typedQuantity(answers.slope, slope.slope) ?? slope.slope);
-  const analysisFlags = (id: string) =>
-    analysisMarks ? analysisFindings.filter((f) => f.column === id) : [];
-  const write = (id: string) => (a: { value: string; unit: string }) => {
-    const e = writeAnswer(answers, id, a);
-    if (e) void handle.record([e]);
-  };
-
-  /** Finish a step, first letting the coach act once on what the step's checks found. */
-  const finishChecked = async (findings: readonly Finding[], signature: string) => {
-    const real = findings.filter((f) => f.severity !== "good");
-    if (real.length && checked !== signature) {
-      setChecked(signature);
-      const out = coach(handle.state, real, "step-exit");
-      await handle.record(out.events);
-      setAdvice(out.advice);
-      if (out.advice.length) return false;
-    }
-    await finishStep();
-    return true;
-  };
-  const finishPanelStep = async () => {
-    if (state.step === "tabulate") {
-      // At Auto the worked-out cells were filled in for the student; finishing writes them in.
-      if (tableAssist) await keepWorkedCells();
-      await finishChecked(tableFindings, `table:${JSON.stringify(shownTable)}`);
-    } else if (state.step === "plot") {
-      await finishChecked(graphFindings, `graph:${JSON.stringify(plot.graph)}`);
-    } else {
-      await finishChecked(analysisFindings, `analysis:${JSON.stringify(answers)}`);
-    }
-  };
   const takeReading = async () => {
     // Recorded at Measure with a fresh id, so the step machine has no reason to refuse it.
     await handle.dispatch({
@@ -462,6 +406,23 @@ export function OhmsLawScreen() {
   };
   const panel = state.step === "tabulate" || state.step === "plot" || state.step === "analyse";
 
+  // The header's reset: in Build, take every lead off; later, open the key and lift the jockey.
+  const playback = {
+    tools,
+    onReset: () =>
+      void (async () => {
+        setAdvice([]);
+        setDemo(undefined);
+        await actAll(
+          building
+            ? bench.leads.map(([from, to]) => ({ type: "disconnect" as const, from, to }))
+            : [
+                ...(keyClosed ? [{ type: "open-key" as const }] : []),
+                ...(bench.jockey !== undefined ? [{ type: "lift-jockey" as const }] : []),
+              ],
+        );
+      })(),
+  };
   const description = t(`${P}.bench`, {
     state: t(`${P}.benchWired`, { count: bench.leads.length }),
     key: t(keyClosed ? `${P}.keyClosed` : `${P}.keyOpen`),
@@ -500,258 +461,238 @@ export function OhmsLawScreen() {
 
   // After findingCard, which it calls.
   const adviceCards = advice.map((a) => findingCard(a.finding, a.level === "demonstrate"));
+  // The wiring coach speaks on the bench, beside the leads; the rest of the advice in the panel.
+  const benchAdvice = building
+    ? advice.filter((a) => a.finding.rule === "ohms-law-wrong-lead")
+    : [];
+
+  const work: OhmsLawWorkProps = {
+    handle,
+    results,
+    answers,
+    uncertain,
+    advice,
+    adviceCards,
+    readings,
+    readingText,
+    levels: { tableAssist, tableMarks, graphAssist, graphMarks, analysisAssist, analysisMarks },
+    checked,
+    setChecked,
+    setAdvice,
+    finishStep,
+  };
 
   const main = panel ? (
-    <section className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6">
-      {state.step === "tabulate" && (
-        <TableBuilder
-          table={table}
-          shown={shownTable}
-          assist={tableAssist}
-          marks={tableMarks}
-          flags={tableFlags}
-          spec={{
-            standard: OHMS_LAW_STANDARD_TABLE,
-            templates: OHMS_LAW_TEMPLATES,
-            defaultTemplate: "two-repeats",
-            instruments: OHMS_LAW_INSTRUMENTS,
-            defaultKind: "current",
-            rowsNeeded: Math.max(OHMS_LAW_ROWS, new Set(readings.map((r) => r.pj)).size),
-            readingsSummary: readings.length ? readings.map(readingText).join(" · ") : undefined,
-          }}
-          onRun={results.run}
-          onFillReadings={tableAssist ? fillReadings : undefined}
-          onCommit={() => undefined}
-          uncertainties={uncertainties}
-          below={
-            advice.length > 0 ? (
-              <div className="flex flex-col gap-3 px-3 pb-3">{adviceCards}</div>
-            ) : null
-          }
-        />
-      )}
-      {state.step === "plot" && (
-        <GraphPanel
-          state={plot.graph}
-          view={graphShown}
-          data={graphData}
-          headings={{
-            x: headingFor(table.columns, graphColumns.x),
-            y: headingFor(table.columns, graphColumns.y),
-          }}
-          numericColumns={numericColumns}
-          flaggedRows={graphFlagged}
-          partFindings={partFindings}
-          showChecks={graphMarks && !graphAssist}
-          onRun={plot.run}
-          latest={plot.now}
-          bars={bars}
-          below={
-            advice.length > 0 ? <div className="flex flex-col gap-3">{adviceCards}</div> : null
-          }
-        />
-      )}
-      {state.step === "analyse" && (
-        <section aria-label={t("lab.analyse.label")} className="flex w-full min-w-0 flex-col gap-4">
-          <div className="flex flex-col gap-3 border border-border bg-surface p-4">
-            <h2 className="text-sm text-muted-foreground">{t("lab.analyse.label")}</h2>
-            {!graphShown.triangle || !slope ? (
-              <div className="flex flex-col items-start gap-3">
-                <p className="text-soft">{t("lab.analyse.needTriangle")}</p>
-                <Button
-                  variant="outline"
-                  onClick={() => void handle.dispatch({ type: "go-to-step", step: "plot" })}
-                >
-                  {t("lab.analyse.backToPlot")}
-                </Button>
-              </div>
-            ) : (
-              <div className="flex flex-col gap-2.5 font-mono text-[15px]">
-                <AnswerLine
-                  id="slope"
-                  unit={`${graphUnits.y} ${graphUnits.x}⁻¹`}
-                  lead={t(`${P}.analyse.slopeLead`, {
-                    rise: slope.rise.toFixed(2),
-                    run: slope.run.toFixed(2),
-                    yu: graphUnits.y,
-                    xu: graphUnits.x,
-                  })}
-                  written={answers.slope}
-                  expected={expected.slope}
-                  assist={analysisAssist}
-                  marks={analysisMarks && !analysisAssist}
-                  flagged={analysisFlags("slope")}
-                  onWrite={write("slope")}
-                />
-                {plotsIAgainstV(graphColumns) ? (
-                  <>
-                    <AnswerLine
-                      id="E"
-                      unit={graphUnits.x}
-                      lead={t(`${P}.analyse.eLead`)}
-                      written={answers.E}
-                      expected={expected.E}
-                      assist={analysisAssist}
-                      marks={analysisMarks && !analysisAssist}
-                      flagged={analysisFlags("E")}
-                      onWrite={write("E")}
-                    />
-                    <AnswerLine
-                      id="r"
-                      unit="Ω"
-                      lead={t(`${P}.analyse.rLead`, {
-                        slope: slopeUsed ? slopeUsed.value.toPrecision(3) : "slope",
-                      })}
-                      written={answers.r}
-                      expected={expected.r}
-                      assist={analysisAssist}
-                      marks={analysisMarks && !analysisAssist}
-                      flagged={analysisFlags("r")}
-                      onWrite={write("r")}
-                    />
-                    {lineUncertainty && (
-                      <div className="flex flex-col gap-2">
-                        <span className="font-mono text-sm text-soft">
-                          {t("lab.analyse.uncertainty.slope", {
-                            u: showUncertainty(lineUncertainty.slope),
-                          })}
-                        </span>
-                        <QuoteLine
-                          symbol="E"
-                          unit={graphUnits.x}
-                          worked={lineUncertainty.E.worked}
-                          percent={lineUncertainty.E.percent}
-                        />
-                        <QuoteLine
-                          symbol="r"
-                          unit="Ω"
-                          worked={lineUncertainty.r.worked}
-                          percent={lineUncertainty.r.percent}
-                        />
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <p className="font-sans text-sm text-soft">
-                    {t(`${P}.analyse.otherGraph`, symbols)}
-                  </p>
-                )}
-                {analysisAssist && (
-                  <span className="font-sans text-xs text-muted-foreground">
-                    {t("lab.analyse.workedOut")}
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-          <div className="flex flex-col gap-2 border border-border bg-surface p-4">
-            <h2 className="text-sm text-muted-foreground">{t("lab.analyse.calculator")}</h2>
-            <Calculator />
-          </div>
-          {advice.length > 0 && <div className="flex flex-col gap-3">{adviceCards}</div>}
-        </section>
-      )}
+    <Work {...work} />
+  ) : state.step === "question" ? (
+    <section
+      data-tour="meet"
+      className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6"
+    >
+      <Meet
+        params={{
+          emf: E.cell.emf,
+          ohms: E.resistor,
+          ammeterLeast: world.ammeter.resolution,
+          ammeterMax: world.ammeter.scale![1],
+          voltmeterLeast: world.voltmeter.resolution,
+          voltmeterMax: world.voltmeter.scale![1],
+          ruleLeast: METRE_RULE.resolution,
+          wireLength: E.wire.length,
+        }}
+        onDone={() => void finishStep()}
+      />
+    </section>
+  ) : building && !shelfDone ? (
+    <section
+      data-tour="shelf"
+      className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6"
+    >
+      <Shelf
+        picked={shelf.picked}
+        wrong={shelf.wrong}
+        lit={shelfLit}
+        onPick={(item) => void handle.record([{ kind: "ohms-law.shelf", data: { pick: item } }])}
+      />
     </section>
   ) : (
-    <div className="relative flex min-w-0 flex-1 items-center justify-center px-6 pt-16 pb-28 md:[container-type:size]">
+    <section
+      aria-label={t(`${P}.figure`)}
+      className="relative flex min-w-0 flex-1 flex-col items-center justify-center-safe gap-4 bg-background p-4 md:overflow-y-auto md:p-6 md:pt-16"
+    >
       <div className="absolute top-5 left-6 hidden flex-col gap-0.5 md:flex">
         <span className="text-sm text-muted-foreground">{t(`${P}.figure`)}</span>
         <span className="font-semibold">
-          {measuring ? t(`${P}.measure.title`) : t(`${P}.build.title`)}
+          {measuring ? t(`${P}.measure.title`) : building ? t(`${P}.build.title`) : t(`${P}.title`)}
         </span>
       </div>
-      <div
-        ref={stage}
-        // As wide as the space allows and, on a wide screen, no taller than it, keeping the
-        // drawing's shape, so the bench never spills over the header when the window is short.
-        className="relative w-full max-w-[760px] md:w-[min(100cqw,760px,calc(100cqh*600/420))]"
-        style={{ aspectRatio: `${CIRCUIT_VIEWBOX.width} / ${CIRCUIT_VIEWBOX.height}` }}
-      >
-        <CircuitBench
-          className="absolute inset-0 size-full"
-          label={description}
-          leads={bench.leads}
-          keyClosed={keyClosed}
-          jockey={jockey}
-          wireLength={world.wireLength}
-          ammeter={meters ? meters.ammeter.shown / world.ammeter.scale![1] : 0}
-          voltmeter={meters ? meters.voltmeter.shown / world.voltmeter.scale![1] : 0}
-          lit={lit}
-          {...(from
-            ? {
-                pending: {
-                  from,
-                  to: pointer ?? terminalPoint(from, jockey, world.wireLength),
-                },
-              }
-            : {})}
-          {...(bench.jockey !== undefined
-            ? { pjLabel: `${(bench.jockey * 100).toFixed(1)} cm` }
-            : {})}
-        />
-        {/* Each terminal is a real button over the drawing: tap, click or Enter to choose it. */}
-        {building &&
-          TERMINALS.map((x) => {
-            const p =
-              x === "jockey" ? terminalPoint(x, jockey, world.wireLength) : TERMINAL_POINTS[x];
+      {/* The coach on the bench (LabCoach board): a wrong action is marked at once, with the
+          reason beside the apparatus. */}
+      {(benchAdvice.length > 0 || backwards.length > 0) && (
+        <div
+          data-bench-coach
+          className="z-20 flex w-full max-w-xl flex-col gap-3 md:absolute md:right-6 md:bottom-6 md:max-w-sm"
+        >
+          {benchAdvice.map((a) => (
+            <div
+              key={a.finding.rule}
+              role="status"
+              className="flex flex-col gap-2.5 border border-warn bg-warn-wash p-3.5"
+            >
+              <span className="flex items-center gap-2 font-semibold text-warn">
+                <TriangleAlertIcon className="size-4" aria-hidden />
+                {msg(`${a.finding.key}.title`)}
+              </span>
+              <span className="text-foreground">{msg(`${a.finding.key}.detail`)}</span>
+              {(a.level === "demonstrate" || demo) &&
+                hasMessage(`${a.finding.key}.demonstrate`) && (
+                  <span className="text-soft">{msg(`${a.finding.key}.demonstrate`)}</span>
+                )}
+              {demo && (
+                <span className="text-soft">
+                  {t(`${P}.coach.next`, {
+                    from: terminalName(demo[0]),
+                    to: terminalName(demo[1]),
+                  })}
+                </span>
+              )}
+              {offersFix(tries, a.finding.rule, true) && (
+                <span className="text-sm text-danger">{t("lab.coach.secondTry")}</span>
+              )}
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  className="bg-foreground text-background hover:bg-soft"
+                  onClick={() => void takeOffWrong()}
+                >
+                  {t(`${P}.coach.takeOff`)}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    setDemo(
+                      wrongNow[0] ? rightLeadFor(wrongNow[0], bench.leads) : nextLead(bench.leads),
+                    )
+                  }
+                >
+                  {t("lab.coach.showMe")}
+                </Button>
+                {offersFix(tries, a.finding.rule, true) && (
+                  <Button onClick={() => void fixWiring()}>{t("lab.coach.fixForMe")}</Button>
+                )}
+              </div>
+            </div>
+          ))}
+          {backwards.map((m) => {
+            const key =
+              m === "ammeter"
+                ? "findings.ohmsLaw.ammeterReversed"
+                : "findings.ohmsLaw.voltmeterReversed";
             return (
-              <button
-                key={x}
-                type="button"
-                data-terminal-button={x}
-                aria-label={terminalName(x)}
-                aria-pressed={from === x}
-                onPointerDown={(e) => startDrag(x, e)}
-                onClick={() => choose(x)}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") setFrom(undefined);
-                }}
-                className="absolute aspect-square -translate-x-1/2 -translate-y-1/2 touch-none rounded-full focus-visible:outline-2 focus-visible:outline-ring"
-                style={{
-                  left: `${(p.x / CIRCUIT_VIEWBOX.width) * 100}%`,
-                  top: `${(p.y / CIRCUIT_VIEWBOX.height) * 100}%`,
-                  // As large as the bench allows: 44 px on a laptop, never under 24 px, and
-                  // never overlapping the next terminal's button.
-                  width: "clamp(24px, 7%, 44px)",
-                }}
-              />
+              <div
+                key={m}
+                role="status"
+                data-backwards={m}
+                className="flex flex-col gap-2.5 border border-warn bg-warn-wash p-3.5"
+              >
+                <span className="flex items-center gap-2 font-semibold text-warn">
+                  <TriangleAlertIcon className="size-4" aria-hidden />
+                  {t(`${key}.title` as MessageKey)}
+                </span>
+                <span className="text-foreground">{t(`${key}.detail` as MessageKey)}</span>
+                <span className="text-soft">{t(`${key}.demonstrate` as MessageKey)}</span>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    className="bg-foreground text-background hover:bg-soft"
+                    onClick={() => void act({ type: "open-key" })}
+                  >
+                    {t(`${P}.measure.openKey`)}
+                  </Button>
+                  <Button onClick={() => void swapMeter(m === "ammeter" ? "A" : "V")}>
+                    {t("lab.coach.fixForMe")}
+                  </Button>
+                </div>
+              </div>
             );
           })}
-      </div>
+        </div>
+      )}
+      <BenchStage
+        figure={{
+          leads: bench.leads,
+          keyClosed,
+          jockey,
+          wireLength: world.wireLength,
+          ammeter: meters ? meters.ammeter.shown / world.ammeter.scale![1] : 0,
+          voltmeter: meters ? meters.voltmeter.shown / world.voltmeter.scale![1] : 0,
+          lit,
+          wrong: wrongNow.length ? [...new Set(wrongNow.flat())] : wrong,
+          wrongLeads: wrongNow,
+          ghostLeads: shown && !from && !bench.leads.some((l) => sameLead(l, shown)) ? [shown] : [],
+          parts: onBench,
+          ...(labels ? { letters: Object.fromEntries(onBench.map((p) => [p, LETTERS[p]])) } : {}),
+          label: description,
+        }}
+        wiring={building}
+        chosen={from}
+        cue={cueTerminal}
+        onChoose={choose}
+        onJoin={(a, b) => void join(a, b)}
+        onCancel={() => setFrom(undefined)}
+      />
+      {labels && (
+        <figure
+          aria-label={t(`${P}.labels.key`)}
+          className="order-last w-full max-w-[920px] border border-border bg-surface px-3.5 py-3 text-sm"
+        >
+          <figcaption className="font-semibold">{t(`${P}.labels.key`)}</figcaption>
+          <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 sm:grid-cols-[auto_1fr_auto_1fr_auto_1fr_auto_1fr]">
+            {onBench.map((p) => (
+              <div key={p} className="contents">
+                <dt className="font-mono">{LETTERS[p]}</dt>
+                <dd>{partName(p)}</dd>
+              </div>
+            ))}
+          </dl>
+        </figure>
+      )}
       <div role="status" aria-live="polite" className="sr-only">
-        {from ? t(`${P}.build.from`, { terminal: terminalName(from) }) : ""}
+        {from ? t(`${P}.build.from`, { terminal: terminalName(from) }) : (status ?? "")}
       </div>
       {refusal && (
         <div
           role="alert"
-          className="absolute bottom-6 left-1/2 max-w-[520px] -translate-x-1/2 border border-primary bg-accent-wash px-4 py-3.5"
+          className="max-w-[520px] border border-primary bg-accent-wash px-4 py-3.5"
         >
           {refusal}
         </div>
       )}
-      {measuring && !refusal && (
-        <div className="absolute bottom-5 left-6 flex items-end gap-6 border border-border bg-surface px-4 py-3">
-          {meters &&
-            (["ammeter", "voltmeter"] as const).map((m) => (
-              <div key={m} className="flex flex-col">
-                <span className="text-xs text-muted-foreground">{t(`${P}.measure.${m}`)}</span>
-                <span className="font-mono text-[34px] leading-tight font-medium">
-                  {(m === "ammeter" ? amps : volts).toFixed(2)}{" "}
-                  <span className="text-base text-muted-foreground">
-                    {m === "ammeter" ? "A" : "V"}
-                  </span>
+      {measuring && !refusal && meters && (
+        <div
+          data-tour="readout"
+          className="flex items-end gap-6 border border-border bg-surface px-4 py-3"
+        >
+          {(["ammeter", "voltmeter"] as const).map((m) => (
+            <div key={m} className="flex flex-col">
+              <span className="text-xs text-muted-foreground">
+                {t(`${P}.measure.${m}`, { least: world[m].resolution })}
+              </span>
+              <span className="font-mono text-[34px] leading-tight font-medium">
+                {(m === "ammeter" ? amps : volts).toFixed(2)}{" "}
+                <span className="text-base text-muted-foreground">
+                  {m === "ammeter" ? "A" : "V"}
                 </span>
-                {meters[m].pinned && (
-                  <span className="text-xs text-warn">
-                    {t(
-                      meters[m].pinned === "low"
-                        ? `${P}.measure.pinnedLow`
-                        : `${P}.measure.pinnedHigh`,
-                    )}
-                  </span>
-                )}
-              </div>
-            ))}
+              </span>
+              {meters[m].pinned && (
+                <span className="text-xs text-warn">
+                  {t(
+                    meters[m].pinned === "low"
+                      ? `${P}.measure.pinnedLow`
+                      : `${P}.measure.pinnedHigh`,
+                  )}
+                </span>
+              )}
+            </div>
+          ))}
           {keyClosed && (
             <div className="flex flex-col">
               <span className="text-xs text-muted-foreground">
@@ -764,7 +705,7 @@ export function OhmsLawScreen() {
           )}
         </div>
       )}
-    </div>
+    </section>
   );
 
   return (
@@ -777,6 +718,7 @@ export function OhmsLawScreen() {
       advice={advice}
       rowOf={rowOf}
       spokenStep={spokenStepFor(P)}
+      playback={playback}
       main={main}
       instructions={
         <>
@@ -786,7 +728,7 @@ export function OhmsLawScreen() {
                 {t(`${P}.question.title`)}
               </h2>
               <p className="text-soft">{t(`${P}.question.text`)}</p>
-              <Diagram />
+              <OhmsLawDiagram />
             </>
           )}
           {state.step === "predict" && (
@@ -796,6 +738,7 @@ export function OhmsLawScreen() {
               </h2>
               <p className="text-soft">{t(`${P}.predict.text`)}</p>
               <div
+                data-tour="predict"
                 className="flex flex-col gap-2"
                 role="group"
                 aria-label={t(`${P}.predict.title`)}
@@ -820,20 +763,52 @@ export function OhmsLawScreen() {
               )}
             </>
           )}
-          {building && (
+          {building && !shelfDone && (
+            <>
+              <h2 className="font-display text-2xl leading-tight font-bold">
+                {t(`${P}.shelf.bench`)}
+              </h2>
+              <span className="font-mono text-sm text-muted-foreground">
+                {t(`${P}.shelf.count`, {
+                  n: shelf.picked.size,
+                  total: OHMS_LAW_APPARATUS.length,
+                })}
+              </span>
+              <div className="h-1 bg-border" aria-hidden>
+                <div
+                  className="h-full bg-primary"
+                  style={{ width: `${(100 * shelf.picked.size) / OHMS_LAW_APPARATUS.length}%` }}
+                />
+              </div>
+              <ul className="flex flex-col gap-1 text-sm">
+                {OHMS_LAW_APPARATUS.filter((p) => shelf.picked.has(p)).map((p) => (
+                  <li key={p}>{partName(p)}</li>
+                ))}
+              </ul>
+              <Button
+                disabled={!shelf.all}
+                onClick={() =>
+                  void handle.record([{ kind: "ohms-law.shelf", data: { done: true } }])
+                }
+              >
+                {t(`${P}.shelf.start`)}
+              </Button>
+            </>
+          )}
+          {building && shelfDone && (
             <>
               <h2 className="font-display text-2xl leading-tight font-bold">
                 {t(`${P}.build.title`)}
               </h2>
               <p className="text-soft">{t(`${P}.build.why`)}</p>
-              <Diagram />
+              <OhmsLawDiagram />
               <p className="font-mono text-xs text-muted-foreground">
                 {t(`${P}.build.joined`, {
                   count: CORRECT_LEADS.filter(done).length,
                   total: CORRECT_LEADS.length,
                 })}
               </p>
-              <div className="flex flex-col gap-1.5">
+              <div data-tour="leads" className="flex flex-col gap-1.5">
                 {CORRECT_LEADS.map((l, i) => (
                   <CheckItem key={leadKey(l)} n={i + 1} state={done(l) ? "done" : "todo"}>
                     {t(`${P}.leads.${leadKey(l)}` as MessageKey)}
@@ -870,7 +845,9 @@ export function OhmsLawScreen() {
                   {t(`${P}.build.cancel`)}
                 </Button>
               )}
-              {advice.map((a) => findingCard(a.finding, a.level === "demonstrate"))}
+              {advice
+                .filter((a) => a.finding.rule !== "ohms-law-wrong-lead")
+                .map((a) => findingCard(a.finding, a.level === "demonstrate"))}
             </>
           )}
           {state.step === "check" && (
@@ -878,11 +855,13 @@ export function OhmsLawScreen() {
               <h2 className="font-display text-2xl leading-tight font-bold">
                 {t(`${P}.check.title`)}
               </h2>
-              {wiringFindings.length ? (
-                wiringFindings.map((f) => findingCard(f))
-              ) : (
-                <p className="text-soft">{t(`${P}.check.right`)}</p>
-              )}
+              <div data-tour="checks" className="flex flex-col gap-2">
+                {wiringFindings.length ? (
+                  wiringFindings.map((f) => findingCard(f))
+                ) : (
+                  <p className="text-soft">{t(`${P}.check.right`)}</p>
+                )}
+              </div>
               {wiringFindings.length > 0 && (
                 <Button
                   variant="outline"
@@ -899,59 +878,111 @@ export function OhmsLawScreen() {
                 {t(`${P}.measure.title`)}
               </h2>
               <p className="text-soft">{t(`${P}.measure.why`)}</p>
-              <Button onClick={() => void act({ type: keyClosed ? "open-key" : "close-key" })}>
-                {keyClosed ? t(`${P}.measure.openKey`) : t(`${P}.measure.closeKey`)}
-              </Button>
-              <label className="flex flex-col gap-1.5 text-sm">
-                <span className="flex justify-between">
-                  {t(`${P}.measure.position`)}
-                  <span className="font-mono">
-                    {(bench.jockey !== undefined ? bench.jockey * 100 : over).toFixed(1)} cm
-                  </span>
-                </span>
-                <input
-                  type="range"
+              {coachIsOn(state) && (
+                <p
+                  data-next-reading
+                  className="border border-primary bg-accent-wash px-3.5 py-2.5 text-sm"
+                >
+                  {plan === undefined
+                    ? t(`${P}.measure.next.done`)
+                    : plan === "none"
+                      ? t(`${P}.measure.next.none`)
+                      : t(`${P}.measure.next.at`, { pj: (plan * 100).toFixed(1) })}
+                </p>
+              )}
+              <div data-tour="jockey" className="flex flex-col gap-2">
+                <PreciseControl
+                  label={t(`${P}.measure.position`)}
+                  value={Number(
+                    ((bench.jockey !== undefined ? bench.jockey : over / 100) * 100).toFixed(1),
+                  )}
+                  unit="cm"
                   min={0}
-                  max={100}
-                  step={0.5}
-                  value={bench.jockey !== undefined ? bench.jockey * 100 : over}
-                  onChange={(e) => {
-                    const cm = Number(e.target.value);
+                  max={world.wireLength * 100}
+                  leastCount={METRE_RULE.resolution}
+                  fine={METRE_RULE.resolution}
+                  coarse={1}
+                  onChange={(cm) => {
+                    // Pressed, moving it slides the jockey along the wire (and scrapes it, as it
+                    // would in a real lab); lifted, it only moves over the wire.
                     if (bench.jockey !== undefined)
                       void act({ type: "slide-jockey", to: cm / 100 });
                     else setOver(cm);
                   }}
-                  className="accent-[var(--pa-accent)]"
                 />
-              </label>
+                {target !== undefined && bench.jockey === undefined && (
+                  <Button
+                    variant="outline"
+                    {...cue("goto")}
+                    onClick={() => setOver(Number((target * 100).toFixed(1)))}
+                  >
+                    {t(`${P}.measure.goTo`, { pj: (target * 100).toFixed(1) })}
+                  </Button>
+                )}
+                <Button
+                  variant="outline"
+                  {...(bench.jockey !== undefined ? cue("lift") : cue("press"))}
+                  onClick={() =>
+                    void act(
+                      bench.jockey !== undefined
+                        ? { type: "lift-jockey" }
+                        : { type: "press-jockey", at: over / 100 },
+                    )
+                  }
+                >
+                  {bench.jockey !== undefined ? t(`${P}.measure.lift`) : t(`${P}.measure.press`)}
+                </Button>
+              </div>
+              <Button
+                data-tour="key"
+                {...(keyClosed ? cue("open") : cue("close"))}
+                onClick={() => void act({ type: keyClosed ? "open-key" : "close-key" })}
+              >
+                {keyClosed ? t(`${P}.measure.openKey`) : t(`${P}.measure.closeKey`)}
+              </Button>
               <Button
                 variant="outline"
-                onClick={() =>
-                  void act(
-                    bench.jockey !== undefined
-                      ? { type: "lift-jockey" }
-                      : { type: "press-jockey", at: over / 100 },
-                  )
-                }
+                data-tour="take"
+                disabled={!keyClosed}
+                {...cue("take")}
+                onClick={() => void takeReading()}
               >
-                {bench.jockey !== undefined ? t(`${P}.measure.lift`) : t(`${P}.measure.press`)}
-              </Button>
-              <Button variant="outline" disabled={!keyClosed} onClick={() => void takeReading()}>
                 {t(`${P}.measure.take`)}
               </Button>
               {procedure.map((f) => findingCard(f))}
-              <div className="flex flex-col gap-1">
-                <span className="text-sm text-muted-foreground">{t(`${P}.measure.readings`)}</span>
-                {readings.length ? (
-                  <ol className="flex flex-col gap-0.5 font-mono text-sm">
+              {readings.length ? (
+                <table className="w-full border-collapse font-mono text-sm" data-readings-table>
+                  <caption className="pb-1.5 text-left font-sans text-xs text-muted-foreground">
+                    {t(`${P}.measure.table.caption`)}
+                  </caption>
+                  <thead>
+                    <tr className="text-left text-muted-foreground">
+                      {(["pj", "i", "v"] as const).map((c) => (
+                        <th
+                          key={c}
+                          scope="col"
+                          className="border border-border px-2 py-1 font-normal"
+                        >
+                          {t(`${P}.measure.table.${c}`)}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
                     {readings.map((r) => (
-                      <li key={r.id}>{readingText(r)}</li>
+                      <tr key={r.id}>
+                        <td className="border border-border px-2 py-1">
+                          {r.pj === 0 ? t(`${P}.measure.noContact`) : (r.pj * 100).toFixed(1)}
+                        </td>
+                        <td className="border border-border px-2 py-1">{r.current.toFixed(2)}</td>
+                        <td className="border border-border px-2 py-1">{r.voltage.toFixed(2)}</td>
+                      </tr>
                     ))}
-                  </ol>
-                ) : (
-                  <span className="text-sm text-soft">{t(`${P}.measure.none`)}</span>
-                )}
-              </div>
+                  </tbody>
+                </table>
+              ) : (
+                <span className="text-sm text-soft">{t(`${P}.measure.none`)}</span>
+              )}
               <Button disabled={!readings.length} onClick={() => void finishStep()}>
                 {t("lab.steps.finishMeasuring")}
               </Button>
@@ -963,13 +994,7 @@ export function OhmsLawScreen() {
                 {t(`${P}.${state.step}.title` as MessageKey)}
               </h2>
               <p className="text-soft">{t(`${P}.${state.step}.why` as MessageKey)}</p>
-              <Button onClick={() => void finishPanelStep()}>
-                {state.step === "tabulate"
-                  ? t("lab.steps.finishTabulating")
-                  : state.step === "plot"
-                    ? t("lab.steps.finishPlotting")
-                    : t("lab.steps.finishAnalysing")}
-              </Button>
+              <WorkFinish {...work} />
             </>
           )}
           {(state.step === "conclude" || state.step === "report") && (
@@ -978,24 +1003,11 @@ export function OhmsLawScreen() {
                 {stepName(state.step)}
               </h2>
               <p className="text-soft">
-                {state.step === "conclude"
-                  ? t(`${P}.conclude.text`, {
-                      // What the student wrote, or the worked-out value at Auto.
-                      E: answers.E?.value
-                        ? `${answers.E.value} ${answers.E.unit}`
-                        : expected.E
-                          ? formatQuantity(expected.E, 3, graphUnits.x)
-                          : "E",
-                      r: answers.r?.value
-                        ? `${answers.r.value} ${answers.r.unit}`
-                        : expected.r
-                          ? formatQuantity(expected.r, 3, "Ω")
-                          : "r",
-                    })
-                  : t("report.openHint")}
+                {state.step === "conclude" ? <Conclusion {...work} /> : t("report.openHint")}
               </p>
               {state.step === "report" && (
                 <Link
+                  data-tour="report"
                   href={`/lab/${E.id}/report`}
                   className="flex h-9 items-center self-start bg-primary px-3 text-sm font-semibold text-primary-foreground hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
                 >
@@ -1019,7 +1031,7 @@ export function OhmsLawScreen() {
                 {t("lab.steps.continue", { step: stepName(next) })}
               </Button>
             )}
-          {building && (
+          {building && shelfDone && (
             <Button onClick={() => void finishBuilding()}>{t("lab.steps.finishBuilding")}</Button>
           )}
         </>
@@ -1075,65 +1087,5 @@ export function OhmsLawScreen() {
         </>
       }
     />
-  );
-}
-
-/** The circuit diagram from the question, as on the board. */
-function Diagram() {
-  return (
-    <div className={cn("border border-border bg-background p-3.5")}>
-      <svg
-        viewBox="0 0 300 150"
-        role="img"
-        aria-label={t(`${P}.build.diagram`)}
-        className="block w-full"
-      >
-        <g stroke="currentColor" strokeWidth={1.5} fill="none">
-          <path d="M30,30 H110" />
-          <path d="M124,30 H180" />
-          <rect x={180} y={22} width={36} height={16} />
-          <path d="M216,30 H236" />
-          <circle cx={250} cy={30} r={14} />
-          <path d="M264,30 H280 V120 H262" />
-          <path d="M30,30 V120 H40" />
-          <path d="M262,120 H40" />
-          <path d="M110,18 V42" />
-          <path d="M118,24 V36" />
-          <path d="M60,30 V70" />
-          <circle cx={60} cy={80} r={10} />
-          <path d="M60,90 V100" />
-          <path d="M30,96 H48" />
-          <path d="M52,90 L60,96" />
-          <path d="M40,120 C70,140 150,140 170,126" />
-        </g>
-        <polygon points="170,120 165,130 175,130" fill="currentColor" />
-        <g fill="currentColor" fontSize={11}>
-          <text x={112} y={14} textAnchor="middle">
-            E
-          </text>
-          <text x={198} y={16} textAnchor="middle">
-            R
-          </text>
-          <text x={250} y={34} textAnchor="middle">
-            A
-          </text>
-          <text x={60} y={84} textAnchor="middle">
-            V
-          </text>
-          <text x={38} y={112}>
-            P
-          </text>
-          <text x={286} y={124}>
-            Q
-          </text>
-          <text x={172} y={146} textAnchor="middle">
-            J
-          </text>
-          <text x={22} y={100}>
-            K
-          </text>
-        </g>
-      </svg>
-    </div>
   );
 }

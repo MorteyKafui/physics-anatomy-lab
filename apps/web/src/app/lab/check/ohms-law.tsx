@@ -9,7 +9,7 @@ import {
   type OhmsLawResult,
 } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
-import "@pa/i18n/ohms-law";
+import "@pa/i18n/ohms-law-pages";
 
 import { CheckScreen, type CheckExperiment } from "./screen";
 

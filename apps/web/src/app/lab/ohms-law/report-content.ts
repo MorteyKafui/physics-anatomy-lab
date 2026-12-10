@@ -43,7 +43,7 @@ import {
   type OhmsLawReading,
 } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
-import "@pa/i18n/ohms-law";
+import "@pa/i18n/ohms-law-pages";
 
 import { coachHistory } from "../coach-history";
 import { graphColumnsFor, graphView, headingFor } from "../graph-sheet";

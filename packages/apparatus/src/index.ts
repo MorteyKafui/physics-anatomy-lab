@@ -15,6 +15,19 @@ export {
 export type { PendulumBenchProps } from "./pendulum-bench";
 export { PENDULUM_ART } from "./pendulum-art";
 export type { PendulumArtItem } from "./pendulum-art";
+export {
+  leadPath,
+  OHMS_LAW_LAB_VIEWBOX,
+  OHMS_LAW_PARTS,
+  OHMS_LAW_VIEWBOX,
+  OhmsLawFigure,
+  ohmsLawPartBox,
+  OhmsLawPartView,
+  pjAt,
+  terminalAt,
+  wirePoint,
+} from "./ohms-law-figure";
+export type { OhmsLawFigureProps, OhmsLawPart } from "./ohms-law-figure";
 export { lensViewBox, Magnifier } from "./magnifier";
 export type { MagnifierProps } from "./magnifier";
 export {

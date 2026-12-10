@@ -1,5 +1,5 @@
 import { t } from "@pa/i18n";
-import "@pa/i18n/ohms-law";
+import "@pa/i18n/ohms-law-pages";
 import type { Metadata } from "next";
 
 import { OhmsLawExamScreen } from "./screen";

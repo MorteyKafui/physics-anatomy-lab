@@ -133,3 +133,52 @@
   stroke: var(--pa-danger-fg);
   stroke-width: 2px;
 }
+
+/* The Ohm's law bench: leads, needles and the jockey's contact. */
+.pa-figure .pa-lead,
+.pa-figure .pa-lead-shade,
+.pa-figure .pa-lead-pending {
+  fill: none;
+  stroke-linecap: round;
+}
+.pa-figure .pa-lead {
+  stroke: var(--pa-figure-lead);
+  stroke-width: 2.2px;
+}
+.pa-figure .pa-lead-plus {
+  stroke: var(--pa-figure-lead-plus);
+}
+.pa-figure .pa-lead-shade {
+  stroke: var(--anatomy-halo);
+  stroke-opacity: 0.35;
+  stroke-width: 4px;
+  transform: translate(0, 2px);
+  filter: blur(1.2px);
+}
+.pa-figure .pa-lead-end {
+  fill: var(--anatomy-dot);
+}
+.pa-figure .pa-lead-pending {
+  stroke: var(--pa-accent-fill);
+  stroke-width: 2px;
+  stroke-dasharray: 5 6;
+}
+.pa-figure [data-mark="lit"] .pa-lead {
+  stroke: var(--pa-accent-fill);
+}
+.pa-figure [data-mark="wrong"] .pa-lead {
+  stroke: var(--pa-danger-fg);
+  stroke-dasharray: 5 3;
+}
+.pa-figure .pa-needle {
+  stroke: var(--anatomy-hi);
+  stroke-width: 0.9px;
+  stroke-linecap: round;
+  fill: none;
+}
+.pa-figure .pa-needle-hub {
+  fill: var(--anatomy-hi);
+}
+.pa-figure .pa-contact {
+  fill: var(--pa-accent-fill);
+}

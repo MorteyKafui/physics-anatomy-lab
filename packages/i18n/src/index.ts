@@ -7,6 +7,7 @@ import type { enGBPeople } from "./en-GB-people";
 import type { enGBLanding } from "./en-GB-landing";
 import type { enGBMethodOfMixtures } from "./en-GB-method-of-mixtures";
 import type { enGBOhmsLaw } from "./en-GB-ohms-law";
+import type { enGBOhmsLawPages } from "./en-GB-ohms-law-pages";
 import type { enGBWhatIf } from "./en-GB-what-if";
 import type { enGBSimulations } from "./en-GB-simulations";
 import type { enGBTours } from "./en-GB-tours";
@@ -21,6 +22,7 @@ export { enGB };
 export type MessageKey =
   | SharedKey
   | keyof typeof enGBOhmsLaw
+  | keyof typeof enGBOhmsLawPages
   | keyof typeof enGBConvergingLens
   | keyof typeof enGBMethodOfMixtures
   | keyof typeof enGBWhatIf

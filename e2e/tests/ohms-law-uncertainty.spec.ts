@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
 import { finish } from "./finish";
-import { DIAGRAM, serious, wire } from "./ohms-walk";
+import { DIAGRAM, serious, setPJ, wire } from "./ohms-walk";
 
 const OHMS = `${WEB}/lab/ohms-law`;
 
@@ -23,7 +23,7 @@ async function toPlot(page: Page) {
   await take.click();
   // PJ increasing, then decreasing, as the book takes them, so each mean has its two repeats.
   for (const cm of [40, 50, 60, 70, 80, 80, 70, 60, 50, 40]) {
-    await page.getByRole("slider").fill(String(cm));
+    await setPJ(page, cm);
     await page.getByRole("button", { name: "Press the jockey" }).click();
     await expect(page.getByRole("button", { name: "Lift the jockey" })).toBeVisible();
     await take.click();

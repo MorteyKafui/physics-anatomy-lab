@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./ohms-law": "./src/ohms-law.ts",
+    "./ohms-law-pages": "./src/ohms-law-pages.ts",
     "./converging-lens": "./src/converging-lens.ts",
     "./method-of-mixtures": "./src/method-of-mixtures.ts",
     "./what-if": "./src/what-if.ts",

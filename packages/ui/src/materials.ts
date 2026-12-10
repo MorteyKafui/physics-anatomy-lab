@@ -14,7 +14,21 @@ export const MATERIALS = [
   "black-plastic",
   "steel",
   "thread",
+  "enamel",
+  "red-plastic",
+  "cell-jacket",
+  "constantan",
+  "lead-red",
+  "lead-black",
 ] as const;
+
+/** Materials that colour lines only (a thread, a wire, a lead), not solids. */
+export const LINE_MATERIALS: readonly Material[] = [
+  "thread",
+  "constantan",
+  "lead-red",
+  "lead-black",
+];
 
 export type Material = (typeof MATERIALS)[number];
 

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
 import { finish } from "./finish";
-import { DIAGRAM, serious, terminal, wire } from "./ohms-walk";
+import { DIAGRAM, pickApparatus, readingPlaces, serious, setPJ, terminal, wire } from "./ohms-walk";
 
 /*
  * The Ohm's law lab, steps 1 to 5 (Phase 2, PR 3): the approved board "Ohm's law: wiring and
@@ -32,7 +32,7 @@ test("the student wires the circuit terminal by terminal, the check passes, and 
   await page.getByRole("button", { name: "Continue to Measure" }).click();
 
   await page.getByRole("button", { name: "Close the key" }).click();
-  await page.getByRole("slider").fill("60");
+  await setPJ(page, 60);
   await page.getByRole("button", { name: "Press the jockey" }).click();
   const bench = page.getByRole("img", { name: /The jockey is pressed at PJ = 60.0 cm/ });
   await expect(bench).toBeVisible();
@@ -86,6 +86,7 @@ test("a lead can be dragged from one terminal to another, and taken off again", 
 }, info) => {
   test.skip(info.project.name === "phone", "Mouse drag; the phone joins by tapping");
   await toBuild(page);
+  await pickApparatus(page);
   const a = (await terminal(page, "R.2").boundingBox())!;
   const b = (await terminal(page, "A+").boundingBox())!;
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
@@ -106,6 +107,9 @@ test("the Ohm's law bench has no serious accessibility issues, wiring and measur
   page,
 }) => {
   await toBuild(page);
+  // The shelf, then the bench.
+  expect(await serious(page)).toEqual([]);
+  await pickApparatus(page);
   await terminal(page, "cell+").click();
   expect(await serious(page)).toEqual([]);
   await terminal(page, "cell+").press("Escape");
@@ -143,7 +147,7 @@ test("at Auto the whole experiment runs: two sets of readings, the table, I agai
   await take.click();
   const positions = [40, 50, 60, 70, 80, 80, 70, 60, 50, 40];
   for (const cm of positions) {
-    await page.getByRole("slider").fill(String(cm));
+    await setPJ(page, cm);
     await page.getByRole("button", { name: "Press the jockey" }).click();
     // Take the reading only once the press has landed, as a student would: a reading taken
     // before it is a reading with the jockey still off the wire.
@@ -155,10 +159,12 @@ test("at Auto the whole experiment runs: two sets of readings, the table, I agai
   await take.click();
   await page.getByRole("button", { name: "Open the key" }).click();
   // Every reading where it was meant to be: off the wire first and last, then each position.
-  const readings = page.locator("aside ol li");
-  await expect(readings).toHaveCount(12);
-  const where = (await readings.allTextContents()).map((r) => r.split(":")[0]!.trim());
-  expect(where).toEqual(["No contact", ...positions.map((cm) => `${cm}.0 cm`), "No contact"]);
+  await expect(page.locator("[data-readings-table] tbody tr")).toHaveCount(12);
+  expect(await readingPlaces(page)).toEqual([
+    "No contact",
+    ...positions.map((cm) => `${cm}.0`),
+    "No contact",
+  ]);
   await page.getByRole("button", { name: "Finish measuring" }).click();
 
   await expect(page.getByText("Step 6 of 10 · Tabulate")).toBeVisible();
