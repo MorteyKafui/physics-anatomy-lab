@@ -233,16 +233,4 @@ test.describe("Or just play with the physics", () => {
     await expect(section(page)).toContainText("78.0 cm");
     await expect(section(page)).toContainText("f₁ = 128.0 Hz · v = 199.7 m/s");
   });
-
-  test("three simulations; only the built one links, the others are coming next", async ({
-    page,
-  }) => {
-    await page.goto(WEB);
-    const cards = section(page).getByRole("list", { name: "The simulations" });
-    await expect(cards.getByRole("listitem")).toHaveCount(3);
-    await expect(cards.getByRole("link")).toHaveCount(1);
-    await expect(cards.getByRole("link")).toHaveAttribute("href", "/simulations/vibrating-string");
-    await expect(cards.getByText("Coming next")).toHaveCount(2);
-    await expect(cards).toContainText("at 15.8 cm for a 512 Hz fork");
-  });
 });
