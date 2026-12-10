@@ -334,6 +334,7 @@ export function PartsTray({
 }) {
   return (
     <section
+      data-tour="tray"
       aria-label={t("lab.build.tray")}
       className="flex w-full max-w-[1040px] flex-col gap-2.5 border border-border bg-surface p-3 lg:max-w-[380px]"
     >

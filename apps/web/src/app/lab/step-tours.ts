@@ -1,0 +1,65 @@
+import type { Step } from "@pa/engine";
+import { hasMessage, t, type MessageKey } from "@pa/i18n";
+import type { TourStop } from "@pa/ui/components/tour";
+
+/**
+ * Each practical's step tours (Mortey, 10 December 2026: the tour should know the practical and
+ * the step): for each step, the parts to point at, in order. A stop's words are the practical's
+ * own, `tour.<practical>.<step>.<stop>.title` and `.text`; a stop whose part is not on the screen
+ * is skipped by the tour. A practical with no entry here has the screen tour only, until its
+ * overhaul adds one ("How a practical is built", master plan).
+ */
+type Stops = Partial<Record<Step, readonly { stop: string; target: string }[]>>;
+
+const STEPS_NAV = (): string => `nav[aria-label="${t("lab.steps.label")}"]`;
+
+const TOURS: Record<string, Stops> = {
+  "simple-pendulum": {
+    question: [
+      { stop: "meet", target: '[data-tour="meet"]' },
+      { stop: "coach", target: '[data-tour="coach"]' },
+    ],
+    predict: [
+      { stop: "predict", target: '[data-tour="predict"]' },
+      { stop: "bench", target: "[data-viewport-controls]" },
+    ],
+    build: [
+      { stop: "shelf", target: '[data-tour="shelf"]' },
+      { stop: "tray", target: '[data-tour="tray"]' },
+      { stop: "zoom", target: "[data-viewport-controls]" },
+    ],
+    check: [{ stop: "checks", target: '[data-tour="checks"]' }],
+    measure: [
+      { stop: "drill", target: '[data-tour="drill"]' },
+      { stop: "next", target: "[data-next-reading]" },
+      { stop: "length", target: '[data-tour="length"]' },
+      { stop: "timing", target: '[data-tour="timing"]' },
+      { stop: "readout", target: '[data-tour="readout"]' },
+    ],
+    tabulate: [{ stop: "table", target: '[data-tour="table"]' }],
+    plot: [{ stop: "graph", target: '[data-tour="graph"]' }],
+    analyse: [{ stop: "analyse", target: '[data-tour="analyse"]' }],
+    conclude: [{ stop: "coach", target: '[data-tour="coach"]' }],
+    report: [{ stop: "report", target: '[data-tour="report"]' }],
+  },
+};
+
+/** The step's tour for a practical, in its own words; empty where it has none. */
+export function stepTourFor(
+  experimentId: string,
+  step: Step,
+  params: Record<string, string | number> = {},
+): TourStop[] {
+  const stops = TOURS[experimentId]?.[step] ?? [];
+  return stops.flatMap(({ stop, target }) => {
+    const key = `tour.${experimentId}.${step}.${stop}`;
+    if (!hasMessage(`${key}.title` as MessageKey)) return [];
+    return [
+      {
+        target: target || STEPS_NAV(),
+        title: t(`${key}.title` as MessageKey, params),
+        text: t(`${key}.text` as MessageKey, params),
+      },
+    ];
+  });
+}

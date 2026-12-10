@@ -11,6 +11,8 @@ export function HelpMenu({
   coachOn,
   place,
   onTour,
+  onStepTour,
+  stepName,
 }: {
   onHint: () => void;
   /** Exam mode turns the coach off. */
@@ -19,6 +21,10 @@ export function HelpMenu({
   place: "rail" | "header";
   /** Replays the lab's first-run tour, where the lab has one. */
   onTour?: () => void;
+  /** Shows the current step's own tour, where the practical has one. */
+  onStepTour?: () => void;
+  /** The current step's name, for the step tour's note. */
+  stepName?: string;
 }) {
   const [open, setOpen] = useState(false);
   if (!coachOn) return null;
@@ -49,6 +55,18 @@ export function HelpMenu({
           <span className="font-semibold">{t("lab.help.hint")}</span>
           <span className="text-xs text-muted-foreground">{t("lab.help.hintNote")}</span>
         </button>
+        {onStepTour && (
+          <button
+            type="button"
+            className={`${item} border-t border-border hover:bg-muted`}
+            onClick={pick(onStepTour)}
+          >
+            <span className="font-semibold">{t("lab.help.stepTour")}</span>
+            <span className="text-xs text-muted-foreground">
+              {t("lab.help.stepTourNote", { step: stepName ?? "" })}
+            </span>
+          </button>
+        )}
         {onTour && (
           <button
             type="button"

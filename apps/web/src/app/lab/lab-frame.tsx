@@ -38,6 +38,7 @@ import { percentDone, shownNeighbour, shownSteps } from "./lab-steps";
 import { PracticalSwitch, ShareLink } from "./lab-switch";
 import { Rail, StepStrip } from "./parts";
 import { HelpMenu } from "./help-menu";
+import { stepTourFor } from "./step-tours";
 import { UncertaintySwitch } from "./uncertainty-switch";
 import type { useAudio } from "./use-audio";
 import { backToPractice, type AttemptHandle } from "./use-attempt";
@@ -227,19 +228,46 @@ export function LabFrame({
   // has it.
   const [tourSeen, markTourSeen] = useDeviceFlag(`tour:lab:${experimentId}`);
   const [smallSeen, markSmallSeen] = useDeviceFlag("lab:small-screen");
-  const [touring, setTouring] = useState(false);
+  const [touring, setTouring] = useState<"screen" | "step" | null>(null);
   const [picking, setPicking] = useState(false);
   const openTour = useCallback(() => {
     setTab("instructions");
-    setTouring(true);
+    setTouring("screen");
   }, []);
   const tourStops = useMemo(() => tourStopsFor(experimentId), [experimentId]);
+  // Each step's own tour, in the practical's words (step-tours.ts): offered the first time the
+  // student reaches the step, once the screen tour is seen, and replayed from Help.
+  const stepStops = useMemo(
+    () => stepTourFor(experimentId, state.step),
+    [experimentId, state.step],
+  );
+  const [stepSeen, markStepSeen] = useDeviceFlag(`tour:lab:${experimentId}:${state.step}`);
+  // Only the parts on the screen now: Build shows the shelf first and the tray after it, so the
+  // tour counts what the student can see ("Stop 1 of 2"), and Help shows the rest later.
+  const [shownStops, setShownStops] = useState<TourStop[]>([]);
+  const openStepTour = useCallback(() => {
+    setTab("instructions");
+    const here = stepStops.filter((s) => document.querySelector(s.target));
+    setShownStops(here.length ? here : stepStops);
+    setTouring("step");
+  }, [stepStops]);
+  const stepTourOn = !examMode && stepStops.length > 0;
 
   // The rail and the step strip are drawn again only when what they show changes, not at every
   // tap in the lab (master plan, "Performance budgets").
   const railHelp = useMemo(
-    () => <HelpMenu onHint={showHint} coachOn={!examMode} place="rail" onTour={openTour} />,
-    [showHint, examMode, openTour],
+    () => (
+      <HelpMenu
+        onHint={showHint}
+        coachOn={!examMode}
+        place="rail"
+        onTour={openTour}
+        {...(stepTourOn
+          ? { onStepTour: openStepTour, stepName: t(`lab.steps.${state.step}`) }
+          : {})}
+      />
+    ),
+    [showHint, examMode, openTour, stepTourOn, openStepTour, state.step],
   );
   const steps = useMemo(() => shownSteps(experimentId), [experimentId]);
   const defaultOpen = useCallback(
@@ -276,6 +304,7 @@ export function LabFrame({
             playback={playback}
             onSnapshot={takeSnapshot}
             onTour={examMode ? undefined : openTour}
+            onStepTour={stepTourOn ? openStepTour : undefined}
             onWhatIf={onWhatIf}
             countAlong={countAlong}
           />
@@ -307,11 +336,29 @@ export function LabFrame({
               </Button>
             </div>
           )}
+          {stepTourOn && tourSeen === true && stepSeen === false && !touring && (
+            <div
+              role="region"
+              aria-label={t("lab.tour.stepOfferLabel")}
+              className="flex flex-wrap items-center gap-3 border-b border-border bg-accent-wash px-5 py-2.5 text-sm"
+            >
+              <span>{t("lab.tour.stepOffer", { step: t(`lab.steps.${state.step}`) })}</span>
+              <Button size="sm" onClick={openStepTour}>
+                {t("lab.tour.showMe")}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={markStepSeen}>
+                {t("lab.tour.notNow")}
+              </Button>
+            </div>
+          )}
           {touring && (
             <Tour
-              stops={tourStops}
+              stops={touring === "step" ? shownStops : tourStops}
               words={{
-                label: t("lab.tour.label"),
+                label:
+                  touring === "step"
+                    ? t("lab.tour.stepLabel", { step: t(`lab.steps.${state.step}`) })
+                    : t("lab.tour.label"),
                 stop: (n, count) => t("lab.tour.stop", { n, count }),
                 skip: t("lab.tour.skip"),
                 back: t("lab.tour.back"),
@@ -319,7 +366,9 @@ export function LabFrame({
                 finish: t("lab.tour.finish"),
               }}
               onClose={(finished) => {
-                setTouring(false);
+                const was = touring;
+                setTouring(null);
+                if (was === "step") return markStepSeen();
                 markTourSeen();
                 if (finished) setPicking(true);
               }}
@@ -460,6 +509,7 @@ const FrameHeader = memo(function FrameHeader({
   onWhatIf,
   countAlong,
   onTour,
+  onStepTour,
 }: {
   experimentId: string;
   handle: AttemptHandle;
@@ -472,6 +522,7 @@ const FrameHeader = memo(function FrameHeader({
   onWhatIf: (() => void) | undefined;
   countAlong: boolean;
   onTour: (() => void) | undefined;
+  onStepTour: (() => void) | undefined;
 }) {
   const state = handle.state;
   const back = shownNeighbour(experimentId, state.step, -1);
@@ -543,6 +594,7 @@ const FrameHeader = memo(function FrameHeader({
         coachOn={coachIsOn(state)}
         place="header"
         {...(onTour ? { onTour } : {})}
+        {...(onStepTour ? { onStepTour, stepName: t(`lab.steps.${state.step}`) } : {})}
       />
       {/* What if: offline and signed out too, never in an exam. On a wide screen it is in the
           rail, so the header keeps to one row. */}

@@ -1,7 +1,7 @@
 "use client";
 
 import { createSimSounds, type SimSounds } from "@pa/audio";
-import { t } from "@pa/i18n";
+import { hasMessage, t } from "@pa/i18n";
 import "@pa/i18n/simulations";
 import Link from "next/link";
 import {
@@ -143,15 +143,21 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
   // never arrives late and pushes the apparatus down; a visitor who put it away loses it on load.
   const [notice, setNotice] = useState(true);
   const [touring, setTouring] = useState(false);
-  const [tourSeen, markTourSeen] = useFirstRun(TOUR_SEEN);
+  // Offered once for each simulation: each has its own tour.
+  const [tourSeen, markTourSeen] = useFirstRun(`${TOUR_SEEN}:${sim.id}`);
   const tourStops = useMemo<TourStop[]>(
     () =>
-      TOUR.map(({ id }) => ({
-        target: `[data-tour="${id}"]`,
-        title: t(`sim.tour.${id}.title` as Parameters<typeof t>[0]),
-        text: t(`sim.tour.${id}.text` as Parameters<typeof t>[0]),
-      })),
-    [],
+      TOUR.map(({ id }) => {
+        // The simulation's own words for a stop where it has them, else the screen's.
+        const own = `sim.tour.${sim.id}.${id}`;
+        const key = hasMessage(`${own}.title`) ? own : `sim.tour.${id}`;
+        return {
+          target: `[data-tour="${id}"]`,
+          title: t(`${key}.title` as Parameters<typeof t>[0]),
+          text: t(`${key}.text` as Parameters<typeof t>[0]),
+        };
+      }),
+    [sim.id],
   );
   const [found, setFound] = useState<ReadonlySet<string>>(new Set());
   const history = useRef<readonly S[]>([sim.initial]);
