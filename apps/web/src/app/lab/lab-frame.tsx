@@ -30,15 +30,14 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode
 
 import type { TourStop } from "@pa/ui/components/tour";
 
-import { ExamBar } from "./exam/bar";
 import { useDeviceFlag } from "./drills/use-device-flag";
-import { StartPicker, Tour } from "./lazy-panels";
+import { ExamBar, StartPicker, Tour } from "./lazy-panels";
 import { AssistMenu, HelpLevelSelect, SoundMenu } from "./lab-controls";
 import { percentDone, shownNeighbour, shownSteps } from "./lab-steps";
 import { PracticalSwitch, ShareLink } from "./lab-switch";
 import { Rail, StepStrip } from "./parts";
 import { HelpMenu } from "./help-menu";
-import { stepTourFor } from "./step-tours";
+import { hasStepTour, loadStepTour } from "./step-tours";
 import { UncertaintySwitch } from "./uncertainty-switch";
 import type { useAudio } from "./use-audio";
 import { backToPractice, type AttemptHandle } from "./use-attempt";
@@ -237,21 +236,20 @@ export function LabFrame({
   const tourStops = useMemo(() => tourStopsFor(experimentId), [experimentId]);
   // Each step's own tour, in the practical's words (step-tours.ts): offered the first time the
   // student reaches the step, once the screen tour is seen, and replayed from Help.
-  const stepStops = useMemo(
-    () => stepTourFor(experimentId, state.step),
-    [experimentId, state.step],
-  );
+
   const [stepSeen, markStepSeen] = useDeviceFlag(`tour:lab:${experimentId}:${state.step}`);
   // Only the parts on the screen now: Build shows the shelf first and the tray after it, so the
   // tour counts what the student can see ("Stop 1 of 2"), and Help shows the rest later.
   const [shownStops, setShownStops] = useState<TourStop[]>([]);
   const openStepTour = useCallback(() => {
     setTab("instructions");
-    const here = stepStops.filter((s) => document.querySelector(s.target));
-    setShownStops(here.length ? here : stepStops);
-    setTouring("step");
-  }, [stepStops]);
-  const stepTourOn = !examMode && stepStops.length > 0;
+    void loadStepTour(experimentId, state.step).then((stops) => {
+      const here = stops.filter((s) => document.querySelector(s.target));
+      setShownStops(here.length ? here : stops);
+      setTouring("step");
+    });
+  }, [experimentId, state.step]);
+  const stepTourOn = !examMode && hasStepTour(experimentId, state.step);
 
   // The rail and the step strip are drawn again only when what they show changes, not at every
   // tap in the lab (master plan, "Performance budgets").

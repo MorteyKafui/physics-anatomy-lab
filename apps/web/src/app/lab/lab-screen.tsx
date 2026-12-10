@@ -89,10 +89,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 
 import {
   benchDescription,
-  BenchStage,
   DragGhost,
   listParts,
-  PartsTray,
   partThe,
   slotPhrase,
   slotsFor,
@@ -110,10 +108,12 @@ import { graphColumnsFor, graphView, headingFor, useGraph } from "./graph-sheet"
 import {
   AnalysePanel,
   ApparatusShelf,
+  BenchStage,
   GraphPanel,
   MeetApparatus,
-  ReadingsTable,
+  PartsTray,
   PendulumWhatIf,
+  ReadingsTable,
   SkillDrill,
   TableBuilder,
 } from "./lazy-panels";

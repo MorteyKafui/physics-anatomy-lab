@@ -9,6 +9,7 @@ import type { enGBMethodOfMixtures } from "./en-GB-method-of-mixtures";
 import type { enGBOhmsLaw } from "./en-GB-ohms-law";
 import type { enGBWhatIf } from "./en-GB-what-if";
 import type { enGBSimulations } from "./en-GB-simulations";
+import type { enGBTours } from "./en-GB-tours";
 
 export { enGB };
 
@@ -26,7 +27,8 @@ export type MessageKey =
   | keyof typeof enGBLanding
   | keyof typeof enGBCatalogue
   | keyof typeof enGBPeople
-  | keyof typeof enGBSimulations;
+  | keyof typeof enGBSimulations
+  | keyof typeof enGBTours;
 
 const messages: Record<string, string> = { ...enGB };
 

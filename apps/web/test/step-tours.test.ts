@@ -1,4 +1,5 @@
 import { STEPS } from "@pa/engine";
+import "@pa/i18n/tours";
 import { describe, expect, test } from "bun:test";
 
 import { stepTourFor } from "../src/app/lab/step-tours";

@@ -44,7 +44,21 @@ const TOURS: Record<string, Stops> = {
   },
 };
 
-/** The step's tour for a practical, in its own words; empty where it has none. */
+/** Whether a practical has a tour for this step (its words load only when it is opened). */
+export function hasStepTour(experimentId: string, step: Step): boolean {
+  return (TOURS[experimentId]?.[step]?.length ?? 0) > 0;
+}
+
+/**
+ * The step's tour, its words loaded first: they are kept out of every page's download until a
+ * student opens a tour (the lab's JavaScript budget).
+ */
+export async function loadStepTour(experimentId: string, step: Step): Promise<TourStop[]> {
+  await import("@pa/i18n/tours");
+  return stepTourFor(experimentId, step);
+}
+
+/** The step's tour for a practical, in its own words (registered); empty where it has none. */
 export function stepTourFor(
   experimentId: string,
   step: Step,
