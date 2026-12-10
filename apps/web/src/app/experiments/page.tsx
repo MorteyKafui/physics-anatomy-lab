@@ -28,7 +28,7 @@ function PracticalCard({ e }: { e: Entry }) {
   return (
     <article
       aria-labelledby={heading}
-      className="group relative flex h-full min-w-0 flex-col bg-white transition-[transform,box-shadow] duration-[250ms] ease-[cubic-bezier(.2,.8,.2,1)] focus-within:-translate-y-[3px] hover:-translate-y-[3px] hover:shadow-[0_18px_32px_-22px_color-mix(in_srgb,var(--pa-on-paper)_45%,transparent)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      className="group relative flex h-full min-w-0 flex-col bg-white"
     >
       <div
         className="relative flex h-[280px] items-center overflow-hidden px-2 pb-3 pt-11"
@@ -40,7 +40,7 @@ function PracticalCard({ e }: { e: Entry }) {
         </span>
         <svg
           viewBox={figure.viewBox}
-          className="mx-auto block h-full max-w-full overflow-visible transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-[1.03] motion-reduce:transition-none"
+          className="mx-auto block h-full max-w-full overflow-visible"
           style={{ width: figure.width }}
           role="img"
           aria-label={t(`practicals.figure.${e.id}` as MessageKey)}
@@ -56,7 +56,7 @@ function PracticalCard({ e }: { e: Entry }) {
           <Link
             prefetch={false}
             href={labLinks(e.id).open}
-            className={`text-[var(--pa-on-paper)] no-underline after:absolute after:inset-0 group-hover:underline group-hover:underline-offset-4 ${focus}`}
+            className={`text-[var(--pa-on-paper)] no-underline after:absolute after:inset-0 ${focus}`}
           >
             {e.title}
           </Link>

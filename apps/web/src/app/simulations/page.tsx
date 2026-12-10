@@ -30,7 +30,7 @@ function SimulationCard({ card }: { card: Card }) {
       data-simulation={card.id}
       className={`group relative flex h-full min-w-0 flex-col bg-white ${
         card.href
-          ? "transition-[transform,box-shadow] duration-[250ms] ease-[cubic-bezier(.2,.8,.2,1)] focus-within:-translate-y-[3px] hover:-translate-y-[3px] hover:shadow-[0_18px_32px_-22px_color-mix(in_srgb,var(--pa-on-paper)_45%,transparent)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          ? ""
           : ""
       }`}
     >
@@ -57,7 +57,7 @@ function SimulationCard({ card }: { card: Card }) {
           height={300}
           loading="lazy"
           decoding="async"
-          className="block aspect-[4/3] h-auto w-full bg-[var(--pa-paper)] object-contain transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-[1.03] motion-reduce:transition-none"
+          className="block aspect-[4/3] h-auto w-full bg-[var(--pa-paper)] object-contain"
         />
       </div>
       <div className="flex flex-1 flex-col gap-2 px-[18px] pb-5 pt-[18px]">
@@ -69,7 +69,7 @@ function SimulationCard({ card }: { card: Card }) {
             <Link
               prefetch={false}
               href={card.href}
-              className={`text-[var(--pa-on-paper)] no-underline after:absolute after:inset-0 group-hover:underline group-hover:underline-offset-4 ${focus}`}
+              className={`text-[var(--pa-on-paper)] no-underline after:absolute after:inset-0 ${focus}`}
             >
               {t(`landing.sim.${card.id}.title` as MessageKey)}
             </Link>
