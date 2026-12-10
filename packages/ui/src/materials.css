@@ -1,0 +1,197 @@
+/*
+ * Real lab materials for the Anatomy figures (design board "Real lab colours", approved by Mortey
+ * on 10 December 2026). A figure tags each part with data-material; each material re-points the
+ * kit's tone variables, so the kit's shading by facing (four side tones, a top, its edges) becomes
+ * the material's own light and shade. Nothing here moves or reshapes a part.
+ *
+ * Real colour is the default. <html data-colour="line"> brings back the line drawing (the
+ * switch in the lab and the simulations; print sheets and black-and-white reports).
+ */
+:root:not([data-colour="line"]) {
+  /* Contact shadows: warmer and deeper than the line drawing's halo, as on a real bench. */
+  & .iso {
+    --anatomy-halo: #2a1d12;
+    --anatomy-halo-opacity: 0.42;
+  }
+
+  /* Blue-grey cast iron, hammer-finish paint: retort-stand bases, bench clamps. */
+  & [data-material="cast-iron"] {
+    --anatomy-paper: #3f4a55;
+    --anatomy-face: #3f4a55;
+    --anatomy-top: #56626e;
+    --anatomy-shade-0: #262d35;
+    --anatomy-shade-1: #2f3740;
+    --anatomy-shade-2: #38424c;
+    --anatomy-shade-3: #444f5a;
+    --anatomy-lo: #1b2128;
+    --anatomy-faint: #66727e;
+    --anatomy-mid: #151a1f;
+    --anatomy-hi: #0e1216;
+    --anatomy-lit-top: #66727e;
+    --anatomy-lit-shade: #444f5a;
+    --anatomy-dot: #8c97a2;
+  }
+
+  /* Zinc-chrome steel: a bright band across the round, dark at its edges. Stand rods. */
+  & [data-material="chrome"] {
+    --anatomy-paper: #c9cfd5;
+    --anatomy-face: #c9cfd5;
+    --anatomy-top: #f5f7f9;
+    --anatomy-shade-0: #7c858e;
+    --anatomy-shade-1: #aab2ba;
+    --anatomy-shade-2: #e6eaee;
+    --anatomy-shade-3: #cfd5db;
+    --anatomy-lo: #5f6870;
+    --anatomy-faint: #aeb5bc;
+    --anatomy-mid: #4b535a;
+    --anatomy-hi: #2b3036;
+    --anatomy-lit-top: #ffffff;
+    --anatomy-lit-shade: #eef1f4;
+  }
+
+  /* Satin cast aluminium: boss heads and clamps. */
+  & [data-material="aluminium"] {
+    --anatomy-paper: #b9bec3;
+    --anatomy-face: #b9bec3;
+    --anatomy-top: #dfe2e5;
+    --anatomy-shade-0: #8b9197;
+    --anatomy-shade-1: #a2a8ae;
+    --anatomy-shade-2: #b6bbc0;
+    --anatomy-shade-3: #c8ccd0;
+    --anatomy-lo: #6c7278;
+    --anatomy-faint: #9aa0a6;
+    --anatomy-mid: #565c62;
+    --anatomy-hi: #34383c;
+    --anatomy-lit-top: #eceef0;
+    --anatomy-lit-shade: #c8ccd0;
+  }
+
+  /* Polished brass: bobs, bridges, hitch pins, pulley wheels. */
+  & [data-material="brass"] {
+    --anatomy-paper: #c99a3e;
+    --anatomy-face: #c99a3e;
+    --anatomy-top: #ecc871;
+    --anatomy-shade-0: #8a6521;
+    --anatomy-shade-1: #a87d2d;
+    --anatomy-shade-2: #d9ae52;
+    --anatomy-shade-3: #c4963b;
+    --anatomy-lo: #6e4f17;
+    --anatomy-faint: #b08436;
+    --anatomy-mid: #5a4012;
+    --anatomy-hi: #3a290b;
+    --anatomy-lit-top: #f6dc93;
+    --anatomy-lit-shade: #e3bd65;
+    --pa-accent-fill: #c99a3e;
+    --pa-figure-bob-light: #f3d88f;
+  }
+
+  /* Oiled iroko: lab benches and the boards under apparatus. */
+  & [data-material="bench-wood"] {
+    --anatomy-paper: #8f5a31;
+    --anatomy-face: #8f5a31;
+    --anatomy-top: #a96f40;
+    --anatomy-shade-0: #5a3519;
+    --anatomy-shade-1: #6a3f1f;
+    --anatomy-shade-2: #7a4a26;
+    --anatomy-shade-3: #85522b;
+    --anatomy-lo: #3e2410;
+    --anatomy-faint: #8a5a33;
+    --anatomy-mid: #331d0c;
+    --anatomy-hi: #221306;
+    --anatomy-lit-top: #b97d4c;
+    --anatomy-lit-shade: #85522b;
+  }
+
+  /* Varnished light hardwood: sounding boxes. */
+  & [data-material="box-wood"] {
+    --anatomy-paper: #b57d45;
+    --anatomy-face: #b57d45;
+    --anatomy-top: #d39a5c;
+    --anatomy-shade-0: #6f461f;
+    --anatomy-shade-1: #84552a;
+    --anatomy-shade-2: #9a6434;
+    --anatomy-shade-3: #a8703c;
+    --anatomy-lo: #4a2d12;
+    --anatomy-faint: #9b6a3a;
+    --anatomy-mid: #3b230d;
+    --anatomy-hi: #26160a;
+    --anatomy-lit-top: #e0aa6c;
+    --anatomy-lit-shade: #a8703c;
+  }
+
+  /* Boxwood metre rules and scales, black ticks. */
+  & [data-material="rule"] {
+    --anatomy-paper: #ead3a0;
+    --anatomy-face: #ead3a0;
+    --anatomy-top: #f4e2b8;
+    --anatomy-shade-0: #c7a868;
+    --anatomy-shade-1: #d4b678;
+    --anatomy-shade-2: #e0c48a;
+    --anatomy-shade-3: #e7cc95;
+    --anatomy-lo: #3a2c12;
+    --anatomy-faint: #b8995c;
+    --anatomy-mid: #1f170a;
+    --anatomy-hi: #111111;
+    --anatomy-lit-top: #fbedcc;
+    --anatomy-lit-shade: #e7cc95;
+    --pa-wood-top: #f4e2b8;
+    --pa-wood-side: #d4b678;
+  }
+
+  /* Black painted iron: slotted masses and hangers. */
+  & [data-material="black-iron"] {
+    --anatomy-paper: #2c2f33;
+    --anatomy-face: #2c2f33;
+    --anatomy-top: #4a4f55;
+    --anatomy-shade-0: #16181b;
+    --anatomy-shade-1: #1e2124;
+    --anatomy-shade-2: #272a2e;
+    --anatomy-shade-3: #323539;
+    --anatomy-lo: #0b0c0e;
+    --anatomy-faint: #565b61;
+    --anatomy-mid: #08090a;
+    --anatomy-hi: #000000;
+    --anatomy-lit-top: #5a6067;
+    --anatomy-lit-shade: #323539;
+    --anatomy-dot: #8a9096;
+  }
+
+  /* Black moulded plastic and rubber: stopwatch cases, pads, knobs, feet. */
+  & [data-material="black-plastic"] {
+    --anatomy-paper: #303236;
+    --anatomy-face: #303236;
+    --anatomy-top: #45484d;
+    --anatomy-shade-0: #1a1b1e;
+    --anatomy-shade-1: #222427;
+    --anatomy-shade-2: #2b2d31;
+    --anatomy-shade-3: #36383c;
+    --anatomy-lo: #0f1012;
+    --anatomy-faint: #5a5d62;
+    --anatomy-mid: #0a0a0b;
+    --anatomy-hi: #000000;
+    --anatomy-lit-top: #55585e;
+    --anatomy-lit-shade: #36383c;
+  }
+
+  /* Polished steel: tuning forks, axles, small fittings. */
+  & [data-material="steel"] {
+    --anatomy-paper: #a9b0b7;
+    --anatomy-face: #a9b0b7;
+    --anatomy-top: #e1e5e9;
+    --anatomy-shade-0: #6b737b;
+    --anatomy-shade-1: #8d959d;
+    --anatomy-shade-2: #c9cfd5;
+    --anatomy-shade-3: #b3bac1;
+    --anatomy-lo: #50575e;
+    --anatomy-faint: #9aa1a8;
+    --anatomy-mid: #3c4248;
+    --anatomy-hi: #23272b;
+    --anatomy-lit-top: #f0f2f4;
+    --anatomy-lit-shade: #c9cfd5;
+  }
+
+  /* Cotton thread. */
+  & [data-material="thread"] :is(.pa-thread, .iso-line) {
+    stroke: #d8ccae;
+  }
+}

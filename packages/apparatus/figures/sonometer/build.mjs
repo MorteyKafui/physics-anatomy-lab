@@ -847,8 +847,29 @@ const tineAttr = new Map(TINES.map((item) => [item, item.attrs]));
 const moverItems = new Set(MOVER);
 const groups = [];
 let moverOpen = false;
+/**
+ * Each piece's real material (packages/ui materials.css): a varnished box on an iroko board, brass
+ * bridges, hitch and pulley wheel, a steel fork and fittings, black masses, a cast-iron clamp.
+ */
+const materialOf = (name, g) => {
+  if (/^mover\./.test(name)) return "brass";
+  if (name === "stand.bench") return "bench-wood";
+  if (name === "box.foot" || name === "pad.rubber") return "black-plastic";
+  if (name === "box.plate") return "aluminium";
+  if (g === "box") return "box-wood";
+  if (g === "scale") return "rule";
+  if (g === "fixed") return "brass";
+  if (g === "fork") return "steel";
+  if (g === "hanger") return "black-iron";
+  if (name.startsWith("pulley.wheel")) return "brass";
+  if (name.startsWith("pulley")) return "steel";
+  if (name === "clamp.knob" || name === "clamp.pad") return "black-plastic";
+  if (g === "pulley") return "cast-iron";
+  return null;
+};
 for (const item of R.items) {
-  const attrs = ` data-g="${item.g ?? ""}"${item.attrs ?? ""}`;
+  const material = materialOf(item.name, item.g ?? "");
+  const attrs = ` data-g="${item.g ?? ""}"${material ? ` data-material="${material}"` : ""}${item.attrs ?? ""}`;
   const svg = `<g class="it" data-name="${item.name}"${attrs}>${item.svg}</g>`;
   if (moverItems.has(item)) {
     groups.push(svg.replace('<g class="it"', '<g class="it" data-mover'));

@@ -92,6 +92,9 @@ const S = (paths, style) => k.solidSvg(paths, style);
 const Ln = (d, style) => k.lineSvg(d, style);
 const Dots = (points, style) => k.dotsSvg(points, style);
 const ALONG = (o, a) => G.frameAlong(o, a);
+/** A soft contact shadow on the surface a part stands on (the kit's halo, blurred by its CSS). */
+const shadow = (plan, z, blur = 0) =>
+  `<path class="iso-halo" d="${k.haloOf(plan, z, 0.1, P)}"${blur ? ` style="filter:blur(${blur}px)"` : ""}/>`;
 
 // ---------- recorder ----------
 // ---------- taken apart: each assembly's way out, in the order they leave ----------
@@ -139,7 +142,16 @@ function slab(
   z,
   h,
   style,
-  { steps = 3, bevel = 0.5, extra = "", inner = "", bias = 0, ground = false, bore = 0 } = {},
+  {
+    steps = 3,
+    bevel = 0.5,
+    extra = "",
+    inner = "",
+    bias = 0,
+    ground = false,
+    bore = 0,
+    under = "",
+  } = {},
 ) {
   // A boss head is bored for the rod: recorded as a ring round its axis, so the rod may pass
   // through it, and it may slide along the rod when the stand is taken apart.
@@ -153,7 +165,7 @@ function slab(
         { name },
       )
     : A.slab(plan, z, h, { name, ground }, steps);
-  const svg = S(k.slabOf(plan, z, h, P, steps, bevel), { ...style, inner }) + extra;
+  const svg = under + S(k.slabOf(plan, z, h, P, steps, bevel), { ...style, inner }) + extra;
   return put(part, name, [plan.x + plan.w / 2, plan.y + plan.d / 2, z + h / 2], svg, [shape], {
     bias,
   });
@@ -216,7 +228,12 @@ const bench = [];
       FLOOR,
       APRON_Z - FLOOR,
       { tone: "lo" },
-      { bevel: 0, ground: true, inner: Ln(k.sideSeam(plan, FLOOR + 10, P, 3), { tone: "faint" }) },
+      {
+        bevel: 0,
+        ground: true,
+        inner: Ln(k.sideSeam(plan, FLOOR + 10, P, 3), { tone: "faint" }),
+        under: shadow(k.insetPlan(plan, -5), FLOOR, 6),
+      },
     );
   }
   // The apron rail under the worktop, with its screws.
@@ -249,7 +266,8 @@ const bench = [];
       bevel: 1,
       ground: true,
       inner: Ln(edge, { tone: "faint" }),
-      extra: Ln(grain, { tone: "faint" }),
+      // The base's shadow on the worktop: the stand's weight, sitting on the bench.
+      extra: Ln(grain, { tone: "faint" }) + shadow(k.insetPlan(BASE, -3), 0, 5),
     },
   );
 }
@@ -654,10 +672,16 @@ R.put({
   const onFace = (poly, lift = 0) =>
     "M" +
     poly
-      .map(([u, v]) => at([WATCH_FRONT + lift, WATCH_YC + u, v]).map((n) => n.toFixed(2)).join(" "))
+      .map(([u, v]) =>
+        at([WATCH_FRONT + lift, WATCH_YC + u, v])
+          .map((n) => n.toFixed(2))
+          .join(" "),
+      )
       .join("L") +
     "Z";
-  const caseSvg = S(G.prismOf(caseF, casePoly, 0, WATCH.w, P), { tone: "mid" });
+  const caseSvg =
+    shadow({ x: WATCH.x - 20, y: WATCH.y + 2, w: WATCH.w + 22, d: WATCH.d - 4, r: 4 }, 0, 4) +
+    S(G.prismOf(caseF, casePoly, 0, WATCH.w, P), { tone: "mid" });
   const extra =
     Ln(onFace(bezelPoly), { tone: "lo" }) +
     S(G.prismOf(faceF, lcdPoly, 0, 0.6, P), { tone: "hi", className: "pa-lcd", flat: true }) +
@@ -665,18 +689,20 @@ R.put({
     // Three labels under the display (start, lap, reset), as printed rule lines.
     Ln(
       [-11, 0, 11]
-        .map((u) => k.pathOf?.([at([WATCH_FRONT, WATCH_YC + u - 3.5, 18]), at([WATCH_FRONT, WATCH_YC + u + 3.5, 18])]) ??
-          `M${at([WATCH_FRONT, WATCH_YC + u - 3.5, 18]).join(" ")}L${at([WATCH_FRONT, WATCH_YC + u + 3.5, 18]).join(" ")}`)
+        .map(
+          (u) =>
+            k.pathOf?.([
+              at([WATCH_FRONT, WATCH_YC + u - 3.5, 18]),
+              at([WATCH_FRONT, WATCH_YC + u + 3.5, 18]),
+            ]) ??
+            `M${at([WATCH_FRONT, WATCH_YC + u - 3.5, 18]).join(" ")}L${at([WATCH_FRONT, WATCH_YC + u + 3.5, 18]).join(" ")}`,
+        )
         .join(""),
       { tone: "faint", free: true },
     );
-  put(
-    "watch",
-    "watch.case",
-    [WATCH.x + WATCH.w / 2, WATCH_YC, WATCH_H / 2],
-    caseSvg + extra,
-    [A.prism(caseF, casePoly, 0, WATCH.w, { name: "watch.case" })],
-  );
+  put("watch", "watch.case", [WATCH.x + WATCH.w / 2, WATCH_YC, WATCH_H / 2], caseSvg + extra, [
+    A.prism(caseF, casePoly, 0, WATCH.w, { name: "watch.case" }),
+  ]);
   // The fold-out strut behind the case, from its back down to the bench.
   const strutF = G.frameOf([0, WATCH_YC, 0], [0, 1, 0], [-1, 0, 0], [0, 0, 1]);
   const back = -WATCH.x;
@@ -695,12 +721,13 @@ R.put({
     { bias: -1 },
   );
   // Buttons on top: start/stop in the middle, lap and reset beside it.
+  // All three on the flat of the top, inside its rounded shoulders.
   [
-    [WATCH_YC - 13, 3.2],
-    [WATCH_YC, 4],
-    [WATCH_YC + 13, 3.2],
+    [WATCH_YC - 7.6, 2.8],
+    [WATCH_YC, 3.6],
+    [WATCH_YC + 7.6, 2.8],
   ].forEach(([y, r], i) => {
-    const F = ALONG([WATCH.x + WATCH.w / 2, y, WATCH_H - (Math.abs(y - WATCH_YC) > 1 ? 1.2 : 0)], [0, 0, 1]);
+    const F = ALONG([WATCH.x + WATCH.w / 2, y, WATCH_H], [0, 0, 1]);
     disc(
       "watch",
       `watch.button-${i}`,
