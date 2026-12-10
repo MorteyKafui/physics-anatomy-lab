@@ -59,7 +59,9 @@ const TOURS: Record<string, Stops> = {
     ],
     check: [{ stop: "checks", target: '[data-tour="checks"]' }],
     measure: [
+      { stop: "drill", target: '[data-tour="drill"]' },
       { stop: "next", target: "[data-next-reading]" },
+      { stop: "dials", target: '[data-tour="dials"]' },
       { stop: "jockey", target: '[data-tour="jockey"]' },
       { stop: "key", target: '[data-tour="key"]' },
       { stop: "readout", target: '[data-tour="readout"]' },

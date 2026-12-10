@@ -78,3 +78,16 @@ export async function wire(page: Page, leads: [string, string][]) {
     await expect(drawn).toHaveCount(before + 1);
   }
 }
+
+/**
+ * From Check on to Measure, skipping the meter-reading drill that comes before the first reading
+ * (a test about something else does not practise first).
+ */
+export async function continueToMeasure(page: Page) {
+  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  const skip = page.getByRole("button", { name: "Skip the practice" });
+  const bench = page.getByRole("button", { name: /^(Close|Open) the key$/ });
+  await expect(skip.or(bench).first()).toBeVisible();
+  if (await skip.isVisible()) await skip.click();
+  await expect(bench).toBeVisible();
+}

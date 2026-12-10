@@ -1,7 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+  checkDialReading,
   checkLead,
+  meterDrillReadings,
+  ohmsLaw,
+  ohmsLawWorld,
   CORRECT_LEADS,
   nextLead,
   nextOhmsLawReading,
@@ -68,5 +72,42 @@ describe("nextOhmsLawReading: guided measuring in the question's order", () => {
     expect(nextOhmsLawReading([0])).toBe(0.4);
     expect(nextOhmsLawReading([0, 0.4, 0.5])).toBe(0.6);
     expect(nextOhmsLawReading([0, 0.4, 0.5, 0.6, 0.7, 0.8])).toBeUndefined();
+  });
+});
+
+describe("the meter-reading drill", () => {
+  test("its readings are the bench's own, one per place the question sets, to each least count", () => {
+    const world = ohmsLawWorld(424242);
+    const r = meterDrillReadings(world);
+    expect(r).toHaveLength(ohmsLaw.jockeyPositions.length);
+    for (const { current, voltage } of r) {
+      expect(
+        Math.abs(
+          current / world.ammeter.resolution - Math.round(current / world.ammeter.resolution),
+        ),
+      ).toBeLessThan(1e-9);
+      expect(
+        Math.abs(
+          voltage / world.voltmeter.resolution - Math.round(voltage / world.voltmeter.resolution),
+        ),
+      ).toBeLessThan(1e-9);
+      expect(current).toBeGreaterThan(0);
+      expect(current).toBeLessThanOrEqual(world.ammeter.scale![1]);
+    }
+    // Further from P, more current and a lower terminal p.d.
+    expect(r.at(-1)!.current).toBeGreaterThan(r[0]!.current);
+    expect(r.at(-1)!.voltage).toBeLessThan(r[0]!.voltage);
+  });
+  test.each([
+    ["0.62", 0.62, 0.02, "right"],
+    ["0,62 A", 0.62, 0.02, "right"],
+    ["0.6", 0.62, 0.02, "short"],
+    ["0.64", 0.62, 0.02, "wrong"],
+    ["1.9", 1.9, 0.05, "short"],
+    ["1.90", 1.9, 0.05, "right"],
+    ["1.95", 1.9, 0.05, "wrong"],
+    ["", 1.9, 0.05, "empty"],
+  ] as const)("%s for a needle at %d (least count %d) is %s", (answer, shown, res, want) => {
+    expect(checkDialReading(answer, shown, res)).toBe(want);
   });
 });

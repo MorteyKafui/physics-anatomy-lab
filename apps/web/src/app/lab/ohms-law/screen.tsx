@@ -60,12 +60,15 @@ import { useUncertainties } from "../use-uncertainties";
 import { useTable } from "../table-builder";
 import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
+import { useDeviceFlag } from "../drills/use-device-flag";
 import type { OhmsLawWorkProps } from "./work";
 
 // The bench, the part cards and the shelf carry the Anatomy art: each loads the first time a step
 // shows it, so the first screen stays inside the lab's JavaScript budget.
 const BenchStage = lazyPanel(() => import("./bench").then((m) => m.OhmsLawBenchStage));
 const MeterDials = lazyPanel(() => import("./bench").then((m) => m.MeterDials), false);
+// The meter-reading drill, before the first reading only.
+const Drill = lazyPanel(() => import("./drill").then((m) => m.OhmsLawDrill));
 const Meet = lazyPanel(() => import("./meet").then((m) => m.OhmsLawMeet));
 const Shelf = lazyPanel(() => import("./shelf").then((m) => m.OhmsLawShelf));
 // The table, graph and analysis, from Tabulate on.
@@ -117,6 +120,8 @@ export function OhmsLawScreen() {
   const [checked, setChecked] = useState<string>();
   const [over, setOver] = useState(40);
   const [now, setNow] = useState(() => Date.now());
+  // Done or skipped once on this device, the drill is not offered again (as in the pendulum).
+  const [drillDone, markDrillDone] = useDeviceFlag(`drill:lab:${E.id}`);
 
   const bench = useMemo(
     () => (handle ? replay(benchProjection, handle.attempt, handle.events) : undefined),
@@ -362,6 +367,13 @@ export function OhmsLawScreen() {
   const readings = state.readings
     .map(asOhmsLawReading)
     .filter((r): r is OhmsLawReading => r !== undefined);
+  // The meter-reading drill comes before the first reading, unless done or skipped already, or
+  // in an exam.
+  const showDrill =
+    state.mode !== "exam" &&
+    readings.length === 0 &&
+    drillDone === false &&
+    !handle.events.some((e) => e.kind === "ohms-law.drill");
   // Guided measuring: the coach names the next reading, and the button for the next action is lit.
   const plan = nextOhmsLawReading(readings.map((r) => r.pj));
   const target = plan === "none" ? undefined : plan;
@@ -502,6 +514,19 @@ export function OhmsLawScreen() {
           wireLength: E.wire.length,
         }}
         onDone={() => void finishStep()}
+      />
+    </section>
+  ) : measuring && showDrill ? (
+    <section
+      data-tour="drill"
+      className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6"
+    >
+      <Drill
+        world={world}
+        onDone={() => {
+          markDrillDone();
+          void handle.record([{ kind: "ohms-law.drill", data: { done: true } }]);
+        }}
       />
     </section>
   ) : building && !shelfDone ? (

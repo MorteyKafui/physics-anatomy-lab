@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
 import { finish } from "./finish";
-import { DIAGRAM, serious, setPJ, wire } from "./ohms-walk";
+import { continueToMeasure, DIAGRAM, serious, setPJ, wire } from "./ohms-walk";
 
 const OHMS = `${WEB}/lab/ohms-law`;
 
@@ -17,7 +17,7 @@ async function toPlot(page: Page) {
   await page.getByRole("button", { name: "Continue to Build" }).click();
   await wire(page, DIAGRAM);
   await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await continueToMeasure(page);
   await page.getByRole("button", { name: "Close the key" }).click();
   const take = page.getByRole("button", { name: "Take this reading" });
   await take.click();

@@ -172,6 +172,29 @@ export const enGBOhmsLaw = {
     "Your readings, one row each, as the table will have them",
   "experiments.ohms-law.labels.key": "Key to the parts",
   "experiments.ohms-law.workspace.slide": "Slide along the bench",
+  "experiments.ohms-law.drill.text":
+    "Read the ammeter and the voltmeter as you will in the practical: the needles are set where this bench's readings will put them. It is not marked, and you can skip it.",
+  "experiments.ohms-law.drill.ammeter.tab": "Read the ammeter",
+  "experiments.ohms-law.drill.voltmeter.tab": "Read the voltmeter",
+  "experiments.ohms-law.drill.ammeter.name": "ammeter",
+  "experiments.ohms-law.drill.voltmeter.name": "voltmeter",
+  "experiments.ohms-law.drill.ammeter.ask": "What does the ammeter read?",
+  "experiments.ohms-law.drill.voltmeter.ask": "What does the voltmeter read?",
+  "experiments.ohms-law.drill.dialAlt": "The {instrument}'s dial, close up, its needle set to a reading",
+  "experiments.ohms-law.drill.step1":
+    "Find the numbered marks either side of the needle, then count the small divisions from the lower one: each is {least} {unit}.",
+  "experiments.ohms-law.drill.step2":
+    "Look straight down on the needle, so it hides its own reflection in the mirror strip. From the side, it seems to point at the wrong mark.",
+  "experiments.ohms-law.drill.step3":
+    "Write the reading to {places} decimal places: the least count's place.",
+  "experiments.ohms-law.drill.result.right.title": "Right",
+  "experiments.ohms-law.drill.result.right.text": "The needle is at {value} {unit}.",
+  "experiments.ohms-law.drill.result.short.title": "Nearly: one more place",
+  "experiments.ohms-law.drill.result.short.text":
+    "The needle is at {value} {unit}. Write the last place too: the scale reads to {least} {unit}, so leaving it off says less than you saw.",
+  "experiments.ohms-law.drill.result.wrong.title": "Not quite",
+  "experiments.ohms-law.drill.result.wrong.text":
+    "The needle is at {value} {unit}. Start from the numbered mark below it and count the divisions, {least} {unit} each.",
   "experiments.ohms-law.measure.dialAmmeter": "The ammeter's dial, close up: read I to {least} A",
   "experiments.ohms-law.measure.dialVoltmeter":
     "The voltmeter's dial, close up: read V to {least} V",

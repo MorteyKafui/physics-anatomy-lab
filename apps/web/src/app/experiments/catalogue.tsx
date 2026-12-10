@@ -11,7 +11,10 @@ import {
   methodOfMixtures,
   MIXTURES_PROCEDURE_RULES,
   mixturesPeak,
+  correctBench,
+  CORRECT_LEADS,
   ohmsLaw,
+  trueReadings,
   ohmsLawWorld,
   PENDULUM_PARTS,
   PINS_PROCEDURE_RULES,
@@ -31,9 +34,10 @@ import "@pa/i18n/ohms-law-pages";
 import { SIMULATIONS, simulationHref } from "../_landing/simulations";
 import { imageDistance, periodExact, periodSmallAngle } from "@pa/physics";
 import { topicHue, type Topic } from "@pa/ui";
-import { CircuitStage, LensStage, MixturesStage } from "@pa/ui/illustrations/landing-cards";
+import { LensStage, MixturesStage } from "@pa/ui/illustrations/landing-cards";
 import { PENDULUM_CARD_VIEWBOX } from "@pa/apparatus";
 
+import { OhmsLawCardFigure } from "./ohms-law-figure";
 import { PendulumFigure } from "./pendulum-figure";
 import { HotSolidStage, PinsStage } from "@pa/ui/illustrations/practicals-figures";
 import type { ReactNode } from "react";
@@ -128,6 +132,29 @@ function pendulumDrawing() {
   );
 }
 
+/** The Ohm's law bench's size in its own units (figures/ohms-law/build.mjs). */
+const OHMS_ART = { width: 640, height: 366 };
+
+/**
+ * The Ohm's law bench as the lab draws it (packages/apparatus, the Anatomy kit): wired as the
+ * diagram, the key open, the voltmeter reading the cells' emf from the lab's own model.
+ */
+function ohmsLawBench(place: { x: number; y: number; width: number; height: number }) {
+  const world = ohmsLawWorld(CARD_SEED);
+  const r = trueReadings(world, correctBench(undefined, false));
+  const volts = r.ok ? r.voltage / world.voltmeter.scale![1] : 0;
+  return (
+    <OhmsLawCardFigure
+      leads={CORRECT_LEADS}
+      keyClosed={false}
+      jockey={{ at: 0.6, pressed: false }}
+      voltmeter={volts}
+      viewBox={`0 0 ${OHMS_ART.width} ${OHMS_ART.height}`}
+      place={place}
+    />
+  );
+}
+
 function entries(): Entry[] {
   const pendulumRules = [...TIMING_RULES, ...ASSEMBLY_RULES];
   const swing = (simplePendulum.amplitudeDeg * Math.PI) / 180;
@@ -194,9 +221,17 @@ function entries(): Entry[] {
       catches: PROCEDURE_RULES.map((r) => phrase(r.id)),
       rules: ids(PROCEDURE_RULES),
       model: card("ohms-law"),
-      drawing: () => <CircuitStage />,
+      drawing: () => {
+        // Fitted to the experiment page's 300 × 228 frame, centred.
+        const h = (300 * OHMS_ART.height) / OHMS_ART.width;
+        return ohmsLawBench({ x: 0, y: (228 - h) / 2, width: 300, height: h });
+      },
       card: {
-        figure: stage(() => <CircuitStage />),
+        figure: {
+          viewBox: `0 0 ${OHMS_ART.width} ${OHMS_ART.height}`,
+          width: "100%",
+          draw: () => ohmsLawBench({ x: 0, y: 0, ...OHMS_ART }),
+        },
         badge: badge(ohmsLaw.id, world.emf.toFixed(2)),
       },
     },

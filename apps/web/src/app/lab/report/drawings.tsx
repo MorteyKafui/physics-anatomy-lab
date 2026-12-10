@@ -4,8 +4,8 @@ import {
   BENCH_VIEWBOX,
   Calorimeter,
   HotSolidBench,
-  CIRCUIT_FIGURE,
-  CircuitBench,
+  OHMS_LAW_VIEWBOX,
+  OhmsLawFigure,
   OPTICAL_VIEWBOX,
   OpticalBench,
   PendulumBench,
@@ -28,7 +28,7 @@ export const BENCH_SIZE = {
 };
 export const CIRCUIT_SIZE = {
   width: 440,
-  height: (440 * CIRCUIT_FIGURE.height) / CIRCUIT_FIGURE.width,
+  height: (440 * OHMS_LAW_VIEWBOX.height) / OHMS_LAW_VIEWBOX.width,
 };
 export const OPTICAL_SIZE = {
   width: 440,
@@ -126,14 +126,14 @@ export function BenchDrawing({
             image={d.image}
           />
         ) : (
-          <CircuitBench
+          <OhmsLawFigure
             leads={d.leads}
             keyClosed={false}
             jockey={d.jockey}
             wireLength={d.wireLength}
             ammeter={0}
             voltmeter={0}
-            figure
+            place={{ x: 0, y: 0, ...CIRCUIT_SIZE }}
           />
         )}
       </svg>

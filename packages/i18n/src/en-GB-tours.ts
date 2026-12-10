@@ -31,6 +31,12 @@ export const enGBTours = {
   "tour.ohms-law.check.checks.title": "Check the circuit",
   "tour.ohms-law.check.checks.text":
     "The circuit is compared with the diagram. If anything is wrong, the terminals to look at are lit and you can go back to wiring.",
+  "tour.ohms-law.measure.drill.title": "Practise reading the meters",
+  "tour.ohms-law.measure.drill.text":
+    "Before your first reading, read a few needles at the readings this bench will give. It is not marked; skip it if you know how.",
+  "tour.ohms-law.measure.dials.title": "Read the dials close up",
+  "tour.ohms-law.measure.dials.text":
+    "These are the meters on the bench, drawn large. Read I and V from the needles, to a division, as you would in the lab.",
   "tour.ohms-law.measure.next.title": "Your next reading",
   "tour.ohms-law.measure.next.text":
     "The coach names the next reading: first with the jockey off the wire, then at each place along the wire the question sets. The button to press next is outlined.",

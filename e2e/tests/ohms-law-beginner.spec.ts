@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
-import { DIAGRAM, serious, wire } from "./ohms-walk";
+import { continueToMeasure, DIAGRAM, serious, wire } from "./ohms-walk";
 
 /**
  * The bar for the lab (docs/planning/lab-overhaul-plan.md), for Ohm's law: someone who knows no
@@ -24,6 +24,7 @@ const GO_ON = [
   "Next part",
   "Got it: on to Predict",
   "Start wiring",
+  "Done, take the readings",
   "Standard",
   "Fill in my readings",
   "Carry on as it is",
@@ -184,7 +185,7 @@ test("a meter joined backwards is safe: its needle kicks back and the coach puts
   );
   await page.getByRole("button", { name: "Finish building" }).click();
   await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await continueToMeasure(page);
   await page.getByRole("button", { name: "Close the key" }).click();
   const card = page.locator('[data-backwards="voltmeter"]');
   await expect(card.getByText("The voltmeter is the wrong way round")).toBeVisible();
