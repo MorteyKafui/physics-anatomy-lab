@@ -32,7 +32,7 @@ function SonometerStill() {
           src="/simulations/vibrating-string.webp"
           alt={t("landing.sim.vibrating-string.alt")}
           width={1448}
-          height={539}
+          height={587}
           loading="lazy"
           decoding="async"
           className="block h-auto w-full bg-[var(--pa-ink-900)]"
