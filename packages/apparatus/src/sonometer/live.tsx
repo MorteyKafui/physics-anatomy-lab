@@ -479,8 +479,15 @@ export function SonometerFigure(props: SonometerFigureProps) {
       cancelAnimationFrame(S.frame);
       S.frame = 0;
       overlay.remove();
-      // Put the moving parts back where they were, so a remount starts from the same drawing.
-      for (const [it, parent, next] of homes) parent?.insertBefore(it, next);
+      // Put the moving parts back where they were, so a remount starts from the same drawing. Last
+      // first: a part's recorded neighbour may be another moving part, which is then already home.
+      // A neighbour found anywhere else (the drawing changed) leaves the part at the end instead of
+      // throwing, which React's development double mount hit on every visit.
+      for (const [it, parent, next] of [...homes].reverse()) {
+        if (!parent) continue;
+        if (next && next.parentNode === parent) parent.insertBefore(it, next);
+        else parent.appendChild(it);
+      }
       top.remove();
     };
   }, []);
