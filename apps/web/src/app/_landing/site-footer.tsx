@@ -4,6 +4,7 @@ import "@pa/i18n/landing";
 import Link from "next/link";
 
 import { GlowWord } from "./glow-word";
+import { SIMULATIONS_HREF } from "./simulations";
 
 /**
  * The one footer on every public page (the landing page, the practicals, the simulations, about
@@ -18,8 +19,10 @@ export function SiteFooter() {
     >
       <div className="mx-auto flex max-w-[1280px] flex-wrap justify-between gap-4 px-8 pt-12 text-sm max-[520px]:px-4">
         <span>{t("practicals.footer.made", { year: new Date().getFullYear() })}</span>
-        <span className="flex gap-5">
+        <span className="flex flex-wrap gap-x-5 gap-y-2">
           {[
+            { href: "/experiments", label: t("landing.nav.practicals") },
+            { href: SIMULATIONS_HREF, label: t("landing.nav.simulations") },
             { href: "/about", label: t("landing.nav.about") },
             { href: "/terms", label: t("landing.footer.terms") },
             { href: "/privacy", label: t("landing.footer.privacy") },
