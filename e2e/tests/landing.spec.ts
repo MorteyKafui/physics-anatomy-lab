@@ -34,7 +34,7 @@ test("the hero: the headline, its action, and the live slits behind it", async (
 
   // Where it goes; the link test below checks that every page linked from here answers.
   await expect(
-    page.locator("#top").getByRole("link", { name: "Browse the practicals" }),
+    page.locator("#top").getByRole("link", { name: "Browse the experiments" }),
   ).toHaveAttribute("href", "/experiments");
   await expect(
     page.locator("#top").getByRole("link", { name: "Explore the simulations" }),

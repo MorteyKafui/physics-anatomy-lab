@@ -33,6 +33,9 @@ request that introduces it.
 ## The lab
 
 - **Experiment.** One practical, such as the simple pendulum. Defined in `packages/experiments`.
+  On screen the area that lists them is called **Experiments** (the header, the page at
+  `/experiments`, the footer), beside **Simulations** (Mortey, 11 December 2026). Inside a lab,
+  and in the plan, the work a student does is still "the practical".
 - **Simulation.** A free, unmarked exploration of one piece of physics on real apparatus, such as the
   vibrating string on a sonometer: sliders, layers that show the hidden physics, live readouts and
   sound, but no steps, coach or report. Simulations are the app's second area, beside the practicals

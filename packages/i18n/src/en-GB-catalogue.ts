@@ -6,7 +6,7 @@
  * rule 1). Copy follows AGENTS.md rule 6.
  */
 export const enGBCatalogue = {
-  "catalogue.title": "Practicals",
+  "catalogue.title": "Experiments",
   "catalogue.lede":
     "Six labs from the WASSCE and university practical lists, each running the real equations. Open one and start: no sign-up.",
   "catalogue.label": "Every experiment",
@@ -136,8 +136,8 @@ export const enGBCatalogue = {
   // with a reading the lab's own model gives (AGENTS.md rule 1).
   "practicals.filter": "Filter by topic",
   "practicals.all": "All",
-  "practicals.label": "Every practical",
-  "practicals.soon": "Practicals for {topic} are coming soon.",
+  "practicals.label": "Every experiment",
+  "practicals.soon": "Experiments for {topic} are coming soon.",
   "practicals.apparatus": "Apparatus:",
   "practicals.open": "Open the lab",
   "practicals.readMore": "Read more",
@@ -161,7 +161,7 @@ export const enGBCatalogue = {
   "practicals.figure.method-of-mixtures-solid":
     "A solid on a thread lifted from a beaker of boiling water on a tripod, on its way to a lagged calorimeter with a thermometer and stirrer.",
   "practicals.nav.main": "Main",
-  "practicals.nav.practicals": "Practicals",
+  "practicals.nav.practicals": "Experiments",
   "practicals.nav.simulations": "Simulations",
   "practicals.nav.about": "About",
   "practicals.footer.made": "© {year} Physics Anatomy.",
