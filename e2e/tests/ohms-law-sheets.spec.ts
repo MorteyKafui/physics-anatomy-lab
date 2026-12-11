@@ -29,6 +29,8 @@ const pages = (raw: string) => (raw.match(/\/Type \/Page\b(?!s)/g) ?? []).length
 
 test("the Ohm's law lab's explanation links to its print sheets", async ({ page }) => {
   await page.goto(OHMS);
+  // The part cards load just after the page; wait for them, as a student would.
+  await expect(page.getByRole("heading", { name: "The apparatus, part by part" })).toBeVisible();
   await page.getByRole("tab", { name: "Explanation" }).click();
   await page.getByRole("link", { name: "Print sheets for this experiment" }).click();
   await expect(page).toHaveURL(SHEETS);

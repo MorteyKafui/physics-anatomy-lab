@@ -27,6 +27,8 @@ test("the Ohm's law lab offers its exam, which starts with the question and runs
   page,
 }) => {
   await page.goto(OHMS);
+  // The part cards load just after the page; wait for them, as a student would.
+  await expect(page.getByRole("heading", { name: "The apparatus, part by part" })).toBeVisible();
   await page.getByRole("tab", { name: "Explanation" }).click();
   await page.getByRole("link", { name: "Try it as an exam" }).click();
   await expect(page).toHaveURL(EXAM);

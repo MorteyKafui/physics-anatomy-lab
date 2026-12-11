@@ -503,7 +503,10 @@ export function OhmsLawScreen() {
   ) : state.step === "question" ? (
     <section
       data-tour="meet"
-      className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6"
+      // On a phone the panel stands under the part cards, which load just after the page: their
+      // space is kept from the start (about their height there), so the panel does not jump down
+      // under a finger as they arrive.
+      className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 max-md:min-h-[1350px] md:p-6"
     >
       <Meet
         params={{
