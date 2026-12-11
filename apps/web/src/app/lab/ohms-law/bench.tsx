@@ -133,8 +133,16 @@ export function OhmsLawBenchStage({
         <div
           ref={scroller}
           data-workspace
+          // When it slides, the keyboard can slide it too: focus it and use the arrow keys.
+          {...(slide.max > 0
+            ? {
+                tabIndex: 0,
+                role: "region",
+                "aria-label": t("experiments.ohms-law.workspace.label"),
+              }
+            : {})}
           onScroll={measure}
-          className="w-full touch-pan-x touch-pan-y overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:thin]"
+          className="w-full touch-pan-x touch-pan-y overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring overscroll-x-contain scroll-smooth [scrollbar-width:thin]"
         >
           <div
             ref={box}

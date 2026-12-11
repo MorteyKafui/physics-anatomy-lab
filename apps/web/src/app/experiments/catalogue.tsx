@@ -35,7 +35,7 @@ import { SIMULATIONS, simulationHref } from "../_landing/simulations";
 import { imageDistance, periodExact, periodSmallAngle } from "@pa/physics";
 import { topicHue, type Topic } from "@pa/ui";
 import { LensStage, MixturesStage } from "@pa/ui/illustrations/landing-cards";
-import { PENDULUM_CARD_VIEWBOX } from "@pa/apparatus";
+import { BENCH_VIEWBOX } from "@pa/apparatus";
 
 import { OhmsLawCardFigure } from "./ohms-law-figure";
 import { PendulumFigure } from "./pendulum-figure";
@@ -97,7 +97,9 @@ const card = (id: string, params: Record<string, string | number> = {}) => ({
 });
 const cm = (m: number) => (m * 100).toFixed(m * 100 < 1 ? 1 : 0);
 
-const CROP = PENDULUM_CARD_VIEWBOX;
+// The whole apparatus, the bench down to its feet, as the Ohm's law card shows its whole bench:
+// nothing cut off and nothing faded (Mortey, 10 December 2026).
+const CROP = { x: 0, y: 0, ...BENCH_VIEWBOX };
 const cropBox = `${CROP.x} ${CROP.y} ${CROP.width} ${CROP.height}`;
 
 /**
@@ -117,6 +119,7 @@ function pendulumDrawing() {
           viewBox={cropBox}
           rule={false}
           place={{ x: 0, y: 0, width, height }}
+          fade={false}
         />
       </g>
       <g transform="translate(110 0) scale(0.62)">
@@ -202,6 +205,7 @@ function entries(): Entry[] {
                 viewBox={cropBox}
                 rule={false}
                 place={{ x: CROP.x, y: CROP.y, width: CROP.width, height: CROP.height }}
+                fade={false}
               />
             </g>
           ),

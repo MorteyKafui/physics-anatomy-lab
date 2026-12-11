@@ -20,7 +20,7 @@ const focus =
 
 /**
  * One practical's card, kept simple: its figure, its title and its aim. The whole card opens the
- * lab (the title's link stretches over it); "About this practical", drawn above that link, opens
+ * lab (the title's link stretches over it); "Read more", drawn above that link, opens
  * the practical's own page (its aim, apparatus, print sheets, model check and exam).
  */
 function PracticalCard({ e }: { e: Entry }) {
@@ -67,10 +67,10 @@ function PracticalCard({ e }: { e: Entry }) {
         <Link
           prefetch={false}
           href={page(e.id)}
-          aria-label={t("practicals.aboutLabel", { title: e.title })}
+          aria-label={t("practicals.readMoreLabel", { title: e.title })}
           className={`relative z-10 mt-auto inline-flex min-h-6 items-center self-start text-sm font-medium text-[var(--pa-on-paper)] underline underline-offset-[3px] hover:no-underline ${focus}`}
         >
-          {t("practicals.about")}
+          {t("practicals.readMore")}
         </Link>
       </div>
     </article>

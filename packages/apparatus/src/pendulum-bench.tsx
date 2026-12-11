@@ -85,6 +85,8 @@ export interface PendulumBenchProps {
   apart?: number;
   /** Where to place the figure inside another drawing (a nested svg), in that drawing's units. */
   place?: { x: number; y: number; width: number; height: number };
+  /** Placed and cropped short of the floor, fade out at the foot (the default) rather than stop. */
+  fade?: boolean;
 }
 
 export const BENCH_VIEWBOX = { width: PENDULUM_ART.width, height: PENDULUM_ART.height };
@@ -252,6 +254,7 @@ export function PendulumBench({
   place,
   layer = "all",
   apart = 0,
+  fade = true,
 }: PendulumBenchProps) {
   const exploded = apart > 0;
   const offsetOf = (part: string) => explodeOffset(part, apart);
@@ -341,7 +344,7 @@ export function PendulumBench({
               width: place.width,
               height: place.height,
               overflow: "hidden",
-              maskImage: "linear-gradient(to bottom, black 80%, transparent)",
+              ...(fade ? { maskImage: "linear-gradient(to bottom, black 80%, transparent)" } : {}),
             },
           }
         : {})}

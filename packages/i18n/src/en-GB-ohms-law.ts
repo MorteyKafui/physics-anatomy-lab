@@ -172,6 +172,7 @@ export const enGBOhmsLaw = {
     "Your readings, one row each, as the table will have them",
   "experiments.ohms-law.labels.key": "Key to the parts",
   "experiments.ohms-law.workspace.slide": "Slide along the bench",
+  "experiments.ohms-law.workspace.label": "The bench: slide along it with the arrow keys",
   "experiments.ohms-law.drill.text":
     "Read the ammeter and the voltmeter as you will in the practical: the needles are set where this bench's readings will put them. It is not marked, and you can skip it.",
   "experiments.ohms-law.drill.ammeter.tab": "Read the ammeter",
@@ -180,7 +181,8 @@ export const enGBOhmsLaw = {
   "experiments.ohms-law.drill.voltmeter.name": "voltmeter",
   "experiments.ohms-law.drill.ammeter.ask": "What does the ammeter read?",
   "experiments.ohms-law.drill.voltmeter.ask": "What does the voltmeter read?",
-  "experiments.ohms-law.drill.dialAlt": "The {instrument}'s dial, close up, its needle set to a reading",
+  "experiments.ohms-law.drill.dialAlt":
+    "The {instrument}'s dial, close up, its needle set to a reading",
   "experiments.ohms-law.drill.step1":
     "Find the numbered marks either side of the needle, then count the small divisions from the lower one: each is {least} {unit}.",
   "experiments.ohms-law.drill.step2":

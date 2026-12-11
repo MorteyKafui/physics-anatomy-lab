@@ -111,13 +111,6 @@ export const enGBSimulations = {
   "page.open": "Open the simulation",
   "page.next": "Coming next",
   "page.nextNote": "Its model and apparatus are ready; the simulation is being built.",
-  "page.explore.title": "Simulations: explore",
-  "page.explore.text":
-    "Move anything, as far as it goes. Turn on layers to see what your eyes can't: the standing wave on a wire, the air moving in a tube. Hear every change. Nothing is marked.",
-  "page.perform.title": "Practicals: perform",
-  "page.perform.text":
-    "Build the apparatus, take readings, then tabulate, plot and report the way the WASSCE marks it, with a coach at every step.",
-  "page.perform.link": "See the practicals",
   "page.card.vibrating-string.text":
     "Pull a wire tighter and its note rises. Find out by how much, and see the standing wave that makes the sound.",
   "page.card.vibrating-string.change": "the load, the length, the wire, the tuning fork",
