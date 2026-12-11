@@ -82,7 +82,7 @@ test("a topic in the address opens the practicals on that topic", async ({ page 
   ).toHaveCount(2);
 });
 
-test("the header's topic menus list each topic's practicals", async ({ page, isMobile }) => {
+test("the header's topic menus list each topic's experiments", async ({ page, isMobile }) => {
   test.skip(isMobile, "below 1024px the topics are in the menu");
   await page.goto(`${WEB}/experiments`);
   const topics = page.getByRole("navigation", { name: "Experiments by topic" });
@@ -91,7 +91,7 @@ test("the header's topic menus list each topic's practicals", async ({ page, isM
   await expect(
     topics.getByRole("link", { name: "The method of mixtures", exact: true }),
   ).toHaveAttribute("href", "/lab/method-of-mixtures");
-  await topics.getByRole("link", { name: "All heat practicals" }).click();
+  await topics.getByRole("link", { name: "All heat experiments" }).click();
   await expect(page).toHaveURL(`${WEB}/experiments?topic=heat`);
   await topics.getByRole("button", { name: "Modern physics" }).click();
   await expect(topics.getByText("Coming soon").filter({ visible: true })).toHaveCount(1);
