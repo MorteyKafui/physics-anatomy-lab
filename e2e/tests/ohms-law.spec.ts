@@ -255,3 +255,29 @@ test("before the first reading, the student practises reading the dials", async 
   await expect(page.getByRole("button", { name: "Close the key" })).toBeVisible();
   await expect(drill).toHaveCount(0);
 });
+
+test("the coach's card for a wrong lead never covers a terminal: the next lead can always be joined", async ({
+  page,
+}, info) => {
+  test.skip(
+    info.project.name === "phone",
+    "On a phone the bench slides; terminals off screen are not hit",
+  );
+  await toBuild(page);
+  await wire(page, [["R.2", "A-"]]);
+  await expect(page.locator("[data-bench-coach]")).toBeVisible();
+  const covered = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>("[data-terminal-button]")]
+      .filter((b) => {
+        const r = b.getBoundingClientRect();
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return top !== null && top !== b && !b.contains(top) && !!top.closest("[data-bench-coach]");
+      })
+      .map((b) => b.dataset.terminalButton),
+  );
+  expect(covered).toEqual([]);
+  // The next lead goes on while the coach's card is still showing.
+  await terminal(page, "jockey").click();
+  await terminal(page, "wire.P").click();
+  await expect(page.locator('[data-lead="jockey~wire.P"]')).toHaveCount(1);
+});

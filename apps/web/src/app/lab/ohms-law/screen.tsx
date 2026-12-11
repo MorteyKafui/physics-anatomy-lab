@@ -82,6 +82,9 @@ const PreciseControl = lazyPanel(
 );
 
 const E = ohmsLaw;
+/** Brings an element that has just appeared into view (one function, so React calls it on mount only). */
+const reveal = (el: HTMLElement | null) =>
+  el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 const sameLead = (l: Lead, m: Lead) =>
   (l[0] === m[0] && l[1] === m[1]) || (l[0] === m[1] && l[1] === m[0]);
 /** Each meter's two leads swapped over: the fix for a meter joined backwards. */
@@ -552,13 +555,52 @@ export function OhmsLawScreen() {
           {measuring ? t(`${P}.measure.title`) : building ? t(`${P}.build.title`) : t(`${P}.title`)}
         </span>
       </div>
-      {/* The coach on the bench (LabCoach board): a wrong action is marked at once, with the
-          reason beside the apparatus. */}
+      {/* While measuring, the dials' close-ups stand beside the bench on a wide screen and under
+          it on a narrow one, so the readings are always in view with the apparatus. */}
+      <div className="flex w-full flex-col items-center gap-4 2xl:flex-row 2xl:items-start 2xl:justify-center">
+        <BenchStage
+          figure={{
+            leads: bench.leads,
+            keyClosed,
+            jockey,
+            wireLength: world.wireLength,
+            ammeter: meters ? meters.ammeter.shown / world.ammeter.scale![1] : 0,
+            voltmeter: meters ? meters.voltmeter.shown / world.voltmeter.scale![1] : 0,
+            lit,
+            wrong: wrongNow.length ? [...new Set(wrongNow.flat())] : wrong,
+            wrongLeads: wrongNow,
+            ghostLeads:
+              shown && !from && !bench.leads.some((l) => sameLead(l, shown)) ? [shown] : [],
+            parts: onBench,
+            ...(labels ? { letters: Object.fromEntries(onBench.map((p) => [p, LETTERS[p]])) } : {}),
+            label: description,
+          }}
+          wiring={building}
+          // While measuring, the readings (and on a narrower screen the dials) sit under it.
+          reserve={measuring ? 470 : 250}
+          chosen={from}
+          cue={cueTerminal}
+          onChoose={choose}
+          onJoin={(a, b) => void join(a, b)}
+          onCancel={() => setFrom(undefined)}
+        />
+        {measuring && (
+          <MeterDials
+            className="2xl:w-64 2xl:grid-cols-1"
+            ammeter={meters ? meters.ammeter.shown / world.ammeter.scale![1] : 0}
+            voltmeter={meters ? meters.voltmeter.shown / world.voltmeter.scale![1] : 0}
+            captions={{
+              ammeter: t(`${P}.measure.dialAmmeter`, { least: world.ammeter.resolution }),
+              voltmeter: t(`${P}.measure.dialVoltmeter`, { least: world.voltmeter.resolution }),
+            }}
+          />
+        )}
+      </div>
+      {/* The coach at the bench (LabCoach board): a wrong action is marked at once, with the
+          reason right under the apparatus, never over it: on top of the bench it would cover the
+          terminals the student must use next. It slides into view when it appears. */}
       {(benchAdvice.length > 0 || backwards.length > 0) && (
-        <div
-          data-bench-coach
-          className="z-20 flex w-full max-w-xl flex-col gap-3 md:absolute md:right-6 md:bottom-6 md:max-w-sm"
-        >
+        <div data-bench-coach ref={reveal} className="flex w-full max-w-xl flex-col gap-3">
           {benchAdvice.map((a) => (
             <div
               key={a.finding.rule}
@@ -642,47 +684,6 @@ export function OhmsLawScreen() {
           })}
         </div>
       )}
-      {/* While measuring, the dials' close-ups stand beside the bench on a wide screen and under
-          it on a narrow one, so the readings are always in view with the apparatus. */}
-      <div className="flex w-full flex-col items-center gap-4 2xl:flex-row 2xl:items-start 2xl:justify-center">
-        <BenchStage
-          figure={{
-            leads: bench.leads,
-            keyClosed,
-            jockey,
-            wireLength: world.wireLength,
-            ammeter: meters ? meters.ammeter.shown / world.ammeter.scale![1] : 0,
-            voltmeter: meters ? meters.voltmeter.shown / world.voltmeter.scale![1] : 0,
-            lit,
-            wrong: wrongNow.length ? [...new Set(wrongNow.flat())] : wrong,
-            wrongLeads: wrongNow,
-            ghostLeads:
-              shown && !from && !bench.leads.some((l) => sameLead(l, shown)) ? [shown] : [],
-            parts: onBench,
-            ...(labels ? { letters: Object.fromEntries(onBench.map((p) => [p, LETTERS[p]])) } : {}),
-            label: description,
-          }}
-          wiring={building}
-          // While measuring, the readings (and on a narrower screen the dials) sit under it.
-          reserve={measuring ? 470 : 250}
-          chosen={from}
-          cue={cueTerminal}
-          onChoose={choose}
-          onJoin={(a, b) => void join(a, b)}
-          onCancel={() => setFrom(undefined)}
-        />
-        {measuring && (
-          <MeterDials
-            className="2xl:w-64 2xl:grid-cols-1"
-            ammeter={meters ? meters.ammeter.shown / world.ammeter.scale![1] : 0}
-            voltmeter={meters ? meters.voltmeter.shown / world.voltmeter.scale![1] : 0}
-            captions={{
-              ammeter: t(`${P}.measure.dialAmmeter`, { least: world.ammeter.resolution }),
-              voltmeter: t(`${P}.measure.dialVoltmeter`, { least: world.voltmeter.resolution }),
-            }}
-          />
-        )}
-      </div>
       {labels && (
         <figure
           aria-label={t(`${P}.labels.key`)}
