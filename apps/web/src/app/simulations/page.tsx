@@ -88,12 +88,11 @@ export default function SimulationsPage() {
       <div className="mx-auto flex max-w-[1280px] flex-col gap-8 px-8 pb-[104px] pt-[72px] max-[520px]:px-4 max-[520px]:pt-12">
         <TopicFilter
           intro={
-            <div className="flex max-w-[640px] flex-col gap-3.5">
-              <h1 className="m-0 font-display text-[clamp(44px,6vw,80px)] font-extrabold leading-[0.92] tracking-[-0.035em]">
-                {t("page.title")}
-              </h1>
-              <p className="m-0 text-[19px] text-[var(--pa-on-paper-muted)]">{t("page.lede")}</p>
-            </div>
+            // The heading alone, as on the Practicals page (Mortey, 10 December 2026); the
+            // sentence that stood under it is the page's description for search engines.
+            <h1 className="m-0 font-display text-[clamp(44px,6vw,80px)] font-extrabold leading-[0.92] tracking-[-0.035em]">
+              {t("page.title")}
+            </h1>
           }
           cards={CARDS.map((card) => ({
             id: card.id,
@@ -101,32 +100,6 @@ export default function SimulationsPage() {
             node: <SimulationCard card={card} />,
           }))}
         />
-        <section
-          aria-label={`${t("page.explore.title")}, ${t("page.perform.title")}`}
-          className="grid grid-cols-2 gap-7 border-t border-[var(--pa-paper-line)] pt-8 max-[820px]:grid-cols-1"
-        >
-          <div>
-            <h2 className="m-0 mb-2 font-display text-[26px] font-bold leading-[1.15]">
-              {t("page.explore.title")}
-            </h2>
-            <p className="m-0 text-[var(--pa-on-paper-muted)]">{t("page.explore.text")}</p>
-          </div>
-          <div>
-            <h2 className="m-0 mb-2 font-display text-[26px] font-bold leading-[1.15]">
-              {t("page.perform.title")}
-            </h2>
-            <p className="m-0 text-[var(--pa-on-paper-muted)]">
-              {t("page.perform.text")}{" "}
-              <Link
-                prefetch={false}
-                href="/experiments"
-                className={`text-[var(--pa-on-paper)] underline underline-offset-4 ${focus}`}
-              >
-                {t("page.perform.link")}
-              </Link>
-            </p>
-          </div>
-        </section>
       </div>
     </SiteFrame>
   );

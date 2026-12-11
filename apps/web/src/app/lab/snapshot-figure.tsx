@@ -7,8 +7,8 @@ import {
   CALORIMETER_VIEWBOX,
   HOT_SOLID_VIEWBOX,
   HotSolidBench,
-  CIRCUIT_FIGURE,
-  CircuitBench,
+  OHMS_LAW_VIEWBOX,
+  OhmsLawFigure,
   OPTICAL_VIEWBOX,
   OpticalBench,
   PendulumBench,
@@ -389,18 +389,17 @@ export function SnapshotSheet({
       {d.kind === "circuit" && (
         <svg
           x={PAD + 20}
-          y={TOP + (boxH - ((boxW - 40) * CIRCUIT_FIGURE.height) / CIRCUIT_FIGURE.width) / 2}
+          y={TOP + (boxH - ((boxW - 40) * OHMS_LAW_VIEWBOX.height) / OHMS_LAW_VIEWBOX.width) / 2}
           width={boxW - 40}
-          height={((boxW - 40) * CIRCUIT_FIGURE.height) / CIRCUIT_FIGURE.width}
+          height={((boxW - 40) * OHMS_LAW_VIEWBOX.height) / OHMS_LAW_VIEWBOX.width}
         >
-          <CircuitBench
+          <OhmsLawFigure
             leads={d.leads}
             keyClosed={false}
             jockey={d.jockey}
             wireLength={d.wireLength}
             ammeter={0}
             voltmeter={0}
-            figure
           />
         </svg>
       )}

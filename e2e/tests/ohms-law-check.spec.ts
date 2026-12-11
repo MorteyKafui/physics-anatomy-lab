@@ -43,6 +43,8 @@ async function bringIn(page: Page, text: string) {
 
 test("the Ohm's law lab links to its model check", async ({ page }) => {
   await page.goto(LAB);
+  // The part cards load just after the page; wait for them, as a student would.
+  await expect(page.getByRole("heading", { name: "The apparatus, part by part" })).toBeVisible();
   await page.getByRole("tab", { name: "Explanation" }).click();
   await page.getByRole("link", { name: "Check your own lab readings" }).click();
   await expect(page).toHaveURL(CHECK);

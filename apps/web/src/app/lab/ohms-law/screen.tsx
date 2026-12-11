@@ -60,11 +60,15 @@ import { useUncertainties } from "../use-uncertainties";
 import { useTable } from "../table-builder";
 import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
+import { useDeviceFlag } from "../drills/use-device-flag";
 import type { OhmsLawWorkProps } from "./work";
 
 // The bench, the part cards and the shelf carry the Anatomy art: each loads the first time a step
 // shows it, so the first screen stays inside the lab's JavaScript budget.
 const BenchStage = lazyPanel(() => import("./bench").then((m) => m.OhmsLawBenchStage));
+const MeterDials = lazyPanel(() => import("./bench").then((m) => m.MeterDials), false);
+// The meter-reading drill, before the first reading only.
+const Drill = lazyPanel(() => import("./drill").then((m) => m.OhmsLawDrill));
 const Meet = lazyPanel(() => import("./meet").then((m) => m.OhmsLawMeet));
 const Shelf = lazyPanel(() => import("./shelf").then((m) => m.OhmsLawShelf));
 // The table, graph and analysis, from Tabulate on.
@@ -78,6 +82,9 @@ const PreciseControl = lazyPanel(
 );
 
 const E = ohmsLaw;
+/** Brings an element that has just appeared into view (one function, so React calls it on mount only). */
+const reveal = (el: HTMLElement | null) =>
+  el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 const sameLead = (l: Lead, m: Lead) =>
   (l[0] === m[0] && l[1] === m[1]) || (l[0] === m[1] && l[1] === m[0]);
 /** Each meter's two leads swapped over: the fix for a meter joined backwards. */
@@ -116,6 +123,8 @@ export function OhmsLawScreen() {
   const [checked, setChecked] = useState<string>();
   const [over, setOver] = useState(40);
   const [now, setNow] = useState(() => Date.now());
+  // Done or skipped once on this device, the drill is not offered again (as in the pendulum).
+  const [drillDone, markDrillDone] = useDeviceFlag(`drill:lab:${E.id}`);
 
   const bench = useMemo(
     () => (handle ? replay(benchProjection, handle.attempt, handle.events) : undefined),
@@ -361,6 +370,13 @@ export function OhmsLawScreen() {
   const readings = state.readings
     .map(asOhmsLawReading)
     .filter((r): r is OhmsLawReading => r !== undefined);
+  // The meter-reading drill comes before the first reading, unless done or skipped already, or
+  // in an exam.
+  const showDrill =
+    state.mode !== "exam" &&
+    readings.length === 0 &&
+    drillDone === false &&
+    !handle.events.some((e) => e.kind === "ohms-law.drill");
   // Guided measuring: the coach names the next reading, and the button for the next action is lit.
   const plan = nextOhmsLawReading(readings.map((r) => r.pj));
   const target = plan === "none" ? undefined : plan;
@@ -487,7 +503,10 @@ export function OhmsLawScreen() {
   ) : state.step === "question" ? (
     <section
       data-tour="meet"
-      className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6"
+      // On a phone the panel stands under the part cards, which load just after the page: their
+      // space is kept from the start (about their height there), so the panel does not jump down
+      // under a finger as they arrive.
+      className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 max-md:min-h-[1350px] md:p-6"
     >
       <Meet
         params={{
@@ -501,6 +520,19 @@ export function OhmsLawScreen() {
           wireLength: E.wire.length,
         }}
         onDone={() => void finishStep()}
+      />
+    </section>
+  ) : measuring && showDrill ? (
+    <section
+      data-tour="drill"
+      className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6"
+    >
+      <Drill
+        world={world}
+        onDone={() => {
+          markDrillDone();
+          void handle.record([{ kind: "ohms-law.drill", data: { done: true } }]);
+        }}
       />
     </section>
   ) : building && !shelfDone ? (
@@ -526,13 +558,52 @@ export function OhmsLawScreen() {
           {measuring ? t(`${P}.measure.title`) : building ? t(`${P}.build.title`) : t(`${P}.title`)}
         </span>
       </div>
-      {/* The coach on the bench (LabCoach board): a wrong action is marked at once, with the
-          reason beside the apparatus. */}
+      {/* While measuring, the dials' close-ups stand beside the bench on a wide screen and under
+          it on a narrow one, so the readings are always in view with the apparatus. */}
+      <div className="flex w-full flex-col items-center gap-4 2xl:flex-row 2xl:items-start 2xl:justify-center">
+        <BenchStage
+          figure={{
+            leads: bench.leads,
+            keyClosed,
+            jockey,
+            wireLength: world.wireLength,
+            ammeter: meters ? meters.ammeter.shown / world.ammeter.scale![1] : 0,
+            voltmeter: meters ? meters.voltmeter.shown / world.voltmeter.scale![1] : 0,
+            lit,
+            wrong: wrongNow.length ? [...new Set(wrongNow.flat())] : wrong,
+            wrongLeads: wrongNow,
+            ghostLeads:
+              shown && !from && !bench.leads.some((l) => sameLead(l, shown)) ? [shown] : [],
+            parts: onBench,
+            ...(labels ? { letters: Object.fromEntries(onBench.map((p) => [p, LETTERS[p]])) } : {}),
+            label: description,
+          }}
+          wiring={building}
+          // While measuring, the readings (and on a narrower screen the dials) sit under it.
+          reserve={measuring ? 470 : 250}
+          chosen={from}
+          cue={cueTerminal}
+          onChoose={choose}
+          onJoin={(a, b) => void join(a, b)}
+          onCancel={() => setFrom(undefined)}
+        />
+        {measuring && (
+          <MeterDials
+            className="2xl:w-64 2xl:grid-cols-1"
+            ammeter={meters ? meters.ammeter.shown / world.ammeter.scale![1] : 0}
+            voltmeter={meters ? meters.voltmeter.shown / world.voltmeter.scale![1] : 0}
+            captions={{
+              ammeter: t(`${P}.measure.dialAmmeter`, { least: world.ammeter.resolution }),
+              voltmeter: t(`${P}.measure.dialVoltmeter`, { least: world.voltmeter.resolution }),
+            }}
+          />
+        )}
+      </div>
+      {/* The coach at the bench (LabCoach board): a wrong action is marked at once, with the
+          reason right under the apparatus, never over it: on top of the bench it would cover the
+          terminals the student must use next. It slides into view when it appears. */}
       {(benchAdvice.length > 0 || backwards.length > 0) && (
-        <div
-          data-bench-coach
-          className="z-20 flex w-full max-w-xl flex-col gap-3 md:absolute md:right-6 md:bottom-6 md:max-w-sm"
-        >
+        <div data-bench-coach ref={reveal} className="flex w-full max-w-xl flex-col gap-3">
           {benchAdvice.map((a) => (
             <div
               key={a.finding.rule}
@@ -616,38 +687,16 @@ export function OhmsLawScreen() {
           })}
         </div>
       )}
-      <BenchStage
-        figure={{
-          leads: bench.leads,
-          keyClosed,
-          jockey,
-          wireLength: world.wireLength,
-          ammeter: meters ? meters.ammeter.shown / world.ammeter.scale![1] : 0,
-          voltmeter: meters ? meters.voltmeter.shown / world.voltmeter.scale![1] : 0,
-          lit,
-          wrong: wrongNow.length ? [...new Set(wrongNow.flat())] : wrong,
-          wrongLeads: wrongNow,
-          ghostLeads: shown && !from && !bench.leads.some((l) => sameLead(l, shown)) ? [shown] : [],
-          parts: onBench,
-          ...(labels ? { letters: Object.fromEntries(onBench.map((p) => [p, LETTERS[p]])) } : {}),
-          label: description,
-        }}
-        wiring={building}
-        chosen={from}
-        cue={cueTerminal}
-        onChoose={choose}
-        onJoin={(a, b) => void join(a, b)}
-        onCancel={() => setFrom(undefined)}
-      />
       {labels && (
         <figure
           aria-label={t(`${P}.labels.key`)}
           className="order-last w-full max-w-[920px] border border-border bg-surface px-3.5 py-3 text-sm"
         >
           <figcaption className="font-semibold">{t(`${P}.labels.key`)}</figcaption>
-          <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 sm:grid-cols-[auto_1fr_auto_1fr_auto_1fr_auto_1fr]">
+          {/* As many columns as fit: a name never runs into the next. */}
+          <dl className="mt-1.5 grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-x-4 gap-y-1">
             {onBench.map((p) => (
-              <div key={p} className="contents">
+              <div key={p} className="flex gap-2">
                 <dt className="font-mono">{LETTERS[p]}</dt>
                 <dd>{partName(p)}</dd>
               </div>

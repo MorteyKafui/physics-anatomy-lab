@@ -1,7 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
 import { finish } from "./finish";
-import { DIAGRAM, pickApparatus, readingPlaces, serious, setPJ, terminal, wire } from "./ohms-walk";
+import {
+  continueToMeasure,
+  DIAGRAM,
+  pickApparatus,
+  readingPlaces,
+  serious,
+  setPJ,
+  terminal,
+  wire,
+} from "./ohms-walk";
 
 /*
  * The Ohm's law lab, steps 1 to 5 (Phase 2, PR 3): the approved board "Ohm's law: wiring and
@@ -29,7 +38,7 @@ test("the student wires the circuit terminal by terminal, the check passes, and 
   await expect(page.getByText("8 of 8 leads joined")).toBeVisible();
   await page.getByRole("button", { name: "Finish building" }).click();
   await expect(page.getByText("The circuit matches the diagram.")).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await continueToMeasure(page);
 
   await page.getByRole("button", { name: "Close the key" }).click();
   await setPJ(page, 60);
@@ -59,7 +68,7 @@ test("a lead straight across the cells is blocked: the key will not close", asyn
   await page.getByRole("button", { name: "Finish building" }).click();
   // The wiring check names the extra lead's terminals; the student goes on anyway.
   await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await continueToMeasure(page);
   await page.getByRole("button", { name: "Close the key" }).click();
   // Next.js's route announcer is an alert too, so find this one by what it says.
   await expect(page.getByRole("alert").filter({ hasText: "The key will not close" })).toBeVisible();
@@ -115,7 +124,7 @@ test("the Ohm's law bench has no serious accessibility issues, wiring and measur
   await terminal(page, "cell+").press("Escape");
   await wire(page, DIAGRAM);
   await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await continueToMeasure(page);
   await page.getByRole("button", { name: "Close the key" }).click();
   expect(await serious(page)).toEqual([]);
 });
@@ -139,7 +148,7 @@ test("at Auto the whole experiment runs: two sets of readings, the table, I agai
   await page.getByLabel("Help level").selectOption("auto");
   await wire(page, DIAGRAM);
   await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await continueToMeasure(page);
 
   // PJ increasing, then decreasing, as the book takes them: twelve readings.
   await page.getByRole("button", { name: "Close the key" }).click();
@@ -220,4 +229,55 @@ test("at Auto the whole experiment runs: two sets of readings, the table, I agai
     paper.getByText(`The emf of the cells was found to be ${e.toFixed(2)} V`, { exact: false }),
   ).toBeVisible();
   expect(await serious(page)).toEqual([]);
+});
+
+test("before the first reading, the student practises reading the dials", async ({ page }) => {
+  await toBuild(page);
+  await wire(page, DIAGRAM);
+  await page.getByRole("button", { name: "Finish building" }).click();
+  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  const drill = page.locator("[data-skill-drill]");
+  await expect(drill.getByRole("heading", { name: "Practise the skill first" })).toBeVisible();
+  const answer = drill.getByRole("textbox", { name: "What does the ammeter read?" });
+  // A first try written to too few places is caught, and says where the needle is.
+  await answer.fill("0");
+  await drill.getByRole("button", { name: "Check", exact: true }).click();
+  const said = (await drill.getByRole("status").textContent()) ?? "";
+  const at = said.match(/The needle is at ([\d.]+) A/)![1]!;
+  await answer.fill(at);
+  await drill.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(drill.getByRole("status")).toContainText("Right");
+  expect(await serious(page)).toEqual([]);
+  await page.getByRole("button", { name: "Done, take the readings" }).click();
+  await expect(page.getByRole("button", { name: "Close the key" })).toBeVisible();
+  // Done once on this device, it is not offered again.
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Close the key" })).toBeVisible();
+  await expect(drill).toHaveCount(0);
+});
+
+test("the coach's card for a wrong lead never covers a terminal: the next lead can always be joined", async ({
+  page,
+}, info) => {
+  test.skip(
+    info.project.name === "phone",
+    "On a phone the bench slides; terminals off screen are not hit",
+  );
+  await toBuild(page);
+  await wire(page, [["R.2", "A-"]]);
+  await expect(page.locator("[data-bench-coach]")).toBeVisible();
+  const covered = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>("[data-terminal-button]")]
+      .filter((b) => {
+        const r = b.getBoundingClientRect();
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return top !== null && top !== b && !b.contains(top) && !!top.closest("[data-bench-coach]");
+      })
+      .map((b) => b.dataset.terminalButton),
+  );
+  expect(covered).toEqual([]);
+  // The next lead goes on while the coach's card is still showing.
+  await terminal(page, "jockey").click();
+  await terminal(page, "wire.P").click();
+  await expect(page.locator('[data-lead="jockey~wire.P"]')).toHaveCount(1);
 });

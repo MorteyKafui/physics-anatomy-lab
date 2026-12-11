@@ -1,6 +1,6 @@
 "use client";
 
-import { CIRCUIT_FIGURE, CircuitBench } from "@pa/apparatus";
+import { OHMS_LAW_VIEWBOX, OhmsLawFigure } from "@pa/apparatus";
 import { EMPTY_GRAPH } from "@pa/engine";
 import { CORRECT_LEADS, type OhmsLawSheet } from "@pa/experiments";
 import type { Ref } from "react";
@@ -14,7 +14,7 @@ import { SHEET_GRAPH } from "../../sheets/figures";
  * The needles show the solver's readings at each step. One SVG each, drawn and printed alike.
  */
 
-export const SHEET_CIRCUIT = { width: CIRCUIT_FIGURE.width, height: CIRCUIT_FIGURE.height };
+export const SHEET_CIRCUIT = { width: OHMS_LAW_VIEWBOX.width, height: OHMS_LAW_VIEWBOX.height };
 
 type Part = "cells" | "key" | "resistor" | "ammeter" | "voltmeter" | "wire" | "jockey";
 
@@ -81,8 +81,7 @@ export function SheetCircuit({
         fill="var(--pa-graph-paper)"
       />
       <svg x={0} y={0} width={SHEET_CIRCUIT.width} height={SHEET_CIRCUIT.height}>
-        <CircuitBench
-          figure
+        <OhmsLawFigure
           leads={CORRECT_LEADS}
           keyClosed={step?.keyClosed ?? false}
           jockey={{

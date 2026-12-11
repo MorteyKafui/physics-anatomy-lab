@@ -121,8 +121,10 @@ export {
 } from "./ohms-law-wiring";
 export type { Lead, Terminal, WiringMistake } from "./ohms-law-wiring";
 export {
+  checkDialReading,
   checkLead,
   LEAD_MISTAKES,
+  meterDrillReadings,
   leadFinding,
   nextLead,
   nextOhmsLawReading,
@@ -130,7 +132,7 @@ export {
   rightLeadFor,
   wrongLeadsOf,
 } from "./ohms-law-guide";
-export type { LeadMistake, PlannedReading } from "./ohms-law-guide";
+export type { DialCheck, LeadMistake, PlannedReading } from "./ohms-law-guide";
 export {
   benchProjection,
   decideBench,

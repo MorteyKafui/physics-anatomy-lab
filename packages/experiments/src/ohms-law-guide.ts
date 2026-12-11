@@ -1,6 +1,6 @@
 import type { Finding } from "@pa/analysis";
 
-import { ohmsLaw } from "./ohms-law";
+import { correctBench, ohmsLaw, trueReadings, type OhmsLawWorld } from "./ohms-law";
 import { CORRECT_LEADS, netsOf, type Lead, type Terminal } from "./ohms-law-wiring";
 
 /**
@@ -118,4 +118,48 @@ export function nextOhmsLawReading(taken: readonly number[]): PlannedReading | u
   return OHMS_LAW_READING_PLAN.find((p) =>
     p === "none" ? !taken.some((x) => x === 0) : !taken.some((x) => near(x, p)),
   );
+}
+
+/**
+ * Meter readings to practise on before the first real one (the skill drill): what the ammeter and
+ * voltmeter read on this bench, from its own model, at each place the question sets, to each
+ * meter's least count.
+ */
+export function meterDrillReadings(world: OhmsLawWorld): { current: number; voltage: number }[] {
+  const to = (v: number, r: number) => Number((Math.round(v / r) * r).toFixed(placesOf(r)));
+  return ohmsLaw.jockeyPositions.flatMap((pj) => {
+    const r = trueReadings(world, correctBench(pj));
+    return r.ok
+      ? [
+          {
+            current: to(r.current, world.ammeter.resolution),
+            voltage: to(r.voltage, world.voltmeter.resolution),
+          },
+        ]
+      : [];
+  });
+}
+
+/** Decimal places a least count is written to (0.02 A to 2, 0.05 V to 2). */
+export const placesOf = (resolution: number) =>
+  Math.max(0, Math.ceil(-Math.log10(resolution) - 1e-9));
+
+export type DialCheck = "right" | "short" | "wrong" | "empty";
+
+/**
+ * A reading of a meter's dial: right when it is the needle's value to the least count; "short"
+ * when it is that value written to fewer places (1.9 for 1.90: the last place is the least
+ * count, and leaving it off says the reading is less precise than it is); otherwise wrong.
+ */
+export function checkDialReading(answer: string, shown: number, resolution: number): DialCheck {
+  if (!answer.trim()) return "empty";
+  const m = answer.replace(",", ".").match(/-?\d+(?:\.(\d+))?/);
+  if (!m) return "wrong";
+  const value = Number(m[0]);
+  const places = m[1]?.length ?? 0;
+  const close = Math.abs(value - shown) < resolution / 2 + 1e-9;
+  if (close && places >= placesOf(resolution)) return "right";
+  if (places < placesOf(resolution) && Math.abs(value - shown) < 10 ** -places / 2 + 1e-9)
+    return "short";
+  return "wrong";
 }

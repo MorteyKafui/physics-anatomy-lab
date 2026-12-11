@@ -35,21 +35,31 @@ const ART = OHMS_LAW_ART;
 export const OHMS_LAW_VIEWBOX = { x: 0, y: 0, width: ART.width, height: ART.height };
 
 /** The bench without the empty worktop above the apparatus: the view the lab and cards show. */
-export const OHMS_LAW_LAB_VIEWBOX = (() => {
-  const boxes = Object.entries(ART.boxes)
-    .filter(([p]) => p !== "bench")
-    .map(([, b]) => b);
-  const x0 = Math.max(0, Math.min(...boxes.map((b) => b[0])) - 18);
-  const x1 = Math.min(ART.width, Math.max(...boxes.map((b) => b[2])) + 18);
-  // Room above for the letters keying the meters (the Labels switch).
-  const top = Math.min(
-    ...boxes.map((b) => b[1]),
-    ...Object.values(ART.letters).map(([, y]) => y - 10),
-  );
-  const y0 = Math.max(0, top - 10);
-  const y1 = Math.min(ART.height, Math.max(...boxes.map((b) => b[3])) + 14);
-  return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
-})();
+export const OHMS_LAW_LAB_VIEWBOX = { x: 0, y: 0, width: ART.width, height: ART.height };
+
+/**
+ * A close-up of a meter's dial, as a student leans in to read it: the dial plate and its scale,
+ * in the drawing's units (a viewBox string).
+ */
+export function dialViewBox(meter: "ammeter" | "voltmeter", pad = 4): string {
+  const d = ART.dials[meter];
+  // The dial plate runs 30 units either side of the pivot and from just below it to near the
+  // top of the sloped face (figures/ohms-law/build.mjs).
+  const corners = [
+    [-32, -7],
+    [32, -7],
+    [32, 30],
+    [-32, 30],
+  ].map(([a, b]) => ({
+    x: d.pivot[0] + a! * d.across[0] + b! * d.up[0],
+    y: d.pivot[1] + a! * d.across[1] + b! * d.up[1],
+  }));
+  const x0 = Math.min(...corners.map((c) => c.x)) - pad;
+  const y0 = Math.min(...corners.map((c) => c.y)) - pad;
+  const x1 = Math.max(...corners.map((c) => c.x)) + pad;
+  const y1 = Math.max(...corners.map((c) => c.y)) + pad;
+  return `${x0.toFixed(1)} ${y0.toFixed(1)} ${(x1 - x0).toFixed(1)} ${(y1 - y0).toFixed(1)}`;
+}
 
 /** Which part each drawn item belongs to, as the cards and the shelf know it. */
 const PART_OF: Record<OhmsLawArtItem["part"], OhmsLawPart | "bench"> = {
@@ -185,6 +195,8 @@ export interface OhmsLawFigureProps {
   /** Accessible description; omit for a decorative copy. */
   label?: string;
   className?: string;
+  /** Where to place the figure inside another drawing (a nested svg), in that drawing's units. */
+  place?: { x: number; y: number; width: number; height: number };
 }
 
 type Shown = ReadonlySet<string>;
@@ -241,6 +253,7 @@ export function OhmsLawFigure({
   viewBox = `${OHMS_LAW_LAB_VIEWBOX.x} ${OHMS_LAW_LAB_VIEWBOX.y} ${OHMS_LAW_LAB_VIEWBOX.width} ${OHMS_LAW_LAB_VIEWBOX.height}`,
   label,
   className,
+  place,
 }: OhmsLawFigureProps) {
   const has = (p: OhmsLawPart) => parts.includes(p);
   const shown = ["bench", ...parts].join(" ");
@@ -317,6 +330,9 @@ export function OhmsLawFigure({
       aria-label={label}
       aria-hidden={label ? undefined : true}
       className={`iso iso-svg pa-figure${className ? ` ${className}` : ""}`}
+      {...(place
+        ? { ...place, style: { width: place.width, height: place.height, overflow: "hidden" } }
+        : {})}
     >
       {exploded ? (
         ITEMS.map((item, i) => ({
@@ -459,16 +475,21 @@ export function OhmsLawPartView({
   }
   const items = ITEMS.filter((i) => PART_OF[i.part] === part);
   const b = ohmsLawPartBox(part);
-  // The pieces spread over about half the part's own width, however many there are, so a part
-  // of many pieces (the cells and their terminals) stays as large as one of few.
-  const spread = apart ? items.length - 1 : 0;
-  const each = spread ? Math.min(10, (0.5 * b.width) / spread) : 0;
-  const step = { x: each, y: -0.8 * each };
+  // Taken apart, each piece moves the way the part really comes apart (figures/ohms-law/build.mjs):
+  // the view grows to hold them all.
+  const moveOf = (i: OhmsLawArtItem) => (apart && i.card ? i.card : ([0, 0] as const));
+  const moves = items.map(moveOf);
+  const grow = {
+    left: Math.max(0, ...moves.map(([x]) => -x)),
+    right: Math.max(0, ...moves.map(([x]) => x)),
+    up: Math.max(0, ...moves.map(([, y]) => -y)),
+    down: Math.max(0, ...moves.map(([, y]) => y)),
+  };
   const box = {
-    x: b.x,
-    y: b.y + spread * step.y,
-    width: b.width + spread * step.x,
-    height: b.height - spread * step.y,
+    x: b.x - grow.left,
+    y: b.y - grow.up,
+    width: b.width + grow.left + grow.right,
+    height: b.height + grow.up + grow.down,
   };
   return (
     <svg viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`} {...svgProps}>
@@ -476,7 +497,9 @@ export function OhmsLawPartView({
         {items.map((item, i) => (
           <g
             key={i}
-            transform={apart ? `translate(${i * step.x} ${i * step.y})` : undefined}
+            transform={
+              apart && item.card ? `translate(${item.card[0]} ${item.card[1]})` : undefined
+            }
             dangerouslySetInnerHTML={{ __html: item.svg }}
           />
         ))}
