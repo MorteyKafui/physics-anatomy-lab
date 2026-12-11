@@ -16,7 +16,7 @@ export const enGBLanding = {
   "landing.hero.lede":
     "Build real experiments, take your own readings and get coached until your table, graph and report are right. Or open a simulation and see, hear and play with the physics. A full physics lab in your browser, free for anyone.",
   "landing.hero.open": "Open the {name} lab",
-  "landing.hero.practicals": "Browse the practicals",
+  "landing.hero.practicals": "Browse the experiments",
   "landing.close.label": "Start a practical",
   "landing.close.title": "Your bench is ready",
   "landing.close.lede":
@@ -31,11 +31,11 @@ export const enGBLanding = {
   "landing.scene.fourSlits.aria":
     "Particles landing behind four slits: narrow, sharp bright stripes.",
 
-  "landing.nav.practicals": "Practicals",
+  "landing.nav.practicals": "Experiments",
   "landing.nav.simulations": "Simulations",
   "landing.nav.about": "About",
-  "landing.nav.topics": "Practicals by topic",
-  "landing.nav.allTopic": "All {topic} practicals",
+  "landing.nav.topics": "Experiments by topic",
+  "landing.nav.allTopic": "All {topic} experiments",
   "landing.nav.comingSoon": "Coming soon",
   "landing.nav.simulationsHeading": "Simulations",
   "landing.nav.comingNext": "Coming next",
@@ -69,7 +69,7 @@ export const enGBLanding = {
     "Every change sounds as it would in the lab: the note climbs as the wire tightens.",
   "landing.sims.reason.unmarked.title": "Nothing marked",
   "landing.sims.reason.unmarked.body":
-    "No steps and no score. When you want the marked version, the practicals are a click away.",
+    "No steps and no score. When you want the marked version, the experiments are a click away.",
   "landing.sims.open": "Open the simulations",
   "landing.sims.cards": "The simulations",
   "landing.sims.figure":
@@ -146,11 +146,11 @@ export const enGBLanding = {
 
   "landing.cards.live": "Readings, live from the simulation",
 
-  "landing.bench.label": "Practicals",
+  "landing.bench.label": "Experiments",
   "landing.bench.fig": "Fig. {n}, live",
   "landing.bench.openThis": "Open this lab",
-  "landing.bench.pause": "Pause the tour of practicals",
-  "landing.bench.play": "Play the tour of practicals",
+  "landing.bench.pause": "Pause the tour of experiments",
+  "landing.bench.play": "Play the tour of experiments",
   "landing.bench.pendulum.figure":
     "The simple pendulum set up on the bench: retort stand, boss and clamp, split cork, thread, bob and stopwatch. The bob swings.",
   "landing.bench.pendulum.tab": "Simple pendulum",
@@ -289,8 +289,8 @@ export const enGBLanding = {
 
   "landing.footer.label": "Site",
   "landing.footer.tagline": "Physics from first principles.",
-  "landing.footer.product": "Practicals",
-  "landing.footer.all": "All practicals",
+  "landing.footer.product": "Experiments",
+  "landing.footer.all": "All experiments",
   "landing.footer.simulations": "Simulations",
   "landing.footer.copyright": "© {year} Physics Anatomy.",
 } as const;

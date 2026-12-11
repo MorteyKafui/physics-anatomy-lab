@@ -18,7 +18,7 @@ test("the practicals page lists every lab: a picture, a title and its aim; the c
   page,
 }) => {
   await page.goto(`${WEB}/experiments`);
-  const cards = page.getByRole("list", { name: "Every practical" }).getByRole("listitem");
+  const cards = page.getByRole("list", { name: "Every experiment" }).getByRole("listitem");
   await expect(cards).toHaveCount(IDS.length);
   for (const [i, id] of IDS.entries()) {
     const card = cards.nth(i);
@@ -45,7 +45,7 @@ test("the practicals page lists every lab: a picture, a title and its aim; the c
 test("the topic chips show only that topic's practicals", async ({ page }) => {
   await page.goto(`${WEB}/experiments`);
   const filter = page.getByRole("group", { name: "Filter by topic" });
-  const shown = page.getByRole("list", { name: "Every practical" }).locator("li:visible");
+  const shown = page.getByRole("list", { name: "Every experiment" }).locator("li:visible");
   await expect(filter.getByRole("button", { name: "All 6" })).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -66,7 +66,7 @@ test("the topic chips show only that topic's practicals", async ({ page }) => {
   await filter.getByRole("button", { name: "Waves and sound 0" }).click();
   await expect(shown).toHaveCount(0);
   await expect(page.getByRole("status")).toHaveText(
-    "Practicals for waves and sound are coming soon.",
+    "Experiments for waves and sound are coming soon.",
   );
 });
 
@@ -78,14 +78,14 @@ test("a topic in the address opens the practicals on that topic", async ({ page 
     "true",
   );
   await expect(
-    page.getByRole("list", { name: "Every practical" }).locator("li:visible"),
+    page.getByRole("list", { name: "Every experiment" }).locator("li:visible"),
   ).toHaveCount(2);
 });
 
 test("the header's topic menus list each topic's practicals", async ({ page, isMobile }) => {
   test.skip(isMobile, "below 1024px the topics are in the menu");
   await page.goto(`${WEB}/experiments`);
-  const topics = page.getByRole("navigation", { name: "Practicals by topic" });
+  const topics = page.getByRole("navigation", { name: "Experiments by topic" });
   await expect(topics.getByRole("button")).toHaveCount(7);
   await topics.getByRole("button", { name: "Heat" }).click();
   await expect(
@@ -103,7 +103,7 @@ test("Waves and sound lists the simulations; only built ones link (ADR 0049)", a
 }) => {
   test.skip(isMobile, "below 1024px the topics are in the menu");
   await page.goto(`${WEB}/experiments`);
-  const topics = page.getByRole("navigation", { name: "Practicals by topic" });
+  const topics = page.getByRole("navigation", { name: "Experiments by topic" });
   await topics.getByRole("button", { name: "Waves and sound" }).click();
   await expect(topics.getByText("Simulations").filter({ visible: true })).toHaveCount(1);
   await expect(topics.getByRole("link", { name: "Vibrating string" })).toHaveAttribute(
@@ -130,10 +130,10 @@ test("Simulations is in the main navigation on every page, and in the footer", a
   await expect(page.locator('footer a[href="/simulations"]')).toHaveText("Simulations");
 });
 
-test("the header has no account links, and Practicals is the current page", async ({ page }) => {
+test("the header has no account links, and Experiments is the current page", async ({ page }) => {
   await page.goto(`${WEB}/experiments`);
   // On a phone the main nav is behind the menu button, so this reads the header's markup.
-  await expect(page.locator('header a[aria-current="page"]')).toHaveText("Practicals");
+  await expect(page.locator('header a[aria-current="page"]')).toHaveText("Experiments");
   await expect(page.locator('header a[aria-current="page"]')).toHaveAttribute(
     "href",
     "/experiments",
