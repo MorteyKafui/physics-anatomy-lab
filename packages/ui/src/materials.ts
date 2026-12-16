@@ -18,6 +18,10 @@ export const MATERIALS = [
   "red-plastic",
   "cell-jacket",
   "constantan",
+  "glass",
+  "screen-white",
+  "lamp-glass",
+  "cork",
   "lead-red",
   "lead-black",
 ] as const;
