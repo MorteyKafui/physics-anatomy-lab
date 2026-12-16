@@ -119,6 +119,13 @@ const FIRST_U = E.objectDistances[0];
 const MM = 0.001;
 /** How far off square-on an eye "from the side" looks at the scale, degrees. */
 const SIDE_ANGLE = 30;
+/** The step button that brings a value toward a target: the large step while it is that far off. */
+const toward = (from: number, to: number | undefined, fine: number, coarse: number) => {
+  if (to === undefined) return undefined;
+  const d = to - from;
+  if (Math.abs(d) < fine / 2) return undefined;
+  return Math.sign(d) * (Math.abs(d) >= coarse - fine / 2 ? coarse : fine);
+};
 /** Brings an element that has just appeared into view (one function, so React calls it on mount only). */
 const reveal = (el: HTMLElement | null) =>
   el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -653,6 +660,11 @@ export function ConvergingLensScreen() {
         leastCount={METRE_RULE.resolution}
         fine={METRE_RULE.resolution}
         coarse={1}
+        cue={
+          apparatusAuto && building && buildNext === "lens"
+            ? toward(Number(cm(bench.lens)), Number(cm(firstLensTo)), 0.1, 1)
+            : undefined
+        }
         onChange={(v) => void act({ type: "move", part: "lens", to: v / 100 })}
       />
     </div>
@@ -1058,6 +1070,11 @@ export function ConvergingLensScreen() {
                   leastCount={1}
                   fine={1}
                   coarse={5}
+                  cue={
+                    apparatusAuto && buildNext === "gauze"
+                      ? toward(Math.round(bench.offAxis / MM), 0, 1, 5)
+                      : undefined
+                  }
                   onChange={(v) =>
                     void act({ type: "set-height", to: Number((v * MM).toFixed(4)) })
                   }
@@ -1127,6 +1144,7 @@ export function ConvergingLensScreen() {
                 {coachOn && measureAuto && guide.next === "lens" && guide.lensTo !== undefined && (
                   <Button
                     variant="outline"
+                    aria-current="step"
                     {...lit(true)}
                     onClick={() => void actAll(lensMoves(bench, guide.lensTo!))}
                   >
@@ -1143,6 +1161,11 @@ export function ConvergingLensScreen() {
                     leastCount={METRE_RULE.resolution}
                     fine={METRE_RULE.resolution}
                     coarse={1}
+                    cue={
+                      measureAuto && guide.next === "focus" && guide.screenTo !== undefined
+                        ? toward(Number(cm(bench.screen)), Number(cm(guide.screenTo)), 0.1, 1)
+                        : undefined
+                    }
                     onChange={(v) => void act({ type: "move", part: "screen", to: v / 100 })}
                   />
                 </div>
@@ -1176,6 +1199,7 @@ export function ConvergingLensScreen() {
                 data-tour="take"
                 className="self-start"
                 {...lit(guide.next === "take")}
+                aria-current={measureAuto && guide.next === "take" ? "step" : undefined}
                 onClick={() => void takeReading()}
               >
                 {t(`${P}.measure.take`)}

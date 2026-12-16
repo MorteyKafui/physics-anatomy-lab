@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { WEB } from "../playwright.config";
 import { finish } from "./finish";
+import { nearPlace, pickApparatus, PINS, readingRows, toBuild as toBench, type } from "./lens-walk";
 import { serious } from "./ohms-walk";
 
 /*
@@ -9,58 +9,27 @@ import { serious } from "./ohms-walk";
  * pins and no parallax". Setting the pins' tips level, the check, and finding the place of no
  * parallax with the search pin, with every view from the lens model.
  */
-const PINS = `${WEB}/lab/converging-lens-pins`;
-const chip = (page: Page) => page.getByText(/^(No parallax|Parallax|No image)$/).first();
+const verdict = (page: Page) => page.locator("[data-parallax]");
 
-async function slide(page: Page, name: "Lens position" | "Search pin position", cm: number) {
-  const digits = 1;
-  const s = page.getByRole("slider", { name });
-  await s.fill(cm.toFixed(digits));
-  await s.blur();
-  await expect(page.getByLabel(name)).toHaveAttribute("aria-valuetext", `${cm.toFixed(digits)} cm`);
-}
-
-/** Through the question and the prediction to the bench. */
+/** Through the question, the prediction and the shelf to the bench. */
 async function toBuild(page: Page) {
-  await page.goto(PINS);
-  await expect(page.getByText("Step 1 of 10 · Question")).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Predict" }).click();
-  await page.getByRole("button", { name: "Closer to the lens" }).click();
-  await expect(page.getByText("You said: Closer to the lens. Measure and see.")).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Build" }).click();
-  await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
+  await toBench(page, "pins");
+  await pickApparatus(page, "pins");
 }
 
 /** Lower the object pin's tip onto the lens's axis: it starts 4 mm above. */
 async function levelTips(page: Page) {
-  await expect(page.getByText("4 mm above the axis")).toBeVisible();
-  // Each press is waited for, as a student sees the pin move before pressing again.
-  for (let mm = 3; mm >= 0; mm -= 1) {
-    await page.getByRole("button", { name: "Lower the object pin" }).click();
-    await expect(
-      page.getByText(mm ? `${mm} mm above the axis` : "On the axis").first(),
-    ).toBeVisible();
-  }
+  const box = page.getByRole("textbox", { name: "Object pin's tip, above the axis" });
+  await expect(box).toHaveValue("4");
+  await type(page, "Object pin's tip, above the axis", 0, 0);
 }
 
-/**
- * Find the place of no parallax as a student does: look from the right. If the image's tip is to
- * the left, it moves against the head, so it is nearer the eye and the pin goes away from the
- * lens; to the right, the pin goes towards it. Halve the step each time.
- */
-async function findNoParallax(page: Page, lensCm: number, from: number, to: number) {
-  const right = page.getByRole("img", { name: /^Right: / });
-  let lo = from;
-  let hi = to;
-  for (let i = 0; i < 12; i += 1) {
-    const at = Math.round(((lo + hi) / 2) * 10) / 10;
-    await slide(page, "Search pin position", lensCm + at);
-    if ((await chip(page).textContent()) === "No parallax") return at;
-    const label = (await right.getAttribute("aria-label")) ?? "";
-    if (/to the left/.test(label)) lo = at;
-    else hi = at;
-  }
-  throw new Error(`no place of no parallax found between ${from} and ${to} cm`);
+/** The search pin moved to where the coach says there is no parallax. */
+async function findNoParallax(page: Page, lensCm: number) {
+  const at = await nearPlace(page);
+  await type(page, "Search pin, on the scale", at);
+  await expect(verdict(page)).toHaveAttribute("data-parallax", "none");
+  return Number((at - lensCm).toFixed(1));
 }
 
 test("the student levels the tips, the check passes, and the search pin finds no parallax", async ({
@@ -81,8 +50,8 @@ test("the student levels the tips, the check passes, and the search pin finds no
   await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
 
   // Far from the image there is parallax; at the right place, none.
-  await expect(chip(page)).toHaveText("Parallax");
-  const y = await findNoParallax(page, 30, 48, 68);
+  await expect(verdict(page)).toHaveAttribute("data-parallax", "seen");
+  const y = await findNoParallax(page, 30);
   // Near the image of every lens the seed can build (f = 15.0 cm, 2% either way); the exact
   // place is checked against the model in packages/experiments.
   expect(y).toBeLessThan(65);
@@ -91,20 +60,12 @@ test("the student levels the tips, the check passes, and the search pin finds no
     page.getByRole("img", { name: /^Centre: the image's tip and the search pin's tip together/ }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Take this reading" }).click();
-  await expect(page.locator("aside ol li")).toHaveCount(1);
-  await expect(page.locator("aside ol li").first()).toContainText("x = 20.0 cm");
+  await expect(readingRows(page)).toHaveCount(1);
+  await expect(readingRows(page).first()).toContainText("20.0");
   await page.getByRole("button", { name: "Finish measuring" }).click();
   await expect(page.getByText("Step 6 of 10 · Tabulate")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Tabulate your readings" })).toBeVisible();
 });
-
-/** Where to look for no parallax at each x, cm from the lens, around every lens the seed builds. */
-const LOOK: Record<number, [number, number]> = {
-  20: [48, 68],
-  30: [26, 35],
-  40: [21, 27],
-  50: [18, 24],
-};
 
 /** Through Measure at Auto, with a reading at each of the question's distances. */
 async function measureAll(page: Page, xs: number[]) {
@@ -115,11 +76,13 @@ async function measureAll(page: Page, xs: number[]) {
   await page.getByRole("button", { name: "Continue to Measure" }).click();
   // The object pin stays at 10.0 cm; the lens is set for each x, then the search pin is found.
   for (const x of xs) {
-    await slide(page, "Lens position", 10 + x);
-    const [from, to] = LOOK[x]!;
-    await findNoParallax(page, 10 + x, from, to);
+    const rows = await readingRows(page).count();
+    await type(page, "Lens, on the scale", 10 + x);
+    await expect(page.locator("[data-next-reading]")).toContainText("move the search pin");
+    await findNoParallax(page, 10 + x);
     await page.getByRole("button", { name: "Take this reading" }).click();
-    await expect(page.locator("aside ol li").last()).toContainText(`x = ${x}.0 cm`);
+    await expect(readingRows(page)).toHaveCount(rows + 1);
+    await expect(readingRows(page).last()).toContainText(`${x}.0`);
   }
   await finish(page, "Finish measuring", "Step 6 of 10 · Tabulate");
   await page.getByRole("button", { name: "Standard" }).click();
@@ -195,17 +158,35 @@ test("plotting y against x is caught, and the analysis asks for xy against (x + 
   await expect(page.getByText(/Your graph is y against x/)).toBeVisible();
 });
 
-test("a reading with parallax left is caught by the coach", async ({ page }) => {
+test("a reading with parallax left is caught at once, with which way to move the pin", async ({
+  page,
+}) => {
   await toBuild(page);
   await levelTips(page);
   await page.getByRole("button", { name: "Finish building" }).click();
   await page.getByRole("button", { name: "Continue to Measure" }).click();
-  await slide(page, "Search pin position", 30 + 52);
-  await expect(chip(page)).toHaveText("Parallax");
+  await type(page, "Search pin, on the scale", 30 + 52);
+  await expect(verdict(page)).toHaveAttribute("data-parallax", "seen");
   await page.getByRole("button", { name: "Take this reading" }).click();
-  await expect(
-    page.getByRole("status").filter({ hasText: "There was still parallax" }).first(),
-  ).toBeVisible();
+  const coach = page.locator("[data-bench-coach]");
+  await expect(coach.getByText("There is still parallax")).toBeVisible();
+  await expect(coach.getByText(/nearer the lens than the image/)).toBeVisible();
+  await expect(readingRows(page)).toHaveCount(0);
+});
+
+test("the eye off the lens's axis is marked, and the coach brings it level", async ({ page }) => {
+  await toBuild(page);
+  await levelTips(page);
+  await page.getByRole("button", { name: "Finish building" }).click();
+  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await type(page, "Eye height", 6, 0);
+  const coach = page.locator("[data-bench-coach]");
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole("button", { name: "Take this reading" }).click();
+    await expect(coach.getByText("Your eye is off the lens's axis")).toBeVisible();
+  }
+  await coach.getByRole("button", { name: "Fix it for me" }).click();
+  await expect(page.getByRole("textbox", { name: "Eye height" })).toHaveValue("0");
 });
 
 test("with the object pin inside the focal length there is no image to find", async ({ page }) => {
@@ -213,22 +194,22 @@ test("with the object pin inside the focal length there is no image to find", as
   await levelTips(page);
   await page.getByRole("button", { name: "Finish building" }).click();
   await page.getByRole("button", { name: "Continue to Measure" }).click();
-  await slide(page, "Lens position", 22);
-  await expect(chip(page)).toHaveText("No image");
+  await type(page, "Lens, on the scale", 22);
   await page.getByRole("button", { name: "Take this reading" }).click();
-  await expect(
-    page.getByRole("alert").filter({ hasText: "There is no real image behind the lens to find." }),
-  ).toBeVisible();
+  await expect(page.locator("[data-bench-coach]").getByText("No image to find")).toBeVisible();
 });
 
 test("the two-pin bench has no serious accessibility issues, building and measuring", async ({
   page,
 }) => {
-  await toBuild(page);
+  await toBench(page, "pins");
+  expect(await serious(page)).toEqual([]);
+  await pickApparatus(page, "pins");
   expect(await serious(page)).toEqual([]);
   await levelTips(page);
   await page.getByRole("button", { name: "Finish building" }).click();
   await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await expect(verdict(page)).toBeVisible();
   expect(await serious(page)).toEqual([]);
 });
 

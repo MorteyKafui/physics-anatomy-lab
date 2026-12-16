@@ -118,6 +118,13 @@ const cm = (m: number) => (m * 100).toFixed(1);
 /** The first reading's object distance, m, as the question sets it. */
 const FIRST_X = E.objectDistances[0];
 const MM = 0.001;
+/** The step button that brings a value toward a target: the large step while it is that far off. */
+const toward = (from: number, to: number | undefined, fine: number, coarse: number) => {
+  if (to === undefined) return undefined;
+  const d = to - from;
+  if (Math.abs(d) < fine / 2) return undefined;
+  return Math.sign(d) * (Math.abs(d) >= coarse - fine / 2 ? coarse : fine);
+};
 /** Brings an element that has just appeared into view (one function, so React calls it on mount only). */
 const reveal = (el: HTMLElement | null) =>
   el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -651,6 +658,11 @@ export function ConvergingLensPinsScreen() {
         leastCount={METRE_RULE.resolution}
         fine={METRE_RULE.resolution}
         coarse={1}
+        cue={
+          apparatusAuto && building && buildNext === "lens"
+            ? toward(Number(cm(bench.lens)), Number(cm(firstLensTo)), 0.1, 1)
+            : undefined
+        }
         onChange={(v) => void act({ type: "move", part: "lens", to: v / 100 })}
       />
     </div>
@@ -666,6 +678,11 @@ export function ConvergingLensPinsScreen() {
         leastCount={1}
         fine={1}
         coarse={5}
+        cue={
+          apparatusAuto && building && pin === "object" && buildNext === "tip"
+            ? toward(Math.round(bench.objectTip / MM), 0, 1, 5)
+            : undefined
+        }
         onChange={(v) => void act({ type: "set-tip", pin, to: Number((v * MM).toFixed(4)) })}
       />
     </div>
@@ -1144,6 +1161,7 @@ export function ConvergingLensPinsScreen() {
                 {coachOn && measureAuto && guide.next === "lens" && guide.lensTo !== undefined && (
                   <Button
                     variant="outline"
+                    aria-current="step"
                     {...lit(true)}
                     onClick={() => void actAll(pinsMoves(bench, guide.lensTo!))}
                   >
@@ -1160,6 +1178,11 @@ export function ConvergingLensPinsScreen() {
                     leastCount={METRE_RULE.resolution}
                     fine={METRE_RULE.resolution}
                     coarse={1}
+                    cue={
+                      measureAuto && guide.next === "find" && guide.pinTo !== undefined
+                        ? toward(Number(cm(bench.pin)), Number(cm(guide.pinTo)), 0.1, 1)
+                        : undefined
+                    }
                     onChange={(v) => void act({ type: "move", part: "pin", to: v / 100 })}
                   />
                 </div>
@@ -1173,6 +1196,11 @@ export function ConvergingLensPinsScreen() {
                     leastCount={1}
                     fine={1}
                     coarse={5}
+                    cue={
+                      measureAuto && guide.next === "eye"
+                        ? toward(Math.round(bench.eye / MM), 0, 1, 5)
+                        : undefined
+                    }
                     onChange={(v) => void act({ type: "set-eye", to: Number((v * MM).toFixed(4)) })}
                   />
                 </div>
@@ -1181,6 +1209,7 @@ export function ConvergingLensPinsScreen() {
                 data-tour="take"
                 className="self-start"
                 {...lit(guide.next === "take")}
+                aria-current={measureAuto && guide.next === "take" ? "step" : undefined}
                 onClick={() => void takeReading()}
               >
                 {t(`${P}.measure.take`)}

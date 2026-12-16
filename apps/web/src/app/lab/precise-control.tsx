@@ -44,6 +44,7 @@ export function PreciseControl({
   fine,
   coarse,
   disabled = false,
+  cue,
   onChange,
 }: {
   label: string;
@@ -57,6 +58,8 @@ export function PreciseControl({
   /** The large step. */
   coarse: number;
   disabled?: boolean;
+  /** The step button the coach lights (Auto): −coarse, −fine, fine or coarse. */
+  cue?: number | undefined;
   onChange: (value: number) => void;
 }) {
   const id = useId();
@@ -100,8 +103,9 @@ export function PreciseControl({
             key={by}
             variant="outline"
             size="sm"
-            className="min-w-11 font-mono"
+            className="min-w-11 font-mono aria-[current=step]:ring-2 aria-[current=step]:ring-primary"
             disabled={disabled || value <= min}
+            aria-current={cue === by ? "step" : undefined}
             aria-label={t("lab.precise.by", { by: withUnit(fmt(by)) })}
             onClick={() => go(value + by)}
           >
@@ -126,8 +130,9 @@ export function PreciseControl({
             key={by}
             variant="outline"
             size="sm"
-            className="min-w-11 font-mono"
+            className="min-w-11 font-mono aria-[current=step]:ring-2 aria-[current=step]:ring-primary"
             disabled={disabled || value >= max}
+            aria-current={cue === by ? "step" : undefined}
             aria-label={t("lab.precise.by", { by: withUnit(fmt(by)) })}
             onClick={() => go(value + by)}
           >
