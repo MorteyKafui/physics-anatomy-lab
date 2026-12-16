@@ -94,7 +94,7 @@ export const SOLID_READ_EVERY = 60;
 
 /**
  * The next thing to do with the hot solid, in the order a careful student does it: weigh the
- * empty calorimeter, fill it, weigh it again, weigh the solid, the lid on, start stirring, lift the
+ * solid, weigh the empty calorimeter, fill it, weigh it again, the lid on, start stirring, lift the
  * solid out of the boiling water, shake it and lower it in at once, then read the thermometer
  * every minute until it has fallen below its highest, and record the run. `lifted` says the solid
  * is out of the beaker; `t` is the time since it went in, s; `reads` the minutes' readings so far
@@ -117,10 +117,10 @@ export function solidGuide(
   if (taken) return { next: "done" };
   if (bench.transfer === null) {
     const w = bench.weighed;
+    if (w.solid === undefined) return { next: "weigh-solid" };
     if (w.empty === undefined) return { next: bench.water === null ? "weigh-empty" : "fill" };
     if (bench.water === null) return { next: "fill" };
     if (w.filled === undefined) return { next: "weigh-filled" };
-    if (w.solid === undefined) return { next: "weigh-solid" };
     if (!bench.covered) return { next: "lid" };
     if (!bench.stirring) return { next: "stir" };
     return { next: lifted ? "put-in" : "lift" };

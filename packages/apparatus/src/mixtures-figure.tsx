@@ -220,9 +220,9 @@ export function MixturesFigure({
   ART.items.forEach((item, i) => {
     if (!has(item.part) || item.slot === "block") return;
     if (item.tag === "flame" && !flame) return;
-    // The block in the beaker hangs in its water: drawn before the glass.
-    if (item.part === "beaker" && block === "beaker") body.push(blockGroup);
     body.push(drawItem(item, i));
+    // The block in the beaker hangs in its water: seen through the glass, under the water.
+    if (item.part === "beaker" && item.tag === "glass" && block === "beaker") body.push(blockGroup);
     if (apart > 0) return;
     if (item.part === "beaker" && item.tag === "glass" && (water.beaker ?? 0) > 0)
       body.push(

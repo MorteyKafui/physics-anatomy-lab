@@ -130,10 +130,10 @@ describe("the hot solid's coach", () => {
     }
     expect(taken).toBe(true);
     expect(seen.slice(0, 8)).toEqual([
+      "weigh-solid",
       "weigh-empty",
       "fill",
       "weigh-filled",
-      "weigh-solid",
       "lid",
       "stir",
       "lift",
