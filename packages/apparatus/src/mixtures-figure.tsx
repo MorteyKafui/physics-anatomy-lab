@@ -210,7 +210,11 @@ export function MixturesFigure({
     pt(ART.mercury.zero),
     times(ART.mercury.perC, Math.max(0, Math.min(ART.mercury.max, thermometer))),
   );
-  const rimRing = ellipse({ ...v.calorimeter, floor: [ART.rim.centre[0], ART.rim.centre[1]] }, 0, ART.rim.r);
+  const rimRing = ellipse(
+    { ...v.calorimeter, floor: [ART.rim.centre[0], ART.rim.centre[1]] },
+    0,
+    ART.rim.r,
+  );
 
   const body: ReactNode[] = [];
   ART.items.forEach((item, i) => {
