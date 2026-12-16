@@ -843,11 +843,19 @@ function cardMove(name) {
   if (name === "block.eye") return [0, 0, 6];
   return [0, 0, 0];
 }
+/** The items the app draws over: the water goes after them; the flame goes out with the burner. */
+const TAGS = {
+  "calorimeter.inside": "inside",
+  "beaker.glass": "glass",
+  "cylinder.tube": "glass",
+  "burner.flame": "flame",
+};
 const items = R.items.map((item) => {
   const move = cardMove(item.name);
   return {
     part: item.part,
     ...(item.slot ? { slot: item.slot } : {}),
+    ...(TAGS[item.name] ? { tag: TAGS[item.name] } : {}),
     key: round(item.key),
     ...(move.some((v) => v) ? { card: vec(move) } : {}),
     svg: tidy(item.svg),
@@ -913,6 +921,8 @@ export type MixturesArtPart = ${PARTS.map((p) => JSON.stringify(p)).join(" | ")}
 export interface MixturesArtItem {
   part: MixturesArtPart;
   slot?: "lid" | "stirrer" | "block";
+  /** "inside": the calorimeter's inside; "glass": a glass vessel the water is seen through; "flame": the burner's flame. */
+  tag?: "inside" | "glass" | "flame";
   /** Its way out on a part card's taken-apart view, on screen. */
   card?: [number, number];
   key: number;
