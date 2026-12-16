@@ -2,6 +2,7 @@
 // later (decision D10).
 import { enGB, type MessageKey as SharedKey } from "./en-GB";
 import type { enGBConvergingLens } from "./en-GB-converging-lens";
+import type { enGBConvergingLensPages } from "./en-GB-converging-lens-pages";
 import type { enGBCatalogue } from "./en-GB-catalogue";
 import type { enGBPeople } from "./en-GB-people";
 import type { enGBLanding } from "./en-GB-landing";
@@ -24,6 +25,7 @@ export type MessageKey =
   | keyof typeof enGBOhmsLaw
   | keyof typeof enGBOhmsLawPages
   | keyof typeof enGBConvergingLens
+  | keyof typeof enGBConvergingLensPages
   | keyof typeof enGBMethodOfMixtures
   | keyof typeof enGBWhatIf
   | keyof typeof enGBLanding

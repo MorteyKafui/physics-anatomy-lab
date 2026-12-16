@@ -2,7 +2,7 @@
 
 import { lensPins } from "@pa/experiments";
 import { t } from "@pa/i18n";
-import "@pa/i18n/converging-lens";
+import "@pa/i18n/converging-lens-pages";
 
 import { ReportScreen } from "../../report/screen";
 import { lensPinsReport } from "../report-content";

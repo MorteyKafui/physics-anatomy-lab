@@ -1,5 +1,5 @@
 import { t } from "@pa/i18n";
-import "@pa/i18n/converging-lens";
+import "@pa/i18n/converging-lens-pages";
 import { convergingLens } from "@pa/experiments";
 
 const R = "experiments.converging-lens-pins.report";

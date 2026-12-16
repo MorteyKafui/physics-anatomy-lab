@@ -1,0 +1,457 @@
+/**
+ * English (en-GB) messages for the converging lens pages (the reports, print sheets, exams and
+ * model checks of both lens experiments), kept apart from the lab's own so the lab does not
+ * download them (the lab's JavaScript budget). Registered by "@pa/i18n/converging-lens-pages".
+ */
+export const enGBConvergingLensPages = {
+  "experiments.converging-lens.report.title": "{experiment}: the focal length of a converging lens",
+  "experiments.converging-lens.report.aim":
+    "To determine the focal length f of a converging lens by finding the image of an illuminated object on a screen.",
+  "experiments.converging-lens.report.apparatus.rayBox":
+    "A ray box with an illuminated wire gauze (R)",
+  "experiments.converging-lens.report.apparatus.lens":
+    "A converging lens {d} cm across, in a holder (L)",
+  "experiments.converging-lens.report.apparatus.screen": "A white screen in a holder (S)",
+  "experiments.converging-lens.report.apparatus.bench": "An optical bench with a {length} cm rule",
+  "experiments.converging-lens.report.benchCaption":
+    "The ray box R, the lens L and the screen S on the optical bench, with a sharp image of the gauze on the screen.",
+  "experiments.converging-lens.report.benchCaptionAsLeft":
+    "The ray box R, the lens L and the screen S on the optical bench, as they were left.",
+  "experiments.converging-lens.report.benchAlt": "{caption}: the optical bench",
+  "experiments.converging-lens.report.legend.R": "ray box with wire gauze",
+  "experiments.converging-lens.report.legend.L": "converging lens",
+  "experiments.converging-lens.report.legend.S": "screen",
+  "experiments.converging-lens.report.values.bench": "u = {u} cm, screen {s} cm from the lens",
+  "experiments.converging-lens.report.theory":
+    "A thin converging lens of focal length f forms a real image of an object a distance u from it at a distance v on the other side, with 1/u + 1/v = 1/f. So 1/v = −1/u + 1/f: a graph of 1/v against 1/u is a straight line of slope −1, which meets both axes at 1/f. The vertical intercept m₁ and the horizontal intercept m₂ are each 1/f, so f = 2 ⁄ (m₁ + m₂), the reciprocal of their mean.",
+  "experiments.converging-lens.report.method.setUp":
+    "I set the lens and the gauze on one axis, so the image fell in the middle of the screen.",
+  "experiments.converging-lens.report.method.readings":
+    "For each object distance from u = {min} cm to {max} cm, I moved the screen towards the lens and away from it until the image of the gauze was sharp, and read v from the centre marks of the holders.",
+  "experiments.converging-lens.report.method.repeat":
+    "At some object distances I found the sharp image twice, bringing the screen in from each side, and used the mean of v.",
+  "experiments.converging-lens.report.method.analyse":
+    "I plotted 1/v against 1/u, drew the best straight line, and read where it meets each axis.",
+  "experiments.converging-lens.report.method.analyseOther":
+    "I plotted {y} against {x} and drew the best straight line.",
+  "experiments.converging-lens.report.observations.readings":
+    "I took {n} readings. The rule read to {cm} cm.",
+  "experiments.converging-lens.report.observations.one":
+    "I took one reading. The rule read to {cm} cm.",
+  "experiments.converging-lens.report.observations.trend":
+    "As u increased from {umin} cm to {umax} cm, v decreased from {vmax} cm to {vmin} cm.",
+  "experiments.converging-lens.report.observations.image":
+    "Each image was real and upside down, and sharp at one place only.",
+  "experiments.converging-lens.report.observations.noImage":
+    "With the lens {u} cm from the ray box, no image formed on the screen.",
+  "experiments.converging-lens.report.table":
+    "Table 1 The object and image distances, and their reciprocals.",
+  "experiments.converging-lens.report.graph":
+    "Fig. 2 {caption} m₁ and m₂ are read where the line meets the 1/v and 1/u axes.",
+  "experiments.converging-lens.report.calcM1": "m₁ = 1/v where the line meets the 1/v axis: {m1}",
+  "experiments.converging-lens.report.calcM2": "m₂ = 1/u where the line meets the 1/u axis: {m2}",
+  "experiments.converging-lens.report.calcF": "f = 2 ⁄ (m₁ + m₂) = 2 ⁄ ({m1} + {m2}) = {f}",
+  "experiments.converging-lens.report.precaution.coaxial":
+    "I made sure the wire gauze and the lens were on one axis.",
+  "experiments.converging-lens.report.precaution.sharp":
+    "I located only sharp images, moving the screen both ways each time.",
+  "experiments.converging-lens.report.precaution.centre":
+    "I read u and v from the centre mark of each holder.",
+  "experiments.converging-lens.report.precaution.parallax":
+    "I read the rule with my eye directly above the mark, to avoid parallax.",
+  "experiments.converging-lens.report.precaution.clean":
+    "I cleaned the lens with a soft cloth to get a sharp image.",
+  "experiments.converging-lens.report.precaution.repeat":
+    "I found the sharp image from each side and used the mean of v.",
+  "experiments.converging-lens.report.source.notCoaxial":
+    "The gauze was off the lens's axis, so the image was off the centre of the screen and harder to judge.",
+  "experiments.converging-lens.report.source.blurred":
+    "A blurred image was taken as sharp, so some readings of v were off the sharpest place.",
+  "experiments.converging-lens.report.source.fromEdge":
+    "Some readings were taken from the edge of a holder, not its centre mark, so they are out by about {cm} cm.",
+  "experiments.converging-lens.report.source.atAngle":
+    "The rule was read at an angle, so some readings were shifted by parallax.",
+  "experiments.converging-lens.report.source.leastCount": "The rule reads only to {cm} cm.",
+  "experiments.converging-lens.report.source.sharpRange":
+    "The image looks sharp over about {range} cm of the screen's travel at u = {u} cm, so the sharpest place has to be judged.",
+  "experiments.converging-lens.report.source.aberration":
+    "A real lens bends the light through its edge a little more than through its centre, so the sharpest image is a little nearer the lens than the thin-lens formula gives.",
+  "experiments.converging-lens.report.conclusion":
+    "The focal length of the lens was found to be {f}.",
+  "experiments.converging-lens.sheet.drawingTitle": "The converging lens: how the graph gives f",
+  "experiments.converging-lens.sheet.style": "Find f from two intercepts",
+  "experiments.converging-lens.sheet.question":
+    "Where does a lens put the image, and how far is its focal point?",
+  "experiments.converging-lens.sheet.lead":
+    "A converging lens brings the light from each point of an object together again at one place behind it. Find that place for five object distances, plot 1/v against 1/u, and one straight line gives the focal length twice over.",
+  "experiments.converging-lens.sheet.n.f": "focal length, 2 ⁄ (m₁ + m₂)",
+  "experiments.converging-lens.sheet.n.m1": "m₁, where the line meets the 1/v axis",
+  "experiments.converging-lens.sheet.n.m2": "m₂, where the line meets the 1/u axis",
+  "experiments.converging-lens.sheet.n.v": "sharpest image at u = {u} cm",
+  "experiments.converging-lens.sheet.n.shift":
+    "nearer the lens than 1/u + 1/v = 1/f gives, at u = {u} cm",
+  "experiments.converging-lens.sheet.part.R":
+    "A lamp behind a wire gauze. The gauze is the object; its centre sits on the lens's axis.",
+  "experiments.converging-lens.sheet.part.L":
+    "Biconvex glass, {d} cm across, f = {f} cm. It brings the light from the gauze together again behind it.",
+  "experiments.converging-lens.sheet.part.S":
+    "A white screen. Move it until the image of the gauze is sharp, then read v from its centre mark.",
+  "experiments.converging-lens.sheet.spec.lens": "Lens L",
+  "experiments.converging-lens.sheet.spec.lensValue":
+    "Biconvex glass, n = {n}, {d} cm across, f = {f} cm",
+  "experiments.converging-lens.sheet.spec.distances": "Object distances",
+  "experiments.converging-lens.sheet.spec.distancesValue": "u = {list} cm",
+  "experiments.converging-lens.sheet.spec.rule": "Optical bench",
+  "experiments.converging-lens.sheet.spec.ruleValue": "1 m rule, reads to {rule} cm",
+  "experiments.converging-lens.sheet.spec.sharp": "Sharp image",
+  "experiments.converging-lens.sheet.spec.sharpValue":
+    "Over about {range} cm of the screen's travel at u = {u} cm",
+  "experiments.converging-lens.sheet.spec.result": "From the line",
+  "experiments.converging-lens.sheet.spec.resultValue":
+    "m₁ = {m1} cm⁻¹, m₂ = {m2} cm⁻¹, f = {fGraph} cm",
+  "experiments.converging-lens.sheet.step.setUp.title": "Set the gauze on the lens's axis",
+  "experiments.converging-lens.sheet.step.setUp.text":
+    "Raise or lower the gauze until its centre is level with the centre of the lens, so the image falls in the middle of the screen.",
+  "experiments.converging-lens.sheet.step.distance.title": "Set u = {u} cm",
+  "experiments.converging-lens.sheet.step.distance.text":
+    "Put the lens {u} cm from the ray box, read between the holders' centre marks. With the screen short of the image, the image is a blurred patch.",
+  "experiments.converging-lens.sheet.step.sharp.title": "Move the screen until the image is sharp",
+  "experiments.converging-lens.sheet.step.sharp.text":
+    "Bring the screen in from each side until the image of the gauze is sharp: here at v = {v} cm. It looks sharp over about {range} cm, so judge the middle.",
+  "experiments.converging-lens.sheet.step.repeat.title": "Repeat at {count} object distances",
+  "experiments.converging-lens.sheet.step.repeat.text":
+    "Find v for u = {list} cm. As the object moves away from the lens, the sharp image moves closer to it.",
+  "experiments.converging-lens.sheet.step.plot.title": "Plot 1/v against 1/u",
+  "experiments.converging-lens.sheet.step.plot.text":
+    "The line has slope −1 and meets the axes at m₁ = {m1} cm⁻¹ and m₂ = {m2} cm⁻¹. So f = 2 ⁄ (m₁ + m₂) = {fGraph} cm.",
+  "experiments.converging-lens.sheet.why.title": "Why is f from the graph a little short?",
+  "experiments.converging-lens.sheet.why.text":
+    "A real lens bends the light through its edge a little more than through its centre, so the sharpest image forms a little nearer the lens than the thin-lens formula gives: {shift} cm nearer at u = {u} cm. That carries through the graph, and this lens's f comes out {short}% short of {f} cm.",
+  "experiments.converging-lens.sheet.motto": "Sharp from both sides, read from the centre",
+  "experiments.converging-lens.exam.question.meta":
+    "Question 1 · The converging lens · {minutes} minutes",
+  "experiments.converging-lens.exam.question.lead": "Find the focal length of the converging lens.",
+  "experiments.converging-lens.exam.question.1":
+    "Mount the lens L in its holder, and set the wire gauze of the ray box R on the lens's axis.",
+  "experiments.converging-lens.exam.question.2":
+    "Set the ray box at a distance u = {first} cm from the lens. Move the screen S until a sharp image of the gauze is formed on it, and measure its distance v from the lens.",
+  "experiments.converging-lens.exam.question.3":
+    "Repeat for u = {list} cm. Read u and v from the centre marks of the holders.",
+  "experiments.converging-lens.exam.question.4":
+    "Tabulate your readings, with 1/u and 1/v. Plot a graph of 1/v on the vertical axis against 1/u on the horizontal axis.",
+  "experiments.converging-lens.exam.question.5":
+    "Determine the vertical and horizontal intercepts m₁ and m₂, and evaluate f = 2 ⁄ (m₁ + m₂). State two precautions you took.",
+  "experiments.converging-lens.exam.question.6":
+    "Part (b): answer the questions that follow the experiment.",
+  "experiments.converging-lens.exam.item.coaxial": "Gauze and lens set on one axis",
+  "experiments.converging-lens.exam.item.centreMarks":
+    "u and v read from the holders' centre marks",
+  "experiments.converging-lens.exam.item.distances": "Readings at five object distances",
+  "experiments.converging-lens.exam.item.sharp": "Each v taken at a sharp image",
+  "experiments.converging-lens.exam.item.decimals": "u and v to the rule's least count",
+  "experiments.converging-lens.exam.item.reciprocals": "1/u and 1/v worked out correctly",
+  "experiments.converging-lens.exam.item.axes": "1/v plotted against 1/u, axes labelled",
+  "experiments.converging-lens.exam.item.intercepts": "The line carried on to meet both axes",
+  "experiments.converging-lens.exam.item.m1": "m₁ where the line meets the 1/v axis, with its unit",
+  "experiments.converging-lens.exam.item.m2": "m₂ where the line meets the 1/u axis, with its unit",
+  "experiments.converging-lens.exam.item.f": "f from 2 ⁄ (m₁ + m₂), with its unit",
+  "experiments.converging-lens.exam.lost.coaxial":
+    "Readings were taken with the gauze off the lens's axis.",
+  "experiments.converging-lens.exam.lost.centreMarks":
+    "Readings were taken from the edge of a holder.",
+  "experiments.converging-lens.exam.lost.distances": "Object distances read: {n} of 5.",
+  "experiments.converging-lens.exam.lost.blurred":
+    "Readings taken with the image still blurred: {n}.",
+  "experiments.converging-lens.exam.lost.ruleDecimals": "Readings off the rule's least count: {n}.",
+  "experiments.converging-lens.exam.lost.noReciprocals": "No columns for 1/u and 1/v.",
+  "experiments.converging-lens.exam.lost.axesLens": "The graph is not 1/v against 1/u.",
+  "experiments.converging-lens.exam.lost.intercepts": "Intercepts on the sheet: {n} of 2.",
+  "experiments.converging-lens.exam.q.one-reading":
+    "A student finds a sharp image {v} cm from the lens with the object {u} cm from it. Find the focal length of the lens.",
+  "experiments.converging-lens.exam.a.one-reading":
+    "1/f = 1/u + 1/v = 1/{u} + 1/{v}, so f = {f} cm.",
+  "experiments.converging-lens.exam.q.magnification":
+    "Show that the magnification of the image is m = v ⁄ f − 1, and find m when u = {u} cm, given f = {f} cm.",
+  "experiments.converging-lens.exam.a.magnification":
+    "m = v ⁄ u. From 1/u + 1/v = 1/f, multiplying by v gives v ⁄ u + 1 = v ⁄ f, so m = v ⁄ f − 1. At u = {u} cm, v = {v} cm, so m = {v} ⁄ {f} − 1 = {m}.",
+  "experiments.converging-lens.exam.q.no-image":
+    "Why can no image be found on the screen when the object is nearer the lens than {f} cm?",
+  "experiments.converging-lens.exam.a.no-image":
+    "Inside the focal length the light leaves the lens still spreading, so it never meets again. The image is virtual, on the same side as the object, and cannot be caught on a screen.",
+  "experiments.converging-lens-pins.report.title":
+    "{experiment}: the focal length of a converging lens by no parallax",
+  "experiments.converging-lens-pins.report.aim":
+    "To determine the focal length f of a converging lens by locating the image of an object pin with a search pin at no parallax.",
+  "experiments.converging-lens-pins.report.apparatus.pins":
+    "Two optical pins in holders: the object pin (P₁) and the search pin (P₂)",
+  "experiments.converging-lens-pins.report.apparatus.lens":
+    "A converging lens {d} cm across, in a holder (L)",
+  "experiments.converging-lens-pins.report.apparatus.bench":
+    "An optical bench with a {length} cm rule",
+  "experiments.converging-lens-pins.report.benchCaption":
+    "The object pin P₁, the lens L and the search pin P₂ on the optical bench, with the search pin at the image of P₁: no parallax.",
+  "experiments.converging-lens-pins.report.benchCaptionAsLeft":
+    "The object pin P₁, the lens L and the search pin P₂ on the optical bench, as they were left.",
+  "experiments.converging-lens-pins.report.benchAlt": "{caption}: the optical bench with two pins",
+  "experiments.converging-lens-pins.report.letter.P1": "P₁",
+  "experiments.converging-lens-pins.report.letter.L": "L",
+  "experiments.converging-lens-pins.report.letter.P2": "P₂",
+  "experiments.converging-lens-pins.report.legend.P1": "object pin",
+  "experiments.converging-lens-pins.report.legend.L": "converging lens",
+  "experiments.converging-lens-pins.report.legend.P2": "search pin",
+  "experiments.converging-lens-pins.report.values.bench":
+    "x = {x} cm, search pin {y} cm from the lens",
+  "experiments.converging-lens-pins.report.theory":
+    "A thin converging lens of focal length f forms a real image of an object a distance x from it at a distance y on the other side, with 1/x + 1/y = 1/f. Multiplying through by xyf gives xy = f (x + y): a graph of xy against (x + y) is a straight line through the origin whose slope is f. The image is found with a search pin: where the pin is at the image, the two stay together as the eye moves from side to side, and there is no parallax.",
+  "experiments.converging-lens-pins.report.method.setUp":
+    "I set the tips of both pins level with the centre of the lens.",
+  "experiments.converging-lens-pins.report.method.readings":
+    "For each object distance from x = {min} cm to {max} cm, I looked through the lens at the image of the object pin and moved the search pin until there was no parallax between them, then read y from the centre marks of the holders.",
+  "experiments.converging-lens-pins.report.method.repeat":
+    "At some object distances I found the place of no parallax twice, bringing the search pin in from each side, and used the mean of y.",
+  "experiments.converging-lens-pins.report.method.analyse":
+    "I plotted xy against (x + y), drew the best straight line, and found its slope from a large triangle.",
+  "experiments.converging-lens-pins.report.method.analyseOther":
+    "I plotted {y} against {x} and drew the best straight line.",
+  "experiments.converging-lens-pins.report.observations.readings":
+    "I took {n} readings. The rule read to {cm} cm.",
+  "experiments.converging-lens-pins.report.observations.one":
+    "I took one reading. The rule read to {cm} cm.",
+  "experiments.converging-lens-pins.report.observations.trend":
+    "As x increased from {xmin} cm to {xmax} cm, y decreased from {ymax} cm to {ymin} cm.",
+  "experiments.converging-lens-pins.report.observations.image":
+    "Each image of the object pin was real and upside down, and seen through the lens.",
+  "experiments.converging-lens-pins.report.table":
+    "Table 1 The object and image distances, their product xy and their sum (x + y).",
+  "experiments.converging-lens-pins.report.graph":
+    "Fig. 2 {caption} The slope is found from triangle ABC.",
+  "experiments.converging-lens-pins.report.calcSlope":
+    "slope = CB ⁄ AC = {rise} {yu} ⁄ {run} {xu} = {slope}",
+  "experiments.converging-lens-pins.report.calcF": "f = slope = {f}",
+  "experiments.converging-lens-pins.report.precaution.tips":
+    "I set the tips of the object and search pins level with the axis of the lens.",
+  "experiments.converging-lens-pins.report.precaution.eye":
+    "I kept my eye along the axis of the lens in locating the image of P₁.",
+  "experiments.converging-lens-pins.report.precaution.parallax":
+    "I moved the search pin until there was no parallax between it and the image.",
+  "experiments.converging-lens-pins.report.precaution.centre":
+    "I read x and y from the centre mark of each holder.",
+  "experiments.converging-lens-pins.report.precaution.clean":
+    "I cleaned the lens with a soft cloth to see the image clearly.",
+  "experiments.converging-lens-pins.report.precaution.repeat":
+    "I found the place of no parallax from each side and used the mean of y.",
+  "experiments.converging-lens-pins.report.source.eyeOff":
+    "My eye was off the lens's axis, so the light came through the outer part of the lens and some readings of y were short.",
+  "experiments.converging-lens-pins.report.source.tipsOff":
+    "The tips were not level, so the image's tip and the search pin's could not be brought together exactly.",
+  "experiments.converging-lens-pins.report.source.parallaxLeft":
+    "Some readings were taken with parallax still there, so y was off the place of no parallax.",
+  "experiments.converging-lens-pins.report.source.fromEdge":
+    "Some readings were taken from the edge of a holder, not its centre mark, so they are out by about {cm} cm.",
+  "experiments.converging-lens-pins.report.source.leastCount": "The rule reads only to {cm} cm.",
+  "experiments.converging-lens-pins.report.source.stretch":
+    "The tips seem to stay together over about {range} cm of the search pin's travel at x = {x} cm, so the place of no parallax has to be judged.",
+  "experiments.converging-lens-pins.report.source.aberration":
+    "A real lens bends the light through its edge a little more than through its centre, so as the head moves the image seems to shift a little, and the place of no parallax is a little nearer the lens than the thin-lens formula gives.",
+  "experiments.converging-lens-pins.report.conclusion":
+    "The focal length of the lens was found to be {f}.",
+  "experiments.converging-lens-pins.sheet.drawingTitle":
+    "The converging lens with two pins: how no parallax finds the image",
+  "experiments.converging-lens-pins.sheet.style": "Find f from one slope",
+  "experiments.converging-lens-pins.sheet.question":
+    "How can you find an image you cannot catch on a screen?",
+  "experiments.converging-lens-pins.sheet.lead":
+    "Look through the lens at the image of a pin, and move a second pin until the two stay together as you move your head. Where there is no parallax, the second pin is at the image. Plot xy against (x + y), and the slope is the focal length.",
+  "experiments.converging-lens-pins.sheet.n.f": "focal length, the slope of xy against (x + y)",
+  "experiments.converging-lens-pins.sheet.n.y": "no parallax at x = {x} cm",
+  "experiments.converging-lens-pins.sheet.n.xy": "xy at x = {x} cm",
+  "experiments.converging-lens-pins.sheet.n.stretch":
+    "of the pin's travel with no parallax at x = {x} cm",
+  "experiments.converging-lens-pins.sheet.n.count": "object distances",
+  "experiments.converging-lens-pins.sheet.part.P1":
+    "A pin with its tip level with the centre of the lens. It is the object; its image is upside down.",
+  "experiments.converging-lens-pins.sheet.part.L":
+    "Biconvex glass, {d} cm across, f = {f} cm. Look through it from the far side to see the image of P₁.",
+  "experiments.converging-lens-pins.sheet.part.P2":
+    "The search pin. Move it until it and the image of P₁ stay together as you move your head, then read y from its centre mark.",
+  "experiments.converging-lens-pins.sheet.spec.lens": "Lens L",
+  "experiments.converging-lens-pins.sheet.spec.lensValue":
+    "Biconvex glass, n = {n}, {d} cm across, f = {f} cm",
+  "experiments.converging-lens-pins.sheet.spec.distances": "Object distances",
+  "experiments.converging-lens-pins.sheet.spec.distancesValue": "x = {list} cm",
+  "experiments.converging-lens-pins.sheet.spec.rule": "Optical bench",
+  "experiments.converging-lens-pins.sheet.spec.ruleValue": "1 m rule, reads to {rule} cm",
+  "experiments.converging-lens-pins.sheet.spec.look": "Looking",
+  "experiments.converging-lens-pins.sheet.spec.lookValue":
+    "The eye {eye} cm behind the image, the head moving {head} cm either side",
+  "experiments.converging-lens-pins.sheet.spec.result": "From the line",
+  "experiments.converging-lens-pins.sheet.spec.resultValue": "slope = f = {slope} cm",
+  "experiments.converging-lens-pins.sheet.step.level.title": "Set both tips level with the lens",
+  "experiments.converging-lens-pins.sheet.step.level.text":
+    "Raise or lower each pin until its tip is level with the centre of the lens, so the tip of the image can meet the tip of the search pin.",
+  "experiments.converging-lens-pins.sheet.step.look.title": "Look for the image",
+  "experiments.converging-lens-pins.sheet.step.look.text":
+    "With the object pin x = {x} cm from the lens, look through the lens from the far side. The image of the pin is upside down, its tip pointing down at the search pin's.",
+  "experiments.converging-lens-pins.sheet.step.find.title":
+    "Move the search pin until there is no parallax",
+  "experiments.converging-lens-pins.sheet.step.find.text":
+    "If the image moves against your head, it is nearer you: move the pin away from the lens. If it moves with your head, move the pin towards the lens. Here no parallax is at y = {y} cm, over about {stretch} mm of the pin's travel.",
+  "experiments.converging-lens-pins.sheet.step.repeat.title": "Repeat at {count} object distances",
+  "experiments.converging-lens-pins.sheet.step.repeat.text":
+    "Find y for x = {list} cm. As the object pin moves away from the lens, the place of no parallax moves closer to it.",
+  "experiments.converging-lens-pins.sheet.step.plot.title": "Plot xy against (x + y)",
+  "experiments.converging-lens-pins.sheet.step.plot.text":
+    "At x = {x} cm, xy = {xy} cm² and x + y = {sum} cm. The line through the points has slope {slope} cm, and that is f.",
+  "experiments.converging-lens-pins.sheet.why.title": "Why does the image move against your head?",
+  "experiments.converging-lens-pins.sheet.why.text":
+    "Things nearer you move further across your view as your head moves. If the image is nearer you than the search pin, it moves the other way from your head; if it is further away, it moves with you. At the same place they move together: no parallax.",
+  "experiments.converging-lens-pins.sheet.motto": "Tips level, eye on the axis, no parallax",
+  "experiments.converging-lens-pins.exam.question.meta":
+    "Question 1 · The converging lens: two pins · {minutes} minutes",
+  "experiments.converging-lens-pins.exam.question.lead":
+    "Find the focal length of the converging lens by no parallax.",
+  "experiments.converging-lens-pins.exam.question.1":
+    "Mount the lens L in its holder, and set the tips of both optical pins level with the centre of the lens.",
+  "experiments.converging-lens-pins.exam.question.2":
+    "Set the object pin P₁ at a distance x = {first} cm from the lens. Use the other pin P₂ on the far side of the lens to locate the image of P₁ by no parallax, and measure its distance y from the lens.",
+  "experiments.converging-lens-pins.exam.question.3":
+    "Repeat for x = {list} cm. Read x and y from the centre marks of the holders.",
+  "experiments.converging-lens-pins.exam.question.4":
+    "Tabulate your readings, with xy and (x + y). Plot a graph of xy on the vertical axis against (x + y) on the horizontal axis.",
+  "experiments.converging-lens-pins.exam.question.5":
+    "Determine the slope of your graph, and state the focal length f of the lens. State two precautions you took.",
+  "experiments.converging-lens-pins.exam.question.6":
+    "Part (b): answer the questions that follow the experiment.",
+  "experiments.converging-lens-pins.exam.item.tipsLevel":
+    "Both pins' tips level with the lens's axis",
+  "experiments.converging-lens-pins.exam.item.eyeOnAxis": "The eye kept along the lens's axis",
+  "experiments.converging-lens-pins.exam.item.distances": "Readings at four object distances",
+  "experiments.converging-lens-pins.exam.item.noParallax": "Each y taken at no parallax",
+  "experiments.converging-lens-pins.exam.item.decimals": "x and y to the rule's least count",
+  "experiments.converging-lens-pins.exam.item.products": "xy and (x + y) worked out correctly",
+  "experiments.converging-lens-pins.exam.item.axes": "xy plotted against (x + y), axes labelled",
+  "experiments.converging-lens-pins.exam.item.slope": "Slope from the triangle, with its unit",
+  "experiments.converging-lens-pins.exam.item.f": "f, the slope, with its unit",
+  "experiments.converging-lens-pins.exam.lost.tipsLevel":
+    "The pins' tips were not level with the lens's axis.",
+  "experiments.converging-lens-pins.exam.lost.eyeOnAxis":
+    "Readings were taken with the eye off the lens's axis.",
+  "experiments.converging-lens-pins.exam.lost.distances": "Object distances read: {n} of 4.",
+  "experiments.converging-lens-pins.exam.lost.parallaxLeft":
+    "Readings taken with parallax still there: {n}.",
+  "experiments.converging-lens-pins.exam.lost.ruleDecimals":
+    "Readings off the rule's least count: {n}.",
+  "experiments.converging-lens-pins.exam.lost.noProducts": "No columns for xy and (x + y).",
+  "experiments.converging-lens-pins.exam.lost.axesPins": "The graph is not xy against (x + y).",
+  "experiments.converging-lens-pins.exam.q.from-graph":
+    "The line of xy against (x + y) passes through xy = {xy} cm². Read (x + y) there and find the focal length of the lens.",
+  "experiments.converging-lens-pins.exam.a.from-graph":
+    "At xy = {xy} cm², (x + y) = {sum} cm. From xy = f (x + y), f = xy ⁄ (x + y) = {xy} ⁄ {sum} = {f} cm.",
+  "experiments.converging-lens-pins.exam.q.focal-length":
+    "Define the focal length of a converging lens.",
+  "experiments.converging-lens-pins.exam.a.focal-length":
+    "The distance from the centre of the lens to its principal focus: the point on the axis where rays parallel to the axis meet after passing through the lens.",
+  "experiments.converging-lens-pins.exam.q.microscope":
+    "Describe how this lens, of focal length {f} cm, is used as a simple microscope, and the image it forms.",
+  "experiments.converging-lens-pins.exam.a.microscope":
+    "The object is placed nearer the lens than its focal length, {f} cm, and the eye looks through the lens from the far side. The rays leave the lens still spreading, so the eye sees an upright, magnified, virtual image on the same side as the object, further from the lens.",
+  "experiments.converging-lens.check.note":
+    "Find the sharp image twice at each u, bringing the screen in once from each side.",
+  "experiments.converging-lens.check.marked": "Marked focal length of the lens f",
+  "experiments.converging-lens.check.template.body":
+    "Fill it in during your lab. The object distances are set as the book has them; find the sharp image twice at each, bringing the screen in once from each side. Add the focal length marked on your lens if you know it.",
+  "experiments.converging-lens.check.table.note":
+    "v is worked out here as the mean of v₁ and v₂, and u⁻¹ and v⁻¹ from u and v.",
+  "experiments.converging-lens.check.graph.title":
+    "Fig. 1  v⁻¹ against u⁻¹: your readings and the model",
+  "experiments.converging-lens.check.graph.label":
+    "{n} readings of v⁻¹ against u⁻¹, your best line through them, and the model's dashed line.",
+  "experiments.converging-lens.check.legend.model": "The model, 1/u + 1/v = 1/f",
+  "experiments.converging-lens.check.shift.on":
+    "Your line meets the axes at 1/f for the focal length marked on the lens, within its error.",
+  "experiments.converging-lens.check.shift.unmarked":
+    "Add the focal length marked on your lens to compare your line with it.",
+  "experiments.converging-lens.check.shift.found.longer":
+    "Your line gives a longer focal length than the lens is marked with.",
+  "experiments.converging-lens.check.shift.found.shorter":
+    "Your line gives a shorter focal length than the lens is marked with.",
+  "experiments.converging-lens.check.shift.figure":
+    "f = {f} cm, marked {marked} cm, {errors} errors",
+  "experiments.converging-lens.check.shift.figure.unmarked": "f = {f} cm",
+  "experiments.converging-lens.check.tilt.on":
+    "Your slope is −1, as 1/u + 1/v = 1/f says, within its error.",
+  "experiments.converging-lens.check.tilt.found.shallower": "Your line is less steep than −1.",
+  "experiments.converging-lens.check.tilt.found.steeper": "Your line is steeper than −1.",
+  "experiments.converging-lens.check.tilt.figure": "{value}, {errors} errors",
+  "experiments.converging-lens.check.spread.on":
+    "Your points spread as much as finding the sharp image carefully gives, no more.",
+  "experiments.converging-lens.check.spread.found":
+    "Your points spread {times} times more than finding the sharp image carefully gives.",
+  "experiments.converging-lens.check.spread.figure": "{value} cm⁻¹, {ratio} ×",
+  "experiments.converging-lens.check.tilt.shallower":
+    "Your slope is {slope}, less steep than −1. Reading the screen at the edge of its holder farther from the lens makes every v about {half} cm too long, and the line flattens; reading u from an edge does the same to u.",
+  "experiments.converging-lens.check.tilt.steeper":
+    "Your slope is {slope}, steeper than −1. Reading the screen at the edge of its holder nearer the lens makes every v about {half} cm too short, and the line steepens; reading u from an edge does the same to u.",
+  "experiments.converging-lens.check.tilt.precaution":
+    "Read each holder at its centre mark, square-on to the rule.",
+  "experiments.converging-lens.check.shift.longer":
+    "Your line gives f = {f} cm, longer than the {marked} cm marked on the lens, by more than lenses differ from their marking.",
+  "experiments.converging-lens.check.shift.shorter":
+    "Your line gives f = {f} cm, shorter than the {marked} cm marked on the lens, by more than lenses differ from their marking.",
+  "experiments.converging-lens.check.shift.precaution":
+    "Check that the lens you used is the one whose marking you entered, and read u and v at the holders' centre marks.",
+  "experiments.converging-lens.check.spread":
+    "Your points spread either side of your line by about {times} times what finding the sharp image carefully gives.",
+  "experiments.converging-lens.check.spread.precaution":
+    "Bring the screen in from each side to where the image just turns sharp, and take the mean of the two.",
+  "experiments.converging-lens.check.result":
+    "From your line: m₁ = {m1} cm⁻¹, m₂ = {m2} cm⁻¹, and f = 2 ⁄ (m₁ + m₂) = {f} cm. Lab data is not marked.",
+  "experiments.converging-lens.check.result.none":
+    "Your line does not slope down, so it gives no f. Lab data is not marked.",
+  "experiments.converging-lens-pins.check.note":
+    "Find no parallax twice at each x, moving the search pin in once from each side.",
+  "experiments.converging-lens-pins.check.marked": "Marked focal length of the lens f",
+  "experiments.converging-lens-pins.check.template.body":
+    "Fill it in during your lab. The object distances are set as the book has them; find no parallax twice at each, moving the search pin in once from each side. Add the focal length marked on your lens if you know it.",
+  "experiments.converging-lens-pins.check.table.note":
+    "y is worked out here as the mean of y₁ and y₂, then xy and (x + y).",
+  "experiments.converging-lens-pins.check.graph.title":
+    "Fig. 1  xy against (x + y): your readings and the model",
+  "experiments.converging-lens-pins.check.graph.label":
+    "{n} readings of xy against (x + y), your best line through them, and the model's dashed line from the origin.",
+  "experiments.converging-lens-pins.check.legend.model": "The model, xy = f (x + y)",
+  "experiments.converging-lens-pins.check.shift.on":
+    "Your line passes through the origin, as xy = f (x + y) says, within its error.",
+  "experiments.converging-lens-pins.check.shift.found": "Your line misses the origin.",
+  "experiments.converging-lens-pins.check.shift.figure": "{value} cm², {errors} errors",
+  "experiments.converging-lens-pins.check.tilt.unmarked":
+    "Add the focal length marked on your lens to compare your slope, f, with it.",
+  "experiments.converging-lens-pins.check.tilt.on":
+    "Your slope, f, is the marked lens's, within its error.",
+  "experiments.converging-lens-pins.check.tilt.found.longer":
+    "Your slope gives a longer focal length than the lens is marked with.",
+  "experiments.converging-lens-pins.check.tilt.found.shorter":
+    "Your slope gives a shorter focal length than the lens is marked with.",
+  "experiments.converging-lens-pins.check.tilt.figure": "f = {f} cm",
+  "experiments.converging-lens-pins.check.spread.on":
+    "Your points spread as much as finding no parallax carefully gives, no more.",
+  "experiments.converging-lens-pins.check.spread.found":
+    "Your points spread {times} times more than finding no parallax carefully gives.",
+  "experiments.converging-lens-pins.check.spread.figure": "{value} cm², {ratio} ×",
+  "experiments.converging-lens-pins.check.shift":
+    "Your line meets the xy axis at {intercept} cm², not at the origin. Reading x and y at the holders' edges, not their centre marks, moves every point and the line with them.",
+  "experiments.converging-lens-pins.check.shift.precaution":
+    "Read each holder at its centre mark, square-on to the rule.",
+  "experiments.converging-lens-pins.check.tilt.longer":
+    "Your slope gives f = {f} cm, longer than the {marked} cm marked on the lens, by more than lenses differ from their marking.",
+  "experiments.converging-lens-pins.check.tilt.shorter":
+    "Your slope gives f = {f} cm, shorter than the {marked} cm marked on the lens, by more than lenses differ from their marking.",
+  "experiments.converging-lens-pins.check.tilt.precaution":
+    "Check that the lens you used is the one whose marking you entered, and read x and y at the holders' centre marks.",
+  "experiments.converging-lens-pins.check.spread":
+    "Your points spread either side of your line by about {times} times what finding no parallax carefully gives.",
+  "experiments.converging-lens-pins.check.spread.precaution":
+    "Move your head from side to side, and move the search pin until its tip and the image's tip move together; then read it.",
+  "experiments.converging-lens-pins.check.result":
+    "From your line: f = {f} cm, the slope. Lab data is not marked.",
+} as const;

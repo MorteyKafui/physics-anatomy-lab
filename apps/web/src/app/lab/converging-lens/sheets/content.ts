@@ -1,6 +1,6 @@
 import { LENS_SHEET_NUMBER, lensSheet, type LensSheet } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
-import "@pa/i18n/converging-lens";
+import "@pa/i18n/converging-lens-pages";
 
 import type { SheetContent } from "../../sheets/content";
 import { LENS_STEPS } from "./figures";
