@@ -102,12 +102,15 @@ async function beginnerRun(
       mistake.ready.test((await page.locator("[data-next-reading]").textContent()) ?? "")
     ) {
       madeMistake = true;
+      const rows = page.locator("[data-readings-table] tbody tr");
+      const before = await rows.count();
       for (let i = 0; i < 2; i++) {
         await take.click();
         await expect(coach.getByText(mistake.card)).toBeVisible();
       }
       await expect(coach.getByText("Second try. You can let the coach fix it.")).toBeVisible();
-      await expect(page.locator("[data-readings-table]")).toHaveCount(0);
+      // Neither try is written down.
+      await expect(rows).toHaveCount(before);
       expect(await serious(page)).toEqual([]);
       continue;
     }
