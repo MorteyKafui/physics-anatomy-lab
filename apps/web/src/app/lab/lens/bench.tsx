@@ -13,6 +13,7 @@ import {
   type LensFigureProps,
   type LensHolder,
 } from "@pa/apparatus/converging-lens-figure";
+import { EyeView } from "@pa/apparatus/optical-bench";
 import { t, type MessageKey } from "@pa/i18n";
 import { FigureViewport } from "@pa/ui/components/figure-viewport";
 import {
@@ -229,6 +230,49 @@ export function LensCloseUp({
         />
       )}
       <figcaption className="px-1 text-xs text-muted-foreground">{caption}</figcaption>
+    </figure>
+  );
+}
+
+/**
+ * The view through the lens from the left, the middle and the right of the head's travel (the
+ * approved board): where the image's tip seems beside the search pin's. Together in all three is
+ * no parallax.
+ */
+export function PinsEyeViews({
+  views,
+  labels,
+  sideNames,
+  caption,
+  verdict,
+}: {
+  views: readonly ({ across: number; up: number } | undefined)[];
+  labels: readonly string[];
+  sideNames: readonly string[];
+  caption: string;
+  verdict: { text: string; clear: boolean };
+}) {
+  return (
+    <figure data-close-up="eye" className="flex flex-col gap-2 border border-border bg-surface p-3">
+      <figcaption className="text-xs text-muted-foreground">{caption}</figcaption>
+      <div className="flex gap-2">
+        {views.map((v, i) => (
+          <div key={i} className="flex flex-col items-center gap-1">
+            <EyeView apart={v} label={labels[i]!} />
+            <span className="text-xs text-muted-foreground">{sideNames[i]}</span>
+          </div>
+        ))}
+      </div>
+      <span
+        data-parallax={verdict.clear ? "none" : "seen"}
+        className={
+          verdict.clear
+            ? "self-start border border-ok px-2 py-0.5 text-xs text-ok"
+            : "self-start border border-warn px-2 py-0.5 text-xs text-warn"
+        }
+      >
+        {verdict.text}
+      </span>
     </figure>
   );
 }

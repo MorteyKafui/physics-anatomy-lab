@@ -14,6 +14,7 @@
     "./ohms-law-figure": "./src/ohms-law-figure.tsx",
     "./ohms-law-shelf-art": "./src/ohms-law-shelf-art.ts",
     "./converging-lens-figure": "./src/converging-lens-figure.tsx",
+    "./optical-bench": "./src/optical-bench.tsx",
     "./converging-lens-shelf-art": "./src/converging-lens-shelf-art.ts"
   },
   "scripts": {
