@@ -269,6 +269,16 @@ export function MethodOfMixturesScreen() {
     [handle],
   );
 
+  // The words for Build on (measuring, the coach's findings) load at Predict, not on the first
+  // visit (the lab's JavaScript budget); from Build on the lab waits for them, so no key shows.
+  const [later, setLater] = useState(() =>
+    hasMessage("experiments.method-of-mixtures.measure.title"),
+  );
+  const pastQuestion = !!handle && handle.state.step !== "question";
+  useEffect(() => {
+    if (pastQuestion && !later)
+      void import("@pa/i18n/method-of-mixtures-later").then(() => setLater(true));
+  }, [pastQuestion, later]);
   if (!handle || !bench || !view) {
     return <LogoLoader fullScreen label={t("lab.loading")} />;
   }
@@ -1130,6 +1140,7 @@ export function MethodOfMixturesScreen() {
     </section>
   );
 
+  if (stepIndex >= STEPS.indexOf("build") && !later) return null;
   return (
     <LabFrame
       experimentId={E.id}

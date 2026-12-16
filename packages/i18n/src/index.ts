@@ -10,6 +10,8 @@ import type { enGBMethodOfMixtures } from "./en-GB-method-of-mixtures";
 import type { enGBMethodOfMixturesPages } from "./en-GB-method-of-mixtures-pages";
 import type { enGBMethodOfMixturesSolid } from "./en-GB-method-of-mixtures-solid";
 import type { enGBMixturesShared } from "./en-GB-mixtures-shared";
+import type { enGBMethodOfMixturesLater } from "./en-GB-method-of-mixtures-later";
+import type { enGBMethodOfMixturesSolidLater } from "./en-GB-method-of-mixtures-solid-later";
 import type { enGBMixturesDrill } from "./en-GB-mixtures-drill";
 import type { enGBMixturesShelf } from "./en-GB-mixtures-shelf";
 import type { enGBOhmsLaw } from "./en-GB-ohms-law";
@@ -37,6 +39,8 @@ export type MessageKey =
   | keyof typeof enGBMixturesShared
   | keyof typeof enGBMixturesShelf
   | keyof typeof enGBMixturesDrill
+  | keyof typeof enGBMethodOfMixturesLater
+  | keyof typeof enGBMethodOfMixturesSolidLater
   | keyof typeof enGBWhatIf
   | keyof typeof enGBLanding
   | keyof typeof enGBCatalogue

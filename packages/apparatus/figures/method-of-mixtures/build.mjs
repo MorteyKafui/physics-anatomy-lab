@@ -72,10 +72,11 @@ const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
 const round = (v) => Math.round(v * 100) / 100;
 const mat = (m, svg) => `<g data-material="${m}">${svg}</g>`;
-const shadow = (p, z, blur = 0) =>
-  `<path class="iso-halo" d="${k.haloOf(p, z, 0.1, P)}"${blur ? ` style="filter:blur(${blur}px)"` : ""}/>`;
-const roundShadow = (u, x, r, z, blur) =>
-  shadow({ x: x - r, y: -u - r, w: 2 * r, d: 2 * r, r }, z, blur);
+// A part's shadow on the worktop, marked with its part so a bench without that part drops it.
+const shadow = (p, z, blur = 0, of = "") =>
+  `<path class="iso-halo"${of ? ` data-shadow="${of}"` : ""} d="${k.haloOf(p, z, 0.1, P)}"${blur ? ` style="filter:blur(${blur}px)"` : ""}/>`;
+const roundShadow = (u, x, r, z, blur, of) =>
+  shadow({ x: x - r, y: -u - r, w: 2 * r, d: 2 * r, r }, z, blur, of);
 const path3 = (points, closed = false) => k.pathOf(points.map(at), closed);
 function planeMatrix(o, right, down) {
   const O = at(o);
@@ -226,9 +227,9 @@ slab(
       Ln([-20, 50].map((x) => k.lineOnTop([x, TOP.y], [x, TOP.y + TOP.d], 0, P)).join(""), {
         tone: "faint",
       }) +
-      roundShadow(TRI.u, TRI.x, TRI.legR + 4, 0, 6) +
-      roundShadow(CAL.u, CAL.x, CAL.outer + 2, 0, 5) +
-      roundShadow(CYL.u, CYL.x, CYL.base + 1, 0, 3) +
+      roundShadow(TRI.u, TRI.x, TRI.legR + 4, 0, 6, "tripod") +
+      roundShadow(CAL.u, CAL.x, CAL.outer + 2, 0, 5, "calorimeter") +
+      roundShadow(CYL.u, CYL.x, CYL.base + 1, 0, 3, "cylinder") +
       shadow(
         k.insetPlan(
           plan(BAL.u - BAL.w / 2, BAL.u + BAL.w / 2, BAL.x - BAL.d / 2, BAL.x + BAL.d / 2),
@@ -236,6 +237,7 @@ slab(
         ),
         0,
         4,
+        "balance",
       ),
   },
 );
@@ -343,7 +345,7 @@ slab(
       [28, 0.1],
     ],
     { tone: "hi" },
-    { material: "flame", steps: 10 },
+    { material: "flame", steps: 8 },
   );
 }
 
@@ -406,7 +408,7 @@ slab(
   // The wire gauze with its ceramic centre.
   const g = plan(u - GAUZE.half, u + GAUZE.half, x - GAUZE.half, x + GAUZE.half, 0.5);
   const mesh = [];
-  for (let d = -GAUZE.half + 6; d < GAUZE.half; d += 6) {
+  for (let d = -GAUZE.half + 8; d < GAUZE.half; d += 8) {
     mesh.push(
       k.lineOnTop(
         W(u - GAUZE.half, x + d, 0).slice(0, 2),
@@ -973,7 +975,11 @@ export const MIXTURES_ART = {
   items: ${JSON.stringify(items)} as MixturesArtItem[],
 } as const;
 `;
-writeFileSync(join(HERE, "..", "..", "src", "mixtures-art.ts"), ts);
+// A point repeated along a path draws nothing: drop the repeats (the lab's JavaScript budget).
+writeFileSync(
+  join(HERE, "..", "..", "src", "mixtures-art.ts"),
+  ts.replace(/L(-?[\d.]+ -?[\d.]+)(?:L\1(?![\d.]))+/g, "L$1"),
+);
 
 const body = R.items
   .map(

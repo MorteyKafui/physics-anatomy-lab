@@ -2,8 +2,6 @@
 
 import {
   BENCH_VIEWBOX,
-  Calorimeter,
-  HotSolidBench,
   OHMS_LAW_VIEWBOX,
   OhmsLawFigure,
   OPTICAL_VIEWBOX,
@@ -13,6 +11,7 @@ import type { Ref } from "react";
 
 import { GRAPH_VIEWBOX, GraphDrawing } from "../graph-sheet";
 import { LENS_DRAWING, LensDrawing } from "../lens/drawing";
+import { MIXTURES_DRAWING, MixturesDrawing } from "../mixtures/drawing";
 import type { FigureScene } from "../snapshot-figure";
 
 /**
@@ -37,6 +36,11 @@ export const OPTICAL_SIZE = {
 export const LENS_SIZE = {
   width: 440,
   height: (440 * LENS_DRAWING.height) / LENS_DRAWING.width,
+};
+/** The mixtures bench (the Anatomy figure), as wide as the circuit. */
+export const MIXTURES_SIZE = {
+  width: 440,
+  height: (440 * MIXTURES_DRAWING.height) / MIXTURES_DRAWING.width,
 };
 export const GRAPH_SIZE = { width: 400, height: (400 * 276) / 234 };
 
@@ -65,7 +69,7 @@ export function BenchDrawing({
       : d.kind === "optical" || d.kind === "pins"
         ? LENS_SIZE
         : d.kind === "calorimeter" || d.kind === "hot-solid"
-          ? OPTICAL_SIZE
+          ? MIXTURES_SIZE
           : CIRCUIT_SIZE;
   return (
     <svg
@@ -92,25 +96,8 @@ export function BenchDrawing({
           />
         ) : d.kind === "optical" ? (
           <LensDrawing d={d} place={{ x: 0, y: 0, ...LENS_SIZE }} />
-        ) : d.kind === "hot-solid" ? (
-          <HotSolidBench
-            balance={d.balance}
-            solid="calorimeter"
-            wet={false}
-            water={d.water}
-            covered={d.covered}
-            stirring={d.stirring}
-            thermometer={d.thermometer}
-          />
-        ) : d.kind === "calorimeter" ? (
-          <Calorimeter
-            calorimeterWater={d.water}
-            beakerWater={0}
-            covered={d.covered}
-            stirring={d.stirring}
-            thermometer={d.thermometer}
-            layered={0}
-          />
+        ) : d.kind === "hot-solid" || d.kind === "calorimeter" ? (
+          <MixturesDrawing d={d} place={{ x: 0, y: 0, ...MIXTURES_SIZE }} />
         ) : d.kind === "pins" ? (
           <LensDrawing d={d} place={{ x: 0, y: 0, ...LENS_SIZE }} />
         ) : (

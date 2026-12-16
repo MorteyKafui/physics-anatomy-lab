@@ -1,12 +1,12 @@
 "use client";
 
-import { HOT_SOLID_VIEWBOX, HotSolidBench } from "@pa/apparatus";
 import { EMPTY_GRAPH } from "@pa/engine";
 import type { SolidSheet } from "@pa/experiments";
 import type { Ref } from "react";
 
 import { GRAPH_VIEWBOX, GraphDrawing, graphView } from "../../graph-sheet";
 import { SHEET_GRAPH } from "../../sheets/figures";
+import { MIXTURES_DRAWING, MixturesSheetDrawing, SHEET_PART } from "../../mixtures/drawing";
 
 /**
  * The hot-solid print sheets' figures: the bench in its paper tones, with the parts at work lit and
@@ -14,7 +14,7 @@ import { SHEET_GRAPH } from "../../sheets/figures";
  * drawn and printed alike.
  */
 
-export const SHEET_HOT_SOLID = { width: HOT_SOLID_VIEWBOX.width, height: HOT_SOLID_VIEWBOX.height };
+export const SHEET_HOT_SOLID = { width: MIXTURES_DRAWING.width, height: MIXTURES_DRAWING.height };
 
 type Part =
   "balance" | "beaker" | "solid" | "jacket" | "calorimeter" | "lid" | "stirrer" | "thermometer";
@@ -45,7 +45,7 @@ export function SheetHotSolid({
   ref?: Ref<SVGSVGElement>;
 }) {
   const lit = step?.focus
-    ? `[data-part]{opacity:.22}${step.focus.map((p) => `[data-part="${p}"]`).join(",")}{opacity:1}`
+    ? `[data-part]{opacity:.22}${step.focus.map((p) => `[data-part="${SHEET_PART[p]}"]`).join(",")}{opacity:1}`
     : "";
   const copper = sheet.metals[0]!;
   const at = step?.at ?? "calorimeter";
@@ -65,14 +65,16 @@ export function SheetHotSolid({
         height={SHEET_HOT_SOLID.height}
         fill="var(--pa-graph-paper)"
       />
-      <HotSolidBench
-        balance={sheet.solid}
-        solid={at}
-        wet={false}
-        water={sheet.water}
-        covered
-        stirring={at === "calorimeter"}
-        thermometer={at === "calorimeter" ? Math.max(...copper.minutes) : sheet.room}
+      <MixturesSheetDrawing
+        d={{
+          kind: "hot-solid",
+          balance: sheet.solid,
+          water: sheet.water,
+          covered: true,
+          stirring: at === "calorimeter",
+          thermometer: at === "calorimeter" ? Math.max(...copper.minutes) : sheet.room,
+          at,
+        }}
       />
     </svg>
   );

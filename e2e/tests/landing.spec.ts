@@ -138,10 +138,16 @@ test.describe("Time it yourself", () => {
 test("Every part has a job: each part's note, and the stand pulled apart", async ({ page }) => {
   await page.goto(WEB);
   const section = page.locator("#anatomy");
-  await section.getByRole("button", { name: /^Stopwatch/ }).focus();
-  await expect(section.getByRole("tooltip")).toContainText(
-    `Reads to ${simplePendulum.stopwatch.resolution} s`,
-  );
+  // Focused again until the note shows: a focus before the page has hydrated opens nothing.
+  const stopwatch = section.getByRole("button", { name: /^Stopwatch/ });
+  await expect(async () => {
+    await stopwatch.blur();
+    await stopwatch.focus();
+    await expect(section.getByRole("tooltip")).toContainText(
+      `Reads to ${simplePendulum.stopwatch.resolution} s`,
+      { timeout: 1_000 },
+    );
+  }).toPass();
   // The Anatomy figure (packages/apparatus) loads as the section nears; taken apart, the bob
   // rises out of the clamp with its thread and cork.
   const bob = section.locator('[data-part="bob"]').first();

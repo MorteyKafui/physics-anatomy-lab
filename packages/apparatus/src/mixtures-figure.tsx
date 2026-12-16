@@ -180,7 +180,15 @@ export function MixturesFigure({
       data-material={ART.materials[item.part]}
       data-lit={highlight === item.part ? "" : undefined}
       transform={translate(offsetOf(item))}
-      dangerouslySetInnerHTML={{ __html: item.svg }}
+      dangerouslySetInnerHTML={{
+        __html:
+          item.part === "bench"
+            ? // The worktop carries each part's shadow; a part not on the bench takes its own away.
+              item.svg.replace(/<path class="iso-halo" data-shadow="(\w+)"[^>]*\/>/g, (s, of) =>
+                has(of) ? s : "",
+              )
+            : item.svg,
+      }}
     />
   );
   const blockGroup =

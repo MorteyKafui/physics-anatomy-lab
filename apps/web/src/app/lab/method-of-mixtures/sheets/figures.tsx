@@ -1,12 +1,12 @@
 "use client";
 
-import { Calorimeter, CALORIMETER_VIEWBOX } from "@pa/apparatus";
 import { EMPTY_GRAPH } from "@pa/engine";
 import type { MixturesSheet } from "@pa/experiments";
 import type { Ref } from "react";
 
 import { GRAPH_VIEWBOX, GraphDrawing, graphView } from "../../graph-sheet";
 import { SHEET_GRAPH } from "../../sheets/figures";
+import { MIXTURES_DRAWING, MixturesSheetDrawing, SHEET_PART } from "../../mixtures/drawing";
 
 /**
  * The mixtures print sheets' figures: the calorimeter in its paper tones, with the parts at work
@@ -14,10 +14,7 @@ import { SHEET_GRAPH } from "../../sheets/figures";
  * carried back to the V axis. One SVG each, drawn and printed alike.
  */
 
-export const SHEET_CALORIMETER = {
-  width: CALORIMETER_VIEWBOX.width,
-  height: CALORIMETER_VIEWBOX.height,
-};
+export const SHEET_CALORIMETER = { width: MIXTURES_DRAWING.width, height: MIXTURES_DRAWING.height };
 
 type Part = "jacket" | "calorimeter" | "lid" | "stirrer" | "thermometer" | "beaker";
 
@@ -47,7 +44,7 @@ export function SheetCalorimeter({
   ref?: Ref<SVGSVGElement>;
 }) {
   const lit = step?.focus
-    ? `[data-part]{opacity:.22}${step.focus.map((p) => `[data-part="${p}"]`).join(",")}{opacity:1}`
+    ? `[data-part]{opacity:.22}${step.focus.map((p) => `[data-part="${SHEET_PART[p]}"]`).join(",")}{opacity:1}`
     : "";
   const first = sheet.points[0]!;
   const poured = step?.poured ?? true;
@@ -67,13 +64,15 @@ export function SheetCalorimeter({
         height={SHEET_CALORIMETER.height}
         fill="var(--pa-graph-paper)"
       />
-      <Calorimeter
-        calorimeterWater={first.volume + (poured ? sheet.hotVolume : 0)}
-        beakerWater={poured ? 0 : sheet.hotVolume}
-        covered
-        stirring={poured}
-        thermometer={poured ? sheet.room + first.rise : sheet.room}
-        layered={0}
+      <MixturesSheetDrawing
+        d={{
+          kind: "calorimeter",
+          water: first.volume + (poured ? sheet.hotVolume : 0),
+          beaker: poured ? 0 : sheet.hotVolume,
+          covered: true,
+          stirring: poured,
+          thermometer: poured ? sheet.room + first.rise : sheet.room,
+        }}
       />
     </svg>
   );

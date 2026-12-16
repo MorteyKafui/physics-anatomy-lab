@@ -16,6 +16,13 @@ describe("the method of mixtures figure", () => {
     expect(html({ water: { calorimeter: 50 }, covered: false })).toContain("pa-water-top");
   });
 
+  test("a part's shadow goes with it: the water bench has no balance, and no balance's shadow", () => {
+    expect(html({})).toContain('data-shadow="balance"');
+    const water = html({ parts: ["calorimeter", "cylinder", "tripod", "burner", "beaker"] });
+    expect(water).not.toContain('data-shadow="balance"');
+    expect(water).toContain('data-shadow="calorimeter"');
+  });
+
   test("more water stands higher: the cylinder's surface rises with its volume", () => {
     const top = (cm3: number) => {
       const d = html({ water: { cylinder: cm3 }, parts: ["cylinder"] }).match(
