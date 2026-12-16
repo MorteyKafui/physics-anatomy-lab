@@ -152,12 +152,17 @@ test.describe("the benchmark phone, emulated", () => {
     // So are both converging lens experiments.
     const lens = await firstVisit(`${WEB}/lab/converging-lens`);
     const pins = await firstVisit(`${WEB}/lab/converging-lens-pins`);
+    // And both method of mixtures experiments.
+    const water = await firstVisit(`${WEB}/lab/method-of-mixtures`);
+    const solid = await firstVisit(`${WEB}/lab/method-of-mixtures-solid`);
     info.annotations.push(
       { type: "shell JS", description: `${(shell / KB).toFixed(0)} KB compressed` },
       { type: "lab JS", description: `${(total / KB).toFixed(0)} KB compressed` },
       { type: "Ohm's law lab JS", description: `${(ohms / KB).toFixed(0)} KB compressed` },
       { type: "lens lab JS", description: `${(lens / KB).toFixed(0)} KB compressed` },
       { type: "two-pin lab JS", description: `${(pins / KB).toFixed(0)} KB compressed` },
+      { type: "mixtures lab JS", description: `${(water / KB).toFixed(1)} KB compressed` },
+      { type: "hot-solid lab JS", description: `${(solid / KB).toFixed(1)} KB compressed` },
     );
     // The shell 200 KB or less; the lab is the shell plus the pendulum, 160 KB more at most
     // (ADR 0044, up from 150 KB).
@@ -166,6 +171,8 @@ test.describe("the benchmark phone, emulated", () => {
     expect(ohms).toBeLessThanOrEqual((200 + 160) * KB);
     expect(lens).toBeLessThanOrEqual((200 + 160) * KB);
     expect(pins).toBeLessThanOrEqual((200 + 160) * KB);
+    expect(water).toBeLessThanOrEqual((200 + 160) * KB);
+    expect(solid).toBeLessThanOrEqual((200 + 160) * KB);
   });
 
   test("the offline pack, everything the service worker keeps, is 3 MB or less compressed", async ({

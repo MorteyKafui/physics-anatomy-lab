@@ -43,7 +43,7 @@ import {
 } from "@pa/experiments";
 import { MEASURING_CYLINDER } from "@pa/instruments";
 import { t, type MessageKey } from "@pa/i18n";
-import "@pa/i18n/method-of-mixtures";
+import "@pa/i18n/method-of-mixtures-pages";
 
 import { coachHistory } from "../coach-history";
 import { graphColumnsFor, graphView, headingFor } from "../graph-sheet";

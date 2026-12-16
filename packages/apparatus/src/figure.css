@@ -204,3 +204,35 @@
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }
+
+/* The method of mixtures: water seen through glass, its surface, the warm layer just poured, the
+   thermometer's mercury. */
+.pa-figure .pa-water {
+  fill: var(--pa-figure-water);
+  fill-opacity: 0.45;
+  stroke: var(--anatomy-lo);
+  stroke-width: 0.5px;
+  vector-effect: non-scaling-stroke;
+}
+.pa-figure .pa-water-top {
+  fill: var(--pa-figure-water);
+  fill-opacity: 0.75;
+  stroke: var(--anatomy-lo);
+  stroke-width: 0.5px;
+  vector-effect: non-scaling-stroke;
+}
+.pa-figure .pa-water-warm {
+  fill: var(--pa-accent-fill);
+  fill-opacity: 0.55;
+}
+.pa-figure .pa-mercury {
+  stroke: var(--anatomy-mid);
+  stroke-width: 1.1px;
+  stroke-linecap: round;
+  fill: none;
+}
+[data-colour="line"] .pa-figure .pa-water,
+[data-colour="line"] .pa-figure .pa-water-top,
+[data-colour="line"] .pa-figure .pa-water-warm {
+  fill: var(--anatomy-faint);
+}

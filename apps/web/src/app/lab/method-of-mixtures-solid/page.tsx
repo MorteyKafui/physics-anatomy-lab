@@ -1,5 +1,5 @@
 import { t } from "@pa/i18n";
-import "@pa/i18n/method-of-mixtures";
+import "@pa/i18n/method-of-mixtures-solid";
 import type { Metadata } from "next";
 
 import { MethodOfMixturesSolidScreen } from "./screen";

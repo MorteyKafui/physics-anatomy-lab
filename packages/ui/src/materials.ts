@@ -22,6 +22,10 @@ export const MATERIALS = [
   "screen-white",
   "lamp-glass",
   "cork",
+  "copper",
+  "felt",
+  "flame",
+  "lcd",
   "lead-red",
   "lead-black",
 ] as const;

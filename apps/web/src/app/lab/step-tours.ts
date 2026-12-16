@@ -139,6 +139,64 @@ const TOURS: Record<string, Stops> = {
     conclude: [{ stop: "coach", target: '[data-tour="coach"]' }],
     report: [{ stop: "report", target: '[data-tour="report"]' }],
   },
+  "method-of-mixtures": {
+    question: [
+      { stop: "meet", target: '[data-tour="meet"]' },
+      { stop: "coach", target: '[data-tour="coach"]' },
+    ],
+    predict: [
+      { stop: "predict", target: '[data-tour="predict"]' },
+      { stop: "bench", target: "[data-viewport-controls]" },
+    ],
+    build: [
+      { stop: "shelf", target: '[data-tour="shelf"]' },
+      { stop: "next", target: "[data-next-step]" },
+      { stop: "cylinder", target: '[data-tour="cylinder"]' },
+      { stop: "thermometer", target: '[data-close-up="thermometer"]' },
+    ],
+    check: [{ stop: "checks", target: '[data-tour="checks"]' }],
+    measure: [
+      { stop: "next", target: "[data-next-reading]" },
+      { stop: "pour", target: '[data-tour="pour"]' },
+      { stop: "trace", target: '[data-tour="trace"]' },
+      { stop: "thermometer", target: '[data-close-up="thermometer"]' },
+      { stop: "zoom", target: "[data-viewport-controls]" },
+    ],
+    tabulate: [{ stop: "table", target: '[data-tour="table"]' }],
+    plot: [{ stop: "graph", target: '[data-tour="graph"]' }],
+    analyse: [{ stop: "analyse", target: '[data-tour="analyse"]' }],
+    conclude: [{ stop: "coach", target: '[data-tour="coach"]' }],
+    report: [{ stop: "report", target: '[data-tour="report"]' }],
+  },
+  "method-of-mixtures-solid": {
+    question: [
+      { stop: "meet", target: '[data-tour="meet"]' },
+      { stop: "coach", target: '[data-tour="coach"]' },
+    ],
+    predict: [
+      { stop: "predict", target: '[data-tour="predict"]' },
+      { stop: "bench", target: "[data-viewport-controls]" },
+    ],
+    build: [
+      { stop: "shelf", target: '[data-tour="shelf"]' },
+      { stop: "next", target: "[data-next-step]" },
+      { stop: "balance", target: '[data-tour="balance"]' },
+      { stop: "thermometer", target: '[data-close-up="thermometer"]' },
+    ],
+    check: [{ stop: "checks", target: '[data-tour="checks"]' }],
+    measure: [
+      { stop: "next", target: "[data-next-reading]" },
+      { stop: "move", target: '[data-tour="move"]' },
+      { stop: "minutes", target: '[data-tour="minutes"]' },
+      { stop: "thermometer", target: '[data-close-up="thermometer"]' },
+      { stop: "zoom", target: "[data-viewport-controls]" },
+    ],
+    tabulate: [{ stop: "table", target: '[data-tour="table"]' }],
+    plot: [{ stop: "graph", target: '[data-tour="graph"]' }],
+    analyse: [{ stop: "analyse", target: '[data-tour="analyse"]' }],
+    conclude: [{ stop: "coach", target: '[data-tour="coach"]' }],
+    report: [{ stop: "report", target: '[data-tour="report"]' }],
+  },
 };
 
 /** Whether a practical has a tour for this step (its words load only when it is opened). */

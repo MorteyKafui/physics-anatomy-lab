@@ -32,18 +32,17 @@ import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/catalogue";
 import "@pa/i18n/landing";
 import "@pa/i18n/converging-lens-pages";
-import "@pa/i18n/method-of-mixtures";
+import "@pa/i18n/method-of-mixtures-pages";
 import "@pa/i18n/ohms-law-pages";
 import { SIMULATIONS, simulationHref } from "../_landing/simulations";
 import { imageDistance, periodExact, periodSmallAngle } from "@pa/physics";
 import { topicHue, type Topic } from "@pa/ui";
-import { MixturesStage } from "@pa/ui/illustrations/landing-cards";
 import { BENCH_VIEWBOX } from "@pa/apparatus";
 
 import { LensCardFigure } from "./lens-figure";
+import { MixturesCardFigure } from "./mixtures-figure";
 import { OhmsLawCardFigure } from "./ohms-law-figure";
 import { PendulumFigure } from "./pendulum-figure";
-import { HotSolidStage } from "@pa/ui/illustrations/practicals-figures";
 import type { ReactNode } from "react";
 
 import { CARD_SEED, cardsData } from "../_landing/cards-data";
@@ -88,8 +87,6 @@ export interface Figure {
   width: string;
   draw: () => ReactNode;
 }
-
-const stage = (draw: () => ReactNode): Figure => ({ viewBox: "0 0 300 228", width: "100%", draw });
 
 const ids = (rules: readonly { id: string }[]) => rules.map((r) => r.id);
 const phrase = (id: string) => t(`catalogue.rule.${id}` as MessageKey);
@@ -215,6 +212,59 @@ const lensCard = (method: "screen" | "pins"): Figure => ({
   viewBox: `0 0 ${LENS_ART.width} ${LENS_ART.height}`,
   width: "100%",
   draw: () => lensBench(method, { x: 0, y: 0, ...LENS_ART }),
+});
+
+/** The mixtures bench's size in its own units (figures/method-of-mixtures/build.mjs). */
+const MIXTURES_ART = { width: 640, height: 344 };
+
+/**
+ * A mixtures experiment's bench as the lab draws it (packages/apparatus, the Anatomy kit), ready
+ * to start: for the water, the first cold volume in the calorimeter and the hot water in the
+ * beaker; for the solid, the solid in the boiling water and the water in the calorimeter, all at
+ * the temperatures the lab's own model starts from.
+ */
+function mixturesBench(
+  method: "water" | "solid",
+  place: { x: number; y: number; width: number; height: number },
+) {
+  if (method === "solid")
+    return (
+      <MixturesCardFigure
+        place={place}
+        d={{
+          kind: "hot-solid",
+          balance: undefined,
+          water: hotSolid.water,
+          covered: true,
+          stirring: false,
+          thermometer: methodOfMixtures.room,
+          at: "beaker",
+        }}
+      />
+    );
+  return (
+    <MixturesCardFigure
+      place={place}
+      d={{
+        kind: "calorimeter",
+        water: methodOfMixtures.volumes[0]!,
+        beaker: methodOfMixtures.hot.volume,
+        covered: true,
+        stirring: false,
+        thermometer: methodOfMixtures.room,
+      }}
+    />
+  );
+}
+/** Fitted to the experiment page's 300 × 228 frame, centred. */
+const mixturesPagePlace = () => {
+  const h = (300 * MIXTURES_ART.height) / MIXTURES_ART.width;
+  return { x: 0, y: (228 - h) / 2, width: 300, height: h };
+};
+const mixturesCard = (method: "water" | "solid"): Figure => ({
+  viewBox: `0 0 ${MIXTURES_ART.width} ${MIXTURES_ART.height}`,
+  width: "100%",
+  draw: () => mixturesBench(method, { x: 0, y: 0, ...MIXTURES_ART }),
 });
 
 function entries(): Entry[] {
@@ -360,9 +410,9 @@ function entries(): Entry[] {
         hot: methodOfMixtures.hot.temperature,
       }),
       sibling: hotSolid.id,
-      drawing: () => <MixturesStage />,
+      drawing: () => mixturesBench("water", mixturesPagePlace()),
       card: {
-        figure: stage(() => <MixturesStage />),
+        figure: mixturesCard("water"),
         badge: badge(
           methodOfMixtures.id,
           mixturesPeak(correctMixturesBench(methodOfMixtures.volumes[0]!)).temperature.toFixed(1),
@@ -382,9 +432,9 @@ function entries(): Entry[] {
       rules: ids(SOLID_PROCEDURE_RULES),
       model: card("method-of-mixtures-solid", { metals: hotSolid.metals.length }),
       sibling: methodOfMixtures.id,
-      drawing: () => <HotSolidStage />,
+      drawing: () => mixturesBench("solid", mixturesPagePlace()),
       card: {
-        figure: stage(() => <HotSolidStage />),
+        figure: mixturesCard("solid"),
         badge: badge(
           hotSolid.id,
           solidPeak(correctSolidBench(solidWorld(CARD_SEED))).temperature.toFixed(1),

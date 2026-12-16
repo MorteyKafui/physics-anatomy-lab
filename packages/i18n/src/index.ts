@@ -7,6 +7,13 @@ import type { enGBCatalogue } from "./en-GB-catalogue";
 import type { enGBPeople } from "./en-GB-people";
 import type { enGBLanding } from "./en-GB-landing";
 import type { enGBMethodOfMixtures } from "./en-GB-method-of-mixtures";
+import type { enGBMethodOfMixturesPages } from "./en-GB-method-of-mixtures-pages";
+import type { enGBMethodOfMixturesSolid } from "./en-GB-method-of-mixtures-solid";
+import type { enGBMixturesShared } from "./en-GB-mixtures-shared";
+import type { enGBMethodOfMixturesLater } from "./en-GB-method-of-mixtures-later";
+import type { enGBMethodOfMixturesSolidLater } from "./en-GB-method-of-mixtures-solid-later";
+import type { enGBMixturesDrill } from "./en-GB-mixtures-drill";
+import type { enGBMixturesShelf } from "./en-GB-mixtures-shelf";
 import type { enGBOhmsLaw } from "./en-GB-ohms-law";
 import type { enGBOhmsLawPages } from "./en-GB-ohms-law-pages";
 import type { enGBWhatIf } from "./en-GB-what-if";
@@ -27,6 +34,13 @@ export type MessageKey =
   | keyof typeof enGBConvergingLens
   | keyof typeof enGBConvergingLensPages
   | keyof typeof enGBMethodOfMixtures
+  | keyof typeof enGBMethodOfMixturesPages
+  | keyof typeof enGBMethodOfMixturesSolid
+  | keyof typeof enGBMixturesShared
+  | keyof typeof enGBMixturesShelf
+  | keyof typeof enGBMixturesDrill
+  | keyof typeof enGBMethodOfMixturesLater
+  | keyof typeof enGBMethodOfMixturesSolidLater
   | keyof typeof enGBWhatIf
   | keyof typeof enGBLanding
   | keyof typeof enGBCatalogue

@@ -1,7 +1,6 @@
 "use client";
 
 import { LogoLoader } from "@pa/ui";
-import { HotSolidBench } from "@pa/apparatus";
 import {
   fillDerived,
   tableUncertainties,
@@ -29,6 +28,7 @@ import {
 } from "@pa/engine";
 import {
   asSolidReading,
+  correctSolidBench,
   decideSolid,
   hotSolid,
   methodOfMixtures,
@@ -44,6 +44,8 @@ import {
   SOLID_TEMPLATES,
   cWithUncertainty,
   solidExpected,
+  solidGuide,
+  solidPeak,
   solidReadingsIntoTable,
   tabulatedRun,
   solidProjection,
@@ -57,21 +59,37 @@ import {
 } from "@pa/experiments";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The mixtures copy, the hot solid's with it, is kept apart from the shared messages.
-import "@pa/i18n/method-of-mixtures";
+import "@pa/i18n/method-of-mixtures-solid";
 import { parallaxShift, quantise } from "@pa/instruments";
 import { Button } from "@pa/ui/components/button";
-import { TriangleAlertIcon } from "@pa/ui/icons";
+import { LayersIcon, TriangleAlertIcon } from "@pa/ui/icons";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { graphColumnsFor, graphView, headingFor, useGraph } from "../graph-sheet";
-import { AnswerLine, Calculator, GraphPanel, QuoteLine, TableBuilder } from "../lazy-panels";
+import { countTries, offersFix } from "../coach-tries";
+import {
+  AnswerLine,
+  Calculator,
+  GraphPanel,
+  lazyPanel,
+  QuoteLine,
+  TableBuilder,
+} from "../lazy-panels";
+import {
+  lettersFor,
+  MIXTURES_APPARATUS,
+  mixturesShelfState,
+  partName,
+  SHELF_EVENT,
+} from "../mixtures/shelf-state";
 import { useUncertainties } from "../use-uncertainties";
 import { LabFrame, spokenStepFor } from "../lab-frame";
 import { CheckItem } from "../parts";
 import { flagsFor, useTable } from "../table-builder";
 import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
+import { useDeviceFlag } from "../drills/use-device-flag";
 
 const H = hotSolid;
 const P = "experiments.method-of-mixtures-solid";
@@ -85,6 +103,37 @@ const deg = (c: number) => c.toFixed(1);
 const grams = (g: number) => `${g.toFixed(1)} g`;
 /** Where the eye is when reading the thermometer: above it looks down, below it looks up, degrees. */
 const EYE = { above: 20, level: 0, below: -20 } as const;
+// The bench, the part cards and the shelf carry the Anatomy art: each loads the first time a step
+// shows it, so the first screen stays inside the lab's JavaScript budget.
+const BenchStage = lazyPanel(() => import("../mixtures/bench").then((m) => m.MixturesBenchStage));
+const CloseUp = lazyPanel(
+  () => import("../mixtures/bench").then((m) => m.ThermometerCloseUp),
+  false,
+);
+const Meet = lazyPanel(() => import("../mixtures/meet").then((m) => m.MixturesMeet));
+const Shelf = lazyPanel(() => import("../mixtures/shelf").then((m) => m.MixturesShelf));
+// The thermometer-reading drill, before the first reading only.
+const Drill = lazyPanel(() => import("../mixtures/drill").then((m) => m.MixturesThermometerDrill));
+const METHOD = "solid";
+const APPARATUS = MIXTURES_APPARATUS[METHOD];
+const LETTERS = lettersFor(METHOD);
+/** Brings an element that has just appeared into view. */
+const reveal = (el: HTMLElement | null) =>
+  el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+/** A live mistake, raised the moment it is made (the coach's rule id and its words). */
+type LiveRule = "solid-water-carried" | "solid-splashed" | "solid-read-before-peak";
+const LIVE_KEY: Record<LiveRule, string> = {
+  "solid-water-carried": "experiments.method-of-mixtures-solid.coach.wet",
+  "solid-splashed": "experiments.method-of-mixtures-solid.coach.dropped",
+  "solid-read-before-peak": "experiments.method-of-mixtures-solid.coach.early",
+};
+const liveFinding = (rule: LiveRule): Finding => ({
+  rule,
+  severity: "warning",
+  skill: "measurement",
+  key: LIVE_KEY[rule],
+  params: {},
+});
 type Eye = keyof typeof EYE;
 const EYES = Object.keys(EYE) as Eye[];
 /** A toggle pressed in is drawn light, as on the board. */
@@ -154,6 +203,54 @@ export function MethodOfMixturesSolidScreen() {
     return () => clearInterval(id);
   }, [ticking]);
 
+  const [labels, setLabels] = useState(true);
+  // Done or skipped once on this device, the drill is not offered again (as in the pendulum).
+  const [drillDone, markDrillDone] = useDeviceFlag("drill:lab:method-of-mixtures-solid");
+  const [tries, setTries] = useState<Record<string, number>>({});
+  const [show, setShow] = useState(false);
+  const [status, setStatus] = useState<string>();
+  const tools = useMemo(
+    () => (
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={t("lab.playback.labels")}
+        aria-pressed={labels}
+        onClick={() => setLabels((v) => !v)}
+      >
+        <LayersIcon />
+      </Button>
+    ),
+    [labels],
+  );
+  const consult = useCallback(
+    async (findings: Finding[]) => {
+      if (!handle) return;
+      const out = coach(handle.state, findings, "live", { liveFloor: "hint" });
+      await handle.record(out.events);
+      if (out.advice.length) {
+        setAdvice(out.advice);
+        setTries((now) =>
+          countTries(
+            now,
+            out.advice.map((a) => a.finding.rule),
+          ),
+        );
+      }
+    },
+    [handle],
+  );
+
+  // The words for Build on (measuring, the coach's findings) load at Predict, not on the first
+  // visit (the lab's JavaScript budget); from Build on the lab waits for them, so no key shows.
+  const [later, setLater] = useState(() =>
+    hasMessage("experiments.method-of-mixtures-solid.measure.moveTitle"),
+  );
+  const pastQuestion = !!handle && handle.state.step !== "question";
+  useEffect(() => {
+    if (pastQuestion && !later)
+      void import("@pa/i18n/method-of-mixtures-solid-later").then(() => setLater(true));
+  }, [pastQuestion, later]);
   if (!handle || !bench) {
     return <LogoLoader fullScreen label={t("lab.loading")} />;
   }
@@ -169,6 +266,15 @@ export function MethodOfMixturesSolidScreen() {
       return false;
     }
     setRefusal(undefined);
+    // The bench's own sounds: the balance settling; water and the solid going in; the lid and the
+    // stirrer.
+    audio.sound(
+      command.type === "weigh"
+        ? "tick"
+        : command.type === "cover" || command.type === "stir"
+          ? "slide"
+          : "swish",
+    );
     await handle.record(d.events);
     return true;
   };
@@ -177,7 +283,9 @@ export function MethodOfMixturesSolidScreen() {
     if (next) await handle.dispatch({ type: "go-to-step", step: next });
     setAdvice([]);
     setRefusal(undefined);
+    setShow(false);
   };
+  const coachOn = coachIsOn(state);
   /** Finish a step, first letting the coach act once on what the step's checks found. */
   const finishChecked = async (findings: readonly Finding[], signature: string) => {
     const real = findings.filter((f) => f.severity !== "good");
@@ -220,6 +328,32 @@ export function MethodOfMixturesSolidScreen() {
   const graphMarks = levelFor("graph") !== "on-my-own";
   const analysisAssist = levelFor("analysis") === "auto";
   const analysisMarks = levelFor("analysis") !== "on-my-own";
+  const apparatusAuto = levelFor("apparatus") === "auto";
+  const measureAuto = levelFor("measurement") === "auto";
+  // The shelf comes first at Build: the parts the student picked are the ones on the bench.
+  const shelf = mixturesShelfState(METHOD, handle.events);
+  const shelfDone = shelf.done || stepIndex > STEPS.indexOf("build");
+  const shelfLit = apparatusAuto ? APPARATUS.find((p) => !shelf.picked.has(p)) : undefined;
+  const onBench = building && !shelfDone ? APPARATUS.filter((p) => shelf.picked.has(p)) : APPARATUS;
+  // Guided measuring: the coach names the next thing to do, and lights its button.
+  const guide = solidGuide(bench, {
+    lifted: run.lifted !== undefined,
+    t: t0,
+    reads: run.reads,
+    taken: inside && readings.length > 0,
+  });
+  // The thermometer drill, before the first reading: nothing on the bench is lit meanwhile.
+  const drilling =
+    measuring &&
+    state.mode !== "exam" &&
+    readings.length === 0 &&
+    drillDone === false &&
+    !handle.events.some((e) => e.kind === "method-of-mixtures-solid.drill");
+  const auto = ((building && apparatusAuto) || (measuring && measureAuto)) && !drilling;
+  const cue = (m: typeof guide.next, on = true) =>
+    auto && on && guide.next === m
+      ? { "aria-current": "step" as const, className: "ring-2 ring-primary" }
+      : {};
 
   // The table (step 6): the last run's readings, t and θ. The graph is a curve, so the table's
   // range and straight-line outlier checks do not apply; its headings and decimals do.
@@ -375,6 +509,13 @@ export function MethodOfMixturesSolidScreen() {
   const wet = live && !live.shaken ? solidWaterCarried.check({ readings: [live] })[0] : undefined;
 
   const takeReading = async () => {
+    // With the coach on, recording before the reading has fallen is marked at once.
+    if (coachOn && !fallen) {
+      await consult([liveFinding("solid-read-before-peak")]);
+      return;
+    }
+    setAdvice([]);
+    setShow(false);
     const best = highestRead ?? { t: t0, reading: shown };
     const data = solidReadingData(bench, {
       start,
@@ -396,6 +537,30 @@ export function MethodOfMixturesSolidScreen() {
     });
   };
 
+  /**
+   * Put the block in. With the coach on, putting it in unshaken or dropping it is marked at once
+   * with its reason; it goes in, so the student sees what it costs.
+   */
+  const putIn = async () => {
+    setAdvice([]);
+    await act({
+      type: "transfer",
+      after: Math.max(0, (Date.now() - run.lifted!) / 1000),
+      shaken,
+      gently,
+    });
+    if (coachOn && !shaken) await consult([liveFinding("solid-water-carried")]);
+    else if (coachOn && !gently) await consult([liveFinding("solid-splashed")]);
+  };
+  /** "Fix it for me": the coach puts right what the student is stuck on. */
+  const fix = async (rule: string) => {
+    setShow(false);
+    setAdvice([]);
+    if (rule === "solid-read-before-peak") return setStatus(t(`${P}.coach.fixed.early`));
+    setShaken(true);
+    setGently(true);
+    setStatus(t(`${P}.coach.fixed.move`));
+  };
   const findingCard = (
     f: { key: string; params?: Record<string, string | number> },
     demonstrate = true,
@@ -415,7 +580,14 @@ export function MethodOfMixturesSolidScreen() {
       )}
     </div>
   );
-  const adviceCards = advice.map((a) => findingCard(a.finding, a.level === "demonstrate"));
+  const liveRules = Object.keys(LIVE_KEY);
+  const benchAdvice = advice.filter((a) => liveRules.includes(a.finding.rule));
+  const adviceCards = advice
+    .filter((a) => !liveRules.includes(a.finding.rule))
+    .map((a) => findingCard(a.finding, a.level === "demonstrate"));
+  const nextNote = t(`${P}.next.${guide.next}` as MessageKey, {
+    minutes: guide.nextReadAt ? Math.round(guide.nextReadAt / 60) : "",
+  });
 
   const where = inside ? "calorimeter" : run.lifted !== undefined ? "air" : "beaker";
   const description = t(`${P}.bench`, {
@@ -430,6 +602,7 @@ export function MethodOfMixturesSolidScreen() {
       key={what}
       variant="outline"
       className="flex-1"
+      {...cue(`weigh-${what}` as typeof guide.next)}
       onClick={() => void act({ type: "weigh", what })}
     >
       {t(`${P}.weigh.${what}`)}
@@ -437,7 +610,10 @@ export function MethodOfMixturesSolidScreen() {
   );
 
   const balanceCard = (
-    <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-3 border border-border bg-surface p-3.5">
+    <div
+      data-tour="balance"
+      className="flex min-w-0 flex-[1_1_300px] flex-col gap-3 border border-border bg-surface p-3.5"
+    >
       <span className="flex justify-between text-sm text-muted-foreground">
         {t(`${P}.balance.title`)}
         <span className="font-mono text-foreground">
@@ -451,6 +627,7 @@ export function MethodOfMixturesSolidScreen() {
         <Button
           variant="outline"
           className="flex-1"
+          {...cue("fill")}
           onClick={() => void act({ type: "fill", to: H.water })}
         >
           {t(`${P}.fill`)}
@@ -464,12 +641,16 @@ export function MethodOfMixturesSolidScreen() {
   );
 
   const transferCard = (
-    <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2.5 border border-border bg-surface p-3.5">
+    <div
+      data-tour="move"
+      className="flex min-w-0 flex-[1_1_300px] flex-col gap-2.5 border border-border bg-surface p-3.5"
+    >
       <span className="text-xs text-muted-foreground">{t(`${P}.move.title`)}</span>
       {run.lifted === undefined ? (
         <Button
           className="self-start"
           disabled={bench.water === null}
+          {...cue("lift")}
           onClick={() => void handle.record([{ kind: LIFTED, data: {} }])}
         >
           {t(`${P}.move.lift`)}
@@ -485,6 +666,7 @@ export function MethodOfMixturesSolidScreen() {
               variant="outline"
               className={pressed(shaken)}
               aria-pressed={shaken}
+              aria-current={auto && guide.next === "put-in" && !shaken ? "step" : undefined}
               onClick={() => setShaken(!shaken)}
             >
               {t(shaken ? `${P}.move.shaken` : `${P}.move.shake`)}
@@ -493,21 +675,15 @@ export function MethodOfMixturesSolidScreen() {
               variant="outline"
               className={pressed(gently)}
               aria-pressed={gently}
+              aria-current={
+                auto && guide.next === "put-in" && shaken && !gently ? "step" : undefined
+              }
               onClick={() => setGently(!gently)}
             >
               {t(`${P}.move.lower`)}
             </Button>
           </div>
-          <Button
-            onClick={() =>
-              void act({
-                type: "transfer",
-                after: Math.max(0, (Date.now() - run.lifted!) / 1000),
-                shaken,
-                gently,
-              })
-            }
-          >
+          <Button {...cue("put-in", shaken && gently)} onClick={() => void putIn()}>
             {t(`${P}.move.putIn`)}
           </Button>
           <span className="text-xs text-muted-foreground">{t(`${P}.move.note`)}</span>
@@ -517,7 +693,10 @@ export function MethodOfMixturesSolidScreen() {
   );
 
   const minutesCard = (
-    <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-2.5 border border-border bg-surface p-3.5">
+    <div
+      data-tour="minutes"
+      className="flex min-w-0 flex-[1_1_280px] flex-col gap-2.5 border border-border bg-surface p-3.5"
+    >
       <span className="text-xs text-muted-foreground">{t(`${P}.minutes.title`)}</span>
       <table className="border-collapse font-mono text-sm">
         <thead>
@@ -552,6 +731,7 @@ export function MethodOfMixturesSolidScreen() {
       <Button
         variant="outline"
         className="self-start"
+        {...cue("read")}
         onClick={() =>
           void handle.record([{ kind: READ, data: { t: Number(t0.toFixed(1)), reading: shown } }])
         }
@@ -583,6 +763,7 @@ export function MethodOfMixturesSolidScreen() {
           variant="outline"
           className={pressed(bench.stirring)}
           aria-pressed={bench.stirring}
+          aria-current={auto && guide.next === "stir" ? "step" : undefined}
           disabled={inside}
           onClick={() => void act({ type: "stir", on: !bench.stirring })}
         >
@@ -592,6 +773,7 @@ export function MethodOfMixturesSolidScreen() {
           variant="outline"
           className={pressed(bench.covered)}
           aria-pressed={bench.covered}
+          aria-current={auto && guide.next === "lid" ? "step" : undefined}
           disabled={inside}
           onClick={() => void act({ type: "cover", on: !bench.covered })}
         >
@@ -645,7 +827,10 @@ export function MethodOfMixturesSolidScreen() {
   );
 
   const main = panel ? (
-    <section className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6">
+    <section
+      data-tour={state.step === "tabulate" ? "table" : state.step === "plot" ? "graph" : "analyse"}
+      className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6"
+    >
       {state.step === "tabulate" && (
         <TableBuilder
           table={table}
@@ -783,30 +968,153 @@ export function MethodOfMixturesSolidScreen() {
         </section>
       )}
     </section>
+  ) : state.step === "question" ? (
+    <section
+      data-tour="meet"
+      className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 max-md:min-h-[1200px] md:p-6"
+    >
+      <Meet
+        method={METHOD}
+        params={{
+          thermometer: MIXTURES_THERMOMETER.resolution,
+          cylinder: 1,
+          capacity: methodOfMixtures.cylinderCapacity,
+          balance: 0.1,
+          mass: methodOfMixtures.calorimeter.mass * 1000,
+          c: methodOfMixtures.calorimeter.specificHeatCapacity,
+          hot: H.boiling,
+          block: H.solidMass,
+        }}
+        onDone={() => void finishStep()}
+      />
+    </section>
+  ) : drilling ? (
+    <section
+      data-tour="drill"
+      className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6"
+    >
+      <Drill
+        readings={[
+          methodOfMixtures.room,
+          solidPeak(correctSolidBench(bench.world)).temperature,
+        ].map((c) => Number(c.toFixed(1)))}
+        onDone={() => {
+          markDrillDone();
+          void handle.record([{ kind: "method-of-mixtures-solid.drill", data: { done: true } }]);
+        }}
+      />
+    </section>
+  ) : building && !shelfDone ? (
+    <section
+      data-tour="shelf"
+      className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6"
+    >
+      <Shelf
+        method={METHOD}
+        picked={shelf.picked}
+        wrong={shelf.wrong}
+        lit={shelfLit}
+        onPick={(item) => void handle.record([{ kind: SHELF_EVENT[METHOD], data: { pick: item } }])}
+      />
+    </section>
   ) : (
-    <section className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto px-4 pt-6 pb-10 md:px-6">
-      <div className="flex w-full max-w-[760px] flex-col">
+    <section
+      aria-label={t("experiments.mixtures.figure")}
+      className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto px-4 pt-6 pb-10 md:px-6"
+    >
+      <div className="flex w-full max-w-[1100px] flex-col">
         <span className="text-xs text-muted-foreground">{t(`${P}.fig.label`)}</span>
         <span className="font-semibold">{t(`${P}.fig.${where}`)}</span>
       </div>
-      <div className="w-full max-w-[760px]">
-        <HotSolidBench
-          className="block h-auto w-full"
-          label={description}
-          balance={balance}
-          solid={where}
-          wet={bench.transfer ? !bench.transfer.shaken : !shaken && run.lifted !== undefined}
-          water={bench.water ?? 0}
-          covered={bench.covered}
-          stirring={bench.stirring}
-          thermometer={solidThermometer(bench, t0)}
+      <div className="flex w-full flex-col items-center gap-4 2xl:flex-row 2xl:items-start 2xl:justify-center">
+        <BenchStage
+          figure={{
+            parts: onBench,
+            water: { calorimeter: bench.water ?? 0, beaker: inside ? 110 : 120 },
+            thermometer: solidThermometer(bench, t0),
+            covered: bench.covered,
+            stroke: bench.stirring && inside ? (Math.sin(now / 160) + 1) / 2 : 0,
+            block: where,
+            wet: bench.transfer ? !bench.transfer.shaken : !shaken && run.lifted !== undefined,
+            display: balance === undefined ? "0.0" : balance.toFixed(1),
+            flame: !inside,
+            ...(labels ? { letters: LETTERS } : {}),
+            label: description,
+          }}
+          reserve={measuring ? 520 : 320}
         />
+        {(building || measuring) && (
+          <div className="w-full max-w-[220px] 2xl:w-48">
+            <CloseUp
+              reading={solidThermometer(bench, t0)}
+              seem={parallaxShift(MIXTURES_THERMOMETER.pointerHeight ?? 0, EYE[eye])}
+              caption={t(`${P}.closeUp`)}
+            />
+          </div>
+        )}
       </div>
-      <div className="flex w-full max-w-[760px] flex-wrap items-stretch gap-4">
+      {benchAdvice.length > 0 && (
+        <div data-bench-coach ref={reveal} className="flex w-full max-w-xl flex-col gap-3">
+          {benchAdvice.map((a) => (
+            <div
+              key={a.finding.rule}
+              role="status"
+              className="flex flex-col gap-2.5 border border-warn bg-warn-wash p-3.5"
+            >
+              <span className="flex items-center gap-2 font-semibold text-warn">
+                <TriangleAlertIcon className="size-4" aria-hidden />
+                {msg(`${a.finding.key}.title`, a.finding.params)}
+              </span>
+              <span className="text-foreground">
+                {msg(`${a.finding.key}.detail`, a.finding.params)}
+              </span>
+              {(a.level === "demonstrate" || show) &&
+                hasMessage(`${a.finding.key}.demonstrate`) && (
+                  <span className="text-soft">
+                    {msg(`${a.finding.key}.demonstrate`, a.finding.params)}
+                  </span>
+                )}
+              {offersFix(tries, a.finding.rule, true) && (
+                <span className="text-sm text-danger">{t("lab.coach.secondTry")}</span>
+              )}
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" onClick={() => setShow(true)}>
+                  {t("lab.coach.showMe")}
+                </Button>
+                {offersFix(tries, a.finding.rule, true) && (
+                  <Button onClick={() => void fix(a.finding.rule)}>
+                    {t("lab.coach.fixForMe")}
+                  </Button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="flex w-full max-w-[1100px] flex-wrap items-stretch gap-4">
         {building && balanceCard}
         {measuring && !inside && transferCard}
         {measuring && inside && minutesCard}
         {(building || measuring) && thermometerCard}
+      </div>
+      {labels && (
+        <figure
+          aria-label={t("experiments.mixtures.labels.key")}
+          className="w-full max-w-[920px] border border-border bg-surface px-3.5 py-3 text-sm"
+        >
+          <figcaption className="font-semibold">{t("experiments.mixtures.labels.key")}</figcaption>
+          <dl className="mt-1.5 grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-x-4 gap-y-1">
+            {onBench.map((p) => (
+              <div key={p} className="flex gap-2">
+                <dt className="font-mono">{LETTERS[p]}</dt>
+                <dd>{partName(p)}</dd>
+              </div>
+            ))}
+          </dl>
+        </figure>
+      )}
+      <div role="status" aria-live="polite" className="sr-only">
+        {status ?? ""}
       </div>
       {refusal && (
         <p
@@ -819,6 +1127,7 @@ export function MethodOfMixturesSolidScreen() {
     </section>
   );
 
+  if (stepIndex >= STEPS.indexOf("build") && !later) return null;
   return (
     <LabFrame
       experimentId={H.id}
@@ -828,6 +1137,16 @@ export function MethodOfMixturesSolidScreen() {
       setUncertain={setUncertain}
       advice={advice}
       spokenStep={spokenStepFor(P)}
+      playback={{
+        tools,
+        // The header's reset: empty the calorimeter and start the run again.
+        onReset: () =>
+          void (async () => {
+            setAdvice([]);
+            setShow(false);
+            await act({ type: "empty" });
+          })(),
+      }}
       main={main}
       instructions={
         <>
@@ -868,12 +1187,46 @@ export function MethodOfMixturesSolidScreen() {
               )}
             </>
           )}
-          {building && (
+          {building && !shelfDone && (
+            <>
+              <h2 className="font-display text-2xl leading-tight font-bold">
+                {t("experiments.mixtures.shelf.bench")}
+              </h2>
+              <span className="font-mono text-sm text-muted-foreground">
+                {t("experiments.mixtures.shelf.count", {
+                  n: shelf.picked.size,
+                  total: APPARATUS.length,
+                })}
+              </span>
+              <ul className="flex flex-col gap-1 text-sm">
+                {APPARATUS.filter((p) => shelf.picked.has(p)).map((p) => (
+                  <li key={p}>{partName(p)}</li>
+                ))}
+              </ul>
+              <Button
+                disabled={!shelf.all}
+                onClick={() =>
+                  void handle.record([{ kind: SHELF_EVENT[METHOD], data: { done: true } }])
+                }
+              >
+                {t("experiments.mixtures.shelf.start")}
+              </Button>
+            </>
+          )}
+          {building && shelfDone && (
             <>
               <h2 className="font-display text-2xl leading-tight font-bold">
                 {t(`${P}.build.title`)}
               </h2>
               <p className="text-soft">{t(`${P}.build.why`)}</p>
+              {coachOn && (
+                <p
+                  data-next-step
+                  className="border border-primary bg-accent-wash px-3.5 py-2.5 text-sm"
+                >
+                  {nextNote}
+                </p>
+              )}
               <div className="flex flex-col gap-1.5">
                 <CheckItem n={1} state={w.solid !== undefined ? "done" : "current"}>
                   {t(`${P}.build.solid`)}
@@ -940,6 +1293,14 @@ export function MethodOfMixturesSolidScreen() {
               <p className="text-soft">
                 {t(inside ? `${P}.measure.readText` : `${P}.measure.moveText`)}
               </p>
+              {coachOn && (
+                <p
+                  data-next-reading
+                  className="border border-primary bg-accent-wash px-3.5 py-2.5 text-sm"
+                >
+                  {nextNote}
+                </p>
+              )}
               <div className="flex flex-col gap-1.5">
                 <CheckItem n={1} state="done">
                   {t(`${P}.measure.step1`)}
@@ -968,7 +1329,7 @@ export function MethodOfMixturesSolidScreen() {
                 wet &&
                 findingCard({ key: `${P}.measure.wet`, params: wet.params ?? {} })}
               {inside && (
-                <Button className="self-start" onClick={() => void takeReading()}>
+                <Button className="self-start" {...cue("take")} onClick={() => void takeReading()}>
                   {t(`${P}.measure.take`)}
                 </Button>
               )}

@@ -1,6 +1,6 @@
 import { MIXTURES_SHEET_NUMBER, mixturesSheet, type MixturesSheet } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
-import "@pa/i18n/method-of-mixtures";
+import "@pa/i18n/method-of-mixtures-pages";
 
 import type { SheetContent } from "../../sheets/content";
 import { MIXTURES_STEPS } from "./figures";

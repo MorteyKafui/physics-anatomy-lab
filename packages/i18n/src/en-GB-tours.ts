@@ -259,4 +259,116 @@ export const enGBTours = {
   "tour.converging-lens-pins.measure.drill.title": "Practise reading the scale",
   "tour.converging-lens-pins.measure.drill.text":
     "Before your first reading, read the scale under a holder’s index point at the places your holders will stand. Look straight down: from the side the point seems to move.",
+  "tour.method-of-mixtures.question.meet.title": "Meet the apparatus",
+  "tour.method-of-mixtures.question.meet.text":
+    "Choose a part from the chips or on the bench to see its real look, how it comes apart, what it is for and how to handle it.",
+  "tour.method-of-mixtures.question.coach.title": "The question",
+  "tour.method-of-mixtures.question.coach.text":
+    "The question and what to do at each step are here; Read aloud says them. Continue when you have met the parts.",
+  "tour.method-of-mixtures.predict.predict.title": "Say what you expect",
+  "tour.method-of-mixtures.predict.predict.text":
+    "As the cold water's volume V grows, what happens to the rise T? Choose one: your readings will tell you.",
+  "tour.method-of-mixtures.predict.bench.title": "Look closely",
+  "tour.method-of-mixtures.predict.bench.text":
+    "Zoom in on the calorimeter, its lid, the thermometer and the stirrer.",
+  "tour.method-of-mixtures.build.shelf.title": "Take what you need",
+  "tour.method-of-mixtures.build.shelf.text":
+    "Tap each thing this experiment uses. Some things on the shelf are for other experiments; a wrong pick goes back with the reason.",
+  "tour.method-of-mixtures.build.next.title": "What to do next",
+  "tour.method-of-mixtures.build.next.text":
+    "The coach names the next thing to do, and on Auto lights its button.",
+  "tour.method-of-mixtures.build.cylinder.title": "Measure the water",
+  "tour.method-of-mixtures.build.cylinder.text":
+    "Set the cylinder to the volume, with your eye level with the water, then pour it where it goes.",
+  "tour.method-of-mixtures.build.thermometer.title": "The thermometer close up",
+  "tour.method-of-mixtures.build.thermometer.text":
+    "Read it with your eye level with the top of the mercury, to 0.1 °C.",
+  "tour.method-of-mixtures.check.checks.title": "Check the set-up",
+  "tour.method-of-mixtures.check.checks.text":
+    "The cold water, the hot water and the lid. Anything wrong is listed with how to put it right.",
+  "tour.method-of-mixtures.measure.next.title": "Your next step",
+  "tour.method-of-mixtures.measure.next.text":
+    "The coach names each step of the run: lid, stir, heat, pour, wait, read, empty.",
+  "tour.method-of-mixtures.measure.pour.title": "Pour at once",
+  "tour.method-of-mixtures.measure.pour.text":
+    "Pour the hot water in as soon as it reaches 65 °C, with the lid on and stirring.",
+  "tour.method-of-mixtures.measure.trace.title": "Watch it rise",
+  "tour.method-of-mixtures.measure.trace.text":
+    "The trace shows the thermometer since the pour. Read it at the top, where it stops rising.",
+  "tour.method-of-mixtures.measure.thermometer.title": "Read it level",
+  "tour.method-of-mixtures.measure.thermometer.text":
+    "From above or below, the mercury seems to sit at another division.",
+  "tour.method-of-mixtures.measure.zoom.title": "Zoom in",
+  "tour.method-of-mixtures.measure.zoom.text": "Zoom in on the thermometer and the water.",
+  "tour.method-of-mixtures.tabulate.table.title": "Build your table",
+  "tour.method-of-mixtures.tabulate.table.text":
+    "Your readings are here. Add the column for 1/T, with its unit.",
+  "tour.method-of-mixtures.plot.graph.title": "Plot V against 1/T",
+  "tour.method-of-mixtures.plot.graph.text":
+    "Choose the scales, plot your points and carry the line back to the V axis.",
+  "tour.method-of-mixtures.analyse.analyse.title": "W from your line",
+  "tour.method-of-mixtures.analyse.analyse.text":
+    "Where the line meets the V axis gives the water equivalent W.",
+  "tour.method-of-mixtures.conclude.coach.title": "Your conclusion",
+  "tour.method-of-mixtures.conclude.coach.text":
+    "State W with its unit, and how your prediction compares with what you found.",
+  "tour.method-of-mixtures.report.report.title": "Your report",
+  "tour.method-of-mixtures.report.report.text":
+    "Open the report to see everything you did, laid out as WASSCE asks, ready to print or save.",
+  "tour.method-of-mixtures-solid.question.meet.title": "Meet the apparatus",
+  "tour.method-of-mixtures-solid.question.meet.text":
+    "Choose a part from the chips or on the bench to see its real look, how it comes apart, what it is for and how to handle it.",
+  "tour.method-of-mixtures-solid.question.coach.title": "The question",
+  "tour.method-of-mixtures-solid.question.coach.text":
+    "The question and what to do at each step are here; Read aloud says them. Continue when you have met the parts.",
+  "tour.method-of-mixtures-solid.predict.predict.title": "Say what you expect",
+  "tour.method-of-mixtures-solid.predict.predict.text":
+    "When the hot metal goes into the water, which changes temperature more? Choose one: your readings will tell you.",
+  "tour.method-of-mixtures-solid.predict.bench.title": "Look closely",
+  "tour.method-of-mixtures-solid.predict.bench.text":
+    "Zoom in on the block in the boiling water, the balance and the calorimeter.",
+  "tour.method-of-mixtures-solid.build.shelf.title": "Take what you need",
+  "tour.method-of-mixtures-solid.build.shelf.text":
+    "Tap each thing this experiment uses. Some things on the shelf are for other experiments; a wrong pick goes back with the reason.",
+  "tour.method-of-mixtures-solid.build.next.title": "What to do next",
+  "tour.method-of-mixtures-solid.build.next.text":
+    "The coach names the next thing to weigh or set, and on Auto lights its button.",
+  "tour.method-of-mixtures-solid.build.balance.title": "Weigh everything first",
+  "tour.method-of-mixtures-solid.build.balance.text":
+    "The solid, the calorimeter empty, and again with its water: the difference is the water.",
+  "tour.method-of-mixtures-solid.build.thermometer.title": "The thermometer close up",
+  "tour.method-of-mixtures-solid.build.thermometer.text":
+    "Read it with your eye level with the top of the mercury, to 0.1 °C.",
+  "tour.method-of-mixtures-solid.check.checks.title": "Check the set-up",
+  "tour.method-of-mixtures-solid.check.checks.text":
+    "Every mass weighed and the lid on. Anything missing is listed.",
+  "tour.method-of-mixtures-solid.measure.next.title": "Your next step",
+  "tour.method-of-mixtures-solid.measure.next.text":
+    "The coach names each step: lift, shake, lower gently, then read every minute.",
+  "tour.method-of-mixtures-solid.measure.move.title": "Move it quickly",
+  "tour.method-of-mixtures-solid.measure.move.text":
+    "Shake the boiling water off, then lower the block in gently by its thread, at once.",
+  "tour.method-of-mixtures-solid.measure.minutes.title": "Read every minute",
+  "tour.method-of-mixtures-solid.measure.minutes.text":
+    "Read the thermometer each minute until a reading is lower than the one before. The highest is your final temperature.",
+  "tour.method-of-mixtures-solid.measure.thermometer.title": "Read it level",
+  "tour.method-of-mixtures-solid.measure.thermometer.text":
+    "From above or below, the mercury seems to sit at another division.",
+  "tour.method-of-mixtures-solid.measure.zoom.title": "Zoom in",
+  "tour.method-of-mixtures-solid.measure.zoom.text": "Zoom in on the thermometer and the block.",
+  "tour.method-of-mixtures-solid.tabulate.table.title": "Build your table",
+  "tour.method-of-mixtures-solid.tabulate.table.text":
+    "Your minutes' readings are here, with their units.",
+  "tour.method-of-mixtures-solid.plot.graph.title": "Plot θ against t",
+  "tour.method-of-mixtures-solid.plot.graph.text":
+    "Plot the temperature against time and read the highest point.",
+  "tour.method-of-mixtures-solid.analyse.analyse.title": "c from your graph",
+  "tour.method-of-mixtures-solid.analyse.analyse.text":
+    "Use the highest temperature and the masses to find the metal's specific heat capacity.",
+  "tour.method-of-mixtures-solid.conclude.coach.title": "Your conclusion",
+  "tour.method-of-mixtures-solid.conclude.coach.text":
+    "State c with its unit, and which metal it could be.",
+  "tour.method-of-mixtures-solid.report.report.title": "Your report",
+  "tour.method-of-mixtures-solid.report.report.text":
+    "Open the report to see everything you did, laid out as WASSCE asks, ready to print or save.",
 } as const;

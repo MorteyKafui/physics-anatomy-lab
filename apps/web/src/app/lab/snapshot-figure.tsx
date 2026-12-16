@@ -1,17 +1,9 @@
 "use client";
 
 import { decimalsForResolution, fillDerived, heading, pointsFor } from "@pa/analysis";
-import {
-  BENCH_VIEWBOX,
-  Calorimeter,
-  CALORIMETER_VIEWBOX,
-  HOT_SOLID_VIEWBOX,
-  HotSolidBench,
-  OHMS_LAW_VIEWBOX,
-  OhmsLawFigure,
-  PendulumBench,
-} from "@pa/apparatus";
+import { BENCH_VIEWBOX, OHMS_LAW_VIEWBOX, OhmsLawFigure, PendulumBench } from "@pa/apparatus";
 import { LENS_DRAWING, LensDrawing } from "./lens/drawing";
+import { MIXTURES_DRAWING, MixturesDrawing } from "./mixtures/drawing";
 import {
   coachIsOn,
   coachProjection,
@@ -423,43 +415,16 @@ export function SnapshotSheet({
           }}
         />
       )}
-      {d.kind === "calorimeter" && (
-        <svg
-          x={PAD + 20}
-          y={
-            TOP +
-            (boxH - ((boxW - 40) * CALORIMETER_VIEWBOX.height) / CALORIMETER_VIEWBOX.width) / 2
-          }
-          width={boxW - 40}
-          height={((boxW - 40) * CALORIMETER_VIEWBOX.height) / CALORIMETER_VIEWBOX.width}
-        >
-          <Calorimeter
-            calorimeterWater={d.water}
-            beakerWater={0}
-            covered={d.covered}
-            stirring={d.stirring}
-            thermometer={d.thermometer}
-            layered={0}
-          />
-        </svg>
-      )}
-      {d.kind === "hot-solid" && (
-        <svg
-          x={PAD + 20}
-          y={TOP + (boxH - ((boxW - 40) * HOT_SOLID_VIEWBOX.height) / HOT_SOLID_VIEWBOX.width) / 2}
-          width={boxW - 40}
-          height={((boxW - 40) * HOT_SOLID_VIEWBOX.height) / HOT_SOLID_VIEWBOX.width}
-        >
-          <HotSolidBench
-            balance={d.balance}
-            solid="calorimeter"
-            wet={false}
-            water={d.water}
-            covered={d.covered}
-            stirring={d.stirring}
-            thermometer={d.thermometer}
-          />
-        </svg>
+      {(d.kind === "calorimeter" || d.kind === "hot-solid") && (
+        <MixturesDrawing
+          d={d}
+          place={{
+            x: PAD + 20,
+            y: TOP + (boxH - ((boxW - 40) * MIXTURES_DRAWING.height) / MIXTURES_DRAWING.width) / 2,
+            width: boxW - 40,
+            height: ((boxW - 40) * MIXTURES_DRAWING.height) / MIXTURES_DRAWING.width,
+          }}
+        />
       )}
       {d.kind === "graph" && (
         <svg

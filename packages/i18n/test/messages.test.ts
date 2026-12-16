@@ -4,6 +4,13 @@ import { emphasis, enGB, hasMessage, t } from "../src";
 import { enGBConvergingLens } from "../src/converging-lens";
 import { enGBConvergingLensPages } from "../src/converging-lens-pages";
 import { enGBMethodOfMixtures } from "../src/method-of-mixtures";
+import { enGBMethodOfMixturesPages } from "../src/method-of-mixtures-pages";
+import { enGBMethodOfMixturesSolid } from "../src/method-of-mixtures-solid";
+import { enGBMixturesShared } from "../src/method-of-mixtures";
+import { enGBMixturesDrill } from "../src/mixtures-drill";
+import { enGBMethodOfMixturesLater } from "../src/method-of-mixtures-later";
+import { enGBMethodOfMixturesSolidLater } from "../src/method-of-mixtures-solid-later";
+import { enGBMixturesShelf } from "../src/mixtures-shelf";
 import { enGBOhmsLaw } from "../src/ohms-law";
 import { enGBOhmsLawPages } from "../src/ohms-law-pages";
 import { enGBLanding } from "../src/landing";
@@ -43,6 +50,13 @@ describe("the en-GB messages", () => {
     ...Object.entries(enGBConvergingLens),
     ...Object.entries(enGBConvergingLensPages),
     ...Object.entries(enGBMethodOfMixtures),
+    ...Object.entries(enGBMethodOfMixturesPages),
+    ...Object.entries(enGBMethodOfMixturesSolid),
+    ...Object.entries(enGBMixturesShared),
+    ...Object.entries(enGBMixturesShelf),
+    ...Object.entries(enGBMixturesDrill),
+    ...Object.entries(enGBMethodOfMixturesLater),
+    ...Object.entries(enGBMethodOfMixturesSolidLater),
   ];
 
   test("an experiment's own file repeats no shared key", () => {

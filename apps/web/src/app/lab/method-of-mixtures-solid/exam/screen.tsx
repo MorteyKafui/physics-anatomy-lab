@@ -2,7 +2,7 @@
 
 import { EXAM_MINUTES, hotSolid, markSolidScript, solidFollowUps } from "@pa/experiments";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
-import "@pa/i18n/method-of-mixtures";
+import "@pa/i18n/method-of-mixtures-pages";
 
 import { ExamScreen, sharedLostText, type ExamExperiment } from "../../exam/screen";
 import { solidExamFacts } from "./facts";

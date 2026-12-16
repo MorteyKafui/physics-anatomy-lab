@@ -2,7 +2,7 @@
 
 import { hotSolid } from "@pa/experiments";
 import { t } from "@pa/i18n";
-import "@pa/i18n/method-of-mixtures";
+import "@pa/i18n/method-of-mixtures-pages";
 
 import { ReportScreen } from "../../report/screen";
 import { solidReport } from "../report-content";

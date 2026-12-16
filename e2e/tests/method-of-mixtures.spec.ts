@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
 import { finish } from "./finish";
+import { pickApparatus, skipDrill } from "./mixtures-walk";
 import { serious } from "./ohms-walk";
 
 /*
@@ -23,6 +24,7 @@ async function toBuild(page: Page) {
   await expect(page.getByText("You said: It gets smaller. Measure and see.")).toBeVisible();
   await page.getByRole("button", { name: "Continue to Build" }).click();
   await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
+  await pickApparatus(page, "water");
 }
 
 /**
@@ -39,9 +41,37 @@ async function fill(page: Page, eye: "Above" | "Level" = "Level") {
   await page.getByRole("button", { name: eye, exact: true }).first().click();
   await expect(page.getByText("40 cm³", { exact: true }).first()).toBeVisible();
   await page.getByRole("button", { name: "Pour into the calorimeter" }).click();
-  await page.getByRole("button", { name: "10 cm³ more" }).click();
+  await page.getByRole("button", { name: "+10 cm³", exact: true }).click();
   await page.getByRole("button", { name: "Pour into the beaker" }).click();
 }
+
+test("before the first reading, a drill reads the thermometer with the eye level", async ({
+  page,
+}) => {
+  await toBuild(page);
+  await fill(page);
+  await page.getByRole("button", { name: "Put the lid on" }).first().click();
+  await page.getByRole("button", { name: "Finish building" }).click();
+  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
+  const drill = page.locator("[data-skill-drill]");
+  await expect(
+    drill.getByRole("heading", { name: "Read the thermometer without parallax" }),
+  ).toBeVisible();
+  const box = drill.getByRole("textbox", { name: "What does the thermometer read?" });
+  // From above, any reading is marked for the eye first.
+  await box.fill("20.0");
+  await drill.getByRole("button", { name: "Check" }).click();
+  await expect(drill.getByText("Your eye is not level with the mercury")).toBeVisible();
+  // Level, a reading far off is not quite right.
+  await drill.getByRole("button", { name: "Eye level" }).click();
+  await box.fill("99.0");
+  await drill.getByRole("button", { name: "Check" }).click();
+  await expect(drill.getByText("Not quite")).toBeVisible();
+  await page.getByRole("button", { name: "Done, take the readings" }).click();
+  await expect(page.locator("[data-workspace]")).toBeVisible();
+  await expect(drill).toHaveCount(0);
+});
 
 test("the student measures the water, the check passes, and the thermometer rises to its highest", async ({
   page,
@@ -54,6 +84,7 @@ test("the student measures the water, the check passes, and the thermometer rise
   await expect(page.getByText(/The calorimeter holds 40 cm³ of cold water/)).toBeVisible();
   await page.getByRole("button", { name: "Continue to Measure" }).click();
   await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
+  await skipDrill(page);
 
   // Stir, heat and pour at once; then watch.
   await page.getByRole("button", { name: "Stir", exact: true }).click();
@@ -103,6 +134,7 @@ test("not stirred, the hot water stays on top and the coach says what it costs",
   await page.getByRole("button", { name: "Put the lid on" }).first().click();
   await page.getByRole("button", { name: "Finish building" }).click();
   await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await skipDrill(page);
   await page.getByRole("button", { name: "Heat the beaker to 65 °C" }).click();
   await pour(page);
   await page.clock.fastForward("01:01");
@@ -129,6 +161,7 @@ test("the mixtures bench has no serious accessibility issues, building and measu
   expect(await serious(page)).toEqual([]);
   await page.getByRole("button", { name: "Finish building" }).click();
   await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await skipDrill(page);
   await page.getByRole("button", { name: "Stir", exact: true }).click();
   await page.getByRole("button", { name: "Heat the beaker to 65 °C" }).click();
   await pour(page);
@@ -140,7 +173,9 @@ test("the mixtures bench has no serious accessibility issues, building and measu
 /** Set the measuring cylinder from what it reads to `to` cm³, in 10s. */
 async function cylinderTo(page: Page, from: number, to: number) {
   for (let v = from; v !== to; v += to > from ? 10 : -10)
-    await page.getByRole("button", { name: to > from ? "10 cm³ more" : "10 cm³ less" }).click();
+    await page
+      .getByRole("button", { name: to > from ? "+10 cm³" : "−10 cm³", exact: true })
+      .click();
 }
 
 /** Through Measure at Auto, with a careful reading at each volume, then the table filled in. */
@@ -151,6 +186,7 @@ async function measureAll(page: Page, volumes: number[]) {
   await page.getByRole("button", { name: "Put the lid on" }).first().click();
   await page.getByRole("button", { name: "Finish building" }).click();
   await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await skipDrill(page);
   await page.getByRole("button", { name: "Stir", exact: true }).click();
   // The cylinder reads 50 cm³ after the first hot water.
   for (const [i, v] of volumes.entries()) {
