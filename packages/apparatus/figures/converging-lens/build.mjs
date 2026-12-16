@@ -32,11 +32,11 @@ const plan = (u0, u1, x0, x1, r = 1) => ({ x: x0, y: -u1, w: x1 - x0, d: u1 - u0
 const ALONG = [0, -1, 0]; // the screen's right, along the rule, in the world
 
 // The worktop.
-const TOP = plan(-312, 312, -56, 66, 2);
+const TOP = plan(-326, 326, -56, 66, 2);
 const TOP_H = 14;
 // The optical bench: two cast-iron feet, the bed on them, the scale along the bed's front edge.
 const FOOT = { w: 18, x0: -32, x1: 36, h: 7 };
-const BED = { u0: -276, u1: 276, x0: -14, x1: 14, z0: 7, z1: 19 };
+const BED = { u0: -292, u1: 292, x0: -14, x1: 14, z0: 7, z1: 19 };
 const SCALE = { x0: 4, x1: 14, h: 0.8 }; // boxwood strip let into the bed's top, at the front
 const ZERO_U = -250; // the scale's zero; 100 cm is at +250
 const RAIL_Z = BED.z1 + SCALE.h; // the top the saddles ride on
@@ -181,7 +181,7 @@ function cyl(
         [-1, 1]
           .map((s) =>
             shadow(
-              k.insetPlan(plan(s * 266 - FOOT.w / 2, s * 266 + FOOT.w / 2, FOOT.x0, FOOT.x1), -3),
+              k.insetPlan(plan(s * 282 - FOOT.w / 2, s * 282 + FOOT.w / 2, FOOT.x0, FOOT.x1), -3),
               0,
               4,
             ),
@@ -195,7 +195,7 @@ function cyl(
 // ---------- the optical bench: feet, bed, scale ----------
 {
   for (const [i, s] of [-1, 1].entries()) {
-    const c = s * 266;
+    const c = s * 282;
     const foot = plan(c - FOOT.w / 2, c + FOOT.w / 2, FOOT.x0, FOOT.x1, 2);
     slab(
       "rule",
@@ -562,28 +562,28 @@ const RAY = (() => {
       ...extra,
     },
   );
-  // The gauze: a square of fine wire mesh with a cross of thicker wires, held flat against the
+  // The gauze: a 2 cm square of fine wire mesh with a cross of thicker wires, held flat against the
   // window on the lamp's side, its centre on the axis when it is coaxial.
   const gx = cx;
   const face = u - 0.3;
-  const plate = plan(face - 0.4, face, gx - 7.5, gx + 7.5, 0);
+  const plate = plan(face - 0.4, face, gx - 5, gx + 5, 0);
   const g = (a, b) => path3([W(face - 0.45, ...a), W(face - 0.45, ...b)]);
-  const mesh = [-6, -4.5, -3, -1.5, 1.5, 3, 4.5, 6]
+  const mesh = [-4, -3, -2, -1, 1, 2, 3, 4]
     .flatMap((d) => [
-      g([gx + d, AXIS - 7.5], [gx + d, AXIS + 7.5]),
-      g([gx - 7.5, AXIS + d], [gx + 7.5, AXIS + d]),
+      g([gx + d, AXIS - 5], [gx + d, AXIS + 5]),
+      g([gx - 5, AXIS + d], [gx + 5, AXIS + d]),
     ])
     .join("");
   const edge = path3(
     [
-      W(face - 0.45, gx - 7.5, AXIS - 7.5),
-      W(face - 0.45, gx + 7.5, AXIS - 7.5),
-      W(face - 0.45, gx + 7.5, AXIS + 7.5),
-      W(face - 0.45, gx - 7.5, AXIS + 7.5),
+      W(face - 0.45, gx - 5, AXIS - 5),
+      W(face - 0.45, gx + 5, AXIS - 5),
+      W(face - 0.45, gx + 5, AXIS + 5),
+      W(face - 0.45, gx - 5, AXIS + 5),
     ],
     true,
   );
-  const crossW = g([gx - 7.5, AXIS], [gx + 7.5, AXIS]) + g([gx, AXIS - 7.5], [gx, AXIS + 7.5]);
+  const crossW = g([gx - 5, AXIS], [gx + 5, AXIS]) + g([gx, AXIS - 5], [gx, AXIS + 5]);
   R.put({
     name: `${part}.gauze`,
     at: W(face - 0.2, gx, AXIS),
@@ -597,7 +597,7 @@ const RAY = (() => {
     part,
     piece: part,
     move: moveOf(part),
-    shapes: [R.solid(A.slab(plate, AXIS - 7.5, 15, { name: `${part}.gauze` }, 1))],
+    shapes: [R.solid(A.slab(plate, AXIS - 5, 10, { name: `${part}.gauze` }, 1))],
   });
   return { face: face - 0.45, gx };
 })();
@@ -789,11 +789,17 @@ function cardMove(name) {
   return [0, 0, up];
 }
 
+/**
+ * The card is where the app draws the image; the stop at the near end of the bed is drawn over
+ * the holders, which can come up to it.
+ */
+const TAGS = { "screen.card": "card", [`rule.stop-${NEARER < 0 ? 0 : 1}`]: "over" };
 const items = R.items.map((item) => {
   const move = cardMove(item.name);
   return {
     part: item.part,
     ...(item.slot ? { slot: item.slot } : {}),
+    ...(TAGS[item.name] ? { tag: TAGS[item.name] } : {}),
     key: round(item.key),
     ...(move.some((v) => v) ? { card: vec(move) } : {}),
     svg: tidy(item.svg),
@@ -838,6 +844,8 @@ export type LensArtSlot = "raybox" | "gauze" | "lens" | "screen" | "pin-object" 
 export interface LensArtItem {
   part: LensArtPart;
   slot?: LensArtSlot;
+  /** "card": the screen's card, where the image is drawn; "over": drawn over the holders. */
+  tag?: "card" | "over";
   /** Its way out on a part card's taken-apart view, on screen. */
   card?: [number, number];
   /** Its painter's key at rest: larger is drawn later. */
@@ -858,10 +866,10 @@ export const LENS_ART = {
   upPerMetre: ${JSON.stringify(vec([0, 0, PER_M]))} as [number, number],
   /** 1 when a holder further along the scale is nearer the viewer (drawn later), else −1. */
   nearer: ${NEARER},
-  /** The scale's 0 and 100 cm marks, on the scale's front edge. */
-  scale: { zero: ${JSON.stringify(pt(W(ZERO_U, SCALE.x0, RAIL_Z)))}, end: ${JSON.stringify(pt(W(-ZERO_U, SCALE.x0, RAIL_Z)))} },
+  /** The scale's 0 and 100 cm marks, along the line the holders' index points travel. */
+  scale: { zero: ${JSON.stringify(pt(W(ZERO_U, SAD.x1 + 9.5, RAIL_Z + 0.8)))}, end: ${JSON.stringify(pt(W(-ZERO_U, SAD.x1 + 9.5, RAIL_Z + 0.8)))} },
   /** Each holder's centre mark at rest: the index tongue's point. */
-  marks: ${JSON.stringify(Object.fromEntries(MOVABLE.map((p) => [p, pt(W(uOf(REST[p]), SAD.x1 + 9.5, RAIL_Z + 1))])))} as Record<string, [number, number]>,
+  marks: ${JSON.stringify(Object.fromEntries(MOVABLE.map((p) => [p, pt(W(uOf(REST[p]), SAD.x1 + 9.5, RAIL_Z + 0.8))])))} as Record<string, [number, number]>,
   /** The screen's face toward the lens at rest: its centre on the axis, and screen units per metre across it and up it. */
   screenFace: {
     centre: ${JSON.stringify(pt(W(SCREEN.face, SCREEN.cx, AXIS)))} as [number, number],

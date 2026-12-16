@@ -182,3 +182,20 @@
 .pa-figure .pa-contact {
   fill: var(--pa-accent-fill);
 }
+
+/* The converging lens: the image of the lit gauze on the screen's card. */
+.pa-figure .pa-image-light {
+  fill: #ffe9a6;
+}
+.pa-figure .pa-image-wire {
+  fill: #3a2c12;
+}
+.pa-figure .pa-image-mesh {
+  opacity: 0.45;
+}
+[data-colour="line"] .pa-figure .pa-image-light {
+  fill: var(--anatomy-faint);
+}
+[data-colour="line"] .pa-figure .pa-image-wire {
+  fill: var(--anatomy-hi);
+}
