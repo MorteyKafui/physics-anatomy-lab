@@ -51,6 +51,7 @@ import {
   lensReadingData,
   lensReadingsIntoTable,
   onScale,
+  sharpScreenAt,
   plotsInverseVAgainstInverseU,
   readPosition,
   recordedPosition,
@@ -91,6 +92,7 @@ import { flagsFor, useTable } from "../table-builder";
 import { showUncertainty } from "../uncertainty-format";
 import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
+import { useDeviceFlag } from "../drills/use-device-flag";
 import { useUncertainties } from "../use-uncertainties";
 
 // The bench, the part cards and the shelf carry the Anatomy art: each loads the first time a step
@@ -99,6 +101,8 @@ const BenchStage = lazyPanel(() => import("../lens/bench").then((m) => m.LensBen
 const CloseUp = lazyPanel(() => import("../lens/bench").then((m) => m.LensCloseUp), false);
 const Meet = lazyPanel(() => import("../lens/meet").then((m) => m.LensMeet));
 const Shelf = lazyPanel(() => import("../lens/shelf").then((m) => m.LensShelf));
+// The scale-reading drill, before the first reading only.
+const Drill = lazyPanel(() => import("../lens/drill").then((m) => m.LensScaleDrill));
 const PreciseControl = lazyPanel(
   () => import("../precise-control").then((m) => m.PreciseControl),
   false,
@@ -171,6 +175,8 @@ export function ConvergingLensScreen() {
   const [tries, setTries] = useState<Record<string, number>>({});
   const [show, setShow] = useState(false);
   const [status, setStatus] = useState<string>();
+  // Done or skipped once on this device, the drill is not offered again (as in the pendulum).
+  const [drillDone, markDrillDone] = useDeviceFlag(`drill:lab:${E.id}`);
   // Where the student's eye is as they read the scale: straight down, or from the side.
   const [eyeSide, setEyeSide] = useState(false);
 
@@ -278,6 +284,13 @@ export function ConvergingLensScreen() {
   const readings = state.readings
     .map(asLensReading)
     .filter((r): r is LensReading => r !== undefined);
+  // The scale-reading drill comes before the first reading, unless done or skipped already, or
+  // in an exam.
+  const showDrill =
+    state.mode !== "exam" &&
+    readings.length === 0 &&
+    drillDone === false &&
+    !handle.events.some((e) => e.kind === "converging-lens.drill");
   const procedure = runRules(LENS_PROCEDURE_RULES, { readings, noImageAt: bench.noImageAt });
   const coaxialFinding = runRules(
     LENS_PROCEDURE_RULES.filter((r) => r.id === "lens-not-coaxial"),
@@ -828,6 +841,22 @@ export function ConvergingLensScreen() {
           gauze: Number(cm(2 * E.objectHalfHeight)),
         }}
         onDone={() => void finishStep()}
+      />
+    </section>
+  ) : measuring && showDrill ? (
+    <section
+      data-tour="drill"
+      className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6"
+    >
+      <Drill
+        places={[
+          ...E.objectDistances.map((d) => onScale(bench.object + d)),
+          sharpScreenAt({ ...bench, lens: onScale(bench.object + FIRST_U) }) ?? bench.screen,
+        ].map((m) => Number((m * 100).toFixed(1)))}
+        onDone={() => {
+          markDrillDone();
+          void handle.record([{ kind: "converging-lens.drill", data: { done: true } }]);
+        }}
       />
     </section>
   ) : building && !shelfDone ? (

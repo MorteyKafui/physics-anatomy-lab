@@ -466,4 +466,29 @@ export const enGBConvergingLens = {
   "experiments.converging-lens-pins.coach.fixed.lens": "The coach put the lens at {to} cm.",
   "experiments.converging-lens-pins.coach.fixed.eye": "Your eye is level with the lens's centre.",
   "experiments.converging-lens-pins.coach.fixed.tip": "The coach set the object pin's tip level.",
+  "experiments.lens.drill.title": "Read the scale without parallax",
+  "experiments.lens.drill.text":
+    "Each holder is read at its index point, a chrome point just above the scale. Practise at the places your holders will stand.",
+  "experiments.lens.drill.faceLabel": "The scale close up under a holder's index point, seen {eye}",
+  "experiments.lens.drill.eyeLabel": "Where your eye is",
+  "experiments.lens.drill.eye.left": "From the left",
+  "experiments.lens.drill.eye.down": "Straight down",
+  "experiments.lens.drill.eye.right": "From the right",
+  "experiments.lens.drill.step1":
+    "Look straight down on the index point. From the side, the point seems to sit over another millimetre.",
+  "experiments.lens.drill.step2":
+    "Count the small divisions after the last numbered mark. Each is {least} cm.",
+  "experiments.lens.drill.step3": "Write the reading in centimetres to one decimal place.",
+  "experiments.lens.drill.ask": "Where on the scale is the index point?",
+  "experiments.lens.drill.result.right.title": "Right, and read without parallax",
+  "experiments.lens.drill.result.right.text": "{value} cm, looking straight down on the point.",
+  "experiments.lens.drill.result.short.title": "Right value, now write it to the least count",
+  "experiments.lens.drill.result.short.text":
+    "The scale reads to 0.1 cm, so write one decimal place: {value} cm.",
+  "experiments.lens.drill.result.wrong.title": "Not quite",
+  "experiments.lens.drill.result.wrong.text":
+    "Find the last numbered mark before the point, then count the small divisions to it.",
+  "experiments.lens.drill.result.parallax.title": "Your eye is to the side",
+  "experiments.lens.drill.result.parallax.text":
+    "From the side the point seems about {mm} mm along the scale from where it is. Choose Straight down, then read again.",
 } as const;

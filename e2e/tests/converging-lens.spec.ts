@@ -1,7 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { finish } from "./finish";
-import { LENS, nearPlace, pickApparatus, readingRows, toBuild, type } from "./lens-walk";
+import {
+  continueToMeasure,
+  LENS,
+  nearPlace,
+  pickApparatus,
+  readingRows,
+  toBuild,
+  type,
+} from "./lens-walk";
 import { serious } from "./ohms-walk";
 
 /*
@@ -23,7 +31,7 @@ async function toMeasure(page: Page) {
   await centreGauze(page);
   await page.getByRole("button", { name: "Finish building" }).click();
   await expect(page.getByText("Step 4 of 10 · Check")).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await continueToMeasure(page);
   await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
 }
 
@@ -56,7 +64,7 @@ test("the student sets up the bench, the check passes, and the screen finds the 
   await page.getByRole("button", { name: "Finish building" }).click();
   await expect(page.getByText("Step 4 of 10 · Check")).toBeVisible();
   await expect(page.getByText(/The gauze, the lens and the screen are on one axis/)).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await continueToMeasure(page);
   await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
 
   // Short of the image the screen shows it blurred; where the coach says, sharp.
@@ -236,6 +244,35 @@ test("the lens lands exactly on 20.0 cm from the ray box with the precise contro
   await expect(page.locator("[data-next-step]")).not.toContainText("Put the lens at");
 });
 
+test("before the first reading, a drill reads the scale under an index point, straight down", async ({
+  page,
+}) => {
+  await toBuild(page, "screen");
+  await pickApparatus(page, "screen");
+  await type(page, "Gauze height, above the axis", 0, 0);
+  await page.getByRole("button", { name: "Finish building" }).click();
+  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  const drill = page.locator("[data-skill-drill]");
+  await expect(
+    drill.getByRole("heading", { name: "Read the scale without parallax" }),
+  ).toBeVisible();
+  // The first place is where the lens stands for u = 20.0 cm: 30.0 cm on the scale.
+  const box = drill.getByRole("textbox", { name: "Where on the scale is the index point?" });
+  await box.fill("30.0");
+  await drill.getByRole("button", { name: "Check" }).click();
+  await expect(drill.getByText("Your eye is to the side")).toBeVisible();
+  await drill.getByRole("button", { name: "Straight down" }).click();
+  await drill.getByRole("button", { name: "Check" }).click();
+  await expect(drill.getByText("Right, and read without parallax")).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+  await page.getByRole("button", { name: "Done, take the readings" }).click();
+  await expect(page.locator("[data-workspace]")).toBeVisible();
+  // Done once on this device, it is not offered again.
+  await page.reload();
+  await expect(page.locator("[data-workspace]")).toBeVisible();
+  await expect(drill).toHaveCount(0);
+});
+
 test("holders cannot pass each other on the bench", async ({ page }) => {
   await toBuild(page, "screen");
   await pickApparatus(page, "screen");
@@ -256,7 +293,7 @@ test("the lens bench has no serious accessibility issues, building and measuring
   expect(await serious(page)).toEqual([]);
   await centreGauze(page);
   await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await continueToMeasure(page);
   await expect(page.locator("[data-close-up]")).toBeVisible();
   expect(await serious(page)).toEqual([]);
 });

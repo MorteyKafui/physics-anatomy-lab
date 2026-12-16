@@ -23,6 +23,7 @@ const GO_ON = [
   "Next part",
   "Got it: on to Predict",
   "Start setting up",
+  "Done, take the readings",
   "Standard",
   "Fill in my readings",
   "Carry on as it is",
@@ -97,6 +98,7 @@ async function beginnerRun(
       !madeMistake &&
       label.endsWith("Measure") &&
       (await take.isVisible()) &&
+      (await page.locator("[data-workspace]").isVisible()) &&
       mistake.ready.test((await page.locator("[data-next-reading]").textContent()) ?? "")
     ) {
       madeMistake = true;

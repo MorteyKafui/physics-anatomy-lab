@@ -29,6 +29,7 @@ import {
 } from "@pa/engine";
 import {
   asPinsReading,
+  clearPinAt,
   convergingLens,
   decidePinsBench,
   decidePinsSequence,
@@ -92,6 +93,7 @@ import { flagsFor, useTable } from "../table-builder";
 import { showUncertainty } from "../uncertainty-format";
 import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
+import { useDeviceFlag } from "../drills/use-device-flag";
 import { useUncertainties } from "../use-uncertainties";
 
 // The bench, the part cards and the shelf carry the Anatomy art: each loads the first time a step
@@ -100,6 +102,8 @@ const BenchStage = lazyPanel(() => import("../lens/bench").then((m) => m.LensBen
 const EyeViews = lazyPanel(() => import("../lens/bench").then((m) => m.PinsEyeViews), false);
 const Meet = lazyPanel(() => import("../lens/meet").then((m) => m.LensMeet));
 const Shelf = lazyPanel(() => import("../lens/shelf").then((m) => m.LensShelf));
+// The scale-reading drill, before the first reading only.
+const Drill = lazyPanel(() => import("../lens/drill").then((m) => m.LensScaleDrill));
 const PreciseControl = lazyPanel(
   () => import("../precise-control").then((m) => m.PreciseControl),
   false,
@@ -169,6 +173,8 @@ export function ConvergingLensPinsScreen() {
   const [tries, setTries] = useState<Record<string, number>>({});
   const [show, setShow] = useState(false);
   const [status, setStatus] = useState<string>();
+  // Done or skipped once on this device, the drill is not offered again (as in the pendulum).
+  const [drillDone, markDrillDone] = useDeviceFlag(`drill:lab:${E.id}`);
 
   const bench = useMemo(
     () => (handle ? replay(pinsBenchProjection, handle.attempt, handle.events) : undefined),
@@ -274,6 +280,13 @@ export function ConvergingLensPinsScreen() {
   const readings = state.readings
     .map(asPinsReading)
     .filter((r): r is PinsReading => r !== undefined);
+  // The scale-reading drill comes before the first reading, unless done or skipped already, or
+  // in an exam.
+  const showDrill =
+    state.mode !== "exam" &&
+    readings.length === 0 &&
+    drillDone === false &&
+    !handle.events.some((e) => e.kind === "converging-lens-pins.drill");
   const procedure = runRules(PINS_PROCEDURE_RULES, { readings });
   // The tips' check on the bench as it stands, as a reading of it would judge it.
   const tipFinding =
@@ -843,6 +856,22 @@ export function ConvergingLensPinsScreen() {
           gauze: Number(cm(2 * convergingLens.objectHalfHeight)),
         }}
         onDone={() => void finishStep()}
+      />
+    </section>
+  ) : measuring && showDrill ? (
+    <section
+      data-tour="drill"
+      className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6"
+    >
+      <Drill
+        places={[
+          ...E.objectDistances.map((d) => onScale(bench.object + d)),
+          clearPinAt({ ...bench, lens: onScale(bench.object + FIRST_X), eye: 0 }) ?? bench.pin,
+        ].map((m) => Number((m * 100).toFixed(1)))}
+        onDone={() => {
+          markDrillDone();
+          void handle.record([{ kind: "converging-lens-pins.drill", data: { done: true } }]);
+        }}
       />
     </section>
   ) : building && !shelfDone ? (
