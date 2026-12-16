@@ -2,7 +2,7 @@ import { fitLine } from "@pa/analysis";
 import { METRE_RULE } from "@pa/instruments";
 import { bestFocus, lensForFocalLength } from "@pa/physics";
 
-import { convergingLens, sharpScreenRange, type LensWorld } from "./converging-lens";
+import { convergingLens, screenImage, sharpScreenRange, type LensWorld } from "./converging-lens";
 
 /**
  * The numbers on the converging lens print sheets (master plan, "Print sheets"), worked out by
@@ -29,6 +29,8 @@ export interface LensSheet {
   f: number;
   /** At the first object distance: how far the screen can move with the image still sharp, m. */
   sharpRange: number;
+  /** At the first object distance, with the screen a fifth of the way back towards the lens: the blur patch, m. */
+  shortBlur: number;
 }
 
 export function lensSheet(): LensSheet {
@@ -44,6 +46,13 @@ export function lensSheet(): LensSheet {
   const m1 = fit.intercept;
   const m2 = -fit.intercept / fit.slope;
   const first = sharpScreenRange(world, points[0]!.u);
+  const u0 = points[0]!.u;
+  const short = screenImage(world, {
+    object: 0,
+    lens: u0,
+    screen: u0 + 0.8 * points[0]!.v,
+    offAxis: 0,
+  });
   return {
     focalLength: L.focalLength,
     index: L.index,
@@ -55,5 +64,6 @@ export function lensSheet(): LensSheet {
     m2,
     f: 2 / (m1 + m2),
     sharpRange: first.to - first.from,
+    shortBlur: short.kind === "image" ? short.blur : 0,
   };
 }

@@ -39,4 +39,9 @@ describe("the lens print sheets", () => {
     expect(sheet.sharpRange * 100).toBeGreaterThan(1);
     expect(sheet.sharpRange * 100).toBeLessThan(2);
   });
+
+  test("blur the image with the screen short of it by D |1 − s ⁄ v*|: a fifth of the lens's width", () => {
+    // s = 0.8 v*, so the blur patch is the lens's diameter times 0.2 (brief decision 7).
+    expect(sheet.shortBlur).toBeCloseTo(0.2 * sheet.aperture, 9);
+  });
 });

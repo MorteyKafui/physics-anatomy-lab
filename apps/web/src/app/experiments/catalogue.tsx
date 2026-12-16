@@ -2,6 +2,9 @@ import {
   ASSEMBLY_RULES,
   benchPeriod,
   convergingLens,
+  correctLensBench,
+  correctPinsBench,
+  screenImage,
   correctMixturesBench,
   correctSolidBench,
   hotSolid,
@@ -34,12 +37,13 @@ import "@pa/i18n/ohms-law-pages";
 import { SIMULATIONS, simulationHref } from "../_landing/simulations";
 import { imageDistance, periodExact, periodSmallAngle } from "@pa/physics";
 import { topicHue, type Topic } from "@pa/ui";
-import { LensStage, MixturesStage } from "@pa/ui/illustrations/landing-cards";
+import { MixturesStage } from "@pa/ui/illustrations/landing-cards";
 import { BENCH_VIEWBOX } from "@pa/apparatus";
 
+import { LensCardFigure } from "./lens-figure";
 import { OhmsLawCardFigure } from "./ohms-law-figure";
 import { PendulumFigure } from "./pendulum-figure";
-import { HotSolidStage, PinsStage } from "@pa/ui/illustrations/practicals-figures";
+import { HotSolidStage } from "@pa/ui/illustrations/practicals-figures";
 import type { ReactNode } from "react";
 
 import { CARD_SEED, cardsData } from "../_landing/cards-data";
@@ -158,6 +162,61 @@ function ohmsLawBench(place: { x: number; y: number; width: number; height: numb
   );
 }
 
+/** The lens bench's size in its own units (figures/converging-lens/build.mjs). */
+const LENS_ART = { width: 640, height: 282 };
+
+/**
+ * A lens experiment's bench as the lab draws it (packages/apparatus, the Anatomy kit), set up for
+ * the question's first distance: the screen at the sharp image, or the search pin at no
+ * parallax, where the lab's own model puts them.
+ */
+function lensBench(
+  method: "screen" | "pins",
+  place: { x: number; y: number; width: number; height: number },
+) {
+  const world = lensWorld(CARD_SEED);
+  if (method === "pins") {
+    const b = correctPinsBench(world, lensPins.objectDistances[0]!);
+    return (
+      <LensCardFigure
+        place={place}
+        d={{ kind: "pins", object: b.object, lens: b.lens, pin: b.pin, image: undefined }}
+      />
+    );
+  }
+  const b = correctLensBench(world, convergingLens.objectDistances[0]!);
+  const image = screenImage(world, b);
+  return (
+    <LensCardFigure
+      place={place}
+      d={{
+        kind: "optical",
+        ...b,
+        objectHalfHeight: convergingLens.objectHalfHeight,
+        image:
+          image.kind === "image"
+            ? {
+                at: image.sharpestAt,
+                magnification: image.magnification,
+                blur: image.blur,
+                offset: image.offset,
+              }
+            : undefined,
+      }}
+    />
+  );
+}
+/** Fitted to the experiment page's 300 × 228 frame, centred. */
+const lensPagePlace = () => {
+  const h = (300 * LENS_ART.height) / LENS_ART.width;
+  return { x: 0, y: (228 - h) / 2, width: 300, height: h };
+};
+const lensCard = (method: "screen" | "pins"): Figure => ({
+  viewBox: `0 0 ${LENS_ART.width} ${LENS_ART.height}`,
+  width: "100%",
+  draw: () => lensBench(method, { x: 0, y: 0, ...LENS_ART }),
+});
+
 function entries(): Entry[] {
   const pendulumRules = [...TIMING_RULES, ...ASSEMBLY_RULES];
   const swing = (simplePendulum.amplitudeDeg * Math.PI) / 180;
@@ -256,9 +315,9 @@ function entries(): Entry[] {
         f: metres(convergingLens.lens.focalLength),
       }),
       sibling: lensPins.id,
-      drawing: () => <LensStage />,
+      drawing: () => lensBench("screen", lensPagePlace()),
       card: {
-        figure: stage(() => <LensStage />),
+        figure: lensCard("screen"),
         badge: badge(convergingLens.id, (imageDistance(u, f) * 100).toFixed(1)),
       },
     },
@@ -279,9 +338,9 @@ function entries(): Entry[] {
         arcmin: Math.round((lensPins.view.acuity * 180 * 60) / Math.PI),
       }),
       sibling: convergingLens.id,
-      drawing: () => <PinsStage />,
+      drawing: () => lensBench("pins", lensPagePlace()),
       card: {
-        figure: stage(() => <PinsStage />),
+        figure: lensCard("pins"),
         badge: badge(lensPins.id, (f * 100).toFixed(1)),
       },
     },

@@ -9,11 +9,9 @@ import {
   HotSolidBench,
   OHMS_LAW_VIEWBOX,
   OhmsLawFigure,
-  OPTICAL_VIEWBOX,
-  OpticalBench,
   PendulumBench,
-  PinsBench,
 } from "@pa/apparatus";
+import { LENS_DRAWING, LensDrawing } from "./lens/drawing";
 import {
   coachIsOn,
   coachProjection,
@@ -91,7 +89,7 @@ export type FigureDrawing =
       screen: number;
       offAxis: number;
       objectHalfHeight: number;
-      image: { at: number; magnification: number } | undefined;
+      image: { at: number; magnification: number; blur?: number; offset?: number } | undefined;
     }
   | {
       /** The converging lens with two pins: each holder's place, m, and the image there. */
@@ -404,39 +402,26 @@ export function SnapshotSheet({
         </svg>
       )}
       {d.kind === "optical" && (
-        <svg
-          x={PAD + 20}
-          y={TOP + (boxH - ((boxW - 40) * OPTICAL_VIEWBOX.height) / OPTICAL_VIEWBOX.width) / 2}
-          width={boxW - 40}
-          height={((boxW - 40) * OPTICAL_VIEWBOX.height) / OPTICAL_VIEWBOX.width}
-        >
-          <OpticalBench
-            object={d.object}
-            lens={d.lens}
-            screen={d.screen}
-            offAxis={d.offAxis}
-            objectHalfHeight={d.objectHalfHeight}
-            image={d.image}
-          />
-        </svg>
+        <LensDrawing
+          d={d}
+          place={{
+            x: PAD + 20,
+            y: TOP + (boxH - ((boxW - 40) * LENS_DRAWING.height) / LENS_DRAWING.width) / 2,
+            width: boxW - 40,
+            height: ((boxW - 40) * LENS_DRAWING.height) / LENS_DRAWING.width,
+          }}
+        />
       )}
       {d.kind === "pins" && (
-        <svg
-          x={PAD + 20}
-          y={TOP + (boxH - ((boxW - 40) * OPTICAL_VIEWBOX.height) / OPTICAL_VIEWBOX.width) / 2}
-          width={boxW - 40}
-          height={((boxW - 40) * OPTICAL_VIEWBOX.height) / OPTICAL_VIEWBOX.width}
-        >
-          <PinsBench
-            object={d.object}
-            lens={d.lens}
-            pin={d.pin}
-            objectTip={0}
-            pinTip={0}
-            eye={0}
-            image={d.image}
-          />
-        </svg>
+        <LensDrawing
+          d={d}
+          place={{
+            x: PAD + 20,
+            y: TOP + (boxH - ((boxW - 40) * LENS_DRAWING.height) / LENS_DRAWING.width) / 2,
+            width: boxW - 40,
+            height: ((boxW - 40) * LENS_DRAWING.height) / LENS_DRAWING.width,
+          }}
+        />
       )}
       {d.kind === "calorimeter" && (
         <svg

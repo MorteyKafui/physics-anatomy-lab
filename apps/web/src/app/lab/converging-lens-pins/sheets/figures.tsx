@@ -1,11 +1,11 @@
 "use client";
 
-import { OPTICAL_VIEWBOX, PinsBench } from "@pa/apparatus";
 import { EMPTY_GRAPH } from "@pa/engine";
 import type { PinsSheet } from "@pa/experiments";
 import type { Ref } from "react";
 
 import { GRAPH_VIEWBOX, GraphDrawing, graphView } from "../../graph-sheet";
+import { LENS_DRAWING, LensDrawing } from "../../lens/drawing";
 import { SHEET_GRAPH } from "../../sheets/figures";
 
 /**
@@ -14,7 +14,17 @@ import { SHEET_GRAPH } from "../../sheets/figures";
  * the model puts it. One SVG each, drawn and printed alike.
  */
 
-export const SHEET_PINS = { width: OPTICAL_VIEWBOX.width, height: OPTICAL_VIEWBOX.height };
+export const SHEET_PINS = { width: LENS_DRAWING.width, height: LENS_DRAWING.height };
+
+/** Each part a step lights, as the figure names it: the eye and the light look through the lens, and the image is where the search pin finds it. */
+const FIGURE_PART: Record<Part, string> = {
+  "object-pin": "pin-object",
+  lens: "lens",
+  image: "pin-search",
+  "search-pin": "pin-search",
+  eye: "lens",
+  light: "lens",
+};
 
 type Part = "object-pin" | "lens" | "image" | "search-pin" | "eye" | "light";
 
@@ -47,7 +57,7 @@ export function SheetPins({
   ref?: Ref<SVGSVGElement>;
 }) {
   const lit = step?.focus
-    ? `[data-part]{opacity:.22}${step.focus.map((p) => `[data-part="${p}"]`).join(",")}{opacity:1}`
+    ? `[data-part]{opacity:.22}${step.focus.map((p) => `[data-part="${FIGURE_PART[p]}"]`).join(",")}{opacity:1}`
     : "";
   const first = sheet.points[0]!;
   const lens = OBJECT_AT + first.x;
@@ -65,14 +75,15 @@ export function SheetPins({
     >
       {lit && <style>{lit}</style>}
       <rect width={SHEET_PINS.width} height={SHEET_PINS.height} fill="var(--pa-graph-paper)" />
-      <PinsBench
-        object={OBJECT_AT}
-        lens={lens}
-        pin={lens + y}
-        objectTip={0}
-        pinTip={0}
-        eye={0}
-        image={{ at: first.y, magnification: first.y / first.x }}
+      <LensDrawing
+        place={{ x: 0, y: 0, ...SHEET_PINS }}
+        d={{
+          kind: "pins",
+          object: OBJECT_AT,
+          lens,
+          pin: lens + y,
+          image: { at: first.y, magnification: first.y / first.x },
+        }}
       />
     </svg>
   );
