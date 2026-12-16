@@ -890,7 +890,7 @@ const vessel = (u, x, floor, r, perCm3) => ({
 });
 const letters = {
   calorimeter: pt(W(CAL.u - CAL.outer - 8, CAL.x + 10, CAL.outerH + 10)),
-  thermometer: pt(W(CAL.u + THERMO.du - 8, CAL.x, THERMO.top - 6)),
+  thermometer: pt(W(CAL.u + THERMO.du - 10, CAL.x, THERMO.top - 40)),
   stirrer: pt(W(CAL.u + STIR.du + 10, CAL.x, STIR.top + 2)),
   beaker: pt(W(TRI.u - BEAKER.r - 8, TRI.x, BEAKER.z + BEAKER.h)),
   tripod: pt(W(TRI.u - TRI.legR - 6, TRI.x + 10, TRI.z - 30)),
