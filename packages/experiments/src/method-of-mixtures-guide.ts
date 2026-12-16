@@ -6,6 +6,7 @@ import {
   thermometerTruth,
   type MixturesBench,
 } from "./method-of-mixtures";
+import type { SolidBench } from "./method-of-mixtures-solid";
 
 /**
  * The coach that unsticks, for the method of mixtures with water (Phase 8): the next cold volume
@@ -71,4 +72,62 @@ export function mixturesGuide(
   if (!bench.stirring) return { volume, next: "stir" };
   if (!heated) return { volume, next: "heat" };
   return { volume, next: "pour" };
+}
+
+/** What the student does next with the hot solid. */
+export type SolidMove =
+  | "weigh-empty"
+  | "fill"
+  | "weigh-filled"
+  | "weigh-solid"
+  | "lid"
+  | "stir"
+  | "lift"
+  | "put-in"
+  | "wait"
+  | "read"
+  | "take"
+  | "done";
+
+/** A minute between readings, s: the question reads the thermometer every minute. */
+export const SOLID_READ_EVERY = 60;
+
+/**
+ * The next thing to do with the hot solid, in the order a careful student does it: weigh the
+ * empty calorimeter, fill it, weigh it again, weigh the solid, the lid on, start stirring, lift the
+ * solid out of the boiling water, shake it and lower it in at once, then read the thermometer
+ * every minute until it has fallen below its highest, and record the run. `lifted` says the solid
+ * is out of the beaker; `t` is the time since it went in, s; `reads` the minutes' readings so far
+ * (their times, s, and the readings, °C); `taken` says the run is recorded.
+ */
+export function solidGuide(
+  bench: SolidBench,
+  {
+    lifted,
+    t,
+    reads,
+    taken,
+  }: {
+    lifted: boolean;
+    t: number;
+    reads: readonly { t: number; reading: number }[];
+    taken: boolean;
+  },
+): { next: SolidMove; nextReadAt?: number } {
+  if (taken) return { next: "done" };
+  if (bench.transfer === null) {
+    const w = bench.weighed;
+    if (w.empty === undefined) return { next: bench.water === null ? "weigh-empty" : "fill" };
+    if (bench.water === null) return { next: "fill" };
+    if (w.filled === undefined) return { next: "weigh-filled" };
+    if (w.solid === undefined) return { next: "weigh-solid" };
+    if (!bench.covered) return { next: "lid" };
+    if (!bench.stirring) return { next: "stir" };
+    return { next: lifted ? "put-in" : "lift" };
+  }
+  const highest = reads.reduce((a, r) => Math.max(a, r.reading), -Infinity);
+  const fallen = reads.length >= 2 && reads[reads.length - 1]!.reading < highest;
+  if (fallen) return { next: "take" };
+  const nextReadAt = (reads.length + 1) * SOLID_READ_EVERY;
+  return t >= nextReadAt ? { next: "read", nextReadAt } : { next: "wait", nextReadAt };
 }
