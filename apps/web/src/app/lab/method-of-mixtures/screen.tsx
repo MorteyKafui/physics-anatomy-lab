@@ -294,6 +294,8 @@ export function MethodOfMixturesScreen() {
       return false;
     }
     setRefusal(undefined);
+    // The bench's own sounds: water filled, poured or emptied; the lid and the stirrer.
+    audio.sound(command.type === "cover" || command.type === "stir" ? "slide" : "swish");
     await handle.record(d.events);
     return true;
   };

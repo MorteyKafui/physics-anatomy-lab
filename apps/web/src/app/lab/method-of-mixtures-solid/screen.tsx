@@ -266,6 +266,15 @@ export function MethodOfMixturesSolidScreen() {
       return false;
     }
     setRefusal(undefined);
+    // The bench's own sounds: the balance settling; water and the solid going in; the lid and the
+    // stirrer.
+    audio.sound(
+      command.type === "weigh"
+        ? "tick"
+        : command.type === "cover" || command.type === "stir"
+          ? "slide"
+          : "swish",
+    );
     await handle.record(d.events);
     return true;
   };
