@@ -242,12 +242,15 @@ export function ConvergingLensPinsScreen() {
       return false;
     }
     setRefusal(undefined);
+    // The bench's own sounds: a saddle sliding on the bed, a small part set a millimetre.
+    audio.sound(command.type === "move" ? "slide" : "tick");
     await handle.record(d.events);
     return true;
   };
   const actAll = async (commands: PinsBenchCommand[]) => {
     const { events } = decidePinsSequence(bench, commands);
     setRefusal(undefined);
+    if (events.length) audio.sound("slide");
     if (events.length) await handle.record(events);
   };
   const finishStep = async () => {
