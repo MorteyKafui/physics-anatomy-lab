@@ -3,6 +3,8 @@
 import { MixturesPartView, type MixturesPart } from "@pa/apparatus/mixtures-figure";
 import { MIXTURES_SHELF_ART, type MixturesShelfDistractor } from "@pa/apparatus/mixtures-shelf-art";
 import { t } from "@pa/i18n";
+// The shelf's own words load with it (the lab's JavaScript budget).
+import "@pa/i18n/mixtures-shelf";
 import { cn } from "@pa/ui";
 import { CheckIcon, XIcon } from "@pa/ui/icons";
 

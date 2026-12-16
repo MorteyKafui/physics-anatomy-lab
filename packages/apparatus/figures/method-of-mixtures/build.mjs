@@ -188,7 +188,7 @@ function cup(
   h,
   t,
   style,
-  { material, extra = "", lip = 0, steps = 36, ...rest } = {},
+  { material, extra = "", lip = 0, steps = 18, ...rest } = {},
 ) {
   const F = G.frameAlong(W(u, x, z), UP);
   const meridian = [
@@ -256,7 +256,7 @@ slab(
       [6, 5],
     ],
     { tone: "mid" },
-    { material: "cast-iron", steps: 24 },
+    { material: "cast-iron", steps: 16 },
   );
   // The tube in two lengths either side of the air collar, which turns to open its holes.
   cyl(
@@ -343,7 +343,7 @@ slab(
       [28, 0.1],
     ],
     { tone: "hi" },
-    { material: "flame", steps: 18 },
+    { material: "flame", steps: 10 },
   );
 }
 
@@ -400,7 +400,7 @@ slab(
     "tripod",
     "tripod.ring",
     W(u, x, TRI.z - 1.5),
-    mat("black-iron", S(G.lathe(ring, F, P, { steps: 24 }), { tone: "mid" })),
+    mat("black-iron", S(G.lathe(ring, F, P, { steps: 16 }), { tone: "mid" })),
     [A.lathe(F, ring, { name: "tripod.ring" })],
   );
   // The wire gauze with its ceramic centre.
@@ -516,10 +516,10 @@ cup(
     ];
     const circle = (rr) =>
       path3(
-        Array.from({ length: 40 }, (_, i) =>
+        Array.from({ length: 28 }, (_, i) =>
           W(
-            u + rr * Math.cos((i / 40) * 2 * Math.PI),
-            x + rr * Math.sin((i / 40) * 2 * Math.PI),
+            u + rr * Math.cos((i / 28) * 2 * Math.PI),
+            x + rr * Math.sin((i / 28) * 2 * Math.PI),
             z + h,
           ),
         ),
@@ -566,7 +566,7 @@ cup(
     lidZ,
     LID.h,
     { tone: "mid" },
-    { material: "box-wood", steps: 36, bevel: 0.6, ...L },
+    { material: "box-wood", steps: 22, bevel: 0.6, ...L },
   );
   const lidTop = lidZ + LID.h;
   {
@@ -754,7 +754,7 @@ const BAL_FACE = (() => {
       [1.8, BAL.pan],
     ],
     { tone: "hi" },
-    { material: "steel", steps: 28 },
+    { material: "steel", steps: 16 },
   );
   return { origin: W(u - 18, x + BAL.d / 2 - 5, BAL.h + 0.5), panTop: W(u, x - 8, BAL.h + 4.8) };
 })();
@@ -768,7 +768,7 @@ const BLOCK_AT = W(TRI.u, TRI.x, BEAKER.z + BEAKER.h + 14);
     "block",
     "block.metal",
     [bx, by, z0 + BLOCK.h / 2],
-    mat("brass", S(k.cylinder(bx, by, BLOCK.r, z0, BLOCK.h, P, 24, 0.6), { tone: "mid" })),
+    mat("brass", S(k.cylinder(bx, by, BLOCK.r, z0, BLOCK.h, P, 16, 0.6), { tone: "mid" })),
     [A.cylinder(bx, by, BLOCK.r, z0, BLOCK.h, { name: "block.metal", ground: true })],
     { piece: "block", slot: "block" },
   );

@@ -32,7 +32,7 @@ import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/catalogue";
 import "@pa/i18n/landing";
 import "@pa/i18n/converging-lens-pages";
-import "@pa/i18n/method-of-mixtures";
+import "@pa/i18n/method-of-mixtures-pages";
 import "@pa/i18n/ohms-law-pages";
 import { SIMULATIONS, simulationHref } from "../_landing/simulations";
 import { imageDistance, periodExact, periodSmallAngle } from "@pa/physics";

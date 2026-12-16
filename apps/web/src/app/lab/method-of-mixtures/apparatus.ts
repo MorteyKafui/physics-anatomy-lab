@@ -1,5 +1,5 @@
 import { t } from "@pa/i18n";
-import "@pa/i18n/method-of-mixtures";
+import "@pa/i18n/method-of-mixtures-pages";
 import { methodOfMixtures, MIXTURES_THERMOMETER } from "@pa/experiments";
 import { MEASURING_CYLINDER } from "@pa/instruments";
 

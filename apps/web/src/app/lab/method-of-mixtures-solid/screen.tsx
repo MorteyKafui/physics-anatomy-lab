@@ -57,7 +57,7 @@ import {
 } from "@pa/experiments";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The mixtures copy, the hot solid's with it, is kept apart from the shared messages.
-import "@pa/i18n/method-of-mixtures";
+import "@pa/i18n/method-of-mixtures-solid";
 import { parallaxShift, quantise } from "@pa/instruments";
 import { Button } from "@pa/ui/components/button";
 import { LayersIcon, TriangleAlertIcon } from "@pa/ui/icons";

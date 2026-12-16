@@ -1,6 +1,6 @@
 import { SOLID_SHEET_NUMBER, solidSheet, type SolidSheet } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
-import "@pa/i18n/method-of-mixtures";
+import "@pa/i18n/method-of-mixtures-pages";
 
 import type { SheetContent } from "../../sheets/content";
 import { SOLID_STEPS } from "./figures";

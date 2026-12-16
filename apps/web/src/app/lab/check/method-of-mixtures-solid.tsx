@@ -10,7 +10,7 @@ import {
   type SolidResult,
 } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
-import "@pa/i18n/method-of-mixtures";
+import "@pa/i18n/method-of-mixtures-pages";
 
 import { CheckScreen, signed, type CheckExperiment } from "./screen";
 

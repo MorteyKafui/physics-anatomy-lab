@@ -9,7 +9,7 @@ import {
   type MixturesResult,
 } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
-import "@pa/i18n/method-of-mixtures";
+import "@pa/i18n/method-of-mixtures-pages";
 
 import { CheckScreen, type CheckExperiment } from "./screen";
 
