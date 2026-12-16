@@ -207,6 +207,15 @@ export function OhmsLawScreen() {
       return false;
     }
     setRefusal(undefined);
+    // The bench's own sounds: a lead screwed to its terminals, the plug pushed home or pulled
+    // out, the jockey's knife edge on the wire.
+    audio.sound(
+      command.type === "connect" || command.type === "disconnect"
+        ? "screw"
+        : command.type === "close-key" || command.type === "open-key"
+          ? "plug"
+          : "tick",
+    );
     await handle.record(d.events);
     return true;
   };
@@ -214,6 +223,7 @@ export function OhmsLawScreen() {
   const actAll = async (commands: BenchCommand[]) => {
     const { events } = decideSequence(bench, commands, clock.toBench(Date.now()));
     setRefusal(undefined);
+    if (events.length) audio.sound(commands.some((c) => c.type.endsWith("key")) ? "plug" : "screw");
     if (events.length) await handle.record(events);
   };
   const finishStep = async () => {
