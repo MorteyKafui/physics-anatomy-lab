@@ -199,3 +199,8 @@
 [data-colour="line"] .pa-figure .pa-image-wire {
   fill: var(--anatomy-hi);
 }
+.pa-figure .pa-card-frame {
+  stroke: var(--anatomy-hi);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}

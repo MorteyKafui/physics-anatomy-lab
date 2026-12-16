@@ -725,4 +725,195 @@ export const enGBConvergingLens = {
     "Move your head from side to side, and move the search pin until its tip and the image's tip move together; then read it.",
   "experiments.converging-lens-pins.check.result":
     "From your line: f = {f} cm, the slope. Lab data is not marked.",
+  // Shared by both lens experiments: the bench, the part cards and the shelf (Phase 8).
+  "experiments.lens.figure": "The bench",
+  "experiments.lens.labels.key": "Labels",
+  "experiments.lens.workspace.label": "The bench. It slides sideways: use the arrow keys.",
+  "experiments.lens.workspace.slide": "Slide the bench",
+  "experiments.lens.parts.rule.name": "Optical bench",
+  "experiments.lens.parts.rule.what":
+    "A heavy iron bed with a metre scale along its front, {length} cm long. Every holder rides on it, so the object, the lens and what you look with stay on one line, and each place is read off the scale.",
+  "experiments.lens.parts.rule.handle":
+    "Slide a holder by its saddle, never by its rod. Read a holder's place at the point of its index, looking straight down on it.",
+  "experiments.lens.parts.rule.least": "{least} cm, on the metre scale",
+  "experiments.lens.parts.rule.symbol":
+    "A straight line: the principal axis, with the lens across it.",
+  "experiments.lens.parts.raybox.name": "Ray box with wire gauze",
+  "experiments.lens.parts.raybox.what":
+    "The illuminated object: a lamp behind a window of ground glass, with a {gauze} cm square of wire gauze over it. Its image on the screen is what you focus.",
+  "experiments.lens.parts.raybox.handle":
+    "The lamp house gets hot: hold it by its saddle. Slide the gauze up or down until its centre is level with the lens's centre.",
+  "experiments.lens.parts.raybox.least": "None: it is the object, not a scale",
+  "experiments.lens.parts.raybox.symbol": "An upright arrow on the axis: the object, height h.",
+  "experiments.lens.parts.lens.name": "Converging lens",
+  "experiments.lens.parts.lens.what":
+    "A biconvex glass lens {aperture} cm across, marked f = {f} cm: thicker at the middle than at the edge. It bends the light from each point of the object to meet again at one point: the image.",
+  "experiments.lens.parts.lens.handle":
+    "Hold it by its edge or its rod, never by the glass faces: a fingerprint blurs the image. Stand it square across the bench.",
+  "experiments.lens.parts.lens.least": "None: read its place on the scale",
+  "experiments.lens.parts.lens.symbol":
+    "A line across the axis with outward arrowheads at both ends.",
+  "experiments.lens.parts.screen.name": "White screen",
+  "experiments.lens.parts.screen.what":
+    "A matt white card {screen} cm high in a frame. Where the light from the lens meets on it, the image of the gauze is sharp; either side of that place, it blurs.",
+  "experiments.lens.parts.screen.handle":
+    "Move it a little at a time, both ways, and stop where the gauze's wires look thinnest.",
+  "experiments.lens.parts.screen.least": "None: read its place on the scale",
+  "experiments.lens.parts.screen.symbol": "A short thick line across the axis.",
+  "experiments.lens.parts.pin-object.name": "Object pin",
+  "experiments.lens.parts.pin-object.what":
+    "An optical pin upright in a cork, its tip on the lens's axis: the object, P₁. You look at its image through the lens.",
+  "experiments.lens.parts.pin-object.handle":
+    "Push it into the cork straight up, its tip level with the lens's centre. Mind the point.",
+  "experiments.lens.parts.pin-object.least": "None: read its place on the scale",
+  "experiments.lens.parts.pin-object.symbol": "An upright arrow on the axis: the object.",
+  "experiments.lens.parts.pin-search.name": "Search pin",
+  "experiments.lens.parts.pin-search.what":
+    "A second pin, P₂, on the far side of the lens. You move it until its tip and the image of P₁'s tip stay together as you move your head: no parallax. Then it stands where the image is.",
+  "experiments.lens.parts.pin-search.handle":
+    "Keep its tip level with the lens's centre, and look at it through the lens and over the lens's top at the same time.",
+  "experiments.lens.parts.pin-search.least": "None: read its place on the scale",
+  "experiments.lens.parts.pin-search.symbol": "An upright line where the image is found.",
+  "experiments.lens.meet.fig": "Fig. 1  Meet the apparatus",
+  "experiments.lens.meet.title": "The apparatus, part by part",
+  "experiments.lens.meet.benchAlt": "The lens bench with the {part} lit",
+  "experiments.lens.meet.real": "Real look",
+  "experiments.lens.meet.apart": "Taken apart",
+  "experiments.lens.meet.for": "What it is for",
+  "experiments.lens.meet.handle": "How to handle it",
+  "experiments.lens.meet.least": "Least count",
+  "experiments.lens.meet.symbol": "In a diagram",
+  "experiments.lens.meet.next": "Next part",
+  "experiments.lens.meet.done": "Got it: on to Predict",
+  "experiments.lens.shelf.fig": "Fig. 1  The apparatus shelf",
+  "experiments.lens.shelf.title": "Take what the experiment needs",
+  "experiments.lens.shelf.text.screen":
+    "You will focus the image of a lit gauze on a screen. Tap each thing you need; some things here are for other experiments.",
+  "experiments.lens.shelf.text.pins":
+    "You will find an image with two pins, by parallax. Tap each thing you need; some things here are for other experiments.",
+  "experiments.lens.shelf.bench": "On your bench",
+  "experiments.lens.shelf.count": "{n} of {total} parts",
+  "experiments.lens.shelf.start": "Start setting up",
+  "experiments.lens.shelf.diverging.name": "Diverging lens",
+  "experiments.lens.shelf.diverging.why.screen":
+    "It is thinner at the middle: it spreads light out, so it never makes an image on a screen.",
+  "experiments.lens.shelf.diverging.why.pins":
+    "It is thinner at the middle: its image is always on the object's side, where no search pin can reach it.",
+  "experiments.lens.shelf.mirror.name": "Plane mirror",
+  "experiments.lens.shelf.mirror.why.screen":
+    "This experiment sends the light straight through the lens to the screen; nothing is reflected.",
+  "experiments.lens.shelf.mirror.why.pins":
+    "This method looks straight through the lens at the image; the mirror is for a different method.",
+  "experiments.lens.shelf.prism.name": "Glass prism",
+  "experiments.lens.shelf.prism.why.screen":
+    "A prism bends light to one side and spreads its colours; it forms no image.",
+  "experiments.lens.shelf.prism.why.pins":
+    "A prism bends light to one side and spreads its colours; it forms no image.",
+  "experiments.lens.shelf.pin-object.why.screen":
+    "Pins are for the two-pin method. Here the object is the lit gauze, and the screen finds its image.",
+  "experiments.lens.shelf.screen.why.pins":
+    "The image of a pin is too faint to catch on a screen: here you find it with the search pin, by parallax.",
+  "experiments.lens.shelf.raybox.why.pins":
+    "Here the object is a pin, lit by the room. The ray box is for the screen method.",
+  "experiments.lens.coach.showMe": "Show me",
+  "experiments.lens.coach.target": "The ring marks where it goes: {to} cm on the scale.",
+  "experiments.lens.control.lens": "Lens, on the scale",
+  "experiments.lens.control.screen": "Screen, on the scale",
+  "experiments.lens.control.pin": "Search pin, on the scale",
+  "experiments.lens.eye.title": "Your eye on the scale",
+  "experiments.lens.eye.square": "Straight down",
+  "experiments.lens.eye.angle": "From the side",
+  "experiments.converging-lens.measure.next.lens":
+    "Next: u = {u} cm. The ray box is at {object} cm, so put the lens at {to} cm.",
+  "experiments.converging-lens.measure.next.focus":
+    "Now move the screen until the gauze's image is sharp. It will be near {to} cm on the scale.",
+  "experiments.converging-lens.measure.next.take": "The image is sharp. Take the reading.",
+  "experiments.converging-lens.measure.next.done": "Every reading is taken. Finish measuring.",
+  "experiments.converging-lens.measure.goLens": "Lens to {to} cm",
+  "experiments.converging-lens.measure.closeUp.sharp": "The screen close up: the image is sharp.",
+  "experiments.converging-lens.measure.closeUp.blurred":
+    "The screen close up: the image is blurred. Move the screen until the wires look thinnest.",
+  "experiments.converging-lens.measure.closeUp.none":
+    "The screen close up: no image, only a faint glow.",
+  "experiments.converging-lens.measure.table.caption": "Your readings, one row each",
+  "experiments.converging-lens.measure.table.u": "u / cm",
+  "experiments.converging-lens.measure.table.v": "v / cm",
+  "experiments.converging-lens.build.next.gauze":
+    "The image sits {mm} mm {way} the screen's centre. {action} until it is centred.",
+  "experiments.converging-lens.build.next.lens":
+    "Put the lens at {to} cm: 20.0 cm from the ray box.",
+  "experiments.converging-lens.build.next.done": "The bench is set up. Finish building.",
+  "experiments.converging-lens.build.above": "above",
+  "experiments.converging-lens.build.below": "below",
+  "experiments.converging-lens.build.gauzeControl": "Gauze height, above the axis",
+  "experiments.converging-lens.coach.blurred.title": "The image is not sharp yet",
+  "experiments.converging-lens.coach.blurred.detail":
+    "Read now, v would be {cm} cm off where the image is sharpest. Move the screen a little at a time, both ways: the image is sharpest where the gauze's wires look thinnest.",
+  "experiments.converging-lens.coach.blurred.demonstrate":
+    "Watch the close-up as the screen moves: the wires sharpen, then blur again past the place.",
+  "experiments.converging-lens.coach.noImage.title": "No image forms on the screen",
+  "experiments.converging-lens.coach.noImage.detail":
+    "The ray box is {u} cm from the lens: inside its focal length. The light leaves the lens still spreading, so no place for the screen catches an image. Move the lens further from the ray box.",
+  "experiments.converging-lens.coach.noImage.demonstrate":
+    "The question starts at u = 20.0 cm, beyond the focal length.",
+  "experiments.converging-lens.coach.angle.title": "Your eye is not straight above the scale",
+  "experiments.converging-lens.coach.angle.detail":
+    "Seen from the side, the index point seems to sit over a different millimetre: about {mm} mm off. That is parallax. Look straight down on each holder's index point.",
+  "experiments.converging-lens.coach.angle.demonstrate":
+    "Bend until your eye is directly above the index: the point and its mark on the scale do not move apart as you nod.",
+  "experiments.converging-lens.coach.fixed.focus":
+    "The coach moved the screen to {to} cm, where the image is sharp.",
+  "experiments.converging-lens.coach.fixed.lens": "The coach put the lens at {to} cm.",
+  "experiments.converging-lens.coach.fixed.eye": "Your eye is now straight above the scale.",
+  "experiments.converging-lens.coach.fixed.gauze": "The coach set the gauze on the axis.",
+  "experiments.converging-lens-pins.measure.next.lens":
+    "Next: x = {x} cm. The object pin is at {object} cm, so put the lens at {to} cm.",
+  "experiments.converging-lens-pins.measure.next.eye":
+    "Bring your eye level with the lens's centre.",
+  "experiments.converging-lens-pins.measure.next.find":
+    "Move your head from side to side and move the search pin until its tip and the image's tip stay together. It will be near {to} cm on the scale.",
+  "experiments.converging-lens-pins.measure.next.take":
+    "No parallax: the tips stay together. Take the reading.",
+  "experiments.converging-lens-pins.measure.next.done": "Every reading is taken. Finish measuring.",
+  "experiments.converging-lens-pins.measure.goLens": "Lens to {to} cm",
+  "experiments.converging-lens-pins.measure.closeUp":
+    "The pins close up, as your eye moves along the bench",
+  "experiments.converging-lens-pins.measure.eyeLevel": "Eye height",
+  "experiments.converging-lens-pins.measure.eyeOn": "Level with the lens's centre",
+  "experiments.converging-lens-pins.measure.eyeOff": "{mm} mm off the lens's centre",
+  "experiments.converging-lens-pins.measure.eyeCentre": "Eye level with the lens",
+  "experiments.converging-lens-pins.measure.table.caption": "Your readings, one row each",
+  "experiments.converging-lens-pins.measure.table.x": "x / cm",
+  "experiments.converging-lens-pins.measure.table.y": "y / cm",
+  "experiments.converging-lens-pins.build.next.tip":
+    "The object pin's tip is {mm} mm {way} the lens's centre. {action} until it is level.",
+  "experiments.converging-lens-pins.build.next.lens":
+    "Put the lens at {to} cm: 20.0 cm from the object pin.",
+  "experiments.converging-lens-pins.build.next.done": "The bench is set up. Finish building.",
+  "experiments.converging-lens-pins.build.above": "above",
+  "experiments.converging-lens-pins.build.below": "below",
+  "experiments.converging-lens-pins.build.tipControl.object": "Object pin's tip, above the axis",
+  "experiments.converging-lens-pins.build.tipControl.search": "Search pin's tip, above the axis",
+  "experiments.converging-lens-pins.coach.parallax.title": "There is still parallax",
+  "experiments.converging-lens-pins.coach.parallax.detail":
+    "As your head moves, the image's tip and the search pin's tip move apart: the pin is {cm} cm {way} the image. Where they stay together, there is no parallax, and that is where the image is.",
+  "experiments.converging-lens-pins.coach.parallax.demonstrate":
+    "If the image's tip moves the same way as your head, the image is nearer you than the pin: move the pin towards you. If it moves the other way, move the pin away.",
+  "experiments.converging-lens-pins.coach.parallax.nearer": "nearer the lens than",
+  "experiments.converging-lens-pins.coach.parallax.further": "further from the lens than",
+  "experiments.converging-lens-pins.coach.eye.title": "Your eye is off the lens's axis",
+  "experiments.converging-lens-pins.coach.eye.detail":
+    "Looking from {mm} mm above or below the lens's centre, you see the image through the lens's outer part, which brings it nearer the lens. Bring your eye level with the lens's centre.",
+  "experiments.converging-lens-pins.coach.eye.demonstrate":
+    "Look along the bench at the height of the pins' tips.",
+  "experiments.converging-lens-pins.coach.noImage.title": "No image to find",
+  "experiments.converging-lens-pins.coach.noImage.detail":
+    "The object pin is {x} cm from the lens: inside its focal length. The image is on the object's side, where no search pin can reach it. Move the lens further from the object pin.",
+  "experiments.converging-lens-pins.coach.noImage.demonstrate":
+    "The question starts at x = 20.0 cm.",
+  "experiments.converging-lens-pins.coach.fixed.find":
+    "The coach moved the search pin to {to} cm: no parallax.",
+  "experiments.converging-lens-pins.coach.fixed.lens": "The coach put the lens at {to} cm.",
+  "experiments.converging-lens-pins.coach.fixed.eye": "Your eye is level with the lens's centre.",
+  "experiments.converging-lens-pins.coach.fixed.tip": "The coach set the object pin's tip level.",
 } as const;

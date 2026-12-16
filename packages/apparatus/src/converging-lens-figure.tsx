@@ -108,6 +108,8 @@ export interface LensFigureProps {
   marks?: readonly LensHolder[];
   /** Holders marked wrong, ringed at once. */
   wrong?: readonly LensHolder[];
+  /** Where the coach shows a holder should go (Show me): a ring at that place on the scale. */
+  target?: { holder: LensHolder; at: number } | undefined;
   /** Letters keying the parts (the Labels switch, labelled exports). */
   letters?: Partial<Record<LensPart, string>>;
   /** Taken apart: 0 assembled, 1 fully apart (each holder lifts off the bed). */
@@ -145,10 +147,23 @@ const Still = memo(function Still({ highlight }: { highlight: string | undefined
  * The image on the card: a patch of the lamp's light with the gauze's wires across it, inverted
  * (which a cross does not show) and spread by the blur, so it is sharp only where the model says.
  */
-function CardImage({ image, origin, id }: { image: ScreenImageProps; origin: Pt; id: string }) {
+function CardImage({
+  image,
+  origin,
+  id,
+  flat = false,
+}: {
+  image: ScreenImageProps;
+  origin: Pt;
+  id: string;
+  /** Drawn face-on, in metres (the close-up), not on the bench's card. */
+  flat?: boolean;
+}) {
   const f = ART.screenFace;
-  // Local units are metres on the card: across (toward the viewer) and up.
-  const m = `matrix(${f.across[0]} ${f.across[1]} ${-f.up[0]} ${-f.up[1]} ${origin.x} ${origin.y})`;
+  // Local units are metres on the card: across (toward the viewer) and down.
+  const m = flat
+    ? undefined
+    : `matrix(${f.across[0]} ${f.across[1]} ${-f.up[0]} ${-f.up[1]} ${origin.x} ${origin.y})`;
   const h = Math.max(0.0005, image.half);
   const b = Math.max(0, image.blur);
   // The light spread over the blur patch: dimmer as the patch grows beside the image.
@@ -204,6 +219,7 @@ export function LensFigure({
   highlight,
   marks = [],
   wrong = [],
+  target,
   letters,
   apart = 0,
   viewBox = `${LENS_VIEWBOX.x} ${LENS_VIEWBOX.y} ${LENS_VIEWBOX.width} ${LENS_VIEWBOX.height}`,
@@ -284,6 +300,15 @@ export function LensFigure({
       ))}
       {apart <= 0 && marks.filter(has).map((h) => ring(h, "pa-slot"))}
       {apart <= 0 && wrong.filter(has).map((h) => ring(h, "pa-wrong"))}
+      {apart <= 0 && target && has(target.holder) && (
+        <circle
+          data-target={target.holder}
+          cx={markAt(target.holder, target.at).x}
+          cy={markAt(target.holder, target.at).y}
+          r={6}
+          className="pa-slot"
+        />
+      )}
       {letters && (
         <g className="pa-letters">
           {(Object.entries(letters) as [LensPart, string][])
@@ -337,6 +362,68 @@ export function closeUpViewBox(
   const y0 = Math.min(...boxes.map((b) => b[1]!));
   const x1 = Math.max(...boxes.map((b) => b[2]!));
   const y1 = Math.max(...boxes.map((b) => b[3]!));
+  return `${x0.toFixed(1)} ${y0.toFixed(1)} ${(x1 - x0).toFixed(1)} ${(y1 - y0).toFixed(1)}`;
+}
+
+/**
+ * The screen's card face-on, as a student sees it leaning in to judge the image: the card in its
+ * frame with the same image the bench's card shows, in metres.
+ */
+export function ScreenCard({
+  image,
+  label,
+  className,
+}: {
+  image: ScreenImageProps | undefined;
+  label?: string;
+  className?: string;
+}) {
+  const id = `card${useId().replace(/:/g, "")}`;
+  const f = ART.screenFace;
+  const rim = 0.004;
+  return (
+    <svg
+      viewBox={`${-f.wide - rim} ${-f.half - rim} ${2 * (f.wide + rim)} ${2 * (f.half + rim)}`}
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      className={`iso iso-svg pa-figure${className ? ` ${className}` : ""}`}
+    >
+      <g data-material="black-plastic">
+        <rect
+          className="iso-fill pa-card-frame"
+          x={-f.wide - rim}
+          y={-f.half - rim}
+          width={2 * (f.wide + rim)}
+          height={2 * (f.half + rim)}
+        />
+      </g>
+      <g data-material="screen-white">
+        <rect className="iso-fill" x={-f.wide} y={-f.half} width={2 * f.wide} height={2 * f.half} />
+      </g>
+      {image && <CardImage id={id} image={image} origin={{ x: 0, y: 0 }} flat />}
+    </svg>
+  );
+}
+
+/**
+ * The screen's card close up, with the screen at `m` metres: the card and its frame, as a student
+ * leans in to judge the image, as a viewBox string.
+ */
+export function screenFaceViewBox(m: number, pad = 0.012): string {
+  const f = ART.screenFace;
+  const o = along("screen", m);
+  const c = { x: f.centre[0] + o.x, y: f.centre[1] + o.y };
+  const pts = [-1, 1].flatMap((a) =>
+    [-1, 1].map((b) => ({
+      x: c.x + a * (f.wide + pad) * f.across[0] + b * (f.half + pad) * f.up[0],
+      y: c.y + a * (f.wide + pad) * f.across[1] + b * (f.half + pad) * f.up[1],
+    })),
+  );
+  const x0 = Math.min(...pts.map((p) => p.x));
+  const y0 = Math.min(...pts.map((p) => p.y));
+  const x1 = Math.max(...pts.map((p) => p.x));
+  const y1 = Math.max(...pts.map((p) => p.y));
   return `${x0.toFixed(1)} ${y0.toFixed(1)} ${(x1 - x0).toFixed(1)} ${(y1 - y0).toFixed(1)}`;
 }
 
