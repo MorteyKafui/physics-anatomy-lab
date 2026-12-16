@@ -337,6 +337,8 @@ export {
   thermometerAtAngle,
   thermometerTruth,
 } from "./method-of-mixtures";
+export { hasStopped, mixturesGuide, nextVolume } from "./method-of-mixtures-guide";
+export type { MixturesGuide, MixturesMove } from "./method-of-mixtures-guide";
 export type {
   MixturesBench,
   MixturesCommand,
