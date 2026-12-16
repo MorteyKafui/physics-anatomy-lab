@@ -121,4 +121,136 @@ export const enGBTours = {
   "tour.simple-pendulum.report.report.title": "Your report",
   "tour.simple-pendulum.report.report.text":
     "Open the report: it is written from this attempt in the WASSCE format. Edit any section, then download it as PDF or Word.",
+  "tour.converging-lens.question.meet.title": "Meet the apparatus",
+  "tour.converging-lens.question.meet.text":
+    "Choose a part from the chips or on the bench to see its real look, how it comes apart, what it is for and how to handle it. The optical bench, the ray box, the lens and the screen are all you need.",
+  "tour.converging-lens.question.coach.title": "The question",
+  "tour.converging-lens.question.coach.text":
+    "The question and what to do at each step are here; Read aloud says them. Continue when you have met the parts.",
+  "tour.converging-lens.predict.predict.title": "Say what you expect",
+  "tour.converging-lens.predict.predict.text":
+    "As the ray box goes further from the lens, where will the sharp image be? Choose one: your readings will tell you.",
+  "tour.converging-lens.predict.bench.title": "Look closely",
+  "tour.converging-lens.predict.bench.text":
+    "Zoom in on the bench to see the lens, the gauze in its lit window and the scale the holders are read on.",
+  "tour.converging-lens.build.shelf.title": "Take what you need",
+  "tour.converging-lens.build.shelf.text":
+    "Tap each thing the screen method uses. Some things on the shelf are for other experiments; a wrong pick goes back with the reason.",
+  "tour.converging-lens.build.next.title": "What to do next",
+  "tour.converging-lens.build.next.text":
+    "The coach names the next thing to set: the lens 20.0 cm from the ray box, then the gauze on the lens's axis.",
+  "tour.converging-lens.build.handles.title": "Slide a holder",
+  "tour.converging-lens.build.handles.text":
+    "Drag a holder by its saddle along the bench, or focus it and use the arrow keys: 0.1 cm a press, 1 cm with Shift.",
+  "tour.converging-lens.build.lens.title": "Put the lens exactly",
+  "tour.converging-lens.build.lens.text":
+    "Type the place, or use −1, −0.1, +0.1 and +1. Every place snaps to the scale's millimetres, so 30.0 cm is exactly 30.0 cm.",
+  "tour.converging-lens.build.gauze.title": "Centre the gauze",
+  "tour.converging-lens.build.gauze.text":
+    "If the image sits above or below the screen's centre, the gauze is off the axis. Raise or lower it a millimetre at a time.",
+  "tour.converging-lens.build.screen.title": "The screen close up",
+  "tour.converging-lens.build.screen.text":
+    "This is the card as you see it leaning in. Watch the image move as you set the gauze.",
+  "tour.converging-lens.check.checks.title": "Check the set-up",
+  "tour.converging-lens.check.checks.text":
+    "The lens 20.0 cm from the ray box, and the gauze on the axis. Anything wrong is listed with how to put it right.",
+  "tour.converging-lens.measure.next.title": "Your next reading",
+  "tour.converging-lens.measure.next.text":
+    "The coach names each u the question asks for, and where the lens goes for it.",
+  "tour.converging-lens.measure.controls.title": "Move the lens, then the screen",
+  "tour.converging-lens.measure.controls.text":
+    "Put the lens in place, then move the screen a little at a time, both ways, until the image is sharpest.",
+  "tour.converging-lens.measure.screen.title": "Sharp or blurred",
+  "tour.converging-lens.measure.screen.text":
+    "The image blurs either side of one place. It is sharpest where the gauze's wires look thinnest.",
+  "tour.converging-lens.measure.eye.title": "Read the scale straight down",
+  "tour.converging-lens.measure.eye.text":
+    "Look straight down on each holder's index point. From the side, the point seems over a different millimetre: parallax.",
+  "tour.converging-lens.measure.take.title": "Take the reading",
+  "tour.converging-lens.measure.take.text":
+    "When the image is sharp, take the reading: u and v go into your table, one row each.",
+  "tour.converging-lens.measure.zoom.title": "Zoom in",
+  "tour.converging-lens.measure.zoom.text":
+    "Zoom in on the scale to see each index point over its millimetre.",
+  "tour.converging-lens.tabulate.table.title": "Build your table",
+  "tour.converging-lens.tabulate.table.text":
+    "Your readings are here, one row each. Add the columns for 1/u and 1/v, with their units.",
+  "tour.converging-lens.plot.graph.title": "Plot 1/v against 1/u",
+  "tour.converging-lens.plot.graph.text":
+    "Choose the scales, plot your points and draw the line. It meets both axes at 1/f.",
+  "tour.converging-lens.analyse.analyse.title": "f from your line",
+  "tour.converging-lens.analyse.analyse.text":
+    "Read where your line meets each axis, then work out f from the two intercepts.",
+  "tour.converging-lens.conclude.coach.title": "Your conclusion",
+  "tour.converging-lens.conclude.coach.text":
+    "State f with its unit, and how your prediction compares with what you found.",
+  "tour.converging-lens.report.report.title": "Your report",
+  "tour.converging-lens.report.report.text":
+    "Open the report to see everything you did, laid out as WASSCE asks, ready to print or save.",
+  "tour.converging-lens-pins.question.meet.title": "Meet the apparatus",
+  "tour.converging-lens-pins.question.meet.text":
+    "Choose a part from the chips or on the bench to see its real look, how it comes apart, what it is for and how to handle it. Two pins, the lens and the optical bench are all you need.",
+  "tour.converging-lens-pins.question.coach.title": "The question",
+  "tour.converging-lens-pins.question.coach.text":
+    "The question and what to do at each step are here; Read aloud says them. Continue when you have met the parts.",
+  "tour.converging-lens-pins.predict.predict.title": "Say what you expect",
+  "tour.converging-lens-pins.predict.predict.text":
+    "As the object pin goes further from the lens, where will the search pin show no parallax? Choose one: your readings will tell you.",
+  "tour.converging-lens-pins.predict.bench.title": "Look closely",
+  "tour.converging-lens-pins.predict.bench.text":
+    "Zoom in to see the two pins in their corks, their points level with the lens's centre.",
+  "tour.converging-lens-pins.build.shelf.title": "Take what you need",
+  "tour.converging-lens-pins.build.shelf.text":
+    "Tap each thing the two-pin method uses. The screen and the ray box are for the other method; a wrong pick goes back with the reason.",
+  "tour.converging-lens-pins.build.next.title": "What to do next",
+  "tour.converging-lens-pins.build.next.text":
+    "The coach names the next thing to set: the lens 20.0 cm from the object pin, then the object pin's tip level.",
+  "tour.converging-lens-pins.build.handles.title": "Slide a holder",
+  "tour.converging-lens-pins.build.handles.text":
+    "Drag a holder by its saddle along the bench, or focus it and use the arrow keys: 0.1 cm a press, 1 cm with Shift.",
+  "tour.converging-lens-pins.build.lens.title": "Put the lens exactly",
+  "tour.converging-lens-pins.build.lens.text":
+    "Type the place, or use −1, −0.1, +0.1 and +1. Every place snaps to the scale's millimetres.",
+  "tour.converging-lens-pins.build.tips.title": "Level the tips",
+  "tour.converging-lens-pins.build.tips.text":
+    "Both tips must be level with the lens's centre, or the image's tip and the search pin's can never meet.",
+  "tour.converging-lens-pins.build.view.title": "Through the lens",
+  "tour.converging-lens-pins.build.view.text":
+    "This is what you see through the lens from the left, the middle and the right of your head's travel.",
+  "tour.converging-lens-pins.check.checks.title": "Check the set-up",
+  "tour.converging-lens-pins.check.checks.text":
+    "The lens 20.0 cm from the object pin, and both tips level. Anything wrong is listed with how to put it right.",
+  "tour.converging-lens-pins.measure.next.title": "Your next reading",
+  "tour.converging-lens-pins.measure.next.text":
+    "The coach names each x the question asks for, and where the lens goes for it.",
+  "tour.converging-lens-pins.measure.view.title": "Parallax",
+  "tour.converging-lens-pins.measure.view.text":
+    "Move your head: if the image's tip and the search pin's tip move apart, there is parallax. Where they stay together, the pin is at the image.",
+  "tour.converging-lens-pins.measure.controls.title": "Move the search pin",
+  "tour.converging-lens-pins.measure.controls.text":
+    "Put the lens in place, then move the search pin a millimetre at a time until there is no parallax.",
+  "tour.converging-lens-pins.measure.eye.title": "Keep your eye level",
+  "tour.converging-lens-pins.measure.eye.text":
+    "Look along the bench at the height of the lens's centre. From above or below, the image seems nearer the lens.",
+  "tour.converging-lens-pins.measure.take.title": "Take the reading",
+  "tour.converging-lens-pins.measure.take.text":
+    "When there is no parallax, take the reading: x and y go into your table, one row each.",
+  "tour.converging-lens-pins.measure.zoom.title": "Zoom in",
+  "tour.converging-lens-pins.measure.zoom.text":
+    "Zoom in on the scale to see each index point over its millimetre.",
+  "tour.converging-lens-pins.tabulate.table.title": "Build your table",
+  "tour.converging-lens-pins.tabulate.table.text":
+    "Your readings are here, one row each. Add the columns for xy and (x + y), with their units.",
+  "tour.converging-lens-pins.plot.graph.title": "Plot xy against (x + y)",
+  "tour.converging-lens-pins.plot.graph.text":
+    "Choose the scales, plot your points and draw the line through the origin.",
+  "tour.converging-lens-pins.analyse.analyse.title": "f from your line",
+  "tour.converging-lens-pins.analyse.analyse.text":
+    "f is the slope of your line: pick two points far apart on it.",
+  "tour.converging-lens-pins.conclude.coach.title": "Your conclusion",
+  "tour.converging-lens-pins.conclude.coach.text":
+    "State f with its unit, and how your prediction compares with what you found.",
+  "tour.converging-lens-pins.report.report.title": "Your report",
+  "tour.converging-lens-pins.report.report.text":
+    "Open the report to see everything you did, laid out as WASSCE asks, ready to print or save.",
 } as const;
