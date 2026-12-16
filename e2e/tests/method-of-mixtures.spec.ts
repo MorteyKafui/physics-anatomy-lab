@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
 import { finish } from "./finish";
+import { pickApparatus } from "./mixtures-walk";
 import { serious } from "./ohms-walk";
 
 /*
@@ -23,6 +24,7 @@ async function toBuild(page: Page) {
   await expect(page.getByText("You said: It gets smaller. Measure and see.")).toBeVisible();
   await page.getByRole("button", { name: "Continue to Build" }).click();
   await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
+  await pickApparatus(page, "water");
 }
 
 /**
@@ -39,7 +41,7 @@ async function fill(page: Page, eye: "Above" | "Level" = "Level") {
   await page.getByRole("button", { name: eye, exact: true }).first().click();
   await expect(page.getByText("40 cm³", { exact: true }).first()).toBeVisible();
   await page.getByRole("button", { name: "Pour into the calorimeter" }).click();
-  await page.getByRole("button", { name: "10 cm³ more" }).click();
+  await page.getByRole("button", { name: "+10 cm³", exact: true }).click();
   await page.getByRole("button", { name: "Pour into the beaker" }).click();
 }
 
@@ -140,7 +142,9 @@ test("the mixtures bench has no serious accessibility issues, building and measu
 /** Set the measuring cylinder from what it reads to `to` cm³, in 10s. */
 async function cylinderTo(page: Page, from: number, to: number) {
   for (let v = from; v !== to; v += to > from ? 10 : -10)
-    await page.getByRole("button", { name: to > from ? "10 cm³ more" : "10 cm³ less" }).click();
+    await page
+      .getByRole("button", { name: to > from ? "+10 cm³" : "−10 cm³", exact: true })
+      .click();
 }
 
 /** Through Measure at Auto, with a careful reading at each volume, then the table filled in. */

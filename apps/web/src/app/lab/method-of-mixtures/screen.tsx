@@ -589,12 +589,15 @@ export function MethodOfMixturesScreen() {
     });
   };
 
-  /** Pour the hot water in; with the coach on, not before the lid is on and the stirring started. */
+  /**
+   * Pour the hot water in. With the coach on, pouring with the lid off or before stirring is marked
+   * at once with its reason; the pour goes ahead, so the student sees what it costs.
+   */
   const pour = async () => {
-    if (coachOn && !bench.covered) return consult([live("mixtures-not-covered")]);
-    if (coachOn && !bench.stirring) return consult([live("mixtures-not-stirred")]);
     setAdvice([]);
     await act({ type: "pour", after: Math.max(0, (Date.now() - times.heated!) / 1000) });
+    if (coachOn && !bench.covered) await consult([live("mixtures-not-covered")]);
+    else if (coachOn && !bench.stirring) await consult([live("mixtures-not-stirred")]);
   };
   /** "Fix it for me": the coach puts right what the student is stuck on. */
   const fix = async (rule: string) => {
@@ -673,7 +676,10 @@ export function MethodOfMixturesScreen() {
   );
 
   const cylinderCard = (
-    <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-3 border border-border bg-surface p-3.5">
+    <div
+      data-tour="cylinder"
+      className="flex min-w-0 flex-[1_1_300px] flex-col gap-3 border border-border bg-surface p-3.5"
+    >
       <span className="flex justify-between text-sm text-muted-foreground">
         {t(`${P}.cylinder.title`)}
         <span className="font-mono text-foreground">{cylinder} cm³</span>
@@ -786,7 +792,10 @@ export function MethodOfMixturesScreen() {
         : `${P}.measure.title`;
 
   const main = panel ? (
-    <section className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6">
+    <section
+      data-tour={state.step === "tabulate" ? "table" : state.step === "plot" ? "graph" : "analyse"}
+      className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6"
+    >
       {state.step === "tabulate" && (
         <TableBuilder
           table={table}
@@ -1045,7 +1054,10 @@ export function MethodOfMixturesScreen() {
       )}
       <div className="flex w-full max-w-[1100px] flex-wrap items-stretch gap-4">
         {poured ? (
-          <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 border border-border bg-surface p-3">
+          <div
+            data-tour="trace"
+            className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 border border-border bg-surface p-3"
+          >
             <span className="text-xs text-muted-foreground">{t(`${P}.measure.trace`)}</span>
             <Trace
               className="block h-auto w-full"
@@ -1315,7 +1327,12 @@ export function MethodOfMixturesScreen() {
               {!poured && times.heated !== undefined && (
                 <>
                   <p className="text-soft">{t(`${P}.measure.heated`)}</p>
-                  <Button className="self-start" {...cue("pour")} onClick={() => void pour()}>
+                  <Button
+                    data-tour="pour"
+                    className="self-start"
+                    {...cue("pour")}
+                    onClick={() => void pour()}
+                  >
                     {t(`${P}.measure.pour`)}
                   </Button>
                 </>

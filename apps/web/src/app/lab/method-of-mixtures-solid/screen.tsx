@@ -504,10 +504,11 @@ export function MethodOfMixturesSolidScreen() {
     });
   };
 
-  /** Put the block in; with the coach on, only shaken and lowered gently. */
+  /**
+   * Put the block in. With the coach on, putting it in unshaken or dropping it is marked at once
+   * with its reason; it goes in, so the student sees what it costs.
+   */
   const putIn = async () => {
-    if (coachOn && !shaken) return consult([liveFinding("solid-water-carried")]);
-    if (coachOn && !gently) return consult([liveFinding("solid-splashed")]);
     setAdvice([]);
     await act({
       type: "transfer",
@@ -515,6 +516,8 @@ export function MethodOfMixturesSolidScreen() {
       shaken,
       gently,
     });
+    if (coachOn && !shaken) await consult([liveFinding("solid-water-carried")]);
+    else if (coachOn && !gently) await consult([liveFinding("solid-splashed")]);
   };
   /** "Fix it for me": the coach puts right what the student is stuck on. */
   const fix = async (rule: string) => {
@@ -574,7 +577,10 @@ export function MethodOfMixturesSolidScreen() {
   );
 
   const balanceCard = (
-    <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-3 border border-border bg-surface p-3.5">
+    <div
+      data-tour="balance"
+      className="flex min-w-0 flex-[1_1_300px] flex-col gap-3 border border-border bg-surface p-3.5"
+    >
       <span className="flex justify-between text-sm text-muted-foreground">
         {t(`${P}.balance.title`)}
         <span className="font-mono text-foreground">
@@ -602,7 +608,10 @@ export function MethodOfMixturesSolidScreen() {
   );
 
   const transferCard = (
-    <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2.5 border border-border bg-surface p-3.5">
+    <div
+      data-tour="move"
+      className="flex min-w-0 flex-[1_1_300px] flex-col gap-2.5 border border-border bg-surface p-3.5"
+    >
       <span className="text-xs text-muted-foreground">{t(`${P}.move.title`)}</span>
       {run.lifted === undefined ? (
         <Button
@@ -651,7 +660,10 @@ export function MethodOfMixturesSolidScreen() {
   );
 
   const minutesCard = (
-    <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-2.5 border border-border bg-surface p-3.5">
+    <div
+      data-tour="minutes"
+      className="flex min-w-0 flex-[1_1_280px] flex-col gap-2.5 border border-border bg-surface p-3.5"
+    >
       <span className="text-xs text-muted-foreground">{t(`${P}.minutes.title`)}</span>
       <table className="border-collapse font-mono text-sm">
         <thead>
@@ -782,7 +794,10 @@ export function MethodOfMixturesSolidScreen() {
   );
 
   const main = panel ? (
-    <section className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6">
+    <section
+      data-tour={state.step === "tabulate" ? "table" : state.step === "plot" ? "graph" : "analyse"}
+      className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6"
+    >
       {state.step === "tabulate" && (
         <TableBuilder
           table={table}

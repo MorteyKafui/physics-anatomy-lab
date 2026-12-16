@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
 import { finish } from "./finish";
+import { pickApparatus } from "./mixtures-walk";
 import { serious } from "./ohms-walk";
 
 /*
@@ -22,6 +23,7 @@ async function toBuild(page: Page) {
   await page.getByRole("button", { name: "The solid's temperature falls more" }).click();
   await page.getByRole("button", { name: "Continue to Build" }).click();
   await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
+  await pickApparatus(page, "solid");
 }
 
 /** Weigh the solid and the calorimeter empty, fill it, weigh it again, and put the lid on. */
