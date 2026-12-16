@@ -141,7 +141,8 @@ test("plotting y against x is caught, and the analysis asks for xy against (x + 
 }, info) => {
   test.skip(info.project.name === "phone", "The help level is set on desktop");
   test.setTimeout(120_000);
-  await measureAll(page, [30, 50]);
+  // Two readings, in the order the coach asks for them.
+  await measureAll(page, [20, 30]);
   const column = (axis: string) =>
     page
       .getByRole("region", { name: "Graph sheet" })

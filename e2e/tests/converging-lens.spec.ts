@@ -164,7 +164,8 @@ test("plotting v against u is caught, and the analysis asks for 1/v against 1/u"
   await toBuild(page, "screen");
   await page.getByLabel("Help level").selectOption("auto");
   await toMeasure(page);
-  for (const u of [20, 30]) await readAt(page, u);
+  // Two readings, in the order the coach asks for them.
+  for (const u of [20, 25]) await readAt(page, u);
   await finish(page, "Finish measuring", "Step 6 of 10 · Tabulate");
   await page.getByRole("button", { name: "Standard" }).click();
   await page.getByRole("button", { name: "Fill in my readings" }).click();
@@ -226,7 +227,7 @@ test("the lens lands exactly on 20.0 cm from the ray box with the precise contro
   await toBuild(page, "screen");
   await pickApparatus(page, "screen");
   await type(page, "Lens, on the scale", 31.7);
-  await expect(page.getByText("Lens 20.0 cm from the ray box")).toBeVisible();
+  await expect(page.getByText("Lens 20.0 cm from the ray box", { exact: true })).toBeVisible();
   // −1 and −0.1 steps land on the scale's millimetres, with no float dust.
   await page.getByRole("button", { name: "−1 cm", exact: true }).first().click();
   for (let i = 0; i < 7; i++)

@@ -149,16 +149,23 @@ test.describe("the benchmark phone, emulated", () => {
     const total = await firstVisit(LAB);
     // Ohm's law, overhauled to the pendulum's standard, is held to the same lab budget.
     const ohms = await firstVisit(`${WEB}/lab/ohms-law`);
+    // So are both converging lens experiments.
+    const lens = await firstVisit(`${WEB}/lab/converging-lens`);
+    const pins = await firstVisit(`${WEB}/lab/converging-lens-pins`);
     info.annotations.push(
       { type: "shell JS", description: `${(shell / KB).toFixed(0)} KB compressed` },
       { type: "lab JS", description: `${(total / KB).toFixed(0)} KB compressed` },
       { type: "Ohm's law lab JS", description: `${(ohms / KB).toFixed(0)} KB compressed` },
+      { type: "lens lab JS", description: `${(lens / KB).toFixed(0)} KB compressed` },
+      { type: "two-pin lab JS", description: `${(pins / KB).toFixed(0)} KB compressed` },
     );
     // The shell 200 KB or less; the lab is the shell plus the pendulum, 160 KB more at most
     // (ADR 0044, up from 150 KB).
     expect(shell).toBeLessThanOrEqual(200 * KB);
     expect(total).toBeLessThanOrEqual((200 + 160) * KB);
     expect(ohms).toBeLessThanOrEqual((200 + 160) * KB);
+    expect(lens).toBeLessThanOrEqual((200 + 160) * KB);
+    expect(pins).toBeLessThanOrEqual((200 + 160) * KB);
   });
 
   test("the offline pack, everything the service worker keeps, is 3 MB or less compressed", async ({
