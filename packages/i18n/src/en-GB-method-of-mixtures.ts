@@ -888,4 +888,190 @@ export const enGBMethodOfMixtures = {
     "W = −(intercept) − V₀ = {W} cm³: the intercept's uncertainty, and the hot water's own reading of ± {hot} cm³ on the cylinder, added.",
   "experiments.method-of-mixtures.report.uncertainty.c":
     "c = {c} J kg⁻¹ K⁻¹, worked through the book's equation from each reading's uncertainty: {percent} %.",
+  "experiments.mixtures.figure": "The bench",
+  "experiments.mixtures.labels.key": "Labels",
+  "experiments.mixtures.workspace.label": "The bench. It slides sideways: use the arrow keys.",
+  "experiments.mixtures.workspace.slide": "Slide the bench",
+  "experiments.mixtures.parts.calorimeter.name": "Lagged calorimeter",
+  "experiments.mixtures.parts.calorimeter.what":
+    "A copper can of mass {mass} g (c = {c} J kg⁻¹ K⁻¹) inside an aluminium can packed with felt, with a wooden lid. The lagging and the lid keep the mixture's heat in while you read it.",
+  "experiments.mixtures.parts.calorimeter.handle":
+    "Keep the lid on except to fill or empty it. Wipe it dry inside before each run.",
+  "experiments.mixtures.parts.calorimeter.least": "None: the balance weighs it",
+  "experiments.mixtures.parts.calorimeter.symbol":
+    "A can drawn inside a larger one, the gap shaded for the lagging.",
+  "experiments.mixtures.parts.thermometer.name": "Thermometer",
+  "experiments.mixtures.parts.thermometer.what":
+    "A mercury-in-glass thermometer, 0 to 110 °C, through the lid. Its column rises as the mixture warms; the highest it reaches is the reading you want.",
+  "experiments.mixtures.parts.thermometer.handle":
+    "Read it with your eye level with the top of the mercury, never from above or below.",
+  "experiments.mixtures.parts.thermometer.least": "{thermometer} °C, tenths read by eye",
+  "experiments.mixtures.parts.thermometer.symbol": "A long thin bulb with a scale beside it.",
+  "experiments.mixtures.parts.stirrer.name": "Copper stirrer",
+  "experiments.mixtures.parts.stirrer.what":
+    "A copper ring on a rod. Moved up and down, it mixes the hot water through the cold so the whole mixture reaches one temperature quickly.",
+  "experiments.mixtures.parts.stirrer.handle":
+    "Stir gently and all the time from the moment the hot water goes in.",
+  "experiments.mixtures.parts.stirrer.least": "None",
+  "experiments.mixtures.parts.stirrer.symbol": "A ring on a straight rod.",
+  "experiments.mixtures.parts.cylinder.name": "Measuring cylinder",
+  "experiments.mixtures.parts.cylinder.what":
+    "A {capacity} cm³ glass cylinder for measuring the water. 1 cm³ of water has a mass of 1 g.",
+  "experiments.mixtures.parts.cylinder.handle":
+    "Stand it on the bench and read the bottom of the curved surface with your eye level with it.",
+  "experiments.mixtures.parts.cylinder.least": "{cylinder} cm³",
+  "experiments.mixtures.parts.cylinder.symbol": "A tall narrow vessel with graduations.",
+  "experiments.mixtures.parts.beaker.name": "Beaker",
+  "experiments.mixtures.parts.beaker.what":
+    "A glass beaker on the gauze, where the water is heated: to {hot} °C for the hot water, or to boiling for the solid.",
+  "experiments.mixtures.parts.beaker.handle":
+    "It gets very hot: hold it with a cloth or tongs, never with bare hands.",
+  "experiments.mixtures.parts.beaker.least": "None: its marks are only a guide",
+  "experiments.mixtures.parts.beaker.symbol": "An open vessel with a lip.",
+  "experiments.mixtures.parts.tripod.name": "Tripod and gauze",
+  "experiments.mixtures.parts.tripod.what":
+    "An iron tripod with a wire gauze on top: the gauze spreads the flame's heat across the beaker's base.",
+  "experiments.mixtures.parts.tripod.handle": "It stays hot long after the burner is off.",
+  "experiments.mixtures.parts.tripod.least": "None",
+  "experiments.mixtures.parts.tripod.symbol": "Three legs under a square of gauze.",
+  "experiments.mixtures.parts.burner.name": "Bunsen burner",
+  "experiments.mixtures.parts.burner.what":
+    "Gas burns at its top. Opening its collar lets air in for a hot, pale blue flame.",
+  "experiments.mixtures.parts.burner.handle":
+    "Light the match first, then turn on the gas. Turn it off when the water is hot.",
+  "experiments.mixtures.parts.burner.least": "None",
+  "experiments.mixtures.parts.burner.symbol": "A burner with a flame, under the gauze.",
+  "experiments.mixtures.parts.balance.name": "Top-pan balance",
+  "experiments.mixtures.parts.balance.what": "A balance whose display shows the mass on its pan.",
+  "experiments.mixtures.parts.balance.handle":
+    "Weigh the calorimeter empty and dry, then with its water, and the solid on its own.",
+  "experiments.mixtures.parts.balance.least": "{balance} g",
+  "experiments.mixtures.parts.balance.symbol": "A pan on a box with a display.",
+  "experiments.mixtures.parts.block.name": "Metal block",
+  "experiments.mixtures.parts.block.what":
+    "A {block} g block of metal on a thread. You heat it in boiling water, then move it quickly into the calorimeter's water.",
+  "experiments.mixtures.parts.block.handle":
+    "Shake off the boiling water and lower it in gently by its thread: no splash.",
+  "experiments.mixtures.parts.block.least": "None: the balance weighs it",
+  "experiments.mixtures.parts.block.symbol": "A small block hanging on a thread.",
+  "experiments.mixtures.meet.fig": "Fig. 1  Meet the apparatus",
+  "experiments.mixtures.meet.title": "The apparatus, part by part",
+  "experiments.mixtures.meet.benchAlt": "The method of mixtures bench with the {part} lit",
+  "experiments.mixtures.meet.real": "Real look",
+  "experiments.mixtures.meet.apart": "Taken apart",
+  "experiments.mixtures.meet.for": "What it is for",
+  "experiments.mixtures.meet.handle": "How to handle it",
+  "experiments.mixtures.meet.least": "Least count",
+  "experiments.mixtures.meet.symbol": "In a diagram",
+  "experiments.mixtures.meet.next": "Next part",
+  "experiments.mixtures.meet.done": "Got it: on to Predict",
+  "experiments.mixtures.shelf.fig": "Fig. 1  The apparatus shelf",
+  "experiments.mixtures.shelf.title": "Take what the experiment needs",
+  "experiments.mixtures.shelf.text.water":
+    "You will mix hot water into cold water in a calorimeter. Tap each thing you need; some things here are for other experiments.",
+  "experiments.mixtures.shelf.text.solid":
+    "You will drop a hot metal block into water in a calorimeter. Tap each thing you need; some things here are for other experiments.",
+  "experiments.mixtures.shelf.bench": "On your bench",
+  "experiments.mixtures.shelf.count": "{n} of {total} parts",
+  "experiments.mixtures.shelf.start": "Start setting up",
+  "experiments.mixtures.shelf.polystyrene-cup.name": "Polystyrene cup",
+  "experiments.mixtures.shelf.polystyrene-cup.why.water":
+    "It keeps heat in well, but its own heat capacity is not known: the question uses the copper calorimeter's.",
+  "experiments.mixtures.shelf.polystyrene-cup.why.solid":
+    "It keeps heat in well, but its own heat capacity is not known: the question uses the copper calorimeter's.",
+  "experiments.mixtures.shelf.test-tube.name": "Test tube",
+  "experiments.mixtures.shelf.test-tube.why.water":
+    "It holds too little water, and nothing here is heated in a tube.",
+  "experiments.mixtures.shelf.test-tube.why.solid":
+    "It holds too little water, and the block would not fit in it.",
+  "experiments.mixtures.shelf.spring-balance.name": "Spring balance",
+  "experiments.mixtures.shelf.spring-balance.why.water":
+    "Nothing is weighed here: 1 cm³ of water is 1 g, so the cylinder gives the masses.",
+  "experiments.mixtures.shelf.spring-balance.why.solid":
+    "It reads to 1 g at best: the top-pan balance reads to 0.1 g.",
+  "experiments.mixtures.shelf.balance.why.water":
+    "Here the cylinder measures the water: 1 cm³ of water is 1 g.",
+  "experiments.mixtures.shelf.block.why.water":
+    "The block is for the hot-solid experiment: here hot water is poured in.",
+  "experiments.mixtures.shelf.cylinder.why.solid":
+    "Here the water is weighed on the balance, with the calorimeter.",
+  "experiments.method-of-mixtures.next.fill-cold":
+    "Measure {v} cm³ of tap water in the cylinder, with your eye level with the water, and pour it into the calorimeter.",
+  "experiments.method-of-mixtures.next.fill-hot":
+    "Measure 50 cm³ of water in the cylinder and pour it into the beaker to heat.",
+  "experiments.method-of-mixtures.next.lid": "Put the lid on the calorimeter.",
+  "experiments.method-of-mixtures.next.stir": "Start stirring, and keep stirring.",
+  "experiments.method-of-mixtures.next.heat": "Heat the beaker's water to 65 °C.",
+  "experiments.method-of-mixtures.next.pour": "Pour the hot water in at once, before it cools.",
+  "experiments.method-of-mixtures.next.wait":
+    "Watch the thermometer: it is still rising. It will stop at about {temperature} °C, {seconds} s after the pour.",
+  "experiments.method-of-mixtures.next.take":
+    "The thermometer has stopped rising. Take the reading.",
+  "experiments.method-of-mixtures.next.empty": "Empty the calorimeter for the next run.",
+  "experiments.method-of-mixtures.next.done": "Every volume is read. Finish measuring.",
+  "experiments.method-of-mixtures.cylinder.control": "Measuring cylinder, cm³",
+  "experiments.method-of-mixtures.coach.rising.title": "The thermometer is still rising",
+  "experiments.method-of-mixtures.coach.rising.detail":
+    "Read now, the highest temperature would be {celsius} °C short. Wait until the mercury stops climbing, about {seconds} s after the pour.",
+  "experiments.method-of-mixtures.coach.rising.demonstrate":
+    "Watch the trace: the reading you want is the top of the curve, where it levels off.",
+  "experiments.method-of-mixtures.coach.eye.title": "Your eye is not level with the mercury",
+  "experiments.method-of-mixtures.coach.eye.detail":
+    "From above or below, the mercury seems to sit at another division: about {celsius} °C off. Bring your eye level with its top.",
+  "experiments.method-of-mixtures.coach.eye.demonstrate": "Choose Eye level, then read again.",
+  "experiments.method-of-mixtures.coach.unstirred.title": "The mixture is not being stirred",
+  "experiments.method-of-mixtures.coach.unstirred.detail":
+    "Without stirring, the hot water lies on top and the whole mixture takes minutes to reach one temperature, losing heat as it waits. Start stirring before you pour.",
+  "experiments.method-of-mixtures.coach.unstirred.demonstrate": "Press Stir before Pour.",
+  "experiments.method-of-mixtures.coach.uncovered.title": "The lid is off",
+  "experiments.method-of-mixtures.coach.uncovered.detail":
+    "With the lid off the mixture loses heat to the air eight times as fast, so the highest temperature comes out low. Put the lid on before you pour.",
+  "experiments.method-of-mixtures.coach.uncovered.demonstrate": "Press Lid on before Pour.",
+  "experiments.method-of-mixtures.coach.fixed.eye": "Your eye is now level with the mercury.",
+  "experiments.method-of-mixtures.coach.fixed.stir": "The coach started the stirring.",
+  "experiments.method-of-mixtures.coach.fixed.lid": "The coach put the lid on.",
+  "experiments.method-of-mixtures.coach.fixed.wait":
+    "The thermometer has stopped rising: take the reading.",
+  "experiments.method-of-mixtures.measure.table.caption": "Your readings, one row each",
+  "experiments.method-of-mixtures.measure.table.v": "V / cm³",
+  "experiments.method-of-mixtures.measure.table.start": "θ₀ / °C",
+  "experiments.method-of-mixtures.measure.table.highest": "θ / °C",
+  "experiments.method-of-mixtures.closeUp": "The thermometer close up, read to 0.1 °C",
+  "experiments.method-of-mixtures-solid.next.weigh-empty": "Weigh the empty, dry calorimeter.",
+  "experiments.method-of-mixtures-solid.next.fill":
+    "Fill the calorimeter about half full with water.",
+  "experiments.method-of-mixtures-solid.next.weigh-filled": "Weigh the calorimeter with its water.",
+  "experiments.method-of-mixtures-solid.next.weigh-solid": "Weigh the metal block.",
+  "experiments.method-of-mixtures-solid.next.lid": "Put the lid on the calorimeter.",
+  "experiments.method-of-mixtures-solid.next.stir": "Start stirring, and keep stirring.",
+  "experiments.method-of-mixtures-solid.next.lift":
+    "The water round the block is boiling. Lift the block out by its thread.",
+  "experiments.method-of-mixtures-solid.next.put-in":
+    "Shake it, then lower it gently into the calorimeter at once.",
+  "experiments.method-of-mixtures-solid.next.wait":
+    "Stir and wait: read the thermometer at {minutes} min.",
+  "experiments.method-of-mixtures-solid.next.read": "A minute is up: read the thermometer.",
+  "experiments.method-of-mixtures-solid.next.take":
+    "The reading has fallen below its highest: record the run.",
+  "experiments.method-of-mixtures-solid.next.done": "The run is recorded. Finish measuring.",
+  "experiments.method-of-mixtures-solid.coach.wet.title": "The block was not shaken",
+  "experiments.method-of-mixtures-solid.coach.wet.detail":
+    "It carried boiling water into the calorimeter, so the water gains heat the block did not give: c comes out too high. Shake it before you lower it in.",
+  "experiments.method-of-mixtures-solid.coach.wet.demonstrate":
+    "Press Shake, then Lower gently, then Put it in.",
+  "experiments.method-of-mixtures-solid.coach.dropped.title": "Lower it gently",
+  "experiments.method-of-mixtures-solid.coach.dropped.detail":
+    "Dropped in, the block splashes water out of the calorimeter and the masses are no longer right. Lower it gently by its thread.",
+  "experiments.method-of-mixtures-solid.coach.dropped.demonstrate":
+    "Press Lower gently before Put it in.",
+  "experiments.method-of-mixtures-solid.coach.early.title": "The reading has not fallen yet",
+  "experiments.method-of-mixtures-solid.coach.early.detail":
+    "Keep reading every minute until a reading is lower than the one before: only then do you know you have the highest.",
+  "experiments.method-of-mixtures-solid.coach.early.demonstrate":
+    "Wait for the next minute and read the thermometer.",
+  "experiments.method-of-mixtures-solid.coach.fixed.move":
+    "The coach shook the block and set it to be lowered gently.",
+  "experiments.method-of-mixtures-solid.coach.fixed.early":
+    "Keep reading every minute: the coach will say when it has fallen.",
+  "experiments.method-of-mixtures-solid.closeUp": "The thermometer close up, read to 0.1 °C",
 } as const;

@@ -16,6 +16,7 @@
     "./converging-lens-figure": "./src/converging-lens-figure.tsx",
     "./optical-bench": "./src/optical-bench.tsx",
     "./mixtures-figure": "./src/mixtures-figure.tsx",
+    "./calorimeter": "./src/calorimeter.tsx",
     "./mixtures-shelf-art": "./src/mixtures-shelf-art.ts",
     "./converging-lens-shelf-art": "./src/converging-lens-shelf-art.ts"
   },
