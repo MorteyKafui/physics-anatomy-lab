@@ -87,6 +87,7 @@ import { useUncertainties } from "../use-uncertainties";
 import { LabFrame, spokenStepFor } from "../lab-frame";
 import { CheckItem } from "../parts";
 import { flagsFor, useTable } from "../table-builder";
+import { useEventClock } from "../use-event-clock";
 import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
 import { useDeviceFlag } from "../drills/use-device-flag";
@@ -162,6 +163,10 @@ export function MethodOfMixturesSolidScreen() {
   const [gently, setGently] = useState(false);
   const [eye, setEye] = useState<Eye>("level");
   const [now, setNow] = useState(() => Date.now());
+  // Pause and speed: the solid cools in the air and the water warms on the bench clock, kept in the
+  // attempt, so a pause or a faster bench carries on across a reload.
+  const clock = useEventClock(handle);
+  const benchNow = clock.toBench(now);
 
   const bench = useMemo(
     () => (handle ? replay(solidProjection, handle.attempt, handle.events) : undefined),
@@ -181,7 +186,7 @@ export function MethodOfMixturesSolidScreen() {
     [handle],
   );
   const run = useMemo(() => {
-    const events = handle?.events ?? [];
+    const events = clock.events;
     const since = events.findLastIndex((e) => e.kind === "calorimeter.empty");
     const after = events.slice(since + 1);
     const inAt = after.findLast((e) => e.kind === "solid.transfer")?.at;
@@ -193,7 +198,7 @@ export function MethodOfMixturesSolidScreen() {
         .map((e) => e.data as { t: number; reading: number })
         .filter((d) => typeof d.t === "number" && typeof d.reading === "number"),
     };
-  }, [handle]);
+  }, [clock.events]);
 
   const inside = bench?.transfer !== null && bench?.transfer !== undefined;
   const ticking = inside || run.lifted !== undefined;
@@ -309,9 +314,10 @@ export function MethodOfMixturesSolidScreen() {
     { what?: Weighing } | undefined;
   const balance = lastWeighed?.what ? w[lastWeighed.what] : undefined;
 
-  const t0 = inside && run.inAt !== undefined ? Math.max(0, (now - run.inAt) / 1000) : 0;
+  const t0 = inside && run.inAt !== undefined ? Math.max(0, (benchNow - run.inAt) / 1000) : 0;
   const second = Math.floor(t0);
-  const inAir = !inside && run.lifted !== undefined ? Math.max(0, (now - run.lifted) / 1000) : 0;
+  const inAir =
+    !inside && run.lifted !== undefined ? Math.max(0, (benchNow - run.lifted) / 1000) : 0;
 
   const readings = state.readings
     .map(asSolidReading)
@@ -545,7 +551,7 @@ export function MethodOfMixturesSolidScreen() {
     setAdvice([]);
     await act({
       type: "transfer",
-      after: Math.max(0, (Date.now() - run.lifted!) / 1000),
+      after: Math.max(0, (clock.toBench(Date.now()) - run.lifted!) / 1000),
       shaken,
       gently,
     });
@@ -1033,7 +1039,7 @@ export function MethodOfMixturesSolidScreen() {
             water: { calorimeter: bench.water ?? 0, beaker: inside ? 110 : 120 },
             thermometer: solidThermometer(bench, t0),
             covered: bench.covered,
-            stroke: bench.stirring && inside ? (Math.sin(now / 160) + 1) / 2 : 0,
+            stroke: bench.stirring && inside ? (Math.sin(benchNow / 160) + 1) / 2 : 0,
             block: where,
             wet: bench.transfer ? !bench.transfer.shaken : !shaken && run.lifted !== undefined,
             display: balance === undefined ? "0.0" : balance.toFixed(1),
@@ -1139,6 +1145,7 @@ export function MethodOfMixturesSolidScreen() {
       spokenStep={spokenStepFor(P)}
       playback={{
         tools,
+        clock: clock.controls,
         // The header's reset: empty the calorimeter and start the run again.
         onReset: () =>
           void (async () => {

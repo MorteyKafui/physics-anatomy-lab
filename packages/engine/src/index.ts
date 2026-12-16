@@ -70,4 +70,16 @@ export {
 } from "./report/report";
 export type { ReportCommand, ReportFormat, ReportState } from "./report/report";
 export { decideExam, EMPTY_EXAM, examProjection } from "./exam/exam";
+export {
+  benchClockProjection,
+  benchTime,
+  CLOCK_EVENT,
+  CLOCK_SPEEDS,
+  EMPTY_CLOCK,
+  eventsOnBenchTime,
+  nextClockSpeed,
+  onBenchTime,
+  setClockPlaying,
+} from "./clock/clock";
+export type { BenchClockState, ClockSpeed } from "./clock/clock";
 export type { ExamCommand, ExamState } from "./exam/exam";

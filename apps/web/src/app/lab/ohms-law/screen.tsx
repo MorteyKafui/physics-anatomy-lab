@@ -58,6 +58,7 @@ import { OhmsLawDiagram } from "./diagram";
 import { LETTERS, OHMS_LAW_APPARATUS, ohmsShelfState, partName } from "./shelf-state";
 import { useUncertainties } from "../use-uncertainties";
 import { useTable } from "../table-builder";
+import { useEventClock } from "../use-event-clock";
 import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
 import { useDeviceFlag } from "../drills/use-device-flag";
@@ -123,12 +124,14 @@ export function OhmsLawScreen() {
   const [checked, setChecked] = useState<string>();
   const [over, setOver] = useState(40);
   const [now, setNow] = useState(() => Date.now());
+  // Pause and speed: the cell polarises and the needles move on the bench clock, kept in the attempt.
+  const clock = useEventClock(handle);
   // Done or skipped once on this device, the drill is not offered again (as in the pendulum).
   const [drillDone, markDrillDone] = useDeviceFlag(`drill:lab:${E.id}`);
 
   const bench = useMemo(
-    () => (handle ? replay(benchProjection, handle.attempt, handle.events) : undefined),
-    [handle],
+    () => (handle ? replay(benchProjection, handle.attempt, clock.events) : undefined),
+    [handle, clock.events],
   );
   const prediction = useMemo(() => {
     const e = handle?.events.findLast((x) => x.kind === "ohms-law.predict");
@@ -209,7 +212,7 @@ export function OhmsLawScreen() {
   };
   /** Several actions as one (the coach's fixes, reset): each decided after the ones before it. */
   const actAll = async (commands: BenchCommand[]) => {
-    const { events } = decideSequence(bench, commands, Date.now());
+    const { events } = decideSequence(bench, commands, clock.toBench(Date.now()));
     setRefusal(undefined);
     if (events.length) await handle.record(events);
   };
@@ -289,7 +292,7 @@ export function OhmsLawScreen() {
     pressed: bench.jockey !== undefined,
   };
   // With the key open nothing ticks: the bench is as it was at its last change.
-  const at = keyClosed ? Math.max(now, bench.lastAt) : bench.lastAt;
+  const at = keyClosed ? Math.max(clock.toBench(now), bench.lastAt) : bench.lastAt;
   const live = { ...bench, polarisation: polarisationAt(bench, at) };
   // The needles flicker a little while current flows, as a real meter's do (the noise is the
   // instrument's own, packages/instruments).
@@ -425,6 +428,7 @@ export function OhmsLawScreen() {
   // The header's reset: in Build, take every lead off; later, open the key and lift the jockey.
   const playback = {
     tools,
+    clock: clock.controls,
     onReset: () =>
       void (async () => {
         setAdvice([]);
