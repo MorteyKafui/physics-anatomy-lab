@@ -312,6 +312,74 @@
     --anatomy-lit-shade: #c79a68;
   }
 
+  /* Bright copper: calorimeters and stirrers. */
+  & [data-material="copper"] {
+    --anatomy-paper: #c06a3a;
+    --anatomy-face: #c06a3a;
+    --anatomy-top: #e39466;
+    --anatomy-shade-0: #7a3a1a;
+    --anatomy-shade-1: #964823;
+    --anatomy-shade-2: #d27c4c;
+    --anatomy-shade-3: #b8633a;
+    --anatomy-lo: #5c2a10;
+    --anatomy-faint: #a85c35;
+    --anatomy-mid: #4a210c;
+    --anatomy-hi: #2c1306;
+    --anatomy-lit-top: #f0aa80;
+    --anatomy-lit-shade: #d27c4c;
+  }
+
+  /* Felt and cotton-wool lagging: off-white, soft. */
+  & [data-material="felt"] {
+    --anatomy-paper: #e8e2d4;
+    --anatomy-face: #e8e2d4;
+    --anatomy-top: #f3eee3;
+    --anatomy-shade-0: #bfb7a6;
+    --anatomy-shade-1: #cdc6b6;
+    --anatomy-shade-2: #ddd7c8;
+    --anatomy-shade-3: #e8e2d4;
+    --anatomy-lo: #8f8878;
+    --anatomy-faint: #c9c2b2;
+    --anatomy-mid: #6b6558;
+    --anatomy-hi: #3d3a32;
+    --anatomy-lit-top: #faf7f0;
+    --anatomy-lit-shade: #e8e2d4;
+  }
+
+  /* A Bunsen burner's roaring flame: pale blue. */
+  & [data-material="flame"] {
+    --anatomy-paper: #8fb8f0;
+    --anatomy-face: #8fb8f0;
+    --anatomy-top: #c4dcfb;
+    --anatomy-shade-0: #4f7fd0;
+    --anatomy-shade-1: #6a96df;
+    --anatomy-shade-2: #a9c8f6;
+    --anatomy-shade-3: #8fb8f0;
+    --anatomy-lo: #3a66b8;
+    --anatomy-faint: #9cc0f2;
+    --anatomy-mid: #2f5aa8;
+    --anatomy-hi: #244a8f;
+    --anatomy-lit-top: #e0ecfd;
+    --anatomy-lit-shade: #a9c8f6;
+  }
+
+  /* A balance's liquid-crystal display: grey-green glass. */
+  & [data-material="lcd"] {
+    --anatomy-paper: #a9b8a0;
+    --anatomy-face: #a9b8a0;
+    --anatomy-top: #b7c6ad;
+    --anatomy-shade-0: #7f8d77;
+    --anatomy-shade-1: #8e9c86;
+    --anatomy-shade-2: #9dab94;
+    --anatomy-shade-3: #a9b8a0;
+    --anatomy-lo: #4d5848;
+    --anatomy-faint: #94a28b;
+    --anatomy-mid: #333b30;
+    --anatomy-hi: #1c211a;
+    --anatomy-lit-top: #c5d3bc;
+    --anatomy-lit-shade: #a9b8a0;
+  }
+
   /* Bare constantan resistance wire, wound or stretched: a copper-nickel silver. */
   & [data-material="constantan"] :is(.iso-line) {
     stroke: #8f8a80;
