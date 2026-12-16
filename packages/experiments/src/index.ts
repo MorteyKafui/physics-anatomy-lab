@@ -236,6 +236,19 @@ export type {
   LensTemplate,
 } from "./converging-lens-table";
 export { LENS_SHEET_NUMBER, lensSheet } from "./converging-lens-sheets";
+export {
+  clearPinAt,
+  decideLensSequence,
+  decidePinsSequence,
+  lensGuide,
+  lensMoves,
+  nextDistance,
+  onScale,
+  pinsGuide,
+  pinsMoves,
+  sharpScreenAt,
+} from "./converging-lens-guide";
+export type { LensGuide, LensMove, PinsGuide, PinsMove } from "./converging-lens-guide";
 export type { LensSheet } from "./converging-lens-sheets";
 export { lensFollowUps, markLensScript } from "./converging-lens-exam";
 export type { LensExamFacts } from "./converging-lens-exam";

@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { emphasis, enGB, hasMessage, t } from "../src";
 import { enGBConvergingLens } from "../src/converging-lens";
+import { enGBConvergingLensPages } from "../src/converging-lens-pages";
 import { enGBMethodOfMixtures } from "../src/method-of-mixtures";
 import { enGBOhmsLaw } from "../src/ohms-law";
 import { enGBOhmsLawPages } from "../src/ohms-law-pages";
@@ -40,6 +41,7 @@ describe("the en-GB messages", () => {
     ...Object.entries(enGBOhmsLaw),
     ...Object.entries(enGBOhmsLawPages),
     ...Object.entries(enGBConvergingLens),
+    ...Object.entries(enGBConvergingLensPages),
     ...Object.entries(enGBMethodOfMixtures),
   ];
 

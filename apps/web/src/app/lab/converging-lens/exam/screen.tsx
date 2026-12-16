@@ -2,7 +2,7 @@
 
 import { convergingLens, EXAM_MINUTES, lensFollowUps, markLensScript } from "@pa/experiments";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
-import "@pa/i18n/converging-lens";
+import "@pa/i18n/converging-lens-pages";
 
 import { ExamScreen, sharedLostText, type ExamExperiment } from "../../exam/screen";
 import { lensExamFacts } from "./facts";

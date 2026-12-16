@@ -9,7 +9,7 @@ import {
   type PinsResult,
 } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
-import "@pa/i18n/converging-lens";
+import "@pa/i18n/converging-lens-pages";
 
 import { CheckScreen, signed, type CheckExperiment } from "./screen";
 

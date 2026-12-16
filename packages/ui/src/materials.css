@@ -244,6 +244,74 @@
     --anatomy-lit-shade: #2a4d8f;
   }
 
+  /* Crown glass: lenses, a pale blue-green as clear glass looks seen through its edge. */
+  & [data-material="glass"] {
+    --anatomy-paper: #cfe3df;
+    --anatomy-face: #cfe3df;
+    --anatomy-top: #eef7f5;
+    --anatomy-shade-0: #8fb3ad;
+    --anatomy-shade-1: #a9c8c2;
+    --anatomy-shade-2: #dcece9;
+    --anatomy-shade-3: #c3dad6;
+    --anatomy-lo: #5f8580;
+    --anatomy-faint: #a3c2bd;
+    --anatomy-mid: #4a6e69;
+    --anatomy-hi: #2e4a46;
+    --anatomy-lit-top: #ffffff;
+    --anatomy-lit-shade: #e6f2f0;
+  }
+
+  /* Matt white card: the screen an image is focused on. */
+  & [data-material="screen-white"] {
+    --anatomy-paper: #f6f5f0;
+    --anatomy-face: #f6f5f0;
+    --anatomy-top: #ffffff;
+    --anatomy-shade-0: #d9d7cf;
+    --anatomy-shade-1: #e4e2db;
+    --anatomy-shade-2: #efede7;
+    --anatomy-shade-3: #f6f5f0;
+    --anatomy-lo: #8d8a80;
+    --anatomy-faint: #cfcdc5;
+    --anatomy-mid: #5c5a53;
+    --anatomy-hi: #2a2924;
+    --anatomy-lit-top: #ffffff;
+    --anatomy-lit-shade: #f6f5f0;
+  }
+
+  /* Ground glass lit from behind by a lamp: a ray box's window. */
+  & [data-material="lamp-glass"] {
+    --anatomy-paper: #ffe7a8;
+    --anatomy-face: #ffe7a8;
+    --anatomy-top: #fff3d1;
+    --anatomy-shade-0: #f3c867;
+    --anatomy-shade-1: #f7d47f;
+    --anatomy-shade-2: #fbe09a;
+    --anatomy-shade-3: #ffe7a8;
+    --anatomy-lo: #b8862b;
+    --anatomy-faint: #e9c06a;
+    --anatomy-mid: #8a6114;
+    --anatomy-hi: #5a3e0a;
+    --anatomy-lit-top: #fff8e4;
+    --anatomy-lit-shade: #ffe7a8;
+  }
+
+  /* Natural cork: the pins' holders. */
+  & [data-material="cork"] {
+    --anatomy-paper: #c79a68;
+    --anatomy-face: #c79a68;
+    --anatomy-top: #d9b082;
+    --anatomy-shade-0: #8e6638;
+    --anatomy-shade-1: #a47645;
+    --anatomy-shade-2: #b98a56;
+    --anatomy-shade-3: #c79a68;
+    --anatomy-lo: #6b4a24;
+    --anatomy-faint: #a98055;
+    --anatomy-mid: #55391a;
+    --anatomy-hi: #3a260f;
+    --anatomy-lit-top: #e4c094;
+    --anatomy-lit-shade: #c79a68;
+  }
+
   /* Bare constantan resistance wire, wound or stretched: a copper-nickel silver. */
   & [data-material="constantan"] :is(.iso-line) {
     stroke: #8f8a80;

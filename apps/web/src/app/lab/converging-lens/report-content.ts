@@ -42,7 +42,7 @@ import {
 } from "@pa/experiments";
 import { METRE_RULE } from "@pa/instruments";
 import { t, type MessageKey } from "@pa/i18n";
-import "@pa/i18n/converging-lens";
+import "@pa/i18n/converging-lens-pages";
 
 import { coachHistory } from "../coach-history";
 import { graphColumnsFor, graphView, headingFor, lineAcrossAxes } from "../graph-sheet";

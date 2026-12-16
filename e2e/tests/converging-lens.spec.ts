@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { WEB } from "../playwright.config";
 import { finish } from "./finish";
+import { LENS, nearPlace, pickApparatus, readingRows, toBuild, type } from "./lens-walk";
 import { serious } from "./ohms-walk";
 
 /*
@@ -9,59 +9,45 @@ import { serious } from "./ohms-walk";
  * image". Setting up the bench (u = 20.0 cm, the gauze on the axis), the check, and finding the
  * sharp image by moving the screen, with the image from the lens model.
  */
-const LENS = `${WEB}/lab/converging-lens`;
-const chip = (page: Page) => page.getByText(/^(Sharp|Blurred|No image)$/).first();
-
-async function slide(page: Page, name: "Lens position" | "Screen position", cm: number) {
-  const s = page.getByRole("slider", { name });
-  await s.fill(cm.toFixed(1));
-  await s.blur();
-  await expect(page.getByLabel(name)).toHaveAttribute("aria-valuetext", `${cm.toFixed(1)} cm`);
-}
-
-/** Through the question and the prediction to the bench. */
-async function toBuild(page: Page) {
-  await page.goto(LENS);
-  await expect(page.getByText("Step 1 of 10 · Question")).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Predict" }).click();
-  await page.getByRole("button", { name: "It moves closer to the lens" }).click();
-  await expect(
-    page.getByText("You said: It moves closer to the lens. Measure and see."),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Build" }).click();
-  await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
-}
-
 /** Lower the gauze onto the lens's axis: it starts 6 mm above. */
 async function centreGauze(page: Page) {
-  await expect(page.getByText("6 mm above the axis")).toBeVisible();
-  // Each press is waited for, as a student sees the gauze move before pressing again.
-  for (let mm = 5; mm >= 0; mm -= 1) {
-    await page.getByRole("button", { name: "Lower the gauze" }).click();
-    await expect(page.getByText(mm ? `${mm} mm above the axis` : "On the axis")).toBeVisible();
-  }
+  await expect(page.getByRole("textbox", { name: "Gauze height, above the axis" })).toHaveValue(
+    "6",
+  );
+  await type(page, "Gauze height, above the axis", 0, 0);
 }
 
-/**
- * Move the screen out from the lens (at 30.0 cm, so u = 20 cm) until the image looks sharp,
- * through LOOK's window in 0.4 cm steps, as the Auto test does. A fixed 84 to 92 cm scan missed
- * about one lens in 400 that the seed can build: those are sharp from v = 52.3 cm.
- */
-async function findSharp(page: Page) {
-  const [from, to] = LOOK[20]!;
-  for (let v = from; v <= to + 1e-9; v += 0.4) {
-    const cm = Number((30 + v).toFixed(1));
-    await slide(page, "Screen position", cm);
-    if ((await chip(page).textContent()) === "Sharp") return cm;
-  }
-  throw new Error(`no sharp image found with the screen ${from} to ${to} cm beyond the lens`);
+/** The bench set up: the shelf, the gauze on the axis, Build and Check finished, on to Measure. */
+async function toMeasure(page: Page) {
+  await pickApparatus(page, "screen");
+  await centreGauze(page);
+  await page.getByRole("button", { name: "Finish building" }).click();
+  await expect(page.getByText("Step 4 of 10 · Check")).toBeVisible();
+  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
+}
+
+/** A reading at u: the lens put at 10.0 + u cm, the screen where the coach says it is sharp. */
+async function readAt(page: Page, u: number) {
+  const rows = await readingRows(page).count();
+  await type(page, "Lens, on the scale", 10 + u);
+  await expect(page.locator("[data-next-reading]")).toContainText("move the screen");
+  await type(page, "Screen, on the scale", await nearPlace(page));
+  await expect(page.locator("[data-next-reading]")).toHaveText(
+    "The image is sharp. Take the reading.",
+  );
+  await page.getByRole("button", { name: "Take this reading" }).click();
+  await expect(readingRows(page)).toHaveCount(rows + 1);
+  await expect(readingRows(page).last()).toContainText(`${u}.0`);
 }
 
 test("the student sets up the bench, the check passes, and the screen finds the sharp image", async ({
   page,
 }) => {
-  await toBuild(page);
-  // The gauze starts off the axis: the coach says so on finishing.
+  await toBuild(page, "screen");
+  await pickApparatus(page, "screen");
+  // The gauze starts off the axis: the image sits off the screen's centre, and the coach says so.
+  await expect(page.locator("[data-next-step]")).toContainText("below the screen's centre");
   await page.getByRole("button", { name: "Finish building" }).click();
   await expect(
     page.getByRole("status").filter({ hasText: "The gauze and the lens are not on one axis" }),
@@ -73,19 +59,19 @@ test("the student sets up the bench, the check passes, and the screen finds the 
   await page.getByRole("button", { name: "Continue to Measure" }).click();
   await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
 
-  // Short of the image the screen shows it blurred; at the right place, sharp.
-  await expect(chip(page)).toHaveText("Blurred");
-  const at = await findSharp(page);
-  // The sharpest image is short of the thin-lens v by the lens's aberration (brief decision 7).
-  // Each attempt's lens is f = 15.0 cm ± 2%, so the thin-lens v at u = 20 cm runs from 55.6 to
-  // 65.1 cm, not always 60.0: the window is the one LOOK gives for every lens the seed can build.
+  // Short of the image the screen shows it blurred; where the coach says, sharp.
+  await expect(page.getByRole("img", { name: /the image is blurred/ })).toBeVisible();
+  const at = await nearPlace(page);
+  // The sharpest image is short of the thin-lens v by the lens's aberration (brief decision 7):
+  // the window is the one LOOK gives for every lens the seed can build.
   const [from, to] = LOOK[20]!;
   expect(at - 30).toBeGreaterThanOrEqual(from);
   expect(at - 30).toBeLessThanOrEqual(to);
-  await expect(page.getByRole("img", { name: /The gauze, upside down and sharp/ })).toBeVisible();
+  await type(page, "Screen, on the scale", at);
+  await expect(page.getByRole("img", { name: /the image is sharp/ })).toBeVisible();
   await page.getByRole("button", { name: "Take this reading" }).click();
-  await expect(page.locator("aside ol li")).toHaveCount(1);
-  await expect(page.locator("aside ol li").first()).toContainText("u = 20.0 cm");
+  await expect(readingRows(page)).toHaveCount(1);
+  await expect(readingRows(page).first()).toContainText("20.0");
   await page.getByRole("button", { name: "Finish measuring" }).click();
   await expect(page.getByText("Step 6 of 10 · Tabulate")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Tabulate your readings" })).toBeVisible();
@@ -110,26 +96,13 @@ test("at Auto the whole lab runs: five readings, the table, 1/v against 1/u, and
 }, info) => {
   test.skip(info.project.name === "phone", "The help level is set on desktop");
   test.setTimeout(180_000);
-  await toBuild(page);
+  await toBuild(page, "screen");
   await page.getByLabel("Help level").selectOption("auto");
-  await centreGauze(page);
-  await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await toMeasure(page);
 
   // The ray box stays at 10.0 cm; the lens is set for each u, then the screen finds the image.
-  for (const u of [20, 25, 30, 35, 40]) {
-    await slide(page, "Lens position", 10 + u);
-    const [from, to] = LOOK[u]!;
-    let found = false;
-    for (let v = from; v <= to + 1e-9 && !found; v += 0.4) {
-      await slide(page, "Screen position", Number((10 + u + v).toFixed(1)));
-      found = (await chip(page).textContent()) === "Sharp";
-    }
-    expect(found, `a sharp image at u = ${u} cm`).toBe(true);
-    await page.getByRole("button", { name: "Take this reading" }).click();
-    await expect(page.locator("aside ol li").last()).toContainText(`u = ${u}.0 cm`);
-  }
-  await expect(page.locator("aside ol li")).toHaveCount(5);
+  for (const u of [20, 25, 30, 35, 40]) await readAt(page, u);
+  await expect(readingRows(page)).toHaveCount(5);
   await finish(page, "Finish measuring", "Step 6 of 10 · Tabulate");
 
   await page.getByRole("button", { name: "Standard" }).click();
@@ -188,20 +161,11 @@ test("plotting v against u is caught, and the analysis asks for 1/v against 1/u"
 }, info) => {
   test.skip(info.project.name === "phone", "The help level is set on desktop");
   test.setTimeout(120_000);
-  await toBuild(page);
+  await toBuild(page, "screen");
   await page.getByLabel("Help level").selectOption("auto");
-  await centreGauze(page);
-  await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
-  for (const u of [20, 30]) {
-    await slide(page, "Lens position", 10 + u);
-    const [from, to] = LOOK[u]!;
-    for (let v = from; v <= to + 1e-9; v += 0.4) {
-      await slide(page, "Screen position", Number((10 + u + v).toFixed(1)));
-      if ((await chip(page).textContent()) === "Sharp") break;
-    }
-    await page.getByRole("button", { name: "Take this reading" }).click();
-  }
+  await toMeasure(page);
+  // Two readings, in the order the coach asks for them.
+  for (const u of [20, 25]) await readAt(page, u);
   await finish(page, "Finish measuring", "Step 6 of 10 · Tabulate");
   await page.getByRole("button", { name: "Standard" }).click();
   await page.getByRole("button", { name: "Fill in my readings" }).click();
@@ -226,29 +190,58 @@ test("plotting v against u is caught, and the analysis asks for 1/v against 1/u"
 test("with the object inside the focal length there is no image, and the coach says why", async ({
   page,
 }) => {
-  await toBuild(page);
-  await centreGauze(page);
-  await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
-  await slide(page, "Lens position", 22);
-  await slide(page, "Screen position", 75);
-  await expect(chip(page)).toHaveText("No image");
-  await expect(
-    page.getByRole("img", { name: "A faint, even patch of light: no image" }),
-  ).toBeVisible();
+  await toBuild(page, "screen");
+  await toMeasure(page);
+  await type(page, "Lens, on the scale", 22);
+  await expect(page.getByRole("img", { name: /no image, only a faint glow/ })).toBeVisible();
   await page.getByRole("button", { name: "Take this reading" }).click();
-  await expect(
-    page.getByRole("alert").filter({ hasText: "There is no image on the screen to read." }),
-  ).toBeVisible();
-  // At Auto the coach shows what it finds as the student works.
-  await expect(
-    page.getByRole("status").filter({ hasText: "No image on the screen" }),
-  ).toBeVisible();
+  // Marked at once, under the bench, with the reason.
+  const coach = page.locator("[data-bench-coach]");
+  await expect(coach.getByText("No image forms on the screen")).toBeVisible();
+  await expect(coach.getByText(/inside its focal length/)).toBeVisible();
+  await expect(readingRows(page)).toHaveCount(0);
+});
+
+test("a blurred image is marked at once; Show me rings the place, and Fix it for me focuses", async ({
+  page,
+}) => {
+  await toBuild(page, "screen");
+  await toMeasure(page);
+  const coach = page.locator("[data-bench-coach]");
+  await page.getByRole("button", { name: "Take this reading" }).click();
+  await expect(coach.getByText("The image is not sharp yet")).toBeVisible();
+  await coach.getByRole("button", { name: "Show me" }).click();
+  await expect(page.locator('[data-target="screen"]').first()).toBeAttached();
+  await page.getByRole("button", { name: "Take this reading" }).click();
+  await expect(coach.getByText("Second try. You can let the coach fix it.")).toBeVisible();
+  expect(await serious(page)).toEqual([]);
+  await coach.getByRole("button", { name: "Fix it for me" }).click();
+  await expect(page.getByRole("img", { name: /the image is sharp/ })).toBeVisible();
+  await page.getByRole("button", { name: "Take this reading" }).click();
+  await expect(readingRows(page)).toHaveCount(1);
+});
+
+test("the lens lands exactly on 20.0 cm from the ray box with the precise control", async ({
+  page,
+}) => {
+  await toBuild(page, "screen");
+  await pickApparatus(page, "screen");
+  await type(page, "Lens, on the scale", 31.7);
+  await expect(page.getByText("Lens 20.0 cm from the ray box", { exact: true })).toBeVisible();
+  // −1 and −0.1 steps land on the scale's millimetres, with no float dust.
+  await page.getByRole("button", { name: "−1 cm", exact: true }).first().click();
+  for (let i = 0; i < 7; i++)
+    await page.getByRole("button", { name: "−0.1 cm", exact: true }).first().click();
+  await expect(page.getByRole("textbox", { name: "Lens, on the scale" })).toHaveValue("30.0");
+  await expect(page.locator("[data-next-step]")).not.toContainText("Put the lens at");
 });
 
 test("holders cannot pass each other on the bench", async ({ page }) => {
-  await toBuild(page);
-  await slide(page, "Lens position", 10.5).catch(() => undefined);
+  await toBuild(page, "screen");
+  await pickApparatus(page, "screen");
+  const box = page.getByRole("textbox", { name: "Lens, on the scale", exact: true });
+  await box.fill("10.5");
+  await box.press("Enter");
   await expect(
     page.getByRole("alert").filter({ hasText: "The holders cannot pass each other on the bench." }),
   ).toBeVisible();
@@ -257,11 +250,14 @@ test("holders cannot pass each other on the bench", async ({ page }) => {
 test("the lens bench has no serious accessibility issues, building and measuring", async ({
   page,
 }) => {
-  await toBuild(page);
+  await toBuild(page, "screen");
+  expect(await serious(page)).toEqual([]);
+  await pickApparatus(page, "screen");
   expect(await serious(page)).toEqual([]);
   await centreGauze(page);
   await page.getByRole("button", { name: "Finish building" }).click();
   await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await expect(page.locator("[data-close-up]")).toBeVisible();
   expect(await serious(page)).toEqual([]);
 });
 
@@ -283,22 +279,10 @@ test("with the uncertainty layer on, the table, graph, f and the report carry un
   test.setTimeout(180_000);
   await page.goto(LENS);
   await page.getByRole("switch", { name: "Uncertainties" }).click();
-  await toBuild(page);
+  await toBuild(page, "screen");
   await page.getByLabel("Help level").selectOption("auto");
-  await centreGauze(page);
-  await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
-  for (const u of [20, 25, 30, 35, 40]) {
-    await slide(page, "Lens position", 10 + u);
-    const [from, to] = LOOK[u]!;
-    let found = false;
-    for (let v = from; v <= to + 1e-9 && !found; v += 0.4) {
-      await slide(page, "Screen position", Number((10 + u + v).toFixed(1)));
-      found = (await chip(page).textContent()) === "Sharp";
-    }
-    expect(found, `a sharp image at u = ${u} cm`).toBe(true);
-    await page.getByRole("button", { name: "Take this reading" }).click();
-  }
+  await toMeasure(page);
+  for (const u of [20, 25, 30, 35, 40]) await readAt(page, u);
   await finish(page, "Finish measuring", "Step 6 of 10 · Tabulate");
   await page.getByRole("button", { name: "Standard" }).click();
   await page.getByRole("button", { name: "Fill in my readings" }).click();

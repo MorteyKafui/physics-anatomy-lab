@@ -2,7 +2,7 @@
 
 import { EXAM_MINUTES, lensPins, markPinsScript, pinsFollowUps } from "@pa/experiments";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
-import "@pa/i18n/converging-lens";
+import "@pa/i18n/converging-lens-pages";
 
 import { ExamScreen, sharedLostText, type ExamExperiment } from "../../exam/screen";
 import { pinsExamFacts } from "./facts";

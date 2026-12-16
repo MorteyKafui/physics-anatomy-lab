@@ -73,6 +73,70 @@ const TOURS: Record<string, Stops> = {
     conclude: [{ stop: "coach", target: '[data-tour="coach"]' }],
     report: [{ stop: "report", target: '[data-tour="report"]' }],
   },
+  "converging-lens": {
+    question: [
+      { stop: "meet", target: '[data-tour="meet"]' },
+      { stop: "coach", target: '[data-tour="coach"]' },
+    ],
+    predict: [
+      { stop: "predict", target: '[data-tour="predict"]' },
+      { stop: "bench", target: "[data-viewport-controls]" },
+    ],
+    build: [
+      { stop: "shelf", target: '[data-tour="shelf"]' },
+      { stop: "next", target: "[data-next-step]" },
+      { stop: "handles", target: "[data-holder-handle]" },
+      { stop: "lens", target: '[data-tour="lens-control"]' },
+      { stop: "gauze", target: '[data-tour="gauze"]' },
+      { stop: "screen", target: "[data-close-up]" },
+    ],
+    check: [{ stop: "checks", target: '[data-tour="checks"]' }],
+    measure: [
+      { stop: "next", target: "[data-next-reading]" },
+      { stop: "controls", target: '[data-tour="controls"]' },
+      { stop: "screen", target: "[data-close-up]" },
+      { stop: "eye", target: '[data-tour="eye"]' },
+      { stop: "take", target: '[data-tour="take"]' },
+      { stop: "zoom", target: "[data-viewport-controls]" },
+    ],
+    tabulate: [{ stop: "table", target: '[data-tour="table"]' }],
+    plot: [{ stop: "graph", target: '[data-tour="graph"]' }],
+    analyse: [{ stop: "analyse", target: '[data-tour="analyse"]' }],
+    conclude: [{ stop: "coach", target: '[data-tour="coach"]' }],
+    report: [{ stop: "report", target: '[data-tour="report"]' }],
+  },
+  "converging-lens-pins": {
+    question: [
+      { stop: "meet", target: '[data-tour="meet"]' },
+      { stop: "coach", target: '[data-tour="coach"]' },
+    ],
+    predict: [
+      { stop: "predict", target: '[data-tour="predict"]' },
+      { stop: "bench", target: "[data-viewport-controls]" },
+    ],
+    build: [
+      { stop: "shelf", target: '[data-tour="shelf"]' },
+      { stop: "next", target: "[data-next-step]" },
+      { stop: "handles", target: "[data-holder-handle]" },
+      { stop: "lens", target: '[data-tour="lens-control"]' },
+      { stop: "tips", target: '[data-tour="tips"]' },
+      { stop: "view", target: "[data-close-up]" },
+    ],
+    check: [{ stop: "checks", target: '[data-tour="checks"]' }],
+    measure: [
+      { stop: "next", target: "[data-next-reading]" },
+      { stop: "view", target: "[data-close-up]" },
+      { stop: "controls", target: '[data-tour="controls"]' },
+      { stop: "eye", target: '[data-tour="eye"]' },
+      { stop: "take", target: '[data-tour="take"]' },
+      { stop: "zoom", target: "[data-viewport-controls]" },
+    ],
+    tabulate: [{ stop: "table", target: '[data-tour="table"]' }],
+    plot: [{ stop: "graph", target: '[data-tour="graph"]' }],
+    analyse: [{ stop: "analyse", target: '[data-tour="analyse"]' }],
+    conclude: [{ stop: "coach", target: '[data-tour="coach"]' }],
+    report: [{ stop: "report", target: '[data-tour="report"]' }],
+  },
 };
 
 /** Whether a practical has a tour for this step (its words load only when it is opened). */

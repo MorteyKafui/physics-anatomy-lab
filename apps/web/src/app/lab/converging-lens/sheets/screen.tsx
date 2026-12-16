@@ -2,7 +2,7 @@
 
 import { convergingLens } from "@pa/experiments";
 import { t } from "@pa/i18n";
-import "@pa/i18n/converging-lens";
+import "@pa/i18n/converging-lens-pages";
 
 import { SHEET_GRAPH } from "../../sheets/figures";
 import { SheetsScreen, type SheetFigures } from "../../sheets/screen";

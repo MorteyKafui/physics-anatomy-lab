@@ -26,6 +26,8 @@ packages/apparatus/figures/*/*.html
 packages/apparatus/src/*/art.ts
 packages/apparatus/src/ohms-law-art.ts
 packages/apparatus/src/ohms-law-shelf-art.ts
+packages/apparatus/src/converging-lens-art.ts
+packages/apparatus/src/converging-lens-shelf-art.ts
 
 # The stageshow kit, vendored unchanged from the skill
 apps/web/src/app/_landing/stageshow-kit/

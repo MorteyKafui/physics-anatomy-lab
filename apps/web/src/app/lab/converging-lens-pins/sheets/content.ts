@@ -1,6 +1,6 @@
 import { PINS_SHEET_NUMBER, pinsSheet, type PinsSheet } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
-import "@pa/i18n/converging-lens";
+import "@pa/i18n/converging-lens-pages";
 
 import type { SheetContent } from "../../sheets/content";
 import { PINS_STEPS } from "./figures";
