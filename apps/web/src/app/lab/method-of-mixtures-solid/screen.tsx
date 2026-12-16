@@ -28,6 +28,7 @@ import {
 } from "@pa/engine";
 import {
   asSolidReading,
+  correctSolidBench,
   decideSolid,
   hotSolid,
   methodOfMixtures,
@@ -44,6 +45,7 @@ import {
   cWithUncertainty,
   solidExpected,
   solidGuide,
+  solidPeak,
   solidReadingsIntoTable,
   tabulatedRun,
   solidProjection,
@@ -87,6 +89,7 @@ import { CheckItem } from "../parts";
 import { flagsFor, useTable } from "../table-builder";
 import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
+import { useDeviceFlag } from "../drills/use-device-flag";
 
 const H = hotSolid;
 const P = "experiments.method-of-mixtures-solid";
@@ -109,6 +112,8 @@ const CloseUp = lazyPanel(
 );
 const Meet = lazyPanel(() => import("../mixtures/meet").then((m) => m.MixturesMeet));
 const Shelf = lazyPanel(() => import("../mixtures/shelf").then((m) => m.MixturesShelf));
+// The thermometer-reading drill, before the first reading only.
+const Drill = lazyPanel(() => import("../mixtures/drill").then((m) => m.MixturesThermometerDrill));
 const METHOD = "solid";
 const APPARATUS = MIXTURES_APPARATUS[METHOD];
 const LETTERS = lettersFor(METHOD);
@@ -199,6 +204,8 @@ export function MethodOfMixturesSolidScreen() {
   }, [ticking]);
 
   const [labels, setLabels] = useState(true);
+  // Done or skipped once on this device, the drill is not offered again (as in the pendulum).
+  const [drillDone, markDrillDone] = useDeviceFlag("drill:lab:method-of-mixtures-solid");
   const [tries, setTries] = useState<Record<string, number>>({});
   const [show, setShow] = useState(false);
   const [status, setStatus] = useState<string>();
@@ -316,7 +323,14 @@ export function MethodOfMixturesSolidScreen() {
     reads: run.reads,
     taken: inside && readings.length > 0,
   });
-  const auto = (building && apparatusAuto) || (measuring && measureAuto);
+  // The thermometer drill, before the first reading: nothing on the bench is lit meanwhile.
+  const drilling =
+    measuring &&
+    state.mode !== "exam" &&
+    readings.length === 0 &&
+    drillDone === false &&
+    !handle.events.some((e) => e.kind === "method-of-mixtures-solid.drill");
+  const auto = ((building && apparatusAuto) || (measuring && measureAuto)) && !drilling;
   const cue = (m: typeof guide.next, on = true) =>
     auto && on && guide.next === m
       ? { "aria-current": "step" as const, className: "ring-2 ring-primary" }
@@ -953,6 +967,22 @@ export function MethodOfMixturesSolidScreen() {
           block: H.solidMass,
         }}
         onDone={() => void finishStep()}
+      />
+    </section>
+  ) : drilling ? (
+    <section
+      data-tour="drill"
+      className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6"
+    >
+      <Drill
+        readings={[
+          methodOfMixtures.room,
+          solidPeak(correctSolidBench(bench.world)).temperature,
+        ].map((c) => Number(c.toFixed(1)))}
+        onDone={() => {
+          markDrillDone();
+          void handle.record([{ kind: "method-of-mixtures-solid.drill", data: { done: true } }]);
+        }}
       />
     </section>
   ) : building && !shelfDone ? (

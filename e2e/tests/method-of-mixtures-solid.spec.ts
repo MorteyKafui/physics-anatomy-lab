@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
 import { finish } from "./finish";
-import { pickApparatus } from "./mixtures-walk";
+import { pickApparatus, skipDrill } from "./mixtures-walk";
 import { serious } from "./ohms-walk";
 
 /*
@@ -43,6 +43,7 @@ async function toMeasure(page: Page) {
   await expect(page.getByText(/with 50\.0 g of water in it, and the lid is on/)).toBeVisible();
   await page.getByRole("button", { name: "Continue to Measure" }).click();
   await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
+  await skipDrill(page);
 }
 
 /** Lift the solid out, choose how to move it, and put it in; wait until the lab shows it in. */
@@ -118,6 +119,7 @@ test("the hot-solid bench has no serious accessibility issues, weighing and meas
   expect(await serious(page)).toEqual([]);
   await page.getByRole("button", { name: "Finish building" }).click();
   await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await skipDrill(page);
   await moveAcross(page, { shake: true });
   await page.clock.fastForward("01:00");
   await page.getByRole("button", { name: "Read it now" }).click();
@@ -136,6 +138,7 @@ test("at Auto the whole hot-solid lab runs: a run read every minute, θ against 
   await weighAll(page);
   await page.getByRole("button", { name: "Finish building" }).click();
   await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await skipDrill(page);
   await moveAcross(page, { shake: true });
   for (let m = 1; m <= 3; m += 1) {
     await page.clock.fastForward("01:00");
@@ -203,6 +206,7 @@ test("with the uncertainty layer on, the table, the curve's error bars, c and th
   await weighAll(page);
   await page.getByRole("button", { name: "Finish building" }).click();
   await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await skipDrill(page);
   await moveAcross(page, { shake: true });
   for (let m = 1; m <= 3; m += 1) {
     await page.clock.fastForward("01:00");

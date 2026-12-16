@@ -24,6 +24,7 @@ const GO_ON = [
   "Start setting up",
   "Standard",
   "Fill in my readings",
+  "Done, take the readings",
   "Carry on as it is",
   /^Continue to /,
   /^Finish (building|measuring|tabulating|plotting|analysing)$/,

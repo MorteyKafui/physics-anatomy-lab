@@ -31,6 +31,7 @@ import {
 } from "@pa/engine";
 import {
   asMixturesReading,
+  correctMixturesBench,
   cylinderAtAngle,
   cylinderRead,
   decideMixtures,
@@ -93,6 +94,7 @@ import { CheckItem } from "../parts";
 import { flagsFor, useTable } from "../table-builder";
 import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
+import { useDeviceFlag } from "../drills/use-device-flag";
 
 // The bench, the part cards and the shelf carry the Anatomy art: each loads the first time a step
 // shows it, so the first screen stays inside the lab's JavaScript budget.
@@ -104,6 +106,8 @@ const CloseUp = lazyPanel(
 );
 const Meet = lazyPanel(() => import("../mixtures/meet").then((m) => m.MixturesMeet));
 const Shelf = lazyPanel(() => import("../mixtures/shelf").then((m) => m.MixturesShelf));
+// The thermometer-reading drill, before the first reading only.
+const Drill = lazyPanel(() => import("../mixtures/drill").then((m) => m.MixturesThermometerDrill));
 const PreciseControl = lazyPanel(
   () => import("../precise-control").then((m) => m.PreciseControl),
   false,
@@ -227,6 +231,8 @@ export function MethodOfMixturesScreen() {
   const peak = useMemo(() => (bench && poured ? mixturesPeak(bench) : undefined), [bench, poured]);
 
   const [labels, setLabels] = useState(true);
+  // Done or skipped once on this device, the drill is not offered again (as in the pendulum).
+  const [drillDone, markDrillDone] = useDeviceFlag("drill:lab:method-of-mixtures");
   const [tries, setTries] = useState<Record<string, number>>({});
   const [show, setShow] = useState(false);
   const [status, setStatus] = useState<string>();
@@ -359,7 +365,14 @@ export function MethodOfMixturesScreen() {
     readings.map((r) => r.volume),
     { heated: times.heated !== undefined, t: t0, taken },
   );
-  const auto = (building && apparatusAuto) || (measuring && measureAuto);
+  // The thermometer drill, before the first reading: nothing on the bench is lit meanwhile.
+  const drilling =
+    measuring &&
+    state.mode !== "exam" &&
+    readings.length === 0 &&
+    drillDone === false &&
+    !handle.events.some((e) => e.kind === "method-of-mixtures.drill");
+  const auto = ((building && apparatusAuto) || (measuring && measureAuto)) && !drilling;
   const cue = (m: typeof guide.next) =>
     auto && guide.next === m
       ? { "aria-current": "step" as const, className: "ring-2 ring-primary" }
@@ -961,6 +974,22 @@ export function MethodOfMixturesScreen() {
           block: 100,
         }}
         onDone={() => void finishStep()}
+      />
+    </section>
+  ) : drilling ? (
+    <section
+      data-tour="drill"
+      className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6"
+    >
+      <Drill
+        readings={[
+          E.room,
+          ...E.volumes.map((v) => mixturesPeak(correctMixturesBench(v)).temperature),
+        ].map((c) => Number(c.toFixed(1)))}
+        onDone={() => {
+          markDrillDone();
+          void handle.record([{ kind: "method-of-mixtures.drill", data: { done: true } }]);
+        }}
       />
     </section>
   ) : building && !shelfDone ? (

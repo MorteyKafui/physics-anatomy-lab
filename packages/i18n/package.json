@@ -12,6 +12,7 @@
     "./method-of-mixtures": "./src/method-of-mixtures.ts",
     "./method-of-mixtures-pages": "./src/method-of-mixtures-pages.ts",
     "./method-of-mixtures-solid": "./src/method-of-mixtures-solid.ts",
+    "./mixtures-drill": "./src/mixtures-drill.ts",
     "./mixtures-shelf": "./src/mixtures-shelf.ts",
     "./what-if": "./src/what-if.ts",
     "./landing": "./src/landing.ts",

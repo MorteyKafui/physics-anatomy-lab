@@ -7,6 +7,7 @@ import { enGBMethodOfMixtures } from "../src/method-of-mixtures";
 import { enGBMethodOfMixturesPages } from "../src/method-of-mixtures-pages";
 import { enGBMethodOfMixturesSolid } from "../src/method-of-mixtures-solid";
 import { enGBMixturesShared } from "../src/method-of-mixtures";
+import { enGBMixturesDrill } from "../src/mixtures-drill";
 import { enGBMixturesShelf } from "../src/mixtures-shelf";
 import { enGBOhmsLaw } from "../src/ohms-law";
 import { enGBOhmsLawPages } from "../src/ohms-law-pages";
@@ -51,6 +52,7 @@ describe("the en-GB messages", () => {
     ...Object.entries(enGBMethodOfMixturesSolid),
     ...Object.entries(enGBMixturesShared),
     ...Object.entries(enGBMixturesShelf),
+    ...Object.entries(enGBMixturesDrill),
   ];
 
   test("an experiment's own file repeats no shared key", () => {
