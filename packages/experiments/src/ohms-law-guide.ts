@@ -103,21 +103,44 @@ export function leadFinding(lead: Lead, mistake: LeadMistake): Finding {
   };
 }
 
-/** A reading's place in the plan: the jockey off the wire, then each position the question sets. */
+/** A reading's place in the plan: the jockey off the wire, or a position the question sets. */
 export type PlannedReading = "none" | number;
 
-/** The readings the question asks for, in order. */
+/**
+ * The readings the question asks for, in order, as the book takes them: off the wire, then PJ
+ * increasing; then the second set, PJ decreasing, ending off the wire. Each place is read twice,
+ * for the table's two readings of I and V and their means (the rubric marks the means).
+ */
 export const OHMS_LAW_READING_PLAN: readonly PlannedReading[] = [
   "none",
   ...ohmsLaw.jockeyPositions,
+  ...[...ohmsLaw.jockeyPositions].reverse(),
+  "none",
 ];
+
+/** Where the plan's first set ends: from here on the coach is asking for the second set. */
+export const OHMS_LAW_SECOND_SET = 1 + ohmsLaw.jockeyPositions.length;
+
+/**
+ * The next reading's place in the plan, given the jockey positions (m, 0 for none) already read,
+ * or undefined when all are in. Each reading taken fills the first place in the plan that is still
+ * open for it, so a reading taken out of order still counts.
+ */
+export function nextOhmsLawPlace(taken: readonly number[]): number | undefined {
+  const near = (a: number, b: number) => Math.abs(a - b) < 0.0005;
+  const left = [...taken];
+  for (const [i, p] of OHMS_LAW_READING_PLAN.entries()) {
+    const k = left.findIndex((x) => (p === "none" ? x === 0 : near(x, p)));
+    if (k < 0) return i;
+    left.splice(k, 1);
+  }
+  return undefined;
+}
 
 /** The next reading to take, given the jockey positions (m, 0 for none) already read, or undefined when all are in. */
 export function nextOhmsLawReading(taken: readonly number[]): PlannedReading | undefined {
-  const near = (a: number, b: number) => Math.abs(a - b) < 0.0005;
-  return OHMS_LAW_READING_PLAN.find((p) =>
-    p === "none" ? !taken.some((x) => x === 0) : !taken.some((x) => near(x, p)),
-  );
+  const i = nextOhmsLawPlace(taken);
+  return i === undefined ? undefined : OHMS_LAW_READING_PLAN[i];
 }
 
 /**

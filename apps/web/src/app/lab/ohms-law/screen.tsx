@@ -23,7 +23,9 @@ import {
   decideSequence,
   leadFinding,
   nextLead,
-  nextOhmsLawReading,
+  nextOhmsLawPlace,
+  OHMS_LAW_READING_PLAN,
+  OHMS_LAW_SECOND_SET,
   rightLeadFor,
   keyIntervalsAt,
   meterReadings,
@@ -391,7 +393,9 @@ export function OhmsLawScreen() {
     drillDone === false &&
     !handle.events.some((e) => e.kind === "ohms-law.drill");
   // Guided measuring: the coach names the next reading, and the button for the next action is lit.
-  const plan = nextOhmsLawReading(readings.map((r) => r.pj));
+  const place = nextOhmsLawPlace(readings.map((r) => r.pj));
+  const plan = place === undefined ? undefined : OHMS_LAW_READING_PLAN[place];
+  const secondSet = place !== undefined && place >= OHMS_LAW_SECOND_SET;
   const target = plan === "none" ? undefined : plan;
   const atTarget =
     plan === "none"
@@ -949,8 +953,10 @@ export function OhmsLawScreen() {
                   {plan === undefined
                     ? t(`${P}.measure.next.done`)
                     : plan === "none"
-                      ? t(`${P}.measure.next.none`)
-                      : t(`${P}.measure.next.at`, { pj: (plan * 100).toFixed(1) })}
+                      ? t(`${P}.measure.next.${secondSet ? "againNone" : "none"}`)
+                      : t(`${P}.measure.next.${secondSet ? "again" : "at"}`, {
+                          pj: (plan * 100).toFixed(1),
+                        })}
                 </p>
               )}
               <div data-tour="jockey" className="flex flex-col gap-2">
