@@ -253,4 +253,10 @@ export const enGBTours = {
   "tour.converging-lens-pins.report.report.title": "Your report",
   "tour.converging-lens-pins.report.report.text":
     "Open the report to see everything you did, laid out as WASSCE asks, ready to print or save.",
+  "tour.converging-lens.measure.drill.title": "Practise reading the scale",
+  "tour.converging-lens.measure.drill.text":
+    "Before your first reading, read the scale under a holder’s index point at the places your holders will stand. Look straight down: from the side the point seems to move.",
+  "tour.converging-lens-pins.measure.drill.title": "Practise reading the scale",
+  "tour.converging-lens-pins.measure.drill.text":
+    "Before your first reading, read the scale under a holder’s index point at the places your holders will stand. Look straight down: from the side the point seems to move.",
 } as const;

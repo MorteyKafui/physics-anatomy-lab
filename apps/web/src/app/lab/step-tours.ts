@@ -92,6 +92,7 @@ const TOURS: Record<string, Stops> = {
     ],
     check: [{ stop: "checks", target: '[data-tour="checks"]' }],
     measure: [
+      { stop: "drill", target: '[data-tour="drill"]' },
       { stop: "next", target: "[data-next-reading]" },
       { stop: "controls", target: '[data-tour="controls"]' },
       { stop: "screen", target: "[data-close-up]" },
@@ -124,6 +125,7 @@ const TOURS: Record<string, Stops> = {
     ],
     check: [{ stop: "checks", target: '[data-tour="checks"]' }],
     measure: [
+      { stop: "drill", target: '[data-tour="drill"]' },
       { stop: "next", target: "[data-next-reading]" },
       { stop: "view", target: "[data-close-up]" },
       { stop: "controls", target: '[data-tour="controls"]' },

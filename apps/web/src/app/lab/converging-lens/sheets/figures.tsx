@@ -1,20 +1,29 @@
 "use client";
 
-import { OPTICAL_VIEWBOX, OpticalBench } from "@pa/apparatus";
 import { EMPTY_GRAPH } from "@pa/engine";
 import { convergingLens, type LensSheet } from "@pa/experiments";
 import type { Ref } from "react";
 
 import { GRAPH_VIEWBOX, GraphDrawing, graphView } from "../../graph-sheet";
+import { LENS_DRAWING, LensDrawing } from "../../lens/drawing";
 import { SHEET_GRAPH } from "../../sheets/figures";
 
 /**
- * The converging lens print sheets' figures: the optical bench in its paper tones, with the parts
+ * The converging lens print sheets' figures: the lab's own Anatomy bench, with the parts
  * at work lit and the rest faded, and the graph of 1/v against 1/u from the sheet's numbers. The
  * image on the screen is the lens model's at each step. One SVG each, drawn and printed alike.
  */
 
-export const SHEET_OPTICAL = { width: OPTICAL_VIEWBOX.width, height: OPTICAL_VIEWBOX.height };
+export const SHEET_OPTICAL = { width: LENS_DRAWING.width, height: LENS_DRAWING.height };
+
+/** Each part a step lights, as the figure names it (the light lights the lens it goes through). */
+const FIGURE_PART: Record<Part, string> = {
+  "ray-box": "raybox",
+  gauze: "raybox",
+  lens: "lens",
+  screen: "screen",
+  light: "lens",
+};
 
 type Part = "ray-box" | "gauze" | "lens" | "screen" | "light";
 
@@ -50,7 +59,7 @@ export function SheetOptical({
   // holder goes with it.
   const lit = step?.focus
     ? `[data-part]{opacity:.22}${step.focus
-        .flatMap((p) => [`[data-part="${p}"]`, `[data-part="${p}"] [data-part]`])
+        .map((p) => `[data-part="${FIGURE_PART[p]}"]`)
         .join(",")}{opacity:1}`
     : "";
   const first = sheet.points[0]!;
@@ -73,13 +82,21 @@ export function SheetOptical({
         height={SHEET_OPTICAL.height}
         fill="var(--pa-graph-paper)"
       />
-      <OpticalBench
-        object={OBJECT_AT}
-        lens={lens}
-        screen={lens + at}
-        offAxis={0}
-        objectHalfHeight={convergingLens.objectHalfHeight}
-        image={{ at: first.v, magnification: first.v / first.u }}
+      <LensDrawing
+        place={{ x: 0, y: 0, ...SHEET_OPTICAL }}
+        d={{
+          kind: "optical",
+          object: OBJECT_AT,
+          lens,
+          screen: lens + at,
+          offAxis: 0,
+          objectHalfHeight: convergingLens.objectHalfHeight,
+          image: {
+            at: first.v,
+            magnification: first.v / first.u,
+            blur: step?.screen === "short" ? sheet.shortBlur : 0,
+          },
+        }}
       />
     </svg>
   );

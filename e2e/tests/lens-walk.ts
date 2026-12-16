@@ -36,6 +36,21 @@ export async function pickApparatus(page: Page, method: "screen" | "pins") {
   await expect(page.locator("[data-workspace]")).toBeVisible();
 }
 
+/**
+ * From Check on to Measure, skipping the scale-reading drill that comes before the first reading
+ * (a test about something else does not practise first).
+ */
+export async function continueToMeasure(page: Page) {
+  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await expect(page.getByText("Step 5 of 10 · Measure").first()).toBeVisible();
+  const drill = page.locator("[data-skill-drill]");
+  const bench = page.locator("[data-workspace]");
+  await expect(drill.or(bench).first()).toBeVisible();
+  if (await drill.isVisible())
+    await page.getByRole("button", { name: "Skip the practice" }).click();
+  await expect(bench).toBeVisible();
+}
+
 /** A precise control's value typed in, as a student does, then Enter. */
 export async function type(page: Page, name: string, value: number, places = 1) {
   const box = page.getByRole("textbox", { name, exact: true });

@@ -118,6 +118,8 @@ export interface LensFigureProps {
   /** Accessible description; omit for a decorative copy. */
   label?: string;
   className?: string;
+  /** Where to place the figure inside another drawing (a nested svg), in that drawing's units. */
+  place?: { x: number; y: number; width: number; height: number };
 }
 
 const ITEMS = ART.items;
@@ -225,6 +227,7 @@ export function LensFigure({
   viewBox = `${LENS_VIEWBOX.x} ${LENS_VIEWBOX.y} ${LENS_VIEWBOX.width} ${LENS_VIEWBOX.height}`,
   label,
   className,
+  place,
 }: LensFigureProps) {
   const id = useId().replace(/:/g, "");
   const has = (p: LensPart) => parts.includes(p);
@@ -258,6 +261,9 @@ export function LensFigure({
       aria-label={label}
       aria-hidden={label ? undefined : true}
       className={`iso iso-svg pa-figure${className ? ` ${className}` : ""}`}
+      {...(place
+        ? { ...place, style: { width: place.width, height: place.height, overflow: "hidden" } }
+        : {})}
     >
       <Still highlight={highlight} />
       {holders.map((h) => {

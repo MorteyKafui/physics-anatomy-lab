@@ -7,13 +7,12 @@ import {
   OHMS_LAW_VIEWBOX,
   OhmsLawFigure,
   OPTICAL_VIEWBOX,
-  OpticalBench,
   PendulumBench,
-  PinsBench,
 } from "@pa/apparatus";
 import type { Ref } from "react";
 
 import { GRAPH_VIEWBOX, GraphDrawing } from "../graph-sheet";
+import { LENS_DRAWING, LensDrawing } from "../lens/drawing";
 import type { FigureScene } from "../snapshot-figure";
 
 /**
@@ -33,6 +32,11 @@ export const CIRCUIT_SIZE = {
 export const OPTICAL_SIZE = {
   width: 440,
   height: (440 * OPTICAL_VIEWBOX.height) / OPTICAL_VIEWBOX.width,
+};
+/** The lens bench (the Anatomy figure), as wide as the circuit. */
+export const LENS_SIZE = {
+  width: 440,
+  height: (440 * LENS_DRAWING.height) / LENS_DRAWING.width,
 };
 export const GRAPH_SIZE = { width: 400, height: (400 * 276) / 234 };
 
@@ -58,12 +62,11 @@ export function BenchDrawing({
   const size =
     d.kind === "bench"
       ? BENCH_SIZE
-      : d.kind === "optical" ||
-          d.kind === "pins" ||
-          d.kind === "calorimeter" ||
-          d.kind === "hot-solid"
-        ? OPTICAL_SIZE
-        : CIRCUIT_SIZE;
+      : d.kind === "optical" || d.kind === "pins"
+        ? LENS_SIZE
+        : d.kind === "calorimeter" || d.kind === "hot-solid"
+          ? OPTICAL_SIZE
+          : CIRCUIT_SIZE;
   return (
     <svg
       ref={ref}
@@ -88,14 +91,7 @@ export function BenchDrawing({
             letters={d.letters}
           />
         ) : d.kind === "optical" ? (
-          <OpticalBench
-            object={d.object}
-            lens={d.lens}
-            screen={d.screen}
-            offAxis={d.offAxis}
-            objectHalfHeight={d.objectHalfHeight}
-            image={d.image}
-          />
+          <LensDrawing d={d} place={{ x: 0, y: 0, ...LENS_SIZE }} />
         ) : d.kind === "hot-solid" ? (
           <HotSolidBench
             balance={d.balance}
@@ -116,15 +112,7 @@ export function BenchDrawing({
             layered={0}
           />
         ) : d.kind === "pins" ? (
-          <PinsBench
-            object={d.object}
-            lens={d.lens}
-            pin={d.pin}
-            objectTip={0}
-            pinTip={0}
-            eye={0}
-            image={d.image}
-          />
+          <LensDrawing d={d} place={{ x: 0, y: 0, ...LENS_SIZE }} />
         ) : (
           <OhmsLawFigure
             leads={d.leads}

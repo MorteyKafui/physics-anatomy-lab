@@ -150,7 +150,12 @@ export function convergingLensReport(attempt: Attempt, events: readonly LabEvent
       objectHalfHeight: E.objectHalfHeight,
       image:
         image.kind === "image"
-          ? { at: image.sharpestAt, magnification: image.magnification }
+          ? {
+              at: image.sharpestAt,
+              magnification: image.magnification,
+              blur: image.blur,
+              offset: image.offset,
+            }
           : undefined,
     },
   };

@@ -4,7 +4,7 @@
  * a recipe of short tones or noise bursts; `playSound` turns a recipe into audio.
  */
 
-export const LAB_SOUNDS = ["stopwatch", "beat", "swish"] as const;
+export const LAB_SOUNDS = ["stopwatch", "beat", "swish", "slide", "tick"] as const;
 export type LabSound = (typeof LAB_SOUNDS)[number];
 
 export interface Tone {
@@ -34,6 +34,13 @@ export const SOUND_RECIPES: Readonly<Record<LabSound, readonly Tone[]>> = {
   swish: [
     { wave: "noise", frequency: 700, endFrequency: 350, delay: 0, duration: 0.28, gain: 0.12 },
   ],
+  // An optical bench's saddle sliding along its iron bed: a low scrape, then the thumb screw set.
+  slide: [
+    { wave: "noise", frequency: 420, endFrequency: 300, delay: 0, duration: 0.18, gain: 0.1 },
+    { wave: "triangle", frequency: 1600, delay: 0.17, duration: 0.02, gain: 0.12 },
+  ],
+  // A small part set a millimetre: the gauze in its guides, a pin in its cork.
+  tick: [{ wave: "triangle", frequency: 2100, delay: 0, duration: 0.012, gain: 0.12 }],
 };
 
 /** How long a sound lasts, s. */

@@ -1,7 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { finish } from "./finish";
-import { nearPlace, pickApparatus, PINS, readingRows, toBuild as toBench, type } from "./lens-walk";
+import {
+  continueToMeasure,
+  nearPlace,
+  pickApparatus,
+  PINS,
+  readingRows,
+  toBuild as toBench,
+  type,
+} from "./lens-walk";
 import { serious } from "./ohms-walk";
 
 /*
@@ -46,7 +54,7 @@ test("the student levels the tips, the check passes, and the search pin finds no
   await page.getByRole("button", { name: "Finish building" }).click();
   await expect(page.getByText("Step 4 of 10 · Check")).toBeVisible();
   await expect(page.getByText(/Both tips are level with the lens's centre/)).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await continueToMeasure(page);
   await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
 
   // Far from the image there is parallax; at the right place, none.
@@ -73,7 +81,7 @@ async function measureAll(page: Page, xs: number[]) {
   await page.getByLabel("Help level").selectOption("auto");
   await levelTips(page);
   await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await continueToMeasure(page);
   // The object pin stays at 10.0 cm; the lens is set for each x, then the search pin is found.
   for (const x of xs) {
     const rows = await readingRows(page).count();
@@ -165,7 +173,7 @@ test("a reading with parallax left is caught at once, with which way to move the
   await toBuild(page);
   await levelTips(page);
   await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await continueToMeasure(page);
   await type(page, "Search pin, on the scale", 30 + 52);
   await expect(verdict(page)).toHaveAttribute("data-parallax", "seen");
   await page.getByRole("button", { name: "Take this reading" }).click();
@@ -179,7 +187,7 @@ test("the eye off the lens's axis is marked, and the coach brings it level", asy
   await toBuild(page);
   await levelTips(page);
   await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await continueToMeasure(page);
   await type(page, "Eye height", 6, 0);
   const coach = page.locator("[data-bench-coach]");
   for (let i = 0; i < 2; i++) {
@@ -194,7 +202,7 @@ test("with the object pin inside the focal length there is no image to find", as
   await toBuild(page);
   await levelTips(page);
   await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await continueToMeasure(page);
   await type(page, "Lens, on the scale", 22);
   await page.getByRole("button", { name: "Take this reading" }).click();
   await expect(page.locator("[data-bench-coach]").getByText("No image to find")).toBeVisible();
@@ -209,7 +217,7 @@ test("the two-pin bench has no serious accessibility issues, building and measur
   expect(await serious(page)).toEqual([]);
   await levelTips(page);
   await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
+  await continueToMeasure(page);
   await expect(verdict(page)).toBeVisible();
   expect(await serious(page)).toEqual([]);
 });
