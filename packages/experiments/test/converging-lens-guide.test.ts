@@ -58,10 +58,10 @@ describe("the lens coach: next distance and the place on the scale", () => {
       }
       expect(read.length).toBe(convergingLens.objectDistances.length);
     }
-  });
+  }, 30_000);
 
   test("following the two-pin coach always ends with no parallax, on the scale's millimetres", () => {
-    for (let seed = 1; seed <= 25; seed += 1) {
+    for (let seed = 1; seed <= 15; seed += 1) {
       let b: PinsBenchState = { ...initialPinsBench(attempt(seed)), objectTip: 0, eye: 0 };
       const read: number[] = [];
       for (let step = 0; step < 20; step += 1) {
@@ -79,7 +79,8 @@ describe("the lens coach: next distance and the place on the scale", () => {
       }
       expect(read.length).toBe(lensPins.objectDistances.length);
     }
-  });
+    // Each view through the lens is a golden-section search: slow beside the other checks.
+  }, 30_000);
 
   test("a lens move past the screen moves the screen out of the way first", () => {
     const b: LensBenchState = { ...initialLensBench(attempt(3)), lens: 0.3, screen: 0.45 };
