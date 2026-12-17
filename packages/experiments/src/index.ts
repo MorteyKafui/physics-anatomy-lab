@@ -514,3 +514,13 @@ export {
   whatIfStart,
 } from "./pendulum-scenarios";
 export type { PendulumPrediction, PendulumScenario } from "./pendulum-scenarios";
+export { fixQuestions, resultOf, shown, verdictOf } from "./fix-the-experiment";
+export type {
+  FixCause,
+  FixChoice,
+  FixPractical,
+  FixQuestion,
+  FixTile,
+  FixVerdict,
+} from "./fix-the-experiment";
+export { FIX_MIN_QUESTIONS, FIX_PRACTICALS, fixQuestionsFor } from "./fix-questions";
