@@ -31,31 +31,33 @@ import {
   decidePinsBench,
   decidePinsSequence,
   lensPins,
+  liveReadings,
   onScale,
   PINS_ANALYSIS_RULES,
   PINS_BENCH_START,
   PINS_GRAPH_RULES,
   PINS_INSTRUMENTS,
+  PINS_LIVE,
   PINS_PLOT,
   PINS_PROCEDURE_RULES,
   PINS_ROWS,
   PINS_STANDARD_TABLE,
   PINS_TEMPLATES,
+  type PinsBenchCommand,
   pinsBenchProjection,
   pinsExpected,
+  pinsEyeView,
   pinsGuide,
   pinsMoves,
-  pinsReadingsIntoTable,
-  plotsXyAgainstXPlusY,
-  slopeOf,
-  typedQuantity,
-  pinsEyeView,
+  type PinsReading,
   pinsReadingData,
+  pinsReadingsIntoTable,
   pinsView,
+  plotsXyAgainstXPlusY,
   readPosition,
   recordedPosition,
-  type PinsBenchCommand,
-  type PinsReading,
+  slopeOf,
+  typedQuantity,
 } from "@pa/experiments";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The lens copy, the two-pin lab's with it, is kept apart from the shared messages.
@@ -1008,6 +1010,7 @@ export function ConvergingLensPinsScreen() {
 
   return (
     <LabFrame
+      live={liveReadings(PINS_LIVE, state.readings)}
       snapshot={snaps.snapshot}
       snapshotsTaken={snaps.taken}
       experimentId={E.id}

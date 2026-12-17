@@ -31,50 +31,52 @@ import {
 } from "@pa/engine";
 import type { Skill } from "@pa/analysis";
 import {
+  allAtOneLength,
   ANALYSIS_RULES,
-  ASSEMBLY_RULES,
-  CORRECT_ASSEMBLY,
-  expectedAnswers,
-  plotsTSquaredAgainstL,
   asReading,
   assembled,
+  type Assembly,
+  ASSEMBLY_RULES,
+  type AssemblyCommand,
   assemblyProjection,
   benchPeriod,
   bobAngle,
   carriedBy,
+  CORRECT_ASSEMBLY,
   countedFromOne,
   decideAssembly,
   EMPTY_ASSEMBLY,
-  LENGTHS,
+  expectedAnswers,
   lengthProjection,
-  scenarioProjection,
-  whatIfStart,
-  type PendulumScenario,
+  LENGTHS,
+  liveReadings,
   nextPart,
-  PENDULUM_PARTS,
+  nextReading,
   passTimes,
   PENDULUM_FORMULAS,
   PENDULUM_INSTRUMENTS,
+  PENDULUM_LIVE,
+  PENDULUM_PARTS,
   PENDULUM_PLOT,
   PENDULUM_STANDARD_TABLE,
   PENDULUM_TEMPLATES,
+  type PendulumPart,
+  type PendulumReading,
+  type PendulumScenario,
+  type PendulumSlot,
+  plotsTSquaredAgainstL,
+  READING_PLAN,
   readingsIntoTable,
   readySlots,
   recordedTime,
+  scenarioProjection,
   setLength,
-  nextReading,
-  READING_PLAN,
-  allAtOneLength,
-  tableForReadings,
   simplePendulum,
+  tableForReadings,
+  type Timing,
   TIMING_RULES,
   waitsFor,
-  type Assembly,
-  type AssemblyCommand,
-  type PendulumPart,
-  type PendulumReading,
-  type PendulumSlot,
-  type Timing,
+  whatIfStart,
 } from "@pa/experiments";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 import { ANTICIPATED_EVENT, DEFAULT_ENVIRONMENT } from "@pa/instruments";
@@ -1114,6 +1116,8 @@ export function LabScreen() {
   return (
     <TooltipProvider>
       <LabFrame
+        live={liveReadings(PENDULUM_LIVE, state.readings)}
+        liveSetting={length * 100}
         experimentId={E.id}
         handle={handle}
         audio={audio}

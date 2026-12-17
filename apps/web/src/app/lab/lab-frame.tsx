@@ -36,7 +36,10 @@ import { AssistMenu, HelpLevelSelect, SoundMenu } from "./lab-controls";
 import { percentDone, shownNeighbour, shownSteps } from "./lab-steps";
 import { PracticalSwitch, ShareLink } from "./lab-switch";
 import { Rail, StepStrip } from "./parts";
+import type { LiveReadings } from "@pa/experiments";
+
 import { HelpMenu } from "./help-menu";
+import { LiveTileRow, spokenNote, WhatChanged } from "./live-tiles";
 import { hasStepTour, loadStepTour } from "./step-tours";
 import { UncertaintySwitch } from "./uncertainty-switch";
 import type { useAudio } from "./use-audio";
@@ -107,6 +110,8 @@ export function LabFrame({
   stepOpen,
   review,
   countAlong = false,
+  live,
+  liveSetting,
 }: {
   experimentId: string;
   handle: AttemptHandle;
@@ -146,6 +151,10 @@ export function LabFrame({
   review?: { href: string; open: boolean };
   /** Whether the sound menu offers the count-along. */
   countAlong?: boolean;
+  /** The student's own readings for the live tiles and What changed (LiveTiles board). */
+  live?: LiveReadings;
+  /** The quantity the student sets, as it is on the bench now, in the first tile's unit. */
+  liveSetting?: number;
 }) {
   const router = useRouter();
   const state = handle.state;
@@ -192,6 +201,16 @@ export function LabFrame({
     // Said once per step: a new line for the same step (a reading taken) is not said again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, soundOn, say]);
+
+  // What changed, said once for each new reading (LiveTiles board).
+  const liveSaid = useRef(live?.count ?? 0);
+  useEffect(() => {
+    if (!live || live.count <= liveSaid.current) return;
+    liveSaid.current = live.count;
+    const note = spokenNote(live);
+    if (soundOn && note) say(note, "correction");
+  }, [live, soundOn, say]);
+  const showLive = !examMode && step === "measure" && live !== undefined && live.tiles.length > 0;
 
   // Every correction the coach raises, said once at each level it reaches.
   const spoken = useRef(new Set<string>());
@@ -434,8 +453,17 @@ export function LabFrame({
           </div>
 
           <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-            <div data-tour="bench" className="flex min-h-0 min-w-0 flex-1 flex-col md:flex-row">
-              {main}
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+              {showLive && (
+                <LiveTileRow
+                  experiment={experimentId}
+                  live={live}
+                  {...(liveSetting === undefined ? {} : { setting: liveSetting })}
+                />
+              )}
+              <div data-tour="bench" className="flex min-h-0 min-w-0 flex-1 flex-col md:flex-row">
+                {main}
+              </div>
             </div>
             <aside
               data-tour="coach"
@@ -473,6 +501,13 @@ export function LabFrame({
                     </Button>
                   )}
                   {instructions}
+                  {showLive && (
+                    <WhatChanged
+                      experiment={experimentId}
+                      live={live}
+                      {...(liveSetting === undefined ? {} : { setting: liveSetting })}
+                    />
+                  )}
                   {/* Fix the experiment (FixExperiment board): offered at the end of Analyse in
                       every practical, never in an exam. */}
                   {!examMode && state.step === "analyse" && (
