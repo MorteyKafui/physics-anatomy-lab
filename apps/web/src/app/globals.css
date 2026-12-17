@@ -5,3 +5,44 @@
 @import "tailwindcss";
 @import "@pa/ui/styles.css";
 @import "@pa/apparatus/figure.css";
+
+/*
+ * A fill that rises from the bottom edge on hover and on keyboard focus (the landing page's calls
+ * to action). Plain CSS, so the landing page loads no animation library (ADR 0045) and the shell's
+ * JavaScript budget is untouched. Each button names its fill and its text colour, from the tokens:
+ *   pa-rise [--pa-rise-fill:var(--pa-fg)] [--pa-rise-text:var(--pa-ink-950)]
+ */
+.pa-rise {
+  position: relative;
+  cursor: pointer;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pa-rise::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--pa-rise-fill);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pa-rise:hover,
+.pa-rise:focus-visible {
+  color: var(--pa-rise-text);
+  border-color: var(--pa-rise-fill);
+}
+.pa-rise:hover::before,
+.pa-rise:focus-visible::before {
+  transform: scaleY(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pa-rise,
+  .pa-rise::before {
+    transition-duration: 1ms;
+  }
+}

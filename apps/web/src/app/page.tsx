@@ -82,14 +82,14 @@ export default function Home() {
               <Link
                 prefetch={false}
                 href="/experiments"
-                className={`bg-[var(--pa-accent)] px-[26px] py-4 text-[17px] font-semibold text-[var(--pa-ink-950)] no-underline ${focus}`}
+                className={`pa-rise bg-[var(--pa-accent)] px-[26px] py-4 text-[17px] font-semibold text-[var(--pa-ink-950)] no-underline [--pa-rise-fill:var(--pa-fg)] [--pa-rise-text:var(--pa-ink-950)] ${focus}`}
               >
                 {t("landing.hero.practicals")}
               </Link>
               <Link
                 prefetch={false}
                 href={SIMULATIONS_HREF}
-                className={`border border-[var(--pa-dash-quiet)] bg-[color-mix(in_srgb,var(--pa-ink-950)_85%,transparent)] px-6 py-[15px] text-[17px] font-medium text-[var(--pa-text)] no-underline ${focus}`}
+                className={`pa-rise border border-[var(--pa-dash-quiet)] bg-[color-mix(in_srgb,var(--pa-ink-950)_85%,transparent)] px-6 py-[15px] text-[17px] font-medium text-[var(--pa-text)] no-underline [--pa-rise-fill:var(--pa-topic-waves)] [--pa-rise-text:var(--pa-ink-950)] ${focus}`}
               >
                 {t("landing.hero.explore")}
               </Link>
@@ -188,14 +188,14 @@ export default function Home() {
                 <Link
                   prefetch={false}
                   href="/experiments"
-                  className={`bg-[var(--pa-accent)] px-[26px] py-4 text-[17px] font-semibold text-[var(--pa-ink-950)] no-underline ${focus}`}
+                  className={`pa-rise bg-[var(--pa-accent)] px-[26px] py-4 text-[17px] font-semibold text-[var(--pa-ink-950)] no-underline [--pa-rise-fill:var(--pa-on-paper)] [--pa-rise-text:var(--pa-paper)] ${focus}`}
                 >
                   {t("landing.hero.practicals")}
                 </Link>
                 <Link
                   prefetch={false}
                   href={SIMULATIONS_HREF}
-                  className={`border border-[var(--pa-on-paper)] px-6 py-[15px] text-[17px] font-medium text-[var(--pa-on-paper)] no-underline ${focus}`}
+                  className={`pa-rise border border-[var(--pa-on-paper)] px-6 py-[15px] text-[17px] font-medium text-[var(--pa-on-paper)] no-underline [--pa-rise-fill:var(--pa-accent)] [--pa-rise-text:var(--pa-ink-950)] ${focus}`}
                 >
                   {t("landing.hero.explore")}
                 </Link>
