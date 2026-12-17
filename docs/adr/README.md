@@ -55,3 +55,4 @@ One record per lasting decision. They mirror the decision log kept during planni
 | [0048](./0048-anonymous-usage-counts.md)                   | Anonymous usage counts, with an id that changes every day            | 2026-11-26 |
 | [0049](./0049-simulations-beside-practicals.md)            | Simulations: a second area beside the practicals                     | 2026-11-26 |
 | [0050](./0050-web-practicals-and-simulations-only.md)      | The web practicals and simulations only: no admin, classes or API    | 2026-12-10 |
+| [0051](./0051-offline-pack-budget-3-25-mb.md)              | The offline pack's budget is 3.25 MB                                 | 2026-12-17 |
