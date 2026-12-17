@@ -37,6 +37,9 @@ const AZIMUTH = 58;
 const ELEVATION = 20;
 
 const BASE = { x: -90, y: -26, w: 172, d: 54, r: 6 };
+// The lab bench the stand stands on: an iroko top, as under the sonometer and the flask.
+const BENCH = { x: -114, y: -46, w: 220, d: 98, r: 3 };
+const BENCH_H = 16;
 const BASE_H = 9;
 const FOOT_H = 3;
 
@@ -94,7 +97,7 @@ const PRONG = (f) => 30 * Math.sqrt(512 / f);
 // ---------------------------------------------------------------------------------------------
 const P = k.fitProjection(
   [
-    ...k.boxCorners(BASE, -BASE_H - FOOT_H, 0),
+    ...k.boxCorners(BENCH, -BASE_H - FOOT_H - BENCH_H, -BASE_H - FOOT_H),
     [ROD1[0], ROD1[1], ROD1_TOP + 2],
     [FORK_BEND_X + PRONG(256) + 4, 0, FORK_Z + 4],
     [RES[0] - RES_R, 0, LEVEL(L_RANGE[0]) - RES_WATER + RES_BODY],
@@ -127,6 +130,20 @@ const put = (part, ref, svg, { shapes = [], bias = 0, name, move } = {}) =>
 
 // ---------------------------------------------------------------------------------------------
 // Parts.
+
+function bench() {
+  const z0 = -BASE_H - FOOT_H - BENCH_H;
+  const top = k.slabOf(BENCH, z0, BENCH_H, P, 3, 1.2);
+  const seams = [-60, 0, 60]
+    .map((x) => k.lineOnTop([x, BENCH.y], [x, BENCH.y + BENCH.d], -BASE_H - FOOT_H, P))
+    .join("");
+  record(A.slab(BENCH, z0, BENCH_H, { name: "stand.bench", ground: true }, 3));
+  return (
+    `<path class="iso-halo" d="${k.haloOf(BENCH, z0, BENCH_H, P)}"/>` +
+    S(top, { tone: "lo", inner: Ln(k.sideSeam(BENCH, z0 + 10, P, 3), { tone: "faint" }) }) +
+    Ln(seams, { tone: "faint" })
+  );
+}
 
 function base() {
   const back = [`<path class="iso-halo" d="${k.haloOf(BASE, -BASE_H - FOOT_H, BASE_H, P)}"/>`];
@@ -653,6 +670,7 @@ function pad() {
 // ---------------------------------------------------------------------------------------------
 // Assemble.
 
+const benchTop = bench();
 const back = base();
 const RES_BOSS_Z = LEVEL(L_START) - RES_WATER + RES_RING_S - 1.2;
 rod(
@@ -687,6 +705,22 @@ A.settle(R, P);
 R.items.sort((a, b) => a.key - b.key);
 A.auditOrExit(R, P);
 
+// Each piece's real material (packages/ui materials.css): a cast-iron stand with chrome rods,
+// aluminium clamps with cork pads, a steel fork, a boxwood rule, a black rubber pad and hose,
+// and clear glass with the water seen through it.
+const materialOf = (name) => {
+  if (/glass|vessel|nipple/.test(name)) return "glass";
+  if (/\.boss/.test(name) || name === "rule.foot") return "cast-iron";
+  if (/rod|collar|\.arm/.test(name)) return "chrome";
+  if (/cork/.test(name)) return "cork";
+  if (/clamp|clip/.test(name)) return "aluminium";
+  if (/ring/.test(name)) return "black-iron";
+  if (name === "rule.body") return "rule";
+  if (name === "pad.rubber" || name === "reservoir.hose") return "black-plastic";
+  if (/^fork\./.test(name)) return "steel";
+  return null;
+};
+
 const PART_OF = {
   stand: "stand",
   tube: "tube",
@@ -703,7 +737,7 @@ const items = [
 ]
   .map(
     (item) =>
-      `<g class="it" data-piece="${PART_OF[item.piece] ?? item.piece}"${item.piece === "reservoir" && item.name !== "reservoir.hose" ? ' data-move="reservoir"' : ""}>${item.svg}</g>`,
+      `<g class="it" data-piece="${PART_OF[item.piece] ?? item.piece}"${materialOf(item.name) ? ` data-material="${materialOf(item.name)}"` : ""}${item.piece === "reservoir" && item.name !== "reservoir.hose" ? ' data-move="reservoir"' : ""}>${item.svg}</g>`,
   )
   .join("");
 
@@ -714,7 +748,15 @@ const fit = M.resonanceLengths(MODEL_TUBE, FORK_START);
 const LABEL =
   "A resonance tube: a glass tube 1 m long clamped upright to a retort stand with a heavy base, with a metre rule beside it reading down from the mouth. Rubber tubing joins the foot of the tube to a glass reservoir held in a ring on a second rod; raising the reservoir raises the water in the tube. A tuning fork is clamped over the mouth, a rubber pad lies on the base and a thermometer hangs between the rods. Inside the tube, the air column's standing wave is drawn over the glass: a displacement node at the water and an antinode just above the mouth.";
 
-const svg = k.figureSvg({ width: W, height: H, label: LABEL, body: [back, items] });
+const svg = k.figureSvg({
+  width: W,
+  height: H,
+  label: LABEL,
+  body: [
+    `<g data-material="bench-wood">${benchTop}</g><g data-material="cast-iron">${back}</g>`,
+    items,
+  ],
+});
 
 // The forks and their decay are shared with the sonometer: inline those beside the tube's model.
 const sonometer = stripTypeScriptTypes(readFileSync(SONOMETER, "utf8"));
@@ -832,21 +874,6 @@ if (process.argv.includes("--module")) {
   const round = (v) => (typeof v === "number" ? Math.round(v * 1e6) / 1e6 : v);
   const tipAt = (L) => LEVEL(L) - RES_WATER;
   const highest = tipAt(L_RANGE[0]);
-  // Each piece's real material (packages/ui materials.css): a cast-iron stand with chrome rods,
-  // aluminium clamps with cork pads, a steel fork, a boxwood rule, a black rubber pad and hose,
-  // and clear glass with the water seen through it.
-  const materialOf = (name) => {
-    if (/glass|vessel|nipple/.test(name)) return "glass";
-    if (/\.boss/.test(name) || name === "rule.foot") return "cast-iron";
-    if (/rod|collar|\.arm/.test(name)) return "chrome";
-    if (/cork/.test(name)) return "cork";
-    if (/clamp|clip/.test(name)) return "aluminium";
-    if (/ring/.test(name)) return "black-iron";
-    if (name === "rule.body") return "rule";
-    if (name === "pad.rubber" || name === "reservoir.hose") return "black-plastic";
-    if (/^fork\./.test(name)) return "steel";
-    return null;
-  };
   const live = (item) => {
     if (item.svg.startsWith('<g data-live="rod-lo">'))
       return `<g data-live="rod-lo" clip-path="url(#rt-clip-lo)">${rodSvg(ROD2[0], ROD2[1], 6, ROD2_TOP, false)}</g>`;
@@ -874,7 +901,10 @@ if (process.argv.includes("--module")) {
     height: H,
     label: LABEL,
     className: "rt-svg",
-    body: [defs, `<g class="rt-rig"><g data-material="cast-iron">${back}</g>${moduleItems}</g>`],
+    body: [
+      defs,
+      `<g class="rt-rig"><g data-material="bench-wood">${benchTop}</g><g data-material="cast-iron">${back}</g>${moduleItems}</g>`,
+    ],
   });
   // The forks the live page offers, each drawn once, prongs at rest.
   const forks = Object.fromEntries(TUNING_FORKS.map((f) => [String(f), compactSvg(forkSvg(f, 0))]));
