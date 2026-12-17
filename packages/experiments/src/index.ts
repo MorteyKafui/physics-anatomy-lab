@@ -525,3 +525,21 @@ export type {
 } from "./fix-the-experiment";
 export { FIX_MIN_QUESTIONS, FIX_PRACTICALS, fixQuestionsFor } from "./fix-questions";
 export { FIX_WIDE_SWING_DEG } from "./fix-pendulum";
+export {
+  LENS_WHAT_IF,
+  OHMS_LAW_WHAT_IF,
+  PINS_WHAT_IF,
+  SOLID_WHAT_IF,
+  WATER_WHAT_IF,
+  WHAT_IF_MODELS,
+  whatIfModelFor,
+} from "./what-if";
+export type {
+  WhatIfChoice,
+  WhatIfControl,
+  WhatIfModel,
+  WhatIfNote,
+  WhatIfQuantity,
+  WhatIfSet,
+  WhatIfSlider,
+} from "./what-if";
