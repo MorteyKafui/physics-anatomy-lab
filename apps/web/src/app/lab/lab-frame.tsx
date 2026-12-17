@@ -261,12 +261,13 @@ export function LabFrame({
         coachOn={!examMode}
         place="rail"
         onTour={openTour}
+        fixHref={`/lab/${experimentId}/fix`}
         {...(stepTourOn
           ? { onStepTour: openStepTour, stepName: t(`lab.steps.${state.step}`) }
           : {})}
       />
     ),
-    [showHint, examMode, openTour, stepTourOn, openStepTour, state.step],
+    [showHint, examMode, openTour, stepTourOn, openStepTour, state.step, experimentId],
   );
   const steps = useMemo(() => shownSteps(experimentId), [experimentId]);
   const defaultOpen = useCallback(
@@ -449,6 +450,21 @@ export function LabFrame({
                     </Button>
                   )}
                   {instructions}
+                  {/* Fix the experiment (FixExperiment board): offered at the end of Analyse in
+                      every practical, never in an exam. */}
+                  {!examMode && state.step === "analyse" && (
+                    <div className="flex flex-col gap-2 border border-border bg-background p-3.5">
+                      <span className="font-semibold">{t("lab.fix.title")}</span>
+                      <span className="text-sm text-soft">{t("lab.fix.text")}</span>
+                      <Button
+                        variant="outline"
+                        className="self-start"
+                        render={<Link prefetch={false} href={`/lab/${experimentId}/fix`} />}
+                      >
+                        {t("lab.fix.start")}
+                      </Button>
+                    </div>
+                  )}
                 </TabsContent>
                 <TabsContent value="explanation" className="flex flex-col gap-3.5 p-5">
                   {explanation}
@@ -597,6 +613,7 @@ const FrameHeader = memo(function FrameHeader({
         onHint={onHint}
         coachOn={coachIsOn(state)}
         place="header"
+        fixHref={`/lab/${experimentId}/fix`}
         {...(onTour ? { onTour } : {})}
         {...(onStepTour ? { onStepTour, stepName: t(`lab.steps.${state.step}`) } : {})}
       />

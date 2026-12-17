@@ -524,3 +524,4 @@ export type {
   FixVerdict,
 } from "./fix-the-experiment";
 export { FIX_MIN_QUESTIONS, FIX_PRACTICALS, fixQuestionsFor } from "./fix-questions";
+export { FIX_WIDE_SWING_DEG } from "./fix-pendulum";

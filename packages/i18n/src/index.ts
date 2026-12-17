@@ -17,6 +17,7 @@ import type { enGBMixturesShelf } from "./en-GB-mixtures-shelf";
 import type { enGBOhmsLaw } from "./en-GB-ohms-law";
 import type { enGBOhmsLawPages } from "./en-GB-ohms-law-pages";
 import type { enGBWhatIf } from "./en-GB-what-if";
+import type { enGBFix } from "./en-GB-fix";
 import type { enGBSimulations } from "./en-GB-simulations";
 import type { enGBTours } from "./en-GB-tours";
 
@@ -42,6 +43,7 @@ export type MessageKey =
   | keyof typeof enGBMethodOfMixturesLater
   | keyof typeof enGBMethodOfMixturesSolidLater
   | keyof typeof enGBWhatIf
+  | keyof typeof enGBFix
   | keyof typeof enGBLanding
   | keyof typeof enGBCatalogue
   | keyof typeof enGBPeople
