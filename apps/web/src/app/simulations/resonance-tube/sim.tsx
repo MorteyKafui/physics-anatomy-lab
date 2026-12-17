@@ -24,7 +24,8 @@ import {
 const one = (v: number) => v.toFixed(1);
 const cm = (m: number) => (m * 100).toFixed(1);
 const forkLabel = (f: number) => String(f);
-const dbText = (db: number) => (db > -0.5 ? "0" : Number.isFinite(db) ? db.toFixed(0) : "−∞").replace("-", "−");
+const dbText = (db: number) =>
+  (db > -0.5 ? "0" : Number.isFinite(db) ? db.toFixed(0) : "−∞").replace("-", "−");
 
 /** Run `work` once the browser has painted the next frame; returns a cancel. */
 function afterPaint(work: () => void) {
@@ -226,10 +227,15 @@ export const RESONANCE_TUBE: Simulation<TubeState> = {
     {
       id: "first",
       text: t("rt.try.first"),
-      found: (s) => s.fork === 512 && readingsOf(s).resonance === 1,
+      found: (s) => s.fork === 256 && readingsOf(s).resonance === 1,
       why: (s) => {
-        const r = readingsOf(s);
-        return t("rt.try.first.why", { l: one(s.airColumn), quarter: cm(r.lambda / 4) });
+        const low = readingsOf({ ...s, fork: 256 });
+        const high = readingsOf({ ...s, fork: 512 });
+        return t("rt.try.first.why", {
+          low: cm(low.l1 ?? Number.NaN),
+          high: cm(high.l1 ?? Number.NaN),
+          e: cm(low.e),
+        });
       },
     },
     {
@@ -238,10 +244,9 @@ export const RESONANCE_TUBE: Simulation<TubeState> = {
       found: (s) => readingsOf(s).resonance === 2,
       why: (s) => {
         const r = readingsOf(s);
-        const l1 = r.l1 ?? Number.NaN;
         return t("rt.try.second.why", {
-          l2: one(s.airColumn),
-          three: cm(3 * l1),
+          l2: cm(r.l2 ?? Number.NaN),
+          three: cm(3 * (r.l1 ?? Number.NaN)),
           e: cm(r.e),
           v: one(speedFromTwo(s) ?? Number.NaN),
         });
@@ -263,11 +268,13 @@ export const RESONANCE_TUBE: Simulation<TubeState> = {
         );
       },
       why: (s) => {
-        const v0 = readingsOf({ ...s, temperature: s.temperature - 10 }).speed;
+        const cool = readingsOf({ ...s, temperature: s.temperature - 10 });
+        const warm = readingsOf(s);
         return t("rt.try.warm.why", {
-          v0: one(v0),
-          v1: one(readingsOf(s).speed),
-          l: one(s.airColumn),
+          v0: one(cool.speed),
+          v1: one(warm.speed),
+          a: cm(cool.l1 ?? Number.NaN),
+          b: cm(warm.l1 ?? Number.NaN),
         });
       },
     },

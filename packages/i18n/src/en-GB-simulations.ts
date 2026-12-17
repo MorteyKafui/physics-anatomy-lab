@@ -258,16 +258,16 @@ export const enGBSimulations = {
   "rt.graph.label":
     "Loudness against the air column's length L for the {f} hertz fork, peaking at {peaks} centimetres; the current point is at L = {x} centimetres, loudness {y}",
   "rt.try.first":
-    "With the 512 Hz fork, find the first resonance. Strike the fork and move the water until the tube booms.",
+    "Choose the 256 Hz fork and find its first resonance. Is it twice as far down as the 512 Hz fork's?",
   "rt.try.first.why":
-    "At L = {l} cm the air column, with the end correction, is a quarter of a wavelength: L₁ + e = λ/4 = {quarter} cm.",
-  "rt.try.second": "Now find the second resonance. Is it three times the first?",
+    "L₁ = {low} cm for 256 Hz and {high} cm for 512 Hz: not quite twice, because L₁ + e, not L₁, is a quarter of a wavelength, and e = {e} cm.",
+  "rt.try.second": "Now find the second resonance for a fork. Is it three times the first?",
   "rt.try.second.why":
     "L₂ = {l2} cm, not 3 × L₁ = {three} cm, because e = {e} cm counts in each. L₂ − L₁ = λ/2 has no e in it: v = 2f(L₂ − L₁) = {v} m/s.",
   "rt.try.warm":
     "Find a resonance, then warm the room by 10 °C or more. Where is the same resonance now?",
   "rt.try.warm.why":
-    "Sound is faster in warmer air ({v0} m/s, now {v1} m/s), so each wavelength is longer and the resonance moves down the tube, to L = {l} cm.",
+    "Sound is faster in warmer air ({v0} m/s, now {v1} m/s), so each wavelength is longer and the resonances move down the tube: L₁ from {a} cm to {b} cm.",
   "rt.why":
     "The fork sends sound down the tube. It reflects off the water and meets itself. When the column fits an odd number of quarter wavelengths, with the water a node and an antinode just above the mouth, the reflected wave keeps adding to the fork's: the air column resonates and the sound swells. The antinode sits about 0.6r above the mouth: that is the end correction.",
   "rt.figure.label":

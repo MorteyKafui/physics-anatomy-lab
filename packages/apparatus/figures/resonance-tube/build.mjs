@@ -832,9 +832,10 @@ if (process.argv.includes("--module")) {
   const tipAt = (L) => LEVEL(L) - RES_WATER;
   const highest = tipAt(L_RANGE[0]);
   // Each piece's real material (packages/ui materials.css): a cast-iron stand with chrome rods,
-  // aluminium clamps with cork pads, a steel fork, a boxwood rule and a black rubber pad. Glass
-  // keeps its own colours.
+  // aluminium clamps with cork pads, a steel fork, a boxwood rule, a black rubber pad and hose,
+  // and clear glass with the water seen through it.
   const materialOf = (name) => {
+    if (/glass|vessel|nipple/.test(name)) return "glass";
     if (/\.boss/.test(name) || name === "rule.foot") return "cast-iron";
     if (/rod|collar|\.arm/.test(name)) return "chrome";
     if (/cork/.test(name)) return "cork";

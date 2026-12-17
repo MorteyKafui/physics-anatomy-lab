@@ -14,17 +14,50 @@
 .iso[data-theme="light"] {
   --rt-void: #8f8f8a;
 }
-:root:not([data-colour="line"]) .iso {
-  /* Real colour: lab water, a faint blue through the glass. */
-  --rt-water: color-mix(in srgb, #3d6f8f 55%, var(--anatomy-paper));
-  --rt-water-top: color-mix(in srgb, #6d9cbb 60%, var(--anatomy-paper));
+/* Real colour (packages/ui materials.css; the practicals' glassware): clear glass, tinted as glass
+   looks through its edge, with the lab water seen through it. The line drawing keeps the kit's
+   greys. */
+:root:not([data-colour="line"]) .rt-svg {
+  & .rt-glass {
+    fill: #cfe3df;
+    fill-opacity: 0.16;
+  }
+  & .rt-bore {
+    fill: #cfe3df;
+    fill-opacity: 0.06;
+  }
+  & .rt-glassy :is(.iso-fill, .iso-top, .iso-shade) {
+    fill: #cfe3df;
+    fill-opacity: 0.32;
+  }
+  & .rt-glass-edge {
+    stroke: #8fb3ad;
+  }
+  & .rt-shine {
+    fill: #ffffff;
+    opacity: 0.22;
+  }
+  & .rt-shine-soft {
+    opacity: 0.1;
+  }
+  & .rt-water {
+    fill: var(--pa-figure-water);
+    fill-opacity: 0.55;
+  }
+  & .rt-water-top {
+    fill: var(--pa-figure-water);
+    fill-opacity: 0.8;
+  }
+  & .rt-mercury {
+    stroke: #c8372d;
+  }
 }
 
 .rt-stage {
   position: relative;
   outline: none;
   cursor: ns-resize;
-  touch-action: pan-x;
+  touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -35,6 +68,16 @@
   display: block;
   width: 100%;
   height: auto;
+}
+/* A tall figure: held to the screen's height, so the time controls and the graph stay in view
+   beside it on a computer. On a phone it takes the width, as every figure does. */
+@media (min-width: 641px) {
+  .rt-stage {
+    height: min(66vh, 680px);
+    width: auto;
+    max-width: 100%;
+    margin-inline: auto;
+  }
 }
 
 .rt-glass {
@@ -66,9 +109,6 @@
 }
 .rt-mercury {
   stroke-width: 1.1;
-}
-:root:not([data-colour="line"]) .rt-mercury {
-  stroke: #c8372d;
 }
 
 /* The hidden physics, in the waves colour, so it reads over glass and water alike. */

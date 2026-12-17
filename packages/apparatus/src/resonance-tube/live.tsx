@@ -22,7 +22,14 @@ import {
 } from "@pa/physics";
 import { useEffect, useRef } from "react";
 
-import { iso, pathOf, translateAlong, type Flat, type Point3, type Projection } from "../sonometer/project";
+import {
+  iso,
+  pathOf,
+  translateAlong,
+  type Flat,
+  type Point3,
+  type Projection,
+} from "../sonometer/project";
 import { RESONANCE_TUBE_FORKS, RESONANCE_TUBE_LAYOUT as L, RESONANCE_TUBE_SVG } from "./art";
 
 export interface ResonanceTubeLayers {
@@ -198,7 +205,15 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
     overlay.setAttribute("aria-hidden", "true");
     svg.appendChild(overlay);
     const S = live.current;
-    const drawn = { water: "", wave: "", sound: "", overlay: "", tip: Number.NaN, fork: -1, t: -1e9 };
+    const drawn = {
+      water: "",
+      wave: "",
+      sound: "",
+      overlay: "",
+      tip: Number.NaN,
+      fork: -1,
+      t: -1e9,
+    };
     let prongs: SVGGElement[] = [];
 
     const drawFork = (f: number) => {
@@ -221,10 +236,10 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
       const [rx, ry] = L.rod2;
       const boss = L.resBossZ + dz;
       const big = L.height + 4000;
-      clipLo?.setAttribute("y", (at3([rx, ry, boss - 6])[1]).toFixed(2));
+      clipLo?.setAttribute("y", at3([rx, ry, boss - 6])[1].toFixed(2));
       clipHi?.setAttribute("y", (at3([rx, ry, boss + 6])[1] - big).toFixed(2));
       const [hx, hy] = L.reservoir;
-      clipHose?.setAttribute("y", (at3([hx, hy, tip + L.resTipLift])[1]).toFixed(2));
+      clipHose?.setAttribute("y", at3([hx, hy, tip + L.resTipLift])[1].toFixed(2));
     };
 
     const drawWater = (l: number) => {
@@ -339,9 +354,15 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
       }
       if (html !== drawn.wave && wave) wave.innerHTML = drawn.wave = html;
       // The prongs: they swing at the fork's frequency, seen only when time is slowed.
-      const swing = blur || p.still ? 0 : 0.9 * (forkAmplitude(S.clock - S.struck, FORK_TAU) ?? 0) * Math.sin(phase);
+      const swing =
+        blur || p.still
+          ? 0
+          : 0.9 * (forkAmplitude(S.clock - S.struck, FORK_TAU) ?? 0) * Math.sin(phase);
       for (const node of prongs)
-        node.setAttribute("transform", translateAlong(P, [0, 0, Number(node.dataset.prong) * swing]));
+        node.setAttribute(
+          "transform",
+          translateAlong(P, [0, 0, Number(node.dataset.prong) * swing]),
+        );
       // Sound leaving the mouth: rings that spread and fade, as bright as the column is loud.
       let rings = "";
       if (!p.still && amp >= 0.01) {
@@ -353,7 +374,7 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
           if (fade < 0.01) continue;
           const pts: Flat[] = [];
           for (let j = 0; j <= 24; j++) {
-            const a = Math.PI * 1.12 + ((Math.PI * 0.76) * j) / 24;
+            const a = Math.PI * 1.12 + (Math.PI * 0.76 * j) / 24;
             pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a) * 0.86]);
           }
           rings += `<path class="iso-line rt-ring" data-tone="hi" style="opacity:${fade.toFixed(2)}" d="${pathOf(pts)}"/>`;
@@ -423,10 +444,18 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
       { rootMargin: "120px 0px" },
     );
     observer.observe(host);
+    // A touch on the reservoir or the tube moves the water; anywhere else it scrolls the page, so
+    // a phone can still scroll past this tall figure.
+    const grab = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (touch && event.touches.length === 1 && onHandle(touch.clientX)) event.preventDefault();
+    };
+    host.addEventListener("touchstart", grab, { passive: false });
     drawMercury(latest.current.temperatureC);
     render();
     mercuryRef.current = drawMercury;
     return () => {
+      host.removeEventListener("touchstart", grab);
       observer.disconnect();
       cancelAnimationFrame(S.frame);
       S.frame = 0;
@@ -436,7 +465,10 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
 
   // ---------- props that change the drawing ----------
   const { airColumn, fork, temperatureC, rate, paused, layers, still, letters } = props;
-  useEffect(() => kick.current(), [airColumn, fork, temperatureC, rate, paused, layers, still, letters]);
+  useEffect(
+    () => kick.current(),
+    [airColumn, fork, temperatureC, rate, paused, layers, still, letters],
+  );
   useEffect(() => mercuryRef.current(temperatureC), [temperatureC]);
 
   // A strike starts the fork from the pad.
@@ -462,10 +494,25 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
   }, [props.pick]);
 
   // ---------- pointer and keys ----------
-  const drag = useRef<{ id: number; y: number; l: number; moved: boolean } | null>(null);
+  const drag = useRef<{
+    id: number;
+    y: number;
+    l: number;
+    moved: boolean;
+    fixed: boolean;
+  } | null>(null);
   const [lo, hi] = RESONANCE_TUBE_SETUP.reach;
-  const set = (next: number) =>
-    props.onAirColumn(Math.round(clamp(next, lo, hi) * 1000) / 1000);
+  const set = (next: number) => props.onAirColumn(Math.round(clamp(next, lo, hi) * 1000) / 1000);
+  /** Whether a point across the drawing is on the reservoir or the tube (their columns). */
+  const onHandle = (clientX: number) => {
+    const svg = stage.current?.querySelector("svg");
+    if (!svg) return false;
+    const box = svg.getBoundingClientRect();
+    const scale = box.width / L.width;
+    const near = (x: number, y: number, reach: number) =>
+      Math.abs(clientX - (box.left + at3([x, y, 0])[0] * scale)) <= Math.max(14, reach * scale);
+    return near(L.reservoir[0], L.reservoir[1], 26) || near(TX, TY, 16);
+  };
   const perMetre = () => {
     const svg = stage.current?.querySelector("svg");
     if (!svg) return 1;
@@ -487,15 +534,23 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
       aria-valuetext={props.valueText}
       onPointerDown={(event) => {
         if (event.button !== 0) return;
-        drag.current = { id: event.pointerId, y: event.clientY, l: props.airColumn, moved: false };
-        event.currentTarget.setPointerCapture(event.pointerId);
+        // A touch away from the reservoir and the tube scrolls the page (see above), or strikes.
+        const fixed = event.pointerType === "touch" && !onHandle(event.clientX);
+        drag.current = {
+          id: event.pointerId,
+          y: event.clientY,
+          l: props.airColumn,
+          moved: false,
+          fixed,
+        };
+        if (!fixed) event.currentTarget.setPointerCapture(event.pointerId);
       }}
       onPointerMove={(event) => {
         const d = drag.current;
         if (!d || d.id !== event.pointerId) return;
         if (Math.abs(event.clientY - d.y) > 4) d.moved = true;
         // Dragging up raises the reservoir and the water with it: a shorter air column.
-        if (d.moved) set(d.l - (d.y - event.clientY) / perMetre());
+        if (d.moved && !d.fixed) set(d.l - (d.y - event.clientY) / perMetre());
       }}
       onPointerUp={(event) => {
         const d = drag.current;
@@ -509,7 +564,8 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
         const step = event.shiftKey ? 0.01 : 0.001;
         // Up raises the water (a shorter column), as the drawing shows it.
         if (event.key === "ArrowUp" || event.key === "ArrowRight") set(props.airColumn - step);
-        else if (event.key === "ArrowDown" || event.key === "ArrowLeft") set(props.airColumn + step);
+        else if (event.key === "ArrowDown" || event.key === "ArrowLeft")
+          set(props.airColumn + step);
         else if (event.key === "PageUp") set(props.airColumn - 0.01);
         else if (event.key === "PageDown") set(props.airColumn + 0.01);
         else if (event.key === "Home") set(lo);
