@@ -1,6 +1,7 @@
 # 0051. The offline pack's budget is 3.25 MB
 
-- Status: accepted (Mortey, 2026-12-17, in chat)
+- Status: superseded by [0052](./0052-offline-pack-budget-3-5-mb.md) (2026-12-17); accepted by
+  Mortey, 2026-12-17, in chat
 - Date: 2026-12-17
 - Changes: the master plan's "Performance budgets" row "Offline pack per experiment: 3 MB or
   less", enforced for the whole site by `e2e/tests/performance.spec.ts`
