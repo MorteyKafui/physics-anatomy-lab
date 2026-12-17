@@ -29,6 +29,7 @@ import {
   tipsOffAxis,
   type PinsExamFacts,
   type PinsReading,
+  PINS_PROCEDURE_RULES,
 } from "@pa/experiments";
 
 import { graphColumnsFor, graphView } from "../../graph-sheet";
@@ -40,7 +41,7 @@ const SEVERE = new Set(["error", "warning"]);
  * What the two-pin rubric looks at, from the run as it was handed in. In an exam the coach is off
  * and the help level is "on my own", so the table, graph and answers are the candidate's own.
  */
-export function pinsExamFacts(attempt: Attempt, events: readonly LabEvent[]): PinsExamFacts {
+export function pinsRun(attempt: Attempt, events: readonly LabEvent[]) {
   const state = replay(coachProjection, attempt, events);
   const bench = replay(pinsBenchProjection, attempt, events);
   const readings = state.readings
@@ -97,7 +98,7 @@ export function pinsExamFacts(attempt: Attempt, events: readonly LabEvent[]): Pi
   // The tips as the bench stands, and in every reading taken.
   const benchTips = Math.abs(bench.objectTip) < 0.0005 && Math.abs(bench.pinTip) < 0.0005;
 
-  return {
+  const facts: PinsExamFacts = {
     tipsLevel: benchTips && tipsOffAxis.check(procedure).length === 0,
     eyeOnAxis: eyeOffAxis.check(procedure).length === 0,
     distances: new Set(readings.map((r) => r.x)).size,
@@ -117,4 +118,14 @@ export function pinsExamFacts(attempt: Attempt, events: readonly LabEvent[]): Pi
     analysis,
     precautions: precautions.split("\n").filter((l) => l.trim() !== "").length,
   };
+  // Review (FixExperiment board) shows the same run: its answers, what they should be, and
+  // the mistakes in how the readings were taken.
+  const procedure_ = runRules(PINS_PROCEDURE_RULES, procedure).filter((f) =>
+    SEVERE.has(f.severity),
+  );
+  return { facts, answers, expected, procedure: procedure_ };
 }
+
+/** What the rubric looks at, from the run as it was handed in. */
+export const pinsExamFacts = (attempt: Attempt, events: readonly LabEvent[]): PinsExamFacts =>
+  pinsRun(attempt, events).facts;

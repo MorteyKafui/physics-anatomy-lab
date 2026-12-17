@@ -26,6 +26,7 @@ import {
   readBeforePeak,
   type MixturesExamFacts,
   type MixturesReading,
+  MIXTURES_PROCEDURE_RULES,
 } from "@pa/experiments";
 
 import { graphColumnsFor, graphView } from "../../graph-sheet";
@@ -37,10 +38,7 @@ const SEVERE = new Set(["error", "warning"]);
  * What the mixtures rubric looks at, from the run as it was handed in. In an exam the coach is
  * off and the help level is "on my own", so the table, graph and answers are the candidate's own.
  */
-export function mixturesExamFacts(
-  attempt: Attempt,
-  events: readonly LabEvent[],
-): MixturesExamFacts {
+export function mixturesRun(attempt: Attempt, events: readonly LabEvent[]) {
   const state = replay(coachProjection, attempt, events);
   const readings = state.readings
     .map(asMixturesReading)
@@ -92,7 +90,7 @@ export function mixturesExamFacts(
   const report = mixturesReport(attempt, events);
   const precautions = report.sections.find((s) => s.id === "precautions")?.text ?? "";
 
-  return {
+  const facts: MixturesExamFacts = {
     covered: readings.length > 0 && readings.every((r) => r.covered),
     stirred: readings.length > 0 && readings.every((r) => r.stirring),
     volumes: new Set(readings.map((r) => r.volume)).size,
@@ -113,4 +111,16 @@ export function mixturesExamFacts(
     analysis,
     precautions: precautions.split("\n").filter((l) => l.trim() !== "").length,
   };
+  // Review (FixExperiment board) shows the same run: its answers, what they should be, and
+  // the mistakes in how the readings were taken.
+  const procedure_ = runRules(MIXTURES_PROCEDURE_RULES, { readings }).filter((f) =>
+    SEVERE.has(f.severity),
+  );
+  return { facts, answers, expected, procedure: procedure_ };
 }
+
+/** What the rubric looks at, from the run as it was handed in. */
+export const mixturesExamFacts = (
+  attempt: Attempt,
+  events: readonly LabEvent[],
+): MixturesExamFacts => mixturesRun(attempt, events).facts;

@@ -152,6 +152,17 @@ export function LabFrame({
   const [tab, setTab] = useState("instructions");
   const showHint = useCallback(() => setTab("tips"), []);
   const examMode = handle.attempt.mode === "exam";
+  // Review after Analyse (FixExperiment board): every practical has one. A practical may give its
+  // own; otherwise it opens once Analyse is done, never in an exam or a what-if run.
+  const analysed = state.completed.includes("analyse");
+  const reviewLink = useMemo(
+    () =>
+      review ?? {
+        href: `/lab/${experimentId}/review`,
+        open: analysed && !examMode && handle.attempt.mode !== "what-if",
+      },
+    [review, experimentId, analysed, examMode, handle.attempt.mode],
+  );
 
   // Exam mode: the clock, from the attempt's own events.
   const exam = useMemo(() => replay(examProjection, handle.attempt, handle.events), [handle]);
@@ -504,7 +515,7 @@ export function LabFrame({
             completed={state.completed}
             open={stepOpen ?? defaultOpen}
             onGo={goToStep}
-            {...(review ? { review } : {})}
+            review={reviewLink}
           />
         </div>
       </div>

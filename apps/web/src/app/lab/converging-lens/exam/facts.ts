@@ -30,6 +30,7 @@ import {
   readFromEdge,
   type LensExamFacts,
   type LensReading,
+  LENS_PROCEDURE_RULES,
 } from "@pa/experiments";
 
 import { graphColumnsFor, graphView, lineAcrossAxes } from "../../graph-sheet";
@@ -42,7 +43,7 @@ const SEVERE = new Set(["error", "warning"]);
  * coach is off and the help level is "on my own", so the table, graph and answers are the
  * candidate's own.
  */
-export function lensExamFacts(attempt: Attempt, events: readonly LabEvent[]): LensExamFacts {
+export function lensRun(attempt: Attempt, events: readonly LabEvent[]) {
   const state = replay(coachProjection, attempt, events);
   const readings = state.readings
     .map(asLensReading)
@@ -107,7 +108,7 @@ export function lensExamFacts(attempt: Attempt, events: readonly LabEvent[]): Le
   const report = convergingLensReport(attempt, events);
   const precautions = report.sections.find((s) => s.id === "precautions")?.text ?? "";
 
-  return {
+  const facts: LensExamFacts = {
     coaxial: notCoaxial.check(procedure).length === 0,
     centreMarks: readFromEdge.check(procedure).length === 0,
     distances: new Set(readings.map((r) => r.u)).size,
@@ -128,4 +129,14 @@ export function lensExamFacts(attempt: Attempt, events: readonly LabEvent[]): Le
     analysis,
     precautions: precautions.split("\n").filter((l) => l.trim() !== "").length,
   };
+  // Review (FixExperiment board) shows the same run: its answers, what they should be, and
+  // the mistakes in how the readings were taken.
+  const procedure_ = runRules(LENS_PROCEDURE_RULES, procedure).filter((f) =>
+    SEVERE.has(f.severity),
+  );
+  return { facts, answers, expected, procedure: procedure_ };
 }
+
+/** What the rubric looks at, from the run as it was handed in. */
+export const lensExamFacts = (attempt: Attempt, events: readonly LabEvent[]): LensExamFacts =>
+  lensRun(attempt, events).facts;

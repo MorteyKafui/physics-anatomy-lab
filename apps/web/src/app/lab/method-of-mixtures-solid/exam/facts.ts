@@ -30,6 +30,7 @@ import {
   tabulatedRun,
   type SolidExamFacts,
   type SolidReading,
+  SOLID_PROCEDURE_RULES,
 } from "@pa/experiments";
 
 import { graphColumnsFor, graphView } from "../../graph-sheet";
@@ -41,7 +42,7 @@ const SEVERE = new Set(["error", "warning"]);
  * What the hot-solid rubric looks at, from the run as it was handed in. In an exam the coach is
  * off and the help level is "on my own", so the table, graph and answers are the candidate's own.
  */
-export function solidExamFacts(attempt: Attempt, events: readonly LabEvent[]): SolidExamFacts {
+export function solidRun(attempt: Attempt, events: readonly LabEvent[]) {
   const state = replay(coachProjection, attempt, events);
   const bench = replay(solidProjection, attempt, events);
   const readings = state.readings
@@ -92,7 +93,7 @@ export function solidExamFacts(attempt: Attempt, events: readonly LabEvent[]): S
   const report = solidReport(attempt, events);
   const precautions = report.sections.find((s) => s.id === "precautions")?.text ?? "";
 
-  return {
+  const facts: SolidExamFacts = {
     covered: run?.covered ?? false,
     stirred: run?.stirring ?? false,
     weighed: Object.keys(run ? { solid: 1, empty: 1, filled: 1 } : bench.weighed).length,
@@ -112,4 +113,14 @@ export function solidExamFacts(attempt: Attempt, events: readonly LabEvent[]): S
     analysis,
     precautions: precautions.split("\n").filter((l) => l.trim() !== "").length,
   };
+  // Review (FixExperiment board) shows the same run: its answers, what they should be, and
+  // the mistakes in how the readings were taken.
+  const procedure_ = runRules(SOLID_PROCEDURE_RULES, { readings: handedIn }).filter((f) =>
+    SEVERE.has(f.severity),
+  );
+  return { facts, answers, expected, procedure: procedure_ };
 }
+
+/** What the rubric looks at, from the run as it was handed in. */
+export const solidExamFacts = (attempt: Attempt, events: readonly LabEvent[]): SolidExamFacts =>
+  solidRun(attempt, events).facts;

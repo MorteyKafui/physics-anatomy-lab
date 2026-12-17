@@ -31,6 +31,7 @@ import {
   wiredRight,
   type OhmsLawExamFacts,
   type OhmsLawReading,
+  PROCEDURE_RULES,
 } from "@pa/experiments";
 
 import { graphColumnsFor, graphView } from "../../graph-sheet";
@@ -42,7 +43,7 @@ const SEVERE = new Set(["error", "warning"]);
  * What the Ohm's law rubric looks at, from the run as it was handed in. In an exam the coach is
  * off and the help level is "on my own", so the table, graph and answers are the candidate's own.
  */
-export function ohmsLawExamFacts(attempt: Attempt, events: readonly LabEvent[]): OhmsLawExamFacts {
+export function ohmsLawRun(attempt: Attempt, events: readonly LabEvent[]) {
   const state = replay(coachProjection, attempt, events);
   // On the bench clock, so a pause is not counted as time with the key closed.
   const onBench = eventsOnBenchTime(attempt, events);
@@ -98,7 +99,7 @@ export function ohmsLawExamFacts(attempt: Attempt, events: readonly LabEvent[]):
   const precautions = report.sections.find((s) => s.id === "precautions")?.text ?? "";
   const last = onBench.at(-1)?.at ?? attempt.createdAt;
 
-  return {
+  const facts: OhmsLawExamFacts = {
     wired: wiredRight(bench.leads),
     voltmeterAcross: net("V+") === net("cell+") && net("V-") === net("cell-"),
     positions: new Set(readings.map((r) => r.pj).filter((pj) => pj > 0)).size,
@@ -125,4 +126,16 @@ export function ohmsLawExamFacts(attempt: Attempt, events: readonly LabEvent[]):
     analysis,
     precautions: precautions.split("\n").filter((l) => l.trim() !== "").length,
   };
+  // Review (FixExperiment board) shows the same run: its answers, what they should be, and
+  // the mistakes in how the readings were taken.
+  const procedure_ = runRules(PROCEDURE_RULES, {
+    world: bench.world,
+    keyIntervals: keyIntervalsAt(bench, last),
+    scrapes: bench.scrapes,
+  }).filter((f) => SEVERE.has(f.severity));
+  return { facts, answers, expected, procedure: procedure_ };
 }
+
+/** What the rubric looks at, from the run as it was handed in. */
+export const ohmsLawExamFacts = (attempt: Attempt, events: readonly LabEvent[]): OhmsLawExamFacts =>
+  ohmsLawRun(attempt, events).facts;
