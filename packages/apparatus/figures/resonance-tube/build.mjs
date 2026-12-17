@@ -18,6 +18,7 @@ import * as k from "../../kit/iso-kit.mjs";
 import * as G from "../../kit/lathe.mjs";
 import { tubePieces, tubeSvg } from "../../kit/tube.mjs";
 import { kitScript } from "../../kit/scripts/inline-kit.mjs";
+import { compactSvg } from "../compact-svg.mjs";
 import * as M from "../../../physics/src/resonance-tube.ts";
 import { TUNING_FORKS } from "../../../physics/src/sonometer.ts";
 
@@ -876,7 +877,7 @@ if (process.argv.includes("--module")) {
     body: [defs, `<g class="rt-rig"><g data-material="cast-iron">${back}</g>${moduleItems}</g>`],
   });
   // The forks the live page offers, each drawn once, prongs at rest.
-  const forks = Object.fromEntries(TUNING_FORKS.map((f) => [String(f), forkSvg(f, 0)]));
+  const forks = Object.fromEntries(TUNING_FORKS.map((f) => [String(f), compactSvg(forkSvg(f, 0))]));
   const thermoLength = THERMO_Z[1] - THERMO_Z[0];
   const layout = {
     P,
@@ -924,7 +925,7 @@ if (process.argv.includes("--module")) {
 // The resonance tube's static drawing (the kit's audited items in painter's order), each school
 // fork drawn once, and the layout the live layer needs. Physics values are not here: the live
 // layer takes them from @pa/physics.
-export const RESONANCE_TUBE_SVG = ${JSON.stringify(moduleSvg)};
+export const RESONANCE_TUBE_SVG = ${JSON.stringify(compactSvg(moduleSvg))};
 
 export const RESONANCE_TUBE_FORKS: Readonly<Record<string, string>> = ${JSON.stringify(forks)};
 

@@ -110,7 +110,7 @@ test("Waves and sound lists the simulations, each linked (ADR 0049)", async ({
     ["Vibrating string", "vibrating-string"],
     ["Resonance tube", "resonance-tube"],
     ["Singing flask", "helmholtz-resonator"],
-  ])
+  ] as const)
     await expect(topics.getByRole("link", { name })).toHaveAttribute("href", `/simulations/${id}`);
   await expect(topics.getByText("Coming next").filter({ visible: true })).toHaveCount(0);
   await expect(topics.getByText("Coming soon").filter({ visible: true })).toHaveCount(0);

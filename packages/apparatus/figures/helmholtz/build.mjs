@@ -19,6 +19,7 @@ import * as G from "../../kit/lathe.mjs";
 import * as A from "../../kit/audit.mjs";
 import { tubePieces, tubeSvg } from "../../kit/tube.mjs";
 import { kitScript } from "../../kit/scripts/inline-kit.mjs";
+import { compactSvg } from "../compact-svg.mjs";
 import * as H from "../../../physics/src/helmholtz.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -1335,7 +1336,7 @@ if (process.argv.includes("--module")) {
 // The Helmholtz resonator's static drawing (the kit's audited items in painter's order) and the
 // layout the live layer needs. Physics values are not here: the live layer takes them from
 // @pa/physics.
-export const HELMHOLTZ_SVG = ${JSON.stringify(moduleSvg)};
+export const HELMHOLTZ_SVG = ${JSON.stringify(compactSvg(moduleSvg))};
 
 export const HELMHOLTZ_LAYOUT = ${JSON.stringify(data, null, 2)} as const;
 `;
