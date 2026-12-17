@@ -17,7 +17,9 @@ const desktop = (name: string) => name === "desktop";
 /** On a phone the panel is a bottom sheet: open the tab that holds a section. */
 async function show(page: Page, tab: "Change" | "See" | "Readings" | "Try this" | "Why") {
   const tabs = page.getByRole("tablist", { name: "Panel" });
-  if (!(await tabs.isVisible())) return;
+  // On a phone the tabs come with the page's script: wait for them rather than race it.
+  if (page.viewportSize()!.width > 640) return;
+  await expect(tabs).toBeVisible();
   const button = tabs.getByRole("tab", { name: tab, exact: true });
   if ((await button.getAttribute("aria-selected")) !== "true") await button.click();
 }
