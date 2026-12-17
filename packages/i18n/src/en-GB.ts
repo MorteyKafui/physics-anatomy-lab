@@ -13,6 +13,7 @@ export const enGB = {
   "figure.view.zoomOut": "Zoom out",
   "figure.view.fit": "Show it all",
   "figure.view.line": "Line drawing",
+  "figure.view.real": "Real colour",
   "lab.rail.label": "App",
   "lab.rail.home": "Home",
   "lab.rail.experiments": "Experiments",
