@@ -4,14 +4,56 @@ import { t } from "@pa/i18n";
 import "@pa/i18n/catalogue";
 import "@pa/i18n/landing";
 import { Logo } from "@pa/ui";
+import { usePluck } from "@pa/ui/lib/pluck";
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 
 import { SIMULATIONS_HREF } from "../_landing/simulations";
 import { type MenuTopic, TopicBar, TopicList } from "../_landing/topic-menu";
 
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--pa-accent)]";
+
+/**
+ * A main link whose underline is plucked on hover (lib/pluck.ts,
+ * https://microinteractions.dev/plucked-underline/). The current page keeps its own persistent
+ * line and is not plucked: the pluck is hover feedback, not the page marker.
+ */
+function MainLink({
+  href,
+  current,
+  className,
+  children,
+}: {
+  href: string;
+  current: "page" | "true" | undefined;
+  className: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  usePluck(ref, !current);
+  return (
+    <Link
+      ref={ref}
+      prefetch={false}
+      href={href}
+      aria-current={current}
+      className={`pa-pluck ${className}`}
+    >
+      {children}
+      {current ? null : (
+        <svg
+          className="pa-pluck-string"
+          viewBox="0 0 100 12"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d="M0 6 Q50 16 100 6" />
+        </svg>
+      )}
+    </Link>
+  );
+}
 
 /**
  * The public pages' dark header (Practicals.dc.html): the practicals, the simulations
@@ -44,22 +86,29 @@ export function SiteHeader({
     },
     { href: "/about", label: t("practicals.nav.about") },
   ];
-  const link = (l: (typeof links)[number], small = false) => (
-    <Link
-      key={l.href}
-      prefetch={false}
-      href={l.href}
-      aria-current={l.current}
-      onClick={small ? () => setOpen(false) : undefined}
-      className={`${small ? "p-3" : "px-3 py-2"} no-underline hover:text-[var(--pa-text)] ${
-        l.current
-          ? "text-[var(--pa-text)] shadow-[inset_0_-2px_0_var(--pa-accent)]"
-          : "text-[var(--pa-text-soft)]"
-      } ${focus}`}
-    >
-      {l.label}
-    </Link>
-  );
+  const linkClass = (l: (typeof links)[number], small: boolean) =>
+    `${small ? "p-3" : "px-3 py-2"} no-underline hover:text-[var(--pa-text)] ${
+      l.current
+        ? "text-[var(--pa-text)] shadow-[inset_0_-2px_0_var(--pa-accent)]"
+        : "text-[var(--pa-text-soft)]"
+    } ${focus}`;
+  const link = (l: (typeof links)[number], small = false) =>
+    small ? (
+      <Link
+        key={l.href}
+        prefetch={false}
+        href={l.href}
+        aria-current={l.current}
+        onClick={() => setOpen(false)}
+        className={linkClass(l, true)}
+      >
+        {l.label}
+      </Link>
+    ) : (
+      <MainLink key={l.href} href={l.href} current={l.current} className={linkClass(l, false)}>
+        {l.label}
+      </MainLink>
+    );
 
   return (
     <header className="bg-[var(--pa-ink-950)] text-[var(--pa-text)]">

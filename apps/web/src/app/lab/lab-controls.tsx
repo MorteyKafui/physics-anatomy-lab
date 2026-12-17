@@ -14,6 +14,7 @@ import { Volume2Icon, VolumeXIcon } from "@pa/ui/icons";
 
 import type { useAudio } from "./use-audio";
 import type { AttemptHandle } from "./use-attempt";
+import { ValueSlider } from "@pa/ui/components/value-slider";
 
 /**
  * The lab header's settings, one copy for every practical: the help level, the help per skill,
@@ -139,18 +140,17 @@ export function SoundMenu({
             </label>
           )}
           {volumes.map(([key, label]) => (
-            <label key={key} className="flex items-center justify-between gap-3">
-              {t(label)}
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.1}
-                className="w-32 accent-primary"
-                value={settings[key]}
-                onChange={(e) => update({ [key]: Number(e.target.value) })}
-              />
-            </label>
+            <ValueSlider
+              key={key}
+              label={t(label)}
+              min={0}
+              max={1}
+              step={0.1}
+              value={settings[key]}
+              format={(v) => `${Math.round(v * 100)}%`}
+              widest="100%"
+              onChange={(v) => update({ [key]: v })}
+            />
           ))}
           {countAlong && (
             <label className="flex items-center gap-2">

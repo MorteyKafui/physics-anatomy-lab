@@ -21,6 +21,7 @@ import { FigureViewport } from "@pa/ui/components/figure-viewport";
 import { Tour, useFirstRun, type TourStop } from "@pa/ui/components/tour";
 
 import { encodeState, foundPrompts, remember } from "./logic";
+import { useTabLine } from "./tab-line";
 import { download, snapshotPng } from "./snapshot";
 import type { Simulation } from "./types";
 import "./screen.css";
@@ -164,6 +165,10 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
   const history = useRef<readonly S[]>([sim.initial]);
   const still = useMedia(STILLNESS);
   const small = useMedia("(max-width: 640px)");
+  // The phone's tab bar: one line slides to the chosen tab (tab-line.ts); a key moves it at once.
+  const tabList = useRef<HTMLDivElement>(null);
+  const byKey = useRef(false);
+  useTabLine(tabList, small ? tab : null, byKey, small);
   const plate = useRef<HTMLDivElement>(null);
 
   // A share link opens on its set-up; the address follows every change.
@@ -497,7 +502,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
           data-folded={small && folded ? "" : undefined}
         >
           {small ? (
-            <div className="sim-tabs" role="tablist" aria-label={t("sim.panel.tabs")}>
+            <div ref={tabList} className="sim-tabs" role="tablist" aria-label={t("sim.panel.tabs")}>
               {SECTIONS.map((id) => (
                 <button
                   key={id}
@@ -508,6 +513,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
                   aria-controls={`sim-${id}`}
                   tabIndex={tab === id ? 0 : -1}
                   onClick={() => {
+                    byKey.current = false;
                     if (tab === id) setFolded((f) => !f);
                     else {
                       setTab(id);
@@ -521,18 +527,27 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
                         ? (at + 1) % SECTIONS.length
                         : e.key === "ArrowLeft"
                           ? (at + SECTIONS.length - 1) % SECTIONS.length
-                          : -1;
+                          : e.key === "Home"
+                            ? 0
+                            : e.key === "End"
+                              ? SECTIONS.length - 1
+                              : -1;
                     if (to < 0) return;
                     e.preventDefault();
+                    byKey.current = true;
                     const next = SECTIONS[to]!;
                     setTab(next);
                     setFolded(false);
-                    document.getElementById(`sim-tab-${next}`)?.focus();
+                    document.getElementById(`sim-tab-${next}`)?.focus({ preventScroll: true });
                   }}
                 >
-                  {t(TAB_LABEL[id])}
+                  {/* The label and a hidden bold copy share one cell, so turning bold moves nothing. */}
+                  <span className="sim-tab-label" data-text={t(TAB_LABEL[id])}>
+                    <span>{t(TAB_LABEL[id])}</span>
+                  </span>
                 </button>
               ))}
+              <span className="sim-tab-line" aria-hidden="true" data-line />
             </div>
           ) : null}
           <div className="sim-sheet-body">

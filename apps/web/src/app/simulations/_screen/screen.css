@@ -308,10 +308,15 @@
     height: auto;
   }
   .sim-tabs {
+    position: relative;
     display: flex;
     border-bottom: 1px solid var(--sim-line);
     overflow-x: auto;
+    scrollbar-width: none;
     flex: 0 0 auto;
+  }
+  .sim-tabs::-webkit-scrollbar {
+    display: none;
   }
   .sim-tabs button {
     flex: 1 0 auto;
@@ -328,7 +333,72 @@
   }
   .sim-tabs button[aria-selected="true"] {
     color: var(--pa-text);
+  }
+  /* The tab indicator (https://microinteractions.dev/tab-indicator/): one line, one transform,
+     250ms on ease-out-quint; the label turns 600 at the tap, its width reserved by a bold copy. */
+  .sim-tab-label {
+    display: inline-grid;
+  }
+  .sim-tab-label > span,
+  .sim-tab-label::after {
+    grid-area: 1 / 1;
+    text-align: left;
+  }
+  .sim-tab-label::after {
+    height: 0;
+    overflow: hidden;
+    font-weight: 600;
+    content: attr(data-text);
+    visibility: hidden;
+    user-select: none;
+  }
+  .sim-tabs button[aria-selected="true"] .sim-tab-label > span {
+    font-weight: 600;
+  }
+  .sim-tab-line {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    height: 2px;
+    background: var(--pa-accent);
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+  .sim-panel[data-ready] .sim-tab-line {
+    transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  /* Until the line is measured, the chosen tab draws its own, so the first paint is right. */
+  .sim-panel:not([data-ready]) .sim-tab-line {
+    visibility: hidden;
+  }
+  .sim-panel:not([data-ready]) .sim-tabs button[aria-selected="true"] {
     box-shadow: inset 0 -2px 0 var(--pa-accent);
+  }
+  .sim-panel[data-more-end] .sim-tabs {
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+  .sim-panel[data-more-start] .sim-tabs {
+    mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
+  }
+  .sim-panel[data-more-start][data-more-end] .sim-tabs {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 32px,
+      #000 calc(100% - 32px),
+      transparent
+    );
+  }
+  .sim-tabs button:focus-visible {
+    outline: 2px solid var(--pa-text);
+    outline-offset: -4px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sim-panel:not([data-scrolling]) .sim-tabs button:hover {
+      background: var(--pa-ink-900, rgb(255 255 255 / 0.04));
+      color: var(--pa-text);
+    }
   }
   .sim-sheet-body {
     overflow-y: auto;
@@ -620,5 +690,12 @@
 @media (min-width: 641px) {
   .sim-notice {
     display: none !important;
+  }
+}
+
+/* Reduced motion: the tab line jumps, and the list scrolls at once (tab-line.ts reads 0ms). */
+@media (prefers-reduced-motion: reduce) {
+  .sim-panel[data-ready] .sim-tab-line {
+    transition: none;
   }
 }
