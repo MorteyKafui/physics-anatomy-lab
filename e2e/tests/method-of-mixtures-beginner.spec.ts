@@ -176,6 +176,22 @@ async function beginnerRun(
   // The hot solid is one run: there is nothing before it to compare with yet.
   if (url.endsWith("-solid")) await expect(changed).toContainText("Your first reading");
   else await expect(changed).not.toContainText("Your first reading");
+  const tile = tiles.locator(":scope > div");
+  if (url.endsWith("-solid")) {
+    // The solid stays weighed when the calorimeter is emptied, and its mass cannot change: m is
+    // never shown as set but not measured.
+    await page.getByRole("button", { name: "Empty the calorimeter", exact: true }).click();
+    await expect(tile.first()).toContainText("reading 1");
+    await expect(tiles).not.toContainText("set, not yet measured");
+  } else {
+    // Set, not yet measured: a new volume of cold water in the calorimeter shows in amber in the
+    // first tile, the others "measure it", until the student measures it.
+    await page.getByRole("button", { name: "Empty the calorimeter for the next volume" }).click();
+    await page.getByRole("button", { name: "Pour into the calorimeter" }).click();
+    await expect(tile.first()).toContainText("set, not yet measured");
+    await expect(tiles.getByText("measure it", { exact: true })).toHaveCount(3);
+    await expect(changed).toContainText("Measure again to find out what that does");
+  }
   expect(await serious(page)).toEqual([]);
 
   // Review (FixExperiment board): the run's result is there, and the screen passes axe.
