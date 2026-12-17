@@ -40,6 +40,9 @@ request that introduces it.
   vibrating string on a sonometer: sliders, layers that show the hidden physics, live readouts and
   sound, but no steps, coach or report. Simulations are the app's second area, beside the practicals
   (ADR 0049). Not a scenario, which is a what-if variant of a practical.
+- **Singing flask.** The name on screen for the Helmholtz resonator simulation: a round-bottom
+  flask driven by a loudspeaker. In code and in routes it is `helmholtz-resonator`, and the model
+  is `helmholtz` in `packages/physics`.
 - **Attempt.** One student's run of one experiment, from Question to Report.
 - **Run.** What the student calls an attempt once they redo one: run 1, run 2. A redo is a new
   attempt with the same seed that keeps the earlier run's work before the step it was redone

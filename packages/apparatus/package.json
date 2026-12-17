@@ -10,6 +10,8 @@
     "./sonometer.css": "./src/sonometer/sonometer.css",
     "./resonance-tube": "./src/resonance-tube/index.ts",
     "./resonance-tube.css": "./src/resonance-tube/resonance-tube.css",
+    "./helmholtz": "./src/helmholtz/index.ts",
+    "./helmholtz.css": "./src/helmholtz/helmholtz.css",
     "./figure.css": "./src/figure.css",
     "./shelf-art": "./src/shelf-art.ts",
     "./pendulum-bench": "./src/pendulum-bench.tsx",

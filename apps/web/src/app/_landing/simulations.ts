@@ -15,7 +15,7 @@ export interface SimulationEntry {
 export const SIMULATIONS: readonly SimulationEntry[] = [
   { id: "vibrating-string", topic: "waves", live: true },
   { id: "resonance-tube", topic: "waves", live: true },
-  { id: "helmholtz-resonator", topic: "waves", live: false },
+  { id: "helmholtz-resonator", topic: "waves", live: true },
 ];
 
 /** The Simulations page. */

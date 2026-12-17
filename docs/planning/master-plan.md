@@ -953,11 +953,11 @@ Decided by Mortey on 26 November 2026. Physics Anatomy has two areas: **Practica
 - [ ] Physics models for the three, tested against the analytic results and the independent Python models, with a physics reviewer's approval (built and merged in pull requests 159, 160 and 161 on 27 November 2026; the physics reviewer's approval is still to come)
 - [x] Apparatus drawn with the Anatomy kit: sonometer, slotted masses and hanger, paper rider, tuning forks, resonance tube and reservoir, round-bottom flask, signal generator and loudspeaker
 - [x] The simulation screen, shared by all simulations: the bench, sliders with typed values, play, pause and slow motion, layers that show the hidden physics, live readouts and graph, sound, a snapshot, and a link to the related practical
-- [ ] The three simulations built on it (the vibrating string is built, pull requests 169 and 173; the resonance tube and the singing flask are next)
+- [x] The three simulations built on it (the vibrating string, pull requests 169 and 173; the resonance tube, pull request 205; the singing flask, pull request 206)
 - [x] The Simulations page, the header's Simulations link, and simulations in the topic menus (Waves and sound)
 - [x] The landing page tells and shows the Simulations area: a section with a live simulation and the three cards (the three cards came off the landing on 10 December 2026, pull request 195; the live sonometer stays and the Simulations page lists all three)
 - [x] First-run tour of the simulation screen, as for the practicals: offered on a visitor's first simulation, skippable, replayable from Help
-- [ ] Offline, keyboard, screen reader and phone checks; end-to-end tests for each simulation
+- [x] Offline, keyboard, screen reader and phone checks; end-to-end tests for each simulation (pull requests 205 and 206)
 ## Also needed: gaps found in the final review
 
 A last pass over the plan, reading it as a student, a school, a lawyer and an on-call engineer, found fourteen things a launch needs that no section owned yet. Each now has a home.

@@ -16,6 +16,7 @@ const pages = [
   { name: "simulations", url: `${WEB}/simulations` },
   { name: "the vibrating string simulation", url: `${WEB}/simulations/vibrating-string` },
   { name: "the resonance tube simulation", url: `${WEB}/simulations/resonance-tube` },
+  { name: "the singing flask simulation", url: `${WEB}/simulations/helmholtz-resonator` },
 ];
 
 for (const { name, url } of pages) {

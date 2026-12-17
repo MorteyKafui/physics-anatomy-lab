@@ -1,0 +1,181 @@
+/* The Helmholtz resonator, live in the app (src/helmholtz/live.tsx). The figure's own colours, from
+   figures/helmholtz/helmholtz.css, with a light value and a dark override; real lab colours below. */
+.iso {
+  --hz-glass: #1a1f22;
+  --hz-glass-shade: #20282c;
+  --hz-water: #18252e;
+  --hz-water-shade: #142029;
+  --hz-water-top: #213340;
+  --hz-squeezed: #ff7b52;
+  --hz-stretched: #5b9bff;
+  --hz-lcd: #12201a;
+  --hz-lcd-ink: #8fe3a8;
+  --hz-bezel: #1d1d1d;
+  --hz-window: #181818;
+  --hz-void: #050505;
+}
+.iso[data-theme="light"] {
+  --hz-glass: #e9eef1;
+  --hz-glass-shade: #d3dce1;
+  --hz-water: #cfdde6;
+  --hz-water-shade: #b9cbd7;
+  --hz-water-top: #e1eaf0;
+  --hz-squeezed: #d9603b;
+  --hz-stretched: #3a78c9;
+  --hz-lcd: #c9d3c4;
+  --hz-lcd-ink: #1d2a1c;
+  --hz-bezel: #cfcfcc;
+  --hz-window: #f3f3ef;
+  --hz-void: #8f8f8a;
+}
+
+/* Real colour (packages/ui materials.css; the practicals' glassware): clear glass, tinted as glass
+   looks through its edge, the lab water seen through it, a lit green display. The line drawing
+   keeps the figure's own greys. */
+:root:not([data-colour="line"]) .hz-svg {
+  --hz-glass: #cfe3df;
+  --hz-glass-shade: #a9c8c2;
+  & .hz-water > .iso-fill {
+    fill: var(--pa-figure-water);
+    fill-opacity: 0.55;
+  }
+  & .hz-water > .iso-top {
+    fill: var(--pa-figure-water);
+    fill-opacity: 0.8;
+    stroke: none;
+  }
+}
+
+.hz-stage {
+  position: relative;
+  outline: none;
+  cursor: ew-resize;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.hz-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* glass: see-through, its outline and creases kept */
+.hz-glass > .iso-fill {
+  fill: var(--hz-glass);
+  fill-opacity: 0.32;
+}
+.hz-glass > .iso-shade,
+.hz-glass > .iso-top {
+  fill: var(--hz-glass-shade);
+  stroke: none;
+  opacity: 0.28;
+}
+.hz-glass > .iso-edge {
+  stroke: var(--anatomy-hi);
+  stroke-opacity: 0.85;
+}
+/* water: a tint of the figure's ink, the same with and without motion */
+.hz-water > .iso-fill {
+  fill: var(--hz-water);
+}
+.hz-water > .iso-shade {
+  fill: var(--hz-water-shade);
+  stroke: var(--hz-water-shade);
+}
+.hz-water > .iso-top {
+  fill: var(--hz-water-top);
+  stroke: var(--hz-water-top);
+}
+
+/* the air as a spring: squeezed warm, stretched cool */
+.hz-tint {
+  fill: var(--hz-squeezed);
+  stroke: none;
+  opacity: 0;
+  mix-blend-mode: multiply;
+}
+.iso:not([data-theme="light"]) .hz-tint {
+  mix-blend-mode: screen;
+}
+.hz-tint[data-sign="stretched"] {
+  fill: var(--hz-stretched);
+}
+
+/* the inside of the loudspeaker's can, behind its cone */
+.hz-cavity {
+  fill: var(--anatomy-shade-0);
+  stroke: none;
+}
+
+/* the generator's panel and the meter's face */
+.hz-panel-groove {
+  fill: none;
+  stroke: var(--anatomy-lo);
+  stroke-width: var(--anatomy-weight);
+}
+.hz-screw {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-lo);
+  stroke-width: var(--anatomy-weight);
+}
+.hz-screw-dot,
+.hz-hub {
+  fill: var(--anatomy-mid);
+  stroke: none;
+}
+.hz-bezel {
+  fill: var(--hz-bezel);
+  stroke: var(--anatomy-lo);
+  stroke-width: var(--anatomy-weight);
+}
+.hz-lcd {
+  fill: var(--hz-lcd);
+  stroke: var(--anatomy-mid);
+  stroke-width: var(--anatomy-weight);
+}
+.hz-digits {
+  fill: var(--hz-lcd-ink);
+  font-family: var(--anatomy-mono);
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+.hz-unit {
+  fill: var(--hz-lcd-ink);
+  font-family: var(--anatomy-mono);
+  font-size: 9px;
+}
+.hz-window {
+  fill: var(--hz-window);
+  stroke: var(--anatomy-lo);
+  stroke-width: var(--anatomy-weight);
+}
+.hz-svg text,
+.hz-svg rect {
+  vector-effect: non-scaling-stroke;
+}
+
+/* Choosing a legend entry picks its part out. */
+.hz-svg .it {
+  transition: opacity 0.25s var(--anatomy-ease);
+}
+.hz-svg[data-pick] .hz-rig > .it:not([data-on]) {
+  opacity: 0.2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hz-svg .it {
+    transition: none;
+  }
+}
+.hz-letter {
+  font-family: var(--anatomy-mono);
+  font-size: 8px;
+  font-weight: 600;
+  fill: var(--anatomy-strong);
+  text-anchor: middle;
+}
+.hz-letter-box {
+  fill: var(--hz-void);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.8;
+}

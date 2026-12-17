@@ -15,7 +15,7 @@ function figureStyles(): string {
     }
     for (const rule of Array.from(rules)) {
       const text = rule.cssText;
-      if (/\.(iso|sn-|rt-)/.test(text)) out.push(text);
+      if (/\.(iso|sn-|rt-|hz-)/.test(text)) out.push(text);
     }
   }
   return out.join("\n");

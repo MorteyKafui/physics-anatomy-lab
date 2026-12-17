@@ -116,6 +116,22 @@ export const enGBSimulations = {
   "sim.tour.resonance-tube.graph.text":
     "The line is how loudly the tube answers this fork at every length; the red point is your water level. The peaks are the resonances.",
 
+  "sim.tour.helmholtz-resonator.apparatus.title": "The singing flask",
+  "sim.tour.helmholtz-resonator.apparatus.text":
+    "A round-bottom flask with a loudspeaker over its mouth, driven by a signal generator. Drag across the bench to tune the generator. The left and right arrow keys tune it, and up and down pour water in or out.",
+  "sim.tour.helmholtz-resonator.change.title": "Water, generator and room",
+  "sim.tour.helmholtz-resonator.change.text":
+    "Pour water in, tune the generator, or warm the room. Play the note and listen: at resonance the flask sings loudly and the meter's needle swings up.",
+  "sim.tour.helmholtz-resonator.see.title": "See the air spring",
+  "sim.tour.helmholtz-resonator.see.text":
+    "Switch on the plug of air bouncing in the neck, and the bulb's air squeezed (warm) and stretched (cool) beneath it.",
+  "sim.tour.helmholtz-resonator.time.title": "Slow time down",
+  "sim.tour.helmholtz-resonator.time.text":
+    "The air bounces hundreds of times a second. Choose 1/1000 to watch the plug and the speaker's cone move.",
+  "sim.tour.helmholtz-resonator.graph.title": "The note against the air",
+  "sim.tour.helmholtz-resonator.graph.text":
+    "The curve is the flask's own note for every volume of air left in the bulb; the red point is your flask. Less air, a stiffer spring, a higher note.",
+
   // ---------- the Simulations page (Simulations.dc.html) ----------
   "page.title": "Simulations",
   "page.lede":
@@ -278,4 +294,70 @@ export const enGBSimulations = {
   "rt.readout.fork": "L {l} cm · fork {f} Hz · {db} dB",
   "rt.said.struck": "The {f} Hz fork is struck over the tube, with L = {l} cm.",
   "rt.said.loud": "The tube booms: resonance at L = {l} cm.",
+
+  // ---------- the singing flask (a Helmholtz resonator) ----------
+  "hz.name": "Singing flask",
+  "hz.on": "a Helmholtz resonator",
+  "hz.part.flask": "Round-bottom flask, 500 ml",
+  "hz.part.water": "Water and the air above it",
+  "hz.part.cork": "Cork ring",
+  "hz.part.stand": "Retort stand, clamp and boss arm",
+  "hz.part.speaker": "Loudspeaker",
+  "hz.part.generator": "Signal generator",
+  "hz.part.cylinder": "Measuring cylinder",
+  "hz.part.meter": "Sound-level meter",
+  "hz.water": "Water in the flask, V_w",
+  "hz.frequency": "Signal generator, f",
+  "hz.temperature": "Room temperature, θ",
+  "hz.play": "Play the note",
+  "hz.tune": "Tune to resonance",
+  "hz.unit.cm3": "cm³",
+  "hz.unit.cm3Name": "cubic centimetres",
+  "hz.unit.hz": "Hz",
+  "hz.unit.hzName": "hertz",
+  "hz.unit.c": "°C",
+  "hz.unit.cName": "degrees Celsius",
+  "hz.layer.plug": "The plug of air in the neck (enlarged)",
+  "hz.layer.spring": "The air spring: squeezed and stretched",
+  "hz.layer.labels": "Labels on the parts",
+  "hz.read.speed": "Speed of sound, c = √(γRT/M)",
+  "hz.read.air": "Air in the bulb, V = V₀ − V_w",
+  "hz.read.neck": "Neck, A and L′ = L + 1.46r",
+  "hz.read.neckValue": "A = {a} cm², L′ = {l} cm",
+  "hz.read.f0": "The flask's note, f₀ = (c/2π)√(A/VL′)",
+  "hz.read.inverse": "1/f₀², the calibration",
+  "hz.read.loudness": "Loudness at the mouth",
+  "hz.read.match": "The generator and the flask",
+  "hz.read.on": "In resonance: the flask sings",
+  "hz.read.below": "Below the flask's note",
+  "hz.read.above": "Above the flask's note",
+  "hz.time.note":
+    "At real time the air moves too fast to see; slow time down to watch the plug bounce.",
+  "hz.graph.title": "f₀ against the air in the bulb",
+  "hz.graph.caption":
+    "f₀ ∝ 1/√V: a quarter of the air doubles the note. The generator is at {f} Hz.",
+  "hz.graph.x": "V / cm³",
+  "hz.graph.y": "f₀ / Hz",
+  "hz.graph.label":
+    "A curve falling as one over the square root of V: the flask's note against the air in the bulb; the current point is at V = {v} cubic centimetres, f₀ = {f} hertz",
+  "hz.try.sing": "Tune the generator until the flask sings. Watch the meter's needle.",
+  "hz.try.sing.why":
+    "At f₀ the plug of air bounces in step with the speaker: each push lands just as the air spring sends it back, so the motion builds up about {q} times.",
+  "hz.try.double": "Pour in water until the flask's note is twice as high. How much air is left?",
+  "hz.try.double.why":
+    "A quarter of the air doubles the note: f₀ ∝ 1/√V, so the spring of air is four times as stiff. With this flask, V = {v} cm³ sings at {f} Hz.",
+  "hz.try.warm": "Make the flask sing, then warm the room by 10 °C or more. Does it still sing?",
+  "hz.try.warm.why":
+    "Its note rose from {a} Hz to {b} Hz: sound is faster in warmer air, so the spring of air works faster too (c ∝ √T).",
+  "hz.why":
+    "The air in the neck is a plug that can move; the air shut in the bulb is a spring. Push the plug in and the bulb's air squeezes and pushes it back out, so it bounces at its own frequency. When the speaker pushes at that frequency, each push adds to the bounce and the flask sings. Less air in the bulb makes a stiffer spring and a higher note.",
+  "hz.figure.label":
+    "Singing flask. Drag across the bench, or use the left and right arrow keys, to tune the generator: 1 Hz a press, 10 Hz with Shift. Up and down pour water in or out. Space or Enter plays the note.",
+  "hz.figure.value": "{f} Hz; the flask sings at {f0} Hz",
+  "hz.figure.hint": "Drag across to tune · Space plays the note",
+  "hz.readout.on": "f {f} Hz · resonance, f₀ = {f0} Hz",
+  "hz.readout.off": "f {f} Hz · f₀ {f0} Hz · {db} dB",
+  "hz.said.play": "The generator plays {f} Hz. The flask sings at {f0} Hz.",
+  "hz.said.loud": "The flask sings loudly: {f} Hz is its note.",
+  "hz.said.tuned": "Tuned to the flask's note, {f} Hz.",
 } as const;
