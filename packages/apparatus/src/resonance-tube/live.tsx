@@ -342,15 +342,15 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
       if (p.layers.endCorrection) {
         // e: from the mouth up to where the antinode really is.
         const zA = L.zMouth + e * 100 * L.U;
-        const a = inPlane(L.rIn + 5, L.zMouth);
-        const b = inPlane(L.rIn + 5, zA);
+        const a = inPlane(-L.rIn - 9, L.zMouth);
+        const b = inPlane(-L.rIn - 9, zA);
         const tick = (pt: Flat) => `M${f1(pt[0] - 2)} ${f1(pt[1])}L${f1(pt[0] + 2)} ${f1(pt[1])}`;
         const [mx, my] = inPlane(0, zA);
         html +=
           `<path class="iso-line rt-dim" data-tone="hi" d="${pathOf([a, b])}${tick(a)}${tick(b)}"/>` +
-          `<path class="iso-line rt-dim" data-tone="hi" data-dotted="" d="${pathOf([inPlane(-L.rIn - 1, zA), inPlane(L.rIn + 5, zA)])}"/>` +
+          `<path class="iso-line rt-dim" data-tone="hi" data-dotted="" d="${pathOf([inPlane(-L.rIn - 9, zA), inPlane(L.rIn + 1, zA)])}"/>` +
           `<circle class="rt-antinode" cx="${f1(mx)}" cy="${f1(my)}" r="2.4"/>` +
-          `<text class="rt-tag" data-side="right" x="${f1(a[0] + 4)}" y="${f1((a[1] + b[1]) / 2 + 3)}">e = ${(e * 100).toFixed(1)} cm</text>`;
+          `<text class="rt-tag" data-side="left" x="${f1(a[0] - 4)}" y="${f1((a[1] + b[1]) / 2 + 3)}">e = ${(e * 100).toFixed(1)} cm</text>`;
       }
       if (html !== drawn.wave && wave) wave.innerHTML = drawn.wave = html;
       // The prongs: they swing at the fork's frequency, seen only when time is slowed.

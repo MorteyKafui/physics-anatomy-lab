@@ -32,13 +32,14 @@ export function NumberField<S>({
     if (next !== undefined) go(next);
   };
   const go = (next: number) => onChange(control.set(state, next));
+  // The large step's buttons show their step ("−1", "+5"), so what they say is what they do.
   const steps: [number, string][] = [
-    [-spec.coarse, "−1"],
+    [-spec.coarse, `−${spec.coarse}`],
     [-spec.fine, "−"],
   ];
   const ups: [number, string][] = [
     [spec.fine, "+"],
-    [spec.coarse, "+1"],
+    [spec.coarse, `+${spec.coarse}`],
   ];
   const stepButton = ([delta, text]: [number, string]) => (
     <button
