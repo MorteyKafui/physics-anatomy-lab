@@ -906,9 +906,7 @@ export function ConvergingLensPinsScreen() {
           figure={figure}
           movable={building || measuring ? ["lens", "pin-search"] : []}
           cue={cueHolder}
-          onMove={(h, m) =>
-            void act({ type: "move", part: h === "pin-search" ? "pin" : "lens", to: m })
-          }
+          onMove={(h, m) => act({ type: "move", part: h === "pin-search" ? "pin" : "lens", to: m })}
           reserve={measuring ? 470 : 300}
         />
         {(building || measuring) && (

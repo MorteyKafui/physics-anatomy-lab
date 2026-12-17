@@ -8,7 +8,7 @@ import {
   LENS_VIEWBOX,
   LensFigure,
   markAt,
-  scaleAt,
+  scalePoint,
   ScreenCard,
   type LensFigureProps,
   type LensHolder,
@@ -60,7 +60,7 @@ export function LensBenchStage({
   movable?: readonly LensHolder[];
   /** The holder the coach points to next: marked as the current step. */
   cue?: LensHolder | undefined;
-  onMove?: (holder: LensHolder, m: number) => void;
+  onMove?: (holder: LensHolder, m: number) => void | Promise<unknown>;
   /** Height of the screen (px) the rest of the lab takes, so the bench and what is under it fit. */
   reserve?: number;
 }) {
@@ -83,31 +83,50 @@ export function LensBenchStage({
   }, [measure]);
 
   const at = { ...figure.at, ...(drag ? { [drag.holder]: drag.m } : {}) };
-  const toDrawing = (clientX: number, clientY: number) => {
-    const r = box.current!.getBoundingClientRect();
-    return {
-      x: V.x + ((clientX - r.left) / r.width) * V.width,
-      y: V.y + ((clientY - r.top) / r.height) * V.height,
-    };
-  };
+  // A drag is under way: focusing the handle it started on does not scroll the bench under it.
+  const dragging = useRef(false);
+  /**
+   * Drag a holder along the bench. Only the pointer's movement across the screen counts: the
+   * bench runs diagonally in the drawing, and projecting the whole pointer onto it made every
+   * small up-and-down of the hand slide the holder back and forth. The holder follows the pointer
+   * continuously (at most once a frame), and its place snaps to the rule's millimetre on release.
+   */
   const startDrag = (h: LensHolder, e: ReactPointerEvent<HTMLElement>) => {
     if (e.button !== 0 || !onMove) return;
+    dragging.current = true;
     e.currentTarget.setPointerCapture(e.pointerId);
     const from = at[h] ?? 0;
-    const grab = scaleAt(toDrawing(e.clientX, e.clientY)) - from;
+    const startX = e.clientX;
+    // Drawing units across the screen for one metre along the bench.
+    const perMetre = scalePoint(1).x - scalePoint(0).x;
     let last = from;
+    let frame = 0;
     const move = (ev: PointerEvent) => {
-      last = mm(Math.min(0.99, Math.max(0.01, scaleAt(toDrawing(ev.clientX, ev.clientY)) - grab)));
-      setDrag({ holder: h, m: last });
+      const width = box.current?.getBoundingClientRect().width || 1;
+      const metres = (((ev.clientX - startX) / width) * V.width) / perMetre;
+      last = Math.min(0.99, Math.max(0.01, from + metres));
+      if (!frame)
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          setDrag({ holder: h, m: last });
+        });
     };
     const up = () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
-      setDrag(undefined);
-      if (Math.abs(last - from) >= 0.0005) onMove(h, last);
+      window.removeEventListener("pointercancel", up);
+      cancelAnimationFrame(frame);
+      dragging.current = false;
+      const snapped = mm(last);
+      // The dragged place is shown until the bench has the snapped one, so nothing jumps back.
+      if (Math.abs(snapped - from) >= 0.0005) {
+        setDrag({ holder: h, m: snapped });
+        void Promise.resolve(onMove(h, snapped)).finally(() => setDrag(undefined));
+      } else setDrag(undefined);
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
   };
   const onKey = (h: LensHolder, e: KeyboardEvent<HTMLElement>) => {
     if (!onMove) return;
@@ -164,9 +183,12 @@ export function LensBenchStage({
                   aria-current={cue === h ? "step" : undefined}
                   onPointerDown={(e) => startDrag(h, e)}
                   onKeyDown={(e) => onKey(h, e)}
-                  onFocus={(e) =>
-                    e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" })
-                  }
+                  onFocus={(e) => {
+                    // A keyboard focus brings the handle into view; a press to drag does not, or
+                    // the bench would slide away under the pointer.
+                    if (!dragging.current)
+                      e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+                  }}
                   className="absolute aspect-square -translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-none border-2 border-transparent hover:border-primary focus-visible:outline-2 focus-visible:outline-ring aria-[current=step]:border-primary"
                   style={{
                     left: `${((p.x - V.x) / V.width) * 100}%`,

@@ -893,9 +893,7 @@ export function ConvergingLensScreen() {
           figure={figure}
           movable={building || measuring ? ["lens", "screen"] : []}
           cue={cueHolder}
-          onMove={(h, m) =>
-            void act({ type: "move", part: h === "screen" ? "screen" : "lens", to: m })
-          }
+          onMove={(h, m) => act({ type: "move", part: h === "screen" ? "screen" : "lens", to: m })}
           reserve={measuring ? 470 : 300}
         />
         {(building || measuring) && (
