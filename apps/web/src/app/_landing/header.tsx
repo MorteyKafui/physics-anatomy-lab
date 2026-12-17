@@ -3,7 +3,8 @@
 import { t } from "@pa/i18n";
 import "@pa/i18n/landing";
 import { Logo } from "@pa/ui";
-import { Fragment, useEffect, useId, useState } from "react";
+import { usePluck } from "@pa/ui/lib/pluck";
+import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { type MenuTopic, TopicBar, TopicList } from "./topic-menu";
 
@@ -21,6 +22,36 @@ const focus =
  * decision 7), so the list grows as the page does. A second row holds the topic menus (after
  * oPhysics). Below 1024px the links and topics are in the menu.
  */
+/**
+ * A main link whose underline is plucked on hover (lib/pluck.ts,
+ * https://microinteractions.dev/plucked-underline/).
+ */
+function PluckedLink({
+  href,
+  className,
+  children,
+}: {
+  href: string;
+  className: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  usePluck(ref);
+  return (
+    <a ref={ref} href={href} className={`pa-pluck ${className}`}>
+      {children}
+      <svg
+        className="pa-pluck-string"
+        viewBox="0 0 100 12"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path d="M0 6 Q50 16 100 6" />
+      </svg>
+    </a>
+  );
+}
+
 export function LandingHeader({
   links,
   topics = [],
@@ -70,13 +101,13 @@ export function LandingHeader({
                 className="hidden items-center gap-1 text-[15px] min-[1024px]:flex"
               >
                 {links.map((l) => (
-                  <a
+                  <PluckedLink
                     key={l.href}
                     href={l.href}
                     className={`px-3 py-2 text-[var(--pa-text-soft)] no-underline hover:text-[var(--pa-text)] ${focus}`}
                   >
                     {l.label}
-                  </a>
+                  </PluckedLink>
                 ))}
               </nav>
             )}

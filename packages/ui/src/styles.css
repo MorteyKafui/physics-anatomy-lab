@@ -179,3 +179,243 @@
     }
   }
 }
+
+/*
+ * The value slider (components/value-slider.tsx), from the Edge-aware tooltip study,
+ * https://microinteractions.dev/edge-aware-tooltip/. Its sizes and its 0ms follow are the study's;
+ * the shapes are square and the colours our tokens (design/README.md).
+ */
+.pa-value-slider {
+  position: relative;
+  display: block;
+  height: 44px;
+  margin-top: 48px;
+  anchor-scope: --pa-vs-thumb;
+}
+/* Input tracking stays direct even where global styles set a transition. */
+.pa-value-slider,
+.pa-value-slider * {
+  transition-property: none;
+}
+.pa-vs-rail {
+  position: absolute;
+  top: 20px;
+  right: 12px;
+  left: 12px;
+  height: 4px;
+  background: var(--border);
+  pointer-events: none;
+}
+.pa-vs-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--foreground);
+  clip-path: inset(0 calc((1 - var(--value)) * 100%) 0 0);
+}
+/* Mirrors the native thumb, so one anchor works in every browser's range input. */
+.pa-vs-anchor {
+  position: absolute;
+  top: -10px;
+  left: calc(var(--value) * 100% - 12px);
+  width: 24px;
+  height: 24px;
+  anchor-name: --pa-vs-thumb;
+}
+.pa-vs-tip {
+  position: absolute;
+  bottom: 46px;
+  left: clamp(
+    0px,
+    calc(12px + (100% - 24px) * var(--value) - var(--tip-w, 128px) / 2),
+    calc(100% - var(--tip-w, 128px))
+  );
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  width: max-content;
+  min-width: 128px;
+  max-width: 100%;
+  padding: 4px 10px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.pa-vs-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The value over a hidden copy of the widest one, which holds the label's width. */
+.pa-vs-number {
+  display: inline-grid;
+  flex: none;
+  justify-items: start;
+}
+.pa-vs-number > * {
+  grid-area: 1 / 1;
+}
+.pa-vs-widest {
+  visibility: hidden;
+}
+.pa-vs-arrow {
+  position: absolute;
+  bottom: 42px;
+  left: calc(12px + (100% - 24px) * var(--value) - 4px);
+  width: 8px;
+  height: 8px;
+  background: var(--foreground);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+@supports (position-anchor: --pa-vs-thumb) and (justify-self: anchor-center) and
+  (anchor-scope: --pa-vs-thumb) {
+  .pa-vs-tip {
+    position-anchor: --pa-vs-thumb;
+    bottom: calc(anchor(top) + 12px);
+    left: auto;
+    justify-self: anchor-center;
+  }
+  .pa-vs-arrow {
+    position-anchor: --pa-vs-thumb;
+    bottom: calc(anchor(top) + 8px);
+    left: calc(anchor(center) - 4px);
+  }
+}
+.pa-vs-input {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.pa-vs-input::-webkit-slider-runnable-track {
+  height: 24px;
+  background: transparent;
+}
+.pa-vs-input::-moz-range-track {
+  height: 24px;
+  background: transparent;
+}
+.pa-vs-input::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+  appearance: none;
+  border: 2px solid var(--foreground);
+  border-radius: 0;
+  background: var(--background);
+}
+.pa-vs-input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--foreground);
+  border-radius: 0;
+  background: var(--background);
+}
+.pa-vs-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+
+/*
+ * The plucked underline (lib/pluck.ts), from https://microinteractions.dev/plucked-underline/.
+ * The string's open (140ms), close (110ms) and damped ring are the study's.
+ */
+.pa-pluck {
+  --pluck-x: 50%;
+  --pluck-duration: 720ms;
+  --pluck-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --pluck-ease: linear(
+    0,
+    0.157,
+    0.424,
+    0.741,
+    1.051,
+    1.304,
+    1.471,
+    1.536,
+    1.506,
+    1.401,
+    1.247,
+    1.078,
+    0.923,
+    0.804,
+    0.734,
+    0.718,
+    0.749,
+    0.815,
+    0.9,
+    0.989,
+    1.065,
+    1.119,
+    1.146,
+    1.146,
+    1.122,
+    1.083,
+    1.036,
+    0.991,
+    0.954,
+    0.931,
+    0.922,
+    0.926,
+    0.942,
+    0.965,
+    0.989,
+    1.012,
+    1
+  );
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+.pa-pluck-string {
+  position: absolute;
+  bottom: 4px;
+  left: 12px;
+  width: calc(100% - 24px);
+  height: 12px;
+  overflow: visible;
+  pointer-events: none;
+  clip-path: inset(-4px calc(100% - var(--pluck-x)) -4px var(--pluck-x));
+  transition: clip-path 110ms var(--pluck-ease-out);
+}
+.pa-pluck-string path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+.pa-pluck[data-plucked] .pa-pluck-string {
+  clip-path: inset(-4px -1px);
+  transition-duration: 140ms;
+}
+.pa-pluck[data-ringing] .pa-pluck-string path {
+  transform: scaleY(0.001);
+  transition: transform var(--pluck-duration) var(--pluck-ease);
+}
+.pa-pluck:focus-visible .pa-pluck-string {
+  clip-path: inset(-4px -1px);
+  transition: none;
+}
+.pa-pluck:focus-visible .pa-pluck-string path {
+  transform: scaleY(0.001);
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pa-pluck .pa-pluck-string,
+  .pa-pluck .pa-pluck-string path {
+    transition: none;
+  }
+}
