@@ -39,7 +39,10 @@ function PracticalCard({ e }: { e: Entry }) {
           <span className="size-[9px]" style={{ background: `var(--pa-topic-${e.topic})` }} />
           {t(`catalogue.topic.${e.topic}` as MessageKey)}
         </span>
+        {/* Every card's drawing is on paper, so the line drawing is light on the light card, as
+            the pendulum's always was (data-figure="paper", packages/apparatus figure tokens). */}
         <svg
+          data-figure="paper"
           viewBox={figure.viewBox}
           className="mx-auto block h-full max-w-full overflow-visible transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-[1.04] group-focus-within:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-within:scale-100"
           style={{ width: figure.width }}
