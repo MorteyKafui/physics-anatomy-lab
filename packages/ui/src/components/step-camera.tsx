@@ -125,7 +125,9 @@ export function StepCameraViewport({
         setProgress(t);
       };
       stop();
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return show(1);
+      // Already there (the whole bench, from the whole bench): nothing to move.
+      const still = from.s === to.s && from.x === to.x && from.y === to.y && d0 === d1;
+      if (still || matchMedia("(prefers-reduced-motion: reduce)").matches) return show(1);
       const m: Move = { t: 0, last: performance.now(), paused: false, raf: 0 };
       const tick = (at: number) => {
         if (!m.paused) m.t = Math.min(1, m.t + (at - m.last) / EASE_MS);
