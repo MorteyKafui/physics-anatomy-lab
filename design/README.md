@@ -40,6 +40,7 @@ apps is rebuilt from its mockup: same layout, copy, colours, spacing, states and
 | Lab overhaul: skill drills         | `SkillDrill.dc.html`         | draft for approval     | lab, before an instrument is first used                     |
 | Lab overhaul: precise control      | `PreciseControl.dc.html`     | draft for approval     | lab position controls                                       |
 | Fix the experiment                 | `FixExperiment.dc.html`      | approved 2026-12-17    | every practical: Fix the experiment, Review, What if        |
+| Live tiles and What changed        | `LiveTiles.dc.html`          | approved 2026-12-17    | every practical: reading tiles, What changed in the coach   |
 
 The lab overhaul boards have desktop and phone screenshots in `screens/lab-overhaul/`. Their
 apparatus is drawn with the Anatomy kit, and their example readings come from the Ohm's law
@@ -48,6 +49,9 @@ model (`packages/physics` terminal-pd).
 The Fix the experiment board has desktop and phone screenshots in `screens/fix-experiment/`. Its
 benches are the lab's own Anatomy figures (`PendulumBench`, `LensFigure`), and its numbers come
 from `packages/physics` (pendulum and lens).
+
+The live tiles board has desktop and phone screenshots in `screens/live-tiles/`, with the lab's own
+benches; its readings come from `packages/physics` (pendulum and terminal p.d.).
 
 The `.dc.html` files are the source: open them on the canvas to see every state and interaction.
 The screenshots were taken without web fonts, so type looks slightly different; the canvas is
