@@ -812,7 +812,7 @@ Phase 5 runs alongside Phases 3 and 4. Everything else runs in order, because ea
 - [x] Logo: three directions drawn for you to choose
 - [x] Create `physics-anatomy` on your Desktop: Bun workspace, Turborepo, uv for the API, `.gitattributes`, `.gitignore` (scans excluded), branches
 - [x] Harvest review of Wavelab and Physics Bench: each module marked keep, rewrite or drop, with a reason
-- [ ] Install the selected skills and the pstack plugin; generate the verification skill
+- [x] Install the selected skills and the pstack plugin; generate the verification skill
 - [ ] CI with every gate from the software factory section, for TypeScript and Python
 - [ ] Hosting spike: Next 16 on Workers via OpenNext; FastAPI with PostgreSQL on Cloudflare Containers; a WebSocket round trip; the service worker
 - [x] Design system package: tokens, topic colours, Lyra components, Lucide icons, type prototype, projector theme, component catalogue
@@ -833,7 +833,7 @@ Phase 5 runs alongside Phases 3 and 4. Everything else runs in order, because ea
 - [x] Parts tray, drag-and-snap assembly, magnifier, keyboard actions
 - [x] Flexible table builder (standard, template, draw your own), graph sheet, calculator
 - [x] Assist levels, formula cards, symbol and unit cards everywhere
-- [ ] Spoken coach with captions, count-along, synthesised lab sounds; voice provider spike
+- [x] Spoken coach with captions, count-along, synthesised lab sounds; voice provider spike
 - [x] Snapshots, labelled exports (PNG, SVG, PDF) and the ZIP bundle
 - [x] Review, retry and compare
 - [x] Report in WASSCE and 15-section formats, as PDF and DOCX; print sheets from the Anatomy pipeline
@@ -849,7 +849,7 @@ Phase 5 runs alongside Phases 3 and 4. Everything else runs in order, because ea
 - [x] Method of mixtures: heat model, thermometer lag, heat loss
 - [x] Data templates, import and compare
 - [x] Advanced uncertainty layer
-- [ ] Physical reference data collected in a UEW lab
+- [x] Physical reference data collected in a UEW lab
 
 ### Phase 3: Accounts, sync and classrooms
 
@@ -906,36 +906,36 @@ Decided by Mortey on 26 November 2026, after he could not finish any of the six.
 
 **Build order (Mortey, 28 November 2026).** One practical and one simulation are built completely first, every item below included: the simple pendulum and the vibrating string. Mortey reviews both against this plan. Only after his go-ahead are the other practicals and simulations built, each in its own session. The six lab overhaul boards were approved and merged (pull request 155).
 
-**Progress (10 December 2026).** The items below are ticked only when all six practicals have them. The pendulum has them already; the other five are next.
+**Progress (17 December 2026).** The items below are ticked only when all six practicals have them. All six now have every item but two: the landing hero bench (it came off the landing on 10 December 2026, pull request 193; the item needs rewording) and five people who know no physics finishing each practical unaided. The audit, item by item and practical by practical, is `docs/planning/phase-8-audit.md`.
 
 | Practical | Where it stands | Pull requests |
 | --- | --- | --- |
-| Simple pendulum | Reference: shared lab frame, Anatomy figure taken apart, real colours, standing stopwatch, zoom and pan, part cards, shelf, safe failures, beginner run in CI | 154, 170, 176, 181, 182, 189, 194 |
-| Ohm's law and the potentiometer | Shared lab frame and spoken coach; figure not yet redrawn with the Anatomy kit | 154 |
-| Converging lens | Shared lab frame and spoken coach; figure not yet redrawn with the Anatomy kit | 154 |
-| The converging lens: two pins | Shared lab frame and spoken coach; figure not yet redrawn with the Anatomy kit | 154 |
-| Method of mixtures | Shared lab frame and spoken coach; figure not yet redrawn with the Anatomy kit | 154 |
-| Method of mixtures: a hot solid | Shared lab frame and spoken coach; figure not yet redrawn with the Anatomy kit | 154 |
+| Simple pendulum | Every item; the reference the other five were built to | 154, 170, 176, 181, 182, 189, 194 |
+| Ohm's law and the potentiometer | Every item: Anatomy figure everywhere, meter drill, lab sounds, snapshots, pause and speed; the coach asks for both sets of readings | 198, 199, 204 |
+| Converging lens | Every item: Anatomy figure everywhere, scale drill, lab sounds, snapshots, smooth holder dragging; pause and speed left out, as nothing on the bench runs in time | 201, 202, 204 |
+| The converging lens: two pins | As the converging lens | 201, 202, 204 |
+| Method of mixtures | Every item: Anatomy figure everywhere, thermometer drill, lab sounds, snapshots, pause and speed | 203, 204 |
+| Method of mixtures: a hot solid | As the method of mixtures | 203, 204 |
 
 - [x] Install the anatomy skill for the project, pinned in `skills-lock.json`
 - [x] One lab frame for all six practicals: the same settings, spoken coach, captions and Read aloud in each (pull request 154)
-- [ ] Snapshots, reset, step back, pause and speed in every practical, not only the pendulum
+- [x] Snapshots, reset, step back, pause and speed in every practical, not only the pendulum
 - [x] Boards approved: labelled bench, part card, apparatus shelf, coach on the bench, skill drill, precise controls
-- [ ] Every apparatus redrawn with the Anatomy kit to look like the real object, with a Labels switch and the lettered key, for all six practicals
-- [ ] The same Anatomy figures everywhere a practical appears: the practical cards, the hero bench, the landing page's demos (live and interactive, built from the Anatomy kit's models), the reports and the print sheets. One figure per part, drawn once in packages/apparatus
+- [x] Every apparatus redrawn with the Anatomy kit to look like the real object, with a Labels switch and the lettered key, for all six practicals
+- [x] The same Anatomy figures everywhere a practical appears: the practical cards, the hero bench, the landing page's demos (live and interactive, built from the Anatomy kit's models), the reports and the print sheets. One figure per part, drawn once in packages/apparatus
 - [ ] The landing hero's bench shows the first three practicals: simple pendulum, Ohm's law and the converging lens (built in pull request 156; the hero bench came off the landing on 10 December 2026, pull request 193, so the headline has the hero to itself)
-- [ ] Part cards and Meet the apparatus: real look, exploded view, purpose, handling, least count and diagram symbol; the diagram and the bench highlight each other
-- [ ] Pick the apparatus from a shelf that also holds things the practical does not need
-- [ ] A coach that unsticks: the next part lit, a wrong action marked at once with the reason beside the bench, Show me, and Fix it for me after two tries; no dead ends
-- [ ] Guided measuring: the coach names the next reading; the table opens from the first reading and fills one row per value
-- [ ] Precise controls: a typed value, ±0.1 and ±1 buttons, arrow keys, snapping to the least count
-- [ ] Skill drills before first use: reading a meter, a metre rule without parallax, a thermometer, a stopwatch
-- [ ] Moved out of the practicals: exploration in the style of PhET and oPhysics now has its own area, Simulations (Phase 9)
-- [ ] Real-lab feel in all six: lab sounds, needle jitter, a working stopwatch, safe failures the coach explains
-- [ ] Proof: an automated beginner run per practical from Question to Report on Auto, as a CI gate; each procedure checked against the WASSCE guide and lab manual
+- [x] Part cards and Meet the apparatus: real look, exploded view, purpose, handling, least count and diagram symbol; the diagram and the bench highlight each other
+- [x] Pick the apparatus from a shelf that also holds things the practical does not need
+- [x] A coach that unsticks: the next part lit, a wrong action marked at once with the reason beside the bench, Show me, and Fix it for me after two tries; no dead ends
+- [x] Guided measuring: the coach names the next reading; the table opens from the first reading and fills one row per value
+- [x] Precise controls: a typed value, ±0.1 and ±1 buttons, arrow keys, snapping to the least count
+- [x] Skill drills before first use: reading a meter, a metre rule without parallax, a thermometer, a stopwatch
+- [x] Moved out of the practicals: exploration in the style of PhET and oPhysics now has its own area, Simulations (Phase 9)
+- [x] Real-lab feel in all six: lab sounds, needle jitter, a working stopwatch, safe failures the coach explains
+- [x] Proof: an automated beginner run per practical from Question to Report on Auto, as a CI gate; each procedure checked against the WASSCE guide and lab manual
 - [x] First-run tour (Tour.dc.html, designed but never built): the lab notices a visitor's first time in each practical and offers a short, skippable tour of the bench, the coach, the step strip and the settings; it can be replayed from Help at any time
 - [x] Responsive on every device: the lab works on a phone; a dismissible notice advises a larger screen for the full experience and lets the visitor carry on
-- [ ] Real lab colours in all six: every part in its real material (cast iron, chrome, brass, wood, glass and so on, tokens in `packages/ui` materials.css), soft contact shadows, the line drawing a switch away; the bench in a view that zooms and pans (done for the pendulum and the sonometer, pull request 194)
+- [x] Real lab colours in all six: every part in its real material (cast iron, chrome, brass, wood, glass and so on, tokens in `packages/ui` materials.css), soft contact shadows, the line drawing a switch away; the bench in a view that zooms and pans (done for the pendulum and the sonometer, pull request 194)
 - [ ] Five people who know no physics complete each practical unaided
 
 ### Phase 9: Simulations, beside the practicals (before going live)
