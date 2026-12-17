@@ -12,7 +12,6 @@ import {
 } from "@pa/apparatus/ohms-law-figure";
 import { TERMINALS, type Terminal } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
-import { FigureViewport } from "@pa/ui/components/figure-viewport";
 import {
   useCallback,
   useEffect,
@@ -21,7 +20,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
-import { benchCamera, VIEW_WORDS, type BenchCamera } from "../bench-view";
+import { BenchView, type BenchCamera } from "../bench-view";
 
 const V = OHMS_LAW_LAB_VIEWBOX;
 /**
@@ -125,7 +124,7 @@ export function OhmsLawBenchStage({
         maxWidth: `min(960px, max(320px, calc((100dvh - ${reserve}px) * ${V.width / V.height})))`,
       }}
     >
-      <FigureViewport camera={benchCamera(camera)} words={VIEW_WORDS} className="w-full">
+      <BenchView camera={camera} className="w-full">
         {/* The workspace: never cropped. Narrower than a readable bench, it slides sideways
             (a swipe, the scroll bar or the slider below), so no part of the apparatus is cut off. */}
         <div
@@ -187,7 +186,7 @@ export function OhmsLawBenchStage({
               })}
           </div>
         </div>
-      </FigureViewport>
+      </BenchView>
       {slide.max > 0 && (
         <label className="flex items-center gap-3 text-sm text-muted-foreground">
           <span className="shrink-0">{t("experiments.ohms-law.workspace.slide")}</span>

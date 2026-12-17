@@ -19,6 +19,7 @@ import type { enGBOhmsLawPages } from "./en-GB-ohms-law-pages";
 import type { enGBWhatIf } from "./en-GB-what-if";
 import type { enGBFix } from "./en-GB-fix";
 import type { enGBCamera } from "./en-GB-camera";
+import type { enGBCameraKeys } from "./en-GB-camera-keys";
 import type { enGBLive } from "./en-GB-live";
 import type { enGBSimulations } from "./en-GB-simulations";
 import type { enGBTours } from "./en-GB-tours";
@@ -48,6 +49,7 @@ export type MessageKey =
   | keyof typeof enGBFix
   | keyof typeof enGBLive
   | keyof typeof enGBCamera
+  | keyof typeof enGBCameraKeys
   | keyof typeof enGBLanding
   | keyof typeof enGBCatalogue
   | keyof typeof enGBPeople

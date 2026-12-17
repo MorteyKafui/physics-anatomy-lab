@@ -15,7 +15,6 @@ import {
 } from "@pa/apparatus/converging-lens-figure";
 import { EyeView } from "@pa/apparatus/optical-bench";
 import { t, type MessageKey } from "@pa/i18n";
-import { FigureViewport } from "@pa/ui/components/figure-viewport";
 import {
   useCallback,
   useEffect,
@@ -25,7 +24,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
-import { benchCamera, VIEW_WORDS, type BenchCamera } from "../bench-view";
+import { BenchView, type BenchCamera } from "../bench-view";
 
 const V = LENS_VIEWBOX;
 /**
@@ -146,7 +145,7 @@ export function LensBenchStage({
         maxWidth: `min(1100px, max(320px, calc((100dvh - ${reserve}px) * ${V.width / V.height})))`,
       }}
     >
-      <FigureViewport camera={benchCamera(camera)} words={VIEW_WORDS} className="w-full">
+      <BenchView camera={camera} className="w-full">
         <div
           ref={scroller}
           data-workspace
@@ -197,7 +196,7 @@ export function LensBenchStage({
             })}
           </div>
         </div>
-      </FigureViewport>
+      </BenchView>
       {slide.max > 0 && (
         <label className="flex items-center gap-3 text-sm text-muted-foreground">
           <span className="shrink-0">{t("experiments.lens.workspace.slide")}</span>

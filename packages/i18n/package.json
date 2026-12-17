@@ -20,6 +20,7 @@
     "./fix": "./src/fix.ts",
     "./live": "./src/live.ts",
     "./camera": "./src/camera.ts",
+    "./camera-keys": "./src/camera-keys.ts",
     "./landing": "./src/landing.ts",
     "./catalogue": "./src/catalogue.ts",
     "./people": "./src/people.ts",

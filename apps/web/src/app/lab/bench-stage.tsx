@@ -15,7 +15,6 @@ import {
 import { t, type MessageKey } from "@pa/i18n";
 import { cn } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
-import { FigureViewport } from "@pa/ui/components/figure-viewport";
 import { CheckIcon } from "@pa/ui/icons";
 import {
   memo,
@@ -29,7 +28,7 @@ import {
 
 import { VIEW, partName, partThe, slotPhrase, toFigure } from "./build";
 
-import { benchCamera, VIEW_WORDS, type BenchCamera } from "./bench-view";
+import { BenchView, type BenchCamera } from "./bench-view";
 
 const P = "experiments.simple-pendulum";
 
@@ -121,9 +120,8 @@ export function BenchStage({
   };
 
   return (
-    <FigureViewport
-      camera={benchCamera(camera)}
-      words={VIEW_WORDS}
+    <BenchView
+      camera={camera}
       className={cn("w-full", className)}
       style={{
         // The zoom controls take a row of their own under the bench (about 40 px).
@@ -195,7 +193,7 @@ export function BenchStage({
           </Magnifier>
         )}
       </div>
-    </FigureViewport>
+    </BenchView>
   );
 }
 

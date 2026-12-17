@@ -10,10 +10,9 @@ import {
   type MixturesFigureProps,
 } from "@pa/apparatus/mixtures-figure";
 import { t } from "@pa/i18n";
-import { FigureViewport } from "@pa/ui/components/figure-viewport";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { benchCamera, VIEW_WORDS, type BenchCamera } from "../bench-view";
+import { BenchView, type BenchCamera } from "../bench-view";
 
 export { ThermometerTrace };
 
@@ -58,7 +57,7 @@ export function MixturesBenchStage({
         maxWidth: `min(1100px, max(320px, calc((100dvh - ${reserve}px) * ${V.width / V.height})))`,
       }}
     >
-      <FigureViewport camera={benchCamera(camera)} words={VIEW_WORDS} className="w-full">
+      <BenchView camera={camera} className="w-full">
         <div
           ref={scroller}
           data-workspace
@@ -79,7 +78,7 @@ export function MixturesBenchStage({
             <MixturesFigure {...figure} className="absolute inset-0 block size-full" />
           </div>
         </div>
-      </FigureViewport>
+      </BenchView>
       {slide.max > 0 && (
         <label className="flex items-center gap-3 text-sm text-muted-foreground">
           <span className="shrink-0">{t("experiments.mixtures.workspace.slide")}</span>
