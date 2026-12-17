@@ -32,8 +32,11 @@ describe("the landing page's simulations", () => {
     expect((firstTubeResonance()! * 100).toFixed(1)).toBe("15.8");
   });
 
-  test("only the vibrating string is built so far", () => {
-    expect(SIMULATIONS.filter((s) => s.live).map((s) => s.id)).toEqual(["vibrating-string"]);
+  test("the vibrating string and the resonance tube are built so far", () => {
+    expect(SIMULATIONS.filter((s) => s.live).map((s) => s.id)).toEqual([
+      "vibrating-string",
+      "resonance-tube",
+    ]);
   });
 
   test("the landing's set-up is the live figure's: reach and pulley loss", () => {

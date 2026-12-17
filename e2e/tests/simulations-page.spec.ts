@@ -1,18 +1,16 @@
 import { expect, test } from "@playwright/test";
 import { WEB } from "../playwright.config";
 
-// The Simulations page (Simulations.dc.html, ADR 0049): three cards, only the live one links.
+// The Simulations page (Simulations.dc.html, ADR 0049): three cards, only the live ones link.
 const PAGE = `${WEB}/simulations`;
 
-test("three cards: picture, title and a line; only the vibrating string opens", async ({
-  page,
-}) => {
+test("three cards: picture, title and a line; only the built ones open", async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.getByRole("heading", { level: 1, name: "Simulations" })).toBeVisible();
   const card = (id: string) => page.locator(`[data-simulation="${id}"]`);
 
-  // No dead links: the two not built yet say so.
-  for (const id of ["resonance-tube", "helmholtz-resonator"]) {
+  // No dead links: the one not built yet says so.
+  for (const id of ["helmholtz-resonator"]) {
     await expect(card(id).getByRole("link")).toHaveCount(0);
     await expect(card(id)).toContainText("Coming next");
   }
@@ -25,6 +23,9 @@ test("three cards: picture, title and a line; only the vibrating string opens", 
   }
   await card("vibrating-string").getByRole("link", { name: "Vibrating string" }).click();
   await expect(page).toHaveURL(/\/simulations\/vibrating-string/);
+  await page.goto(PAGE);
+  await card("resonance-tube").getByRole("link", { name: "Resonance tube" }).click();
+  await expect(page).toHaveURL(/\/simulations\/resonance-tube/);
 });
 
 test("the header marks Simulations, and the topic chips filter", async ({ page }) => {
