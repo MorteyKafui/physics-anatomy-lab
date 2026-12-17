@@ -596,11 +596,6 @@ export function LabFrame({
             onGo={goToStep}
             review={reviewLink}
           />
-          <p className="hidden items-center gap-2 bg-surface px-5 pb-2 text-xs text-muted-foreground md:flex">
-            <kbd className="font-mono">←</kbd>
-            <kbd className="font-mono">→</kbd>
-            {t("lab.steps.keys")}
-          </p>
         </div>
       </div>
     </>

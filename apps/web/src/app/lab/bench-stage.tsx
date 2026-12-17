@@ -28,7 +28,7 @@ import {
 
 import { VIEW, partName, partThe, slotPhrase, toFigure } from "./build";
 
-import { BenchView, type BenchCamera } from "./bench-view";
+import { BenchView, captionRoom, type BenchCamera } from "./bench-view";
 
 const P = "experiments.simple-pendulum";
 
@@ -125,7 +125,7 @@ export function BenchStage({
       className={cn("w-full", className)}
       style={{
         // The zoom controls take a row of their own under the bench (about 40 px).
-        maxWidth: `min(600px, max(240px, calc((100dvh - ${reserve + 40}px) * ${VIEW.width / VIEW.height})))`,
+        maxWidth: `min(600px, max(240px, calc((100dvh - ${reserve + 40 + captionRoom(camera)}px) * ${VIEW.width / VIEW.height})))`,
       }}
     >
       <div

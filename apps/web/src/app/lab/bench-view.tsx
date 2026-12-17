@@ -25,6 +25,9 @@ const CAMERA_WORDS = {
   keys: t("figure.view.keys"),
 };
 
+/** The camera's caption above the bench (about 28 px): a bench sized to fit the screen leaves room for it. */
+export const captionRoom = (camera: BenchCamera | undefined) => (camera ? 28 : 0);
+
 /** What a practical's lab tells its bench about the step camera: the step and its frame. */
 export interface BenchCamera {
   readonly experimentId: string;

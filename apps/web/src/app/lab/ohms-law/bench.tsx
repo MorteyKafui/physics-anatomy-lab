@@ -20,7 +20,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
-import { BenchView, type BenchCamera } from "../bench-view";
+import { BenchView, captionRoom, type BenchCamera } from "../bench-view";
 
 const V = OHMS_LAW_LAB_VIEWBOX;
 /**
@@ -121,7 +121,7 @@ export function OhmsLawBenchStage({
     <div
       className="flex w-full flex-col gap-1.5"
       style={{
-        maxWidth: `min(960px, max(320px, calc((100dvh - ${reserve}px) * ${V.width / V.height})))`,
+        maxWidth: `min(960px, max(320px, calc((100dvh - ${reserve + captionRoom(camera)}px) * ${V.width / V.height})))`,
       }}
     >
       <BenchView camera={camera} className="w-full">
