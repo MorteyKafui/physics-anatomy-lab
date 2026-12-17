@@ -1284,6 +1284,7 @@ if (process.argv.includes("--module")) {
     if (/stand\.(rod|arm|cap|collar|stem)/.test(name) || name === "meter.boom") return "chrome";
     if (/stand\.boss/.test(name)) return "aluminium";
     if (name.startsWith("stand.")) return "steel";
+    if (name === "meter.dial") return "enamel";
     if (name.startsWith("meter.")) return "black-plastic";
     return null;
   };
