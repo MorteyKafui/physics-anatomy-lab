@@ -170,4 +170,18 @@ test("a beginner on Auto goes from Question to Report using only the coach's gui
     ).toBeEnabled();
   await report.click();
   await expect(page).toHaveURL(`${LAB}/report`);
+
+  // Live tiles and What changed (LiveTiles board): back at Measure, the run's own readings,
+  // and what changed between the last two lengths.
+  await page.goto(LAB);
+  await page
+    .getByRole("button", { name: /^\d+ Measure( Done)?$/ })
+    .first()
+    .click();
+  const tiles = page.getByRole("region", { name: "Your readings" });
+  await expect(tiles).toBeVisible();
+  await expect(tiles).toContainText("5 of 5");
+  const changed = page.getByRole("region", { name: "What changed" });
+  await expect(changed).toBeVisible();
+  await expect(changed).not.toContainText("Your first reading");
 });

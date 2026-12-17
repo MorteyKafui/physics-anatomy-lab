@@ -18,6 +18,7 @@
     "./mixtures-shelf": "./src/mixtures-shelf.ts",
     "./what-if": "./src/what-if.ts",
     "./fix": "./src/fix.ts",
+    "./live": "./src/live.ts",
     "./landing": "./src/landing.ts",
     "./catalogue": "./src/catalogue.ts",
     "./people": "./src/people.ts",

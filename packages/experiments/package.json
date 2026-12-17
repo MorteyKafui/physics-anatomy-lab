@@ -5,7 +5,14 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./live-tiles": "./src/live-tiles.ts",
+    "./live-tiles-pendulum": "./src/live-tiles-pendulum.ts",
+    "./live-tiles-ohms-law": "./src/live-tiles-ohms-law.ts",
+    "./live-tiles-lens": "./src/live-tiles-lens.ts",
+    "./live-tiles-pins": "./src/live-tiles-pins.ts",
+    "./live-tiles-water": "./src/live-tiles-water.ts",
+    "./live-tiles-solid": "./src/live-tiles-solid.ts"
   },
   "scripts": {
     "lint": "eslint .",

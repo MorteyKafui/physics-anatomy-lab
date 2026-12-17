@@ -27,11 +27,12 @@ import {
 import {
   asSolidReading,
   correctSolidBench,
+  cWithUncertainty,
   decideSolid,
   hotSolid,
+  metalOf,
   methodOfMixtures,
   MIXTURES_THERMOMETER,
-  metalOf,
   plotsThetaAgainstT,
   SOLID_ANALYSIS_RULES,
   SOLID_GRAPH_RULES,
@@ -40,21 +41,22 @@ import {
   SOLID_PROCEDURE_RULES,
   SOLID_STANDARD_TABLE,
   SOLID_TEMPLATES,
-  cWithUncertainty,
+  type SolidBench,
+  type SolidCommand,
   solidExpected,
   solidGuide,
   solidPeak,
-  solidReadingsIntoTable,
-  tabulatedRun,
   solidProjection,
+  type SolidReading,
   solidReadingData,
+  solidReadingsIntoTable,
   solidThermometer,
   solidWaterCarried,
-  type SolidBench,
-  type SolidCommand,
-  type SolidReading,
+  tabulatedRun,
   type Weighing,
 } from "@pa/experiments";
+import { liveReadings } from "@pa/experiments/live-tiles";
+import { SOLID_LIVE } from "@pa/experiments/live-tiles-solid";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The mixtures copy, the hot solid's with it, is kept apart from the shared messages.
 import "@pa/i18n/method-of-mixtures-solid";
@@ -1142,6 +1144,7 @@ export function MethodOfMixturesSolidScreen() {
   if (stepIndex >= STEPS.indexOf("build") && !later) return null;
   return (
     <LabFrame
+      live={liveReadings(SOLID_LIVE, state.readings)}
       snapshot={snaps.snapshot}
       snapshotsTaken={snaps.taken}
       experimentId={H.id}

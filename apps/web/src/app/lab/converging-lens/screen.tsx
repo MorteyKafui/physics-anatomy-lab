@@ -41,21 +41,23 @@ import {
   LENS_ROWS,
   LENS_STANDARD_TABLE,
   LENS_TEMPLATES,
+  type LensBenchCommand,
   lensBenchProjection,
   lensExpected,
   lensGuide,
   lensMoves,
+  type LensReading,
   lensReadingData,
   lensReadingsIntoTable,
   onScale,
-  sharpScreenAt,
   plotsInverseVAgainstInverseU,
   readPosition,
   recordedPosition,
   screenImage,
-  type LensBenchCommand,
-  type LensReading,
+  sharpScreenAt,
 } from "@pa/experiments";
+import { liveReadings } from "@pa/experiments/live-tiles";
+import { LENS_LIVE } from "@pa/experiments/live-tiles-lens";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The lens copy is kept apart from the shared messages; this lab registers it.
 import "@pa/i18n/converging-lens";
@@ -983,6 +985,7 @@ export function ConvergingLensScreen() {
 
   return (
     <LabFrame
+      live={liveReadings(LENS_LIVE, state.readings)}
       snapshot={snaps.snapshot}
       snapshotsTaken={snaps.taken}
       experimentId={E.id}

@@ -33,10 +33,8 @@ import {
   cylinderRead,
   decideMixtures,
   hasStopped,
-  mixturesGuide,
   methodOfMixtures,
   MIXTURES_ANALYSIS_RULES,
-  MIXTURES_THERMOMETER,
   MIXTURES_GRAPH_RULES,
   MIXTURES_INSTRUMENTS,
   MIXTURES_PLOT,
@@ -44,20 +42,24 @@ import {
   MIXTURES_ROWS,
   MIXTURES_STANDARD_TABLE,
   MIXTURES_TEMPLATES,
-  mixturesExpected,
-  mixturesReadingsIntoTable,
-  plotsVAgainstInverseT,
-  slopeOf,
+  MIXTURES_THERMOMETER,
   mixturesAt,
-  mixturesPeak,
-  mixturesProjection,
-  mixturesReadingData,
-  readThermometer,
-  recordedTemperature,
   type MixturesBench,
   type MixturesCommand,
+  mixturesExpected,
+  mixturesGuide,
+  mixturesPeak,
+  mixturesProjection,
   type MixturesReading,
+  mixturesReadingData,
+  mixturesReadingsIntoTable,
+  plotsVAgainstInverseT,
+  readThermometer,
+  recordedTemperature,
+  slopeOf,
 } from "@pa/experiments";
+import { liveReadings } from "@pa/experiments/live-tiles";
+import { WATER_LIVE } from "@pa/experiments/live-tiles-water";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The mixtures copy is kept apart from the shared messages.
 import "@pa/i18n/method-of-mixtures";
@@ -1159,6 +1161,7 @@ export function MethodOfMixturesScreen() {
   if (stepIndex >= STEPS.indexOf("build") && !later) return null;
   return (
     <LabFrame
+      live={liveReadings(WATER_LIVE, state.readings)}
       snapshot={snaps.snapshot}
       snapshotsTaken={snaps.taken}
       experimentId={E.id}

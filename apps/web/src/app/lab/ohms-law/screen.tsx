@@ -14,35 +14,37 @@ import {
 } from "@pa/engine";
 import {
   asOhmsLawReading,
+  type BenchCommand,
   benchProjection,
-  readingData,
-  type OhmsLawReading,
   checkLead,
   CORRECT_LEADS,
   decideBench,
   decideSequence,
+  keyIntervalsAt,
+  type Lead,
   leadFinding,
+  meterReadings,
+  netsOf,
   nextLead,
   nextOhmsLawPlace,
   OHMS_LAW_PLOT,
   OHMS_LAW_READING_PLAN,
   OHMS_LAW_SECOND_SET,
-  rightLeadFor,
-  keyIntervalsAt,
-  meterReadings,
-  netsOf,
   ohmsLaw,
+  type OhmsLawReading,
   polarisationAt,
   PROCEDURE_RULES,
+  readingData,
   recorded,
+  rightLeadFor,
+  type Terminal,
   TERMINALS,
   WIRING_RULES,
   wrongLeadsOf,
   wrongTerminals,
-  type BenchCommand,
-  type Lead,
-  type Terminal,
 } from "@pa/experiments";
+import { liveReadings } from "@pa/experiments/live-tiles";
+import { OHMS_LAW_LIVE } from "@pa/experiments/live-tiles-ohms-law";
 import { createRng, METRE_RULE } from "@pa/instruments";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The Ohm's law copy is kept apart from the shared messages; this lab registers it.
@@ -783,6 +785,8 @@ export function OhmsLawScreen() {
 
   return (
     <LabFrame
+      live={liveReadings(OHMS_LAW_LIVE, state.readings)}
+      {...(bench.jockey === undefined ? {} : { liveSetting: bench.jockey * 100 })}
       snapshot={snaps.snapshot}
       snapshotsTaken={snaps.taken}
       experimentId={E.id}

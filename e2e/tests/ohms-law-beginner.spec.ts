@@ -169,6 +169,21 @@ test("a beginner on Auto wires, measures and reports Ohm's law using only the co
   await report.click();
   await expect(page).toHaveURL(`${OHMS}/report`);
 
+  // Live tiles and What changed (LiveTiles board): back at Measure, the run's own readings,
+  // and what changed between the last two.
+  await page.goto(OHMS);
+  await page
+    .getByRole("button", { name: /^\d+ Measure( Done)?$/ })
+    .first()
+    .click();
+  const tiles = page.getByRole("region", { name: "Your readings" });
+  await expect(tiles).toBeVisible();
+  await expect(tiles).toContainText("Measured so far");
+  const changed = page.getByRole("region", { name: "What changed" });
+  await expect(changed).toBeVisible();
+  await expect(changed).not.toContainText("Your first reading");
+  expect(await serious(page)).toEqual([]);
+
   // Review (FixExperiment board): the run's result is there, and the screen passes axe.
   await page.goto(`${OHMS}/review`);
   await expect(page.getByRole("heading", { name: "What went wrong in this run" })).toBeVisible();
