@@ -31,7 +31,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode
 import type { TourStop } from "@pa/ui/components/tour";
 
 import { useDeviceFlag } from "./drills/use-device-flag";
-import { ExamBar, StartPicker, Tour } from "./lazy-panels";
+import { ExamBar, PracticalWhatIf, StartPicker, Tour } from "./lazy-panels";
 import { AssistMenu, HelpLevelSelect, SoundMenu } from "./lab-controls";
 import { percentDone, shownNeighbour, shownSteps } from "./lab-steps";
 import { PracticalSwitch, ShareLink } from "./lab-switch";
@@ -152,6 +152,11 @@ export function LabFrame({
   const [tab, setTab] = useState("instructions");
   const showHint = useCallback(() => setTab("tips"), []);
   const examMode = handle.attempt.mode === "exam";
+  // What if (FixExperiment board): a practical may give its own, as the pendulum does; every other
+  // practical has the shared panel, which loads the first time it opens.
+  const [whatIf, setWhatIf] = useState({ open: false, used: false });
+  const openSharedWhatIf = useCallback(() => setWhatIf({ open: true, used: true }), []);
+  const whatIfOpen = onWhatIf ?? openSharedWhatIf;
   // Review after Analyse (FixExperiment board): every practical has one. A practical may give its
   // own; otherwise it opens once Analyse is done, never in an exam or a what-if run.
   const analysed = state.completed.includes("analyse");
@@ -302,12 +307,19 @@ export function LabFrame({
   return (
     <>
       {overlay}
+      {whatIf.used && (
+        <PracticalWhatIf
+          experiment={experimentId}
+          open={whatIf.open}
+          onOpenChange={(open) => setWhatIf((w) => ({ ...w, open }))}
+        />
+      )}
       <div className="flex min-h-dvh bg-background text-foreground md:h-dvh">
         <Rail
           current="lab"
           experimentId={experimentId}
           help={railHelp}
-          {...(examMode || !onWhatIf ? {} : { onWhatIf })}
+          {...(examMode || !whatIfOpen ? {} : { onWhatIf: whatIfOpen })}
         />
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <FrameHeader
@@ -321,7 +333,7 @@ export function LabFrame({
             onSnapshot={takeSnapshot}
             onTour={examMode ? undefined : openTour}
             onStepTour={stepTourOn ? openStepTour : undefined}
-            onWhatIf={onWhatIf}
+            onWhatIf={whatIfOpen}
             countAlong={countAlong}
           />
           {banner}
