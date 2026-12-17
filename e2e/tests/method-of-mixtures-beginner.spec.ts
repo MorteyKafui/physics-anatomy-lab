@@ -89,7 +89,13 @@ async function beginnerRun(
     }
     // The coach's note, if this step has one (looked up without waiting for it).
     const noteBox = page.locator("[data-next-reading]");
-    const note = (await noteBox.count()) ? ((await noteBox.first().textContent()) ?? "") : "";
+    // The note can go between the count and the read (the step moved on): then there is none.
+    const note = (await noteBox.count())
+      ? ((await noteBox
+          .first()
+          .textContent({ timeout: 1_000 })
+          .catch(() => "")) ?? "")
+      : "";
     // While the thermometer still rises, the beginner reads it too soon: the coach marks it at once.
     if (
       !madeMistake &&
