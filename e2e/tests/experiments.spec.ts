@@ -109,7 +109,7 @@ test("Waves and sound lists the simulations; only built ones link (ADR 0049)", a
   for (const [name, id] of [
     ["Vibrating string", "vibrating-string"],
     ["Resonance tube", "resonance-tube"],
-  ])
+  ] as const)
     await expect(topics.getByRole("link", { name })).toHaveAttribute("href", `/simulations/${id}`);
   await expect(topics.getByRole("link", { name: "Singing flask" })).toHaveCount(0);
   await expect(topics.getByText("Singing flask").filter({ visible: true })).toHaveCount(1);
