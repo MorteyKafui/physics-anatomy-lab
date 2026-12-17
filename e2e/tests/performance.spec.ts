@@ -158,6 +158,7 @@ test.describe("the benchmark phone, emulated", () => {
     // Simulations (ADR 0049) share the lab's budget.
     const string = await firstVisit(`${WEB}/simulations/vibrating-string`);
     const tube = await firstVisit(`${WEB}/simulations/resonance-tube`);
+    const flask = await firstVisit(`${WEB}/simulations/helmholtz-resonator`);
     info.annotations.push(
       { type: "shell JS", description: `${(shell / KB).toFixed(1)} KB compressed` },
       { type: "lab JS", description: `${(total / KB).toFixed(1)} KB compressed` },
@@ -168,6 +169,7 @@ test.describe("the benchmark phone, emulated", () => {
       { type: "hot-solid lab JS", description: `${(solid / KB).toFixed(1)} KB compressed` },
       { type: "vibrating string JS", description: `${(string / KB).toFixed(1)} KB compressed` },
       { type: "resonance tube JS", description: `${(tube / KB).toFixed(1)} KB compressed` },
+      { type: "singing flask JS", description: `${(flask / KB).toFixed(1)} KB compressed` },
     );
     // The shell 200 KB or less; the lab is the shell plus the pendulum, 160 KB more at most
     // (ADR 0044, up from 150 KB).
@@ -180,6 +182,7 @@ test.describe("the benchmark phone, emulated", () => {
     expect(solid).toBeLessThanOrEqual((200 + 160) * KB);
     expect(string).toBeLessThanOrEqual((200 + 160) * KB);
     expect(tube).toBeLessThanOrEqual((200 + 160) * KB);
+    expect(flask).toBeLessThanOrEqual((200 + 160) * KB);
   });
 
   test("the offline pack, everything the service worker keeps, is 3 MB or less compressed", async ({
@@ -292,6 +295,7 @@ test.describe("the benchmark phone, emulated", () => {
 for (const [name, id] of [
   ["vibrating string", "vibrating-string"],
   ["resonance tube", "resonance-tube"],
+  ["singing flask", "helmholtz-resonator"],
 ] as const) {
   test(`the ${name}'s LCP over slow 4G is within budget`, async ({ page, browserName }, info) => {
     // Simulations (ADR 0049) share the lab's budget: the apparatus paints in 2.5 s on slow 4G.

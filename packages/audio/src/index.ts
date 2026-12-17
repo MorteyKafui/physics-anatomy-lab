@@ -17,7 +17,8 @@ export {
   createSimSounds,
   forkPartials,
   HIGHEST_PARTIAL,
+  playHeldTone,
   playPartials,
   pluckPartials,
 } from "./resonance";
-export type { Partial, Ringing, SimSounds } from "./resonance";
+export type { HeldTone, Partial, Ringing, SimSounds } from "./resonance";

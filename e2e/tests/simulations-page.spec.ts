@@ -4,16 +4,13 @@ import { WEB } from "../playwright.config";
 // The Simulations page (Simulations.dc.html, ADR 0049): three cards, only the live ones link.
 const PAGE = `${WEB}/simulations`;
 
-test("three cards: picture, title and a line; only the built ones open", async ({ page }) => {
+test("three cards: picture, title and a line; all three open", async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.getByRole("heading", { level: 1, name: "Simulations" })).toBeVisible();
   const card = (id: string) => page.locator(`[data-simulation="${id}"]`);
 
-  // No dead links: the one not built yet says so.
-  for (const id of ["helmholtz-resonator"]) {
-    await expect(card(id).getByRole("link")).toHaveCount(0);
-    await expect(card(id)).toContainText("Coming next");
-  }
+  // All three are built: none says "Coming next".
+  await expect(page.getByText("Coming next")).toHaveCount(0);
   // Every picture loads.
   for (const img of await page.locator("[data-simulation] img").all()) {
     await img.scrollIntoViewIfNeeded();
@@ -26,6 +23,9 @@ test("three cards: picture, title and a line; only the built ones open", async (
   await page.goto(PAGE);
   await card("resonance-tube").getByRole("link", { name: "Resonance tube" }).click();
   await expect(page).toHaveURL(/\/simulations\/resonance-tube/);
+  await page.goto(PAGE);
+  await card("helmholtz-resonator").getByRole("link", { name: "Singing flask" }).click();
+  await expect(page).toHaveURL(/\/simulations\/helmholtz-resonator/);
 });
 
 test("the header marks Simulations, and the topic chips filter", async ({ page }) => {

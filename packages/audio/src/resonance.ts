@@ -103,6 +103,64 @@ export function playPartials(
   };
 }
 
+/** A steady note, such as a signal generator's, whose pitch and level can move while it sounds. */
+export interface HeldTone extends Ringing {
+  /** Glide to a new frequency, Hz. */
+  frequency(value: number): void;
+}
+
+/**
+ * Play a steady sine note for `seconds`, faded in and out, through one gain the caller can move:
+ * a signal generator driving a loudspeaker.
+ */
+export function playHeldTone(
+  ctx: BaseAudioContext,
+  frequency: number,
+  volume: number,
+  seconds: number,
+  start = ctx.currentTime,
+): HeldTone {
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(volume, start);
+  master.connect(ctx.destination);
+  const env = ctx.createGain();
+  const end = start + Math.max(0.2, seconds);
+  env.gain.setValueAtTime(0, start);
+  env.gain.linearRampToValueAtTime(0.5, start + 0.03);
+  env.gain.setValueAtTime(0.5, end - 0.15);
+  env.gain.linearRampToValueAtTime(0, end);
+  const osc = ctx.createOscillator();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(frequency, start);
+  osc.connect(env).connect(master);
+  osc.start(start);
+  osc.stop(end + 0.05);
+  let stopped = false;
+  return {
+    frequency(value) {
+      if (stopped || !(value > 0)) return;
+      osc.frequency.setTargetAtTime(value, ctx.currentTime, 0.03);
+    },
+    level(value) {
+      const now = ctx.currentTime;
+      master.gain.cancelScheduledValues(now);
+      master.gain.setTargetAtTime(Math.max(0, value) * volume, now, 0.05);
+    },
+    stop() {
+      if (stopped) return;
+      stopped = true;
+      const now = ctx.currentTime;
+      master.gain.cancelScheduledValues(now);
+      master.gain.setTargetAtTime(0, now, 0.02);
+      try {
+        osc.stop(now + 0.1);
+      } catch {
+        // Already stopped.
+      }
+    },
+  };
+}
+
 /**
  * The simulations' sound player. Its audio context is made on first use, which a browser allows
  * only after the visitor has pressed something; until then nothing plays.
@@ -125,8 +183,18 @@ export function createSimSounds() {
     setTimeout(() => live.delete(ringing), Math.min(longest, 30) * 1000 + 200);
     return ringing;
   };
+  /** A steady note for `seconds` (a signal generator), or undefined before the first press. */
+  const hold = (frequency: number, volume: number, seconds: number): HeldTone | undefined => {
+    const c = context();
+    if (!c || !(frequency > 0) || volume < 0) return undefined;
+    const tone = playHeldTone(c, frequency, volume, seconds);
+    live.add(tone);
+    setTimeout(() => live.delete(tone), Math.min(seconds, 30) * 1000 + 300);
+    return tone;
+  };
   return {
     play,
+    hold,
     /** Silence everything that is ringing (sound turned off, the page left). */
     hush() {
       for (const ringing of live) ringing.stop();

@@ -32,10 +32,11 @@ describe("the landing page's simulations", () => {
     expect((firstTubeResonance()! * 100).toFixed(1)).toBe("15.8");
   });
 
-  test("the vibrating string and the resonance tube are built so far", () => {
+  test("all three simulations are built", () => {
     expect(SIMULATIONS.filter((s) => s.live).map((s) => s.id)).toEqual([
       "vibrating-string",
       "resonance-tube",
+      "helmholtz-resonator",
     ]);
   });
 
