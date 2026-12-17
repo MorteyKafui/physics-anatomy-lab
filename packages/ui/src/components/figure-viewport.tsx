@@ -32,6 +32,13 @@ export interface FigureViewportProps {
   readonly words: FigureViewportWords;
   readonly className?: string;
   readonly style?: CSSProperties;
+  /**
+   * For a caller that moves the view itself (the step camera, step-camera.tsx): the view it holds,
+   * where each of the student's changes goes, and its own buttons for the controls row.
+   */
+  readonly view?: View;
+  readonly onView?: (v: View) => void;
+  readonly controls?: ReactNode;
 }
 
 const MIN = 1;
@@ -41,7 +48,8 @@ const STEP = 1.5;
 /** Pointer-downs on these work the apparatus, not the view: a drag there never pans. */
 const WORKS_THE_APPARATUS = 'button, a, input, select, textarea, [role="slider"], [data-no-pan]';
 
-interface View {
+/** The zoom (1 to 4) and the pan, in pixels, of the figure in the view. */
+export interface View {
   s: number;
   x: number;
   y: number;
@@ -56,9 +64,24 @@ interface View {
  * all again. The figure is vector, so it stays sharp at every zoom, and every reading inside it
  * is unchanged: parts are found by their place on screen, which the transform keeps true.
  */
-export function FigureViewport({ children, words, className, style }: FigureViewportProps) {
+export function FigureViewport({
+  children,
+  words,
+  className,
+  style,
+  view: held,
+  onView,
+  controls,
+}: FigureViewportProps) {
   const box = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState<View>({ s: 1, x: 0, y: 0 });
+  const [own, setOwn] = useState<View>({ s: 1, x: 0, y: 0 });
+  const view = held ?? own;
+  const now = useRef(view);
+  now.current = view;
+  const setView = (u: View | ((v: View) => View)) => {
+    now.current = typeof u === "function" ? u(now.current) : u;
+    (onView ?? setOwn)(now.current);
+  };
   const [colour, setColour] = useState<FigureColour>("real");
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef<{ x: number; y: number; d: number; view: View } | null>(null);
@@ -213,7 +236,8 @@ export function FigureViewport({ children, words, className, style }: FigureView
       </div>
       {/* The controls sit in their own row under the view, never over the apparatus: a button
           there would cover a part, a slot or the lab's own controls. */}
-      <div data-viewport-controls className="flex justify-end gap-1">
+      <div data-viewport-controls className="flex flex-wrap justify-end gap-1">
+        {controls}
         <button
           type="button"
           className={button}

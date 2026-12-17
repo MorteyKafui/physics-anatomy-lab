@@ -12,7 +12,6 @@ import {
 } from "@pa/apparatus/ohms-law-figure";
 import { TERMINALS, type Terminal } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
-import { FigureViewport } from "@pa/ui/components/figure-viewport";
 import {
   useCallback,
   useEffect,
@@ -21,15 +20,9 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
+import { BenchView, captionRoom, type BenchCamera } from "../bench-view";
+
 const V = OHMS_LAW_LAB_VIEWBOX;
-const VIEW_WORDS = {
-  label: t("figure.view.label"),
-  zoomIn: t("figure.view.zoomIn"),
-  zoomOut: t("figure.view.zoomOut"),
-  fit: t("figure.view.fit"),
-  lineDrawing: t("figure.view.line"),
-  realColour: t("figure.view.real"),
-};
 /**
  * Narrower than this (px), the workspace slides instead of shrinking the bench: below it two
  * terminals' 24 px buttons would come closer than a fingertip (they are at least 38 drawing
@@ -51,6 +44,7 @@ export function OhmsLawBenchStage({
   onChoose,
   onJoin,
   onCancel,
+  camera,
   reserve = 250,
 }: {
   figure: OhmsLawFigureProps;
@@ -64,6 +58,8 @@ export function OhmsLawBenchStage({
   onJoin: (a: Terminal, b: Terminal) => void;
   onCancel: () => void;
   /** Height of the screen (px) the rest of the lab takes, so the bench and what is under it fit. */
+  /** The step camera: the step and the parts it frames (StepCamera board). */
+  camera?: BenchCamera;
   reserve?: number;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -125,10 +121,10 @@ export function OhmsLawBenchStage({
     <div
       className="flex w-full flex-col gap-1.5"
       style={{
-        maxWidth: `min(960px, max(320px, calc((100dvh - ${reserve}px) * ${V.width / V.height})))`,
+        maxWidth: `min(960px, max(320px, calc((100dvh - ${reserve + captionRoom(camera)}px) * ${V.width / V.height})))`,
       }}
     >
-      <FigureViewport words={VIEW_WORDS} className="w-full">
+      <BenchView camera={camera} className="w-full">
         {/* The workspace: never cropped. Narrower than a readable bench, it slides sideways
             (a swipe, the scroll bar or the slider below), so no part of the apparatus is cut off. */}
         <div
@@ -190,7 +186,7 @@ export function OhmsLawBenchStage({
               })}
           </div>
         </div>
-      </FigureViewport>
+      </BenchView>
       {slide.max > 0 && (
         <label className="flex items-center gap-3 text-sm text-muted-foreground">
           <span className="shrink-0">{t("experiments.ohms-law.workspace.slide")}</span>

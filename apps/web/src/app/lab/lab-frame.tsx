@@ -313,6 +313,37 @@ export function LabFrame({
     (s: Step) => void handle.dispatch({ type: "go-to-step", step: s }),
     [handle],
   );
+  // ← and → move between the steps the strip lets the student open (StepCamera board), anywhere
+  // but a box they are typing in or a control that takes the arrows itself.
+  const isOpen = stepOpen ?? defaultOpen;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const by = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (
+        !by ||
+        e.defaultPrevented ||
+        inField(e) ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        e.shiftKey
+      )
+        return;
+      const el = e.target as Element;
+      if (
+        el.closest?.(
+          '[role="slider"], [role="group"][tabindex], [data-workspace], [role="tablist"]',
+        )
+      )
+        return;
+      const to = shownNeighbour(experimentId, step, by);
+      if (!to || !isOpen(to)) return;
+      e.preventDefault();
+      goToStep(to);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [experimentId, step, isOpen, goToStep]);
   const headerAudio = useMemo(
     () => ({
       settings: audio.settings,

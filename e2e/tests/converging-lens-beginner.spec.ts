@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { LENS, PINS } from "./lens-walk";
 import { serious } from "./ohms-walk";
+import { expectMeasureFramed } from "./step-camera";
 
 /**
  * The bar for the lab (docs/planning/lab-overhaul-plan.md), for both lens experiments: someone who
@@ -169,6 +170,8 @@ async function beginnerRun(
     .getByRole("button", { name: /^\d+ Measure( Done)?$/ })
     .first()
     .click();
+  // The view follows the step (StepCamera board): Measure opens framed on its parts.
+  await expectMeasureFramed(page, /^Step 5, Measure: the /);
   const tiles = page.getByRole("region", { name: "Your readings" });
   await expect(tiles).toBeVisible();
   await expect(tiles).toContainText("Measured so far");

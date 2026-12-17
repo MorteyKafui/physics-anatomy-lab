@@ -15,7 +15,6 @@ import {
 import { t, type MessageKey } from "@pa/i18n";
 import { cn } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
-import { FigureViewport } from "@pa/ui/components/figure-viewport";
 import { CheckIcon } from "@pa/ui/icons";
 import {
   memo,
@@ -28,6 +27,8 @@ import {
 } from "react";
 
 import { VIEW, partName, partThe, slotPhrase, toFigure } from "./build";
+
+import { BenchView, captionRoom, type BenchCamera } from "./bench-view";
 
 const P = "experiments.simple-pendulum";
 
@@ -59,16 +60,6 @@ const StillBench = memo(
 const VIEW_BOX = `${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`;
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
-/** The zoom, pan and line-drawing controls over the bench (the shared figure viewport). */
-const VIEW_WORDS = {
-  label: t("figure.view.label"),
-  zoomIn: t("figure.view.zoomIn"),
-  zoomOut: t("figure.view.zoomOut"),
-  fit: t("figure.view.fit"),
-  lineDrawing: t("figure.view.line"),
-  realColour: t("figure.view.real"),
-};
-
 /**
  * The bench with what the student has built, the slots the held part can go to (as buttons, so
  * a keyboard or a tap can place it), and the magnifier. While it is built, the finished stand
@@ -83,6 +74,7 @@ export function BenchStage({
   magnifier,
   onMagnifier,
   target = false,
+  camera,
   reserve = 230,
   className,
 }: {
@@ -100,6 +92,8 @@ export function BenchStage({
    * Height of the screen, px, that the rest of the lab takes (header, step strip, the tray), so
    * the tall figure fits in what is left without scrolling.
    */
+  /** The step camera: the step and the parts it frames (StepCamera board). */
+  camera?: BenchCamera;
   reserve?: number;
   className?: string;
 }) {
@@ -126,12 +120,12 @@ export function BenchStage({
   };
 
   return (
-    <FigureViewport
-      words={VIEW_WORDS}
+    <BenchView
+      camera={camera}
       className={cn("w-full", className)}
       style={{
         // The zoom controls take a row of their own under the bench (about 40 px).
-        maxWidth: `min(600px, max(240px, calc((100dvh - ${reserve + 40}px) * ${VIEW.width / VIEW.height})))`,
+        maxWidth: `min(600px, max(240px, calc((100dvh - ${reserve + 40 + captionRoom(camera)}px) * ${VIEW.width / VIEW.height})))`,
       }}
     >
       <div
@@ -199,7 +193,7 @@ export function BenchStage({
           </Magnifier>
         )}
       </div>
-    </FigureViewport>
+    </BenchView>
   );
 }
 

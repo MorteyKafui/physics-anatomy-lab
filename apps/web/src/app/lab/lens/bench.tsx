@@ -15,7 +15,6 @@ import {
 } from "@pa/apparatus/converging-lens-figure";
 import { EyeView } from "@pa/apparatus/optical-bench";
 import { t, type MessageKey } from "@pa/i18n";
-import { FigureViewport } from "@pa/ui/components/figure-viewport";
 import {
   useCallback,
   useEffect,
@@ -25,15 +24,9 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
+import { BenchView, captionRoom, type BenchCamera } from "../bench-view";
+
 const V = LENS_VIEWBOX;
-const VIEW_WORDS = {
-  label: t("figure.view.label"),
-  zoomIn: t("figure.view.zoomIn"),
-  zoomOut: t("figure.view.zoomOut"),
-  fit: t("figure.view.fit"),
-  lineDrawing: t("figure.view.line"),
-  realColour: t("figure.view.real"),
-};
 /**
  * Narrower than this (px), the workspace slides instead of shrinking the bench: below it the
  * holders' handles would come closer than a fingertip, and the scale could not be read.
@@ -53,6 +46,7 @@ export function LensBenchStage({
   movable = [],
   cue,
   onMove,
+  camera,
   reserve = 260,
 }: {
   figure: LensFigureProps;
@@ -62,6 +56,8 @@ export function LensBenchStage({
   cue?: LensHolder | undefined;
   onMove?: (holder: LensHolder, m: number) => void | Promise<unknown>;
   /** Height of the screen (px) the rest of the lab takes, so the bench and what is under it fit. */
+  /** The step camera: the step and the parts it frames (StepCamera board). */
+  camera?: BenchCamera;
   reserve?: number;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -146,10 +142,10 @@ export function LensBenchStage({
     <div
       className="flex w-full flex-col gap-1.5"
       style={{
-        maxWidth: `min(1100px, max(320px, calc((100dvh - ${reserve}px) * ${V.width / V.height})))`,
+        maxWidth: `min(1100px, max(320px, calc((100dvh - ${reserve + captionRoom(camera)}px) * ${V.width / V.height})))`,
       }}
     >
-      <FigureViewport words={VIEW_WORDS} className="w-full">
+      <BenchView camera={camera} className="w-full">
         <div
           ref={scroller}
           data-workspace
@@ -200,7 +196,7 @@ export function LensBenchStage({
             })}
           </div>
         </div>
-      </FigureViewport>
+      </BenchView>
       {slide.max > 0 && (
         <label className="flex items-center gap-3 text-sm text-muted-foreground">
           <span className="shrink-0">{t("experiments.lens.workspace.slide")}</span>

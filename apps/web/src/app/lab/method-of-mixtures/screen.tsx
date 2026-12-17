@@ -60,6 +60,7 @@ import {
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { WATER_LIVE } from "@pa/experiments/live-tiles-water";
+import { WATER_FRAMES } from "@pa/experiments/step-frames-water";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The mixtures copy is kept apart from the shared messages.
 import "@pa/i18n/method-of-mixtures";
@@ -1044,6 +1045,7 @@ export function MethodOfMixturesScreen() {
       </div>
       <div className="flex w-full flex-col items-center gap-4 2xl:flex-row 2xl:items-start 2xl:justify-center">
         <BenchStage
+          camera={{ experimentId: E.id, step: state.step, frame: WATER_FRAMES[state.step] }}
           figure={{
             parts: onBench,
             water: {

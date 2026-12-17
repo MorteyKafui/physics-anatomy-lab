@@ -58,6 +58,7 @@ import {
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { LENS_LIVE } from "@pa/experiments/live-tiles-lens";
+import { LENS_FRAMES } from "@pa/experiments/step-frames-lens";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The lens copy is kept apart from the shared messages; this lab registers it.
 import "@pa/i18n/converging-lens";
@@ -897,6 +898,7 @@ export function ConvergingLensScreen() {
           one, so the image is always in view while the screen moves. */}
       <div className="flex w-full flex-col items-center gap-4 2xl:flex-row 2xl:items-start 2xl:justify-center">
         <BenchStage
+          camera={{ experimentId: E.id, step: state.step, frame: LENS_FRAMES[state.step] }}
           figure={figure}
           movable={building || measuring ? ["lens", "screen"] : []}
           cue={cueHolder}

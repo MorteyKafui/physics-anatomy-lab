@@ -10,20 +10,13 @@ import {
   type MixturesFigureProps,
 } from "@pa/apparatus/mixtures-figure";
 import { t } from "@pa/i18n";
-import { FigureViewport } from "@pa/ui/components/figure-viewport";
 import { useCallback, useEffect, useRef, useState } from "react";
+
+import { BenchView, captionRoom, type BenchCamera } from "../bench-view";
 
 export { ThermometerTrace };
 
 const V = MIXTURES_VIEWBOX;
-const VIEW_WORDS = {
-  label: t("figure.view.label"),
-  zoomIn: t("figure.view.zoomIn"),
-  zoomOut: t("figure.view.zoomOut"),
-  fit: t("figure.view.fit"),
-  lineDrawing: t("figure.view.line"),
-  realColour: t("figure.view.real"),
-};
 /** Narrower than this (px), the workspace slides instead of shrinking the bench past reading. */
 const MIN_BENCH = 520;
 
@@ -33,10 +26,13 @@ const MIN_BENCH = 520;
  */
 export function MixturesBenchStage({
   figure,
+  camera,
   reserve = 300,
 }: {
   figure: MixturesFigureProps;
   /** Height of the screen (px) the rest of the lab takes, so the bench and what is under it fit. */
+  /** The step camera: the step and the parts it frames (StepCamera board). */
+  camera?: BenchCamera;
   reserve?: number;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
@@ -58,10 +54,10 @@ export function MixturesBenchStage({
     <div
       className="flex w-full flex-col gap-1.5"
       style={{
-        maxWidth: `min(1100px, max(320px, calc((100dvh - ${reserve}px) * ${V.width / V.height})))`,
+        maxWidth: `min(1100px, max(320px, calc((100dvh - ${reserve + captionRoom(camera)}px) * ${V.width / V.height})))`,
       }}
     >
-      <FigureViewport words={VIEW_WORDS} className="w-full">
+      <BenchView camera={camera} className="w-full">
         <div
           ref={scroller}
           data-workspace
@@ -82,7 +78,7 @@ export function MixturesBenchStage({
             <MixturesFigure {...figure} className="absolute inset-0 block size-full" />
           </div>
         </div>
-      </FigureViewport>
+      </BenchView>
       {slide.max > 0 && (
         <label className="flex items-center gap-3 text-sm text-muted-foreground">
           <span className="shrink-0">{t("experiments.mixtures.workspace.slide")}</span>
