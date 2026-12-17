@@ -25,15 +25,9 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
+import { benchCamera, VIEW_WORDS, type BenchCamera } from "../bench-view";
+
 const V = LENS_VIEWBOX;
-const VIEW_WORDS = {
-  label: t("figure.view.label"),
-  zoomIn: t("figure.view.zoomIn"),
-  zoomOut: t("figure.view.zoomOut"),
-  fit: t("figure.view.fit"),
-  lineDrawing: t("figure.view.line"),
-  realColour: t("figure.view.real"),
-};
 /**
  * Narrower than this (px), the workspace slides instead of shrinking the bench: below it the
  * holders' handles would come closer than a fingertip, and the scale could not be read.
@@ -53,6 +47,7 @@ export function LensBenchStage({
   movable = [],
   cue,
   onMove,
+  camera,
   reserve = 260,
 }: {
   figure: LensFigureProps;
@@ -62,6 +57,8 @@ export function LensBenchStage({
   cue?: LensHolder | undefined;
   onMove?: (holder: LensHolder, m: number) => void | Promise<unknown>;
   /** Height of the screen (px) the rest of the lab takes, so the bench and what is under it fit. */
+  /** The step camera: the step and the parts it frames (StepCamera board). */
+  camera?: BenchCamera;
   reserve?: number;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -149,7 +146,7 @@ export function LensBenchStage({
         maxWidth: `min(1100px, max(320px, calc((100dvh - ${reserve}px) * ${V.width / V.height})))`,
       }}
     >
-      <FigureViewport words={VIEW_WORDS} className="w-full">
+      <FigureViewport camera={benchCamera(camera)} words={VIEW_WORDS} className="w-full">
         <div
           ref={scroller}
           data-workspace

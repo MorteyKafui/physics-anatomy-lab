@@ -78,6 +78,7 @@ import {
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { PENDULUM_LIVE } from "@pa/experiments/live-tiles-pendulum";
+import { PENDULUM_FRAMES } from "@pa/experiments/step-frames-pendulum";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 import { ANTICIPATED_EVENT, DEFAULT_ENVIRONMENT } from "@pa/instruments";
 import { placeById } from "@pa/physics";
@@ -1356,6 +1357,11 @@ export function LabScreen() {
               <Clocked clock={clock}>
                 {(time) => (
                   <BenchStage
+                    camera={{
+                      experimentId: E.id,
+                      step: state.step,
+                      frame: PENDULUM_FRAMES[state.step],
+                    }}
                     box={benchBox}
                     bench={{
                       angle: swinging ? bobAngle(time, period, amplitudeDeg) : 0,

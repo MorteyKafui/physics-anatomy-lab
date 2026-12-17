@@ -57,6 +57,7 @@ import {
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { SOLID_LIVE } from "@pa/experiments/live-tiles-solid";
+import { SOLID_FRAMES } from "@pa/experiments/step-frames-solid";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The mixtures copy, the hot solid's with it, is kept apart from the shared messages.
 import "@pa/i18n/method-of-mixtures-solid";
@@ -1042,6 +1043,7 @@ export function MethodOfMixturesSolidScreen() {
       </div>
       <div className="flex w-full flex-col items-center gap-4 2xl:flex-row 2xl:items-start 2xl:justify-center">
         <BenchStage
+          camera={{ experimentId: H.id, step: state.step, frame: SOLID_FRAMES[state.step] }}
           figure={{
             parts: onBench,
             water: { calorimeter: bench.water ?? 0, beaker: inside ? 110 : 120 },

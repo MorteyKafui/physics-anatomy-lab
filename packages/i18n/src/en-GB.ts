@@ -644,6 +644,7 @@ export const enGB = {
   "figure.empty.table": "No table yet",
   "figure.footer": "{experiment}, version {version} · {date} · seed {seed}",
   "lab.steps.label": "Stages",
+  "lab.steps.keys": "move between steps",
   "lab.steps.question": "Question",
   "lab.steps.predict": "Predict",
   "lab.steps.build": "Build",

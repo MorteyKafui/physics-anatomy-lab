@@ -59,6 +59,7 @@ import {
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { PINS_LIVE } from "@pa/experiments/live-tiles-pins";
+import { PINS_FRAMES } from "@pa/experiments/step-frames-pins";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The lens copy, the two-pin lab's with it, is kept apart from the shared messages.
 import "@pa/i18n/converging-lens";
@@ -910,6 +911,7 @@ export function ConvergingLensPinsScreen() {
       </div>
       <div className="flex w-full flex-col items-center gap-4 2xl:flex-row 2xl:items-start 2xl:justify-center">
         <BenchStage
+          camera={{ experimentId: E.id, step: state.step, frame: PINS_FRAMES[state.step] }}
           figure={figure}
           movable={building || measuring ? ["lens", "pin-search"] : []}
           cue={cueHolder}

@@ -13,17 +13,11 @@ import { t } from "@pa/i18n";
 import { FigureViewport } from "@pa/ui/components/figure-viewport";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { benchCamera, VIEW_WORDS, type BenchCamera } from "../bench-view";
+
 export { ThermometerTrace };
 
 const V = MIXTURES_VIEWBOX;
-const VIEW_WORDS = {
-  label: t("figure.view.label"),
-  zoomIn: t("figure.view.zoomIn"),
-  zoomOut: t("figure.view.zoomOut"),
-  fit: t("figure.view.fit"),
-  lineDrawing: t("figure.view.line"),
-  realColour: t("figure.view.real"),
-};
 /** Narrower than this (px), the workspace slides instead of shrinking the bench past reading. */
 const MIN_BENCH = 520;
 
@@ -33,10 +27,13 @@ const MIN_BENCH = 520;
  */
 export function MixturesBenchStage({
   figure,
+  camera,
   reserve = 300,
 }: {
   figure: MixturesFigureProps;
   /** Height of the screen (px) the rest of the lab takes, so the bench and what is under it fit. */
+  /** The step camera: the step and the parts it frames (StepCamera board). */
+  camera?: BenchCamera;
   reserve?: number;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
@@ -61,7 +58,7 @@ export function MixturesBenchStage({
         maxWidth: `min(1100px, max(320px, calc((100dvh - ${reserve}px) * ${V.width / V.height})))`,
       }}
     >
-      <FigureViewport words={VIEW_WORDS} className="w-full">
+      <FigureViewport camera={benchCamera(camera)} words={VIEW_WORDS} className="w-full">
         <div
           ref={scroller}
           data-workspace

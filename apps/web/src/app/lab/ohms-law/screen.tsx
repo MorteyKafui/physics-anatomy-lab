@@ -45,6 +45,7 @@ import {
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { OHMS_LAW_LIVE } from "@pa/experiments/live-tiles-ohms-law";
+import { OHMS_LAW_FRAMES } from "@pa/experiments/step-frames-ohms-law";
 import { createRng, METRE_RULE } from "@pa/instruments";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The Ohm's law copy is kept apart from the shared messages; this lab registers it.
@@ -588,6 +589,7 @@ export function OhmsLawScreen() {
           it on a narrow one, so the readings are always in view with the apparatus. */}
       <div className="flex w-full flex-col items-center gap-4 2xl:flex-row 2xl:items-start 2xl:justify-center">
         <BenchStage
+          camera={{ experimentId: E.id, step: state.step, frame: OHMS_LAW_FRAMES[state.step] }}
           figure={{
             leads: bench.leads,
             keyClosed,
