@@ -1,9 +1,10 @@
 "use client";
 // The lab header's help button (design/mockups/AI.dc.html): a hint from the coach, which works
-// offline, and the lab's tour where it has one.
+// offline, Fix the experiment (FixExperiment board), and the lab's tour where it has one.
 import { t } from "@pa/i18n";
 import { Popover, PopoverContent, PopoverTrigger } from "@pa/ui/components/popover";
 import { CircleHelpIcon } from "@pa/ui/icons";
+import Link from "next/link";
 import { useState } from "react";
 
 export function HelpMenu({
@@ -13,6 +14,7 @@ export function HelpMenu({
   onTour,
   onStepTour,
   stepName,
+  fixHref,
 }: {
   onHint: () => void;
   /** Exam mode turns the coach off. */
@@ -25,6 +27,8 @@ export function HelpMenu({
   onStepTour?: () => void;
   /** The current step's name, for the step tour's note. */
   stepName?: string;
+  /** The practical's Fix the experiment screen (FixExperiment board). */
+  fixHref?: string;
 }) {
   const [open, setOpen] = useState(false);
   if (!coachOn) return null;
@@ -66,6 +70,16 @@ export function HelpMenu({
               {t("lab.help.stepTourNote", { step: stepName ?? "" })}
             </span>
           </button>
+        )}
+        {fixHref && (
+          <Link
+            href={fixHref}
+            className={`${item} border-t border-border hover:bg-muted`}
+            onClick={() => setOpen(false)}
+          >
+            <span className="font-semibold">{t("lab.help.fix")}</span>
+            <span className="text-xs text-muted-foreground">{t("lab.help.fixNote")}</span>
+          </Link>
         )}
         {onTour && (
           <button
