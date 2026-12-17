@@ -155,6 +155,9 @@ test.describe("the benchmark phone, emulated", () => {
     // And both method of mixtures experiments.
     const water = await firstVisit(`${WEB}/lab/method-of-mixtures`);
     const solid = await firstVisit(`${WEB}/lab/method-of-mixtures-solid`);
+    // Simulations (ADR 0049) share the lab's budget.
+    const string = await firstVisit(`${WEB}/simulations/vibrating-string`);
+    const tube = await firstVisit(`${WEB}/simulations/resonance-tube`);
     info.annotations.push(
       { type: "shell JS", description: `${(shell / KB).toFixed(1)} KB compressed` },
       { type: "lab JS", description: `${(total / KB).toFixed(1)} KB compressed` },
@@ -163,6 +166,8 @@ test.describe("the benchmark phone, emulated", () => {
       { type: "two-pin lab JS", description: `${(pins / KB).toFixed(1)} KB compressed` },
       { type: "mixtures lab JS", description: `${(water / KB).toFixed(1)} KB compressed` },
       { type: "hot-solid lab JS", description: `${(solid / KB).toFixed(1)} KB compressed` },
+      { type: "vibrating string JS", description: `${(string / KB).toFixed(1)} KB compressed` },
+      { type: "resonance tube JS", description: `${(tube / KB).toFixed(1)} KB compressed` },
     );
     // The shell 200 KB or less; the lab is the shell plus the pendulum, 160 KB more at most
     // (ADR 0044, up from 150 KB).
@@ -173,6 +178,8 @@ test.describe("the benchmark phone, emulated", () => {
     expect(pins).toBeLessThanOrEqual((200 + 160) * KB);
     expect(water).toBeLessThanOrEqual((200 + 160) * KB);
     expect(solid).toBeLessThanOrEqual((200 + 160) * KB);
+    expect(string).toBeLessThanOrEqual((200 + 160) * KB);
+    expect(tube).toBeLessThanOrEqual((200 + 160) * KB);
   });
 
   test("the offline pack, everything the service worker keeps, is 3 MB or less compressed", async ({
@@ -282,30 +289,32 @@ test.describe("the benchmark phone, emulated", () => {
   });
 });
 
-test("the vibrating string's LCP over slow 4G is within budget", async ({
-  page,
-  browserName,
-}, info) => {
-  // Simulations (ADR 0049) share the lab's budget: the apparatus paints in 2.5 s on slow 4G.
-  test.skip(browserName !== "chromium", "Network throttling needs the Chrome DevTools Protocol");
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Network.enable");
-  await cdp.send("Network.emulateNetworkConditions", SLOW_4G);
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-  await page.goto(`${WEB}/simulations/vibrating-string`, { waitUntil: "load" });
-  const lcp = await page.evaluate(
-    () =>
-      new Promise<number>((resolve) => {
-        new PerformanceObserver((list) => {
-          const entries = list.getEntries();
-          const last = entries[entries.length - 1];
-          if (last) resolve(last.startTime);
-        }).observe({ type: "largest-contentful-paint", buffered: true });
-      }),
-  );
-  info.annotations.push({ type: "LCP", description: `${Math.round(lcp)} ms` });
-  expect(lcp).toBeLessThanOrEqual(LCP_BUDGET_MS);
-});
+for (const [name, id] of [
+  ["vibrating string", "vibrating-string"],
+  ["resonance tube", "resonance-tube"],
+] as const) {
+  test(`the ${name}'s LCP over slow 4G is within budget`, async ({ page, browserName }, info) => {
+    // Simulations (ADR 0049) share the lab's budget: the apparatus paints in 2.5 s on slow 4G.
+    test.skip(browserName !== "chromium", "Network throttling needs the Chrome DevTools Protocol");
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Network.enable");
+    await cdp.send("Network.emulateNetworkConditions", SLOW_4G);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await page.goto(`${WEB}/simulations/${id}`, { waitUntil: "load" });
+    const lcp = await page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          new PerformanceObserver((list) => {
+            const entries = list.getEntries();
+            const last = entries[entries.length - 1];
+            if (last) resolve(last.startTime);
+          }).observe({ type: "largest-contentful-paint", buffered: true });
+        }),
+    );
+    info.annotations.push({ type: "LCP", description: `${Math.round(lcp)} ms` });
+    expect(lcp).toBeLessThanOrEqual(LCP_BUDGET_MS);
+  });
+}
 
 test("the vibrating string answers a press within 200 ms on the benchmark phone (INP)", async ({
   page,

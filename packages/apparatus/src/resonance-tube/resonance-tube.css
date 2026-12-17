@@ -1,0 +1,187 @@
+/* The resonance tube, live in the app (src/resonance-tube/live.tsx). Every colour is a mix of the
+   kit's own tokens, so both themes and both views (real colour, line drawing) follow. */
+.iso {
+  --rt-glass: color-mix(in srgb, var(--anatomy-paper) 86%, var(--anatomy-mid));
+  --rt-bore: color-mix(in srgb, var(--anatomy-paper) 93%, var(--anatomy-lo));
+  --rt-water: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--anatomy-paper) 72%, var(--anatomy-mid)) 90%,
+    var(--anatomy-blue)
+  );
+  --rt-water-top: color-mix(in srgb, var(--rt-water) 70%, var(--anatomy-hi));
+  --rt-void: #050505;
+}
+.iso[data-theme="light"] {
+  --rt-void: #8f8f8a;
+}
+/* Real colour (packages/ui materials.css; the practicals' glassware): clear glass, tinted as glass
+   looks through its edge, with the lab water seen through it. The line drawing keeps the kit's
+   greys. */
+:root:not([data-colour="line"]) .rt-svg {
+  & .rt-glass {
+    fill: #cfe3df;
+    fill-opacity: 0.16;
+  }
+  & .rt-bore {
+    fill: #cfe3df;
+    fill-opacity: 0.06;
+  }
+  & .rt-glassy :is(.iso-fill, .iso-top, .iso-shade) {
+    fill: #cfe3df;
+    fill-opacity: 0.32;
+  }
+  & .rt-glass-edge {
+    stroke: #8fb3ad;
+  }
+  & .rt-shine {
+    fill: #ffffff;
+    opacity: 0.22;
+  }
+  & .rt-shine-soft {
+    opacity: 0.1;
+  }
+  & .rt-water {
+    fill: var(--pa-figure-water);
+    fill-opacity: 0.55;
+  }
+  & .rt-water-top {
+    fill: var(--pa-figure-water);
+    fill-opacity: 0.8;
+  }
+  & .rt-mercury {
+    stroke: #c8372d;
+  }
+}
+
+.rt-stage {
+  position: relative;
+  outline: none;
+  cursor: ns-resize;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.rt-stage:focus-visible {
+  box-shadow: 0 0 0 1px var(--anatomy-mid);
+}
+.rt-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* A tall figure: held to the screen's height, so the time controls and the graph stay in view
+   beside it on a computer. On a phone it takes the width, as every figure does. */
+@media (min-width: 641px) {
+  .rt-stage {
+    height: min(78vh, 820px);
+    width: auto;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+}
+
+.rt-glass {
+  fill: var(--rt-glass);
+}
+.rt-bore {
+  fill: var(--rt-bore);
+}
+.rt-glassy .iso-fill,
+.rt-glassy .iso-top,
+.rt-glassy .iso-shade {
+  fill: var(--rt-glass);
+}
+.rt-glass-edge {
+  fill: none;
+}
+.rt-shine {
+  fill: var(--anatomy-hi);
+  opacity: 0.16;
+}
+.rt-shine-soft {
+  opacity: 0.08;
+}
+.rt-water {
+  fill: var(--rt-water);
+}
+.rt-water-top {
+  fill: var(--rt-water-top);
+}
+.rt-mercury {
+  stroke-width: 1.1;
+}
+
+/* The hidden physics, in the waves colour, so it reads over glass and water alike. */
+.rt-blur {
+  fill: var(--pa-topic-waves, var(--anatomy-strong));
+  fill-opacity: 0.28;
+  stroke: none;
+}
+.iso-line.rt-env[data-tone] {
+  stroke: var(--pa-topic-waves, var(--anatomy-strong));
+  stroke-width: 1.1;
+  fill: none;
+}
+.rt-air circle {
+  fill: var(--anatomy-strong);
+}
+.rt-node {
+  fill: var(--rt-void);
+  stroke: var(--anatomy-strong);
+  stroke-width: 0.8;
+}
+.rt-antinode {
+  fill: none;
+  stroke: var(--pa-topic-waves, var(--anatomy-lit));
+  stroke-width: 0.9;
+}
+.iso-line.rt-ring[data-tone] {
+  stroke: var(--pa-topic-waves, var(--anatomy-hi));
+  stroke-width: 1;
+}
+.iso-line.rt-dim[data-tone] {
+  stroke: var(--anatomy-strong);
+  stroke-width: 0.7;
+}
+.rt-tag,
+.rt-letter {
+  font-family: var(--anatomy-mono);
+  font-size: 8px;
+  font-weight: 600;
+  fill: var(--anatomy-strong);
+  text-anchor: middle;
+}
+.rt-tag {
+  paint-order: stroke;
+  stroke: var(--pa-ink-950, #0d0d0d);
+  stroke-width: 2.4px;
+  stroke-linejoin: round;
+}
+.rt-tag[data-side="left"] {
+  text-anchor: end;
+}
+.rt-tag[data-side="right"] {
+  text-anchor: start;
+}
+.rt-letter-box {
+  fill: var(--rt-void);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.8;
+}
+
+/* Choosing a legend entry picks its part out. */
+.rt-svg .it {
+  transition: opacity 0.3s var(--anatomy-ease);
+}
+.rt-svg[data-pick] .rt-rig > .it:not([data-on]),
+.rt-svg[data-pick] .rt-rig > g:not(.it) {
+  opacity: 0.18;
+}
+.rt-svg[data-pick] .iso-halo {
+  opacity: 0.08;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rt-svg .it {
+    transition: none;
+  }
+}

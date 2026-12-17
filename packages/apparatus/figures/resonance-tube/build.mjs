@@ -18,6 +18,7 @@ import * as k from "../../kit/iso-kit.mjs";
 import * as G from "../../kit/lathe.mjs";
 import { tubePieces, tubeSvg } from "../../kit/tube.mjs";
 import { kitScript } from "../../kit/scripts/inline-kit.mjs";
+import { compactSvg } from "../compact-svg.mjs";
 import * as M from "../../../physics/src/resonance-tube.ts";
 import { TUNING_FORKS } from "../../../physics/src/sonometer.ts";
 
@@ -820,4 +821,117 @@ writeFileSync(
   }),
 );
 console.log("wrote", out, `(${R.items.length} items)`);
+// --module writes the drawing and its data as a TypeScript module for the React live layer
+// (packages/apparatus/src/resonance-tube), so the app draws the same figure the audit passed. The
+// app has no kit, so the parts the live page rebuilt are drawn once here: the second rod whole
+// (clipped above and below its moving boss head), the hose at its longest (clipped where it meets
+// the reservoir), and the fork for each school fork. The water, the wave and the sound are simple
+// enough to draw live.
+if (process.argv.includes("--module")) {
+  const OUT = join(HERE, "..", "..", "src", "resonance-tube", "art.ts");
+  const round = (v) => (typeof v === "number" ? Math.round(v * 1e6) / 1e6 : v);
+  const tipAt = (L) => LEVEL(L) - RES_WATER;
+  const highest = tipAt(L_RANGE[0]);
+  // Each piece's real material (packages/ui materials.css): a cast-iron stand with chrome rods,
+  // aluminium clamps with cork pads, a steel fork, a boxwood rule, a black rubber pad and hose,
+  // and clear glass with the water seen through it.
+  const materialOf = (name) => {
+    if (/glass|vessel|nipple/.test(name)) return "glass";
+    if (/\.boss/.test(name) || name === "rule.foot") return "cast-iron";
+    if (/rod|collar|\.arm/.test(name)) return "chrome";
+    if (/cork/.test(name)) return "cork";
+    if (/clamp|clip/.test(name)) return "aluminium";
+    if (/ring/.test(name)) return "black-iron";
+    if (name === "rule.body") return "rule";
+    if (name === "pad.rubber" || name === "reservoir.hose") return "black-plastic";
+    if (/^fork\./.test(name)) return "steel";
+    return null;
+  };
+  const live = (item) => {
+    if (item.svg.startsWith('<g data-live="rod-lo">'))
+      return `<g data-live="rod-lo" clip-path="url(#rt-clip-lo)">${rodSvg(ROD2[0], ROD2[1], 6, ROD2_TOP, false)}</g>`;
+    if (item.svg.startsWith('<g data-live="rod-hi">'))
+      return `<g data-live="rod-hi" clip-path="url(#rt-clip-hi)">${rodSvg(ROD2[0], ROD2[1], 6, ROD2_TOP, true)}</g>`;
+    if (item.name === "reservoir.hose")
+      return `<g data-part="hose" data-live="hose" clip-path="url(#rt-clip-hose)">${hoseSvg(highest)}</g>`;
+    if (item.svg.includes('data-live="fork"')) return `<g data-part="fork" data-live="fork"></g>`;
+    return item.svg;
+  };
+  const moduleItems = [
+    ...R.items,
+    { piece: "sound", name: "sound", svg: `<g data-live="sound" class="rt-sound"></g>` },
+  ]
+    .map((item) => {
+      const material = materialOf(item.name);
+      const moves = item.piece === "reservoir" && item.name !== "reservoir.hose";
+      return `<g class="it" data-piece="${PART_OF[item.piece] ?? item.piece}"${material ? ` data-material="${material}"` : ""}${moves ? ' data-move="reservoir"' : ""}>${live(item)}</g>`;
+    })
+    .join("");
+  const wide = `x="-2000" width="${W + 4000}" height="${H + 4000}"`;
+  const defs = `<defs><clipPath id="rt-clip-lo" clipPathUnits="userSpaceOnUse"><rect ${wide} y="0"/></clipPath><clipPath id="rt-clip-hi" clipPathUnits="userSpaceOnUse"><rect ${wide} y="${-H - 4000}"/></clipPath><clipPath id="rt-clip-hose" clipPathUnits="userSpaceOnUse"><rect ${wide} y="0"/></clipPath></defs>`;
+  const moduleSvg = k.figureSvg({
+    width: W,
+    height: H,
+    label: LABEL,
+    className: "rt-svg",
+    body: [defs, `<g class="rt-rig"><g data-material="cast-iron">${back}</g>${moduleItems}</g>`],
+  });
+  // The forks the live page offers, each drawn once, prongs at rest.
+  const forks = Object.fromEntries(TUNING_FORKS.map((f) => [String(f), compactSvg(forkSvg(f, 0))]));
+  const thermoLength = THERMO_Z[1] - THERMO_Z[0];
+  const layout = {
+    P,
+    V,
+    U,
+    width: W,
+    height: H,
+    zMouth: Z_MOUTH,
+    zBottom: Z_BOTTOM,
+    rIn: R_IN,
+    tube: TUBE,
+    resWater: RES_WATER,
+    resTipLift: RES_TIP_LIFT,
+    resTip0: resTip0,
+    resBossZ: RES_BOSS_Z,
+    reservoir: RES,
+    rod2: ROD2,
+    rod2Top: ROD2_TOP,
+    range: L_RANGE,
+    start: L_START,
+    radius: MODEL_TUBE.radius,
+    length: MODEL_TUBE.length,
+    room: ROOM_C,
+    // The thermometer's thread: from its bulb to the reading, z = z0 + (c + 10) × perC.
+    mercury: {
+      x: THERMO[0],
+      y: THERMO[1],
+      bulb: THERMO_Z[0] + 6,
+      z0: THERMO_Z[0] + 12,
+      perC: (thermoLength - 20) / 120,
+    },
+    // Where each part's letter points, in world units (the water and the reservoir move, so the
+    // live layer places theirs).
+    anchors: {
+      tube: [TUBE[0], 0, Z_MOUTH - 60],
+      fork: [FORK_BEND_X + 14, 0, FORK_Z + 4],
+      rule: [RULE.x + RULE.w / 2, RULE.y, Z_MOUTH - 150],
+      thermometer: [THERMO[0], THERMO[1], THERMO_Z[0] + 30],
+      stand: [ROD1[0], ROD1[1], 200],
+      pad: [PAD.x + PAD.w / 2, PAD.y + PAD.d / 2, 4.5],
+    },
+  };
+  const data = JSON.parse(JSON.stringify(layout, (key, v) => round(v)));
+  const ts = `// Generated by packages/apparatus/figures/resonance-tube/build.mjs --module. Do not edit by hand.
+// The resonance tube's static drawing (the kit's audited items in painter's order), each school
+// fork drawn once, and the layout the live layer needs. Physics values are not here: the live
+// layer takes them from @pa/physics.
+export const RESONANCE_TUBE_SVG = ${JSON.stringify(compactSvg(moduleSvg))};
+
+export const RESONANCE_TUBE_FORKS: Readonly<Record<string, string>> = ${JSON.stringify(forks)};
+
+export const RESONANCE_TUBE_LAYOUT = ${JSON.stringify(data, null, 2)} as const;
+`;
+  writeFileSync(OUT, ts);
+  console.log("wrote", OUT, `${(ts.length / 1024).toFixed(0)} KB`);
+}
 void zOf;

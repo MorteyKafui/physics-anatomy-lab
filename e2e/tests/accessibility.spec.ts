@@ -15,6 +15,7 @@ const pages = [
   { name: "donate", url: `${WEB}/donate` },
   { name: "simulations", url: `${WEB}/simulations` },
   { name: "the vibrating string simulation", url: `${WEB}/simulations/vibrating-string` },
+  { name: "the resonance tube simulation", url: `${WEB}/simulations/resonance-tube` },
 ];
 
 for (const { name, url } of pages) {
