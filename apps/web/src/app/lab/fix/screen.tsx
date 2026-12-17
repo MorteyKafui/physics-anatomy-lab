@@ -8,11 +8,18 @@ import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/fix";
 import { cn } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { stepPlace } from "../lab-steps";
-import { FixFigure } from "./figure";
+// The bench is drawn in the browser, not in the page's HTML: the service worker keeps every page
+// for offline use, and six pages each carrying a whole Anatomy bench would push the offline pack
+// past its budget (ADR 0051).
+const FixFigure = dynamic(() => import("./figure").then((m) => m.FixFigure), {
+  ssr: false,
+  loading: () => <div className="aspect-[4/3] w-full" />,
+});
 
 /** The two lens practicals share their causes' words, and each heat practical has its own. */
 const CAUSE_GROUP: Record<string, string> = {
