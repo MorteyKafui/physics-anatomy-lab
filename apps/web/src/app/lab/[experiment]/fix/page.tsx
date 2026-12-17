@@ -21,5 +21,5 @@ export const metadata: Metadata = {
 export default async function FixPage({ params }: { params: Promise<{ experiment: string }> }) {
   const { experiment } = await params;
   if (!(BUILT as readonly string[]).includes(experiment)) notFound();
-  return <FixScreen experiment={experiment} />;
+  return <FixScreen experiment={experiment} practical={t("experiments.simple-pendulum.title")} />;
 }

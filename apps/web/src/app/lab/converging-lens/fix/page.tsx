@@ -10,5 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default function FixPage() {
-  return <FixScreen experiment="converging-lens" />;
+  return (
+    <FixScreen experiment="converging-lens" practical={t("experiments.converging-lens.title")} />
+  );
 }

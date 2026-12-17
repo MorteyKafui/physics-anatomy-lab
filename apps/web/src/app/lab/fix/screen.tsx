@@ -27,14 +27,13 @@ const CAUSE_GROUP: Record<string, string> = {
 const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
 const withUnit = (tile: FixTile) => `${shown(tile)} ${tile.unit}`;
 
-export function FixScreen({ experiment }: { experiment: string }) {
+export function FixScreen({ experiment, practical }: { experiment: string; practical: string }) {
   const questions = useMemo(() => fixQuestionsFor(experiment), [experiment]);
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | undefined>();
   const [tried, setTried] = useState<readonly string[]>([]);
   const [finished, setFinished] = useState(false);
   const back = `/lab/${experiment}`;
-  const practical = msg(`experiments.${experiment}.title`);
 
   if (!questions.length) {
     return (
@@ -240,17 +239,22 @@ function Tiles({
         const isResult = tile.id === q.result;
         const changed = shown(tile) !== shown(before);
         const atStart = shownTiles === q.given;
+        // The right cause shows the careful reading, in the colour of a right answer.
+        const fixed = shownTiles === q.right;
         const offRight = isResult && shown(tile) !== shown(right);
         let note = atStart ? t("fix.tile.student", { name }) : t("fix.tile.same");
         if (!atStart && changed) note = t("fix.tile.was", { value: withUnit(before) });
-        if (!atStart && !changed && tile.value !== before.value) note = t("fix.tile.fine");
+        // A change too small for the last figure, but a real one (not rounding in the working).
+        const moved =
+          Math.abs(tile.value - before.value) > 1e-9 * Math.max(1, Math.abs(before.value));
+        if (!atStart && !changed && moved) note = t("fix.tile.fine");
         return (
           <div
             key={tile.id}
             className={cn(
               "flex flex-col gap-0.5 border border-border bg-surface px-3 py-2.5",
               atStart && offRight && "border-primary bg-accent-wash",
-              !atStart && changed && "border-warn",
+              !atStart && changed && (fixed ? "border-ok" : "border-warn"),
             )}
           >
             <span className="text-xs text-muted-foreground">
@@ -258,7 +262,10 @@ function Tiles({
             </span>
             <span className="font-mono text-xl">{withUnit(tile)}</span>
             <span
-              className={cn("text-xs text-muted-foreground", !atStart && changed && "text-warn")}
+              className={cn(
+                "text-xs text-muted-foreground",
+                !atStart && changed && (fixed ? "text-ok" : "text-warn"),
+              )}
             >
               {note}
             </span>

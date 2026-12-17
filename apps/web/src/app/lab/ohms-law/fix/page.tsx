@@ -10,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function FixPage() {
-  return <FixScreen experiment="ohms-law" />;
+  return <FixScreen experiment="ohms-law" practical={t("experiments.ohms-law.title")} />;
 }

@@ -10,5 +10,10 @@ export const metadata: Metadata = {
 };
 
 export default function FixPage() {
-  return <FixScreen experiment="method-of-mixtures" />;
+  return (
+    <FixScreen
+      experiment="method-of-mixtures"
+      practical={t("experiments.method-of-mixtures.title")}
+    />
+  );
 }
