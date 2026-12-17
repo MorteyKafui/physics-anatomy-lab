@@ -34,6 +34,7 @@ import {
 } from "@pa/experiments";
 
 import { graphColumnsFor, graphView, lineAcrossAxes } from "../../graph-sheet";
+import { levelOf } from "../../report/shared";
 import { convergingLensReport } from "../report-content";
 
 const SEVERE = new Set(["error", "warning"]);
@@ -68,7 +69,15 @@ export function lensRun(attempt: Attempt, events: readonly LabEvent[]) {
   const columns = graphColumnsFor(graph, table.columns, LENS_PLOT);
   const column = (id: string) => table.columns.find((c) => c.id === id);
   const data = pointsFor(shown, columns.x, columns.y);
-  const view = graphView(graph, data, columns, false, "both-axes");
+  const view = graphView(
+    graph,
+    data,
+    columns,
+    // In an exam the coach is off, so this is the candidate's own graph; Review also reads runs
+    // done at Auto, where the lab drew the line for the student.
+    levelOf(state, "graph") === "auto",
+    "both-axes",
+  );
   const rightGraph = plotsInverseVAgainstInverseU(columns);
   const across = view.line && rightGraph ? lineAcrossAxes(view.line) : undefined;
   const graphFindings =

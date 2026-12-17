@@ -161,6 +161,12 @@ async function beginnerRun(
   expect(await serious(page)).toEqual([]);
   await report.click();
   await expect(page).toHaveURL(`${url}/report`);
+
+  // Review (FixExperiment board): the run's result is there, and the screen passes axe.
+  await page.goto(`${url}/review`);
+  await expect(page.getByRole("heading", { name: "What went wrong in this run" })).toBeVisible();
+  await expect(page.locator("main .font-mono.text-xl").first()).not.toHaveText("–");
+  expect(await serious(page)).toEqual([]);
 }
 
 test("a beginner on Auto sets up, focuses and reports the converging lens using only the coach's guidance", async ({

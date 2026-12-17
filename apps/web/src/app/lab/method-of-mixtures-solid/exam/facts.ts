@@ -34,6 +34,7 @@ import {
 } from "@pa/experiments";
 
 import { graphColumnsFor, graphView } from "../../graph-sheet";
+import { levelOf } from "../../report/shared";
 import { solidReport } from "../report-content";
 
 const SEVERE = new Set(["error", "warning"]);
@@ -66,7 +67,15 @@ export function solidRun(attempt: Attempt, events: readonly LabEvent[]) {
   const columns = graphColumnsFor(graph, table.columns, SOLID_PLOT);
   const column = (id: string) => table.columns.find((c) => c.id === id);
   const data = pointsFor(shown, columns.x, columns.y);
-  const view = graphView(graph, data, columns, false, "points");
+  const view = graphView(
+    graph,
+    data,
+    columns,
+    // In an exam the coach is off, so this is the candidate's own graph; Review also reads runs
+    // done at Auto, where the lab drew the line for the student.
+    levelOf(state, "graph") === "auto",
+    "points",
+  );
   const graphFindings =
     data.length >= 2
       ? runRules(GRAPH_RULES, {
