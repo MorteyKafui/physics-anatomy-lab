@@ -20,8 +20,8 @@ import { newSnapshotId, snapshotKindFor } from "./use-snapshots";
 export async function takeSnapshot(
   handle: AttemptHandle,
   auto?: string,
+  step: Step = handle.state.step,
 ): Promise<number | undefined> {
-  const step = handle.state.step;
   const kind = snapshotKindFor(step);
   const before = replay(snapshotsProjection, handle.attempt, handle.events);
   const d = decideSnapshot(before, {

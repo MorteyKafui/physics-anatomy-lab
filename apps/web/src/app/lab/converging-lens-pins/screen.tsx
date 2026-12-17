@@ -257,12 +257,13 @@ export function ConvergingLensPinsScreen() {
     if (events.length) await handle.record(events);
   };
   const finishStep = async () => {
-    await snaps.onFinishStep();
+    const snapshotThisStep = snaps.finishing();
     await handle.dispatch({ type: "complete-step" });
     if (next) await handle.dispatch({ type: "go-to-step", step: next });
     setAdvice([]);
     setRefusal(undefined);
     setShow(false);
+    await snapshotThisStep();
   };
   /** Finish a step, first letting the coach act once on what the step's checks found. */
   const finishChecked = async (findings: readonly Finding[], signature: string) => {

@@ -233,11 +233,12 @@ export function OhmsLawScreen() {
     if (events.length) await handle.record(events);
   };
   const finishStep = async () => {
-    await snaps.onFinishStep();
+    const snapshotThisStep = snaps.finishing();
     await handle.dispatch({ type: "complete-step" });
     if (next) await handle.dispatch({ type: "go-to-step", step: next });
     setAdvice([]);
     setRefusal(undefined);
+    await snapshotThisStep();
   };
 
   // Wiring: choose a terminal, then another; or drag from one to another. Each lead is judged the

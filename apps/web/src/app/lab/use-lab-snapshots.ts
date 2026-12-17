@@ -1,5 +1,6 @@
 "use client";
 
+import type { Step } from "@pa/engine";
 import { useCallback, useState } from "react";
 
 import type { AttemptHandle } from "./use-attempt";
@@ -20,23 +21,30 @@ export function useLabSnapshots(
   const [taken, setTaken] = useState<{ n: number; at: number }>();
 
   const take = useCallback(
-    async (auto?: string) => {
+    async (auto?: string, step?: Step) => {
       if (!handle) return;
-      const n = await (await load()).takeSnapshot(handle, auto);
+      const n = await (await load()).takeSnapshot(handle, auto, step);
       if (n !== undefined) setTaken({ n, at: Date.now() });
     },
     [handle],
   );
 
-  /** Called as a step is finished: the first time, its snapshot goes in the notebook. */
-  const onFinishStep = useCallback(async () => {
-    if (!handle) return;
+  /**
+   * Called as a step is finished, before it is: the first time, the step's snapshot goes in the
+   * notebook. It is taken once the lab has moved on (call what this returns then), so the student
+   * sees the next step first and "Fig. n taken" after it. The figure is the same: it is drawn from
+   * the bench's events, which finishing a step does not change.
+   */
+  const finishing = useCallback(() => {
+    if (!handle) return async () => undefined;
     const { step, completed } = handle.state;
-    if (completed.includes(step)) return;
-    const caption = (await load()).autoCaption(handle, step, plot);
-    if (caption) await take(caption);
+    if (completed.includes(step)) return async () => undefined;
+    return async () => {
+      const caption = (await load()).autoCaption(handle, step, plot);
+      if (caption) await take(caption, step);
+    };
   }, [handle, plot, take]);
 
   const snapshot = useCallback(() => void take(), [take]);
-  return { snapshot, taken, onFinishStep };
+  return { snapshot, taken, finishing };
 }
