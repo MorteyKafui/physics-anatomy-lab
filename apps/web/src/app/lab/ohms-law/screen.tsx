@@ -23,7 +23,10 @@ import {
   decideSequence,
   leadFinding,
   nextLead,
-  nextOhmsLawReading,
+  nextOhmsLawPlace,
+  OHMS_LAW_PLOT,
+  OHMS_LAW_READING_PLAN,
+  OHMS_LAW_SECOND_SET,
   rightLeadFor,
   keyIntervalsAt,
   meterReadings,
@@ -58,6 +61,8 @@ import { OhmsLawDiagram } from "./diagram";
 import { LETTERS, OHMS_LAW_APPARATUS, ohmsShelfState, partName } from "./shelf-state";
 import { useUncertainties } from "../use-uncertainties";
 import { useTable } from "../table-builder";
+import { useEventClock } from "../use-event-clock";
+import { useLabSnapshots } from "../use-lab-snapshots";
 import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
 import { useDeviceFlag } from "../drills/use-device-flag";
@@ -111,6 +116,8 @@ const leadKey = (l: Lead) => `${l[0]}~${l[1]}`;
  */
 export function OhmsLawScreen() {
   const handle = useAttempt(E.id);
+  // Snapshots: the camera and C, and one for the notebook as each step is first finished.
+  const snaps = useLabSnapshots(handle, OHMS_LAW_PLOT);
   const [uncertain, setUncertain] = useUncertainties();
   const audio = useAudio();
   const [from, setFrom] = useState<Terminal>();
@@ -123,12 +130,14 @@ export function OhmsLawScreen() {
   const [checked, setChecked] = useState<string>();
   const [over, setOver] = useState(40);
   const [now, setNow] = useState(() => Date.now());
+  // Pause and speed: the cell polarises and the needles move on the bench clock, kept in the attempt.
+  const clock = useEventClock(handle);
   // Done or skipped once on this device, the drill is not offered again (as in the pendulum).
   const [drillDone, markDrillDone] = useDeviceFlag(`drill:lab:${E.id}`);
 
   const bench = useMemo(
-    () => (handle ? replay(benchProjection, handle.attempt, handle.events) : undefined),
-    [handle],
+    () => (handle ? replay(benchProjection, handle.attempt, clock.events) : undefined),
+    [handle, clock.events],
   );
   const prediction = useMemo(() => {
     const e = handle?.events.findLast((x) => x.kind === "ohms-law.predict");
@@ -204,20 +213,32 @@ export function OhmsLawScreen() {
       return false;
     }
     setRefusal(undefined);
+    // The bench's own sounds: a lead screwed to its terminals, the plug pushed home or pulled
+    // out, the jockey's knife edge on the wire.
+    audio.sound(
+      command.type === "connect" || command.type === "disconnect"
+        ? "screw"
+        : command.type === "close-key" || command.type === "open-key"
+          ? "plug"
+          : "tick",
+    );
     await handle.record(d.events);
     return true;
   };
   /** Several actions as one (the coach's fixes, reset): each decided after the ones before it. */
   const actAll = async (commands: BenchCommand[]) => {
-    const { events } = decideSequence(bench, commands, Date.now());
+    const { events } = decideSequence(bench, commands, clock.toBench(Date.now()));
     setRefusal(undefined);
+    if (events.length) audio.sound(commands.some((c) => c.type.endsWith("key")) ? "plug" : "screw");
     if (events.length) await handle.record(events);
   };
   const finishStep = async () => {
+    const snapshotThisStep = snaps.finishing();
     await handle.dispatch({ type: "complete-step" });
     if (next) await handle.dispatch({ type: "go-to-step", step: next });
     setAdvice([]);
     setRefusal(undefined);
+    await snapshotThisStep();
   };
 
   // Wiring: choose a terminal, then another; or drag from one to another. Each lead is judged the
@@ -289,7 +310,7 @@ export function OhmsLawScreen() {
     pressed: bench.jockey !== undefined,
   };
   // With the key open nothing ticks: the bench is as it was at its last change.
-  const at = keyClosed ? Math.max(now, bench.lastAt) : bench.lastAt;
+  const at = keyClosed ? Math.max(clock.toBench(now), bench.lastAt) : bench.lastAt;
   const live = { ...bench, polarisation: polarisationAt(bench, at) };
   // The needles flicker a little while current flows, as a real meter's do (the noise is the
   // instrument's own, packages/instruments).
@@ -378,7 +399,9 @@ export function OhmsLawScreen() {
     drillDone === false &&
     !handle.events.some((e) => e.kind === "ohms-law.drill");
   // Guided measuring: the coach names the next reading, and the button for the next action is lit.
-  const plan = nextOhmsLawReading(readings.map((r) => r.pj));
+  const place = nextOhmsLawPlace(readings.map((r) => r.pj));
+  const plan = place === undefined ? undefined : OHMS_LAW_READING_PLAN[place];
+  const secondSet = place !== undefined && place >= OHMS_LAW_SECOND_SET;
   const target = plan === "none" ? undefined : plan;
   const atTarget =
     plan === "none"
@@ -425,6 +448,7 @@ export function OhmsLawScreen() {
   // The header's reset: in Build, take every lead off; later, open the key and lift the jockey.
   const playback = {
     tools,
+    clock: clock.controls,
     onReset: () =>
       void (async () => {
         setAdvice([]);
@@ -759,6 +783,8 @@ export function OhmsLawScreen() {
 
   return (
     <LabFrame
+      snapshot={snaps.snapshot}
+      snapshotsTaken={snaps.taken}
       experimentId={E.id}
       handle={handle}
       audio={audio}
@@ -935,8 +961,10 @@ export function OhmsLawScreen() {
                   {plan === undefined
                     ? t(`${P}.measure.next.done`)
                     : plan === "none"
-                      ? t(`${P}.measure.next.none`)
-                      : t(`${P}.measure.next.at`, { pj: (plan * 100).toFixed(1) })}
+                      ? t(`${P}.measure.next.${secondSet ? "againNone" : "none"}`)
+                      : t(`${P}.measure.next.${secondSet ? "again" : "at"}`, {
+                          pj: (plan * 100).toFixed(1),
+                        })}
                 </p>
               )}
               <div data-tour="jockey" className="flex flex-col gap-2">

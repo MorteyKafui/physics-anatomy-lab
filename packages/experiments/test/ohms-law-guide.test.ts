@@ -8,7 +8,9 @@ import {
   ohmsLawWorld,
   CORRECT_LEADS,
   nextLead,
+  nextOhmsLawPlace,
   nextOhmsLawReading,
+  OHMS_LAW_SECOND_SET,
   OHMS_LAW_READING_PLAN,
   rightLeadFor,
   wiredRight,
@@ -66,12 +68,38 @@ describe("nextLead: the coach always knows the next lead", () => {
 });
 
 describe("nextOhmsLawReading: guided measuring in the question's order", () => {
-  test("off the wire first, then 40 to 80 cm", () => {
-    expect(OHMS_LAW_READING_PLAN).toEqual(["none", 0.4, 0.5, 0.6, 0.7, 0.8]);
+  test("off the wire first, then 40 to 80 cm, then the second set back down, as the book takes them", () => {
+    expect(OHMS_LAW_READING_PLAN).toEqual([
+      "none",
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.8,
+      0.7,
+      0.6,
+      0.5,
+      0.4,
+      "none",
+    ]);
     expect(nextOhmsLawReading([])).toBe("none");
     expect(nextOhmsLawReading([0])).toBe(0.4);
     expect(nextOhmsLawReading([0, 0.4, 0.5])).toBe(0.6);
-    expect(nextOhmsLawReading([0, 0.4, 0.5, 0.6, 0.7, 0.8])).toBeUndefined();
+    const firstSet = [0, 0.4, 0.5, 0.6, 0.7, 0.8];
+    expect(nextOhmsLawPlace(firstSet)).toBe(OHMS_LAW_SECOND_SET);
+    expect(nextOhmsLawReading(firstSet)).toBe(0.8);
+    expect(nextOhmsLawReading([...firstSet, 0.8, 0.7])).toBe(0.6);
+    expect(nextOhmsLawReading([...firstSet, 0.8, 0.7, 0.6, 0.5, 0.4])).toBe("none");
+    expect(nextOhmsLawReading([...firstSet, 0.8, 0.7, 0.6, 0.5, 0.4, 0])).toBeUndefined();
+  });
+
+  test("a reading taken out of order fills its own place, and each place is read twice", () => {
+    // 60 cm read early: the coach still asks for 40 and 50 first, then skips 60.
+    expect(nextOhmsLawReading([0, 0.6])).toBe(0.4);
+    expect(nextOhmsLawReading([0, 0.6, 0.4, 0.5])).toBe(0.7);
+    // A third reading at one place does not stand in for another place's.
+    expect(nextOhmsLawReading([0, 0.4, 0.4, 0.4])).toBe(0.5);
   });
 });
 

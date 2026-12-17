@@ -21,6 +21,7 @@ import {
 import {
   answersProjection,
   coachProjection,
+  eventsOnBenchTime,
   graphProjection,
   replay,
   reportProjection,
@@ -83,7 +84,7 @@ const PROCEDURE = new Set([KEY_LEFT_CLOSED, JOCKEY_SLID]);
 export function ohmsLawReport(attempt: Attempt, events: readonly LabEvent[]): ReportContent {
   const state = replay(coachProjection, attempt, events);
   const report = replay(reportProjection, attempt, events);
-  const bench = replay(benchProjection, attempt, events);
+  const bench = replay(benchProjection, attempt, eventsOnBenchTime(attempt, events));
   const world = bench.world;
   const experiment = t(`${P}.title`);
   const title = t(`${R}.title`, { experiment });

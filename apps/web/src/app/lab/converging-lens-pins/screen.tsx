@@ -5,12 +5,9 @@ import {
   tableUncertainties,
   fillDerived,
   formatQuantity,
-  formulaUnitFindings,
-  GRAPH_RULES,
   parseTable,
   pointsFor,
   runRules,
-  TABLE_RULES,
   toTableView,
   type Finding,
   type Skill,
@@ -91,6 +88,8 @@ import {
 } from "../lens/shelf-state";
 import { flagsFor, useTable } from "../table-builder";
 import { showUncertainty } from "../uncertainty-format";
+import { useMarkingRules } from "../use-marking-rules";
+import { useLabSnapshots } from "../use-lab-snapshots";
 import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
 import { useDeviceFlag } from "../drills/use-device-flag";
@@ -164,6 +163,10 @@ const live = (rule: LiveRule, params: Record<string, string | number>): Finding 
  */
 export function ConvergingLensPinsScreen() {
   const handle = useAttempt(E.id);
+  // Snapshots: the camera and C, and one for the notebook as each step is first finished.
+  const snaps = useLabSnapshots(handle, PINS_PLOT);
+  // The table and graph marking rules, loaded from Predict on.
+  const { rules, waiting } = useMarkingRules(handle?.state.step);
   const [uncertain, setUncertain] = useUncertainties();
   const audio = useAudio();
   const [refusal, setRefusal] = useState<string>();
@@ -226,7 +229,7 @@ export function ConvergingLensPinsScreen() {
     [handle],
   );
 
-  if (!handle || !bench || !view) {
+  if (!handle || !bench || !view || waiting) {
     return <LogoLoader fullScreen label={t("lab.loading")} />;
   }
 
@@ -254,11 +257,13 @@ export function ConvergingLensPinsScreen() {
     if (events.length) await handle.record(events);
   };
   const finishStep = async () => {
+    const snapshotThisStep = snaps.finishing();
     await handle.dispatch({ type: "complete-step" });
     if (next) await handle.dispatch({ type: "go-to-step", step: next });
     setAdvice([]);
     setRefusal(undefined);
     setShow(false);
+    await snapshotThisStep();
   };
   /** Finish a step, first letting the coach act once on what the step's checks found. */
   const finishChecked = async (findings: readonly Finding[], signature: string) => {
@@ -334,13 +339,13 @@ export function ConvergingLensPinsScreen() {
   const shownTable = tableAssist ? fillDerived(table) : table;
   const tableFindings = table.layout
     ? [
-        ...runRules(TABLE_RULES, {
+        ...runRules(rules?.TABLE_RULES ?? [], {
           table: parseTable(toTableView(shownTable)),
           plot: PINS_PLOT,
           // The range the student chooses is x's, which the question sets; y follows from it.
           spread: "x",
         }),
-        ...formulaUnitFindings(table),
+        ...(rules?.formulaUnitFindings(table) ?? []),
       ]
     : [];
   const tableFlags = flagsFor(
@@ -389,7 +394,7 @@ export function ConvergingLensPinsScreen() {
   const rightGraph = plotsXyAgainstXPlusY(graphColumns);
   const graphFindings =
     graphData.length >= 2
-      ? runRules(GRAPH_RULES, {
+      ? runRules(rules?.GRAPH_RULES ?? [], {
           sheet: graphShown.sheet,
           symbols,
           data: graphData,
@@ -906,9 +911,7 @@ export function ConvergingLensPinsScreen() {
           figure={figure}
           movable={building || measuring ? ["lens", "pin-search"] : []}
           cue={cueHolder}
-          onMove={(h, m) =>
-            void act({ type: "move", part: h === "pin-search" ? "pin" : "lens", to: m })
-          }
+          onMove={(h, m) => act({ type: "move", part: h === "pin-search" ? "pin" : "lens", to: m })}
           reserve={measuring ? 470 : 300}
         />
         {(building || measuring) && (
@@ -1005,6 +1008,8 @@ export function ConvergingLensPinsScreen() {
 
   return (
     <LabFrame
+      snapshot={snaps.snapshot}
+      snapshotsTaken={snaps.taken}
       experimentId={E.id}
       handle={handle}
       audio={audio}

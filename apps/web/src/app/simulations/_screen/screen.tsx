@@ -32,6 +32,7 @@ const VIEW_WORDS = {
   zoomOut: t("figure.view.zoomOut"),
   fit: t("figure.view.fit"),
   lineDrawing: t("figure.view.line"),
+  realColour: t("figure.view.real"),
 };
 
 /** The panel's parts, in order; on a phone each is a tab of the bottom sheet. */

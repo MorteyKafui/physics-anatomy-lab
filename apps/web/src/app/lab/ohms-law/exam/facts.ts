@@ -11,6 +11,7 @@ import {
 import {
   answersProjection,
   coachProjection,
+  eventsOnBenchTime,
   graphProjection,
   replay,
   tableProjection,
@@ -43,7 +44,9 @@ const SEVERE = new Set(["error", "warning"]);
  */
 export function ohmsLawExamFacts(attempt: Attempt, events: readonly LabEvent[]): OhmsLawExamFacts {
   const state = replay(coachProjection, attempt, events);
-  const bench = replay(benchProjection, attempt, events);
+  // On the bench clock, so a pause is not counted as time with the key closed.
+  const onBench = eventsOnBenchTime(attempt, events);
+  const bench = replay(benchProjection, attempt, onBench);
   const net = netsOf(bench.leads);
   const readings = state.readings
     .map(asOhmsLawReading)
@@ -93,7 +96,7 @@ export function ohmsLawExamFacts(attempt: Attempt, events: readonly LabEvent[]):
   // The precautions are the candidate's own words in the report (left empty in an exam).
   const report = ohmsLawReport(attempt, events);
   const precautions = report.sections.find((s) => s.id === "precautions")?.text ?? "";
-  const last = events.at(-1)?.at ?? attempt.createdAt;
+  const last = onBench.at(-1)?.at ?? attempt.createdAt;
 
   return {
     wired: wiredRight(bench.leads),

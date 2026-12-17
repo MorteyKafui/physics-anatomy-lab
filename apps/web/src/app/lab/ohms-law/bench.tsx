@@ -28,6 +28,7 @@ const VIEW_WORDS = {
   zoomOut: t("figure.view.zoomOut"),
   fit: t("figure.view.fit"),
   lineDrawing: t("figure.view.line"),
+  realColour: t("figure.view.real"),
 };
 /**
  * Narrower than this (px), the workspace slides instead of shrinking the bench: below it two

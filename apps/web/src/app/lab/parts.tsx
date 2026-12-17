@@ -35,10 +35,13 @@ const railItem = "flex size-11 items-center justify-center text-muted-foreground
  */
 export const Rail = memo(function Rail({
   current,
+  experimentId = "simple-pendulum",
   help,
   onWhatIf,
 }: {
   current: "lab" | "notebook";
+  /** The practical whose notebook the rail opens. */
+  experimentId?: string;
   /** The lab's help menu, where a lab has one. */
   help?: ReactNode;
   /** Opens the lab's What if panel, where a lab has one. On a phone it is in the header. */
@@ -64,7 +67,7 @@ export const Rail = memo(function Rail({
         <FlaskConicalIcon className="size-5" aria-hidden />
       </Link>
       <Link
-        href="/lab/simple-pendulum/notebook"
+        href={`/lab/${experimentId}/notebook`}
         aria-current={current === "notebook" ? "page" : undefined}
         aria-label={t("lab.rail.notebook")}
         className={here(current === "notebook")}

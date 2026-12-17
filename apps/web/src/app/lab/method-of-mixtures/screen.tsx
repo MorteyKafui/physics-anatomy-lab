@@ -7,12 +7,9 @@ import {
   readingUncertainty,
   tableUncertainties,
   formatQuantity,
-  formulaUnitFindings,
-  GRAPH_RULES,
   parseTable,
   pointsFor,
   runRules,
-  TABLE_RULES,
   toTableView,
   type Finding,
   type Skill,
@@ -92,6 +89,9 @@ import { useUncertainties } from "../use-uncertainties";
 import { LabFrame, spokenStepFor } from "../lab-frame";
 import { CheckItem } from "../parts";
 import { flagsFor, useTable } from "../table-builder";
+import { useEventClock } from "../use-event-clock";
+import { useMarkingRules } from "../use-marking-rules";
+import { useLabSnapshots } from "../use-lab-snapshots";
 import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
 import { useDeviceFlag } from "../drills/use-device-flag";
@@ -170,6 +170,10 @@ const rng = createRng(1);
  */
 export function MethodOfMixturesScreen() {
   const handle = useAttempt(E.id);
+  // Snapshots: the camera and C, and one for the notebook as each step is first finished.
+  const snaps = useLabSnapshots(handle, MIXTURES_PLOT);
+  // The table and graph marking rules, loaded from Predict on.
+  const { rules, waiting } = useMarkingRules(handle?.state.step);
   const [uncertain, setUncertain] = useUncertainties();
   const audio = useAudio();
   const [refusal, setRefusal] = useState<string>();
@@ -180,6 +184,10 @@ export function MethodOfMixturesScreen() {
   const [cylinderEye, setCylinderEye] = useState<Eye>("level");
   const [thermometerEye, setThermometerEye] = useState<Eye>("level");
   const [now, setNow] = useState(() => Date.now());
+  // Pause and speed: the mixture settles and the mercury rises on the bench clock, kept in the
+  // attempt, so a pause or a faster bench carries on across a reload.
+  const clock = useEventClock(handle);
+  const benchNow = clock.toBench(now);
 
   const bench = useMemo(
     () => (handle ? replay(mixturesProjection, handle.attempt, handle.events) : undefined),
@@ -199,14 +207,14 @@ export function MethodOfMixturesScreen() {
   // When this mixture's hot water reached 65 °C, and when it was poured, from the events: the
   // last of each since the calorimeter was last emptied.
   const times = useMemo(() => {
-    const events = handle?.events ?? [];
+    const events = clock.events;
     const since = events.findLastIndex((e) => e.kind === "calorimeter.empty");
     const after = events.slice(since + 1);
     return {
       heated: after.findLast((e) => e.kind === HEATED)?.at,
       poured: after.findLast((e) => e.kind === "hot.pour")?.at,
     };
-  }, [handle]);
+  }, [clock.events]);
 
   const poured = bench?.pouredAfter !== null && bench?.pouredAfter !== undefined;
   const ticking = poured || times.heated !== undefined;
@@ -216,7 +224,8 @@ export function MethodOfMixturesScreen() {
     return () => clearInterval(id);
   }, [ticking]);
 
-  const t0 = poured && times.poured !== undefined ? Math.max(0, (now - times.poured) / 1000) : 0;
+  const t0 =
+    poured && times.poured !== undefined ? Math.max(0, (benchNow - times.poured) / 1000) : 0;
   const second = Math.floor(t0);
   const view = useMemo(() => (bench ? mixturesAt(bench, t0) : undefined), [bench, t0]);
   // The trace, one point a second, as far as the student has watched.
@@ -279,7 +288,7 @@ export function MethodOfMixturesScreen() {
     if (pastQuestion && !later)
       void import("@pa/i18n/method-of-mixtures-later").then(() => setLater(true));
   }, [pastQuestion, later]);
-  if (!handle || !bench || !view) {
+  if (!handle || !bench || !view || waiting) {
     return <LogoLoader fullScreen label={t("lab.loading")} />;
   }
 
@@ -301,11 +310,13 @@ export function MethodOfMixturesScreen() {
   };
   const coachOn = coachIsOn(state);
   const finishStep = async () => {
+    const snapshotThisStep = snaps.finishing();
     await handle.dispatch({ type: "complete-step" });
     if (next) await handle.dispatch({ type: "go-to-step", step: next });
     setAdvice([]);
     setRefusal(undefined);
     setShow(false);
+    await snapshotThisStep();
   };
   /** Finish a step, first letting the coach act once on what the step's checks found. */
   const finishChecked = async (findings: readonly Finding[], signature: string) => {
@@ -408,13 +419,13 @@ export function MethodOfMixturesScreen() {
   const shownTable = tableAssist ? fillDerived(table) : table;
   const tableFindings = table.layout
     ? [
-        ...runRules(TABLE_RULES, {
+        ...runRules(rules?.TABLE_RULES ?? [], {
           table: parseTable(toTableView(shownTable)),
           plot: MIXTURES_PLOT,
           // The range the student chooses is V's, which the question sets; T follows from it.
           spread: "V",
         }),
-        ...formulaUnitFindings(table),
+        ...(rules?.formulaUnitFindings(table) ?? []),
       ]
     : [];
   const tableFlags = flagsFor(
@@ -488,7 +499,7 @@ export function MethodOfMixturesScreen() {
   })();
   const graphFindings =
     graphData.length >= 2
-      ? runRules(GRAPH_RULES, {
+      ? runRules(rules?.GRAPH_RULES ?? [], {
           sheet: graphShown.sheet,
           symbols,
           data: graphData,
@@ -620,7 +631,10 @@ export function MethodOfMixturesScreen() {
    */
   const pour = async () => {
     setAdvice([]);
-    await act({ type: "pour", after: Math.max(0, (Date.now() - times.heated!) / 1000) });
+    await act({
+      type: "pour",
+      after: Math.max(0, (clock.toBench(Date.now()) - times.heated!) / 1000),
+    });
     if (coachOn && !bench.covered) await consult([live("mixtures-not-covered")]);
     else if (coachOn && !bench.stirring) await consult([live("mixtures-not-stirred")]);
   };
@@ -1038,7 +1052,7 @@ export function MethodOfMixturesScreen() {
             layered: view.layered,
             thermometer: view.thermometer,
             covered: bench.covered,
-            stroke: bench.stirring && poured ? (Math.sin(now / 160) + 1) / 2 : 0,
+            stroke: bench.stirring && poured ? (Math.sin(benchNow / 160) + 1) / 2 : 0,
             flame: times.heated === undefined && !poured && bench.hot !== null,
             ...(labels ? { letters: LETTERS } : {}),
             label: description,
@@ -1145,6 +1159,8 @@ export function MethodOfMixturesScreen() {
   if (stepIndex >= STEPS.indexOf("build") && !later) return null;
   return (
     <LabFrame
+      snapshot={snaps.snapshot}
+      snapshotsTaken={snaps.taken}
       experimentId={E.id}
       handle={handle}
       audio={audio}
@@ -1154,6 +1170,7 @@ export function MethodOfMixturesScreen() {
       spokenStep={spokenStepFor(P)}
       playback={{
         tools,
+        clock: clock.controls,
         // The header's reset: empty the calorimeter and start the run again.
         onReset: () =>
           void (async () => {

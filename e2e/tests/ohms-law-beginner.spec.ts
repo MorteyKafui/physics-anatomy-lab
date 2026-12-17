@@ -17,7 +17,7 @@ import { continueToMeasure, DIAGRAM, serious, wire } from "./ohms-walk";
 
 const OHMS = `${WEB}/lab/ohms-law`;
 
-test.describe.configure({ timeout: 240_000 });
+test.describe.configure({ timeout: 360_000 });
 
 /** The step's own buttons to go on, the one that does the most for a beginner first. */
 const GO_ON = [
@@ -102,7 +102,8 @@ test("a beginner on Auto wires, measures and reports Ohm's law using only the co
   const pressedOnce = new Set<string>();
   let waited = 0;
   let madeMistake = false;
-  for (let turn = 0; turn < 300 && !(await report.isVisible()); turn++) {
+  // Two sets of readings, PJ up and then down, as the book takes them.
+  for (let turn = 0; turn < 600 && !(await report.isVisible()); turn++) {
     const label =
       (await page
         .getByText(/^Step \d+ of 10 · /)

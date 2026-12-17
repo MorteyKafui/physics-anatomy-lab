@@ -18,8 +18,13 @@ export interface FigureViewportWords {
   readonly zoomIn: string;
   readonly zoomOut: string;
   readonly fit: string;
-  /** The switch to the line drawing ("Line drawing"); pressed when the line drawing shows. */
+  /**
+   * The button's words name the view it switches to: "Line drawing" while the figure is in real
+   * colour, "Real colour" while the line drawing shows. The words carry the state, so the button
+   * is not also a pressed toggle (a pressed button keeps one name).
+   */
   readonly lineDrawing: string;
+  readonly realColour: string;
 }
 
 export interface FigureViewportProps {
@@ -236,13 +241,8 @@ export function FigureViewport({ children, words, className, style }: FigureView
         >
           +
         </button>
-        <button
-          type="button"
-          className={button}
-          aria-pressed={colour === "line"}
-          onClick={toggleColour}
-        >
-          {words.lineDrawing}
+        <button type="button" className={button} data-figure-colour={colour} onClick={toggleColour}>
+          {colour === "line" ? words.realColour : words.lineDrawing}
         </button>
       </div>
     </div>

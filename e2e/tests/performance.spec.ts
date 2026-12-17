@@ -156,11 +156,11 @@ test.describe("the benchmark phone, emulated", () => {
     const water = await firstVisit(`${WEB}/lab/method-of-mixtures`);
     const solid = await firstVisit(`${WEB}/lab/method-of-mixtures-solid`);
     info.annotations.push(
-      { type: "shell JS", description: `${(shell / KB).toFixed(0)} KB compressed` },
-      { type: "lab JS", description: `${(total / KB).toFixed(0)} KB compressed` },
-      { type: "Ohm's law lab JS", description: `${(ohms / KB).toFixed(0)} KB compressed` },
-      { type: "lens lab JS", description: `${(lens / KB).toFixed(0)} KB compressed` },
-      { type: "two-pin lab JS", description: `${(pins / KB).toFixed(0)} KB compressed` },
+      { type: "shell JS", description: `${(shell / KB).toFixed(1)} KB compressed` },
+      { type: "lab JS", description: `${(total / KB).toFixed(1)} KB compressed` },
+      { type: "Ohm's law lab JS", description: `${(ohms / KB).toFixed(1)} KB compressed` },
+      { type: "lens lab JS", description: `${(lens / KB).toFixed(1)} KB compressed` },
+      { type: "two-pin lab JS", description: `${(pins / KB).toFixed(1)} KB compressed` },
       { type: "mixtures lab JS", description: `${(water / KB).toFixed(1)} KB compressed` },
       { type: "hot-solid lab JS", description: `${(solid / KB).toFixed(1)} KB compressed` },
     );

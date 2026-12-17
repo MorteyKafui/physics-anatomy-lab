@@ -161,6 +161,10 @@ export const enGBOhmsLaw = {
     "Next reading: with the jockey off the wire, close the key and read both meters.",
   "experiments.ohms-law.measure.next.at":
     "Next reading: lift the jockey, set it over {pj} cm, press it down, close the key and read both meters.",
+  "experiments.ohms-law.measure.next.again":
+    "Second set, PJ decreasing: lift the jockey, set it over {pj} cm, press it down, close the key and read both meters.",
+  "experiments.ohms-law.measure.next.againNone":
+    "Last reading of the second set: with the jockey off the wire, close the key and read both meters.",
   "experiments.ohms-law.measure.next.done":
     "Every reading the question asks for is in. Finish measuring, or repeat any you doubt.",
   "experiments.ohms-law.measure.goTo": "Set the jockey at {pj} cm",
