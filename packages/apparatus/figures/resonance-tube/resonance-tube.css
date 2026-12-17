@@ -166,3 +166,42 @@
     max-width: 46%;
   }
 }
+
+/* Real colour (packages/ui materials.css; the practicals' glassware): clear glass, tinted as glass
+   looks through its edge, with the lab water seen through it. The line drawing keeps the kit's
+   greys. */
+:root:not([data-colour="line"]) .iso-svg {
+  & .rt-glass {
+    fill: #cfe3df;
+    fill-opacity: 0.16;
+  }
+  & .rt-bore {
+    fill: #cfe3df;
+    fill-opacity: 0.06;
+  }
+  & .rt-glassy :is(.iso-fill, .iso-top, .iso-shade) {
+    fill: #cfe3df;
+    fill-opacity: 0.32;
+  }
+  & .rt-glass-edge {
+    stroke: #8fb3ad;
+  }
+  & .rt-shine {
+    fill: #ffffff;
+    opacity: 0.22;
+  }
+  & .rt-shine-soft {
+    opacity: 0.1;
+  }
+  & .rt-water {
+    fill: var(--pa-figure-water, #6fa8c9);
+    fill-opacity: 0.82;
+  }
+  & .rt-water-top {
+    fill: var(--pa-figure-water, #6fa8c9);
+    fill-opacity: 0.95;
+  }
+  & .rt-mercury {
+    stroke: #c8372d;
+  }
+}

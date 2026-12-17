@@ -218,3 +218,20 @@
     margin-left: 0;
   }
 }
+
+/* Real colour (packages/ui materials.css; the practicals' glassware): clear glass, tinted as glass
+   looks through its edge, the lab water seen through it, a lit green display. The line drawing
+   keeps the figure's own greys. */
+:root:not([data-colour="line"]) .hz-svg {
+  --hz-glass: #cfe3df;
+  --hz-glass-shade: #a9c8c2;
+  & .hz-water > .iso-fill {
+    fill: var(--pa-figure-water, #6fa8c9);
+    fill-opacity: 0.55;
+  }
+  & .hz-water > .iso-top {
+    fill: var(--pa-figure-water, #6fa8c9);
+    fill-opacity: 0.8;
+    stroke: none;
+  }
+}

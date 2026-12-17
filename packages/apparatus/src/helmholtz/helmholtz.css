@@ -36,11 +36,11 @@
   --hz-glass: #cfe3df;
   --hz-glass-shade: #a9c8c2;
   & .hz-water > .iso-fill {
-    fill: var(--pa-figure-water);
+    fill: var(--pa-figure-water, #6fa8c9);
     fill-opacity: 0.55;
   }
   & .hz-water > .iso-top {
-    fill: var(--pa-figure-water);
+    fill: var(--pa-figure-water, #6fa8c9);
     fill-opacity: 0.8;
     stroke: none;
   }

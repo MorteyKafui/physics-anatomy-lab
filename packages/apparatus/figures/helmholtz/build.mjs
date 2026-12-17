@@ -1183,8 +1183,34 @@ const POSTS = [
 // ---------------------------------------------------------------- order, audit, page
 A.settle(R, P);
 R.items.sort((a, b) => a.key - b.key);
+// Each piece's real material (packages/ui materials.css): an iroko bench, a cast-iron stand base
+// and generator case with chrome rods, steel clamp and yoke, cork, clear glass, a black speaker
+// can, an aluminium panel, black knobs and feet, red and black leads.
+const materialOf = (name) => {
+  if (name === "bench.top") return "bench-wood";
+  if (name === "cork.ring") return "cork";
+  if (name.startsWith("flask.") && name !== "flask.plug") return "glass";
+  if (/^cylinder\.(tube|rim|floor|foot|boss)/.test(name)) return "glass";
+  if (name.startsWith("leads.red")) return "red-plastic";
+  if (name.startsWith("leads.black")) return "black-plastic";
+  if (/knob|button|foot|rocker|skirt/.test(name)) return "black-plastic";
+  if (name === "generator.panel") return "aluminium";
+  if (name === "generator.case" || name === "stand.base") return "cast-iron";
+  if (/washer|speaker\.post/.test(name)) return "brass";
+  if (/speaker\.(can|magnet)/.test(name)) return "black-iron";
+  if (name === "speaker.baffle") return "black-plastic";
+  if (/stand\.(rod|arm|cap|collar|stem)/.test(name) || name === "meter.boom") return "chrome";
+  if (/stand\.boss/.test(name)) return "aluminium";
+  if (name.startsWith("stand.")) return "steel";
+  if (name === "meter.dial") return "enamel";
+  if (name.startsWith("meter.")) return "black-plastic";
+  return null;
+};
 const body = R.items
-  .map((item) => `<g class="it" data-piece="${item.piece}">${item.svg}</g>`)
+  .map((item) => {
+    const material = materialOf(item.name);
+    return `<g class="it" data-piece="${item.piece}"${material ? ` data-material="${material}"` : ""}>${item.svg}</g>`;
+  })
   .join("");
 
 const LABEL =
@@ -1266,29 +1292,6 @@ console.log(
 if (process.argv.includes("--module")) {
   const OUT = join(HERE, "..", "..", "src", "helmholtz", "art.ts");
   const round = (v) => (typeof v === "number" ? Math.round(v * 1e6) / 1e6 : v);
-  // Each piece's real material (packages/ui materials.css): an iroko bench, a cast-iron stand base
-  // and generator case with chrome rods, steel clamp and yoke, cork, clear glass, a black speaker
-  // can, an aluminium panel, black knobs and feet, red and black leads.
-  const materialOf = (name) => {
-    if (name === "bench.top") return "bench-wood";
-    if (name === "cork.ring") return "cork";
-    if (name.startsWith("flask.") && name !== "flask.plug") return "glass";
-    if (/^cylinder\.(tube|rim|floor|foot|boss)/.test(name)) return "glass";
-    if (name.startsWith("leads.red")) return "red-plastic";
-    if (name.startsWith("leads.black")) return "black-plastic";
-    if (/knob|button|foot|rocker|skirt/.test(name)) return "black-plastic";
-    if (name === "generator.panel") return "aluminium";
-    if (name === "generator.case" || name === "stand.base") return "cast-iron";
-    if (/washer|speaker\.post/.test(name)) return "brass";
-    if (/speaker\.(can|magnet)/.test(name)) return "black-iron";
-    if (name === "speaker.baffle") return "black-plastic";
-    if (/stand\.(rod|arm|cap|collar|stem)/.test(name) || name === "meter.boom") return "chrome";
-    if (/stand\.boss/.test(name)) return "aluminium";
-    if (name.startsWith("stand.")) return "steel";
-    if (name === "meter.dial") return "enamel";
-    if (name.startsWith("meter.")) return "black-plastic";
-    return null;
-  };
   const moduleBody = R.items
     .map((item) => {
       const material = materialOf(item.name);

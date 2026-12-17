@@ -41,12 +41,12 @@
     opacity: 0.1;
   }
   & .rt-water {
-    fill: var(--pa-figure-water);
-    fill-opacity: 0.55;
+    fill: var(--pa-figure-water, #6fa8c9);
+    fill-opacity: 0.82;
   }
   & .rt-water-top {
-    fill: var(--pa-figure-water);
-    fill-opacity: 0.8;
+    fill: var(--pa-figure-water, #6fa8c9);
+    fill-opacity: 0.95;
   }
   & .rt-mercury {
     stroke: #c8372d;
