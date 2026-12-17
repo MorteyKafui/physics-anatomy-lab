@@ -27,7 +27,6 @@ import {
   visibleSnapshots,
   type Advice,
   type HelpLevel,
-  type SnapshotKind,
   type Step,
 } from "@pa/engine";
 import type { Skill } from "@pa/analysis";
@@ -123,7 +122,7 @@ import { LabFrame, spokenStepFor } from "./lab-frame";
 import { useAudio } from "./use-audio";
 
 import { Clocked, useBenchClock, useClockTime, type BenchClock } from "./use-bench-clock";
-import { newSnapshotId, useSnapshots } from "./use-snapshots";
+import { newSnapshotId, snapshotKindFor, useSnapshots } from "./use-snapshots";
 import { useUncertainties } from "./use-uncertainties";
 
 const E = simplePendulum;
@@ -161,9 +160,7 @@ const spokenStep = (s: Step) =>
       ? `${stepName(s)}. ${t("report.openHint")}`
       : stepLine(s);
 
-/** What a snapshot shows at each step: the bench, then the table, then the graph. */
-export const snapshotKindFor = (step: Step): SnapshotKind =>
-  step === "tabulate" ? "table" : STEPS.indexOf(step) >= STEPS.indexOf("plot") ? "graph" : "bench";
+export { snapshotKindFor };
 
 export function LabScreen() {
   const handle = useAttempt(E.id);

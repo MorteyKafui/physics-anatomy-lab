@@ -24,6 +24,7 @@ import {
   leadFinding,
   nextLead,
   nextOhmsLawPlace,
+  OHMS_LAW_PLOT,
   OHMS_LAW_READING_PLAN,
   OHMS_LAW_SECOND_SET,
   rightLeadFor,
@@ -61,6 +62,7 @@ import { LETTERS, OHMS_LAW_APPARATUS, ohmsShelfState, partName } from "./shelf-s
 import { useUncertainties } from "../use-uncertainties";
 import { useTable } from "../table-builder";
 import { useEventClock } from "../use-event-clock";
+import { useLabSnapshots } from "../use-lab-snapshots";
 import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
 import { useDeviceFlag } from "../drills/use-device-flag";
@@ -114,6 +116,8 @@ const leadKey = (l: Lead) => `${l[0]}~${l[1]}`;
  */
 export function OhmsLawScreen() {
   const handle = useAttempt(E.id);
+  // Snapshots: the camera and C, and one for the notebook as each step is first finished.
+  const snaps = useLabSnapshots(handle, OHMS_LAW_PLOT);
   const [uncertain, setUncertain] = useUncertainties();
   const audio = useAudio();
   const [from, setFrom] = useState<Terminal>();
@@ -229,6 +233,7 @@ export function OhmsLawScreen() {
     if (events.length) await handle.record(events);
   };
   const finishStep = async () => {
+    await snaps.onFinishStep();
     await handle.dispatch({ type: "complete-step" });
     if (next) await handle.dispatch({ type: "go-to-step", step: next });
     setAdvice([]);
@@ -777,6 +782,8 @@ export function OhmsLawScreen() {
 
   return (
     <LabFrame
+      snapshot={snaps.snapshot}
+      snapshotsTaken={snaps.taken}
       experimentId={E.id}
       handle={handle}
       audio={audio}

@@ -9,6 +9,8 @@ import {
   tableProjection,
   toAttemptFile,
   visibleSnapshots,
+  type Attempt,
+  type LabEvent,
   type Snapshot,
   type SnapshotKind,
 } from "@pa/engine";
@@ -33,17 +35,17 @@ import {
   figureDate,
   figureScene,
   sheetSize,
+  type FigureExperiment,
   SnapshotSheet,
   type FigureScene,
 } from "./snapshot-figure";
 import { csvText, fileStem, pngBytes, save, svgText, zipBytes } from "./snapshot-export";
-import { reportContent } from "./report/content";
+import { reportContent, type ReportContent } from "./report/content";
 import { BenchDrawing, GraphFigure } from "./report/drawings";
 import { makeReportPdf } from "./report/make";
 import { useAttempt } from "./use-attempt";
 import { useSnapshots } from "./use-snapshots";
 
-const E = simplePendulum;
 const stepName = (s: (typeof STEPS)[number]) => t(`lab.steps.${s}` as MessageKey);
 
 type Format = "png" | "svg" | "pdf";
@@ -72,7 +74,17 @@ async function figureFiles(svg: SVGSVGElement, scene: FigureScene) {
  * The snapshot notebook (approved mockup Notebook.dc.html): every snapshot of the attempt as a
  * labelled figure, with its caption, its place in the order, and its downloads.
  */
-export function NotebookScreen() {
+export function NotebookScreen({
+  experiment,
+}: {
+  /** Another practical than the pendulum: its name, version and report. */
+  experiment?: Omit<FigureExperiment, "report"> & {
+    report: (attempt: Attempt, events: readonly LabEvent[]) => ReportContent;
+  };
+} = {}) {
+  const E = { id: experiment?.id ?? simplePendulum.id };
+  const title = experiment?.title ?? t("experiments.simple-pendulum.title");
+  const reportOf = experiment?.report ?? reportContent;
   const handle = useAttempt(E.id);
   const shots = useSnapshots(handle);
   const router = useRouter();
@@ -95,15 +107,17 @@ export function NotebookScreen() {
   const events = handle?.events;
   const attempt = handle?.attempt;
   const report = useMemo(
-    () => (attempt && events ? reportContent(attempt, events) : undefined),
-    [attempt, events],
+    () => (attempt && events ? reportOf(attempt, events) : undefined),
+    [attempt, events, reportOf],
   );
   const scenes = useMemo(() => {
     if (!attempt || !events) return new Map<string, FigureScene>();
-    return new Map(list.map((s, i) => [s.id, figureScene(attempt, events, s, i + 1)] as const));
+    return new Map(
+      list.map((s, i) => [s.id, figureScene(attempt, events, s, i + 1, experiment)] as const),
+    );
     // The list is derived from the events, so they are the dependency.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [attempt, events]);
+  }, [attempt, events, experiment]);
 
   if (!handle) {
     return <LogoLoader fullScreen label={t("lab.loading")} />;
@@ -235,7 +249,7 @@ export function NotebookScreen() {
           className="flex items-center gap-2 text-muted-foreground"
         >
           <Link href={`/lab/${E.id}`} className="hover:text-foreground">
-            {t("experiments.simple-pendulum.title")}
+            {title}
           </Link>
           <span aria-hidden>›</span>
           <h1 className="text-foreground" aria-current="page">

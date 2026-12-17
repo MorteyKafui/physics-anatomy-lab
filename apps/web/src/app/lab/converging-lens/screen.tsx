@@ -90,6 +90,7 @@ import {
 } from "../lens/shelf-state";
 import { flagsFor, useTable } from "../table-builder";
 import { showUncertainty } from "../uncertainty-format";
+import { useLabSnapshots } from "../use-lab-snapshots";
 import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
 import { useDeviceFlag } from "../drills/use-device-flag";
@@ -166,6 +167,8 @@ const live = (rule: LiveRule, params: Record<string, string | number>): Finding 
  */
 export function ConvergingLensScreen() {
   const handle = useAttempt(E.id);
+  // Snapshots: the camera and C, and one for the notebook as each step is first finished.
+  const snaps = useLabSnapshots(handle, LENS_PLOT);
   const [uncertain, setUncertain] = useUncertainties();
   const audio = useAudio();
   const [refusal, setRefusal] = useState<string>();
@@ -258,6 +261,7 @@ export function ConvergingLensScreen() {
     if (events.length) await handle.record(events);
   };
   const finishStep = async () => {
+    await snaps.onFinishStep();
     await handle.dispatch({ type: "complete-step" });
     if (next) await handle.dispatch({ type: "go-to-step", step: next });
     setAdvice([]);
@@ -978,6 +982,8 @@ export function ConvergingLensScreen() {
 
   return (
     <LabFrame
+      snapshot={snaps.snapshot}
+      snapshotsTaken={snaps.taken}
       experimentId={E.id}
       handle={handle}
       audio={audio}

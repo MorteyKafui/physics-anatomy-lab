@@ -605,6 +605,7 @@ export const enGB = {
   "figure.alt.bench": "{caption}: the pendulum on the bench",
   "figure.alt.table": "{caption}: the results table",
   "figure.alt.graph": "{caption}: the graph of {y} against {x}",
+  "figure.alt.snapshot": "{caption}: {title}",
   "figure.legend": "{letter}: {name}",
   "figure.values.length": "l = {length} m",
   "figure.values.stopwatch": "stopwatch {time} s",

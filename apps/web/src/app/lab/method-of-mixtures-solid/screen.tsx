@@ -88,6 +88,7 @@ import { LabFrame, spokenStepFor } from "../lab-frame";
 import { CheckItem } from "../parts";
 import { flagsFor, useTable } from "../table-builder";
 import { useEventClock } from "../use-event-clock";
+import { useLabSnapshots } from "../use-lab-snapshots";
 import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
 import { useDeviceFlag } from "../drills/use-device-flag";
@@ -153,6 +154,8 @@ const pressed = (on: boolean) =>
  */
 export function MethodOfMixturesSolidScreen() {
   const handle = useAttempt(H.id);
+  // Snapshots: the camera and C, and one for the notebook as each step is first finished.
+  const snaps = useLabSnapshots(handle, SOLID_PLOT);
   const [uncertain, setUncertain] = useUncertainties();
   const audio = useAudio();
   const [refusal, setRefusal] = useState<string>();
@@ -284,6 +287,7 @@ export function MethodOfMixturesSolidScreen() {
     return true;
   };
   const finishStep = async () => {
+    await snaps.onFinishStep();
     await handle.dispatch({ type: "complete-step" });
     if (next) await handle.dispatch({ type: "go-to-step", step: next });
     setAdvice([]);
@@ -1136,6 +1140,8 @@ export function MethodOfMixturesSolidScreen() {
   if (stepIndex >= STEPS.indexOf("build") && !later) return null;
   return (
     <LabFrame
+      snapshot={snaps.snapshot}
+      snapshotsTaken={snaps.taken}
       experimentId={H.id}
       handle={handle}
       audio={audio}

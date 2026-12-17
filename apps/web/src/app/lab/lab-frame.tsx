@@ -291,7 +291,12 @@ export function LabFrame({
     <>
       {overlay}
       <div className="flex min-h-dvh bg-background text-foreground md:h-dvh">
-        <Rail current="lab" help={railHelp} {...(examMode || !onWhatIf ? {} : { onWhatIf })} />
+        <Rail
+          current="lab"
+          experimentId={experimentId}
+          help={railHelp}
+          {...(examMode || !onWhatIf ? {} : { onWhatIf })}
+        />
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <FrameHeader
             experimentId={experimentId}

@@ -125,6 +125,21 @@ export interface FigureScene {
 
 const LETTERS = "ABCDEFGHIJ";
 
+/**
+ * What a figure needs to know of a practical other than the pendulum: its name and version for
+ * the footer, and its report, whose Fig. 1 and Fig. 2 are drawn from whatever events they are
+ * given: from the events before a snapshot, they are the bench and the graph as they were then.
+ */
+export interface FigureExperiment {
+  id: string;
+  title: string;
+  version: number;
+  report: (
+    attempt: Attempt,
+    events: readonly LabEvent[],
+  ) => { bench: FigureScene; graph: FigureScene };
+}
+
 /** Dates on figures, in the app's language: "7 Nov 2026, 10:15". */
 export const figureDate = (ms: number) =>
   new Intl.DateTimeFormat("en-GB", {
@@ -144,22 +159,33 @@ export function figureScene(
   events: readonly LabEvent[],
   snapshot: Snapshot,
   fig: number,
+  experiment?: FigureExperiment,
 ): FigureScene {
   const before = eventsBefore(events, snapshot.point);
   const state = replay(coachProjection, attempt, before);
+  const name = experiment?.title ?? experimentName();
   const footer = t("figure.footer", {
-    experiment: experimentName(),
-    version: E.version,
+    experiment: name,
+    version: experiment?.version ?? E.version,
     date: figureDate(snapshot.takenAt),
     seed: attempt.seed,
   });
   const base = {
     snapshot,
     fig,
-    title: t(`figure.title.${snapshot.kind}` as MessageKey, { experiment: experimentName() }),
+    title: t(`figure.title.${snapshot.kind}` as MessageKey, { experiment: name }),
     footer,
   };
+
   const caption = snapshot.caption || t(`lab.snapshot.yours.${snapshot.kind}` as MessageKey);
+
+  // Another practical's bench or graph: its report's figure, drawn from the events before the
+  // snapshot, so it is the lab exactly as it was.
+  if (experiment && snapshot.kind !== "table") {
+    const report = experiment.report(attempt, before);
+    const scene = snapshot.kind === "bench" ? report.bench : report.graph;
+    return { ...scene, ...base, alt: t("figure.alt.snapshot", { caption, title: base.title }) };
+  }
 
   if (snapshot.kind === "bench") {
     const assembly = replay(assemblyProjection, attempt, before);

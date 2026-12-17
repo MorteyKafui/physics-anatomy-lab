@@ -5,8 +5,11 @@ import {
   EMPTY_SNAPSHOTS,
   replay,
   snapshotsProjection,
+  STEPS,
   type SnapshotCommand,
+  type SnapshotKind,
   type SnapshotsState,
+  type Step,
 } from "@pa/engine";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
@@ -61,3 +64,7 @@ export function useSnapshots(handle: AttemptHandle | undefined) {
   const now = useCallback(() => live.current, []);
   return { state, run, now };
 }
+
+/** What a snapshot shows at each step: the bench, then the table, then the graph. */
+export const snapshotKindFor = (step: Step): SnapshotKind =>
+  step === "tabulate" ? "table" : STEPS.indexOf(step) >= STEPS.indexOf("plot") ? "graph" : "bench";
