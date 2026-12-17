@@ -97,7 +97,26 @@ test("the header's topic menus list each topic's experiments", async ({ page, is
   await expect(topics.getByText("Coming soon").filter({ visible: true })).toHaveCount(1);
 });
 
-test("Waves and sound lists the simulations; only built ones link (ADR 0049)", async ({
+test("Waves and sound lists the simulations, each linked (ADR 0049)", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "below 1024px the topics are in the menu");
+  await page.goto(`${WEB}/experiments`);
+  const topics = page.getByRole("navigation", { name: "Experiments by topic" });
+  await topics.getByRole("button", { name: "Waves and sound" }).click();
+  await expect(topics.getByText("Simulations").filter({ visible: true })).toHaveCount(1);
+  for (const [name, id] of [
+    ["Vibrating string", "vibrating-string"],
+    ["Resonance tube", "resonance-tube"],
+    ["Singing flask", "helmholtz-resonator"],
+  ])
+    await expect(topics.getByRole("link", { name })).toHaveAttribute("href", `/simulations/${id}`);
+  await expect(topics.getByText("Coming next").filter({ visible: true })).toHaveCount(0);
+  await expect(topics.getByText("Coming soon").filter({ visible: true })).toHaveCount(1);
+});
+
+test("Waves and sound lists the simulations, each linked (ADR 0049)", async ({
   page,
   isMobile,
 }) => {
