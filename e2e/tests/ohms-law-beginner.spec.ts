@@ -168,6 +168,12 @@ test("a beginner on Auto wires, measures and reports Ohm's law using only the co
   expect(await serious(page)).toEqual([]);
   await report.click();
   await expect(page).toHaveURL(`${OHMS}/report`);
+
+  // Review (FixExperiment board): the run's result is there, and the screen passes axe.
+  await page.goto(`${OHMS}/review`);
+  await expect(page.getByRole("heading", { name: "What went wrong in this run" })).toBeVisible();
+  await expect(page.locator("main .font-mono.text-xl").first()).not.toHaveText("–");
+  expect(await serious(page)).toEqual([]);
 });
 
 test("a meter joined backwards is safe: its needle kicks back and the coach puts it right", async ({
