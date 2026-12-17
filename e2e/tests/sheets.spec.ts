@@ -30,7 +30,11 @@ test("the lab's explanation links to the print sheets", async ({ page }) => {
   await page.goto(LAB);
   await page.getByRole("tab", { name: "Explanation" }).click();
   await page.getByRole("link", { name: "Print sheets for this experiment" }).click();
-  await expect(page).toHaveURL(SHEETS);
+  // This checks where the link goes, not how fast: the budgets in performance.spec.ts time pages.
+  // Every page renders on its request (ADR 0046), so with several browsers on one local server
+  // the move to the sheets took 4 to 10.5 s (40 runs, six workers), always arriving; the default
+  // 5 s failed some of them. Measured on 17 December 2026.
+  await expect(page).toHaveURL(SHEETS, { timeout: 15_000 });
   await expect(page.getByRole("heading", { level: 1, name: "Print sheets" })).toBeVisible();
 });
 
