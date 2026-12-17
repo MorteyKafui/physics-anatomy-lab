@@ -116,7 +116,7 @@ export function SimulationsSection() {
               <Link
                 prefetch={false}
                 href={SIMULATIONS_HREF}
-                className={`inline-block bg-[var(--pa-topic-waves)] px-4 py-3 font-semibold text-[var(--pa-ink-950)] no-underline ${focus}`}
+                className={`pa-rise inline-block bg-[var(--pa-topic-waves)] px-4 py-3 font-semibold text-[var(--pa-ink-950)] no-underline [--pa-rise-fill:var(--pa-fg)] [--pa-rise-text:var(--pa-ink-950)] ${focus}`}
               >
                 {t("landing.sims.open")}
               </Link>
