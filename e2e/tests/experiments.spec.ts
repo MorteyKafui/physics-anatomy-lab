@@ -106,15 +106,14 @@ test("Waves and sound lists the simulations; only built ones link (ADR 0049)", a
   const topics = page.getByRole("navigation", { name: "Experiments by topic" });
   await topics.getByRole("button", { name: "Waves and sound" }).click();
   await expect(topics.getByText("Simulations").filter({ visible: true })).toHaveCount(1);
-  await expect(topics.getByRole("link", { name: "Vibrating string" })).toHaveAttribute(
-    "href",
-    "/simulations/vibrating-string",
-  );
-  for (const name of ["Resonance tube", "Singing flask"]) {
-    await expect(topics.getByRole("link", { name })).toHaveCount(0);
-    await expect(topics.getByText(name).filter({ visible: true })).toHaveCount(1);
-  }
-  await expect(topics.getByText("Coming next").filter({ visible: true })).toHaveCount(2);
+  for (const [name, id] of [
+    ["Vibrating string", "vibrating-string"],
+    ["Resonance tube", "resonance-tube"],
+  ])
+    await expect(topics.getByRole("link", { name })).toHaveAttribute("href", `/simulations/${id}`);
+  await expect(topics.getByRole("link", { name: "Singing flask" })).toHaveCount(0);
+  await expect(topics.getByText("Singing flask").filter({ visible: true })).toHaveCount(1);
+  await expect(topics.getByText("Coming next").filter({ visible: true })).toHaveCount(1);
   await expect(topics.getByText("Coming soon").filter({ visible: true })).toHaveCount(0);
 });
 
