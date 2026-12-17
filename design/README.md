@@ -39,10 +39,15 @@ apps is rebuilt from its mockup: same layout, copy, colours, spacing, states and
 | Lab overhaul: coach on the bench   | `LabCoach.dc.html`           | draft for approval     | lab coach (wiring, Show me, Fix it for me)                  |
 | Lab overhaul: skill drills         | `SkillDrill.dc.html`         | draft for approval     | lab, before an instrument is first used                     |
 | Lab overhaul: precise control      | `PreciseControl.dc.html`     | draft for approval     | lab position controls                                       |
+| Fix the experiment                 | `FixExperiment.dc.html`      | draft for approval     | every practical: Fix the experiment, Review, What if        |
 
 The lab overhaul boards have desktop and phone screenshots in `screens/lab-overhaul/`. Their
 apparatus is drawn with the Anatomy kit, and their example readings come from the Ohm's law
 model (`packages/physics` terminal-pd).
+
+The Fix the experiment board has desktop and phone screenshots in `screens/fix-experiment/`. Its
+benches are the lab's own Anatomy figures (`PendulumBench`, `LensFigure`), and its numbers come
+from `packages/physics` (pendulum and lens).
 
 The `.dc.html` files are the source: open them on the canvas to see every state and interaction.
 The screenshots were taken without web fonts, so type looks slightly different; the canvas is
