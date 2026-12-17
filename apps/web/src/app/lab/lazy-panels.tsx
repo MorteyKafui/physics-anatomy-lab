@@ -46,6 +46,15 @@ export const AnswerLine = lazyPanel(() => import("./analyse").then((m) => m.Answ
 export const Calculator = lazyPanel(() => import("./analyse").then((m) => m.Calculator), false);
 export const QuoteLine = lazyPanel(() => import("./analyse").then((m) => m.QuoteLine), false);
 // The What if panel loads the first time it opens, so the lab does not download it up front.
+// The live tiles and What changed load once the Measure step has a reading, not with the lab.
+export const LiveTileRow = lazyPanel(
+  () => import("./live-tiles").then((m) => m.LiveTileRow),
+  false,
+);
+export const WhatChanged = lazyPanel(
+  () => import("./live-tiles").then((m) => m.WhatChanged),
+  false,
+);
 export const PendulumWhatIf = lazyPanel(
   () => import("./what-if/pendulum-sheet").then((m) => m.PendulumWhatIf),
   false,

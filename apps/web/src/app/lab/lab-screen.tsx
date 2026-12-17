@@ -49,13 +49,11 @@ import {
   expectedAnswers,
   lengthProjection,
   LENGTHS,
-  liveReadings,
   nextPart,
   nextReading,
   passTimes,
   PENDULUM_FORMULAS,
   PENDULUM_INSTRUMENTS,
-  PENDULUM_LIVE,
   PENDULUM_PARTS,
   PENDULUM_PLOT,
   PENDULUM_STANDARD_TABLE,
@@ -78,6 +76,8 @@ import {
   waitsFor,
   whatIfStart,
 } from "@pa/experiments";
+import { liveReadings } from "@pa/experiments/live-tiles";
+import { PENDULUM_LIVE } from "@pa/experiments/live-tiles-pendulum";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 import { ANTICIPATED_EVENT, DEFAULT_ENVIRONMENT } from "@pa/instruments";
 import { placeById } from "@pa/physics";

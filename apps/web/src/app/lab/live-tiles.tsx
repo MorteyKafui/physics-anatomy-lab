@@ -1,10 +1,13 @@
+"use client";
 // Live number tiles and What changed (design/mockups/LiveTiles.dc.html, approved 17 December
 // 2026), the same in every practical: the student's own last reading above the bench, and in the
 // coach what changed from the reading before. Never the model's answer: a setting changed but not
 // yet measured shows only the setting, and "measure it" beside the rest.
-import { liveShown, type LiveReadings, type LiveTile } from "@pa/experiments";
+import { liveShown, type LiveReadings, type LiveTile } from "@pa/experiments/live-tiles";
 import { t, type MessageKey } from "@pa/i18n";
+import "@pa/i18n/live";
 import { cn } from "@pa/ui";
+import { useEffect, useRef } from "react";
 
 const msg = (key: string, params?: Readonly<Record<string, string | number>>) =>
   t(key as MessageKey, params as Record<string, string | number> | undefined);
@@ -77,7 +80,9 @@ export function LiveTileRow({
       <div className="flex flex-col gap-0.5 border border-border bg-surface px-3 py-2">
         <span className="text-xs text-muted-foreground">{t("lab.live.readings")}</span>
         <span className="font-mono text-lg">
-          {live.target ? t("lab.live.of", { n: live.count, target: live.target }) : live.count}
+          {live.target
+            ? t("lab.live.of", { n: live.settings, target: live.target })
+            : live.settings}
         </span>
       </div>
     </section>
@@ -89,12 +94,21 @@ export function WhatChanged({
   experiment,
   live,
   setting,
+  say,
 }: {
   experiment: string;
   live: LiveReadings;
   setting?: number;
+  /** Speaks a line when sound is on; the sentence is said once for each new reading. */
+  say?: (line: string) => void;
 }) {
   const pending = pendingSetting(live, setting);
+  const said = useRef(live.count);
+  useEffect(() => {
+    if (live.count <= said.current) return;
+    said.current = live.count;
+    if (say && live.note) say(msg(live.note.key, live.note.params));
+  }, [live, say]);
   const first = live.tiles[0];
   return (
     <section
@@ -138,7 +152,3 @@ function Row({ name, from, to }: { name: string; from: LiveTile; to: LiveTile })
     </div>
   );
 }
-
-/** The sentence the coach says when a new reading arrives. */
-export const spokenNote = (live: LiveReadings) =>
-  live.note ? msg(live.note.key, live.note.params) : undefined;

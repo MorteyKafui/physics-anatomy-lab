@@ -30,7 +30,6 @@ import {
   cWithUncertainty,
   decideSolid,
   hotSolid,
-  liveReadings,
   metalOf,
   methodOfMixtures,
   MIXTURES_THERMOMETER,
@@ -38,7 +37,6 @@ import {
   SOLID_ANALYSIS_RULES,
   SOLID_GRAPH_RULES,
   SOLID_INSTRUMENTS,
-  SOLID_LIVE,
   SOLID_PLOT,
   SOLID_PROCEDURE_RULES,
   SOLID_STANDARD_TABLE,
@@ -57,6 +55,8 @@ import {
   tabulatedRun,
   type Weighing,
 } from "@pa/experiments";
+import { liveReadings } from "@pa/experiments/live-tiles";
+import { SOLID_LIVE } from "@pa/experiments/live-tiles-solid";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The mixtures copy, the hot solid's with it, is kept apart from the shared messages.
 import "@pa/i18n/method-of-mixtures-solid";

@@ -30,7 +30,7 @@ export interface LivePart<R> {
   readonly parse: (r: { id: string; data: Json }) => R | undefined;
   /** The tiles for one reading; the first is the quantity the student sets. */
   readonly tiles: (r: R) => readonly LiveTile[];
-  /** The readings the question asks for, where it sets a number. */
+  /** The settings the question asks for (lengths, places, distances), where it sets a number. */
   readonly target?: number;
   /** The sentence for a change from one reading to the next, the set quantity having moved. */
   readonly note: (before: R, after: R) => LiveNote;
@@ -48,7 +48,10 @@ export interface LiveReadings {
   readonly tiles: readonly LiveTile[];
   /** The reading before's tiles, for the "was" under each tile. */
   readonly previous: readonly LiveTile[] | undefined;
+  /** Readings taken, repeats included: each new one is said once. */
   readonly count: number;
+  /** Settings measured so far (lengths, jockey places, distances), against the question's. */
+  readonly settings: number;
   readonly target: number | undefined;
   /** What changed between the last two readings, quantity by quantity. */
   readonly changed: readonly LiveChange[];
@@ -82,7 +85,8 @@ export function liveReadings<R>(
     const set = Math.abs((tiles[0]?.value ?? 0) - (previous[0]?.value ?? 0)) > SAME;
     note = set ? part.note(before, last) : { key: "lab.live.why.repeat" };
   }
-  return { tiles, previous, count: parsed.length, target: part.target, changed, note };
+  const settings = new Set(parsed.map((r) => liveShown(part.tiles(r)[0]!))).size;
+  return { tiles, previous, count: parsed.length, settings, target: part.target, changed, note };
 }
 
 /** A ratio as the sentences give it: × to two decimal places. */

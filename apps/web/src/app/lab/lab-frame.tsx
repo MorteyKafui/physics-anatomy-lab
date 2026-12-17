@@ -31,15 +31,21 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode
 import type { TourStop } from "@pa/ui/components/tour";
 
 import { useDeviceFlag } from "./drills/use-device-flag";
-import { ExamBar, PracticalWhatIf, StartPicker, Tour } from "./lazy-panels";
+import {
+  ExamBar,
+  LiveTileRow,
+  PracticalWhatIf,
+  StartPicker,
+  Tour,
+  WhatChanged,
+} from "./lazy-panels";
 import { AssistMenu, HelpLevelSelect, SoundMenu } from "./lab-controls";
 import { percentDone, shownNeighbour, shownSteps } from "./lab-steps";
 import { PracticalSwitch, ShareLink } from "./lab-switch";
 import { Rail, StepStrip } from "./parts";
-import type { LiveReadings } from "@pa/experiments";
+import type { LiveReadings } from "@pa/experiments/live-tiles";
 
 import { HelpMenu } from "./help-menu";
-import { LiveTileRow, spokenNote, WhatChanged } from "./live-tiles";
 import { hasStepTour, loadStepTour } from "./step-tours";
 import { UncertaintySwitch } from "./uncertainty-switch";
 import type { useAudio } from "./use-audio";
@@ -202,14 +208,8 @@ export function LabFrame({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, soundOn, say]);
 
-  // What changed, said once for each new reading (LiveTiles board).
-  const liveSaid = useRef(live?.count ?? 0);
-  useEffect(() => {
-    if (!live || live.count <= liveSaid.current) return;
-    liveSaid.current = live.count;
-    const note = spokenNote(live);
-    if (soundOn && note) say(note, "correction");
-  }, [live, soundOn, say]);
+  // What changed is said once for each new reading, when sound is on (LiveTiles board).
+  const sayLive = useCallback((line: string) => say(line, "correction"), [say]);
   const showLive = !examMode && step === "measure" && live !== undefined && live.tiles.length > 0;
 
   // Every correction the coach raises, said once at each level it reaches.
@@ -505,6 +505,7 @@ export function LabFrame({
                     <WhatChanged
                       experiment={experimentId}
                       live={live}
+                      {...(soundOn ? { say: sayLive } : {})}
                       {...(liveSetting === undefined ? {} : { setting: liveSetting })}
                     />
                   )}

@@ -23,12 +23,10 @@ import {
   keyIntervalsAt,
   type Lead,
   leadFinding,
-  liveReadings,
   meterReadings,
   netsOf,
   nextLead,
   nextOhmsLawPlace,
-  OHMS_LAW_LIVE,
   OHMS_LAW_PLOT,
   OHMS_LAW_READING_PLAN,
   OHMS_LAW_SECOND_SET,
@@ -45,6 +43,8 @@ import {
   wrongLeadsOf,
   wrongTerminals,
 } from "@pa/experiments";
+import { liveReadings } from "@pa/experiments/live-tiles";
+import { OHMS_LAW_LIVE } from "@pa/experiments/live-tiles-ohms-law";
 import { createRng, METRE_RULE } from "@pa/instruments";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The Ohm's law copy is kept apart from the shared messages; this lab registers it.

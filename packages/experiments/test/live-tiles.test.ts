@@ -73,9 +73,12 @@ describe("the pendulum, from its own readings", () => {
     expect(live.note?.params).toEqual({ lf: "1.33", t2f: "1.20" });
   });
 
-  test("the same length timed again is a repeat", () => {
+  test("the same length timed again is a repeat, and one setting", () => {
     const again = reading("d", { l: 0.6, t: 31.15 });
-    expect(liveReadings(PENDULUM_LIVE, [a, again]).note).toEqual({ key: "lab.live.why.repeat" });
+    const live = liveReadings(PENDULUM_LIVE, [a, again]);
+    expect(live.note).toEqual({ key: "lab.live.why.repeat" });
+    expect(live.count).toBe(2);
+    expect(live.settings).toBe(1);
   });
 
   test("a reading that is not one is left out", () => {

@@ -31,13 +31,11 @@ import {
   decidePinsBench,
   decidePinsSequence,
   lensPins,
-  liveReadings,
   onScale,
   PINS_ANALYSIS_RULES,
   PINS_BENCH_START,
   PINS_GRAPH_RULES,
   PINS_INSTRUMENTS,
-  PINS_LIVE,
   PINS_PLOT,
   PINS_PROCEDURE_RULES,
   PINS_ROWS,
@@ -59,6 +57,8 @@ import {
   slopeOf,
   typedQuantity,
 } from "@pa/experiments";
+import { liveReadings } from "@pa/experiments/live-tiles";
+import { PINS_LIVE } from "@pa/experiments/live-tiles-pins";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The lens copy, the two-pin lab's with it, is kept apart from the shared messages.
 import "@pa/i18n/converging-lens";

@@ -33,7 +33,6 @@ import {
   cylinderRead,
   decideMixtures,
   hasStopped,
-  liveReadings,
   methodOfMixtures,
   MIXTURES_ANALYSIS_RULES,
   MIXTURES_GRAPH_RULES,
@@ -58,8 +57,9 @@ import {
   readThermometer,
   recordedTemperature,
   slopeOf,
-  WATER_LIVE,
 } from "@pa/experiments";
+import { liveReadings } from "@pa/experiments/live-tiles";
+import { WATER_LIVE } from "@pa/experiments/live-tiles-water";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The mixtures copy is kept apart from the shared messages.
 import "@pa/i18n/method-of-mixtures";

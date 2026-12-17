@@ -36,7 +36,6 @@ import {
   LENS_BENCH_START,
   LENS_GRAPH_RULES,
   LENS_INSTRUMENTS,
-  LENS_LIVE,
   LENS_PLOT,
   LENS_PROCEDURE_RULES,
   LENS_ROWS,
@@ -50,7 +49,6 @@ import {
   type LensReading,
   lensReadingData,
   lensReadingsIntoTable,
-  liveReadings,
   onScale,
   plotsInverseVAgainstInverseU,
   readPosition,
@@ -58,6 +56,8 @@ import {
   screenImage,
   sharpScreenAt,
 } from "@pa/experiments";
+import { liveReadings } from "@pa/experiments/live-tiles";
+import { LENS_LIVE } from "@pa/experiments/live-tiles-lens";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The lens copy is kept apart from the shared messages; this lab registers it.
 import "@pa/i18n/converging-lens";
