@@ -8,8 +8,9 @@
 ## Context
 
 The service worker keeps the whole site for offline use: every page, every practical, every
-simulation's figure and the report's fonts. The test holds all of it to 3 MB compressed, though
-the plan words the budget per experiment.
+simulation's figure and the report's fonts. The test holds all of it to 3 MB compressed. The
+plan's wording, "per experiment", was never what the test measured: it has always been the whole
+site's pack.
 
 Phase 9 adds the resonance tube and the singing flask, each a detailed Anatomy figure in real lab
 materials. The figure modules were first made smaller without changing a point: path data written
