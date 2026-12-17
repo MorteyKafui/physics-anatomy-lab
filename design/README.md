@@ -39,7 +39,7 @@ apps is rebuilt from its mockup: same layout, copy, colours, spacing, states and
 | Lab overhaul: coach on the bench   | `LabCoach.dc.html`           | draft for approval     | lab coach (wiring, Show me, Fix it for me)                  |
 | Lab overhaul: skill drills         | `SkillDrill.dc.html`         | draft for approval     | lab, before an instrument is first used                     |
 | Lab overhaul: precise control      | `PreciseControl.dc.html`     | draft for approval     | lab position controls                                       |
-| Fix the experiment                 | `FixExperiment.dc.html`      | draft for approval     | every practical: Fix the experiment, Review, What if        |
+| Fix the experiment                 | `FixExperiment.dc.html`      | approved 2026-12-17    | every practical: Fix the experiment, Review, What if        |
 
 The lab overhaul boards have desktop and phone screenshots in `screens/lab-overhaul/`. Their
 apparatus is drawn with the Anatomy kit, and their example readings come from the Ohm's law
