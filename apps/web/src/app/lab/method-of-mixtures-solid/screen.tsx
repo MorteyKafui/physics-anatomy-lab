@@ -5,11 +5,9 @@ import {
   fillDerived,
   tableUncertainties,
   formatQuantity,
-  GRAPH_RULES,
   parseTable,
   pointsFor,
   runRules,
-  TABLE_RULES,
   toTableView,
   type Finding,
   type Skill,
@@ -88,6 +86,7 @@ import { LabFrame, spokenStepFor } from "../lab-frame";
 import { CheckItem } from "../parts";
 import { flagsFor, useTable } from "../table-builder";
 import { useEventClock } from "../use-event-clock";
+import { useMarkingRules } from "../use-marking-rules";
 import { useLabSnapshots } from "../use-lab-snapshots";
 import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
@@ -156,6 +155,8 @@ export function MethodOfMixturesSolidScreen() {
   const handle = useAttempt(H.id);
   // Snapshots: the camera and C, and one for the notebook as each step is first finished.
   const snaps = useLabSnapshots(handle, SOLID_PLOT);
+  // The table and graph marking rules, loaded from Predict on.
+  const { rules, waiting } = useMarkingRules(handle?.state.step);
   const [uncertain, setUncertain] = useUncertainties();
   const audio = useAudio();
   const [refusal, setRefusal] = useState<string>();
@@ -259,7 +260,7 @@ export function MethodOfMixturesSolidScreen() {
     if (pastQuestion && !later)
       void import("@pa/i18n/method-of-mixtures-solid-later").then(() => setLater(true));
   }, [pastQuestion, later]);
-  if (!handle || !bench) {
+  if (!handle || !bench || waiting) {
     return <LogoLoader fullScreen label={t("lab.loading")} />;
   }
 
@@ -371,7 +372,7 @@ export function MethodOfMixturesSolidScreen() {
   const table = results.table;
   const shownTable = tableAssist ? fillDerived(table) : table;
   const tableFindings = table.layout
-    ? runRules(TABLE_RULES, { table: parseTable(toTableView(shownTable)) })
+    ? runRules(rules?.TABLE_RULES ?? [], { table: parseTable(toTableView(shownTable)) })
     : [];
   const tableFlags = flagsFor(
     tableMarks
@@ -415,7 +416,7 @@ export function MethodOfMixturesSolidScreen() {
     : undefined;
   const graphFindings =
     graphData.length >= 2
-      ? runRules(GRAPH_RULES, {
+      ? runRules(rules?.GRAPH_RULES ?? [], {
           sheet: graphShown.sheet,
           symbols,
           data: graphData,

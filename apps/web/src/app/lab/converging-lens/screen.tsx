@@ -6,13 +6,10 @@ import {
   tableUncertainties,
   fillDerived,
   formatQuantity,
-  formulaUnitFindings,
-  GRAPH_RULES,
   parseTable,
   pointsFor,
   referenceLine,
   runRules,
-  TABLE_RULES,
   toTableView,
   type Finding,
   type Skill,
@@ -90,6 +87,7 @@ import {
 } from "../lens/shelf-state";
 import { flagsFor, useTable } from "../table-builder";
 import { showUncertainty } from "../uncertainty-format";
+import { useMarkingRules } from "../use-marking-rules";
 import { useLabSnapshots } from "../use-lab-snapshots";
 import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
@@ -169,6 +167,8 @@ export function ConvergingLensScreen() {
   const handle = useAttempt(E.id);
   // Snapshots: the camera and C, and one for the notebook as each step is first finished.
   const snaps = useLabSnapshots(handle, LENS_PLOT);
+  // The table and graph marking rules, loaded from Predict on.
+  const { rules, waiting } = useMarkingRules(handle?.state.step);
   const [uncertain, setUncertain] = useUncertainties();
   const audio = useAudio();
   const [refusal, setRefusal] = useState<string>();
@@ -231,7 +231,7 @@ export function ConvergingLensScreen() {
     [handle],
   );
 
-  if (!handle || !bench) {
+  if (!handle || !bench || waiting) {
     return <LogoLoader fullScreen label={t("lab.loading")} />;
   }
 
@@ -338,13 +338,13 @@ export function ConvergingLensScreen() {
   const shownTable = tableAssist ? fillDerived(table) : table;
   const tableFindings = table.layout
     ? [
-        ...runRules(TABLE_RULES, {
+        ...runRules(rules?.TABLE_RULES ?? [], {
           table: parseTable(toTableView(shownTable)),
           plot: LENS_PLOT,
           // The range the student chooses is u's, which the question sets; v follows from it.
           spread: "u",
         }),
-        ...formulaUnitFindings(table),
+        ...(rules?.formulaUnitFindings(table) ?? []),
       ]
     : [];
   const tableFlags = flagsFor(
@@ -396,7 +396,7 @@ export function ConvergingLensScreen() {
   const across = reachLine && rightGraph ? lineAcrossAxes(reachLine) : undefined;
   const graphFindings =
     graphData.length >= 2
-      ? runRules(GRAPH_RULES, {
+      ? runRules(rules?.GRAPH_RULES ?? [], {
           sheet: graphShown.sheet,
           symbols,
           data: graphData,

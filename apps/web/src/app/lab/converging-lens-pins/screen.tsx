@@ -5,12 +5,9 @@ import {
   tableUncertainties,
   fillDerived,
   formatQuantity,
-  formulaUnitFindings,
-  GRAPH_RULES,
   parseTable,
   pointsFor,
   runRules,
-  TABLE_RULES,
   toTableView,
   type Finding,
   type Skill,
@@ -91,6 +88,7 @@ import {
 } from "../lens/shelf-state";
 import { flagsFor, useTable } from "../table-builder";
 import { showUncertainty } from "../uncertainty-format";
+import { useMarkingRules } from "../use-marking-rules";
 import { useLabSnapshots } from "../use-lab-snapshots";
 import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
@@ -167,6 +165,8 @@ export function ConvergingLensPinsScreen() {
   const handle = useAttempt(E.id);
   // Snapshots: the camera and C, and one for the notebook as each step is first finished.
   const snaps = useLabSnapshots(handle, PINS_PLOT);
+  // The table and graph marking rules, loaded from Predict on.
+  const { rules, waiting } = useMarkingRules(handle?.state.step);
   const [uncertain, setUncertain] = useUncertainties();
   const audio = useAudio();
   const [refusal, setRefusal] = useState<string>();
@@ -229,7 +229,7 @@ export function ConvergingLensPinsScreen() {
     [handle],
   );
 
-  if (!handle || !bench || !view) {
+  if (!handle || !bench || !view || waiting) {
     return <LogoLoader fullScreen label={t("lab.loading")} />;
   }
 
@@ -338,13 +338,13 @@ export function ConvergingLensPinsScreen() {
   const shownTable = tableAssist ? fillDerived(table) : table;
   const tableFindings = table.layout
     ? [
-        ...runRules(TABLE_RULES, {
+        ...runRules(rules?.TABLE_RULES ?? [], {
           table: parseTable(toTableView(shownTable)),
           plot: PINS_PLOT,
           // The range the student chooses is x's, which the question sets; y follows from it.
           spread: "x",
         }),
-        ...formulaUnitFindings(table),
+        ...(rules?.formulaUnitFindings(table) ?? []),
       ]
     : [];
   const tableFlags = flagsFor(
@@ -393,7 +393,7 @@ export function ConvergingLensPinsScreen() {
   const rightGraph = plotsXyAgainstXPlusY(graphColumns);
   const graphFindings =
     graphData.length >= 2
-      ? runRules(GRAPH_RULES, {
+      ? runRules(rules?.GRAPH_RULES ?? [], {
           sheet: graphShown.sheet,
           symbols,
           data: graphData,
