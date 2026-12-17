@@ -195,7 +195,7 @@ export default function Home() {
                 <Link
                   prefetch={false}
                   href={SIMULATIONS_HREF}
-                  className={`pa-rise border border-[var(--pa-on-paper)] px-6 py-[15px] text-[17px] font-medium text-[var(--pa-on-paper)] no-underline [--pa-rise-fill:var(--pa-accent)] [--pa-rise-text:var(--pa-ink-950)] ${focus}`}
+                  className={`pa-rise border border-[var(--pa-on-paper)] px-6 py-[15px] text-[17px] font-medium text-[var(--pa-on-paper)] no-underline [--pa-rise-fill:var(--pa-topic-waves)] [--pa-rise-text:var(--pa-ink-950)] ${focus}`}
                 >
                   {t("landing.hero.explore")}
                 </Link>
