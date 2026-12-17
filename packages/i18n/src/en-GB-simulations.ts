@@ -100,6 +100,22 @@ export const enGBSimulations = {
   "sim.tour.vibrating-string.graph.text":
     "The line is the wire's lowest note at every length, for this wire and load; the red point is your set-up. When the point's note matches the fork, the wire resonates and the rider is thrown off.",
 
+  "sim.tour.resonance-tube.apparatus.title": "The resonance tube",
+  "sim.tour.resonance-tube.apparatus.text":
+    "A glass tube, closed at the bottom by water. Drag up or down to raise or lower the reservoir, and the water in the tube with it. Click to strike the fork over the mouth. The arrow keys move the water 1 mm at a time.",
+  "sim.tour.resonance-tube.change.title": "Water, fork and room",
+  "sim.tour.resonance-tube.change.text":
+    "Change the length of the air column, the fork, or the room's temperature. Strike the fork and listen: at a resonance the tube booms.",
+  "sim.tour.resonance-tube.see.title": "See the air move",
+  "sim.tour.resonance-tube.see.text":
+    "Switch on the standing wave in the air column, the air itself, its nodes (N) and antinodes (A), and the end correction above the mouth.",
+  "sim.tour.resonance-tube.time.title": "Slow time down",
+  "sim.tour.resonance-tube.time.text":
+    "The air moves hundreds of times a second. Choose 1/1000, strike the fork and watch it move up and down the tube.",
+  "sim.tour.resonance-tube.graph.title": "Loudness against length",
+  "sim.tour.resonance-tube.graph.text":
+    "The line is how loudly the tube answers this fork at every length; the red point is your water level. The peaks are the resonances.",
+
   // ---------- the Simulations page (Simulations.dc.html) ----------
   "page.title": "Simulations",
   "page.lede":
@@ -195,4 +211,71 @@ export const enGBSimulations = {
   "vs.said.struck":
     "The {f} Hz fork is struck and pressed on the box, with l = {l} cm. Watch the rider.",
   "vs.said.plucked": "Wire plucked: f₁ = {f} Hz.",
+
+  // ---------- the resonance tube ----------
+  "rt.name": "Resonance tube",
+  "rt.on": "closed by water",
+  "rt.part.tube": "Glass tube, 1 m long, 2.0 cm inside radius",
+  "rt.part.reservoir": "Reservoir and rubber tubing",
+  "rt.part.fork": "Tuning fork and rubber pad",
+  "rt.part.rule": "Metre rule, zero at the mouth",
+  "rt.part.thermometer": "Thermometer",
+  "rt.part.stand": "Retort stand",
+  "rt.air": "Air column, L (mouth to water)",
+  "rt.fork": "Tuning fork",
+  "rt.temperature": "Room temperature, θ",
+  "rt.strike": "Strike the fork",
+  "rt.unit.cm": "cm",
+  "rt.unit.cmName": "centimetres",
+  "rt.unit.c": "°C",
+  "rt.unit.cName": "degrees Celsius",
+  "rt.unit.hz": "Hz",
+  "rt.fork.note": "Its wavelength in this air: λ = v/f = {lambda} m",
+  "rt.layer.wave": "The standing wave in the air",
+  "rt.layer.air": "The air, moving",
+  "rt.layer.nodes": "Nodes and antinodes",
+  "rt.layer.end": "The end correction, e",
+  "rt.layer.labels": "Labels on the parts",
+  "rt.read.speed": "Speed of sound, v = √(γRT/M)",
+  "rt.read.lambda": "Wavelength, λ = v/f",
+  "rt.read.end": "End correction, e = 0.6r",
+  "rt.read.l1": "First resonance, L₁ = λ/4 − e",
+  "rt.read.l2": "Second resonance, L₂ = 3λ/4 − e",
+  "rt.read.none": "Below the tube",
+  "rt.read.loudness": "Loudness, from resonance",
+  "rt.read.match": "The fork and the tube",
+  "rt.read.first": "In resonance: the first, L₁",
+  "rt.read.second": "In resonance: the second, L₂",
+  "rt.read.nth": "In resonance: number {n}",
+  "rt.read.off": "Not in resonance",
+  "rt.time.note":
+    "At real time the air moves too fast to see; slow time down, then strike the fork.",
+  "rt.graph.title": "Loudness against L, for this fork",
+  "rt.graph.caption": "Peaks at {peaks} cm. Two peaks are λ/2 = {half} cm apart.",
+  "rt.graph.captionOne": "One peak in the tube, at {peaks} cm.",
+  "rt.graph.x": "L / cm",
+  "rt.graph.y": "loudness",
+  "rt.graph.label":
+    "Loudness against the air column's length L for the {f} hertz fork, peaking at {peaks} centimetres; the current point is at L = {x} centimetres, loudness {y}",
+  "rt.try.first":
+    "With the 512 Hz fork, find the first resonance. Strike the fork and move the water until the tube booms.",
+  "rt.try.first.why":
+    "At L = {l} cm the air column, with the end correction, is a quarter of a wavelength: L₁ + e = λ/4 = {quarter} cm.",
+  "rt.try.second": "Now find the second resonance. Is it three times the first?",
+  "rt.try.second.why":
+    "L₂ = {l2} cm, not 3 × L₁ = {three} cm, because e = {e} cm counts in each. L₂ − L₁ = λ/2 has no e in it: v = 2f(L₂ − L₁) = {v} m/s.",
+  "rt.try.warm":
+    "Find a resonance, then warm the room by 10 °C or more. Where is the same resonance now?",
+  "rt.try.warm.why":
+    "Sound is faster in warmer air ({v0} m/s, now {v1} m/s), so each wavelength is longer and the resonance moves down the tube, to L = {l} cm.",
+  "rt.why":
+    "The fork sends sound down the tube. It reflects off the water and meets itself. When the column fits an odd number of quarter wavelengths, with the water a node and an antinode just above the mouth, the reflected wave keeps adding to the fork's: the air column resonates and the sound swells. The antinode sits about 0.6r above the mouth: that is the end correction.",
+  "rt.figure.label":
+    "Resonance tube, air column {l} cm. Drag up or down to move the water, or use the arrow keys: up raises the water, 1 mm a press, 1 cm with Shift. Space or Enter strikes the fork.",
+  "rt.figure.value": "L = {l} cm",
+  "rt.figure.hint": "Drag to move the water · click to strike",
+  "rt.readout.resonance": "L {l} cm · resonance, n = {n}",
+  "rt.readout.fork": "L {l} cm · fork {f} Hz · {db} dB",
+  "rt.said.struck": "The {f} Hz fork is struck over the tube, with L = {l} cm.",
+  "rt.said.loud": "The tube booms: resonance at L = {l} cm.",
 } as const;
