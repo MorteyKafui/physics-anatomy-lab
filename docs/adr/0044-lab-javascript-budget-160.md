@@ -1,6 +1,7 @@
 # 0044. The lab's JavaScript budget is 160 KB on top of the shell
 
-- Status: accepted (Mortey, 2026-11-19, in chat)
+- Status: superseded by [0053](./0053-lab-javascript-budget-200.md) (2026-12-17); accepted by
+  Mortey, 2026-11-19, in chat
 - Date: 2026-11-19
 - Changes: the master plan's "Performance budgets" row "Extra JavaScript per experiment: 150 KB
   compressed or less", enforced by `e2e/tests/performance.spec.ts`
