@@ -545,6 +545,7 @@ export const enGB = {
   "review.any.opened": "The marked value is shown.",
   "review.any.practise": "Practise spotting mistakes: Fix the experiment",
   "review.any.started": "Run {n} starts from {step}.",
+  "review.any.watch": "Watch both",
   "review.any.watchYours": "Your run",
   "review.any.watchRight": "The right way",
   "review.any.watchFigure": "The lab's bench, as the caption below describes",

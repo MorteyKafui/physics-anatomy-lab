@@ -34,7 +34,7 @@ export function WatchPair({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="text-sm sm:max-w-[820px]">
-        <DialogTitle className="text-base font-semibold">{t("compare.watch")}</DialogTitle>
+        <DialogTitle className="text-base font-semibold">{t("review.any.watch")}</DialogTitle>
         <DialogDescription className="text-soft">{title}</DialogDescription>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Side label={t("review.any.watchYours")} side={pair.yours} tone="warn" />

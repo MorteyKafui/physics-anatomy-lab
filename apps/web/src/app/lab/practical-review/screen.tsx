@@ -282,7 +282,7 @@ export function PracticalReviewScreen({
                               setWatching({ title: msg(`${m.key}.title`, m.params), pair })
                             }
                           >
-                            {t("compare.watch")}
+                            {t("review.any.watch")}
                           </Button>
                         ) : null;
                       })()}
