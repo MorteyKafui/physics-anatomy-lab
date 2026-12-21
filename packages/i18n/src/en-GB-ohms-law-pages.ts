@@ -224,4 +224,8 @@ export const enGBOhmsLawPages = {
     "From your line: E = {E} V and r = {r} Ω. Lab data is not marked.",
   "experiments.ohms-law.check.result.none":
     "Your line does not slope down, so it gives no E or r. Lab data is not marked.",
+  // Watch both in Review (FixExperiment board): the student's way beside the right way.
+  "experiments.ohms-law.watch.key.yours":
+    "The key left closed for {seconds} s: the cells ran down by {millivolts} mV.",
+  "experiments.ohms-law.watch.key.right": "The key opened as soon as the reading was taken.",
 } as const;
