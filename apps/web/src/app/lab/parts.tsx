@@ -133,6 +133,12 @@ export const StepStrip = memo(function StepStrip({
             onClick={() => reachable && !isCurrent && onGo(step)}
             aria-current={isCurrent ? "step" : undefined}
             aria-disabled={!reachable || undefined}
+            // The time and the Tricky badge describe the step; its name stays "05 Measure".
+            aria-describedby={
+              marks
+                ? `step-time-${step}${marks.tricky.has(step) ? ` step-tricky-${step}` : ""}`
+                : undefined
+            }
             className={cn(
               "flex shrink-0 items-center gap-2.5 border px-3.5 py-2 text-left pointer-coarse:min-h-11",
               isCurrent
@@ -163,9 +169,11 @@ export const StepStrip = memo(function StepStrip({
               <span className="font-mono text-[11px] text-muted-foreground">
                 {String(i + 1).padStart(2, "0")}
                 {marks && (
-                  <span aria-hidden data-step-time>
+                  <span aria-hidden>
                     {" · "}
-                    {marks.time(step)}
+                    <span id={`step-time-${step}`} data-step-time>
+                      {marks.time(step)}
+                    </span>
                   </span>
                 )}
               </span>
@@ -174,6 +182,7 @@ export const StepStrip = memo(function StepStrip({
                 {marks?.tricky.has(step) && (
                   <span
                     aria-hidden
+                    id={`step-tricky-${step}`}
                     data-tricky-badge
                     className="border border-warn bg-warn-wash px-1 text-[11px] leading-4 text-warn"
                   >
@@ -181,9 +190,7 @@ export const StepStrip = memo(function StepStrip({
                   </span>
                 )}
               </span>
-              <span className="sr-only">
-                {[marks?.said(step), done ? t("lab.coach.done") : ""].filter(Boolean).join(", ")}
-              </span>
+              <span className="sr-only">{done ? t("lab.coach.done") : ""}</span>
             </span>
           </button>
         );

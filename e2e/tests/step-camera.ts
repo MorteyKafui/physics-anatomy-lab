@@ -61,6 +61,11 @@ export async function expectBenchLabels(page: Page) {
     await strip.locator("button").count(),
   );
   await expect(strip.locator("[aria-current=step] [data-step-time]")).toHaveText(/About \d+ min/);
+  // The time and the badge describe the step; its name stays as short as it was.
+  await expect(strip.locator("[aria-current=step]")).toHaveAccessibleName(/^05 Measure( Done)?$/);
+  await expect(strip.locator("[aria-current=step]")).toHaveAccessibleDescription(
+    /^About \d+ min Tricky$/,
+  );
   await expect(page.getByRole("region", { name: "Tricky: Measure" })).toBeVisible();
 
   await cards.getByRole("button", { name: "Hide the labels" }).click();

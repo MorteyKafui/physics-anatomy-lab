@@ -31,8 +31,6 @@ export interface StepMarks {
   readonly tricky: ReadonlySet<Step>;
   readonly word: string;
   readonly time: (step: Step) => string;
-  /** The time as a screen reader says it, after the step's name. */
-  readonly said: (step: Step) => string;
   readonly total: string;
 }
 
@@ -42,11 +40,6 @@ export function stepMarks(labels: BenchLabels, steps: readonly Step[]): StepMark
     tricky: new Set(labels.tricky),
     word: t("lab.steps.tricky"),
     time: (s) => t("lab.steps.minutes", { n: labels.minutes[s] }),
-    said: (s) =>
-      [
-        t("lab.steps.minutesSaid", { n: labels.minutes[s] }),
-        ...(labels.tricky.includes(s) ? [t("lab.steps.tricky").toLowerCase()] : []),
-      ].join(", "),
     total: t("lab.steps.total", { n: total }),
   };
 }

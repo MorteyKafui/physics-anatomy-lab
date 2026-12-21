@@ -14,7 +14,6 @@ export const enGBBenchLabels = {
   "lab.labels.pin": "Label {n}: {title}",
   "lab.steps.tricky": "Tricky",
   "lab.steps.minutes": "About {n} min",
-  "lab.steps.minutesSaid": "about {n} minutes",
   "lab.steps.total": "About {n} min in all",
   "lab.tricky.heading": "Tricky: {step}",
   "lab.tricky.intro":
