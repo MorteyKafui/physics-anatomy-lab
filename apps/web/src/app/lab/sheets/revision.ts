@@ -80,6 +80,8 @@ const withUnit = (v: number, e: RevisionEffect) => `${printed(v, e.digits)} ${e.
 export function revisionContent(p: RevisionPractical<unknown>): RevisionContent {
   const R = `revision.${p.experiment}`;
   const name = (id: string) => msg(`${R}.result.${id}`);
+  /** The name before a value, only where the table reports more than one result. */
+  const lead = (id: string) => (p.results.length > 1 ? `${name(id)} ` : "");
   return {
     experiment: p.experiment,
     subtitle: msg(`${R}.subtitle`, p.params),
@@ -110,15 +112,17 @@ export function revisionContent(p: RevisionPractical<unknown>): RevisionContent 
         detail: r.effects
           .map((e) =>
             e.none
-              ? t("revision.detail.same", { name: name(e.id), value: withUnit(e.value, e) })
+              ? t("revision.detail.same", { value: lead(e.id) + withUnit(e.value, e) })
               : t("revision.detail.moved", {
-                  name: name(e.id),
-                  value: withUnit(e.value, e),
+                  value: lead(e.id) + withUnit(e.value, e),
                   right: printed(e.right, e.digits),
                 }),
           )
           .join(" · "),
-        cause: msg(`fix.cause.${p.copy}.${r.cause}`),
+        // Fix the experiment's words, unless the sheet names its quantities differently.
+        cause: hasMessage(`${R}.cause.${r.cause}`)
+          ? msg(`${R}.cause.${r.cause}`)
+          : msg(`fix.cause.${p.copy}.${r.cause}`),
         fix: sentence(msg(`fix.rule.${p.copy}.${r.cause}`)),
         step: r.step,
         n: place.n,

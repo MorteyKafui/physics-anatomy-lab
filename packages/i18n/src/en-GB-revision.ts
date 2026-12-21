@@ -20,8 +20,8 @@ export const enGBRevision = {
   "revision.see.high": "{name} comes out {amount} high",
   "revision.see.low": "{name} comes out {amount} low",
   "revision.see.same": "{name} does not change",
-  "revision.detail.moved": "{name} {value}, not {right}",
-  "revision.detail.same": "{name} {value}, as before",
+  "revision.detail.moved": "{value}, not {right}",
+  "revision.detail.same": "{value}, as before",
   "revision.seeIt": "See it ▶ step {n}, {step}",
   "revision.precautions": "Precautions",
   "revision.precautionsNote": "write them like this",
@@ -138,7 +138,7 @@ export const enGBRevision = {
   "revision.converging-lens.bench":
     "The lab’s own optical bench: the lit wire gauze, the lens and the screen on a metre rule, each read from its holder’s centre mark.",
   "revision.converging-lens.foot":
-    "Worked out by the exact lens model on the lab’s lens, so each sharpest image is a little nearer the lens than 1 ⁄ u + 1 ⁄ v = 1 ⁄ f gives.",
+    "The numbers come from the exact model of the lab’s lens. The table makes one mistake at a time in the thin-lens formula, with f = {lens} cm.",
   "revision.converging-lens.result.f": "f",
   "revision.converging-lens.number.f.label": "f from the graph",
   "revision.converging-lens.number.f.note": "the lens’s own is {lens} cm",
@@ -178,8 +178,12 @@ export const enGBRevision = {
   "revision.converging-lens-pins.bench":
     "The lab’s own bench: the object pin, the lens and the search pin on a metre rule, each read from its holder’s centre mark.",
   "revision.converging-lens-pins.foot":
-    "Worked out by the exact lens model and the lab’s way of looking along the axis.",
+    "The numbers come from the exact model of the lab’s lens. The table makes one mistake at a time in the thin-lens formula, with f = {lens} cm.",
   "revision.converging-lens-pins.result.f": "f",
+  "revision.converging-lens-pins.cause.far-edges":
+    "Read x and y at the holders’ far edges, not their centre marks",
+  "revision.converging-lens-pins.cause.near-edges": "Read x and y at the holders’ near edges",
+  "revision.converging-lens-pins.cause.far-edge-v": "Read only y at its holder’s far edge",
   "revision.converging-lens-pins.number.f.label": "f, the slope of x y against (x + y)",
   "revision.converging-lens-pins.number.f.note": "the lens’s own is {lens} cm",
   "revision.converging-lens-pins.number.stretch.label":
@@ -223,7 +227,7 @@ export const enGBRevision = {
   "revision.method-of-mixtures.bench":
     "The lab’s own bench: the lagged copper calorimeter with its lid, the stirrer, the thermometer and the measuring cylinder.",
   "revision.method-of-mixtures.foot":
-    "Worked out by the heat model on the lab’s bench, with the heat lost to the room while the thermometer catches up.",
+    "The numbers come from the heat model of the lab’s bench. The table makes one mistake at a time, with no other heat lost.",
   "revision.method-of-mixtures.result.W": "W",
   "revision.method-of-mixtures.number.W.label": "W, the calorimeter’s water equivalent",
   "revision.method-of-mixtures.number.W.note": "the can itself is worth {model} g",
@@ -270,10 +274,11 @@ export const enGBRevision = {
   "revision.method-of-mixtures-solid.bench":
     "The lab’s own bench: the solid in boiling water, then in the lagged calorimeter with its lid, stirrer and thermometer.",
   "revision.method-of-mixtures-solid.foot":
-    "Worked out by the heat model on the lab’s bench, for copper, with the heat lost in the air and to the room.",
+    "The numbers come from the heat model of the lab’s bench, for copper. The table makes one mistake at a time, with no other heat lost.",
   "revision.method-of-mixtures-solid.result.c": "c_s",
   "revision.method-of-mixtures-solid.number.c.label": "c_s for copper, read every minute",
-  "revision.method-of-mixtures-solid.number.c.note": "with T = {T} °C",
+  "revision.method-of-mixtures-solid.number.c.note":
+    "with T = {T} °C; copper’s own is {own}, but some heat is lost",
   "revision.method-of-mixtures-solid.number.peak.label":
     "when the highest comes, after the solid goes in",
   "revision.method-of-mixtures-solid.number.peak.note": "at {T} °C, so keep reading every minute",
@@ -283,7 +288,8 @@ export const enGBRevision = {
   "revision.method-of-mixtures-solid.number.readEarly.label":
     "how far c_s comes out low if you read T before its highest",
   "revision.method-of-mixtures-solid.number.readEarly.note": "read until it falls",
-  "revision.method-of-mixtures-solid.number.air.label": "how fast the solid cools in the air",
+  "revision.method-of-mixtures-solid.number.air.label":
+    "how fast the solid cools in the air, of its excess over the room",
   "revision.method-of-mixtures-solid.number.air.note": "move it across quickly",
   "revision.method-of-mixtures-solid.number.leastCounts.label":
     "least counts: the balance and the thermometer",

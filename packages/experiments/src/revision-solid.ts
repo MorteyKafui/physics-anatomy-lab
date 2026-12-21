@@ -30,7 +30,7 @@ export const SOLID_REVISION: RevisionPractical<unknown> = {
     {
       id: "c",
       value: `${printed(copper.c, 3, "sf")} J kg⁻¹ K⁻¹`,
-      params: { T: printed(copper.minutes[1]!, 1) },
+      params: { T: printed(copper.minutes[1]!, 1), own: copper.metal.c },
     },
     {
       id: "peak",

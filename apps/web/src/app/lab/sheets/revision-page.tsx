@@ -140,9 +140,11 @@ export function RevisionPage({
         </Part>
         <Part title={t("revision.bench")}>
           <div className={cn("flex gap-2.5", tall ? "items-end" : "flex-col")}>
+            {/* The step stills on this page fade every part not at work (figures.tsx), with rules that
+                reach the whole page: here every part is drawn in full. */}
             <div
               className={cn(
-                "shrink-0 border [&>svg]:block [&>svg]:h-auto [&>svg]:w-full",
+                "shrink-0 border [&_[data-part]]:opacity-100! [&>svg]:block [&>svg]:h-auto [&>svg]:w-full",
                 LINE,
                 tall ? "w-[118px]" : "w-full",
               )}
@@ -190,7 +192,7 @@ export function RevisionPage({
                 <th
                   key={c}
                   scope="col"
-                  className="px-1.5 py-1 text-xs font-semibold last:sm:text-right"
+                  className="px-1.5 py-1 text-xs font-semibold first:sm:w-[31%] last:sm:text-right"
                 >
                   {t(`revision.col.${c}` as "sheets.title")}
                 </th>

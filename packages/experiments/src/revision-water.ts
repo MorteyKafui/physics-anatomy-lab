@@ -56,6 +56,6 @@ export const WATER_REVISION: RevisionPractical<unknown> = {
     },
     { key: "experiments.method-of-mixtures.report.source.early" },
     { key: "experiments.method-of-mixtures.report.source.uncovered" },
-    { key: "experiments.method-of-mixtures.report.source.slow" },
+    { key: "experiments.method-of-mixtures.report.source.thermometerAngle" },
   ],
 };

@@ -20,6 +20,7 @@ export const PINS_REVISION: RevisionPractical<unknown> = {
   fix: PINS_FIX as RevisionPractical<unknown>["fix"],
   results: [{ id: "f", as: "unit" }],
   params: {
+    lens: cm(m.focalLength),
     f: cm(m.slope),
     first: cm(m.points[0]!.x, 0),
     last: cm(m.points.at(-1)!.x, 0),

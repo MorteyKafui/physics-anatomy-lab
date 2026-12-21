@@ -19,6 +19,7 @@ export const LENS_REVISION: RevisionPractical<unknown> = {
   fix: LENS_FIX as RevisionPractical<unknown>["fix"],
   results: [{ id: "f", as: "unit" }],
   params: {
+    lens: cm(m.focalLength),
     m1: printed(m.m1 / 100, 4),
     m2: printed(m.m2 / 100, 4),
     f: cm(m.f),
