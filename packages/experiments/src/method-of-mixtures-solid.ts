@@ -20,6 +20,7 @@ import {
 } from "@pa/physics";
 
 import { methodOfMixtures, MIXTURES_THERMOMETER } from "./method-of-mixtures";
+import { scenarioFor } from "./what-if-scenario";
 
 /**
  * The method of mixtures with a hot solid (Experiment 64), as approved in
@@ -66,16 +67,38 @@ export const hotSolid = {
 
 export type Metal = (typeof hotSolid.metals)[number];
 
-/** The apparatus of one attempt, built from its seed: which metal the solid is. */
+/**
+ * The apparatus of one attempt, built from its seed: which metal the solid is, its mass, g, and
+ * the water the calorimeter is filled with, g. A what-if run's scenario chooses all three.
+ */
 export interface SolidWorld {
   metal: Metal;
+  mass: number;
+  water: number;
 }
 
-/** The same seed always gives the same metal. */
+/** The same seed always gives the same metal; the mass and the water are the lab's. */
 export function solidWorld(seed: number): SolidWorld {
   const rng = substream(seed, "method-of-mixtures-solid.metal");
   const i = Math.min(hotSolid.metals.length - 1, Math.floor(rng() * hotSolid.metals.length));
-  return { metal: hotSolid.metals[i]! };
+  return labSolidWorld(hotSolid.metals[i]!);
+}
+
+/** The lab's apparatus with a given metal: its mass and its water are the lab's. */
+export const labSolidWorld = (metal: Metal): SolidWorld => ({
+  metal,
+  mass: hotSolid.solidMass,
+  water: hotSolid.water,
+});
+
+/** What a what-if run may change on this bench: the What if controls' ids (what-if.ts). */
+export const SOLID_SCENARIO = ["c", "mass", "water"] as const;
+
+/** A what-if run's apparatus: the metal with the chosen c, the chosen mass and water. */
+export function solidWorldFor(s: Readonly<Record<string, number>>): SolidWorld | undefined {
+  const metal = hotSolid.metals.find((m) => m.c === s.c);
+  if (!metal || !(s.mass! > 0) || !(s.water! > 0)) return undefined;
+  return { metal, mass: s.mass!, water: s.water! };
 }
 
 /** What the student weighs on the balance: the solid, the calorimeter empty, and with water. */
@@ -116,7 +139,7 @@ export function initialSolidBench(attempt: Attempt): SolidBench {
 /** The true mass on the balance for a weighing, g. */
 function onTheBalance(b: SolidBench, what: Weighing): number | undefined {
   const calorimeter = methodOfMixtures.calorimeter.mass * 1000;
-  if (what === "solid") return hotSolid.solidMass;
+  if (what === "solid") return b.world.mass;
   if (what === "empty") return b.water === null ? calorimeter : undefined;
   return b.water === null ? undefined : calorimeter + b.water;
 }
@@ -141,7 +164,7 @@ export function solidCalorimeter(
   if (bench.water === null) throw new RangeError("fill the calorimeter first");
   const t = solidAtEntry(transfer.after);
   const hot: Body[] = [
-    { mass: hotSolid.solidMass / 1000, specificHeatCapacity: world.metal.c, temperature: t },
+    { mass: world.mass / 1000, specificHeatCapacity: world.metal.c, temperature: t },
   ];
   if (!transfer.shaken)
     hot.push({
@@ -185,7 +208,7 @@ export function solidPeak(bench: SolidBench): { at: number; temperature: number 
 export function correctSolidBench(world: SolidWorld): SolidBench {
   return {
     world,
-    water: hotSolid.water,
+    water: world.water,
     weighed: {},
     covered: true,
     stirring: true,
@@ -272,6 +295,10 @@ function commandOf(e: LabEvent): SolidCommand | undefined {
 export const solidProjection: Projection<SolidBench> = {
   initial: initialSolidBench,
   apply(b, e) {
+    // A what-if run (what-if-scenario.ts): the metal, the mass and the water its scenario chose.
+    const scenario = scenarioFor(e, hotSolid.id, SOLID_SCENARIO);
+    const world = scenario && solidWorldFor(scenario);
+    if (world) return { ...b, world };
     const command = commandOf(e);
     if (!command || !decideSolid(b, command).ok) return b;
     switch (command.type) {
@@ -325,6 +352,8 @@ export interface SolidReading {
   series: { t: number; reading: number }[];
   /** The metal's true specific heat capacity, J kg⁻¹ K⁻¹ (kept from the student until the end). */
   c: number;
+  /** The solid's true mass, g: the lab's, or a what-if run's (readings before what-if had none). */
+  mass: number;
   /** The water truly in the calorimeter, g, and how the run went. */
   water: number;
   covered: boolean;
@@ -366,6 +395,7 @@ export function solidReadingData(
       reading: p.reading,
     })),
     c: b.world.metal.c,
+    mass: b.world.mass,
     water: b.water,
     covered: b.covered,
     stirring: b.stirring,
@@ -415,6 +445,7 @@ export function asSolidReading(r: { id: string; data: Json }): SolidReading | un
         })
       : [],
     c: n("c"),
+    mass: typeof d.mass === "number" ? d.mass : hotSolid.solidMass,
     water: n("water"),
     covered: f("covered"),
     stirring: f("stirring"),
@@ -452,6 +483,8 @@ export interface SolidProcedureContext {
 const benchOf = (r: SolidReading): SolidBench => ({
   world: {
     metal: hotSolid.metals.find((m) => m.c === r.c) ?? { id: "copper", c: r.c },
+    mass: r.mass,
+    water: r.water,
   } as SolidWorld,
   water: r.water,
   weighed: {},
@@ -465,7 +498,7 @@ function cAtPeak(b: SolidBench): number {
   const highest = solidPeak(b).temperature;
   const calorimeter = methodOfMixtures.calorimeter.mass * 1000;
   return cFromReadings({
-    solid: hotSolid.solidMass,
+    solid: b.world.mass,
     empty: calorimeter,
     filled: calorimeter + (b.water ?? 0),
     start: methodOfMixtures.room,

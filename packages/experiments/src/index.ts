@@ -141,6 +141,7 @@ export {
   decideSequence,
   initialBench,
   keyIntervalsAt,
+  OHMS_LAW_SCENARIO,
   polarisationAt,
 } from "./ohms-law-bench";
 export type { BenchCommand, BenchDecision, BenchRefusal, CircuitBench } from "./ohms-law-bench";
@@ -178,7 +179,9 @@ export {
   correctLensBench,
   insideFocalLength,
   LENS_PROCEDURE_RULES,
+  LENS_SCENARIO,
   lensWorld,
+  lensWorldFor,
   notCoaxial,
   readFromEdge,
   readPosition,
@@ -402,7 +405,10 @@ export {
   solidThermometer,
   solidThermometerAtAngle,
   solidWaterCarried,
+  labSolidWorld,
+  SOLID_SCENARIO,
   solidWorld,
+  solidWorldFor,
   WEIGHINGS,
 } from "./method-of-mixtures-solid";
 export type {
@@ -543,6 +549,14 @@ export type {
   WhatIfSet,
   WhatIfSlider,
 } from "./what-if";
+export {
+  practicalScenarioEvent,
+  SCENARIO_EVENT,
+  scenarioFor,
+  scenarioOf,
+  throughCheck,
+} from "./what-if-scenario";
+export type { Scenario } from "./what-if-scenario";
 export { liveReadings, liveShown } from "./live-tiles";
 export type { LiveChange, LiveNote, LivePart, LiveReadings, LiveTile } from "./live-tiles";
 export {

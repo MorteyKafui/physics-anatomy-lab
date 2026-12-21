@@ -502,7 +502,7 @@ export function MethodOfMixturesSolidScreen() {
     b.transfer && b.water !== null
       ? {
           id: "bench",
-          solid: H.solidMass,
+          solid: b.world.mass,
           empty: methodOfMixtures.calorimeter.mass * 1000,
           filled: methodOfMixtures.calorimeter.mass * 1000 + b.water,
           start: methodOfMixtures.room,
@@ -643,7 +643,7 @@ export function MethodOfMixturesSolidScreen() {
           variant="outline"
           className="flex-1"
           {...cue("fill")}
-          onClick={() => void act({ type: "fill", to: H.water })}
+          onClick={() => void act({ type: "fill", to: bench.world.water })}
         >
           {t(`${P}.fill`)}
         </Button>
@@ -998,7 +998,7 @@ export function MethodOfMixturesSolidScreen() {
           mass: methodOfMixtures.calorimeter.mass * 1000,
           c: methodOfMixtures.calorimeter.specificHeatCapacity,
           hot: H.boiling,
-          block: H.solidMass,
+          block: bench.world.mass,
         }}
         onDone={() => void finishStep()}
       />
