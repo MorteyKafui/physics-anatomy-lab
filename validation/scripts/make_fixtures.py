@@ -14,6 +14,7 @@ diffraction.json  N-slit far field (SciPy quad over openings)  read by packages/
 resonance-tube.json  resonance tube (shooting the wave equation)  read by packages/physics
 helmholtz.json the Helmholtz resonator (lumped mass-spring)  read by packages/physics
 sonometer.json  vibrating string (SciPy eigenvalues, brentq)  read by packages/physics
+model-limits.json  where the formulas break (ODE, FD, Bessel, chain)  read by packages/physics
 """
 
 import itertools
@@ -45,6 +46,7 @@ from pa_validation.lens_exact import (
 from pa_validation.lens_parallax import ARCMIN, View, no_parallax, separation
 from pa_validation.mixtures import final_temperature, solid_specific_heat
 from pa_validation.model_check import model_check, x_intercept
+from pa_validation.model_limits import build_fixture as build_model_limits
 from pa_validation.outliers import critical_value, deleted_residuals, find_outlier
 from pa_validation.pendulum import period_exact
 from pa_validation.resonance_tube import air_at, resonance_lengths, speed_of_sound
@@ -1033,3 +1035,4 @@ if __name__ == "__main__":
     write("resonance-tube.json", build_resonance_tube())
     write("helmholtz.json", build_helmholtz())
     write("sonometer.json", build_sonometer())
+    write("model-limits.json", build_model_limits())
