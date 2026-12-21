@@ -171,18 +171,18 @@ test.describe("the benchmark phone, emulated", () => {
       { type: "resonance tube JS", description: `${(tube / KB).toFixed(1)} KB compressed` },
       { type: "singing flask JS", description: `${(flask / KB).toFixed(1)} KB compressed` },
     );
-    // The shell 200 KB or less; the lab is the shell plus the pendulum, 160 KB more at most
-    // (ADR 0044, up from 150 KB).
+    // The shell 200 KB or less; each lab is the shell plus its practical, 200 KB more at most
+    // (ADR 0053, up from 160 KB in ADR 0044).
     expect(shell).toBeLessThanOrEqual(200 * KB);
-    expect(total).toBeLessThanOrEqual((200 + 160) * KB);
-    expect(ohms).toBeLessThanOrEqual((200 + 160) * KB);
-    expect(lens).toBeLessThanOrEqual((200 + 160) * KB);
-    expect(pins).toBeLessThanOrEqual((200 + 160) * KB);
-    expect(water).toBeLessThanOrEqual((200 + 160) * KB);
-    expect(solid).toBeLessThanOrEqual((200 + 160) * KB);
-    expect(string).toBeLessThanOrEqual((200 + 160) * KB);
-    expect(tube).toBeLessThanOrEqual((200 + 160) * KB);
-    expect(flask).toBeLessThanOrEqual((200 + 160) * KB);
+    expect(total).toBeLessThanOrEqual((200 + 200) * KB);
+    expect(ohms).toBeLessThanOrEqual((200 + 200) * KB);
+    expect(lens).toBeLessThanOrEqual((200 + 200) * KB);
+    expect(pins).toBeLessThanOrEqual((200 + 200) * KB);
+    expect(water).toBeLessThanOrEqual((200 + 200) * KB);
+    expect(solid).toBeLessThanOrEqual((200 + 200) * KB);
+    expect(string).toBeLessThanOrEqual((200 + 200) * KB);
+    expect(tube).toBeLessThanOrEqual((200 + 200) * KB);
+    expect(flask).toBeLessThanOrEqual((200 + 200) * KB);
   });
 
   test("the offline pack, everything the service worker keeps, is 3.5 MB or less compressed", async ({
