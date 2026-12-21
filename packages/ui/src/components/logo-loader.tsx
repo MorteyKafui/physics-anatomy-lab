@@ -1,42 +1,46 @@
-import { logo } from "../logo-paths";
+import { LOADER_BOB, LOADER_STILL, LOADER_THREAD, LOADER_VIEWBOX } from "../loader-art";
 import { cn } from "../lib/utils";
 
 export interface LogoLoaderProps {
   /** What is loading, for screen readers ("Opening your attempt"). Not shown on screen. */
   label: string;
-  /** Width and height of the mark in pixels. */
+  /** Height of the drawing in pixels. */
   size?: number;
-  /** Fill the screen and centre the mark (a whole-page load), or sit inline in a panel. */
+  /** Fill the screen and centre the drawing (a whole-page load), or sit inline in a panel. */
   fullScreen?: boolean;
   className?: string;
 }
 
+const [, , VB_W, VB_H] = LOADER_VIEWBOX.split(" ").map(Number) as [number, number, number, number];
+
 /**
- * The one loading state across the site: the pendulum P breathes while the bob swings a small
- * arc about the pivot, and a soft red-orange halo pulses behind it. Pure CSS, so it costs no
- * JavaScript and shows before hydration. Reduced motion stills it (styles.css).
+ * The one loading state across the site (LessonDetails board): the lab's own pendulum, the clamp's
+ * jaw, the split cork, the thread and the brass bob, cut from the Anatomy kit's drawing
+ * (packages/apparatus/scripts/loader-art.ts). The bob swings 8° either side, under the 10° the
+ * coach warns about. Pure SVG and CSS (loader.css), so it costs no JavaScript of its own and shows
+ * before hydration. Reduced motion hangs the bob still.
  */
-export function LogoLoader({ label, size = 56, fullScreen = false, className }: LogoLoaderProps) {
-  const { x1, y1 } = logo.thread;
+export function LogoLoader({ label, size = 120, fullScreen = false, className }: LogoLoaderProps) {
   const mark = (
-    <span
-      role="status"
-      aria-live="polite"
-      className="pa-loader relative inline-grid place-items-center"
-    >
-      <span aria-hidden className="pa-loader-halo absolute inset-[-40%]" />
+    <span role="status" aria-live="polite" className="inline-flex">
       <svg
-        width={size}
-        height={size}
-        viewBox={logo.viewBox}
+        viewBox={LOADER_VIEWBOX}
         aria-hidden
-        className="pa-loader-mark relative text-foreground"
+        // The kit's .iso-svg fills its box; the loader keeps its own size.
+        style={{ width: Math.round((size * VB_W) / VB_H), height: size }}
+        className="iso iso-svg pa-figure overflow-hidden"
       >
-        <path d={logo.letter} fill="none" stroke="currentColor" strokeWidth={18} />
-        <g className="pa-loader-swing" style={{ transformOrigin: `${x1}px ${y1}px` }}>
-          <line {...logo.thread} stroke="currentColor" strokeWidth={5} />
-          <circle {...logo.bob} fill={logo.bobColour} />
-        </g>
+        <g dangerouslySetInnerHTML={{ __html: LOADER_STILL }} />
+        <g
+          data-material="thread"
+          className="pa-loader-thread"
+          dangerouslySetInnerHTML={{ __html: LOADER_THREAD }}
+        />
+        <g
+          data-material="brass"
+          className="pa-loader-bob pa-bob"
+          dangerouslySetInnerHTML={{ __html: LOADER_BOB }}
+        />
       </svg>
       <span className="sr-only">{label}</span>
     </span>

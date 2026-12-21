@@ -33,7 +33,7 @@ export function lazyPanel<P extends object>(
     if (Panel) return <Panel {...props} />;
     return placeholder ? (
       <div className="flex justify-center p-6">
-        <LogoLoader size={36} label={t("lab.panelLoading")} />
+        <LogoLoader size={72} label={t("lab.panelLoading")} />
       </div>
     ) : null;
   };
