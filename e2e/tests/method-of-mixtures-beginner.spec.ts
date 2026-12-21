@@ -180,13 +180,15 @@ async function beginnerRun(
   if (url.endsWith("-solid")) {
     // The solid stays weighed when the calorimeter is emptied, and its mass cannot change: m is
     // never shown as set but not measured.
-    await page.getByRole("button", { name: "Empty the calorimeter", exact: true }).click();
+    await page.getByRole("button", { name: "Empty the calorimeter for another run" }).click();
     await expect(tile.first()).toContainText("reading 1");
     await expect(tiles).not.toContainText("set, not yet measured");
   } else {
     // Set, not yet measured: a new volume of cold water in the calorimeter shows in amber in the
     // first tile, the others "measure it", until the student measures it.
-    await page.getByRole("button", { name: "Empty the calorimeter for the next volume" }).click();
+    // The run may have left the calorimeter empty already; if not, the student empties it.
+    const empty = page.getByRole("button", { name: "Empty the calorimeter for the next volume" });
+    if (await empty.isVisible()) await empty.click();
     await page.getByRole("button", { name: "Pour into the calorimeter" }).click();
     await expect(tile.first()).toContainText("set, not yet measured");
     await expect(tiles.getByText("measure it", { exact: true })).toHaveCount(3);
