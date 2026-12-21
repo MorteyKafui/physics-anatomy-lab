@@ -511,6 +511,7 @@ export function MethodOfMixturesSolidScreen() {
           last: 0,
           series: [],
           c: b.world.metal.c,
+          mass: b.world.mass,
           water: b.water,
           covered: b.covered,
           stirring: b.stirring,
