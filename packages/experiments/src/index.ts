@@ -341,6 +341,8 @@ export {
   slowPour,
   thermometerAtAngle,
   thermometerTruth,
+  envOf,
+  WATER_SCENARIO,
 } from "./method-of-mixtures";
 export {
   hasStopped,
@@ -357,6 +359,7 @@ export type {
   MixturesProcedureContext,
   MixturesReading,
   MixturesRefusal,
+  MixturesEnv,
 } from "./method-of-mixtures";
 export {
   MIXTURES_ANALYSIS_RULES,

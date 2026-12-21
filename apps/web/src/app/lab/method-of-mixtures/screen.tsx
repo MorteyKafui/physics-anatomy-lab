@@ -28,6 +28,7 @@ import {
 } from "@pa/engine";
 import {
   asMixturesReading,
+  envOf,
   correctMixturesBench,
   cylinderAtAngle,
   cylinderRead,
@@ -361,6 +362,8 @@ export function MethodOfMixturesScreen() {
     coldAngle: b.coldAngle,
     hotAngle: b.hotAngle,
     thermometerAngle: 0,
+    room: envOf(b).room,
+    hotTemperature: envOf(b).hot,
   });
   const cylinderFinding = filled
     ? runRules([cylinderAtAngle], { readings: [benchReading(bench)] })
@@ -999,7 +1002,7 @@ export function MethodOfMixturesScreen() {
           balance: 0.1,
           mass: E.calorimeter.mass * 1000,
           c: E.calorimeter.specificHeatCapacity,
-          hot: E.hot.temperature,
+          hot: envOf(bench).hot,
           block: 100,
         }}
         onDone={() => void finishStep()}
