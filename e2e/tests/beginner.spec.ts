@@ -2,6 +2,7 @@ import { benchPeriod } from "@pa/experiments";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { LAB, lengthBox } from "./walk";
+import { expectGoalsTicked } from "./lesson";
 import { expectMeasureFramed } from "./step-camera";
 
 /**
@@ -187,4 +188,7 @@ test("a beginner on Auto goes from Question to Report using only the coach's gui
   const changed = page.getByRole("region", { name: "What changed" });
   await expect(changed).toBeVisible();
   await expect(changed).not.toContainText("Your first reading");
+
+  // Lesson details (LessonDetails board): every goal ticked itself on the way.
+  await expectGoalsTicked(page, "simple-pendulum", 4);
 });

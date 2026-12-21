@@ -59,6 +59,7 @@ import {
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { PINS_LIVE } from "@pa/experiments/live-tiles-pins";
+import { PINS_LESSON } from "@pa/experiments/lesson-pins";
 import { PINS_FRAMES } from "@pa/experiments/step-frames-pins";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The lens copy, the two-pin lab's with it, is kept apart from the shared messages.
@@ -81,6 +82,7 @@ import {
   TableBuilder,
 } from "../lazy-panels";
 import { LabFrame, spokenStepFor } from "../lab-frame";
+import { lessonStep } from "../lesson-progress";
 import { CheckItem } from "../parts";
 import {
   LENS_APPARATUS,
@@ -259,7 +261,9 @@ export function ConvergingLensPinsScreen() {
     if (events.length) audio.sound("slide");
     if (events.length) await handle.record(events);
   };
-  const finishStep = async () => {
+  const finishStep = async (open: readonly Finding[] = []) => {
+    // What the lesson details tick from: the step, and any mistake still open as it is finished.
+    await handle.record([lessonStep(handle.state.step, open)]);
     const snapshotThisStep = snaps.finishing();
     await handle.dispatch({ type: "complete-step" });
     if (next) await handle.dispatch({ type: "go-to-step", step: next });
@@ -278,7 +282,7 @@ export function ConvergingLensPinsScreen() {
       setAdvice(out.advice);
       if (out.advice.length) return;
     }
-    await finishStep();
+    await finishStep(real);
   };
 
   const building = state.step === "build";
@@ -1012,6 +1016,7 @@ export function ConvergingLensPinsScreen() {
 
   return (
     <LabFrame
+      lesson={PINS_LESSON}
       live={liveReadings(PINS_LIVE, state.readings)}
       snapshot={snaps.snapshot}
       snapshotsTaken={snaps.taken}

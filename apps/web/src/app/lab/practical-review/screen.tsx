@@ -24,6 +24,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { coachHistory } from "../coach-history";
 import { shownSteps, stepPlace } from "../lab-steps";
+import { LessonReview } from "../lesson-review";
 import { redoableSteps } from "../run-review";
 import { appendTo, currentRunId, listRuns, startRun } from "../use-attempt";
 import { REVIEW_SOURCES, type ReviewResult } from "./sources";
@@ -217,6 +218,8 @@ export function PracticalReviewScreen({
             <ResultTile key={r.id} result={r} revealed={run.feedbackRead} />
           ))}
         </div>
+
+        <LessonReview experiment={experiment} attempt={run.attempt} events={run.events} />
 
         {run.mistakes.length === 0 ? (
           <p className="border border-border bg-surface px-4 py-3 text-soft">{t("review.clean")}</p>

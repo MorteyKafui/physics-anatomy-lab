@@ -31,6 +31,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { shownSteps, stepPlace } from "./lab-steps";
 import { Rich } from "./parts";
 import { redoableSteps, reviewRun, type ReviewMistake, type RunReview } from "./run-review";
+import { LessonReview } from "./lesson-review";
 import { appendTo, currentRunId, listRuns, startRun } from "./use-attempt";
 import { WatchBoth } from "./watch-both";
 
@@ -554,6 +555,8 @@ export function ReviewScreen() {
           )}
         </aside>
       </div>
+
+      <LessonReview experiment={E.id} attempt={run.attempt} events={run.events} />
 
       {/* Runs */}
       <section

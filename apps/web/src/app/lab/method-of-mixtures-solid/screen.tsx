@@ -57,6 +57,7 @@ import {
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { SOLID_LIVE } from "@pa/experiments/live-tiles-solid";
+import { SOLID_LESSON } from "@pa/experiments/lesson-solid";
 import { SOLID_FRAMES } from "@pa/experiments/step-frames-solid";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The mixtures copy, the hot solid's with it, is kept apart from the shared messages.
@@ -86,6 +87,7 @@ import {
 } from "../mixtures/shelf-state";
 import { useUncertainties } from "../use-uncertainties";
 import { LabFrame, spokenStepFor } from "../lab-frame";
+import { lessonStep } from "../lesson-progress";
 import { CheckItem } from "../parts";
 import { flagsFor, useTable } from "../table-builder";
 import { useEventClock } from "../use-event-clock";
@@ -290,7 +292,9 @@ export function MethodOfMixturesSolidScreen() {
     await handle.record(d.events);
     return true;
   };
-  const finishStep = async () => {
+  const finishStep = async (open: readonly Finding[] = []) => {
+    // What the lesson details tick from: the step, and any mistake still open as it is finished.
+    await handle.record([lessonStep(handle.state.step, open)]);
     const snapshotThisStep = snaps.finishing();
     await handle.dispatch({ type: "complete-step" });
     if (next) await handle.dispatch({ type: "go-to-step", step: next });
@@ -310,7 +314,7 @@ export function MethodOfMixturesSolidScreen() {
       setAdvice(out.advice);
       if (out.advice.length) return;
     }
-    await finishStep();
+    await finishStep(real);
   };
 
   const building = state.step === "build";
@@ -1146,6 +1150,7 @@ export function MethodOfMixturesSolidScreen() {
   if (stepIndex >= STEPS.indexOf("build") && !later) return null;
   return (
     <LabFrame
+      lesson={SOLID_LESSON}
       live={liveReadings(SOLID_LIVE, state.readings)}
       snapshot={snaps.snapshot}
       snapshotsTaken={snaps.taken}

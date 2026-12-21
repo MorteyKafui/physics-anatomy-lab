@@ -60,6 +60,7 @@ import {
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { WATER_LIVE } from "@pa/experiments/live-tiles-water";
+import { WATER_LESSON } from "@pa/experiments/lesson-water";
 import { WATER_FRAMES } from "@pa/experiments/step-frames-water";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The mixtures copy is kept apart from the shared messages.
@@ -90,6 +91,7 @@ import {
 import { showUncertainty } from "../uncertainty-format";
 import { useUncertainties } from "../use-uncertainties";
 import { LabFrame, spokenStepFor } from "../lab-frame";
+import { lessonStep } from "../lesson-progress";
 import { CheckItem } from "../parts";
 import { flagsFor, useTable } from "../table-builder";
 import { useEventClock } from "../use-event-clock";
@@ -312,7 +314,9 @@ export function MethodOfMixturesScreen() {
     return true;
   };
   const coachOn = coachIsOn(state);
-  const finishStep = async () => {
+  const finishStep = async (open: readonly Finding[] = []) => {
+    // What the lesson details tick from: the step, and any mistake still open as it is finished.
+    await handle.record([lessonStep(handle.state.step, open)]);
     const snapshotThisStep = snaps.finishing();
     await handle.dispatch({ type: "complete-step" });
     if (next) await handle.dispatch({ type: "go-to-step", step: next });
@@ -331,7 +335,7 @@ export function MethodOfMixturesScreen() {
       setAdvice(out.advice);
       if (out.advice.length) return;
     }
-    await finishStep();
+    await finishStep(real);
   };
 
   const building = state.step === "build";
@@ -1163,6 +1167,7 @@ export function MethodOfMixturesScreen() {
   if (stepIndex >= STEPS.indexOf("build") && !later) return null;
   return (
     <LabFrame
+      lesson={WATER_LESSON}
       live={liveReadings(WATER_LIVE, state.readings)}
       snapshot={snaps.snapshot}
       snapshotsTaken={snaps.taken}

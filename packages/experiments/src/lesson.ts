@@ -25,3 +25,9 @@ export interface Lesson {
   /** Three or four goals, in the order of their steps. */
   goals: readonly LessonGoal[];
 }
+
+/**
+ * Where the last attempt's ticks are kept in this browser only (ADR 0050): a list of the steps
+ * whose goals ticked. The lab writes it; the experiment page reads it.
+ */
+export const lessonDeviceKey = (experimentId: string) => `pa:lesson:${experimentId}`;

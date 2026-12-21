@@ -53,7 +53,12 @@ function inView(el: string): boolean {
     const n = d[1]!.match(/-?\d+(\.\d+)?/g)!.map(Number);
     for (let k = 0; k + 1 < n.length; k += 2) {
       const [x, y] = [n[k]!, n[k + 1]!];
-      if (x > VIEW.x - 4 && x < VIEW.x + VIEW.width + 4 && y > VIEW.y - 4 && y < VIEW.y + VIEW.height + 4)
+      if (
+        x > VIEW.x - 4 &&
+        x < VIEW.x + VIEW.width + 4 &&
+        y > VIEW.y - 4 &&
+        y < VIEW.y + VIEW.height + 4
+      )
         return true;
     }
   }
@@ -88,7 +93,9 @@ for (let i = 0; i <= 8; i++) {
   const scale = Math.hypot(...v) / Math.hypot(...v0);
   const at = `${i * 12.5}%`;
   thread.push(`${at}{transform:rotate(${turn.toFixed(3)}deg) scale(${scale.toFixed(4)})}`);
-  bob.push(`${at}{transform:translate(${(b[0] - b0[0]).toFixed(2)}px,${(b[1] - b0[1]).toFixed(2)}px)}`);
+  bob.push(
+    `${at}{transform:translate(${(b[0] - b0[0]).toFixed(2)}px,${(b[1] - b0[1]).toFixed(2)}px)}`,
+  );
 }
 const f = (n: number) => +n.toFixed(2);
 const bobSvg =

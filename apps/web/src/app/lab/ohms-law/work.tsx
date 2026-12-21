@@ -69,7 +69,7 @@ export interface OhmsLawWorkProps {
   checked: string | undefined;
   setChecked: (s: string) => void;
   setAdvice: (a: Advice[]) => void;
-  finishStep: () => Promise<void>;
+  finishStep: (open?: readonly Finding[]) => Promise<void>;
 }
 
 function useOhmsLawWork(props: OhmsLawWorkProps) {
@@ -239,7 +239,7 @@ function useOhmsLawWork(props: OhmsLawWorkProps) {
       setAdvice(out.advice);
       if (out.advice.length) return false;
     }
-    await finishStep();
+    await finishStep(real);
     return true;
   };
   const finishPanelStep = async () => {
