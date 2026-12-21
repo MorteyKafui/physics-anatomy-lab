@@ -19,7 +19,14 @@
     "./step-frames-lens": "./src/step-frames-lens.ts",
     "./step-frames-pins": "./src/step-frames-pins.ts",
     "./step-frames-water": "./src/step-frames-water.ts",
-    "./step-frames-solid": "./src/step-frames-solid.ts"
+    "./step-frames-solid": "./src/step-frames-solid.ts",
+    "./bench-labels": "./src/bench-labels.ts",
+    "./bench-labels-pendulum": "./src/bench-labels-pendulum.ts",
+    "./bench-labels-ohms-law": "./src/bench-labels-ohms-law.ts",
+    "./bench-labels-lens": "./src/bench-labels-lens.ts",
+    "./bench-labels-pins": "./src/bench-labels-pins.ts",
+    "./bench-labels-water": "./src/bench-labels-water.ts",
+    "./bench-labels-solid": "./src/bench-labels-solid.ts"
   },
   "scripts": {
     "lint": "eslint .",
