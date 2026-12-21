@@ -65,10 +65,27 @@ function inView(el: string): boolean {
   return false;
 }
 
+/**
+ * A path without the points nobody can see at the loader's size: a corner's points closer together
+ * than this many drawing units (a third of a pixel) become one.
+ */
+const NEAR = 0.7;
+const slim = (svg: string) =>
+  svg.replace(/ d="([^"]+)"/g, (_, d: string) => {
+    let last: [number, number] | undefined;
+    const kept = d.replace(/([ML])(-?[\d.]+)[ ,](-?[\d.]+)/g, (point, move, x, y) => {
+      const at: [number, number] = [Number(x), Number(y)];
+      if (move === "L" && last && Math.hypot(at[0] - last[0], at[1] - last[1]) < NEAR) return "";
+      last = at;
+      return point;
+    });
+    return ` d="${kept}"`;
+  });
+
 const still = PENDULUM_ART.items
   .filter((it) => it.part === "clamp" || it.part === "cork")
   .map((it) => {
-    const kept = elements(it.svg).filter(inView).join("");
+    const kept = slim(elements(it.svg).filter(inView).join(""));
     return kept ? (it.part === "clamp" ? `<g data-material="aluminium">${kept}</g>` : kept) : "";
   })
   .join("");

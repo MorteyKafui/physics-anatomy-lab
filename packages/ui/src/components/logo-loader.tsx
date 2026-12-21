@@ -4,7 +4,7 @@ import { cn } from "../lib/utils";
 export interface LogoLoaderProps {
   /** What is loading, for screen readers ("Opening your attempt"). Not shown on screen. */
   label: string;
-  /** Height of the drawing in pixels. */
+  /** Height of the drawing in pixels: 240 on a whole screen, 120 in a panel, unless given. */
   size?: number;
   /** Fill the screen and centre the drawing (a whole-page load), or sit inline in a panel. */
   fullScreen?: boolean;
@@ -20,15 +20,21 @@ const [, , VB_W, VB_H] = LOADER_VIEWBOX.split(" ").map(Number) as [number, numbe
  * coach warns about. Pure SVG and CSS (loader.css), so it costs no JavaScript of its own and shows
  * before hydration. Reduced motion hangs the bob still.
  */
-export function LogoLoader({ label, size = 120, fullScreen = false, className }: LogoLoaderProps) {
+export function LogoLoader({
+  label,
+  fullScreen = false,
+  size = fullScreen ? 240 : 120,
+  className,
+}: LogoLoaderProps) {
   const mark = (
     <span role="status" aria-live="polite" className="inline-flex">
       <svg
         viewBox={LOADER_VIEWBOX}
         aria-hidden
-        // The kit's .iso-svg fills its box; the loader keeps its own size.
-        style={{ width: Math.round((size * VB_W) / VB_H), height: size }}
-        className="iso iso-svg pa-figure overflow-hidden"
+        // The kit's .iso-svg fills its box and shows what runs past it; the loader keeps its own
+        // size and cuts the clamp's arm at its edge.
+        style={{ width: Math.round((size * VB_W) / VB_H), height: size, overflow: "hidden" }}
+        className="iso iso-svg pa-figure"
       >
         <g dangerouslySetInnerHTML={{ __html: LOADER_STILL }} />
         <g
