@@ -43,7 +43,7 @@ apps is rebuilt from its mockup: same layout, copy, colours, spacing, states and
 | Live tiles and What changed        | `LiveTiles.dc.html`          | approved 2026-12-17    | every practical: reading tiles, What changed in the coach   |
 | The view follows the step          | `StepCamera.dc.html`         | approved 2026-12-17    | every practical: framed bench per step, Replay, keys        |
 | Revision sheet                     | `RevisionSheet.dc.html`      | approved 2026-12-18    | every practical: a fourth print sheet, PDF and offline pack |
-| Where the model breaks             | `ModelBreaks.dc.html`        | draft for approval     | every simulation: formula against full model, two lists     |
+| Where the model breaks             | `ModelBreaks.dc.html`        | approved 2026-12-21    | every simulation: formula against full model, two lists     |
 
 The lab overhaul boards have desktop and phone screenshots in `screens/lab-overhaul/`. Their
 apparatus is drawn with the Anatomy kit, and their example readings come from the Ohm's law
