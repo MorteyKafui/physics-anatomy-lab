@@ -989,6 +989,8 @@ export function ConvergingLensScreen() {
   return (
     <LabFrame
       live={liveReadings(LENS_LIVE, state.readings)}
+      // u as the holders stand on the rule now, cm: amber in the first tile until it is measured.
+      liveSetting={u * 100}
       snapshot={snaps.snapshot}
       snapshotsTaken={snaps.taken}
       experimentId={E.id}

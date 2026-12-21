@@ -178,6 +178,12 @@ async function beginnerRun(
   const changed = page.getByRole("region", { name: "What changed" });
   await expect(changed).toBeVisible();
   await expect(changed).not.toContainText("Your first reading");
+  // Set, not yet measured: move the lens 1 cm and the first tile shows the new distance in amber,
+  // the other "measure it", until the student measures it.
+  await page.locator('[data-control="lens"]').getByRole("button", { name: "+1 cm" }).click();
+  await expect(tiles.locator(":scope > div").first()).toContainText("set, not yet measured");
+  await expect(tiles.getByText("measure it", { exact: true })).toHaveCount(1);
+  await expect(changed).toContainText("Measure again to find out what that does");
   expect(await serious(page)).toEqual([]);
 
   // Review (FixExperiment board): the run's result is there, and the screen passes axe.
