@@ -15,6 +15,7 @@ const cm = (metres: number, digits = 1) => printed(metres * 100, digits);
 
 export const LENS_REVISION: RevisionPractical<unknown> = {
   experiment: convergingLens.id,
+  copy: "lens",
   fix: LENS_FIX as RevisionPractical<unknown>["fix"],
   results: [{ id: "f", as: "unit" }],
   params: {
@@ -41,7 +42,10 @@ export const LENS_REVISION: RevisionPractical<unknown> = {
     key: `experiments.converging-lens.report.precaution.${p}`,
   })),
   sources: [
-    { key: "experiments.converging-lens.report.source.leastCount", params: { cm: METRE_RULE.resolution } },
+    {
+      key: "experiments.converging-lens.report.source.leastCount",
+      params: { cm: METRE_RULE.resolution },
+    },
     { key: "experiments.converging-lens.report.source.blurred" },
     { key: "experiments.converging-lens.report.source.atAngle" },
     { key: "experiments.converging-lens.report.source.aberration" },

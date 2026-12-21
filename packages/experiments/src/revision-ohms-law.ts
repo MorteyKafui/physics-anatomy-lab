@@ -14,6 +14,7 @@ const last = m.points.at(-1)!;
 
 export const OHMS_LAW_REVISION: RevisionPractical<unknown> = {
   experiment: ohmsLaw.id,
+  copy: "ohms-law",
   fix: OHMS_LAW_FIX as RevisionPractical<unknown>["fix"],
   results: [
     { id: "r", as: "percent" },

@@ -6,7 +6,7 @@ import type { Ref } from "react";
 
 import { GRAPH_VIEWBOX, GraphDrawing, graphView } from "../../graph-sheet";
 import { LENS_DRAWING, LensDrawing } from "../../lens/drawing";
-import { SHEET_GRAPH } from "../../sheets/figures";
+import { type SheetTone, SHEET_GRAPH } from "../../sheets/figures";
 
 /**
  * The converging lens print sheets' figures: the lab's own Anatomy bench, with the parts
@@ -49,10 +49,13 @@ const OBJECT_AT = 0.1;
 export function SheetOptical({
   sheet,
   step,
+  tone = "paper",
   ref,
 }: {
   sheet: LensSheet;
   step?: LensStep;
+  /** On paper (the PDF) or in the lab's colours (the revision sheet on screen). */
+  tone?: SheetTone;
   ref?: Ref<SVGSVGElement>;
 }) {
   // Lit parts stay full; everything else fades back, as the Anatomy sheets show a step. A part's
@@ -70,7 +73,7 @@ export function SheetOptical({
     <svg
       ref={ref}
       xmlns="http://www.w3.org/2000/svg"
-      data-figure="paper"
+      data-figure={tone}
       viewBox={`0 0 ${SHEET_OPTICAL.width} ${SHEET_OPTICAL.height}`}
       width={SHEET_OPTICAL.width}
       height={SHEET_OPTICAL.height}

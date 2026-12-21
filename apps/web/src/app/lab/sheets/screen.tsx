@@ -10,15 +10,17 @@ import { useEffect, useRef, useState, type ComponentType, type Ref } from "react
 import { pngBytes, save, svgText } from "../snapshot-export";
 import type { Paper } from "../report/pdf";
 import { SHEET_KINDS, type SheetContent, type SheetKind } from "./content";
-import type { Picture } from "./pdf";
+import type { SheetTone } from "./figures";
+import type { Picture } from "./pdf-draw";
+import { RevisionPage } from "./revision-page";
 
 /** A figure a sheet is made from: its size, and the component that draws it as one SVG. */
 export interface SheetFigure {
   size: { width: number; height: number };
-  Figure: ComponentType<{ ref?: Ref<SVGSVGElement> }>;
+  Figure: ComponentType<{ ref?: Ref<SVGSVGElement>; tone?: SheetTone }>;
 }
 
-/** The figures: the main one, keyed to the parts list, and one still per step. */
+/** The figures: the main one, keyed to the parts list, and one still per step, the plot last. */
 export interface SheetFigures {
   main: SheetFigure;
   steps: readonly SheetFigure[];
@@ -27,9 +29,10 @@ export interface SheetFigures {
 const SCALE = 3;
 
 /**
- * The simple pendulum's print sheets (master plan, "Print sheets", from the Anatomy print
- * pipeline, D7): the poster, the explained drawing and the explainer, made on this device from the
- * lab's own bench and numbers worked out from the physics.
+ * An experiment's print sheets (master plan, "Print sheets", from the Anatomy print pipeline,
+ * D7): the poster, the explained drawing, the explainer and the revision sheet, made on this device
+ * from the lab's own bench and numbers worked out from the physics. The first three are previewed as
+ * the PDF itself; the revision sheet as a page in colour, so its links open the lab.
  */
 export function SheetsScreen({
   experiment: E,
@@ -68,23 +71,29 @@ export function SheetsScreen({
   useEffect(() => {
     let cancelled = false;
     let url: string | undefined;
+    const revision = kind === "revision";
     void (async () => {
       const draw = async (el: SVGSVGElement | null, size: { width: number; height: number }) =>
         ({
-          png: await pngBytes(svgText(el!), size.width, size.height, SCALE),
+          png: await pngBytes(svgText(el!), size.width, size.height, SCALE, revision),
           ...size,
         }) satisfies Picture;
       const images = {
         main: await draw(main.current, figures.main.size),
         steps: await Promise.all(
-          figures.steps.map((f, i) => draw(stills.current[i] ?? null, f.size)),
+          // The revision sheet has only the plot, which is the last step.
+          figures.steps.flatMap((f, i) =>
+            revision && i < figures.steps.length - 1
+              ? []
+              : [draw(stills.current[i] ?? null, f.size)],
+          ),
         ),
       };
       const [{ sheetPdf }, { loadFonts }] = await Promise.all([
         import("./pdf"),
         import("../report/pdf"),
       ]);
-      const pdf = await sheetPdf(kind, content, images, await loadFonts(), paper);
+      const pdf = await sheetPdf(kind, content, images, await loadFonts(), paper, location.origin);
       if (cancelled) return;
       url = URL.createObjectURL(new Blob([new Uint8Array(pdf.bytes)], { type: "application/pdf" }));
       setMade({ kind, paper, url, pages: pdf.pages, bytes: pdf.bytes });
@@ -185,14 +194,25 @@ export function SheetsScreen({
           <Button className="h-[38px] font-semibold" disabled={!preview} onClick={download}>
             {t("sheets.download", { name })}
           </Button>
-          <span className="text-xs text-muted-foreground">{t("report.offline")}</span>
+          <span className="text-xs text-muted-foreground">
+            {t("report.offline")}
+            {kind === "revision" && ` ${t("revision.prints")}`}
+          </span>
         </aside>
 
         <section
           aria-label={t("sheets.preview")}
           className="flex min-h-[70dvh] min-w-0 flex-[999_1_560px] flex-col border border-border bg-surface"
         >
-          {preview ? (
+          {kind === "revision" ? (
+            <div className="flex flex-col items-center gap-2.5 p-2 sm:p-5">
+              <div className="flex w-full flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                <span>{t("revision.preview")}</span>
+                <span>{t("revision.previewSize", { paper: t(`report.paper.${paper}`) })}</span>
+              </div>
+              <RevisionPage content={content} figures={figures} />
+            </div>
+          ) : preview ? (
             <object
               data={preview.url}
               type="application/pdf"

@@ -13,6 +13,7 @@ const copper = m.metals[0]!;
 
 export const SOLID_REVISION: RevisionPractical<unknown> = {
   experiment: hotSolid.id,
+  copy: "solid",
   fix: SOLID_FIX as RevisionPractical<unknown>["fix"],
   results: [{ id: "c", as: "percent" }],
   params: {
@@ -36,7 +37,11 @@ export const SOLID_REVISION: RevisionPractical<unknown> = {
       value: `${printed(copper.peak.at, 0)} s`,
       params: { T: printed(copper.peak.temperature, 1) },
     },
-    { id: "carried", value: `${percent(causeEffect(SOLID_FIX, "water-carried", "c"))}%`, params: { g: hotSolid.film } },
+    {
+      id: "carried",
+      value: `${percent(causeEffect(SOLID_FIX, "water-carried", "c"))}%`,
+      params: { g: hotSolid.film },
+    },
     { id: "readEarly", value: `${percent(causeEffect(SOLID_FIX, "read-early", "c"))}%` },
     { id: "air", value: `${printed(m.airPerMinute, 0)}% a minute` },
     { id: "leastCounts", value: `${m.balance} g · ${m.thermometer} °C` },

@@ -5,7 +5,7 @@ import type { SolidSheet } from "@pa/experiments";
 import type { Ref } from "react";
 
 import { GRAPH_VIEWBOX, GraphDrawing, graphView } from "../../graph-sheet";
-import { SHEET_GRAPH } from "../../sheets/figures";
+import { type SheetTone, SHEET_GRAPH } from "../../sheets/figures";
 import { MIXTURES_DRAWING, MixturesSheetDrawing, SHEET_PART } from "../../mixtures/drawing";
 
 /**
@@ -38,10 +38,13 @@ export const SOLID_STEPS: readonly SolidStep[] = [
 export function SheetHotSolid({
   sheet,
   step,
+  tone = "paper",
   ref,
 }: {
   sheet: SolidSheet;
   step?: SolidStep;
+  /** On paper (the PDF) or in the lab's colours (the revision sheet on screen). */
+  tone?: SheetTone;
   ref?: Ref<SVGSVGElement>;
 }) {
   const lit = step?.focus
@@ -53,7 +56,7 @@ export function SheetHotSolid({
     <svg
       ref={ref}
       xmlns="http://www.w3.org/2000/svg"
-      data-figure="paper"
+      data-figure={tone}
       viewBox={`0 0 ${SHEET_HOT_SOLID.width} ${SHEET_HOT_SOLID.height}`}
       width={SHEET_HOT_SOLID.width}
       height={SHEET_HOT_SOLID.height}

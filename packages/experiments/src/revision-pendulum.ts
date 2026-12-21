@@ -16,6 +16,7 @@ const careful = PENDULUM_FIX.tiles(PENDULUM_FIX.right).find((t) => t.id === "g")
 
 export const PENDULUM_REVISION: RevisionPractical<unknown> = {
   experiment: simplePendulum.id,
+  copy: "simple-pendulum",
   fix: PENDULUM_FIX as RevisionPractical<unknown>["fix"],
   results: [{ id: "g", as: "percent" }],
   params: {
@@ -29,7 +30,11 @@ export const PENDULUM_REVISION: RevisionPractical<unknown> = {
     angle: m.amplitudeDeg,
   },
   numbers: [
-    { id: "period", value: `${printed(m.period, 3, "sf")} s`, params: { length: printed(m.length, 3) } },
+    {
+      id: "period",
+      value: `${printed(m.period, 3, "sf")} s`,
+      params: { length: printed(m.length, 3) },
+    },
     { id: "slope", value: `${printed(m.slope, 3, "sf")} s² m⁻¹`, params: { g: printed(g, 2) } },
     {
       id: "countFromOne",

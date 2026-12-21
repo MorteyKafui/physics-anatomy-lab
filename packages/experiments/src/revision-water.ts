@@ -16,6 +16,7 @@ const earlyW = WATER_FIX.tiles(early.apply(WATER_FIX.right)).find((t) => t.id ==
 
 export const WATER_REVISION: RevisionPractical<unknown> = {
   experiment: methodOfMixtures.id,
+  copy: "water",
   fix: WATER_FIX as RevisionPractical<unknown>["fix"],
   results: [{ id: "W", as: "unit" }],
   params: {
@@ -32,7 +33,11 @@ export const WATER_REVISION: RevisionPractical<unknown> = {
   numbers: [
     { id: "W", value: `${printed(W, 1)} g`, params: { model: printed(m.waterEquivalent, 1) } },
     { id: "intercept", value: `${printed(m.intercept, 1)} cm³`, params: { hot: m.hotVolume } },
-    { id: "slope", value: `${printed(m.slope, 0)} cm³ °C`, params: { hot: m.hotVolume, hotT: m.hotTemperature, room: m.room } },
+    {
+      id: "slope",
+      value: `${printed(m.slope, 0)} cm³ °C`,
+      params: { hot: m.hotVolume, hotT: m.hotTemperature, room: m.room },
+    },
     {
       id: "readEarly",
       value: `${printed(Math.abs(earlyW.value - right.value), 1)} g`,

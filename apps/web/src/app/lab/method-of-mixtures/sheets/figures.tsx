@@ -5,7 +5,7 @@ import type { MixturesSheet } from "@pa/experiments";
 import type { Ref } from "react";
 
 import { GRAPH_VIEWBOX, GraphDrawing, graphView } from "../../graph-sheet";
-import { SHEET_GRAPH } from "../../sheets/figures";
+import { type SheetTone, SHEET_GRAPH } from "../../sheets/figures";
 import { MIXTURES_DRAWING, MixturesSheetDrawing, SHEET_PART } from "../../mixtures/drawing";
 
 /**
@@ -37,10 +37,13 @@ export const MIXTURES_STEPS: readonly MixturesStep[] = [
 export function SheetCalorimeter({
   sheet,
   step,
+  tone = "paper",
   ref,
 }: {
   sheet: MixturesSheet;
   step?: MixturesStep;
+  /** On paper (the PDF) or in the lab's colours (the revision sheet on screen). */
+  tone?: SheetTone;
   ref?: Ref<SVGSVGElement>;
 }) {
   const lit = step?.focus
@@ -52,7 +55,7 @@ export function SheetCalorimeter({
     <svg
       ref={ref}
       xmlns="http://www.w3.org/2000/svg"
-      data-figure="paper"
+      data-figure={tone}
       viewBox={`0 0 ${SHEET_CALORIMETER.width} ${SHEET_CALORIMETER.height}`}
       width={SHEET_CALORIMETER.width}
       height={SHEET_CALORIMETER.height}

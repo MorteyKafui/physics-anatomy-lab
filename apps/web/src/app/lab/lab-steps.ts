@@ -53,3 +53,9 @@ export function shownNeighbour(experimentId: string, step: Step, by: 1 | -1): St
   if (by === 1) return shown.find((s) => STEPS.indexOf(s) > i);
   return [...shown].reverse().find((s) => STEPS.indexOf(s) < i);
 }
+
+/** The step a link asks for, "?step=measure" (the revision sheet's "See it"), if it is a step. */
+export function stepFromLink(experimentId: string, search: string): Step | undefined {
+  const asked = new URLSearchParams(search).get("step");
+  return shownSteps(experimentId).find((s) => s === asked);
+}

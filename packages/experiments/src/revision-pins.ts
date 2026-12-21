@@ -16,6 +16,7 @@ const cm = (metres: number, digits = 1) => printed(metres * 100, digits);
 
 export const PINS_REVISION: RevisionPractical<unknown> = {
   experiment: lensPins.id,
+  copy: "lens",
   fix: PINS_FIX as RevisionPractical<unknown>["fix"],
   results: [{ id: "f", as: "unit" }],
   params: {

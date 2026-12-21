@@ -14,7 +14,7 @@ const content = mixturesSheetContent();
 const figures: SheetFigures = {
   main: {
     size: SHEET_CALORIMETER,
-    Figure: ({ ref }) => <SheetCalorimeter sheet={content.model} ref={ref} />,
+    Figure: ({ ref, tone }) => <SheetCalorimeter sheet={content.model} tone={tone} ref={ref} />,
   },
   steps: MIXTURES_STEPS.map((s) =>
     s.id === "plot"

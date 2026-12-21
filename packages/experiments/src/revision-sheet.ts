@@ -39,6 +39,8 @@ export interface RevisionLine {
 /** A practical's own part of the revision sheet. */
 export interface RevisionPractical<I> {
   readonly experiment: string;
+  /** The group its Fix the experiment words are filed under (fix.cause.<copy>.<id>). */
+  readonly copy: string;
   /** The practical's Fix the experiment part: its mistakes and its model. */
   readonly fix: FixPractical<I>;
   /** The results the table reports, most telling first. */
@@ -112,7 +114,10 @@ export function revisionRows<I>(p: RevisionPractical<I>): RevisionRow[] {
     return { cause: c.id, step: c.step, effects, changes: effects.some((e) => !e.none) };
   });
   const size = (r: RevisionRow) => Math.max(...r.effects.map((e) => Math.abs(e.fraction)));
-  return [...rows.filter((r) => r.changes).sort((a, b) => size(b) - size(a)), ...rows.filter((r) => !r.changes)];
+  return [
+    ...rows.filter((r) => r.changes).sort((a, b) => size(b) - size(a)),
+    ...rows.filter((r) => !r.changes),
+  ];
 }
 
 /** How far one mistake moves a result, as a fraction of the right value. */
