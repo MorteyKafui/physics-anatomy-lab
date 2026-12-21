@@ -510,4 +510,22 @@ export const enGBMethodOfMixturesPages = {
     "W = −(intercept) − V₀ = {W} cm³: the intercept's uncertainty, and the hot water's own reading of ± {hot} cm³ on the cylinder, added.",
   "experiments.method-of-mixtures.report.uncertainty.c":
     "c = {c} J kg⁻¹ K⁻¹, worked through the book's equation from each reading's uncertainty: {percent} %.",
+  // Watch both in Review (FixExperiment board): the student's way beside the right way.
+  "experiments.method-of-mixtures.watch.early.yours":
+    "Read at {read} °C, {celsius} °C short of the highest.",
+  "experiments.method-of-mixtures.watch.early.right": "Read at the highest, {highest} °C.",
+  "experiments.method-of-mixtures.watch.lid.yours": "No lid: about {celsius} °C lost to the room.",
+  "experiments.method-of-mixtures.watch.lid.right": "The lid on: hardly any heat lost.",
+  "experiments.method-of-mixtures-solid.watch.early.yours":
+    "Read at {read} °C, {celsius} °C short of the highest.",
+  "experiments.method-of-mixtures-solid.watch.early.right": "Read at the highest, {highest} °C.",
+  "experiments.method-of-mixtures-solid.watch.lid.yours":
+    "No lid: c comes out about {percent}% off.",
+  "experiments.method-of-mixtures-solid.watch.lid.right": "The lid on: hardly any heat lost.",
+  "experiments.method-of-mixtures-solid.watch.wet.yours":
+    "Not shaken: {grams} g of boiling water went in with the solid.",
+  "experiments.method-of-mixtures-solid.watch.wet.right": "Shaken first: only the solid goes in.",
+  "experiments.method-of-mixtures-solid.watch.splash.yours":
+    "Dropped in: {grams} g of water splashed out.",
+  "experiments.method-of-mixtures-solid.watch.splash.right": "Lowered in gently: no water lost.",
 } as const;
