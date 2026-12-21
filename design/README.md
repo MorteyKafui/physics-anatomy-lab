@@ -42,6 +42,7 @@ apps is rebuilt from its mockup: same layout, copy, colours, spacing, states and
 | Fix the experiment                 | `FixExperiment.dc.html`      | approved 2026-12-17    | every practical: Fix the experiment, Review, What if        |
 | Live tiles and What changed        | `LiveTiles.dc.html`          | approved 2026-12-17    | every practical: reading tiles, What changed in the coach   |
 | The view follows the step          | `StepCamera.dc.html`         | approved 2026-12-17    | every practical: framed bench per step, Replay, keys        |
+| Where the model breaks             | `ModelBreaks.dc.html`        | draft for approval     | every simulation: formula against full model, two lists     |
 
 The lab overhaul boards have desktop and phone screenshots in `screens/lab-overhaul/`. Their
 apparatus is drawn with the Anatomy kit, and their example readings come from the Ohm's law
@@ -56,6 +57,10 @@ benches; its readings come from `packages/physics` (pendulum and terminal p.d.).
 
 The step camera board (the view follows the step) has screenshots in `screens/step-camera/`,
 with the lab's own benches; its frames are boxes round the parts that `packages/apparatus` names.
+
+The Where the model breaks board has desktop and phone screenshots in `screens/model-breaks/`,
+with the simulations' own live Anatomy figures; its numbers come from `packages/physics`
+(sonometer, resonance tube and Helmholtz, with the new models the build adds).
 
 The `.dc.html` files are the source: open them on the canvas to see every state and interaction.
 The screenshots were taken without web fonts, so type looks slightly different; the canvas is
