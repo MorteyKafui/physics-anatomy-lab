@@ -91,6 +91,7 @@ import {
 import { showUncertainty } from "../uncertainty-format";
 import { useUncertainties } from "../use-uncertainties";
 import { LabFrame, spokenStepFor } from "../lab-frame";
+import { nextStepOf } from "../lab-steps";
 import { CheckItem } from "../parts";
 import { flagsFor, useTable } from "../table-builder";
 import { useEventClock } from "../use-event-clock";
@@ -298,7 +299,9 @@ export function MethodOfMixturesScreen() {
 
   const state = handle.state;
   const stepIndex = STEPS.indexOf(state.step);
-  const next = STEPS[stepIndex + 1];
+  const next = nextStepOf(handle.attempt.mode, state.step);
+  /** The hot water's temperature in this run, for the copy that names it: a what-if's may differ. */
+  const heated = { hotAt: envOf(bench).hot };
 
   const act = async (command: MixturesCommand) => {
     const d = decideMixtures(bench, command);
@@ -824,6 +827,7 @@ export function MethodOfMixturesScreen() {
   );
 
   const nextNote = t(`${P}.next.${guide.next}` as MessageKey, {
+    ...heated,
     v: guide.volume ?? "",
     temperature: guide.peak ? deg(guide.peak.temperature) : "",
     seconds: guide.peak ? Math.round(guide.peak.at) : "",
@@ -1175,7 +1179,7 @@ export function MethodOfMixturesScreen() {
       uncertain={uncertain}
       setUncertain={setUncertain}
       advice={advice}
-      spokenStep={spokenStepFor(P)}
+      spokenStep={spokenStepFor(P, heated)}
       playback={{
         tools,
         clock: clock.controls,
@@ -1342,7 +1346,7 @@ export function MethodOfMixturesScreen() {
               )}
               <p className="text-soft">
                 {!poured
-                  ? t(`${P}.measure.why`)
+                  ? t(`${P}.measure.why`, heated)
                   : bench.stirring && !rising
                     ? t(`${P}.measure.atHighest`, { reading: deg(shown), t: second })
                     : t(`${P}.measure.watchText`)}
@@ -1355,7 +1359,7 @@ export function MethodOfMixturesScreen() {
                   })}
                 </CheckItem>
                 <CheckItem n={2} state={poured ? "done" : coldRead !== null ? "current" : "todo"}>
-                  {t(`${P}.measure.step2`, { hot: Math.round(hotRead ?? E.hot.volume) })}
+                  {t(`${P}.measure.step2`, { ...heated, hot: Math.round(hotRead ?? E.hot.volume) })}
                 </CheckItem>
                 <CheckItem n={3} state={poured ? "current" : "todo"}>
                   {t(`${P}.measure.step3`)}
@@ -1388,12 +1392,12 @@ export function MethodOfMixturesScreen() {
                   {...cue("heat")}
                   onClick={() => void handle.record([{ kind: HEATED, data: {} }])}
                 >
-                  {t(`${P}.measure.heat`)}
+                  {t(`${P}.measure.heat`, heated)}
                 </Button>
               )}
               {!poured && times.heated !== undefined && (
                 <>
-                  <p className="text-soft">{t(`${P}.measure.heated`)}</p>
+                  <p className="text-soft">{t(`${P}.measure.heated`, heated)}</p>
                   <Button
                     data-tour="pour"
                     className="self-start"
@@ -1485,7 +1489,7 @@ export function MethodOfMixturesScreen() {
               <h2 className="font-display text-2xl leading-tight font-bold">
                 {t(`${P}.${state.step}.title` as MessageKey)}
               </h2>
-              <p className="text-soft">{t(`${P}.${state.step}.why` as MessageKey)}</p>
+              <p className="text-soft">{t(`${P}.${state.step}.why` as MessageKey, heated)}</p>
               <Button onClick={() => void finishPanelStep()}>
                 {state.step === "tabulate"
                   ? t("lab.steps.finishTabulating")
@@ -1542,7 +1546,7 @@ export function MethodOfMixturesScreen() {
           <p className="text-soft">{t(`${P}.explain.text`)}</p>
           <div className="flex flex-col gap-2.5 border border-border bg-background p-4">
             <span className="text-center font-mono text-[22px]">
-              V = 50 (65 − θ₀) ⁄ T − (50 + W)
+              V = 50 ({heated.hotAt} − θ₀) ⁄ T − (50 + W)
             </span>
             <div className="grid grid-cols-[32px_minmax(0,1fr)] gap-x-2.5 gap-y-1 text-sm text-soft">
               {(["V", "T", "W"] as const).map((s) => (
@@ -1553,7 +1557,7 @@ export function MethodOfMixturesScreen() {
               ))}
             </div>
           </div>
-          <p className="text-soft">{t(`${P}.explain.graph`)}</p>
+          <p className="text-soft">{t(`${P}.explain.graph`, heated)}</p>
           <Link
             href={`/lab/${E.id}/sheets`}
             className="self-start text-sm text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
