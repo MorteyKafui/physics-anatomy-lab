@@ -265,6 +265,225 @@
   font-size: 11px;
 }
 
+/* ---------- where the model breaks (ModelBreaks.dc.html) ---------- */
+.sim-walk {
+  --walk-holds: color-mix(in srgb, var(--pa-topic-waves) 50%, var(--sim-card));
+  --walk-breaks: color-mix(in srgb, var(--pa-accent) 60%, var(--sim-card));
+  border: 1px solid var(--sim-line);
+  background: var(--sim-card);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sim-walk :is(p, ul, dl) {
+  margin: 0;
+}
+.sim-walk h2 {
+  margin: 0;
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+}
+.sim-walk .sim-walk-lead {
+  margin-top: 4px;
+  max-width: 70ch;
+  color: var(--pa-text-soft);
+  font-size: 14px;
+}
+.sim-walk .sim-ctl {
+  padding: 0;
+  border: 0;
+}
+/* Under the slider's track: clear of the − button, and of + and the typed box. */
+.sim-walk-strip {
+  display: flex;
+  height: 6px;
+  margin: 4px 128px 0 48px;
+}
+.sim-walk-strip i {
+  background: var(--walk-breaks);
+}
+.sim-walk-strip i[data-holds="true"] {
+  background: var(--walk-holds);
+}
+.sim-walk .sim-walk-key {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 128px 0 48px;
+  font-size: 13px;
+  color: var(--pa-text-soft);
+}
+.sim-walk-vs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.sim-walk-vs > div {
+  background: var(--sim-panel);
+  border: 1px solid var(--sim-line);
+  padding: 10px 12px;
+}
+.sim-walk-vs dt {
+  font-size: 13px;
+  color: var(--pa-text-soft);
+}
+.sim-walk-vs dd {
+  margin: 0;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 20px;
+}
+.sim-walk-vs small {
+  display: block;
+  font-family: var(--font-geist), sans-serif;
+  font-size: 13px;
+  color: var(--pa-text-soft);
+}
+.sim-walk-verdict {
+  border: 1px solid;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.sim-walk-verdict[data-holds="true"] {
+  background: color-mix(in srgb, var(--pa-topic-waves) 9%, var(--sim-card));
+}
+.sim-walk-vs > [data-holds="true"],
+.sim-walk-verdict[data-holds="true"] {
+  border-color: var(--walk-holds);
+}
+.sim-walk-vs > [data-holds="false"],
+.sim-walk-verdict[data-holds="false"] {
+  border-color: var(--pa-accent);
+  background: color-mix(in srgb, var(--pa-accent) 12%, var(--sim-card));
+}
+.sim-walk-graph {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 8px;
+  border: 1px solid var(--sim-line);
+  background: var(--sim-bg);
+  padding: 10px 16px 10px 12px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--pa-text-faint);
+}
+.sim-walk-title {
+  grid-column: 1 / -1;
+}
+.sim-walk-y {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+}
+.sim-walk-plot {
+  position: relative;
+  height: 130px;
+  border: 1px solid var(--pa-text-faint);
+  border-width: 0 0 1px 1px;
+}
+.sim-walk-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.sim-walk-plot path {
+  fill: none;
+  stroke: var(--pa-topic-waves);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+/* A data point, as in the live graph above. */
+.sim-walk-plot i {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: 0 0 -5px -5px;
+  border-radius: 50%;
+  background: var(--pa-accent);
+}
+.sim-walk-band {
+  position: absolute;
+  inset: auto 0 0;
+  border-top: 1px dashed var(--walk-holds);
+  background: color-mix(in srgb, var(--pa-topic-waves) 12%, transparent);
+}
+.sim-walk-x {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sim-walk-x span:nth-child(2) {
+  text-align: center;
+}
+.sim-walk-bandkey {
+  grid-column: 2;
+  color: var(--pa-topic-waves);
+}
+.sim-walk-lists {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.sim-walk-lists section {
+  border: 1px solid var(--sim-line);
+  background: var(--sim-panel);
+  padding: 12px 14px;
+}
+.sim-walk-lists h3 {
+  margin: 0 0 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.sim-walk-lists ul {
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sim-walk-lists li {
+  display: flex;
+  flex-direction: column;
+  border-left: 2px solid var(--sim-line-strong);
+  padding-left: 10px;
+  font-size: 14px;
+}
+.sim-walk-lists [data-new] li {
+  border-left-color: var(--pa-accent);
+}
+.sim-walk-lists b {
+  font-weight: 500;
+}
+.sim-walk-lists :is(li span, p) {
+  font-size: 13px;
+  color: var(--pa-text-soft);
+}
+@media (max-width: 640px) {
+  .sim-walk {
+    padding: 12px;
+  }
+  .sim-walk-vs {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sim-walk-vs > div:last-child {
+    grid-column: 1 / -1;
+  }
+  .sim-walk-vs dd {
+    font-size: 18px;
+  }
+  .sim-walk-lists {
+    grid-template-columns: 1fr;
+  }
+  .sim-walk .sim-walk-key {
+    margin-right: 0;
+  }
+}
+
 /* ---------- side panel ---------- */
 .sim-panel {
   border-left: 1px solid var(--sim-line);

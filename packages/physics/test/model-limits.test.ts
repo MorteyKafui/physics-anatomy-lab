@@ -94,7 +94,10 @@ describe("against the independent Python models", () => {
   test("the stretching wire: the Duffing ODE", () => {
     for (const c of fixture.stretch)
       expect(
-        rel(stretchFactor(sonometerWireById(c.wire)!, c.tension, c.length, c.amplitude, c.n)!, c.factor),
+        rel(
+          stretchFactor(sonometerWireById(c.wire)!, c.tension, c.length, c.amplitude, c.n)!,
+          c.factor,
+        ),
       ).toBeLessThan(1e-9);
   });
 
@@ -108,7 +111,10 @@ describe("against the independent Python models", () => {
   test("the tube's wall: the Bessel-function tube model, to the wide-tube limit's 3 %", () => {
     for (const c of fixture.wall)
       expect(
-        rel(wallSlowing({ length: 1, radius: c.radius, temperatureC: c.temperatureC }, c.frequency)!, c.slowing),
+        rel(
+          wallSlowing({ length: 1, radius: c.radius, temperatureC: c.temperatureC }, c.frequency)!,
+          c.slowing,
+        ),
       ).toBeLessThan(0.03);
   });
 

@@ -15,10 +15,13 @@ export function NumberField<S>({
   control,
   state,
   onChange,
+  coarse = true,
 }: {
   control: NumberControl<S>;
   state: S;
   onChange: (next: S) => void;
+  /** Show the large step's buttons (Shift with an arrow key takes it either way). */
+  coarse?: boolean;
 }) {
   const id = useId();
   const { spec, unit, unitName, label } = control;
@@ -33,14 +36,12 @@ export function NumberField<S>({
   };
   const go = (next: number) => onChange(control.set(state, next));
   // The large step's buttons show their step ("−1", "+5"), so what they say is what they do.
-  const steps: [number, string][] = [
-    [-spec.coarse, `−${spec.coarse}`],
-    [-spec.fine, "−"],
-  ];
-  const ups: [number, string][] = [
-    [spec.fine, "+"],
-    [spec.coarse, `+${spec.coarse}`],
-  ];
+  const steps: [number, string][] = [[-spec.fine, "−"]];
+  const ups: [number, string][] = [[spec.fine, "+"]];
+  if (coarse) {
+    steps.unshift([-spec.coarse, `−${spec.coarse}`]);
+    ups.push([spec.coarse, `+${spec.coarse}`]);
+  }
   const stepButton = ([delta, text]: [number, string]) => (
     <button
       key={text}

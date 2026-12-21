@@ -24,6 +24,7 @@ import { encodeState, foundPrompts, remember } from "./logic";
 import { useTabLine } from "./tab-line";
 import { download, snapshotPng } from "./snapshot";
 import type { Simulation } from "./types";
+import { WalkPanel } from "./walk-panel";
 import "./screen.css";
 
 /** The zoom, pan and line-drawing controls over the apparatus (the shared figure viewport). */
@@ -162,6 +163,9 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     [sim.id],
   );
   const [found, setFound] = useState<ReadonlySet<string>>(new Set());
+  // The walk keeps its own place; Reset starts it afresh. What it said once crossed, or null.
+  const [walkRun, setWalkRun] = useState(0);
+  const [walkFound, setWalkFound] = useState<string | null>(null);
   const history = useRef<readonly S[]>([sim.initial]);
   const still = useMedia(STILLNESS);
   const small = useMedia("(max-width: 640px)");
@@ -236,6 +240,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
 
   const reset = () => {
     setState(sim.initial);
+    setWalkRun((n) => n + 1);
     setLayers(Object.fromEntries(sim.layers.map((l) => [l.id, l.on])));
     setPick(null);
     setRate(sim.rate);
@@ -494,6 +499,13 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
           </div>
 
           <LiveGraph graph={graph} />
+
+          <WalkPanel
+            key={walkRun}
+            walk={sim.walk}
+            state={shownState}
+            onCross={(why) => setWalkFound((was) => was ?? why)}
+          />
         </section>
 
         <aside
@@ -627,6 +639,16 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
                       </li>
                     );
                   })}
+                  <li data-found={walkFound ? "" : undefined} data-prompt="walk">
+                    {sim.walk.prompt.text}
+                    {walkFound ? (
+                      <p role="status">
+                        <span className="sim-found">{t("sim.try.found")}</span> {walkFound}
+                      </p>
+                    ) : (
+                      <span className="sim-sr"> {t("sim.try.open")}</span>
+                    )}
+                  </li>
                 </ol>
                 <p className="sim-muted" style={{ margin: "10px 0 0" }}>
                   {t("sim.try.note")}
