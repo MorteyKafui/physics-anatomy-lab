@@ -6,7 +6,9 @@ import { STEPS, type Step } from "@pa/engine";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 import { FigureViewport, type FigureViewportProps } from "@pa/ui/components/figure-viewport";
 import { StepCameraViewport, type FigureCamera } from "@pa/ui/components/step-camera";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useContext } from "react";
+
+import { BenchOverlay } from "./bench-overlay";
 
 /** The zoom, pan, line-drawing and Replay controls over the bench (the shared figure viewport). */
 export const VIEW_WORDS = {
@@ -65,9 +67,16 @@ export function BenchView({
   camera,
   ...props
 }: Omit<FigureViewportProps, "words"> & { camera?: BenchCamera | undefined }) {
+  // The right and wrong labels' pins, laid over the bench by the lab frame (GoodBadLabels board).
+  const overlay = useContext(BenchOverlay);
   return camera ? (
-    <StepCameraViewport {...props} words={VIEW_WORDS} camera={benchCamera(camera)} />
+    <StepCameraViewport
+      {...props}
+      overlay={overlay}
+      words={VIEW_WORDS}
+      camera={benchCamera(camera)}
+    />
   ) : (
-    <FigureViewport {...props} words={VIEW_WORDS} />
+    <FigureViewport {...props} overlay={overlay} words={VIEW_WORDS} />
   );
 }

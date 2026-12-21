@@ -97,6 +97,10 @@ import { useAudio } from "../use-audio";
 import { useDeviceFlag } from "../drills/use-device-flag";
 import { useUncertainties } from "../use-uncertainties";
 
+/** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
+const loadBenchLabels = () =>
+  import("@pa/experiments/bench-labels-lens").then((m) => m.LENS_LABELS);
+
 // The bench, the part cards and the shelf carry the Anatomy art: each loads the first time a step
 // shows it, so the first screen stays inside the lab's JavaScript budget.
 const BenchStage = lazyPanel(() => import("../lens/bench").then((m) => m.LensBenchStage));
@@ -987,6 +991,7 @@ export function ConvergingLensScreen() {
 
   return (
     <LabFrame
+      benchLabels={loadBenchLabels}
       live={liveReadings(LENS_LIVE, state.readings)}
       snapshot={snaps.snapshot}
       snapshotsTaken={snaps.taken}

@@ -71,6 +71,10 @@ import { useAudio } from "../use-audio";
 import { useDeviceFlag } from "../drills/use-device-flag";
 import type { OhmsLawWorkProps } from "./work";
 
+/** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
+const loadBenchLabels = () =>
+  import("@pa/experiments/bench-labels-ohms-law").then((m) => m.OHMS_LAW_LABELS);
+
 // The bench, the part cards and the shelf carry the Anatomy art: each loads the first time a step
 // shows it, so the first screen stays inside the lab's JavaScript budget.
 const BenchStage = lazyPanel(() => import("./bench").then((m) => m.OhmsLawBenchStage));
@@ -787,6 +791,7 @@ export function OhmsLawScreen() {
 
   return (
     <LabFrame
+      benchLabels={loadBenchLabels}
       live={liveReadings(OHMS_LAW_LIVE, state.readings)}
       {...(bench.jockey === undefined ? {} : { liveSetting: bench.jockey * 100 })}
       snapshot={snaps.snapshot}

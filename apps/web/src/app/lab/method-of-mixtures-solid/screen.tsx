@@ -95,6 +95,10 @@ import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
 import { useDeviceFlag } from "../drills/use-device-flag";
 
+/** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
+const loadBenchLabels = () =>
+  import("@pa/experiments/bench-labels-solid").then((m) => m.SOLID_LABELS);
+
 const H = hotSolid;
 const P = "experiments.method-of-mixtures-solid";
 const PREDICT = "method-of-mixtures-solid.predict";
@@ -1146,6 +1150,7 @@ export function MethodOfMixturesSolidScreen() {
   if (stepIndex >= STEPS.indexOf("build") && !later) return null;
   return (
     <LabFrame
+      benchLabels={loadBenchLabels}
       live={liveReadings(SOLID_LIVE, state.readings)}
       snapshot={snaps.snapshot}
       snapshotsTaken={snaps.taken}

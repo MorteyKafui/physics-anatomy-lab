@@ -75,6 +75,7 @@ export function StepCameraViewport({
   className,
   style,
   words: viewWords,
+  overlay,
 }: Omit<FigureViewportProps, "view" | "onView" | "controls"> & { camera: FigureCamera }) {
   const root = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>(HOME);
@@ -203,6 +204,7 @@ export function StepCameraViewport({
         words={viewWords}
         view={view}
         onView={onView}
+        overlay={overlay}
         controls={
           <>
             <button

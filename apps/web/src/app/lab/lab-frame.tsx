@@ -44,6 +44,9 @@ import { percentDone, shownNeighbour, shownSteps } from "./lab-steps";
 import { PracticalSwitch, ShareLink } from "./lab-switch";
 import { Rail, StepStrip } from "./parts";
 import type { LiveReadings } from "@pa/experiments/live-tiles";
+import type { BenchLabels } from "@pa/experiments/bench-labels";
+
+import { BenchOverlay } from "./bench-overlay";
 
 import { HelpMenu } from "./help-menu";
 import { hasStepTour, loadStepTour } from "./step-tours";
@@ -53,6 +56,7 @@ import { backToPractice, type AttemptHandle } from "./use-attempt";
 import type { BenchClock } from "./use-bench-clock";
 
 type Audio = ReturnType<typeof useAudio>;
+type LabelsUi = typeof import("./bench-labels");
 
 const msg = (key: string, params?: Record<string, string | number>) =>
   hasMessage(key) ? t(key, params) : "";
@@ -118,6 +122,7 @@ export function LabFrame({
   countAlong = false,
   live,
   liveSetting,
+  benchLabels,
 }: {
   experimentId: string;
   handle: AttemptHandle;
@@ -161,6 +166,11 @@ export function LabFrame({
   live?: LiveReadings;
   /** The quantity the student sets, as it is on the bench now, in the first tile's unit. */
   liveSetting?: number;
+  /**
+   * Loads the practical's right and wrong labels, Tricky steps and step times (GoodBadLabels
+   * board): @pa/experiments/bench-labels-<practical>, loaded after the bench.
+   */
+  benchLabels?: () => Promise<BenchLabels>;
 }) {
   const router = useRouter();
   const state = handle.state;
@@ -305,6 +315,32 @@ export function LabFrame({
     [showHint, examMode, openTour, stepTourOn, openStepTour, state.step, experimentId],
   );
   const steps = useMemo(() => shownSteps(experimentId), [experimentId]);
+
+  // Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded once
+  // the lab has drawn its bench, with their words, so the first download carries neither.
+  const [labelled, setLabelled] = useState<{ data: BenchLabels; ui: LabelsUi }>();
+  const [labelsOn, setLabelsOn] = useState(true);
+  useEffect(() => {
+    if (!benchLabels) return;
+    let live = true;
+    void Promise.all([benchLabels(), import("./bench-labels")]).then(
+      ([data, ui]) => live && setLabelled({ data, ui }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [benchLabels]);
+  const marks = useMemo(
+    () => labelled && labelled.ui.stepMarks(labelled.data, steps),
+    [labelled, steps],
+  );
+  const stepLabels = (!examMode && labelled?.data.labels[state.step]) || undefined;
+  const pins = useMemo(
+    () =>
+      labelled && stepLabels && labelsOn ? <labelled.ui.BenchPins labels={stepLabels} /> : undefined,
+    [labelled, stepLabels, labelsOn],
+  );
+  const toggleLabels = useCallback(() => setLabelsOn((on) => !on), []);
   const defaultOpen = useCallback(
     (s: Step) => STEPS.indexOf(s) <= STEPS.indexOf(frontier(state)),
     [state],
@@ -355,7 +391,7 @@ export function LabFrame({
   );
 
   return (
-    <>
+    <BenchOverlay.Provider value={pins}>
       {overlay}
       {whatIf.used && (
         <PracticalWhatIf
@@ -532,6 +568,21 @@ export function LabFrame({
                     </Button>
                   )}
                   {instructions}
+                  {labelled && stepLabels && (
+                    <labelled.ui.LabelCards
+                      experiment={experimentId}
+                      labels={stepLabels}
+                      on={labelsOn}
+                      onToggle={toggleLabels}
+                    />
+                  )}
+                  {labelled && !examMode && labelled.data.tricky.includes(state.step) && (
+                    <labelled.ui.TrickyCard
+                      experiment={experimentId}
+                      step={state.step}
+                      labelled={stepLabels !== undefined}
+                    />
+                  )}
                   {showLive && (
                     <WhatChanged
                       experiment={experimentId}
@@ -595,10 +646,11 @@ export function LabFrame({
             open={stepOpen ?? defaultOpen}
             onGo={goToStep}
             review={reviewLink}
+            {...(marks ? { marks } : {})}
           />
         </div>
       </div>
-    </>
+    </BenchOverlay.Provider>
   );
 }
 

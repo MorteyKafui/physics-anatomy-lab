@@ -21,6 +21,7 @@
     "./live": "./src/live.ts",
     "./camera": "./src/camera.ts",
     "./camera-keys": "./src/camera-keys.ts",
+    "./bench-labels": "./src/bench-labels.ts",
     "./landing": "./src/landing.ts",
     "./catalogue": "./src/catalogue.ts",
     "./people": "./src/people.ts",

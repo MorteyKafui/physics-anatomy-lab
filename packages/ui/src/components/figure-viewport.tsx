@@ -39,6 +39,11 @@ export interface FigureViewportProps {
   readonly view?: View;
   readonly onView?: (v: View) => void;
   readonly controls?: ReactNode;
+  /**
+   * Drawn over the view, not zoomed with it, so it stays sharp at every zoom: the pins of the
+   * right and wrong labels (GoodBadLabels board). Clicks pass through it to the apparatus.
+   */
+  readonly overlay?: ReactNode;
 }
 
 const MIN = 1;
@@ -72,6 +77,7 @@ export function FigureViewport({
   view: held,
   onView,
   controls,
+  overlay,
 }: FigureViewportProps) {
   const box = useRef<HTMLDivElement>(null);
   const [own, setOwn] = useState<View>({ s: 1, x: 0, y: 0 });
@@ -233,6 +239,7 @@ export function FigureViewport({
         >
           {children}
         </div>
+        {overlay}
       </div>
       {/* The controls sit in their own row under the view, never over the apparatus: a button
           there would cover a part, a slot or the lab's own controls. */}

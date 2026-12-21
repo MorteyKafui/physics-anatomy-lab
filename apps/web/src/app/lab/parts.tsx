@@ -15,6 +15,7 @@ import {
 } from "@pa/ui/icons";
 import Link from "next/link";
 import { memo, type ReactNode } from "react";
+import type { StepMarks } from "./bench-labels";
 
 /** A message with **emphasis** rendered as <b>. */
 export function Rich({ text }: { text: string }) {
@@ -103,6 +104,7 @@ export const StepStrip = memo(function StepStrip({
   open,
   onGo,
   review,
+  marks,
 }: {
   /** The steps to show: all ten unless the lab leaves some out. */
   steps?: readonly Step[];
@@ -112,6 +114,8 @@ export const StepStrip = memo(function StepStrip({
   onGo: (step: Step) => void;
   /** The review after the ten steps: where it is, and whether it has opened (after Analyse). */
   review?: { href: string; open: boolean };
+  /** The practical's Tricky steps and each step's time (GoodBadLabels board), once loaded. */
+  marks?: StepMarks;
 }) {
   return (
     <nav
@@ -158,13 +162,37 @@ export const StepStrip = memo(function StepStrip({
             <span className="flex flex-col">
               <span className="font-mono text-[11px] text-muted-foreground">
                 {String(i + 1).padStart(2, "0")}
+                {marks && (
+                  <span aria-hidden data-step-time>
+                    {" · "}
+                    {marks.time(step)}
+                  </span>
+                )}
               </span>
-              <span>{t(`lab.steps.${step}` as MessageKey)}</span>
-              <span className="sr-only">{done ? t("lab.coach.done") : ""}</span>
+              <span className="flex items-center gap-1.5">
+                {t(`lab.steps.${step}` as MessageKey)}
+                {marks?.tricky.has(step) && (
+                  <span
+                    aria-hidden
+                    data-tricky-badge
+                    className="border border-warn bg-warn-wash px-1 text-[11px] leading-4 text-warn"
+                  >
+                    {marks.word}
+                  </span>
+                )}
+              </span>
+              <span className="sr-only">
+                {[marks?.said(step), done ? t("lab.coach.done") : ""].filter(Boolean).join(", ")}
+              </span>
             </span>
           </button>
         );
       })}
+      {marks && (
+        <span className="flex shrink-0 items-center px-1 text-xs text-muted-foreground" data-step-total>
+          {marks.total}
+        </span>
+      )}
       {review &&
         (review.open ? (
           <Link
