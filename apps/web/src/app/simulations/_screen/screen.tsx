@@ -501,12 +501,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
 
           <LiveGraph graph={graph} />
 
-          <WalkPanel
-            key={walkRun}
-            walk={sim.walk}
-            state={shownState}
-            onCross={crossed}
-          />
+          <WalkPanel key={walkRun} walk={sim.walk} state={shownState} onCross={crossed} />
         </section>
 
         <aside

@@ -47,10 +47,11 @@ export const STRING_WALK: Walk<StringState> = {
           id: "stretch",
           name: t("vs.walk.stretch"),
           size: by(stretch),
-          words: () => t("vs.walk.stretch.words", {
-            n: (stretchTension(wire, l, a) ?? Number.NaN).toFixed(2),
-            f: by(stretch).toFixed(2),
-          }),
+          words: () =>
+            t("vs.walk.stretch.words", {
+              n: (stretchTension(wire, l, a) ?? Number.NaN).toFixed(2),
+              f: by(stretch).toFixed(2),
+            }),
         },
         {
           id: "stiffness",

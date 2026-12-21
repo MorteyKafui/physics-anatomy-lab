@@ -41,10 +41,11 @@ export const TUBE_WALK: Walk<TubeState> = {
           id: "wall",
           name: t("rt.walk.wall"),
           size: moved,
-          words: () => t("rt.walk.wall.words", {
-            percent: ((wallSlowing(tube, s.fork) ?? Number.NaN) * 100).toFixed(2),
-            mm: Math.abs(moved).toFixed(1),
-          }),
+          words: () =>
+            t("rt.walk.wall.words", {
+              percent: ((wallSlowing(tube, s.fork) ?? Number.NaN) * 100).toFixed(2),
+              mm: Math.abs(moved).toFixed(1),
+            }),
         },
         {
           id: "cross",
