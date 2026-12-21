@@ -3,7 +3,14 @@
 import "@pa/i18n/converging-lens-pages";
 
 import { PracticalReviewScreen } from "../../practical-review/screen";
+import { watchPins } from "../../practical-review/watch-lens";
 
 export function ReviewPageScreen({ practical }: { practical: string }) {
-  return <PracticalReviewScreen experiment="converging-lens-pins" practical={practical} />;
+  return (
+    <PracticalReviewScreen
+      experiment="converging-lens-pins"
+      practical={practical}
+      watch={watchPins}
+    />
+  );
 }

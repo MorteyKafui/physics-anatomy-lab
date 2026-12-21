@@ -3,7 +3,14 @@
 import "@pa/i18n/method-of-mixtures-pages";
 
 import { PracticalReviewScreen } from "../../practical-review/screen";
+import { watchWater } from "../../practical-review/watch-mixtures";
 
 export function ReviewPageScreen({ practical }: { practical: string }) {
-  return <PracticalReviewScreen experiment="method-of-mixtures" practical={practical} />;
+  return (
+    <PracticalReviewScreen
+      experiment="method-of-mixtures"
+      practical={practical}
+      watch={watchWater}
+    />
+  );
 }
