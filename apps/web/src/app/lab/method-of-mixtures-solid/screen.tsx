@@ -1147,6 +1147,8 @@ export function MethodOfMixturesSolidScreen() {
   return (
     <LabFrame
       live={liveReadings(SOLID_LIVE, state.readings)}
+      // m, the solid as the balance weighed it, once it is weighed.
+      {...(w.solid === undefined ? {} : { liveSetting: w.solid })}
       snapshot={snaps.snapshot}
       snapshotsTaken={snaps.taken}
       experimentId={H.id}
