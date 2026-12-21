@@ -482,6 +482,10 @@
   .sim-walk .sim-walk-key {
     margin-right: 0;
   }
+  /* A control scrolled to (by Tab, say) stops clear of the bar above and the sheet below. */
+  .sim-walk :is(button, input) {
+    scroll-margin: 110px 0 calc(var(--sim-sheet) + 16px);
+  }
 }
 
 /* ---------- side panel ---------- */

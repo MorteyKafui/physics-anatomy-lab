@@ -32,6 +32,16 @@ const SIMS = [
   },
 ] as const;
 
+// The first-run tour has its own tests (simulation-tour.spec.ts): put it away here.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(
+    (ids) => {
+      for (const id of ids) window.localStorage.setItem(`pa.sim.tour:${id}`, "1");
+    },
+    SIMS.map((s) => s.id),
+  );
+});
+
 for (const sim of SIMS)
   test(`${sim.id}: the walk crosses the edge, moves the lists and finds its prompt`, async ({
     page,
@@ -81,6 +91,24 @@ test("the slider answers the keyboard, and the walk follows the bench", async ({
   await length.fill("19.5");
   await length.press("Enter");
   await expect(formula).toHaveText("512.09 Hz");
+});
+
+test("tabbing to the walk's controls on a phone never hides them under the bars", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${WEB}/simulations/vibrating-string`);
+  const walk = page.getByRole("region", { name: "Where the model breaks" });
+  const slider = walk.getByRole("slider");
+  await walk.getByRole("button", { name: "Smaller by 0.1 mm" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(slider).toBeFocused();
+  const box = (await slider.boundingBox())!;
+  const top = await page.evaluate(
+    ([x, y]) => document.elementFromPoint(x!, y!)?.getAttribute("type"),
+    [box.x + box.width / 2, box.y + box.height / 2],
+  );
+  expect(top).toBe("range");
 });
 
 test("on a phone the walk fits the width of the screen", async ({ page }) => {
