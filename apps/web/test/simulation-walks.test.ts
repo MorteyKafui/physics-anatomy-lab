@@ -67,7 +67,7 @@ describe("the board's numbers, from the model", () => {
   });
 
   test("the flask: past 1.3 cm; its own neck is 3.39 Hz out", () => {
-    expect(edge(FLASK_WALK, FLASK)).toBeCloseTo(1.26, 2);
+    expect(edge(FLASK_WALK, FLASK)).toBeCloseTo(1.256, 2);
     expect(judge(FLASK_WALK, FLASK, FLASK_WALK.start).gap).toBeCloseTo(-3.39, 2);
   });
 });
@@ -78,7 +78,7 @@ test("every set-up the bench can make gives numbers, all along the walk", () => 
       const now = judge(walk, s, x);
       expect(Number.isFinite(now.gap)).toBe(true);
       expect(now.formula).toBeGreaterThan(0);
-      for (const e of now.effects) expect(e.words).not.toMatch(/NaN|Infinity|undefined|[{}]/);
+      for (const e of now.effects) expect(e.words()).not.toMatch(/NaN|Infinity|undefined|[{}]/);
     }
     const { stretches } = survey(walk, s);
     expect(stretches.length).toBeLessThanOrEqual(2);

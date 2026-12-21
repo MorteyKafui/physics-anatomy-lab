@@ -10,8 +10,8 @@ export interface Effect {
   readonly id: string;
   /** "The wire stretches as it swings". */
   readonly name: string;
-  /** What it does here, with its number. */
-  readonly words: string;
+  /** What it does here, with its number: made only when it is shown. */
+  readonly words: () => string;
   /** How far it moves the answer, in the gap's unit (or any size with its own `limit`). */
   readonly size: number;
   /** The size from which it matters. Defaults to the smallest step the apparatus shows. */

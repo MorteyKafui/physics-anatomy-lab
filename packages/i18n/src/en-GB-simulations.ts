@@ -56,6 +56,8 @@ export const enGBSimulations = {
 
   // ---------- where the model breaks (ModelBreaks.dc.html) ----------
   "sim.walk.title": "Where the model breaks",
+  "sim.walk.less": "Smaller by {step} {unit}",
+  "sim.walk.more": "Larger by {step} {unit}",
   "sim.walk.gap": "The gap between them",
   "sim.walk.gapNote": "{percent}% · {n} {steps}",
   "sim.walk.holds": "Holds",

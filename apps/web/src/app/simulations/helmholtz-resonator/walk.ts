@@ -37,13 +37,13 @@ export const FLASK_WALK: Walk<FlaskState> = {
           id: "neck",
           name: t("hz.walk.neck"),
           size: pipe - formula,
-          words: t("hz.walk.neck.words", { f: Math.abs(pipe - formula).toFixed(2) }),
+          words: () => t("hz.walk.neck.words", { f: Math.abs(pipe - formula).toFixed(2) }),
         },
         {
           id: "damping",
           name: t("hz.walk.damp"),
           size: full - pipe,
-          words: t("hz.walk.damp.words", { f: Math.abs(full - pipe).toFixed(2) }),
+          words: () => t("hz.walk.damp.words", { f: Math.abs(full - pipe).toFixed(2) }),
         },
       ],
     };

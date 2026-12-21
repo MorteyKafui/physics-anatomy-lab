@@ -1,7 +1,7 @@
 "use client";
 
 import { t } from "@pa/i18n";
-import { useId, useMemo, useState } from "react";
+import { memo, useId, useMemo, useState } from "react";
 
 import { NumberField } from "./controls";
 import { shown } from "./logic";
@@ -32,7 +32,7 @@ function Effects({
           {list.map((e) => (
             <li key={e.id} data-effect={e.id}>
               <b>{e.name}</b>
-              <span>{e.words}</span>
+              <span>{e.words()}</span>
             </li>
           ))}
         </ul>
@@ -49,7 +49,7 @@ function Effects({
  * predictions, the gap, and what starts to matter. It keeps its own place on the walk, so moving
  * it redraws only this card; the bench does not change.
  */
-export function WalkPanel<S>({
+function Panel<S>({
   walk,
   state,
   onCross,
@@ -109,7 +109,7 @@ export function WalkPanel<S>({
         <p className="sim-walk-lead">{walk.lead}</p>
       </div>
       <div>
-        <NumberField control={control} state={x} onChange={move} coarse={false} />
+        <NumberField control={control} state={x} onChange={move} walk />
         <div className="sim-walk-strip" aria-hidden="true">
           {stretches.map((s) => (
             <i key={s.from} data-holds={s.holds} style={{ width: `${at(s.to) - at(s.from)}%` }} />
@@ -203,3 +203,6 @@ export function WalkPanel<S>({
     </section>
   );
 }
+
+/** Redrawn when the bench or the walk moves, not at every change on the screen round it. */
+export const WalkPanel = memo(Panel) as typeof Panel;

@@ -47,7 +47,7 @@ export const STRING_WALK: Walk<StringState> = {
           id: "stretch",
           name: t("vs.walk.stretch"),
           size: by(stretch),
-          words: t("vs.walk.stretch.words", {
+          words: () => t("vs.walk.stretch.words", {
             n: (stretchTension(wire, l, a) ?? Number.NaN).toFixed(2),
             f: by(stretch).toFixed(2),
           }),
@@ -56,13 +56,13 @@ export const STRING_WALK: Walk<StringState> = {
           id: "stiffness",
           name: t("vs.walk.stiff"),
           size: by(stiff),
-          words: t("vs.walk.stiff.words", { f: by(stiff).toFixed(2) }),
+          words: () => t("vs.walk.stiff.words", { f: by(stiff).toFixed(2) }),
         },
         {
           id: "damping",
           name: t("vs.walk.damp"),
           size: by(damped),
-          words: t("vs.walk.damp.words", { f: Math.abs(by(damped)).toFixed(3) }),
+          words: () => t("vs.walk.damp.words", { f: Math.abs(by(damped)).toFixed(3) }),
         },
       ],
     };

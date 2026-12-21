@@ -38,7 +38,7 @@ for (const sim of SIMS)
   }) => {
     await page.goto(`${WEB}/simulations/${sim.id}`);
     const walk = page.getByRole("region", { name: "Where the model breaks" });
-    const verdict = walk.getByRole("status");
+    const verdict = walk.locator("p[role=status]");
     const fresh = walk.getByRole("region", { name: "New at this size" });
     const safe = walk.getByRole("region", { name: "Still safe to ignore" });
     const list = (side: string) => (side === "breaks" ? fresh : safe);
@@ -72,6 +72,8 @@ test("the slider answers the keyboard, and the walk follows the bench", async ({
   await expect(slider).toHaveAttribute("aria-valuetext", "1.5 millimetres");
   await page.keyboard.press("ArrowLeft");
   await expect(slider).toHaveAttribute("aria-valuetext", "1.4 millimetres");
+  await walk.getByRole("button", { name: "Larger by 0.1 mm" }).click();
+  await expect(slider).toHaveAttribute("aria-valuetext", "1.5 millimetres");
   const formula = walk.locator("[data-formula]");
   await expect(formula).toHaveText("256.04 Hz");
   // Half the wire between the bridges, twice the note.
@@ -81,7 +83,7 @@ test("the slider answers the keyboard, and the walk follows the bench", async ({
   await expect(formula).toHaveText("512.09 Hz");
 });
 
-test("on a phone the walk fits the screen, clear of the panel", async ({ page }) => {
+test("on a phone the walk fits the width of the screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const sim of SIMS) {
     await page.goto(`${WEB}/simulations/${sim.id}`);

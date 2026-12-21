@@ -166,6 +166,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
   // The walk keeps its own place; Reset starts it afresh. What it said once crossed, or null.
   const [walkRun, setWalkRun] = useState(0);
   const [walkFound, setWalkFound] = useState<string | null>(null);
+  const crossed = useCallback((why: string) => setWalkFound((was) => was ?? why), []);
   const history = useRef<readonly S[]>([sim.initial]);
   const still = useMedia(STILLNESS);
   const small = useMedia("(max-width: 640px)");
@@ -504,7 +505,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
             key={walkRun}
             walk={sim.walk}
             state={shownState}
-            onCross={(why) => setWalkFound((was) => was ?? why)}
+            onCross={crossed}
           />
         </section>
 
