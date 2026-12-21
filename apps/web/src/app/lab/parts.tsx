@@ -189,7 +189,10 @@ export const StepStrip = memo(function StepStrip({
         );
       })}
       {marks && (
-        <span className="flex shrink-0 items-center px-1 text-xs text-muted-foreground" data-step-total>
+        <span
+          className="flex shrink-0 items-center px-1 text-xs text-muted-foreground"
+          data-step-total
+        >
           {marks.total}
         </span>
       )}

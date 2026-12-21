@@ -33,3 +33,40 @@ export async function expectMeasureFramed(page: Page, caption: RegExp) {
   await expect(view).toHaveAttribute("data-frame", "measure");
   await page.emulateMedia({ reducedMotion: null });
 }
+
+/**
+ * Right and wrong on the bench (GoodBadLabels board): at Measure the coach lists each precaution's
+ * right way beside its wrong way, each with its number, and a numbered pin marks its part on the
+ * bench; Hide the labels takes them away and Show brings them back. The step strip shows Measure
+ * as Tricky, the coach says why, and every step has a time.
+ */
+export async function expectBenchLabels(page: Page) {
+  const tick = (ms: number) => page.clock.runFor(ms).catch(() => page.waitForTimeout(ms));
+  const cards = page.getByRole("region", { name: "Right and wrong, on the bench" });
+  await expect(cards).toBeVisible();
+  const items = cards.getByRole("listitem");
+  const n = await items.count();
+  expect(n).toBeGreaterThan(0);
+  for (let i = 0; i < n; i++) {
+    await expect(items.nth(i)).toContainText("Right:");
+    await expect(items.nth(i)).toContainText("Wrong:");
+  }
+  await tick(600);
+  await expect(page.locator("[data-label-pin]")).toHaveCount(n);
+
+  const strip = page.getByRole("navigation", { name: "Stages" });
+  await expect(strip.locator("[data-tricky-badge]").first()).toBeVisible();
+  await expect(strip.locator("[aria-current=step] [data-tricky-badge]")).toHaveText("Tricky");
+  await expect(strip.locator("[data-step-time]")).toHaveCount(
+    await strip.locator("button").count(),
+  );
+  await expect(strip.locator("[aria-current=step] [data-step-time]")).toHaveText(/About \d+ min/);
+  await expect(page.getByRole("region", { name: "Tricky: Measure" })).toBeVisible();
+
+  await cards.getByRole("button", { name: "Hide the labels" }).click();
+  await tick(300);
+  await expect(page.locator("[data-label-pin]")).toHaveCount(0);
+  await cards.getByRole("button", { name: "Show the labels" }).click();
+  await tick(600);
+  await expect(page.locator("[data-label-pin]")).toHaveCount(n);
+}

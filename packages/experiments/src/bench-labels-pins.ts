@@ -1,7 +1,12 @@
 // Right and wrong on the bench, Tricky steps and step times (bench-labels.ts) for the converging
 // lens with two pins, in their own module: its lab imports them by path and loads them after the
 // bench.
-import { focalLengthFromDistances, lensForFocalLength, noParallax, parallaxLeft } from "@pa/physics";
+import {
+  focalLengthFromDistances,
+  lensForFocalLength,
+  noParallax,
+  parallaxLeft,
+} from "@pa/physics";
 
 import { fixed, type BenchLabels } from "./bench-labels";
 import { convergingLens } from "./converging-lens";

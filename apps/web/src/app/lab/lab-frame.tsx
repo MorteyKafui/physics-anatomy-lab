@@ -337,7 +337,9 @@ export function LabFrame({
   const stepLabels = (!examMode && labelled?.data.labels[state.step]) || undefined;
   const pins = useMemo(
     () =>
-      labelled && stepLabels && labelsOn ? <labelled.ui.BenchPins labels={stepLabels} /> : undefined,
+      labelled && stepLabels && labelsOn ? (
+        <labelled.ui.BenchPins labels={stepLabels} />
+      ) : undefined,
     [labelled, stepLabels, labelsOn],
   );
   const toggleLabels = useCallback(() => setLabelsOn((on) => !on), []);

@@ -39,6 +39,7 @@ export interface BenchLabels {
 
 /** A number to a fixed number of decimal places, as a label shows it. */
 export const fixed = (value: number, digits: number) => {
-  if (!Number.isFinite(value)) throw new RangeError(`a label's number must be finite, got ${value}`);
+  if (!Number.isFinite(value))
+    throw new RangeError(`a label's number must be finite, got ${value}`);
   return value.toFixed(digits);
 };

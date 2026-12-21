@@ -2,7 +2,7 @@ import { benchPeriod } from "@pa/experiments";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { LAB, lengthBox } from "./walk";
-import { expectMeasureFramed } from "./step-camera";
+import { expectBenchLabels, expectMeasureFramed } from "./step-camera";
 
 /**
  * The bar for the lab (docs/planning/lab-overhaul-plan.md): someone who knows no physics finishes
@@ -181,6 +181,8 @@ test("a beginner on Auto goes from Question to Report using only the coach's gui
     .click();
   // The view follows the step (StepCamera board): Measure opens framed on its parts.
   await expectMeasureFramed(page, /^Step 5, Measure: the rule at the clamp and the bob’s mark$/);
+  // Right and wrong on the bench, Tricky and the step times (GoodBadLabels board).
+  await expectBenchLabels(page);
   const tiles = page.getByRole("region", { name: "Your readings" });
   await expect(tiles).toBeVisible();
   await expect(tiles).toContainText("5 of 5");

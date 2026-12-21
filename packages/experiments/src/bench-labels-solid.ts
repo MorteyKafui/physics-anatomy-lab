@@ -4,7 +4,12 @@ import { specificHeatCapacityFromMixture } from "@pa/physics";
 
 import { fixed, type BenchLabels } from "./bench-labels";
 import { methodOfMixtures } from "./method-of-mixtures";
-import { correctSolidBench, hotSolid, solidPeak, type SolidBench } from "./method-of-mixtures-solid";
+import {
+  correctSolidBench,
+  hotSolid,
+  solidPeak,
+  type SolidBench,
+} from "./method-of-mixtures-solid";
 
 /** A copper solid, as the worked solution has it. */
 const careful = correctSolidBench({ metal: hotSolid.metals[0] });

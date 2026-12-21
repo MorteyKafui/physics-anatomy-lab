@@ -17,7 +17,8 @@ export const enGBBenchLabels = {
   "lab.steps.minutesSaid": "about {n} minutes",
   "lab.steps.total": "About {n} min in all",
   "lab.tricky.heading": "Tricky: {step}",
-  "lab.tricky.intro": "Candidates often lose marks on this step, in WASSCE and in class. The usual ways:",
+  "lab.tricky.intro":
+    "Candidates often lose marks on this step, in WASSCE and in class. The usual ways:",
   "lab.tricky.labels": "The labels on the bench show each right way beside its wrong way.",
 
   "lab.labels.simple-pendulum.count.title": "Counting the swings",
@@ -52,7 +53,8 @@ export const enGBBenchLabels = {
   "lab.labels.converging-lens-pins.parallax.goodValue": "v = {v} cm, f = {f} cm",
   "lab.labels.converging-lens-pins.parallax.bad": "Stop with the pin 2 cm short",
   "lab.labels.converging-lens-pins.parallax.badValue": "v = {v} cm, f = {f} cm",
-  "lab.labels.converging-lens-pins.parallax.why": "The tips still part by {apart}′ as your head moves.",
+  "lab.labels.converging-lens-pins.parallax.why":
+    "The tips still part by {apart}′ as your head moves.",
 
   "lab.labels.method-of-mixtures.lid.title": "The lid",
   "lab.labels.method-of-mixtures.lid.good": "Lid on",
@@ -72,18 +74,31 @@ export const enGBBenchLabels = {
   "lab.labels.method-of-mixtures-solid.shake.goodValue": "c = {c} J kg⁻¹ K⁻¹",
   "lab.labels.method-of-mixtures-solid.shake.bad": "Put it in without shaking it",
   "lab.labels.method-of-mixtures-solid.shake.badValue": "c = {c} J kg⁻¹ K⁻¹",
-  "lab.labels.method-of-mixtures-solid.shake.why": "The boiling water it carries in adds heat of its own.",
+  "lab.labels.method-of-mixtures-solid.shake.why":
+    "The boiling water it carries in adds heat of its own.",
 
-  "lab.tricky.simple-pendulum.measure": "Counting “1” as the stopwatch starts: one swing short. Swings wider than 10°. Timing too few swings.",
-  "lab.tricky.simple-pendulum.plot": "Plotting T against l instead of T² against l. Scales that fill less than half the page.",
-  "lab.tricky.ohms-law.build": "The voltmeter joined across the resistor instead of across the cells. Leads to the wrong terminals.",
-  "lab.tricky.ohms-law.measure": "Leaving the key closed between readings. Sliding the jockey along the wire. Reading a meter at an angle.",
-  "lab.tricky.converging-lens.measure": "Taking a blurred image as sharp. Reading a holder’s edge instead of its centre mark.",
-  "lab.tricky.converging-lens.analyse": "1/u and 1/v worked out in the wrong units. The intercept is 1/f, not f.",
-  "lab.tricky.converging-lens-pins.measure": "Stopping before the parallax has gone. Looking from off the axis.",
-  "lab.tricky.converging-lens-pins.analyse": "1/u and 1/v worked out in the wrong units. The intercept is 1/f, not f.",
-  "lab.tricky.method-of-mixtures.measure": "Reading before the highest temperature. Not stirring. The lid left off.",
-  "lab.tricky.method-of-mixtures.analyse": "Heat lost and heat gained not set equal. The calorimeter left out of the sum.",
-  "lab.tricky.method-of-mixtures-solid.measure": "A slow move across. Boiling water carried in. Reading before the highest temperature.",
-  "lab.tricky.method-of-mixtures-solid.analyse": "Heat lost and heat gained not set equal. The calorimeter left out of the sum.",
+  "lab.tricky.simple-pendulum.measure":
+    "Counting “1” as the stopwatch starts: one swing short. Swings wider than 10°. Timing too few swings.",
+  "lab.tricky.simple-pendulum.plot":
+    "Plotting T against l instead of T² against l. Scales that fill less than half the page.",
+  "lab.tricky.ohms-law.build":
+    "The voltmeter joined across the resistor instead of across the cells. Leads to the wrong terminals.",
+  "lab.tricky.ohms-law.measure":
+    "Leaving the key closed between readings. Sliding the jockey along the wire. Reading a meter at an angle.",
+  "lab.tricky.converging-lens.measure":
+    "Taking a blurred image as sharp. Reading a holder’s edge instead of its centre mark.",
+  "lab.tricky.converging-lens.analyse":
+    "1/u and 1/v worked out in the wrong units. The intercept is 1/f, not f.",
+  "lab.tricky.converging-lens-pins.measure":
+    "Stopping before the parallax has gone. Looking from off the axis.",
+  "lab.tricky.converging-lens-pins.analyse":
+    "1/u and 1/v worked out in the wrong units. The intercept is 1/f, not f.",
+  "lab.tricky.method-of-mixtures.measure":
+    "Reading before the highest temperature. Not stirring. The lid left off.",
+  "lab.tricky.method-of-mixtures.analyse":
+    "Heat lost and heat gained not set equal. The calorimeter left out of the sum.",
+  "lab.tricky.method-of-mixtures-solid.measure":
+    "A slow move across. Boiling water carried in. Reading before the highest temperature.",
+  "lab.tricky.method-of-mixtures-solid.analyse":
+    "Heat lost and heat gained not set equal. The calorimeter left out of the sum.",
 } as const;

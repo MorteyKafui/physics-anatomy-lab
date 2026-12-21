@@ -43,7 +43,10 @@ export function stepMarks(labels: BenchLabels, steps: readonly Step[]): StepMark
     word: t("lab.steps.tricky"),
     time: (s) => t("lab.steps.minutes", { n: labels.minutes[s] }),
     said: (s) =>
-      [t("lab.steps.minutesSaid", { n: labels.minutes[s] }), ...(labels.tricky.includes(s) ? [t("lab.steps.tricky").toLowerCase()] : [])].join(", "),
+      [
+        t("lab.steps.minutesSaid", { n: labels.minutes[s] }),
+        ...(labels.tricky.includes(s) ? [t("lab.steps.tricky").toLowerCase()] : []),
+      ].join(", "),
     total: t("lab.steps.total", { n: total }),
   };
 }
@@ -188,7 +191,10 @@ function Row({
   const right = tone === "right";
   return (
     <span
-      className={cn("grid grid-cols-[20px_minmax(0,1fr)] gap-x-2 gap-y-0.5 px-3 py-2", !right && "border-t border-border")}
+      className={cn(
+        "grid grid-cols-[20px_minmax(0,1fr)] gap-x-2 gap-y-0.5 px-3 py-2",
+        !right && "border-t border-border",
+      )}
     >
       <span
         aria-hidden
