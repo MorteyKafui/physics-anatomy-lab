@@ -19,7 +19,14 @@
     "./step-frames-lens": "./src/step-frames-lens.ts",
     "./step-frames-pins": "./src/step-frames-pins.ts",
     "./step-frames-water": "./src/step-frames-water.ts",
-    "./step-frames-solid": "./src/step-frames-solid.ts"
+    "./step-frames-solid": "./src/step-frames-solid.ts",
+    "./lesson": "./src/lesson.ts",
+    "./lesson-pendulum": "./src/lesson-pendulum.ts",
+    "./lesson-ohms-law": "./src/lesson-ohms-law.ts",
+    "./lesson-lens": "./src/lesson-lens.ts",
+    "./lesson-pins": "./src/lesson-pins.ts",
+    "./lesson-water": "./src/lesson-water.ts",
+    "./lesson-solid": "./src/lesson-solid.ts"
   },
   "scripts": {
     "lint": "eslint .",

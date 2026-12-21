@@ -14,6 +14,7 @@ import { enGBMixturesShelf } from "../src/mixtures-shelf";
 import { enGBOhmsLaw } from "../src/ohms-law";
 import { enGBOhmsLawPages } from "../src/ohms-law-pages";
 import { enGBLanding } from "../src/landing";
+import { enGBLesson } from "../src/lesson";
 
 describe("t", () => {
   test("fills placeholders", () => {
@@ -57,6 +58,7 @@ describe("the en-GB messages", () => {
     ...Object.entries(enGBMixturesDrill),
     ...Object.entries(enGBMethodOfMixturesLater),
     ...Object.entries(enGBMethodOfMixturesSolidLater),
+    ...Object.entries(enGBLesson),
   ];
 
   test("an experiment's own file repeats no shared key", () => {
