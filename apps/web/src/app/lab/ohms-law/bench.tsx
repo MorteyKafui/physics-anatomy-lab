@@ -200,7 +200,7 @@ export function OhmsLawBenchStage({
             onChange={(e) =>
               scroller.current?.scrollTo({ left: Number(e.target.value), behavior: "smooth" })
             }
-            className="min-w-0 flex-1 accent-[var(--pa-accent)]"
+            className="h-6 min-w-0 flex-1 accent-[var(--pa-accent)]"
           />
         </label>
       )}

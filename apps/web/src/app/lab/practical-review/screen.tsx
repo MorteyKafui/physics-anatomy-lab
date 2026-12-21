@@ -11,6 +11,7 @@ import {
   STEPS,
   type Attempt,
   type Command,
+  type Json,
   type LabEvent,
   type NewEvent,
   type Step,
@@ -27,6 +28,7 @@ import { shownSteps, stepPlace } from "../lab-steps";
 import { redoableSteps } from "../run-review";
 import { appendTo, currentRunId, listRuns, startRun } from "../use-attempt";
 import { REVIEW_SOURCES, type ReviewResult } from "./sources";
+import { WatchPair, type WatchFor } from "./watch";
 
 const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
 const stepName = (s: Step) => msg(`lab.steps.${s}`);
@@ -59,6 +61,8 @@ interface Run {
   mistakes: Mistake[];
   feedbackRead: boolean;
   analysed: boolean;
+  /** The run's readings as recorded, for Watch both's pictures. */
+  readings: readonly { id: string; data: Json }[];
 }
 
 /** Every mistake once: the coach's history first (it knows the step), then what is still there. */
@@ -94,6 +98,7 @@ function runOf(experiment: string, attempt: Attempt, events: LabEvent[], n: numb
     results,
     mistakes: mistakesOf(attempt, events, findings),
     feedbackRead: state.feedbackRead,
+    readings: state.readings,
     analysed: state.completed.includes("analyse"),
   };
 }
@@ -101,10 +106,17 @@ function runOf(experiment: string, attempt: Attempt, events: LabEvent[], n: numb
 export function PracticalReviewScreen({
   experiment,
   practical,
+  watch,
 }: {
   experiment: string;
   practical: string;
+  /** This practical's Watch both pictures (watch-<practical>.tsx), where it has them. */
+  watch?: WatchFor;
 }) {
+  const [watching, setWatching] = useState<{
+    title: string;
+    pair: NonNullable<ReturnType<WatchFor>>;
+  }>();
   const router = useRouter();
   const [runs, setRuns] = useState<Run[]>();
   const [chosen, setChosen] = useState<string>();
@@ -252,16 +264,29 @@ export function PracticalReviewScreen({
                     {t("review.any.effectLabel")}:{" "}
                     {m.stillIn ? msg(`review.any.effect.${m.skill}`) : t("review.any.effect.none")}
                   </span>
-                  {m.stillIn && from && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="self-start"
-                      onClick={() => void redo(from)}
-                    >
-                      {t("review.redo", { step: stepName(from) })}
-                    </Button>
-                  )}
+                  <div className="flex flex-wrap gap-2">
+                    {m.stillIn && from && (
+                      <Button variant="outline" size="sm" onClick={() => void redo(from)}>
+                        {t("review.redo", { step: stepName(from) })}
+                      </Button>
+                    )}
+                    {m.stillIn &&
+                      (() => {
+                        const pair = watch?.(m, run.readings);
+                        // A mistake the bench cannot show gets no button, never a placeholder.
+                        return pair ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() =>
+                              setWatching({ title: msg(`${m.key}.title`, m.params), pair })
+                            }
+                          >
+                            {t("review.any.watch")}
+                          </Button>
+                        ) : null;
+                      })()}
+                  </div>
                 </li>
               );
             })}
@@ -283,6 +308,14 @@ export function PracticalReviewScreen({
         </div>
       </section>
 
+      {watching && (
+        <WatchPair
+          open
+          onOpenChange={(open) => !open && setWatching(undefined)}
+          title={watching.title}
+          pair={watching.pair}
+        />
+      )}
       {toast && (
         <div
           role="status"

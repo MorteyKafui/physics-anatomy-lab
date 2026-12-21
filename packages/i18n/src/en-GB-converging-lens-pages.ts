@@ -454,4 +454,22 @@ export const enGBConvergingLensPages = {
     "Move your head from side to side, and move the search pin until its tip and the image's tip move together; then read it.",
   "experiments.converging-lens-pins.check.result":
     "From your line: f = {f} cm, the slope. Lab data is not marked.",
+  // Watch both in Review (FixExperiment board): the student's way beside the right way.
+  "experiments.converging-lens.watch.edge.yours":
+    "Read at the holders' far edges: each distance comes out {cm} cm too long.",
+  "experiments.converging-lens.watch.edge.right": "Read at each holder's centre mark.",
+  "experiments.converging-lens.watch.axis.yours":
+    "The gauze {mm} mm off the lens's axis: the image sits off the screen's centre.",
+  "experiments.converging-lens.watch.axis.right":
+    "Gauze and lens on one axis: the image is centred.",
+  "experiments.converging-lens.watch.blur.yours":
+    "The screen {cm} cm from the sharpest place: the image is still a little blurred.",
+  "experiments.converging-lens.watch.blur.right": "The screen at the sharpest place.",
+  "experiments.converging-lens-pins.watch.edge.yours":
+    "Read at the holders' edges: each distance comes out {cm} cm out.",
+  "experiments.converging-lens-pins.watch.edge.right": "Read at each holder's centre mark.",
+  "experiments.converging-lens-pins.watch.parallax.yours":
+    "The search pin left {cm} cm past the image: the parallax is still there.",
+  "experiments.converging-lens-pins.watch.parallax.right":
+    "The search pin at the image: pin and image move together as you move your head.",
 } as const;
