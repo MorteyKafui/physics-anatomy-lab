@@ -1023,6 +1023,8 @@ export function ConvergingLensPinsScreen() {
     <LabFrame
       lesson={PINS_LESSON}
       live={liveReadings(PINS_LIVE, state.readings)}
+      // x as the holders stand on the rule now, cm: amber in the first tile until it is measured.
+      liveSetting={x * 100}
       snapshot={snaps.snapshot}
       snapshotsTaken={snaps.taken}
       experimentId={E.id}
