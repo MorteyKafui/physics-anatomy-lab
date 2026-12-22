@@ -53,7 +53,7 @@ export const enGBMethodOfMixtures = {
     "Put 1/T along the bottom and V up the side, with room below zero for V: the line goes on to meet the V axis there. Draw the best straight line through your points, carry it back to the V axis, and draw a large triangle on it to find its slope.",
   "experiments.method-of-mixtures.analyse.title": "Find W from where the line meets the V axis",
   "experiments.method-of-mixtures.analyse.why":
-    "V = 50 (65 − θ₀) ⁄ T − (50 + W). Where 1/T = 0, V = −(50 + W), so the calorimeter's water equivalent W is minus the intercept, less the 50 cm³ of hot water.",
+    "V = 50 ({hotAt} − θ₀) ⁄ T − (50 + W). Where 1/T = 0, V = −(50 + W), so the calorimeter's water equivalent W is minus the intercept, less the 50 cm³ of hot water.",
   "experiments.method-of-mixtures.analyse.slopeLead":
     "slope = CB ⁄ AC = {rise} {yu} ⁄ {run} {xu} =",
   "experiments.method-of-mixtures.analyse.interceptLead":
@@ -84,7 +84,7 @@ export const enGBMethodOfMixtures = {
   "experiments.method-of-mixtures.explain.W":
     "the calorimeter's water equivalent · cm³ · from the graph",
   "experiments.method-of-mixtures.explain.graph":
-    "With the room at θ₀, 50 (65 − θ₀ − T) = (V + W) T, so V = 50 (65 − θ₀) ⁄ T − (50 + W). V against 1/T is a straight line, and where it meets the V axis, V = −(50 + W).",
+    "With the room at θ₀, 50 ({hotAt} − θ₀ − T) = (V + W) T, so V = 50 ({hotAt} − θ₀) ⁄ T − (50 + W). V against 1/T is a straight line, and where it meets the V axis, V = −(50 + W).",
   "experiments.method-of-mixtures.tips.title": "Precautions examiners look for",
   "experiments.method-of-mixtures.tips.1":
     "I read the measuring cylinder with my eye level with the bottom of the meniscus.",
@@ -111,7 +111,7 @@ export const enGBMethodOfMixtures = {
     "Measure 50 cm³ of water in the cylinder and pour it into the beaker to heat.",
   "experiments.method-of-mixtures.next.lid": "Put the lid on the calorimeter.",
   "experiments.method-of-mixtures.next.stir": "Start stirring, and keep stirring.",
-  "experiments.method-of-mixtures.next.heat": "Heat the beaker's water to 65 °C.",
+  "experiments.method-of-mixtures.next.heat": "Heat the beaker's water to {hotAt} °C.",
   "experiments.method-of-mixtures.next.pour": "Pour the hot water in at once, before it cools.",
   "experiments.method-of-mixtures.next.wait":
     "Watch the thermometer: it is still rising. It will stop at about {temperature} °C, {seconds} s after the pour.",

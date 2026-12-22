@@ -42,8 +42,10 @@ apps is rebuilt from its mockup: same layout, copy, colours, spacing, states and
 | Fix the experiment                 | `FixExperiment.dc.html`      | approved 2026-12-17    | every practical: Fix the experiment, Review, What if        |
 | Live tiles and What changed        | `LiveTiles.dc.html`          | approved 2026-12-17    | every practical: reading tiles, What changed in the coach   |
 | The view follows the step          | `StepCamera.dc.html`         | approved 2026-12-17    | every practical: framed bench per step, Replay, keys        |
+| Lesson details and the loader      | `LessonDetails.dc.html`      | approved 2026-12-18    | every practical and `/experiments/<id>`; `LogoLoader`       |
 | Right and wrong, Tricky steps      | `GoodBadLabels.dc.html`      | approved 2026-12-18    | every practical: labels at Measure, Tricky, step times      |
 | Revision sheet                     | `RevisionSheet.dc.html`      | approved 2026-12-18    | every practical: a fourth print sheet, PDF and offline pack |
+| Where the model breaks             | `ModelBreaks.dc.html`        | approved 2026-12-21    | every simulation: formula against full model, two lists     |
 
 The lab overhaul boards have desktop and phone screenshots in `screens/lab-overhaul/`. Their
 apparatus is drawn with the Anatomy kit, and their example readings come from the Ohm's law
@@ -65,6 +67,10 @@ with the lab's own benches; its frames are boxes round the parts that `packages/
 The revision sheet board has desktop and phone screenshots in `screens/revision-sheet/`, with the
 lab's own benches and graphs; its numbers come from `packages/physics` (pendulum and terminal p.d.),
 and its "If you see this" rows replay each Fix the experiment mistake.
+
+The Where the model breaks board has desktop and phone screenshots in `screens/model-breaks/`,
+with the simulations' own live Anatomy figures; its numbers come from `packages/physics`
+(sonometer, resonance tube and Helmholtz, with the new models the build adds).
 
 The `.dc.html` files are the source: open them on the canvas to see every state and interaction.
 The screenshots were taken without web fonts, so type looks slightly different; the canvas is

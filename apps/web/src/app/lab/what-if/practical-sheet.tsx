@@ -7,17 +7,13 @@ import { whatIfModelFor, type WhatIfQuantity, type WhatIfSet } from "@pa/experim
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/what-if";
 import { cn } from "@pa/ui";
+import { Button } from "@pa/ui/components/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@pa/ui/components/sheet";
 import { useState } from "react";
 
-/** The two lens practicals share their words. */
-const GROUP: Record<string, string> = {
-  "ohms-law": "ohms-law",
-  "converging-lens": "lens",
-  "converging-lens-pins": "lens",
-  "method-of-mixtures": "water",
-  "method-of-mixtures-solid": "solid",
-};
+import { startWhatIf } from "../use-attempt";
+import { controlText, whatIfGroup } from "./control-text";
+import { practicalWhatIfStart } from "./starts";
 
 const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
 const shown = (q: WhatIfQuantity) =>
@@ -35,7 +31,8 @@ export function PracticalWhatIf({
   const model = whatIfModelFor(experiment);
   const [set, setSet] = useState<WhatIfSet>(() => model?.asSet ?? {});
   if (!model) return null;
-  const g = GROUP[experiment] ?? experiment;
+  const g = whatIfGroup(experiment);
+  const start = practicalWhatIfStart(experiment, set);
   const base = model.predict(model.asSet);
   const yours = model.predict(set);
   const change = (id: string, value: number) => setSet((s) => ({ ...s, [id]: value }));
@@ -52,10 +49,10 @@ export function PracticalWhatIf({
           </SheetDescription>
 
           {model.controls.map((c) => {
-            const label = msg(`whatIf.${g}.control.${c.id}`);
+            const { label, value: textOf } = controlText(experiment, c);
             const value = set[c.id]!;
             if (c.kind === "slider") {
-              const text = `${value.toFixed(c.digits)} ${c.unit}`;
+              const text = textOf(value);
               return (
                 <label key={c.id} className="flex flex-col gap-1.5 text-sm text-soft">
                   <span className="flex justify-between">
@@ -93,7 +90,7 @@ export function PracticalWhatIf({
                           : "border-border hover:bg-muted",
                       )}
                     >
-                      {msg(`whatIf.${g}.option.${c.id}.${o.id}`)}
+                      {textOf(o.value)}
                     </button>
                   ))}
                 </div>
@@ -128,6 +125,18 @@ export function PracticalWhatIf({
               </p>
             ))}
             <p className="text-xs text-muted-foreground">{msg(`whatIf.${g}.model`)}</p>
+            {start && (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <Button
+                  onClick={() =>
+                    void startWhatIf(experiment, start).then(() => window.location.reload())
+                  }
+                >
+                  {t("lab.whatIf.bench")}
+                </Button>
+                <span className="text-xs text-muted-foreground">{t("lab.whatIf.benchNote")}</span>
+              </div>
+            )}
           </section>
         </div>
       </SheetContent>

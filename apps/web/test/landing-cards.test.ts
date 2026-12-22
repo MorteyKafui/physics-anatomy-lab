@@ -16,6 +16,7 @@ import {
   solidPeak,
   solidWorld,
   trueReadings,
+  labSolidWorld,
 } from "@pa/experiments";
 import { imageDistance } from "@pa/physics";
 
@@ -88,7 +89,7 @@ describe("the hero bench's two pins and hot solid readings come from the lab's m
   test("a hot solid: the highest temperature for each metal, and the seeded bench's badge", () => {
     expect(data.solid.rows).toHaveLength(hotSolid.metals.length);
     hotSolid.metals.forEach((metal, i) => {
-      const peak = solidPeak(correctSolidBench({ metal })).temperature;
+      const peak = solidPeak(correctSolidBench(labSolidWorld(metal))).temperature;
       expect(data.solid.rows[i]![1]).toBe(`θ ${peak.toFixed(1)} °C`);
     });
     const seeded = solidPeak(correctSolidBench(solidWorld(CARD_SEED))).temperature;

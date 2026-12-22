@@ -15,10 +15,16 @@ export function NumberField<S>({
   control,
   state,
   onChange,
+  walk = false,
 }: {
   control: NumberControl<S>;
   state: S;
   onChange: (next: S) => void;
+  /**
+   * On "Where the model breaks": no large step's buttons (Shift with an arrow key still takes it),
+   * and the small step's have names of their own, apart from the bench's controls.
+   */
+  walk?: boolean;
 }) {
   const id = useId();
   const { spec, unit, unitName, label } = control;
@@ -33,20 +39,22 @@ export function NumberField<S>({
   };
   const go = (next: number) => onChange(control.set(state, next));
   // The large step's buttons show their step ("−1", "+5"), so what they say is what they do.
-  const steps: [number, string][] = [
-    [-spec.coarse, `−${spec.coarse}`],
-    [-spec.fine, "−"],
-  ];
-  const ups: [number, string][] = [
-    [spec.fine, "+"],
-    [spec.coarse, `+${spec.coarse}`],
-  ];
+  const steps: [number, string][] = [[-spec.fine, "−"]];
+  const ups: [number, string][] = [[spec.fine, "+"]];
+  if (!walk) {
+    steps.unshift([-spec.coarse, `−${spec.coarse}`]);
+    ups.push([spec.coarse, `+${spec.coarse}`]);
+  }
+  const stepName = (delta: number) => {
+    if (walk) return delta < 0 ? "sim.walk.less" : "sim.walk.more";
+    return delta < 0 ? "sim.less" : "sim.more";
+  };
   const stepButton = ([delta, text]: [number, string]) => (
     <button
       key={text}
       type="button"
       className="sim-step"
-      aria-label={t(delta < 0 ? "sim.less" : "sim.more", {
+      aria-label={t(stepName(delta), {
         step: String(Math.abs(delta)),
         unit,
       })}

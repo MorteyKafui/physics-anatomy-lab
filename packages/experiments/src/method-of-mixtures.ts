@@ -19,6 +19,8 @@ import {
   WATER_SPECIFIC_HEAT_CAPACITY,
 } from "@pa/physics";
 
+import { scenarioFor } from "./what-if-scenario";
+
 /**
  * The method of mixtures with water at two temperatures (Experiment 62), as approved in
  * docs/content/method-of-mixtures-brief.md (decisions 1 to 5): 50 cm³ of water at 65 °C poured
@@ -81,7 +83,22 @@ export interface MixturesBench {
   stirring: boolean;
   /** How long after reaching 65 °C the hot water was poured in, s; null until poured. */
   pouredAfter: number | null;
+  /** A what-if run's room and hot water, °C; absent, the lab's own. */
+  env?: MixturesEnv;
 }
+
+/** The room (and the tap water) and the hot water as it reaches its temperature, °C. */
+export interface MixturesEnv {
+  room: number;
+  hot: number;
+}
+
+/** What a what-if run may change on this bench: the What if controls' ids (what-if.ts). */
+export const WATER_SCENARIO = ["V", "hot", "room"] as const;
+
+/** The bench's room and hot water: a what-if run's, or the lab's (decision 2). */
+export const envOf = (b: Pick<MixturesBench, "env">): MixturesEnv =>
+  b.env ?? { room: methodOfMixtures.room, hot: methodOfMixtures.hot.temperature };
 
 export const MIXTURES_BENCH_START: MixturesBench = {
   cold: null,
@@ -102,14 +119,13 @@ export function filledVolume(to: number, viewAngleDeg = 0): number {
 }
 
 /** The hot water's temperature as it goes in: it cools in the open beaker while it waits, °C. */
-export function hotAtPour(after: number): number {
-  const m = methodOfMixtures;
-  return newtonCooling(m.hot.temperature, m.room, m.loss.beaker, after);
+export function hotAtPour(after: number, env: MixturesEnv = envOf({})): number {
+  return newtonCooling(env.hot, env.room, methodOfMixtures.loss.beaker, after);
 }
 
 /** The heat model's calorimeter for this bench, once both waters are measured. */
 export function mixturesCalorimeter(
-  bench: Pick<MixturesBench, "cold" | "hot" | "covered" | "stirring">,
+  bench: Pick<MixturesBench, "cold" | "hot" | "covered" | "stirring" | "env">,
   pouredAfter = 0,
 ): Calorimeter & { hot: Body } {
   const m = methodOfMixtures;
@@ -119,10 +135,11 @@ export function mixturesCalorimeter(
     specificHeatCapacity: WATER_SPECIFIC_HEAT_CAPACITY,
     temperature,
   });
+  const env = envOf(bench);
   return {
-    hot: water(bench.hot, hotAtPour(pouredAfter)),
-    cold: [water(bench.cold, m.room), { ...m.calorimeter, temperature: m.room }],
-    room: m.room,
+    hot: water(bench.hot, hotAtPour(pouredAfter, env)),
+    cold: [water(bench.cold, env.room), { ...m.calorimeter, temperature: env.room }],
+    room: env.room,
     loss: bench.covered ? m.loss.covered : m.loss.uncovered,
     mixing: bench.stirring ? m.mixing.stirred : m.mixing.unstirred,
     lag: m.lag,
@@ -131,7 +148,7 @@ export function mixturesCalorimeter(
 
 /** What the thermometer truly shows t s after the pour; before it, the cold water's temperature. */
 export function thermometerTruth(bench: MixturesBench, t: number): number {
-  if (bench.pouredAfter === null) return methodOfMixtures.room;
+  if (bench.pouredAfter === null) return envOf(bench).room;
   return calorimeterAt(mixturesCalorimeter(bench, bench.pouredAfter), t).thermometer;
 }
 
@@ -145,12 +162,12 @@ export function mixturesAt(
   t: number,
 ): { thermometer: number; layered: number } {
   if (bench.pouredAfter === null || bench.cold === null || bench.hot === null)
-    return { thermometer: methodOfMixtures.room, layered: 0 };
+    return { thermometer: envOf(bench).room, layered: 0 };
   const c = mixturesCalorimeter(bench, bench.pouredAfter);
   const s = calorimeterAt(c, t);
   return {
     thermometer: s.thermometer,
-    layered: (s.hot - s.cold) / (c.hot.temperature - methodOfMixtures.room),
+    layered: (s.hot - s.cold) / (c.hot.temperature - envOf(bench).room),
   };
 }
 
@@ -277,6 +294,9 @@ function commandOf(e: LabEvent): MixturesCommand | undefined {
 export const mixturesProjection: Projection<MixturesBench> = {
   initial: initialMixturesBench,
   apply(b, e) {
+    // A what-if run (what-if-scenario.ts): the room and the hot water its scenario chose.
+    const scenario = scenarioFor(e, methodOfMixtures.id, WATER_SCENARIO);
+    if (scenario) return { ...b, env: { room: scenario.room!, hot: scenario.hot! } };
     const command = commandOf(e);
     if (!command || !decideMixtures(b, command).ok) return b;
     switch (command.type) {
@@ -295,7 +315,12 @@ export const mixturesProjection: Projection<MixturesBench> = {
         return { ...b, pouredAfter: command.after };
       case "empty":
         // The lid and the stirrer stay as they were; the waters go.
-        return { ...MIXTURES_BENCH_START, covered: b.covered, stirring: b.stirring };
+        return {
+          ...MIXTURES_BENCH_START,
+          covered: b.covered,
+          stirring: b.stirring,
+          ...(b.env ? { env: b.env } : {}),
+        };
     }
   },
 };
@@ -321,6 +346,9 @@ export interface MixturesReading {
   coldAngle: number;
   hotAngle: number;
   thermometerAngle: number;
+  /** The room and the hot water the run truly had, °C: the lab's, or a what-if run's. */
+  room: number;
+  hotTemperature: number;
 }
 
 /**
@@ -345,6 +373,8 @@ export function mixturesReadingData(
     coldAngle: b.coldAngle,
     hotAngle: b.hotAngle,
     thermometerAngle: read.thermometerAngle ?? 0,
+    room: envOf(b).room,
+    hotTemperature: envOf(b).hot,
   };
 }
 
@@ -380,6 +410,10 @@ export function asMixturesReading(r: { id: string; data: Json }): MixturesReadin
     coldAngle: n("coldAngle"),
     hotAngle: n("hotAngle"),
     thermometerAngle: n("thermometerAngle"),
+    // Readings from before what-if runs had neither: the lab's own.
+    room: typeof d.room === "number" ? d.room : methodOfMixtures.room,
+    hotTemperature:
+      typeof d.hotTemperature === "number" ? d.hotTemperature : methodOfMixtures.hot.temperature,
   };
 }
 
@@ -396,6 +430,7 @@ const benchOf = (r: MixturesReading): MixturesBench => ({
   covered: r.covered,
   stirring: r.stirring,
   pouredAfter: r.pouredAfter,
+  env: { room: r.room, hot: r.hotTemperature },
 });
 
 /** The highest the thermometer shows for a run, °C. */

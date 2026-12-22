@@ -185,7 +185,7 @@ test.describe("the benchmark phone, emulated", () => {
     expect(flask).toBeLessThanOrEqual((200 + 200) * KB);
   });
 
-  test("the offline pack, everything the service worker keeps, is 3.5 MB or less compressed", async ({
+  test("the offline pack, everything the service worker keeps, is 4 MB or less compressed", async ({
     request,
   }, info) => {
     const sw = await (await request.get(`${WEB}/sw.js`)).text();
@@ -198,8 +198,8 @@ test.describe("the benchmark phone, emulated", () => {
       type: "offline pack",
       description: `${urls.length} files, ${(compressed / MB).toFixed(2)} MB compressed`,
     });
-    // 3.5 MB for the whole site (ADR 0052, up from 3.25 MB in ADR 0051).
-    expect(compressed).toBeLessThanOrEqual(3.5 * MB);
+    // 4 MB for the whole site (ADR 0054, up from 3.5 MB in ADR 0052).
+    expect(compressed).toBeLessThanOrEqual(4 * MB);
   });
 
   test("the bob swings at 30 fps or more, answers a tap within 200 ms, and stays under 150 MB", async ({

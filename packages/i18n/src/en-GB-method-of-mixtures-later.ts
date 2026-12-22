@@ -6,10 +6,10 @@
 export const enGBMethodOfMixturesLater = {
   "experiments.method-of-mixtures.measure.title": "Read the highest temperature",
   "experiments.method-of-mixtures.measure.why":
-    "Heat the beaker to 65 °C and pour it in at once. Stir all the time and watch the thermometer: it rises quickly, stops, then falls slowly as the mixture loses heat to the room. Read it when it stops rising.",
-  "experiments.method-of-mixtures.measure.heat": "Heat the beaker to 65 °C",
+    "Heat the beaker to {hotAt} °C and pour it in at once. Stir all the time and watch the thermometer: it rises quickly, stops, then falls slowly as the mixture loses heat to the room. Read it when it stops rising.",
+  "experiments.method-of-mixtures.measure.heat": "Heat the beaker to {hotAt} °C",
   "experiments.method-of-mixtures.measure.heated":
-    "The water in the beaker is at 65 °C. Pour it in now: it cools while it waits.",
+    "The water in the beaker is at {hotAt} °C. Pour it in now: it cools while it waits.",
   "experiments.method-of-mixtures.measure.pour": "Pour the hot water in",
   "experiments.method-of-mixtures.measure.stir": "Stir",
   "experiments.method-of-mixtures.measure.stirring": "Stirring",
@@ -48,7 +48,7 @@ export const enGBMethodOfMixturesLater = {
   "experiments.method-of-mixtures.measure.step1":
     "{v} cm³ of cold water in the calorimeter, at {start} °C",
   "experiments.method-of-mixtures.measure.step2":
-    "Pour in the {hot} cm³ of hot water at 65.0 °C, and stir",
+    "Pour in the {hot} cm³ of hot water at {hotAt} °C, and stir",
   "experiments.method-of-mixtures.measure.step3":
     "Read the highest temperature the thermometer reaches",
   "experiments.method-of-mixtures.measure.V": "V",
@@ -76,9 +76,9 @@ export const enGBMethodOfMixturesLater = {
     "Put the lid on as soon as the hot water is in, and stir through the hole in it.",
   "findings.mixtures.slowPour.title": "The hot water waited before it was poured",
   "findings.mixtures.slowPour.detail":
-    "In {count} reading(s) the hot water stood in the beaker for up to {seconds} s, so it went in at {hot} °C, not 65 °C. The highest reading is {celsius} °C lower than with the water poured at once.",
+    "In {count} reading(s) the hot water stood in the beaker for up to {seconds} s, so it had cooled to {hot} °C when it went in. The highest reading is {celsius} °C lower than with the water poured at once.",
   "findings.mixtures.slowPour.demonstrate":
-    "Have the calorimeter ready, then pour the hot water in quickly the moment it reaches 65 °C.",
+    "Have the calorimeter ready, then pour the hot water in quickly the moment it is hot enough.",
   "findings.mixtures.thermometerAtAngle.title": "The thermometer was read at an angle",
   "findings.mixtures.thermometerAtAngle.detail":
     "You read the thermometer {angle}° off square-on. The mercury sits behind the scale, so the reading is out by {celsius} °C.",

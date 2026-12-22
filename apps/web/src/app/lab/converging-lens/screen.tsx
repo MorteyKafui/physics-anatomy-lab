@@ -80,6 +80,7 @@ import {
   TableBuilder,
 } from "../lazy-panels";
 import { LabFrame, spokenStepFor } from "../lab-frame";
+import { nextStepOf } from "../lab-steps";
 import { CheckItem } from "../parts";
 import {
   LENS_APPARATUS,
@@ -240,7 +241,7 @@ export function ConvergingLensScreen() {
 
   const state = handle.state;
   const stepIndex = STEPS.indexOf(state.step);
-  const next = STEPS[stepIndex + 1];
+  const next = nextStepOf(handle.attempt.mode, state.step);
   const world = bench.world;
   const coachOn = coachIsOn(state);
 
