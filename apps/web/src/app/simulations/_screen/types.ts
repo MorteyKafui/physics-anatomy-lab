@@ -2,6 +2,7 @@ import type { SimSounds } from "@pa/audio";
 import type { ReactNode } from "react";
 
 import type { NumberSpec, Prompt } from "./logic";
+import type { Walk } from "./walk";
 
 /**
  * One simulation, as the shared screen (design/mockups/Simulation.dc.html) needs it: its figure,
@@ -127,6 +128,8 @@ export interface Simulation<S> {
   readonly readings: (s: S) => readonly Reading[];
   readonly graph: (s: S) => Graph;
   readonly prompts: readonly TryThis<S>[];
+  /** "Where the model breaks": every simulation has one, in its own walk.ts. */
+  readonly walk: Walk<S>;
   readonly why: string;
   /** A line beside the time controls. */
   readonly timeNote: string;

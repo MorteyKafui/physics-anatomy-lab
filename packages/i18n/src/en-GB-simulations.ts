@@ -51,6 +51,34 @@ export const enGBSimulations = {
   "sim.try.note": "Each one checks itself when you get there, and says why. Nothing is marked.",
   "sim.try.found": "You found it.",
   "sim.try.open": "Not yet",
+  "sim.unit.mm": "mm",
+  "sim.unit.mmName": "millimetres",
+
+  // ---------- where the model breaks (ModelBreaks.dc.html) ----------
+  "sim.walk.title": "Where the model breaks",
+  "sim.walk.less": "Smaller by {step} {unit}",
+  "sim.walk.more": "Larger by {step} {unit}",
+  "sim.walk.gap": "The gap between them",
+  "sim.walk.gapNote": "{percent}% · {n} {steps}",
+  "sim.walk.holds": "Holds",
+  "sim.walk.holdsAll": "Holds all the way, with this set-up",
+  "sim.walk.breaksAll": "Breaks all the way, with this set-up",
+  "sim.walk.breaksPast": "Breaks past {x}",
+  "sim.walk.breaksBelow": "Breaks below {x}",
+  "sim.walk.holdsHere": "The formula holds here.",
+  "sim.walk.holdsWhy": "The gap is smaller than {step}, so no reading could tell the two apart.",
+  "sim.walk.breaksHere": "The formula breaks here.",
+  "sim.walk.breaksWhy": "The gap is {n} times {step}: a careful reading would catch it.",
+  "sim.walk.graph":
+    "The size of the gap between the formula and the full model, against: {label}. The shaded band is the smallest step you can see; the point is at {x}, a gap of {gap}.",
+  "sim.walk.graphY": "size of the gap / {unit}",
+  "sim.walk.band": "In the shaded band, no reading can tell",
+  "sim.walk.new": "New at this size",
+  "sim.walk.newNone": "Nothing yet: at this size the formula is all you need.",
+  "sim.walk.safe": "Still safe to ignore",
+  "sim.walk.safeNone": "Nothing: everything the full model knows about matters here.",
+  "sim.walk.note":
+    "Something matters once it moves the answer by at least {step}. The slider starts from the set-up on the bench; the bench itself does not change.",
   "sim.related": "Do it for real: {name}",
   "sim.small.title": "A bigger screen shows more",
   "sim.small.text":
@@ -216,6 +244,23 @@ export const enGBSimulations = {
   "vs.try.loops": "Find the length where the 256 Hz fork makes the wire vibrate in two loops.",
   "vs.try.loops.why":
     "At l = {l} cm the fork matches the second harmonic: two loops, twice the length of one. The rider sits on the node in the middle, so it stays on.",
+  "vs.walk.lead":
+    "The formula f₁ = v/2l takes the tension as fixed. Swing the wire harder and find where that stops being true.",
+  "vs.walk.label": "How far the wire swings, a",
+  "vs.walk.formula": "The formula, f₁ = v/2l",
+  "vs.walk.full": "The full model, with the wire stretching",
+  "vs.walk.step": "one 1 mm step of the bridge, {f} Hz",
+  "vs.walk.steps": "steps of the bridge",
+  "vs.walk.stretch": "The wire stretches as it swings",
+  "vs.walk.stretch.words": "Tension rises by up to {n} N, so the note rises {f} Hz",
+  "vs.walk.stiff": "The wire resists bending",
+  "vs.walk.stiff.words": "Its stiffness raises the note {f} Hz",
+  "vs.walk.damp": "The swing dies away",
+  "vs.walk.damp.words": "Damping lowers the note {f} Hz",
+  "vs.walk.try":
+    "Swing the wire harder in Where the model breaks. How big a swing before the formula is out by a whole step of the bridge?",
+  "vs.walk.try.why":
+    "The edge is at {x}. Past it, swinging stretches the wire enough to matter: the extra tension sharpens the note.",
   "vs.why":
     "A wave runs along the wire, reflects at each bridge and meets itself. Only waves that fit a whole number of half-wavelengths between the bridges survive: that standing wave is the note you hear. A tighter or lighter wire carries waves faster, so the note goes up.",
   "vs.figure.label":
@@ -284,6 +329,21 @@ export const enGBSimulations = {
     "Find a resonance, then warm the room by 10 °C or more. Where is the same resonance now?",
   "rt.try.warm.why":
     "Sound is faster in warmer air ({v0} m/s, now {v1} m/s), so each wavelength is longer and the resonances move down the tube: L₁ from {a} cm to {b} cm.",
+  "rt.walk.lead":
+    "The formula L₁ = λ/4 − e takes sound in the tube to run at its open-air speed. Narrow the tube and find where that stops being true.",
+  "rt.walk.label": "How wide the tube is, d",
+  "rt.walk.formula": "The formula, L₁ = λ/4 − e",
+  "rt.walk.full": "The full model, with the wall slowing sound",
+  "rt.walk.step": "one 1 mm step of the water level",
+  "rt.walk.steps": "steps of the water",
+  "rt.walk.wall": "Air drags on the tube's wall",
+  "rt.walk.wall.words": "Sound slows {percent}%, so L₁ moves {mm} mm",
+  "rt.walk.cross": "Sound crosses the tube",
+  "rt.walk.cross.words": "Only above {khz} kHz in a tube this wide; the fork is {f} Hz",
+  "rt.walk.try":
+    "Change the tube's width in Where the model breaks. How narrow before the wall slows sound enough to move L₁ by a millimetre?",
+  "rt.walk.try.why":
+    "The edge is at {x}. In a narrower tube the thin layer of air the glass holds back is a big enough share to slow the sound: the wavelength is shorter, and so is L₁.",
   "rt.why":
     "The fork sends sound down the tube. It reflects off the water and meets itself. When the column fits an odd number of quarter wavelengths, with the water a node and an antinode just above the mouth, the reflected wave keeps adding to the fork's: the air column resonates and the sound swells. The antinode sits about 0.6r above the mouth: that is the end correction.",
   "rt.figure.label":
@@ -311,6 +371,23 @@ export const enGBSimulations = {
   "hz.temperature": "Room temperature, θ",
   "hz.play": "Play the note",
   "hz.tune": "Tune to resonance",
+  "hz.walk.lead":
+    "The formula f₀ = (c/2π)√(A/VL′) takes the air in the neck as a solid plug. Change the neck's width and find where that stops being true.",
+  "hz.walk.label": "How wide the neck is, d",
+  "hz.walk.formula": "The formula, f₀ = (c/2π)√(A/VL′)",
+  "hz.walk.full": "The full model, the neck as a short pipe",
+  "hz.walk.step": "one {f} Hz step of the generator's dial",
+  "hz.walk.steps": "steps of the dial",
+  "hz.walk.neck": "The air in the neck squeezes as well as moves",
+  "hz.walk.neck.words": "The neck holds a share of the springy air, which lowers the note {f} Hz",
+  "hz.walk.damp": "The note dies away",
+  "hz.walk.damp.words": "Damping lowers the note {f} Hz",
+  "hz.walk.try":
+    "Narrow the flask's neck in Where the model breaks until the formula holds. Is this flask's own neck narrow enough?",
+  "hz.walk.try.why":
+    "The edge is at {x}, with this water and air. This flask's own neck is {own} cm wide.",
+  "hz.unit.cm": "cm",
+  "hz.unit.cmName": "centimetres",
   "hz.unit.cm3": "cm³",
   "hz.unit.cm3Name": "cubic centimetres",
   "hz.unit.hz": "Hz",

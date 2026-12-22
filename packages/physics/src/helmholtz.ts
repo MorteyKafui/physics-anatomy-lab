@@ -302,3 +302,36 @@ export function waterDepth(flask: HelmholtzFlask, waterVolume: number): number |
   }
   return (lo + hi) / 2;
 }
+
+/**
+ * Where the flask's formula breaks (design/mockups/ModelBreaks.dc.html).
+ *
+ * f₀ = (c / 2π) √(A / V L′) takes the air in the neck as a solid plug: it moves but does not
+ * squeeze. Taken instead as a short pipe of length L′, open at the mouth and loaded by the bulb's
+ * springiness, the neck resonates where
+ *
+ *   k L′ tan(k L′) = A L′ / V,  k = 2πf / c,
+ *
+ * which is the formula when k L′ is small (tan x ≈ x) and lower otherwise, by about A L′ / 6V.
+ * A wide or long neck holds a bigger share of the air, and its springiness counts.
+ */
+export function resonantFrequencyNeckPipe(
+  flask: HelmholtzFlask,
+  state: HelmholtzState,
+): number | null {
+  const c = speedOfSound(state.temperatureC);
+  const A = neckArea(flask);
+  const L = effectiveNeckLength(flask);
+  const V = airVolume(flask, state.waterVolume);
+  if (c === null || A === null || L === null || V === null) return null;
+  const q = (A * L) / V;
+  // x tan x rises from 0 to ∞ on (0, π/2): one root, found by bisection to machine precision.
+  let lo = 0;
+  let hi = Math.PI / 2;
+  for (let i = 0; i < 200 && hi - lo > 1e-15; i++) {
+    const mid = (lo + hi) / 2;
+    if (mid * Math.tan(mid) < q) lo = mid;
+    else hi = mid;
+  }
+  return result((((lo + hi) / 2) * c) / (2 * Math.PI * L));
+}
