@@ -33,6 +33,9 @@ import type { TourStop } from "@pa/ui/components/tour";
 import { useDeviceFlag } from "./drills/use-device-flag";
 import {
   ExamBar,
+  LessonButton,
+  LessonPanel,
+  LessonTicked,
   LiveTileRow,
   PracticalWhatIf,
   ScenarioBar,
@@ -48,8 +51,10 @@ import type { LiveReadings } from "@pa/experiments/live-tiles";
 import type { BenchLabels } from "@pa/experiments/bench-labels";
 
 import { BenchOverlay } from "./bench-overlay";
+import type { Lesson } from "@pa/experiments/lesson";
 
 import { HelpMenu } from "./help-menu";
+import { lessonProgress, saveDeviceTicks, ticked } from "./lesson-progress";
 import { hasStepTour, loadStepTour } from "./step-tours";
 import { UncertaintySwitch } from "./uncertainty-switch";
 import type { useAudio } from "./use-audio";
@@ -124,6 +129,8 @@ export function LabFrame({
   live,
   liveSetting,
   benchLabels,
+  lesson,
+  lessonParams,
 }: {
   experimentId: string;
   handle: AttemptHandle;
@@ -172,6 +179,10 @@ export function LabFrame({
    * board): @pa/experiments/bench-labels-<practical>, loaded after the bench.
    */
   benchLabels?: () => Promise<BenchLabels>;
+  /** The practical's goals, difficulty and time (LessonDetails board), from its lesson module. */
+  lesson?: Lesson;
+  /** The practical's own numbers in its goals' words, such as the pendulum's swings. */
+  lessonParams?: Record<string, string | number>;
 }) {
   const router = useRouter();
   const state = handle.state;
@@ -207,6 +218,57 @@ export function LabFrame({
     [handle, router, experimentId],
   );
   const examNow = examMode ? exam : EMPTY_EXAM;
+
+  // The lesson details (LessonDetails board): each goal ticks itself when its step is finished
+  // with no mistake for its skill left open, worked out from the attempt's own events. Not in an exam
+  // or a what-if run. The list is open at the start, and folds into its button once Build begins;
+  // the button opens it again.
+  const guided = handle.attempt.mode === "guided";
+  const showLesson = lesson !== undefined && guided;
+  const progress = useMemo(
+    () =>
+      lesson && guided
+        ? lessonProgress(lesson, handle.attempt, handle.events, state.completed)
+        : [],
+    [lesson, guided, handle.attempt, handle.events, state.completed],
+  );
+  const tickedSteps = progress
+    .filter((p) => ticked(p.state))
+    .map((p) => p.goal.step)
+    .join(" ");
+  useEffect(() => {
+    if (progress.length) saveDeviceTicks(experimentId, progress);
+    // Saved when the ticks change, not at every event.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [experimentId, tickedSteps]);
+  // The goal that has just ticked: its tick draws in, and a note says so for a few seconds. It
+  // waits until the next step is on screen, and the list does not open for it: the bench stays put.
+  const [fresh, setFresh] = useState<string>();
+  const [seenTicks, setSeenTicks] = useState(tickedSteps);
+  if (tickedSteps !== seenTicks) {
+    const before = new Set(seenTicks.split(" "));
+    const added = tickedSteps.split(" ").find((s) => s && !before.has(s));
+    if (added !== state.step) {
+      setSeenTicks(tickedSteps);
+      if (added) setFresh(added);
+    }
+  }
+  useEffect(() => {
+    if (!fresh) return;
+    const id = setTimeout(() => setFresh(undefined), 6000);
+    return () => clearTimeout(id);
+  }, [fresh]);
+  const [lessonPick, setLessonPick] = useState<boolean>();
+  const beforeBuild = STEPS.indexOf(state.step) < STEPS.indexOf("build");
+  const lessonOpen = lessonPick ?? beforeBuild;
+  const toggleLesson = useCallback(() => setLessonPick(!lessonOpen), [lessonOpen]);
+  const lessonButton = useMemo(
+    () =>
+      showLesson ? (
+        <LessonButton progress={progress} open={lessonOpen} onToggle={toggleLesson} />
+      ) : undefined,
+    [showLesson, progress, lessonOpen, toggleLesson],
+  );
 
   // The spoken coach: each step's instructions as the student arrives, and on turning sound on.
   const { say, read } = audio;
@@ -455,7 +517,17 @@ export function LabFrame({
             onStepTour={stepTourOn ? openStepTour : undefined}
             onWhatIf={whatIfOpen}
             countAlong={countAlong}
+            lessonButton={lessonButton}
           />
+          {showLesson && lessonOpen && (
+            <LessonPanel
+              experimentId={experimentId}
+              lesson={lesson}
+              progress={progress}
+              {...(lessonParams ? { params: lessonParams } : {})}
+              {...(fresh ? { fresh } : {})}
+            />
+          )}
           {banner ??
             (handle.attempt.mode === "what-if" && (
               <ScenarioBar experiment={experimentId} events={handle.events} />
@@ -658,8 +730,16 @@ export function LabFrame({
               never gets in the way of the bench or the graph sheet. */}
           <div
             role="status"
-            className="pointer-events-none fixed right-4 bottom-24 z-40 md:right-7"
+            data-frame-notes
+            className="pointer-events-none fixed right-4 bottom-24 z-40 flex max-w-[calc(100vw-2rem)] flex-col items-end gap-2 md:right-7"
           >
+            {fresh && (
+              <LessonTicked
+                experimentId={experimentId}
+                step={fresh}
+                {...(lessonParams ? { params: lessonParams } : {})}
+              />
+            )}
             {snapNote && (
               <div className="flex items-center gap-3 bg-foreground px-3.5 py-3 text-sm text-background">
                 <CameraIcon className="size-4" aria-hidden />
@@ -714,6 +794,7 @@ const FrameHeader = memo(function FrameHeader({
   countAlong,
   onTour,
   onStepTour,
+  lessonButton,
 }: {
   experimentId: string;
   handle: AttemptHandle;
@@ -727,6 +808,8 @@ const FrameHeader = memo(function FrameHeader({
   countAlong: boolean;
   onTour: (() => void) | undefined;
   onStepTour: (() => void) | undefined;
+  /** The lesson details' button, which opens the list of goals. */
+  lessonButton: ReactNode;
 }) {
   const state = handle.state;
   const back = shownNeighbour(experimentId, state.step, -1);
@@ -789,6 +872,7 @@ const FrameHeader = memo(function FrameHeader({
         )}
       </div>
       <span className="hidden flex-1 md:block" />
+      {lessonButton}
       <HelpLevelSelect handle={handle} />
       {state.mode !== "exam" && <UncertaintySwitch on={uncertain} onChange={setUncertain} />}
       <SoundMenu audio={audio} countAlong={countAlong} />

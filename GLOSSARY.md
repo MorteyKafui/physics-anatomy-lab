@@ -52,6 +52,9 @@ request that introduces it.
 - **Run.** What the student calls an attempt once they redo one: run 1, run 2. A redo is a new
   attempt with the same seed that keeps the earlier run's work before the step it was redone
   from; the earlier run is never changed. In code, `run.start` marks where a run came from.
+- **Goal.** One of the three or four things a practical says you’ll learn. It ticks itself when the
+  student finishes its step with no mistake for its skill left open; one made and put right first
+  still ticks. Kept on the device only.
 - **Review.** The page after Analyse listing every mistake in a run with what it did to the
   result, with Compare (two runs, or a run and the right way, side by side) and redo from any step.
 - **The right way.** The same bench with every step done correctly, worked out from the physics.

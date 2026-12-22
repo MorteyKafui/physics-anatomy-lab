@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
 import { continueToMeasure, DIAGRAM, serious, wire } from "./ohms-walk";
+import { expectGoalsTicked } from "./lesson";
 import { expectBenchLabels, expectMeasureFramed } from "./step-camera";
 import { firstVisible } from "./first-visible";
 
@@ -182,6 +183,10 @@ test("a beginner on Auto wires, measures and reports Ohm's law using only the co
   await page.goto(`${OHMS}/review`);
   await expect(page.getByRole("heading", { name: "What went wrong in this run" })).toBeVisible();
   await expect(page.locator("main .font-mono.text-xl").first()).not.toHaveText("–");
+  expect(await serious(page)).toEqual([]);
+
+  // Lesson details (LessonDetails board): every goal ticked itself on the way.
+  await expectGoalsTicked(page, "ohms-law", 4, "build");
   expect(await serious(page)).toEqual([]);
 });
 

@@ -192,8 +192,11 @@ export interface AttemptHandle {
   attempt: Attempt;
   state: CoachState;
   events: LabEvent[];
-  /** Ask the step machine; on acceptance its events are saved. Returns the refusal, if any. */
-  dispatch(command: Command): Promise<Refusal | undefined>;
+  /**
+   * Ask the step machine; on acceptance its events are saved. Returns the refusal, if any.
+   * `also` are events to keep with it, in the same save and before its own, even if it refuses.
+   */
+  dispatch(command: Command, also?: readonly NewEvent[]): Promise<Refusal | undefined>;
   /** Save events the coach produced. */
   record(events: readonly NewEvent[]): Promise<void>;
 }
@@ -237,10 +240,13 @@ export function useAttempt(experimentId: string): AttemptHandle | undefined {
       attempt: loaded.attempt,
       state: replay(coachProjection, loaded.attempt, loaded.events),
       events: loaded.events,
-      async dispatch(command: Command) {
+      async dispatch(command: Command, also: readonly NewEvent[] = []) {
         const decision = decide(replay(coachProjection, loaded.attempt, latest.current), command);
-        if (!decision.ok) return decision.reason;
-        await save(decision.events);
+        if (!decision.ok) {
+          await save(also);
+          return decision.reason;
+        }
+        await save([...also, ...decision.events]);
         // Finishing the step before one the lab leaves out goes on past it.
         for (let guard = 0; guard < 2 * STEPS.length; guard++) {
           const news = pastHiddenEvents(loaded.attempt, latest.current);

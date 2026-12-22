@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { LENS, PINS } from "./lens-walk";
 import { serious } from "./ohms-walk";
+import { expectGoalsTicked } from "./lesson";
 import { expectBenchLabels, expectMeasureFramed } from "./step-camera";
 import { firstVisible } from "./first-visible";
 
@@ -178,6 +179,10 @@ async function beginnerRun(
   await page.goto(`${url}/review`);
   await expect(page.getByRole("heading", { name: "What went wrong in this run" })).toBeVisible();
   await expect(page.locator("main .font-mono.text-xl").first()).not.toHaveText("–");
+  expect(await serious(page)).toEqual([]);
+
+  // Lesson details (LessonDetails board): every goal ticked itself on the way.
+  await expectGoalsTicked(page, url.split("/").at(-1)!, url === PINS ? 3 : 4, "measure");
   expect(await serious(page)).toEqual([]);
 }
 

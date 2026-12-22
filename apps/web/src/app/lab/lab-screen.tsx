@@ -71,13 +71,17 @@ import {
   setLength,
   simplePendulum,
   tableForReadings,
+  swingsTimed,
+  type TimedReading,
   type Timing,
   TIMING_RULES,
   waitsFor,
   whatIfStart,
+  WIDE_SWING_DEG,
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { PENDULUM_LIVE } from "@pa/experiments/live-tiles-pendulum";
+import { PENDULUM_LESSON } from "@pa/experiments/lesson-pendulum";
 import { PENDULUM_FRAMES } from "@pa/experiments/step-frames-pendulum";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 import { ANTICIPATED_EVENT, DEFAULT_ENVIRONMENT } from "@pa/instruments";
@@ -122,6 +126,7 @@ import {
 import { flagsFor, useTable } from "./table-builder";
 import { backToPractice, startWhatIf, useAttempt } from "./use-attempt";
 import { LabFrame, spokenStepFor } from "./lab-frame";
+import { aboutLabsDrawing, lessonStep } from "./lesson-progress";
 import { useAudio } from "./use-audio";
 
 import { Clocked, useBenchClock, useClockTime, type BenchClock } from "./use-bench-clock";
@@ -159,6 +164,8 @@ const same = (a: number, b: number) => Math.abs(a - b) < 1e-6;
 const newRowId = () => `row-${globalThis.crypto.randomUUID().slice(0, 8)}`;
 
 /** What the coach says on arriving at a step, and what Read aloud reads. */
+/** The swings to time, for the lesson details' words. */
+const LESSON_PARAMS = { swings: E.swings };
 const stepLine = spokenStepFor("experiments.simple-pendulum", { swings: E.swings });
 const spokenStep = (s: Step) =>
   s === "conclude"
@@ -722,17 +729,32 @@ export function LabScreen() {
   const goOn = () => handle.dispatch({ type: "go-to-step", step: STEPS[stepIndex + 1]! });
   // A what-if stops after Analyse: there is no conclusion or report to write.
   const next = whatIfRun && (after === "conclude" || after === "report") ? undefined : after;
-  const finishStep = async () => {
+  const finishStep = async (
+    open: Parameters<typeof lessonStep>[1] = [],
+    labs: Parameters<typeof lessonStep>[2] = [],
+  ) => {
     // The first time a step is finished, its snapshot goes in the notebook.
     const auto = autoCaption(state.step);
     if (auto && !state.completed.includes(state.step)) await takeSnapshot(auto);
-    await handle.dispatch({ type: "complete-step" });
+    // What the lesson details tick from: the step, and any mistake still open as it is finished.
+    await handle.dispatch({ type: "complete-step" }, [lessonStep(state.step, open, labs)]);
     if (next) await goOn();
     setAdvice([]);
     setHeld(undefined);
     setBuildStatus(undefined);
     setDemoSlot(undefined);
   };
+
+  // A timing mistake is open while a reading that timed fewer than the 20 swings is still in the
+  // table (counted from one, or stopped early), or while the bob is still pulled aside too far.
+  const openTimings = [
+    ...(amplitudeDeg >= WIDE_SWING_DEG ? ["pendulum-wide-swing"] : []),
+    ...state.readings.flatMap((r) => {
+      const timed = r.data as unknown as TimedReading;
+      if (swingsTimed(timed) >= E.swings) return [];
+      return [timed.countedFromOne ? "pendulum-count-from-one" : "pendulum-stopped-early"];
+    }),
+  ].map((rule) => ({ rule, skill: "measurement", severity: "error" }) as const);
 
   const finishBuilding = async () => {
     const signature = JSON.stringify(assembly);
@@ -753,7 +775,7 @@ export function LabScreen() {
         return;
       }
     }
-    await finishStep();
+    await finishStep(findings);
   };
 
   // The graph (step 7): T² against l by default, or any two columns the student picks.
@@ -858,7 +880,7 @@ export function LabScreen() {
       setAdvice(out.advice);
       if (out.advice.length) return;
     }
-    await finishStep();
+    await finishStep(analysisFindings);
   };
 
   const finishPlotting = async () => {
@@ -872,7 +894,7 @@ export function LabScreen() {
     // At Auto the graph was drawn for the student; finishing makes it theirs, so the later
     // steps (and a change of help level) keep it.
     if (graphAssist) await keepDrawnGraph();
-    await finishStep();
+    await finishStep(graphFindings, aboutLabsDrawing(graphFindings, graphShown.drawn));
   };
 
   const keepDrawnGraph = () =>
@@ -901,7 +923,7 @@ export function LabScreen() {
     }
     // At Auto the worked-out cells were filled in for the student; finishing writes them in.
     if (tableAssist) await keepWorkedCells();
-    await finishStep();
+    await finishStep(findings);
   };
 
   const keepWorkedCells = () =>
@@ -1122,6 +1144,8 @@ export function LabScreen() {
     <TooltipProvider>
       <LabFrame
         benchLabels={loadBenchLabels}
+        lesson={PENDULUM_LESSON}
+        lessonParams={LESSON_PARAMS}
         live={liveReadings(PENDULUM_LIVE, state.readings)}
         liveSetting={length * 100}
         experimentId={E.id}
@@ -2006,7 +2030,7 @@ export function LabScreen() {
                 )}
                 <p className="text-xs text-muted-foreground">{t("lab.readout.keys")}</p>
                 {state.readings.length > 0 && !running && (
-                  <Button className="self-start" onClick={() => void finishStep()}>
+                  <Button className="self-start" onClick={() => void finishStep(openTimings)}>
                     {t("lab.steps.finishMeasuring")}
                   </Button>
                 )}

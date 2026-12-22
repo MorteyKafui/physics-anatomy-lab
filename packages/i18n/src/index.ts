@@ -22,6 +22,7 @@ import type { enGBRevision } from "./en-GB-revision";
 import type { enGBCamera } from "./en-GB-camera";
 import type { enGBCameraKeys } from "./en-GB-camera-keys";
 import type { enGBBenchLabels } from "./en-GB-bench-labels";
+import type { enGBLesson } from "./en-GB-lesson";
 import type { enGBLive } from "./en-GB-live";
 import type { enGBSimulations } from "./en-GB-simulations";
 import type { enGBTours } from "./en-GB-tours";
@@ -54,6 +55,7 @@ export type MessageKey =
   | keyof typeof enGBCamera
   | keyof typeof enGBCameraKeys
   | keyof typeof enGBBenchLabels
+  | keyof typeof enGBLesson
   | keyof typeof enGBLanding
   | keyof typeof enGBCatalogue
   | keyof typeof enGBPeople
