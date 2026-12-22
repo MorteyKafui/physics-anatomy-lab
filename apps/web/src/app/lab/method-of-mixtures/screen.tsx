@@ -1164,6 +1164,9 @@ export function MethodOfMixturesScreen() {
   return (
     <LabFrame
       live={liveReadings(WATER_LIVE, state.readings)}
+      // V, the cold water in the calorimeter as the cylinder read it, recorded as a reading records
+      // it. Not the cylinder's dial: between runs it is left at the hot water's volume.
+      {...(coldRead === null ? {} : { liveSetting: Math.round(coldRead) })}
       snapshot={snaps.snapshot}
       snapshotsTaken={snaps.taken}
       experimentId={E.id}
