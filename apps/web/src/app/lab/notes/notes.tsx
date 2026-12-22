@@ -41,15 +41,6 @@ function NoteCard({ note, onGo }: { note: Note; onGo: (step: Step) => void }) {
             ))}
           </ul>
         )}
-        {note.go && (
-          <Button
-            variant="outline"
-            className="mt-1.5 min-h-11 self-start"
-            onClick={() => onGo(note.go!.step)}
-          >
-            {note.go.label}
-          </Button>
-        )}
       </div>
       {note.figure && (
         <p className="font-mono text-[28px] leading-tight tracking-tight tabular-nums lg:text-right">
@@ -58,6 +49,15 @@ function NoteCard({ note, onGo }: { note: Note; onGo: (step: Step) => void }) {
             <span className="block font-sans text-sm tracking-normal text-soft">{note.small}</span>
           )}
         </p>
+      )}
+      {note.go && (
+        <Button
+          variant="outline"
+          className="min-h-11 justify-self-start lg:col-start-1"
+          onClick={() => onGo(note.go!.step)}
+        >
+          {note.go.label}
+        </Button>
       )}
     </section>
   );
@@ -93,7 +93,7 @@ function OwnWords({ handle, conclusion }: { handle: AttemptHandle; conclusion: s
     <section
       data-note="own"
       aria-labelledby="note-own"
-      className="flex max-w-[62ch] flex-col gap-1.5 border-t border-border pt-5"
+      className="flex flex-col gap-1.5 border-t border-border pt-5"
     >
       <h3 id="note-own" className="text-xl leading-snug font-bold">
         {t("notes.own.title")}
@@ -110,7 +110,7 @@ function OwnWords({ handle, conclusion }: { handle: AttemptHandle; conclusion: s
         value={text}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => void save()}
-        className="mt-1.5 w-full resize-y border border-input bg-surface p-3 text-base leading-relaxed text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        className="mt-1.5 field-sizing-content min-h-32 w-full max-w-[62ch] resize-y border border-input bg-surface p-3 text-base leading-relaxed text-foreground focus-visible:outline-2 focus-visible:outline-ring"
       />
       <div className="flex min-h-11 flex-wrap items-center gap-x-4">
         <span role="status" className="text-sm text-soft">

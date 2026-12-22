@@ -29,7 +29,7 @@ export const enGBNotes = {
   "notes.result.outside":
     "Your readings allow about {allowed}%, so something else moved it too. The notes below say what to look at.",
   "notes.result.same":
-    "Your readings allow about {allowed}%, so something moved every reading the same way. That does not show on a graph: look at how you took them, from where you started to where you stopped.",
+    "Your readings allow about {allowed}%, so something moved every reading the same way. That can hide on a graph: look at how you took them, from where you started to where you stopped.",
   "notes.result.run":
     "Your readings allow about {allowed}%, so something more than reading the scales moved it. Doing it again shows whether it was this run.",
   "notes.result.none.title": "No result yet",
@@ -69,9 +69,9 @@ export const enGBNotes = {
     "Take it again, press Fill in my readings in your table, then move its cross on your graph.",
   "notes.fine.title": "Every point sits close to your line",
   "notes.fine.near":
-    "The furthest is at {setting}, less than one small square away. Nothing needs taking again.",
+    "The furthest is at {setting}, less than one small square away. Nothing needs taking again, but you can.",
   "notes.fine.allowed":
-    "The furthest is at {setting}, {n} away. Your readings allow {allowed}, so nothing needs taking again.",
+    "The furthest is at {setting}, {n} away. Your readings allow {allowed}, so nothing needs taking again, but you can.",
   "notes.more.title": "More readings would tell you more",
   "notes.more.text":
     "You have {n}. With three or more, one that is out of line shows itself. Five or more is what an examiner looks for.",
