@@ -163,15 +163,14 @@ test("a part is chosen by pressing it on the bench too", async ({ page }) => {
   );
 });
 
-test("an exam shows the question alone", async ({ page }) => {
+test("an exam has no Introduction: it opens on Build, with the question to hand", async ({
+  page,
+}) => {
   await page.goto(`${WEB}/lab/simple-pendulum/exam`);
   await page.getByRole("button", { name: "Start the clock" }).click();
-  await expect(guide(page)).toHaveAttribute("data-introduction", "exam");
-  await expect(page.getByRole("heading", { name: "How long is a swing?" })).toBeVisible();
-  await expect(page.getByText("Why it matters")).toHaveCount(0);
-  await expect(next(page)).toHaveCount(0);
-  await page.getByRole("button", { name: "Start building" }).click();
-  await expect(page.getByText("Step 2 of 8 · Build")).toBeVisible();
+  await expect(page.getByText("Step 1 of 6 · Build")).toBeAttached();
+  await expect(guide(page)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Question", exact: true })).toBeVisible();
 });
 
 test("a bench where nothing moves is drawn once, not sixty times a second", async ({ page }) => {

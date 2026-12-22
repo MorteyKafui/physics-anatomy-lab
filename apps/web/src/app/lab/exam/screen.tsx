@@ -164,6 +164,7 @@ function Exam({
             window.scrollTo(0, 0);
           }}
           onPractise={(step) => void practise(step)}
+          review={shown === own ? `/lab/${paper.id}/review` : undefined}
         >
           {history}
         </Script>

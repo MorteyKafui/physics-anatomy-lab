@@ -24,7 +24,7 @@ function MarkedPart({ paper, s }: { paper: ExamPaper; s: MarkedSection }) {
     <div className="flex flex-col gap-2.5 border-t border-border pt-4">
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="m-0 text-lg font-bold">{sectionName(s)}</h2>
-        <span className="font-mono text-lg">
+        <span className="font-mono text-lg whitespace-nowrap">
           {s.got} / {s.of}
         </span>
       </div>
@@ -142,6 +142,7 @@ export function Script({
   onMark,
   onAgain,
   onPractise,
+  review,
   children,
 }: {
   paper: ExamPaper;
@@ -149,6 +150,8 @@ export function Script({
   onMark: (question: string, had: boolean) => void;
   onAgain: () => void;
   onPractise: (step?: Step) => void;
+  /** The review of this run, mistake by mistake, where it is the run the lab has open. */
+  review: string | undefined;
   children: ReactNode;
 }) {
   const { marked, used, partB, texts } = sitting;
@@ -251,6 +254,15 @@ export function Script({
             <Button variant="outline" className="min-h-11" onClick={() => void download()}>
               {t("exam.download")}
             </Button>
+            {review && (
+              <Link
+                prefetch={false}
+                href={review}
+                className={cn(buttonVariants({ variant: "outline" }), "min-h-11")}
+              >
+                {t("exam.review")}
+              </Link>
+            )}
           </div>
         </section>
         <PartB paper={paper} sitting={sitting} wrote={wrote} onMark={onMark} />

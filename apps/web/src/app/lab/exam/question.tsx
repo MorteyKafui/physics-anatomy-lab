@@ -23,7 +23,7 @@ export function Question({ paper, large = false }: { paper: ExamPaper; large?: b
         )}
       >
         {parts.map((p) => (
-          <li key={p}>{p}</li>
+          <li key={p}>{p.replaceAll(" ⁄ ", "\u00a0⁄\u00a0")}</li>
         ))}
       </ol>
     </>

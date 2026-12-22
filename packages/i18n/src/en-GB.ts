@@ -239,23 +239,12 @@ export const enGB = {
   "exam.question.6": "Part (b): answer the questions that follow the experiment.",
   "exam.start": "Start the clock",
   "exam.back": "Back to the lab",
-  "exam.startHint": "The clock runs until you hand in. Nothing you do is coached.",
   "exam.split": "How the hour is split",
   "exam.minutes": "{n} min",
-  "exam.splitHint":
-    "The guide's split. The clock shows where you should be; you may move on earlier.",
-  "exam.part.reading": "Reading the question",
-  "exam.part.diagram": "Diagram",
-  "exam.part.setup": "Setting up",
-  "exam.part.performing": "Performing",
-  "exam.part.tabulation": "Tabulation",
-  "exam.part.graph": "Graph",
   "exam.part.part-b": "Part (b)",
-  "exam.part.calculations": "Calculations and precautions",
   "exam.clock": "Exam clock",
   "exam.left": "Time left",
-  "exam.now": "Now",
-  "exam.partLeft": "{left} left in this part",
+  "exam.partLeft": "{left} left",
   "exam.handIn": "Hand in",
   "exam.handInTitle": "Hand in now?",
   "exam.handInBody":
@@ -312,9 +301,6 @@ export const enGB = {
   "exam.lost.answer": "The value, unit or figures are off.",
   "exam.lost.noAnswer": "Not written.",
   "exam.lost.precautions": "Precautions given: {n} of 2.",
-  "exam.followUps": "Likely follow-up questions",
-  "exam.show": "Show the answer",
-  "exam.hide": "Hide the answer",
   "exam.q.small-angle": "Why must the angle of swing be kept small?",
   "exam.a.small-angle":
     "Below about 10° the period depends only on l and g. A wider swing lengthens the period, so T² no longer follows (4π² ⁄ g) l.",
@@ -1022,9 +1008,6 @@ export const enGB = {
   "experiments.simple-pendulum.labels.hint": "Letters name each part, as an exam diagram does.",
 
   // The question, as an exam puts it, and what is checked as the bench is built
-  "experiments.simple-pendulum.question.title": "How long is a swing?",
-  "experiments.simple-pendulum.question.text":
-    "Set up a simple pendulum at the edge of the bench. Time {swings} oscillations at five lengths from {min} m to {max} m, find the period T each time, and plot T² against l. Use the slope to find g, the acceleration due to gravity.",
   "experiments.simple-pendulum.check.title": "Check the set-up",
   "experiments.simple-pendulum.check.pivot":
     "The thread is gripped between the two halves of the cork",

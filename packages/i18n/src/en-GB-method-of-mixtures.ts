@@ -5,10 +5,6 @@
  */
 export const enGBMethodOfMixtures = {
   "experiments.method-of-mixtures.title": "The method of mixtures",
-  "experiments.method-of-mixtures.question.title":
-    "The water equivalent of a calorimeter, by the method of mixtures",
-  "experiments.method-of-mixtures.question.text":
-    "Heat 50 cm³ of water in a beaker to 65 °C. Meanwhile put V = 40 cm³ of cold water in the lagged calorimeter and read its temperature. Pour the hot water in quickly, stir, and read the highest temperature the mixture reaches; the rise T is that minus the starting temperature. Repeat for V = 50, 60 and 70 cm³. Plot V against 1/T, find its slope, and find V where 1/T = 0.",
   "experiments.method-of-mixtures.build.title": "Set up the calorimeter",
   "experiments.method-of-mixtures.build.why":
     "Measure 40 cm³ of cold water into the calorimeter and 50 cm³ of water into the beaker, with your eye level with the water in the measuring cylinder. Put the lid on, so the mixture keeps its heat.",

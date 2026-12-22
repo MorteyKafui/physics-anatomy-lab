@@ -12,7 +12,7 @@ import { PAPERS } from "./papers";
 export function useExamPaper(experimentId: string, sitting: boolean) {
   const [loaded, setLoaded] = useState<{
     paper: ExamPaper;
-    ui: typeof import("./answers") & typeof import("./question");
+    ui: typeof import("./answers") & typeof import("./bar") & typeof import("./question");
   }>();
   useEffect(() => {
     if (!sitting || loaded) return;
@@ -20,10 +20,10 @@ export function useExamPaper(experimentId: string, sitting: boolean) {
     void Promise.all([
       PAPERS[experimentId]!(),
       import("./answers"),
+      import("./bar"),
       import("./question"),
-      import("@pa/i18n/exam"),
-    ]).then(([{ paper }, answers, question]) => {
-      if (live) setLoaded({ paper, ui: { ...answers, ...question } });
+    ]).then(([{ paper }, answers, bar, question]) => {
+      if (live) setLoaded({ paper, ui: { ...answers, ...bar, ...question } });
     });
     return () => {
       live = false;

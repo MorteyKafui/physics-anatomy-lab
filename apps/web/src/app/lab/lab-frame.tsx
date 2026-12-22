@@ -33,7 +33,6 @@ import type { TourStop } from "@pa/ui/components/tour";
 
 import { useDeviceFlag } from "./drills/use-device-flag";
 import {
-  ExamBar,
   ExperimentShelf,
   LabSettings,
   LiveTileRow,
@@ -674,14 +673,17 @@ export function LabFrame({
                 {picking && <StartPicker onClose={() => setPicking(false)} />}
                 {examMode &&
                   examNow.startedAt !== undefined &&
-                  examNow.handedInAt === undefined && (
-                    <ExamBar
+                  examNow.handedInAt === undefined &&
+                  (sitting ? (
+                    <sitting.ui.ExamBar
                       startedAt={examNow.startedAt}
                       onHandIn={(auto) => void handIn(auto)}
                       question={questionOpen}
                       onQuestion={() => setQuestionOpen((q) => !q)}
                     />
-                  )}
+                  ) : (
+                    <div className="h-[60px] shrink-0 border-b border-border bg-surface" />
+                  ))}
                 {examMode && examNow.handedInAt !== undefined && (
                   <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-border bg-surface px-5 py-3 text-sm">
                     <span>{examNow.auto ? t("exam.timeUp") : t("exam.handedIn")}</span>
@@ -706,9 +708,11 @@ export function LabFrame({
                   {examMode && questionOpen && !scriptIn && (
                     <section
                       id="exam-question"
+                      // It scrolls on a short screen, so the keyboard can reach it too.
+                      tabIndex={0}
                       data-theme="site"
                       aria-label={t("lab.exam.question")}
-                      className="flex shrink-0 flex-col gap-4 border-border bg-surface px-5 py-5 text-foreground max-md:border-b md:w-[320px] md:overflow-y-auto 2xl:w-[380px] 2xl:px-6"
+                      className="flex shrink-0 flex-col gap-4 border-border bg-surface px-5 py-5 text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring max-md:border-b md:w-[320px] md:overflow-y-auto 2xl:w-[380px] 2xl:px-6"
                     >
                       {sitting && <sitting.ui.Question paper={sitting.paper} />}
                     </section>

@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
 import { serious } from "./ohms-walk";
-import { closeWindow, openSettings, settings, throughIntroduction } from "./room";
+import { closeWindow, openSettings, settings } from "./room";
 
 test.describe.configure({ timeout: 90_000 });
 
@@ -16,9 +16,7 @@ const clock = (page: Page) => page.getByRole("timer", { name: "Exam clock" });
 /** From the start screen into the lab with the clock running. */
 async function startExam(page: Page) {
   await page.goto(EXAM);
-  await expect(page.getByRole("complementary", { name: "How the hour is split" })).toContainText(
-    "60 min",
-  );
+  await expect(page.getByRole("group", { name: "How the hour is split" })).toContainText("60 min");
   await page.getByRole("button", { name: "Start the clock" }).click();
   await expect(page).toHaveURL(PINS);
   await expect(clock(page)).toBeVisible();
@@ -42,7 +40,7 @@ test("the two-pin lab offers its exam, which starts with the question and runs t
 
   await page.getByRole("button", { name: "Start the clock" }).click();
   await expect(page).toHaveURL(PINS);
-  await expect(clock(page)).toContainText("Reading the question");
+  await expect(clock(page)).toContainText("Read");
   await expect(clock(page)).toContainText("Coach off");
   // The coach is off: no help level to choose.
   await openSettings(page);
@@ -54,8 +52,6 @@ test("a bench handed in early is marked against the two-pin rubric, with part (b
   page,
 }) => {
   await startExam(page);
-  await throughIntroduction(page);
-
   await page.getByRole("button", { name: "Hand in" }).click();
   await page
     .getByRole("dialog", { name: "Hand in now?" })
@@ -74,9 +70,8 @@ test("a bench handed in early is marked against the two-pin rubric, with part (b
 
   // Part (b): the answer's numbers are the approved lens's.
   const g = pinsFollowUps()[0].params;
-  const followUps = page.getByRole("complementary", { name: "Likely follow-up questions" });
+  const followUps = page.getByRole("region", { name: "Part (b), beside a model answer" });
   await expect(followUps).toContainText(`passes through xy = ${g.xy} cm²`);
-  await followUps.getByRole("button", { name: "Show the answer" }).first().click();
   await expect(followUps).toContainText(`f = xy ⁄ (x + y) = ${g.xy} ⁄ ${g.sum} = ${g.f} cm.`);
 
   const [file] = await Promise.all([

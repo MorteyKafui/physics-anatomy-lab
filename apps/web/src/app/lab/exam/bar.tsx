@@ -2,6 +2,7 @@
 
 import { EXAM_PARTS, examClock } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
+import "@pa/i18n/exam";
 import { cn } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
 import { FileTextIcon } from "@pa/ui/icons";
@@ -76,7 +77,7 @@ export function ExamBar({
           {mmss(clock.left)}
         </span>
         <span className="flex min-w-0 flex-col text-sm leading-snug">
-          <span className="truncate">{t(`exam.part.${part.id}` as MessageKey)}</span>
+          <span className="truncate">{t(`exam.hour.${part.id}` as MessageKey)}</span>
           <span className="truncate text-muted-foreground">
             {t("exam.partLeft", { left: mmss(clock.partLeft) })}
           </span>
@@ -95,20 +96,21 @@ export function ExamBar({
               i > clock.part && "border-input text-muted-foreground",
             )}
           >
-            {t(`exam.part.${p.id}` as MessageKey)}
+            {t(`exam.hour.${p.id}` as MessageKey)}
           </span>
         ))}
       </div>
       <span className="hidden flex-1 md:block xl:hidden" />
       <Button
         variant="outline"
-        className="min-h-11"
+        className="min-h-11 max-md:w-11 max-md:px-0"
+        aria-label={t("lab.exam.question")}
         aria-expanded={question}
         aria-controls="exam-question"
         onClick={onQuestion}
       >
         <FileTextIcon aria-hidden />
-        {t("lab.exam.question")}
+        <span className="max-md:hidden">{t("lab.exam.question")}</span>
       </Button>
       <Button
         className="min-h-11 bg-foreground px-4 font-semibold text-background hover:bg-soft"

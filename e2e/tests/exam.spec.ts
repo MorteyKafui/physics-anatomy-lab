@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-import { BUILD_ORDER, LAB, pastIntro, put } from "./walk";
+import { BUILD_ORDER, LAB, pickApparatus, put } from "./walk";
 import { closeWindow, openSettings, settings } from "./room";
 
 test.describe.configure({ timeout: 90_000 });
@@ -22,9 +22,7 @@ const serious = async (page: Page) => {
 /** From the start screen into the lab with the clock running. */
 async function startExam(page: Page) {
   await page.goto(EXAM);
-  await expect(page.getByRole("complementary", { name: "How the hour is split" })).toContainText(
-    "60 min",
-  );
+  await expect(page.getByRole("group", { name: "How the hour is split" })).toContainText("60 min");
   await page.getByRole("button", { name: "Start the clock" }).click();
   await expect(page).toHaveURL(LAB);
   await expect(page.getByRole("timer", { name: "Exam clock" })).toBeVisible();
@@ -37,18 +35,18 @@ test("the exam starts with the question and the guide's split of the hour, and r
 }) => {
   await page.clock.install();
   await page.goto(EXAM);
-  await expect(page.getByRole("complementary", { name: "How the hour is split" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "How the hour is split" })).toBeVisible();
   // Stop the clock before the exam starts, so the seconds a slow machine takes to open the lab
   // do not count: the only time that passes is the time fast-forwarded below.
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
   await startExam(page);
   await expect(clock(page)).toContainText(/Time left\s*60:00/);
-  await expect(clock(page)).toContainText("Reading the question");
+  await expect(clock(page)).toContainText("Read");
   await expect(clock(page)).toContainText("Coach off");
   // 18 min 48 s in, the guide expects performing, with 11 min 12 s of it left.
   await page.clock.fastForward((18 * 60 + 48) * 1000);
   await expect(clock(page)).toContainText(/Time left\s*41:12/);
-  await expect(clock(page)).toContainText("Performing · 11:12 left in this part");
+  await expect(clock(page)).toContainText(/Measure\s*11:12 left/);
   // The coach is off: no help level to choose, and no tab with the working or the model
   // precautions, which are marked.
   await openSettings(page);
@@ -62,8 +60,8 @@ test("handing in early asks first, then marks the script and offers follow-up qu
   page,
 }) => {
   await startExam(page);
-  // The exam opens on the question; past the question and the shelf, the bench is built as usual.
-  await pastIntro(page);
+  // The exam opens on the shelf, with the question beside it; the bench is built as usual.
+  await pickApparatus(page);
   for (const [part, slot] of BUILD_ORDER) await put(page, part, slot);
 
   await page.getByRole("button", { name: "Hand in" }).click();
@@ -80,8 +78,7 @@ test("handing in early asks first, then marks the script and offers follow-up qu
   await expect(script).toContainText("No graph drawn.");
   await expect(script).toContainText("No table of readings.");
 
-  const followUps = page.getByRole("complementary", { name: "Likely follow-up questions" });
-  await followUps.getByRole("button", { name: "Show the answer" }).nth(1).click();
+  const followUps = page.getByRole("region", { name: "Part (b), beside a model answer" });
   await expect(followUps).toContainText("= 0.994 m.");
 
   const [file] = await Promise.all([

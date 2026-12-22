@@ -193,9 +193,6 @@ export const enGBOhmsLaw = {
   "experiments.ohms-law.title": "Ohm's law and the potentiometer",
   "experiments.ohms-law.figure": "Fig. 1",
   "experiments.ohms-law.build.removeShort": "Remove",
-  "experiments.ohms-law.question.title": "The terminal p.d. of a cell",
-  "experiments.ohms-law.question.text":
-    "Connect the circuit in the diagram. Close the key and record the ammeter reading I and the voltmeter reading V with the jockey not touching the wire. Then press the jockey on the wire at J, with PJ = 40 cm, and record I and V. Repeat with PJ = 50, 60, 70 and 80 cm. Plot I against V, and find the slope of the graph and the value of V when I = 0.",
   "experiments.ohms-law.build.title": "Wire the circuit",
   "experiments.ohms-law.build.why":
     "Join two terminals with a lead: drag from one to the other, or choose one and then the other. Follow the diagram; the order you join them in does not matter.",

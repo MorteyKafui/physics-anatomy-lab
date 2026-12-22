@@ -27,8 +27,6 @@ export const words = {
   "intro.plan.examLink": "Sit it as an exam",
   "intro.plan.examText": "with the clock running and no help.",
   "intro.words": "Words you will meet",
-  "intro.exam.text":
-    "Everything you need is on the bench. Start building when you have read the question.",
 } as const;
 
 addMessages(words);
