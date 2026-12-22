@@ -141,3 +141,26 @@ test("an exam shows the question alone", async ({ page }) => {
   await page.getByRole("button", { name: "Start building" }).click();
   await expect(page.getByText("Step 2 of 8 · Build")).toBeVisible();
 });
+
+test("a bench where nothing moves is drawn once, not sixty times a second", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { frames_: number };
+    w.frames_ = 0;
+    const raf = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (f) => {
+      w.frames_ += 1;
+      return raf(f);
+    };
+  });
+  const asked = () => page.evaluate(() => (window as unknown as { frames_: number }).frames_);
+  const inASecond = async () => {
+    const before = await asked();
+    await page.waitForTimeout(1_000);
+    return (await asked()) - before;
+  };
+  for (const id of ["ohms-law", "converging-lens", "method-of-mixtures"]) {
+    await page.goto(`${WEB}/lab/${id}`);
+    await expect(guide(page)).toBeVisible();
+    await expect.poll(inASecond, { message: id }).toBeLessThan(5);
+  }
+});

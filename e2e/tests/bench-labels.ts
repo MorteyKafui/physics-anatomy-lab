@@ -36,7 +36,7 @@ export async function expectBenchLabels(page: Page) {
   await expect(page.locator("[data-label-pin]")).toHaveCount(n);
 
   const bar = page.getByRole("navigation", { name: "Stages" });
-  await expect(bar.locator("[aria-current=step]")).toHaveAccessibleName(/^05 Measure( Done)?$/);
+  await expect(bar.locator("[aria-current=step]")).toHaveAccessibleName(/^03 Measure( Done)?$/);
   await expect(page.getByRole("region", { name: "Tricky: Measure" })).toBeVisible();
 
   await cards.getByRole("button", { name: "Hide the labels" }).click();

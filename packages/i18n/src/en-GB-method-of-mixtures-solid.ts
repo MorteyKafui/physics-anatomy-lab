@@ -28,6 +28,7 @@ export const enGBMethodOfMixturesSolid = {
   "experiments.method-of-mixtures-solid.mass.empty": "Calorimeter",
   "experiments.method-of-mixtures-solid.mass.filled": "With water",
   "experiments.method-of-mixtures-solid.mass.start": "Water at",
+  "experiments.method-of-mixtures-solid.check.empty": "Mass of the empty calorimeter",
   "experiments.method-of-mixtures-solid.check.right":
     "The solid and the calorimeter are weighed, with {water} g of water in it, and the lid is on.",
   "experiments.method-of-mixtures-solid.move.title": "Moving it across",

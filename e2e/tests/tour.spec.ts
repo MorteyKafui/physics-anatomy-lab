@@ -11,7 +11,7 @@ test("a first visit offers a short tour of the lab, which can be replayed from H
   await offer.getByRole("button", { name: "Take the tour" }).click();
   const tour = page.getByRole("dialog", { name: "Tour of the lab" });
   await expect(tour).toContainText("This is your bench");
-  for (const title of ["The coach", "Your ten steps", "The camera", "Help"]) {
+  for (const title of ["The coach", "Your eight steps", "The camera", "Help"]) {
     await tour.getByRole("button", { name: "Next" }).click();
     await expect(tour).toContainText(title);
   }
@@ -22,7 +22,9 @@ test("a first visit offers a short tour of the lab, which can be replayed from H
 
   // Offered once on this device.
   await page.reload();
-  await expect(page.getByRole("heading", { name: "How long is a swing?" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "How strong is gravity where you stand?" }),
+  ).toBeVisible();
   await expect(offer).toHaveCount(0);
 
   // Replayed from Help.

@@ -15,7 +15,11 @@ export interface Introduction {
   /** What the student moves in "try it": each is typed, stepped or slid. */
   readonly controls: readonly IntroControl[];
   /** Something done once, that then plays out on the bench: a pour, a block lowered in. */
-  readonly run?: { readonly speed: number };
+  readonly run?: {
+    readonly speed: number;
+    /** How long it goes on, s of its own time: then the bench is still again. */
+    readonly lasts: (values: Values) => number;
+  };
   /** The bench moves all the time, so it can be paused. */
   readonly moves?: boolean;
   /** What the bench shows for the numbers set, t s after the run began (undefined before it). */

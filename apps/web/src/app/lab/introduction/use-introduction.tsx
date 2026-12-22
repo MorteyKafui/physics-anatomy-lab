@@ -37,7 +37,6 @@ export function useIntroduction(
 ): (IntroductionView & { playback: FramePlayback | undefined }) | undefined {
   const on = handle.state.step === "introduction";
   const exam = handle.attempt.mode === "exam";
-  const clock = useBenchClock(on);
   const [loaded, setLoaded] = useState<{
     intro: Introduction;
     ui: typeof import("./introduction");
@@ -60,6 +59,27 @@ export function useIntroduction(
     setState(on ? loaded.ui.startOf(loaded.intro, lastPart(handle)) : undefined);
   }
 
+  // The clock runs, and Pause is offered, only while something on the bench can move: a bench that
+  // stands still is drawn once, not sixty times a second.
+  const moving =
+    on &&
+    !exam &&
+    !!loaded &&
+    !!state &&
+    loaded.ui.BEATS[state.beat] !== "parts" &&
+    (loaded.intro.moves === true || (state.ranAt !== undefined && !state.over));
+  const clock = useBenchClock(moving);
+  const { now, subscribe, playing, setPlaying } = clock;
+  // A run that has gone all the way is over: the bench stands at its end.
+  useEffect(() => {
+    if (!loaded || !state || state.ranAt === undefined || state.over) return;
+    const { intro, ui } = loaded;
+    const lasts = intro.run!.lasts(state.values);
+    return subscribe(() => {
+      if (ui.ranFor({ intro, state }, now())! >= lasts) setState((s) => s && { ...s, over: true });
+    });
+  }, [loaded, state, now, subscribe]);
+
   const set = useCallback(
     (change: Partial<IntroState>) => {
       setState((s) => s && { ...s, ...change });
@@ -81,13 +101,6 @@ export function useIntroduction(
       setState((s) => loaded && s && { ...loaded.ui.startOf(loaded.intro, s.beat), part: s.part }),
     [loaded],
   );
-  const { playing, setPlaying } = clock;
-  // Pause is offered only while something on the bench can move.
-  const moving =
-    !!loaded &&
-    !!state &&
-    loaded.ui.BEATS[state.beat] !== "parts" &&
-    (loaded.intro.moves === true || state.ranAt !== undefined);
   const playback = useMemo<FramePlayback | undefined>(
     () =>
       exam ? undefined : { ...(moving ? { clock: { playing, setPlaying } } : {}), onReset: again },

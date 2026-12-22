@@ -100,7 +100,7 @@ export const introduction: Introduction = {
       coarse: 10,
     },
   ],
-  run: { speed: SPEED },
+  run: { speed: SPEED, lasts: ({ cold }) => mixture(cold!, undefined).peak.at },
   read: ({ cold }, ran) => {
     const { peak, thermometer } = mixture(cold!, ran);
     return climb(thermometer, ran, peak, cold!);

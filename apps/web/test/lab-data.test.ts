@@ -1,4 +1,13 @@
 import { describe, expect, test } from "bun:test";
+import * as experiments from "@pa/experiments";
+import { hasMessage } from "@pa/i18n";
+import "@pa/i18n/converging-lens";
+import "@pa/i18n/converging-lens-pages";
+import "@pa/i18n/method-of-mixtures";
+import "@pa/i18n/method-of-mixtures-pages";
+import "@pa/i18n/method-of-mixtures-solid";
+import "@pa/i18n/ohms-law";
+import "@pa/i18n/ohms-law-pages";
 import { strToU8, zipSync } from "fflate";
 
 import {
@@ -42,6 +51,21 @@ const filled = (times: readonly string[]) => {
 };
 
 const enc = (s: string) => new TextEncoder().encode(s);
+
+/** Every experiment's own template, by the name packages/experiments gives it. */
+const TEMPLATES = Object.entries(experiments).flatMap(([name, t]) =>
+  name.endsWith("_DATA_TEMPLATE") ? [[name, t as DataTemplate] as const] : [],
+);
+
+describe("each experiment's template", () => {
+  test("there is one for each of the six", () => expect(TEMPLATES).toHaveLength(6));
+
+  // A student's file is matched by these words, so one that is missing refuses the file.
+  test.each(TEMPLATES)("%s has every one of its words", (_name, template) => {
+    for (const key of [template.title, template.note, ...template.values.map((v) => v.label)])
+      expect(hasMessage(key), key).toBe(true);
+  });
+});
 
 describe("the data template", () => {
   test("holds the settings and the headings with their units, nothing worked out", () => {

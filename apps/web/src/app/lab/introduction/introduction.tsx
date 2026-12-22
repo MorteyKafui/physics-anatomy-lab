@@ -30,6 +30,8 @@ export interface IntroState {
   readonly values: Values;
   /** The bench's clock when the run began. */
   readonly ranAt: number | undefined;
+  /** The run has gone all the way: it stands at its end, and nothing moves. */
+  readonly over: boolean;
 }
 
 export const startOf = (intro: Introduction, beat: number): IntroState => ({
@@ -37,6 +39,7 @@ export const startOf = (intro: Introduction, beat: number): IntroState => ({
   part: undefined,
   values: Object.fromEntries(intro.controls.map((c) => [c.id, c.start])),
   ranAt: undefined,
+  over: false,
 });
 
 type Shared = {
@@ -54,8 +57,12 @@ const chosen = ({ intro, state, exam }: Pick<Shared, "intro" | "state" | "exam">
     : undefined;
 
 /** How long the run has gone on, in the experiment's own seconds. */
-const ranFor = ({ intro, state }: Pick<Shared, "intro" | "state">, time: number) =>
-  state.ranAt === undefined ? undefined : (time - state.ranAt) * (intro.run?.speed ?? 1);
+export const ranFor = ({ intro, state }: Pick<Shared, "intro" | "state">, time: number) =>
+  state.ranAt === undefined || !intro.run
+    ? undefined
+    : state.over
+      ? intro.run.lasts(state.values)
+      : (time - state.ranAt) * intro.run.speed;
 
 /** The bench on the stage: it moves in "try it", and lights the part chosen in "on your bench". */
 export function IntroStage(props: Shared) {
@@ -183,10 +190,10 @@ function Try(props: Shared) {
             variant={running ? "outline" : "default"}
             className="self-start"
             onClick={() => {
-              if (running) return set({ ranAt: undefined });
+              if (running) return set({ ranAt: undefined, over: false });
               // Asked for, so it plays even where motion is off until then.
               clock.setPlaying(true);
-              set({ ranAt: clock.now() });
+              set({ ranAt: clock.now(), over: false });
             }}
           >
             {own(intro, running ? "try.again" : "try.run")}
@@ -365,7 +372,10 @@ export function IntroGuide({ onDone, ...props }: Shared & { onDone: () => void }
       <Shown {...props} />
       <div data-tour="intro" className="flex items-center justify-between gap-3 pt-1">
         {beat > 0 && (
-          <Button variant="outline" onClick={() => set({ beat: beat - 1, ranAt: undefined })}>
+          <Button
+            variant="outline"
+            onClick={() => set({ beat: beat - 1, ranAt: undefined, over: false })}
+          >
             {t("intro.back")}
           </Button>
         )}
@@ -381,7 +391,9 @@ export function IntroGuide({ onDone, ...props }: Shared & { onDone: () => void }
             ))}
           </span>
         )}
-        <Button onClick={() => (last ? onDone() : set({ beat: beat + 1, ranAt: undefined }))}>
+        <Button
+          onClick={() => (last ? onDone() : set({ beat: beat + 1, ranAt: undefined, over: false }))}
+        >
           {last ? t("intro.start") : t("intro.next")}
         </Button>
       </div>

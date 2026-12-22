@@ -40,10 +40,11 @@ export async function pastIntro(page: Page) {
 /** From Finish building on to Measure, whether or not the coach found something in the set-up. */
 export async function onToMeasure(page: Page) {
   const measuring = page.getByRole("heading", { name: "Time 20 oscillations" });
-  const go = page.getByRole("button", { name: "Carry on as it is" });
-  await expect(measuring.or(go.first())).toBeVisible();
-  if (!(await measuring.isVisible())) await go.first().click();
-  await expect(measuring).toBeVisible();
+  const carryOn = page.getByRole("button", { name: "Carry on as it is" });
+  await expect(async () => {
+    if (await carryOn.isVisible()) await carryOn.click({ timeout: 1_000 });
+    await expect(measuring).toBeVisible({ timeout: 1_000 });
+  }).toPass();
   await skipDrill(page);
 }
 

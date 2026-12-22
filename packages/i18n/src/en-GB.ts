@@ -116,7 +116,7 @@ export const enGB = {
   "lab.tour.coach.title": "The coach",
   "lab.tour.coach.text":
     "Instructions for each step, the reason behind it, and tips. It speaks up the moment a reading or a table entry goes wrong.",
-  "lab.tour.steps.title": "Your ten steps",
+  "lab.tour.steps.title": "Your eight steps",
   "lab.tour.steps.text":
     "From the question to the report. Done steps are ticked. You can go back to any of them.",
   "lab.tour.camera.title": "The camera",
