@@ -8,7 +8,7 @@ import { LAB, toMeasure } from "./walk";
 
 const SHEETS = `${LAB}/sheets`;
 
-async function download(page: Page, name: string) {
+async function download(page: Page, name: string, made: string) {
   await page.getByRole("radio", { name: new RegExp(`^${name}`) }).check();
   const button = page.getByRole("button", { name: `Download ${name} (PDF)` });
   // The sheet is drawn on this device first; the button waits for it.
@@ -16,7 +16,13 @@ async function download(page: Page, name: string) {
   await expect(
     page.getByRole("region", { name: "Sheet preview" }).locator("object"),
   ).toHaveAttribute("title", `${name}, as it prints`);
-  const [file] = await Promise.all([page.waitForEvent("download"), button.click()]);
+  // The message shows for 6 s from the click, and saving the file can take longer on a busy machine
+  // (9.8 s, measured on 22 December 2026): look for it as the file downloads, not after.
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    expect(page.getByRole("status").filter({ hasText: made })).toBeVisible(),
+    button.click(),
+  ]);
   return {
     name: file.suggestedFilename(),
     raw: (await readFile((await file.path())!)).toString("latin1"),
@@ -45,22 +51,23 @@ test("the poster, the explained drawing and the explainer download as PDFs with 
   test.setTimeout(60_000);
   await page.goto(SHEETS);
 
-  const poster = await download(page, "Poster");
+  const poster = await download(page, "Poster", "Poster downloaded as PDF, 1 page.");
   expect(poster.name).toBe("simple-pendulum-poster-a4.pdf");
   expect(poster.raw.startsWith("%PDF-")).toBe(true);
   expect(poster.raw).toContain("/FontFile2");
   expect(poster.raw).toContain("/ToUnicode");
   expect(pages(poster.raw)).toBe(1);
-  await expect(
-    page.getByRole("status").filter({ hasText: "Poster downloaded as PDF, 1 page." }),
-  ).toBeVisible();
 
-  const drawing = await download(page, "Explained drawing");
+  const drawing = await download(
+    page,
+    "Explained drawing",
+    "Explained drawing downloaded as PDF, 1 page.",
+  );
   expect(drawing.name).toBe("simple-pendulum-drawing-a4.pdf");
   expect(pages(drawing.raw)).toBe(1);
 
   await page.getByLabel("Paper").selectOption("letter");
-  const explainer = await download(page, "Explainer");
+  const explainer = await download(page, "Explainer", "Explainer downloaded as PDF, 2 pages.");
   expect(explainer.name).toBe("simple-pendulum-explainer-letter.pdf");
   expect(pages(explainer.raw)).toBe(2);
   // US Letter is 612 × 792 points.

@@ -319,17 +319,20 @@ export function LabFrame({
   // but a box they are typing in or a control that takes the arrows itself.
   const isOpen = stepOpen ?? defaultOpen;
   // A link can ask for a step, "?step=measure" (the revision sheet's "See it"). The lab goes there
-  // if the student has reached it, and says so if not; never in an exam. The frame is drawn only
-  // in the browser, once the attempt is open. Asked once: the address is then the lab's own.
+  // if the student has reached it, and says so if not. It never moves an exam or a what-if run: in
+  // a what-if it says how to get back to practice. The frame is drawn only in the browser, once
+  // the attempt is open. Asked once: the address is then the lab's own.
   const [asked] = useState(() =>
     examMode || typeof window === "undefined"
       ? undefined
       : stepFromLink(experimentId, window.location.search),
   );
   const [linkNote, setLinkNote] = useState(() =>
-    asked && asked !== step && !isOpen(asked)
-      ? t("lab.steps.notOpen", { step: t(`lab.steps.${asked}`), here: t(`lab.steps.${step}`) })
-      : undefined,
+    asked && handle.attempt.mode === "what-if"
+      ? t("lab.steps.notInWhatIf", { step: t(`lab.steps.${asked}`), back: t("lab.whatIf.back") })
+      : asked && asked !== step && !isOpen(asked)
+        ? t("lab.steps.notOpen", { step: t(`lab.steps.${asked}`), here: t(`lab.steps.${step}`) })
+        : undefined,
   );
   const goToAsked = useRef(asked && asked !== step && !linkNote ? asked : undefined);
   useEffect(() => {

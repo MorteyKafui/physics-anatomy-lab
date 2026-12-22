@@ -201,6 +201,8 @@ export const enGB = {
   "lab.snapshot.auto.tabulate": "Results table complete",
   "lab.snapshot.auto.plot": "{y} against {x}",
   "lab.steps.review": "Review",
+  "lab.steps.notInWhatIf":
+    "This is a What if run, so the link left it as it was. Choose “{back}”, then open {step}.",
   "lab.steps.notOpen": "{step} opens once you reach it. Carry on from {here}.",
   "lab.steps.reviewLocked": "Review opens when you finish Analyse",
   "exam.title": "Exam",
