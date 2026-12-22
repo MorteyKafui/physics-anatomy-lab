@@ -261,7 +261,7 @@ export function MethodOfMixturesSolidScreen() {
       void import("@pa/i18n/method-of-mixtures-solid-later").then(() => setLater(true));
   }, [pastQuestion, later]);
   if (!handle || !bench || waiting) {
-    return <LogoLoader fullScreen label={t("lab.loading")} />;
+    return <LogoLoader of={H.id} fullScreen label={t("lab.loading")} />;
   }
 
   const state = handle.state;

@@ -11,6 +11,7 @@
 @import "./tokens.css";
 @import "./themes.css";
 @import "./loader.css";
+@import "./loaders.css";
 @import "./materials.css";
 
 /* Let Tailwind see the classes used inside this package's components. */

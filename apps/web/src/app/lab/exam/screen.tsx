@@ -104,7 +104,7 @@ export function ExamScreen({ experiment: E }: { experiment: ExamExperiment }) {
   }, [over, handle, exam]);
 
   if (!handle || !exam) {
-    return <LogoLoader fullScreen label={t("lab.loading")} />;
+    return <LogoLoader of={E.id} fullScreen label={t("lab.loading")} />;
   }
 
   const questions: readonly { id: string; q: string; a: string }[] = E.followUps;

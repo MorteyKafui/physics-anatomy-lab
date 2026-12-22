@@ -194,7 +194,7 @@ export function OhmsLawScreen() {
   );
 
   if (!handle || !bench) {
-    return <LogoLoader fullScreen label={t("lab.loading")} />;
+    return <LogoLoader of={E.id} fullScreen label={t("lab.loading")} />;
   }
 
   const state = handle.state;

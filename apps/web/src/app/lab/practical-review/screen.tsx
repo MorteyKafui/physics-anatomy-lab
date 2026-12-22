@@ -144,7 +144,7 @@ export function PracticalReviewScreen({
   }, [toast]);
   const current = useMemo(() => currentRunId(experiment), [experiment]);
 
-  if (!runs) return <LogoLoader fullScreen label={t("lab.loading")} />;
+  if (!runs) return <LogoLoader of={experiment} fullScreen label={t("lab.loading")} />;
   const run =
     runs.find((r) => r.attempt.id === chosen) ??
     runs.find((r) => r.attempt.id === current) ??

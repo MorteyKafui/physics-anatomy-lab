@@ -65,7 +65,7 @@ const statics = await injectManifest({
   swSrc: BUNDLED,
   swDest: "public/sw.js",
   globDirectory: join(NEXT, "static"),
-  globPatterns: ["**/*.{js,css,woff2,woff,png,svg,ico,json}"],
+  globPatterns: ["**/*.{js,css,woff2,woff,png,svg,webp,ico,json}"],
   modifyURLPrefix: { "": "/_next/static/" },
   additionalPrecacheEntries: [
     ...routes.map((url) => ({ url, revision: buildId })),

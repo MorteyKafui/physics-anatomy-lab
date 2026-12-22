@@ -18,22 +18,26 @@ export async function expectBenchLabels(page: Page) {
     await expect(items.nth(i)).toContainText("Wrong:");
   }
   await tick(600);
-  // On a phone the bench slides sideways, and a pin shows while its part is in sight.
-  const strip = page.locator("[data-workspace]").first();
-  if (page.viewportSize()!.width < 768 && (await strip.count()))
-    await expect(async () => {
-      for (const at of [0, 0.25, 0.5, 0.75, 1]) {
-        await strip.evaluate(
-          (el, k) =>
-            el.scrollTo({ left: k * (el.scrollWidth - el.clientWidth), behavior: "instant" }),
-          at,
-        );
-        await tick(600);
-        if ((await page.locator("[data-label-pin]").count()) === n) return;
-      }
-      throw new Error("no place on the strip shows every pin");
-    }).toPass({ timeout: 15_000 });
-  await expect(page.locator("[data-label-pin]")).toHaveCount(n);
+  // On a phone the bench slides sideways, and a pin shows while its part is in sight. The coach
+  // slides it too, to what comes next, so it is looked along each time.
+  const everyPin = async () => {
+    const strip = page.locator("[data-workspace]").first();
+    if (page.viewportSize()!.width < 768 && (await strip.count()))
+      await expect(async () => {
+        for (const at of [0, 0.25, 0.5, 0.75, 1]) {
+          await strip.evaluate(
+            (el, k) =>
+              el.scrollTo({ left: k * (el.scrollWidth - el.clientWidth), behavior: "instant" }),
+            at,
+          );
+          await tick(600);
+          if ((await page.locator("[data-label-pin]").count()) === n) return;
+        }
+        throw new Error("no place on the strip shows every pin");
+      }).toPass({ timeout: 15_000 });
+    await expect(page.locator("[data-label-pin]")).toHaveCount(n);
+  };
+  await everyPin();
 
   const bar = page.getByRole("navigation", { name: "Stages" });
   await expect(bar.locator("[aria-current=step]")).toHaveAccessibleName(/^05 Measure( Done)?$/);
@@ -44,5 +48,5 @@ export async function expectBenchLabels(page: Page) {
   await expect(page.locator("[data-label-pin]")).toHaveCount(0);
   await cards.getByRole("button", { name: "Show the labels" }).click();
   await tick(600);
-  await expect(page.locator("[data-label-pin]")).toHaveCount(n);
+  await everyPin();
 }
