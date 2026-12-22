@@ -59,3 +59,13 @@ export function stepFromLink(experimentId: string, search: string): Step | undef
   const asked = new URLSearchParams(search).get("step");
   return shownSteps(experimentId).find((s) => s === asked);
 }
+
+/** Whether a run has a step: a what-if run stops at Analyse, with no conclusion or report. */
+export const inWhatIf = (mode: string, s: Step) =>
+  mode !== "what-if" || (s !== "conclude" && s !== "report");
+
+/** The step after this one in a run, or undefined at its end. */
+export function nextStepOf(mode: string, s: Step): Step | undefined {
+  const next = STEPS[STEPS.indexOf(s) + 1];
+  return next && inWhatIf(mode, next) ? next : undefined;
+}

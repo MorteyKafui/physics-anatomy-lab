@@ -18,6 +18,7 @@ import {
   solidAtEntry,
   solidThermometer,
   type SolidWorld,
+  labSolidWorld,
 } from "./method-of-mixtures-solid";
 import { SOLID_TEMPLATES } from "./method-of-mixtures-solid-table";
 
@@ -254,7 +255,7 @@ export const SOLID_CHECK_COLUMNS = SOLID_TEMPLATES.single.map((c) => ({
  * fixed). Copper is the first of the lab's metals; the example does not say which it is.
  */
 export function solidExample(): LabRow[] {
-  const world: SolidWorld = { metal: H.metals[0]! };
+  const world: SolidWorld = labSolidWorld(H.metals[0]!);
   const bench = correctSolidBench(world);
   const rng = substream(11, "method-of-mixtures-solid.example");
   return MINUTES.map((m) => ({

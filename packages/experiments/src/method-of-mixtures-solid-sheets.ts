@@ -8,6 +8,7 @@ import {
   solidPeak,
   solidThermometer,
   type Metal,
+  labSolidWorld,
 } from "./method-of-mixtures-solid";
 
 /**
@@ -53,7 +54,7 @@ export function solidSheet(): SolidSheet {
   const M = methodOfMixtures;
   const calorimeter = M.calorimeter.mass * 1000;
   const metals = hotSolid.metals.map((metal) => {
-    const b = correctSolidBench({ metal });
+    const b = correctSolidBench(labSolidWorld(metal));
     const minutes = [0, 1, 2, 3, 4].map((m) =>
       m === 0 ? M.room : round(solidThermometer(b, m * 60)),
     );

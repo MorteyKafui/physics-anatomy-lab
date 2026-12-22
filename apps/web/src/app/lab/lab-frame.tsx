@@ -35,12 +35,13 @@ import {
   ExamBar,
   LiveTileRow,
   PracticalWhatIf,
+  ScenarioBar,
   StartPicker,
   Tour,
   WhatChanged,
 } from "./lazy-panels";
 import { AssistMenu, HelpLevelSelect, SoundMenu } from "./lab-controls";
-import { percentDone, shownNeighbour, shownSteps, stepFromLink } from "./lab-steps";
+import { inWhatIf, percentDone, shownNeighbour, shownSteps, stepFromLink } from "./lab-steps";
 import { PracticalSwitch, ShareLink } from "./lab-switch";
 import { Rail, StepStrip } from "./parts";
 import type { LiveReadings } from "@pa/experiments/live-tiles";
@@ -306,8 +307,9 @@ export function LabFrame({
   );
   const steps = useMemo(() => shownSteps(experimentId), [experimentId]);
   const defaultOpen = useCallback(
-    (s: Step) => STEPS.indexOf(s) <= STEPS.indexOf(frontier(state)),
-    [state],
+    (s: Step) =>
+      STEPS.indexOf(s) <= STEPS.indexOf(frontier(state)) && inWhatIf(handle.attempt.mode, s),
+    [state, handle.attempt.mode],
   );
   const goToStep = useCallback(
     (s: Step) => void handle.dispatch({ type: "go-to-step", step: s }),
@@ -413,7 +415,10 @@ export function LabFrame({
             onWhatIf={whatIfOpen}
             countAlong={countAlong}
           />
-          {banner}
+          {banner ??
+            (handle.attempt.mode === "what-if" && (
+              <ScenarioBar experiment={experimentId} events={handle.events} />
+            ))}
           {/* On a phone the lab works, but the bench is small: say so once, and let them carry on. */}
           {smallSeen === false && (
             <div

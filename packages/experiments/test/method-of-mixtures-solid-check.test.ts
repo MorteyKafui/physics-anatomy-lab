@@ -13,6 +13,7 @@ import {
   solidThermometer,
   type Metal,
   type SolidBench,
+  labSolidWorld,
 } from "../src";
 
 const BOOK = {
@@ -24,7 +25,7 @@ const BOOK = {
 
 /** A student's minute readings on the lab's heat model, with a metal and a way of working. */
 function lab(seed: number, metal: Metal, bend: Partial<SolidBench> = {}) {
-  const bench = { ...correctSolidBench({ metal }), ...bend };
+  const bench = { ...correctSolidBench(labSolidWorld(metal)), ...bend };
   const rng = substream(seed, "test");
   return [0, 1, 2, 3, 4, 5].map((m) => ({
     t: m,

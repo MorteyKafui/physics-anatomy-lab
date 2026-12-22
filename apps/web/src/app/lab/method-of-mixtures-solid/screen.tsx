@@ -86,6 +86,7 @@ import {
 } from "../mixtures/shelf-state";
 import { useUncertainties } from "../use-uncertainties";
 import { LabFrame, spokenStepFor } from "../lab-frame";
+import { nextStepOf } from "../lab-steps";
 import { CheckItem } from "../parts";
 import { flagsFor, useTable } from "../table-builder";
 import { useEventClock } from "../use-event-clock";
@@ -269,7 +270,7 @@ export function MethodOfMixturesSolidScreen() {
 
   const state = handle.state;
   const stepIndex = STEPS.indexOf(state.step);
-  const next = STEPS[stepIndex + 1];
+  const next = nextStepOf(handle.attempt.mode, state.step);
 
   const act = async (command: SolidCommand) => {
     const d = decideSolid(bench, command);
@@ -502,7 +503,7 @@ export function MethodOfMixturesSolidScreen() {
     b.transfer && b.water !== null
       ? {
           id: "bench",
-          solid: H.solidMass,
+          solid: b.world.mass,
           empty: methodOfMixtures.calorimeter.mass * 1000,
           filled: methodOfMixtures.calorimeter.mass * 1000 + b.water,
           start: methodOfMixtures.room,
@@ -511,6 +512,7 @@ export function MethodOfMixturesSolidScreen() {
           last: 0,
           series: [],
           c: b.world.metal.c,
+          mass: b.world.mass,
           water: b.water,
           covered: b.covered,
           stirring: b.stirring,
@@ -643,7 +645,7 @@ export function MethodOfMixturesSolidScreen() {
           variant="outline"
           className="flex-1"
           {...cue("fill")}
-          onClick={() => void act({ type: "fill", to: H.water })}
+          onClick={() => void act({ type: "fill", to: bench.world.water })}
         >
           {t(`${P}.fill`)}
         </Button>
@@ -998,7 +1000,7 @@ export function MethodOfMixturesSolidScreen() {
           mass: methodOfMixtures.calorimeter.mass * 1000,
           c: methodOfMixtures.calorimeter.specificHeatCapacity,
           hot: H.boiling,
-          block: H.solidMass,
+          block: bench.world.mass,
         }}
         onDone={() => void finishStep()}
       />
@@ -1147,6 +1149,8 @@ export function MethodOfMixturesSolidScreen() {
   return (
     <LabFrame
       live={liveReadings(SOLID_LIVE, state.readings)}
+      // m, the solid as the balance weighed it, once it is weighed.
+      {...(w.solid === undefined ? {} : { liveSetting: w.solid })}
       snapshot={snaps.snapshot}
       snapshotsTaken={snaps.taken}
       experimentId={H.id}
