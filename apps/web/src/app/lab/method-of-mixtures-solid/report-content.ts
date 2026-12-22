@@ -46,7 +46,7 @@ import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/method-of-mixtures-pages";
 
 import { coachHistory } from "../coach-history";
-import { graphColumnsFor, graphView, headingFor } from "../graph-sheet";
+import { graphColumnsFor, graphHelp, graphView, headingFor } from "../graph-sheet";
 import {
   REPORT_SECTIONS,
   statusOf,
@@ -114,7 +114,7 @@ export function solidReport(attempt: Attempt, events: readonly LabEvent[]): Repo
   const symbol = (id: string) => column(id)?.symbol ?? id;
   const rightGraph = plotsThetaAgainstT(columns);
   const data = pointsFor(shownTable, columns.x, columns.y);
-  const view = graphView(graph, data, columns, levelOf(state, "graph") === "auto", "points");
+  const view = graphView(graph, data, columns, graphHelp(state), "points");
   const answers = replay(answersProjection, attempt, events);
   const expected = solidExpected(view.plotted, columns, run, answers);
   // Named only once c is found (decision 7): after the analysis.

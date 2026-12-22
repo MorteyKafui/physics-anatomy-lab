@@ -1,13 +1,14 @@
 import type { Finding, Rule } from "./findings";
 import {
   axisEnd,
-  DIVISIONS,
+  divisionsOf,
   lineSlope,
   mmBetween,
   mmFromLine,
   ON_POINT_MM,
   onLineAt,
   onPaper,
+  PLOT_TOLERANCE_MM,
   referenceLine,
   type DrawnLine,
   type PlottedPoint,
@@ -43,9 +44,6 @@ export type GraphRule = Rule<GraphContext>;
 
 const finding = (f: Omit<Finding, "skill">): Finding => ({ skill: "graph", ...f });
 
-/** A point plotted further than this (mm, half a small square) from its place is misplotted. */
-export const PLOT_TOLERANCE_MM = 1;
-
 export const scaleTooSmall: GraphRule = {
   id: "graph-scale-small",
   skill: "graph",
@@ -54,7 +52,8 @@ export const scaleTooSmall: GraphRule = {
     return (["x", "y"] as const).flatMap((axis) => {
       const values = [...data.map((p) => p[axis]), ...(reach?.[axis] ?? [])];
       const used =
-        (Math.max(...values) - Math.min(...values)) / (DIVISIONS[axis] * sheet[axis].per2cm);
+        (Math.max(...values) - Math.min(...values)) /
+        (divisionsOf(sheet)[axis] * sheet[axis].per2cm);
       // Exactly half is enough; the tolerance keeps 0.85 − 0.80 from falling just short.
       return used < 0.5 - 1e-9
         ? [
@@ -76,7 +75,7 @@ export const offTheSheet: GraphRule = {
   skill: "graph",
   check: ({ sheet, symbols, data }) =>
     (["x", "y"] as const).flatMap((axis) => {
-      const end = axisEnd(sheet[axis], DIVISIONS[axis]);
+      const end = axisEnd(sheet[axis], divisionsOf(sheet)[axis]);
       const off = data.filter((p) => p[axis] < sheet[axis].start - 1e-12 || p[axis] > end + 1e-12);
       return off.length
         ? [
@@ -155,11 +154,26 @@ export const lineMissesMean: GraphRule = {
   },
 };
 
+/** Within a small square's half of the mean point, and within 2% of the least-squares slope. */
+function isBestLine(sheet: Sheet, data: readonly PlottedPoint[], line: DrawnLine): boolean {
+  const ref = referenceLine(data);
+  return (
+    ref !== undefined &&
+    ref.fit.slope !== 0 &&
+    line.to.x !== line.from.x &&
+    mmFromLine(sheet, ref.fit.centroid, line) <= PLOT_TOLERANCE_MM &&
+    Math.abs(lineSlope(line) / ref.fit.slope - 1) <= 0.02
+  );
+}
+
 export const lineUnbalanced: GraphRule = {
   id: "graph-line-unbalanced",
   skill: "graph",
   check: ({ sheet, data, line }) => {
     if (!line || data.length < 4) return [];
+    // The best line itself can have more points on one side than the other. One drawn as close to it
+    // as a pencil can is balanced, whatever the count.
+    if (isBestLine(sheet, data, line)) return [];
     let above = 0;
     let below = 0;
     for (const p of data) {
@@ -200,6 +214,30 @@ export const lineSlopeOff: GraphRule = {
       : [];
   },
 };
+
+/** The tests a best-fit line is marked by. */
+const LINE_RULES = [lineMissesMean, lineUnbalanced, lineSlopeOff];
+
+/**
+ * Which way to move a line that is not the best one yet: the end that is further out, and whether
+ * it is too high or too low there. Undefined when the line passes every test it is marked by, so
+ * what is said while drawing and what is marked never disagree.
+ */
+export function lineLean(
+  sheet: Sheet,
+  data: readonly PlottedPoint[],
+  line: DrawnLine,
+): { end: "left" | "right"; too: "high" | "low"; mm: number } | undefined {
+  const ref = referenceLine(data);
+  if (!ref) return undefined;
+  const context = { sheet, symbols: { x: "", y: "" }, data: [...data], plotted: [...data], line };
+  if (LINE_RULES.every((rule) => rule.check(context).length === 0)) return undefined;
+  const ends = [line.from, line.to].sort((a, b) => a.x - b.x);
+  const off = ends.map((p) => onPaper(sheet, p).y - onPaper(sheet, onLineAt(ref.line, p.x)).y);
+  const right = Math.abs(off[1]!) > Math.abs(off[0]!);
+  const mm = right ? off[1]! : off[0]!;
+  return { end: right ? "right" : "left", too: mm > 0 ? "high" : "low", mm: Math.abs(mm) };
+}
 
 export const triangleOffLine: GraphRule = {
   id: "graph-triangle-off-line",

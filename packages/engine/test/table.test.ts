@@ -147,3 +147,57 @@ describe("the results table", () => {
     );
   });
 });
+
+describe("Undo", () => {
+  const column = { id: "l", symbol: "l", kind: "length", unit: "m", role: "given" } as const;
+  const before: TableState = {
+    layout: "own",
+    template: undefined,
+    columns: [column],
+    rows: [
+      { id: "a", cells: { l: "0.4" } },
+      { id: "b", cells: { l: "0.5" } },
+    ],
+  };
+  const event = (data: unknown): LabEvent => ({
+    id: "e",
+    attemptId: "a",
+    seq: 1,
+    device: "d",
+    at: 0,
+    kind: "table.restore",
+    data: data as LabEvent["data"],
+  });
+
+  test("puts the whole table back, rows in their places", () => {
+    const d = decideTable(EMPTY_TABLE, { type: "restore", table: before });
+    expect(d.ok).toBe(true);
+    if (d.ok) expect(tableProjection.apply(EMPTY_TABLE, event(d.events[0]!.data))).toEqual(before);
+  });
+
+  test("back to no table at all", () => {
+    const d = decideTable(before, { type: "restore", table: EMPTY_TABLE });
+    expect(d.ok && tableProjection.apply(before, event(d.events[0]!.data))).toEqual(EMPTY_TABLE);
+  });
+
+  test("a damaged one is ignored, like every event that does not fit", () => {
+    for (const data of [
+      null,
+      { columns: [], rows: [{ id: "a" }] },
+      { columns: [column, column], rows: [] },
+      { columns: [column], rows: [{ id: "a", cells: { l: 4 } }] },
+      {
+        columns: [column],
+        rows: [
+          { id: "a", cells: {} },
+          { id: "a", cells: {} },
+        ],
+      },
+      { layout: "round", columns: [], rows: [] },
+    ])
+      expect(tableProjection.apply(before, event(data))).toEqual(before);
+    // A cell of a column that is not there is dropped.
+    const stray = event({ columns: [column], rows: [{ id: "a", cells: { l: "1", x: "2" } }] });
+    expect(tableProjection.apply(before, stray).rows).toEqual([{ id: "a", cells: { l: "1" } }]);
+  });
+});

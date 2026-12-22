@@ -62,3 +62,4 @@ One record per lasting decision. They mirror the decision log kept during planni
 | [0055](./0055-the-lab-room.md)                             | The lab room: one bar, settings window, shelf and a full-size bench  | 2026-12-22 |
 | [0056](./0056-a-loader-for-each-experiment.md)             | Each experiment and simulation has its own loader                    | 2026-12-22 |
 | [0057](./0057-an-introduction-and-eight-steps.md)          | Every experiment opens with an Introduction, and has eight steps     | 2026-12-22 |
+| [0058](./0058-the-student-draws-graph-and-table.md)        | The student draws the graph and the table                            | 2026-12-22 |

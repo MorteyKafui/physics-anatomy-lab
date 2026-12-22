@@ -11,6 +11,7 @@ import {
   setLengthCm,
 } from "./walk";
 import { openSettings, setSwitch } from "./room";
+import { drawForMe } from "./desk";
 
 const serious = async (page: Page) => {
   const { violations } = await new AxeBuilder({ page })
@@ -59,6 +60,7 @@ test("with the layer on, the table, the graph and Analyse carry the uncertaintie
   await toPlot(page);
 
   // The graph: error bars, and the worst lines when asked for.
+  await drawForMe(page);
   await expect(page.locator('[data-graph="error-bars"]')).toHaveCount(1);
   await page.getByLabel("Draw the steepest and least steep lines through the error bars").check();
   await expect(page.locator('[data-graph="worst-lines"] line')).toHaveCount(2);

@@ -5,6 +5,7 @@ import { LAB, lengthBox } from "./walk";
 import { expectBenchLabels } from "./bench-labels";
 import { firstVisible } from "./first-visible";
 import { expectWholeBench } from "./room";
+import { paper, plotAsTold } from "./desk";
 
 /**
  * The bar for the lab (docs/planning/lab-overhaul-plan.md): someone who knows no physics finishes
@@ -99,6 +100,15 @@ test("a beginner on Auto goes from Introduction to Report using only the coach's
       pressedOnce.clear();
     }
 
+    // The graph is the beginner's own: each cross where the lab says, and the line turned as it says.
+    if (
+      label.endsWith("Plot") &&
+      !(await page.locator('[data-graph-task="done"]').isVisible()) &&
+      (await paper(page).isVisible())
+    ) {
+      await plotAsTold(page);
+      continue;
+    }
     const fix = page.getByRole("button", { name: "Fix it for me" });
     // What the coach lights: the next part or place (the step strip marks its step the same way).
     const lit = page.locator('button[aria-current="step"]:not(nav button)');

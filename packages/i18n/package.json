@@ -17,6 +17,7 @@
     "./mixtures-drill": "./src/mixtures-drill.ts",
     "./mixtures-shelf": "./src/mixtures-shelf.ts",
     "./what-if": "./src/what-if.ts",
+    "./desk": "./src/desk.ts",
     "./fix": "./src/fix.ts",
     "./revision": "./src/revision.ts",
     "./introduction/*": "./src/introduction/*.ts",

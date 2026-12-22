@@ -96,6 +96,29 @@ function tokenise(text: string, known: readonly string[]): Token[] | { at: numbe
   return tokens;
 }
 
+/**
+ * The same formula with one symbol written another way, as when a student renames a column that
+ * others are worked out from. Read as the parser reads it, so only the symbol itself changes: with t
+ * renamed, "sqrt(t)" keeps its "sqrt".
+ */
+export function renameSymbol(
+  formula: string,
+  from: string,
+  to: string,
+  known: readonly string[],
+): string {
+  const tokens = tokenise(formula, known);
+  if (!Array.isArray(tokens)) return formula;
+  let out = "";
+  let at = 0;
+  for (const token of tokens)
+    if (token.kind === "name" && token.value === from && formula.startsWith(from, token.at)) {
+      out += formula.slice(at, token.at) + to;
+      at = token.at + from.length;
+    }
+  return out + formula.slice(at);
+}
+
 /** Parse a formula. `known` lists the symbols it may use (the other columns'). */
 export function parseFormula(text: string, known: readonly string[] = []): ParseResult {
   const tokens = tokenise(text, known);

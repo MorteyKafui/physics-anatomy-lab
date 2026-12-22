@@ -32,8 +32,7 @@ import {
   PINS_PROCEDURE_RULES,
 } from "@pa/experiments";
 
-import { graphColumnsFor, graphView } from "../../graph-sheet";
-import { levelOf } from "../../report/shared";
+import { graphColumnsFor, graphHelp, graphView } from "../../graph-sheet";
 import { lensPinsReport } from "../report-content";
 
 const SEVERE = new Set(["error", "warning"]);
@@ -74,7 +73,7 @@ export function pinsRun(attempt: Attempt, events: readonly LabEvent[]) {
     columns,
     // In an exam the coach is off, so this is the candidate's own graph; Review also reads runs
     // done at Auto, where the lab drew the line for the student.
-    levelOf(state, "graph") === "auto",
+    graphHelp(state),
   );
   const graphFindings =
     data.length >= 2

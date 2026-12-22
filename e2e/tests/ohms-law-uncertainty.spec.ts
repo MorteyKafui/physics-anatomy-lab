@@ -4,6 +4,7 @@ import { WEB } from "../playwright.config";
 import { finish } from "./finish";
 import { continueToMeasure, DIAGRAM, serious, setPJ, wire } from "./ohms-walk";
 import { setHelp, setSwitch, throughIntroduction } from "./room";
+import { drawForMe } from "./desk";
 
 const OHMS = `${WEB}/lab/ohms-law`;
 
@@ -55,11 +56,12 @@ test("with the layer on, Ohm's law's table, graph and Analyse carry the uncertai
   await expect(results.locator('[data-uncertainty="V1"]')).toHaveText("± 0.025");
   await finish(page, "Finish tabulating", "Step 5 of 8 · Plot");
 
+  await drawForMe(page);
   await expect(page.locator('[data-graph="error-bars"]')).toHaveCount(1);
-  // The app plots the points at Auto as the graph opens.
   await expect(page.locator('[data-graph="points"] > g').first()).toBeVisible();
   await page.getByLabel("Draw the steepest and least steep lines through the error bars").check();
   await expect(page.locator('[data-graph="worst-lines"] line')).toHaveCount(2);
+  await drawForMe(page);
   await finish(page, "Finish plotting", "Step 6 of 8 · Analyse");
 
   await expect(page.getByText(/^Least squares: the slope ± /)).toBeVisible();

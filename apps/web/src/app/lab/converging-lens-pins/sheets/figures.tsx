@@ -4,7 +4,7 @@ import { EMPTY_GRAPH } from "@pa/engine";
 import type { PinsSheet } from "@pa/experiments";
 import type { Ref } from "react";
 
-import { GRAPH_VIEWBOX, GraphDrawing, graphView } from "../../graph-sheet";
+import { GraphDrawing, graphView, graphViewBox } from "../../graph-sheet";
 import { LENS_DRAWING, LensDrawing } from "../../lens/drawing";
 import { type SheetTone, SHEET_GRAPH } from "../../sheets/figures";
 
@@ -100,12 +100,12 @@ export function SheetPinsGraph({ sheet, ref }: { sheet: PinsSheet; ref?: Ref<SVG
     x: (p.x + p.y) * 100,
     y: p.x * p.y * 1e4,
   }));
-  const view = graphView(EMPTY_GRAPH, data, { x: "xPlusY", y: "xy" }, true);
+  const view = graphView(EMPTY_GRAPH, data, { x: "xPlusY", y: "xy" }, "draws");
   return (
     <svg
       ref={ref}
       xmlns="http://www.w3.org/2000/svg"
-      viewBox={GRAPH_VIEWBOX}
+      viewBox={graphViewBox(view.sheet)}
       width={SHEET_GRAPH.width}
       height={SHEET_GRAPH.height}
       fontFamily="var(--font-mono, ui-monospace, monospace)"

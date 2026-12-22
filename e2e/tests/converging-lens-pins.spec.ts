@@ -12,6 +12,7 @@ import {
 } from "./lens-walk";
 import { serious } from "./ohms-walk";
 import { setHelp, setSwitch } from "./room";
+import { drawForMe, guide, openAxes } from "./desk";
 
 /*
  * The converging lens with two pins, steps 1 to 5: the approved board "The converging lens: two
@@ -108,6 +109,7 @@ test("at Auto the whole two-pin lab runs: four readings, the table, xy against (
   test.setTimeout(180_000);
   await measureAll(page, [20, 30, 40, 50]);
   await expect(page.getByText(/A graph of xy against \(x \+ y\)/)).toBeVisible();
+  await drawForMe(page);
   await finish(page, "Finish plotting", "Step 6 of 8 · Analyse");
 
   // f is the slope. The lens is 15.0 cm, 2% either way, and the walk takes the first place of no
@@ -154,16 +156,15 @@ test("plotting y against x is caught, and the analysis asks for xy against (x + 
   test.setTimeout(120_000);
   // Two readings, in the order the coach asks for them.
   await measureAll(page, [20, 30]);
+  await openAxes(page);
   const column = (axis: string) =>
-    page
-      .getByRole("region", { name: "Graph sheet" })
-      .getByRole("group", { name: axis })
-      .getByLabel("Plot");
+    guide(page).getByRole("group", { name: axis }).getByLabel("Plot");
   await column("Across (x)").selectOption({ label: "x/cm" });
   await column("Up (y)").selectOption({ label: "y/cm" });
   await expect(
     page.getByRole("status").filter({ hasText: "Plot xy against (x + y)" }).first(),
   ).toBeVisible();
+  await drawForMe(page);
   await page.getByRole("button", { name: "Finish plotting" }).click();
   await page.getByRole("button", { name: "Finish plotting" }).click();
   await expect(page.getByText("Step 6 of 8 · Analyse")).toBeVisible();
@@ -254,9 +255,11 @@ test("with the uncertainty layer on, the table, graph, f and the report carry un
   const results = page.getByRole("region", { name: "Results table" });
   await expect(results.locator('[data-uncertainty="x"]')).toHaveText("± 0.05");
   await page.getByRole("button", { name: /Plot/ }).first().click();
+  await drawForMe(page);
   await expect(page.locator('[data-graph="error-bars"]')).toHaveCount(1);
   await page.getByLabel("Draw the steepest and least steep lines through the error bars").check();
   await expect(page.locator('[data-graph="worst-lines"] line')).toHaveCount(2);
+  await drawForMe(page);
   await finish(page, "Finish plotting", "Step 6 of 8 · Analyse");
 
   await expect(page.getByText(/^Least squares: the slope ± /)).toBeVisible();

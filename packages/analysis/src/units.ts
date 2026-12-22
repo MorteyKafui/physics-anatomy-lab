@@ -25,6 +25,8 @@ export type QuantityKind =
   | "energy"
   | "heat-capacity"
   | "specific-heat-capacity"
+  | "speed"
+  | "acceleration"
   | "count";
 
 export interface UnitDef {
@@ -116,6 +118,15 @@ export const UNITS: Readonly<Record<QuantityKind, readonly UnitDef[]>> = {
   "specific-heat-capacity": [
     { symbol: "J kg⁻¹ K⁻¹", toSI: 1 },
     { symbol: "J g⁻¹ K⁻¹", toSI: 1e3 },
+  ],
+  // For a column of the student's own: g worked out for each row, say.
+  speed: [
+    { symbol: "m s⁻¹", toSI: 1 },
+    { symbol: "cm s⁻¹", toSI: 1e-2 },
+  ],
+  acceleration: [
+    { symbol: "m s⁻²", toSI: 1 },
+    { symbol: "N kg⁻¹", toSI: 1 },
   ],
   count: [{ symbol: "", toSI: 1 }],
 };

@@ -20,7 +20,7 @@ import {
   toTableView,
   type Finding,
 } from "@pa/analysis";
-import { coach, writeAnswer, type Advice } from "@pa/engine";
+import { coachIsOn, coach, writeAnswer, type Advice } from "@pa/engine";
 import {
   OHMS_LAW_ANALYSIS_RULES,
   OHMS_LAW_INSTRUMENTS,
@@ -41,9 +41,19 @@ import { Button } from "@pa/ui/components/button";
 import type { ReactNode } from "react";
 
 import { aboutLabsDrawing } from "../lesson-progress";
-import { graphColumnsFor, graphView, headingFor, useGraph } from "../graph-sheet";
+import {
+  graphColumnsFor,
+  graphHelp,
+  graphReady,
+  graphView,
+  paperIsWide,
+  headingFor,
+  useGraph,
+} from "../graph-sheet";
+import { GuideSlot } from "../guide-slot";
+import { DESK, ON_STAGE } from "../parts";
 import { AnswerLine, Calculator, GraphPanel, QuoteLine, TableBuilder } from "../lazy-panels";
-import { flagsFor, hasEntries, type useTable } from "../table-builder";
+import { flagsFor, hasEntries, type useTable, workOut } from "../table-builder";
 import { showUncertainty } from "../uncertainty-format";
 import type { useAttempt } from "../use-attempt";
 
@@ -86,7 +96,7 @@ function useOhmsLawWork(props: OhmsLawWorkProps) {
     setAdvice,
     finishStep,
   } = props;
-  const { tableAssist, tableMarks, graphAssist, graphMarks, analysisMarks } = props.levels;
+  const { tableAssist, tableMarks, graphMarks, analysisMarks } = props.levels;
   const state = handle.state;
   const plot = useGraph(handle);
   // The table (step 6).
@@ -145,7 +155,14 @@ function useOhmsLawWork(props: OhmsLawWorkProps) {
     y: columnFor(graphColumns.y)?.symbol ?? graphColumns.y,
   };
   const graphData = pointsFor(shownTable, graphColumns.x, graphColumns.y);
-  const graphShown = graphView(plot.graph, graphData, graphColumns, graphAssist, true);
+  const graphShown = graphView(
+    plot.graph,
+    graphData,
+    graphColumns,
+    graphHelp(handle.state),
+    true,
+    paperIsWide(),
+  );
 
   // The uncertainty layer (docs/content/uncertainty-brief.md): each cell's uncertainty, error bars
   // on I against V, and E and r from the least-squares line with theirs: E's where the line meets
@@ -320,7 +337,7 @@ export function OhmsLawWork(props: OhmsLawWorkProps) {
   return (
     <section
       data-tour={state.step === "tabulate" ? "table" : state.step === "plot" ? "graph" : "analyse"}
-      className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6"
+      className={state.step === "analyse" ? DESK : ON_STAGE}
     >
       {state.step === "tabulate" && (
         <TableBuilder
@@ -339,7 +356,8 @@ export function OhmsLawWork(props: OhmsLawWorkProps) {
             readingsSummary: readings.length ? readings.map(readingText).join(" · ") : undefined,
           }}
           onRun={results.run}
-          onFillReadings={tableAssist ? fillReadings : undefined}
+          onFillReadings={coachIsOn(state) ? fillReadings : undefined}
+          onWorkOut={workOut(handle)}
           onCommit={() => undefined}
           uncertainties={uncertainties}
           below={
@@ -361,7 +379,9 @@ export function OhmsLawWork(props: OhmsLawWorkProps) {
           numericColumns={numericColumns}
           flaggedRows={graphFlagged}
           partFindings={partFindings}
+          assist={graphAssist}
           showChecks={graphMarks && !graphAssist}
+          canAsk={coachIsOn(state)}
           onRun={plot.run}
           latest={plot.now}
           bars={bars}
@@ -476,14 +496,17 @@ export function OhmsLawWork(props: OhmsLawWorkProps) {
 
 /** The button that finishes Tabulate, Plot or Analyse, after the coach has had its say. */
 export function OhmsLawWorkFinish(props: OhmsLawWorkProps) {
-  const { finishPanelStep } = useOhmsLawWork(props);
+  const { finishPanelStep, graphShown, graphData } = useOhmsLawWork(props);
   const step = props.handle.state.step;
   // Off until the table has a reading in it, as Finish measuring is until one is taken.
   const needed = step === "tabulate" && !hasEntries(props.results.table);
+  // At Auto the lab leads the student through the graph: finished when it is all on the paper.
+  const undrawn = step === "plot" && props.levels.graphAssist && !graphReady(graphShown, graphData);
   return (
     <>
+      <GuideSlot />
       {needed && <span className="text-sm text-soft">{t("lab.table.needed")}</span>}
-      <Button disabled={needed} onClick={() => void finishPanelStep()}>
+      <Button disabled={needed || undrawn} onClick={() => void finishPanelStep()}>
         {step === "tabulate"
           ? t("lab.steps.finishTabulating")
           : step === "plot"

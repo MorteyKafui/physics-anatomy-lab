@@ -71,7 +71,16 @@ import { useCallback, useMemo, useState } from "react";
 import { LabelsButton } from "../bench-tools";
 import { Stage } from "../stage";
 import { countTries, offersFix } from "../coach-tries";
-import { graphColumnsFor, graphView, headingFor, lineAcrossAxes, useGraph } from "../graph-sheet";
+import {
+  graphColumnsFor,
+  graphHelp,
+  graphReady,
+  graphView,
+  paperIsWide,
+  headingFor,
+  lineAcrossAxes,
+  useGraph,
+} from "../graph-sheet";
 import {
   AnswerLine,
   Calculator,
@@ -83,7 +92,8 @@ import {
 import { LabFrame, spokenStepFor } from "../lab-frame";
 import { aboutLabsDrawing, lessonStep } from "../lesson-progress";
 import { nextStepOf } from "../lab-steps";
-import { CheckItem } from "../parts";
+import { GuideSlot } from "../guide-slot";
+import { CheckItem, DESK, ON_STAGE } from "../parts";
 import {
   LENS_APPARATUS,
   lensShelfState,
@@ -91,7 +101,7 @@ import {
   partName,
   SHELF_EVENT,
 } from "../lens/shelf-state";
-import { flagsFor, hasEntries, useTable } from "../table-builder";
+import { flagsFor, hasEntries, useTable, workOut } from "../table-builder";
 import { showUncertainty } from "../uncertainty-format";
 import { useMarkingRules } from "../use-marking-rules";
 import { useLabSnapshots } from "../use-lab-snapshots";
@@ -390,7 +400,14 @@ export function ConvergingLensScreen() {
     y: columnFor(graphColumns.y)?.symbol ?? graphColumns.y,
   };
   const graphData = pointsFor(shownTable, graphColumns.x, graphColumns.y);
-  const graphShown = graphView(plot.graph, graphData, graphColumns, graphAssist, "both-axes");
+  const graphShown = graphView(
+    plot.graph,
+    graphData,
+    graphColumns,
+    graphHelp(state),
+    "both-axes",
+    paperIsWide(),
+  );
   const rightGraph = plotsInverseVAgainstInverseU(graphColumns);
   // Where the line meets each axis: the student's line, or the best fit before they draw one.
   const reachLine = graphShown.line ?? referenceLine(graphData)?.line;
@@ -695,7 +712,7 @@ export function ConvergingLensScreen() {
   const main = panel ? (
     <section
       data-tour={state.step === "tabulate" ? "table" : state.step === "plot" ? "graph" : "analyse"}
-      className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6"
+      className={state.step === "analyse" ? DESK : ON_STAGE}
     >
       {state.step === "tabulate" && (
         <TableBuilder
@@ -714,7 +731,8 @@ export function ConvergingLensScreen() {
             readingsSummary: readings.length ? readings.map(readingText).join(" · ") : undefined,
           }}
           onRun={results.run}
-          onFillReadings={tableAssist ? fillReadings : undefined}
+          onFillReadings={coachIsOn(state) ? fillReadings : undefined}
+          onWorkOut={workOut(handle)}
           onCommit={() => undefined}
           uncertainties={uncertainties}
           below={
@@ -736,7 +754,9 @@ export function ConvergingLensScreen() {
           numericColumns={numericColumns}
           flaggedRows={graphFlagged}
           partFindings={partFindings}
+          assist={graphAssist}
           showChecks={graphMarks && !graphAssist}
+          canAsk={coachIsOn(state)}
           onRun={plot.run}
           latest={plot.now}
           bars={bars}
@@ -1207,13 +1227,18 @@ export function ConvergingLensScreen() {
                 {t(`${P}.${state.step}.title` as MessageKey)}
               </h2>
               <p className="text-soft">{t(`${P}.${state.step}.why` as MessageKey)}</p>
+              <GuideSlot />
               {state.step === "tabulate" && !hasEntries(table) && (
                 <span className="text-sm text-soft">{t("lab.table.needed")}</span>
               )}
               {/* Off until the table has a reading in it, as Finish measuring is until one is taken: the
                   table loads a moment after the step, and finishing without it left no graph. */}
               <Button
-                disabled={state.step === "tabulate" && !hasEntries(table)}
+                disabled={
+                  state.step === "tabulate"
+                    ? !hasEntries(table)
+                    : state.step === "plot" && graphAssist && !graphReady(graphShown, graphData)
+                }
                 onClick={() => void finishPanelStep()}
               >
                 {state.step === "tabulate"

@@ -4,7 +4,7 @@ import { EMPTY_GRAPH } from "@pa/engine";
 import { convergingLens, type LensSheet } from "@pa/experiments";
 import type { Ref } from "react";
 
-import { GRAPH_VIEWBOX, GraphDrawing, graphView } from "../../graph-sheet";
+import { GraphDrawing, graphView, graphViewBox } from "../../graph-sheet";
 import { LENS_DRAWING, LensDrawing } from "../../lens/drawing";
 import { type SheetTone, SHEET_GRAPH } from "../../sheets/figures";
 
@@ -113,12 +113,12 @@ export function SheetLensGraph({ sheet, ref }: { sheet: LensSheet; ref?: Ref<SVG
     x: 1 / (p.u * 100),
     y: 1 / (p.v * 100),
   }));
-  const view = graphView(EMPTY_GRAPH, data, { x: "invU", y: "invV" }, true, "both-axes");
+  const view = graphView(EMPTY_GRAPH, data, { x: "invU", y: "invV" }, "draws", "both-axes");
   return (
     <svg
       ref={ref}
       xmlns="http://www.w3.org/2000/svg"
-      viewBox={GRAPH_VIEWBOX}
+      viewBox={graphViewBox(view.sheet)}
       width={SHEET_GRAPH.width}
       height={SHEET_GRAPH.height}
       fontFamily="var(--font-mono, ui-monospace, monospace)"

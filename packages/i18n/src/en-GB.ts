@@ -724,18 +724,13 @@ export const enGB = {
   "lab.table.label": "Results table",
   "lab.table.layout": "Table type",
   "lab.table.layout.standard": "Standard",
-  "lab.table.layout.template": "Template",
   "lab.table.layout.own": "Draw your own",
-  "lab.table.template": "Layout",
   "lab.table.template.single": "Single reading",
   "lab.table.template.two-repeats": "Two repeats and their mean",
   "lab.table.template.three-repeats": "Three repeats and their mean",
   "lab.table.needed": "Put your readings in the table first, then you can finish.",
   "lab.table.start": "Start with the standard table, pick a template, or draw your own.",
-  "lab.table.ownEmpty": "Your table has no columns yet. Add one to begin.",
   "lab.table.addColumn": "Column",
-  "lab.table.addRepeat": "Repeat",
-  "lab.table.addRepeatHint": "Select a reading column first",
   "lab.table.addFormula": "Formula column",
   "lab.table.addNotes": "Notes column",
   "lab.table.addRow": "Row",
@@ -746,7 +741,6 @@ export const enGB = {
   "lab.table.fillReadings": "Fill in my readings",
   "lab.table.yourReadings": "Your readings",
   "lab.table.noReadings": "No readings yet: time the pendulum in Measure first.",
-  "lab.table.workedOut": "Worked out for you",
   "lab.table.check": "Check my table",
   "lab.table.goToCell": "Show me where",
   "lab.table.backToMeasure": "Back to Measure",
@@ -831,8 +825,6 @@ export const enGB = {
   "lab.graph.point": "Row {row}: {x}, {y}",
   "lab.graph.plotted": "plotted",
   "lab.graph.noPoints": "No complete rows to plot yet. Fill in the table first.",
-  "lab.graph.next": "Next point, row {row}: {x}, {y}. Click where it goes.",
-  "lab.graph.allPlotted": "Every row is plotted. Draw your best-fit line next.",
   "lab.graph.lineHow": "Click where your line starts, then where it ends.",
   "lab.graph.lineStarted": "Now click where your line ends.",
   "lab.graph.triangleHow": "Click two points on your line, A then B. C goes at the corner.",
@@ -840,8 +832,6 @@ export const enGB = {
   "lab.graph.corner": "{name} ({x}, {y})",
   "lab.graph.drawnForYou": "Drawn for you",
   "lab.graph.check": "Check my graph",
-  "lab.graph.keys":
-    "Keys: arrows move the cross by half a small square (with Shift, by 1 cm), Enter puts a mark there",
   "lab.graph.cross": "Cross at {x}, {y}",
   "lab.graph.sheetLabel": "Graph sheet: {plotted} of {total} points plotted",
   "lab.graph.checks": "Your graph, checked",
@@ -970,6 +960,8 @@ export const enGB = {
   "quantity.energy": "Energy",
   "quantity.heat-capacity": "Heat capacity",
   "quantity.specific-heat-capacity": "Specific heat capacity",
+  "quantity.speed": "Speed",
+  "quantity.acceleration": "Acceleration",
   "quantity.count": "Number",
 
   "table.formula.empty": "Write a formula for this column.",
@@ -1122,11 +1114,6 @@ export const enGB = {
   "experiments.simple-pendulum.plot.title": "Plot T² against l",
   "experiments.simple-pendulum.plot.why":
     "T² = (4π² ⁄ g) l, so the points lie on a straight line through the origin. Its slope gives g.",
-  "experiments.simple-pendulum.plot.scale": "Choose scales that use at least half of each axis",
-  "experiments.simple-pendulum.plot.points": "Plot every row as a small cross",
-  "experiments.simple-pendulum.plot.line": "Draw one straight best-fit line through the points",
-  "experiments.simple-pendulum.plot.triangle":
-    "Draw a large slope triangle, off the plotted points",
   "experiments.simple-pendulum.analyse.title": "Work out g from your slope",
   "experiments.simple-pendulum.analyse.why":
     "From T² = (4π² ⁄ g) l, the slope of your line is 4π² ⁄ g, so g = 4π² ⁄ slope.",
@@ -1146,11 +1133,6 @@ export const enGB = {
   "experiments.simple-pendulum.tabulate.title": "Tabulate your readings",
   "experiments.simple-pendulum.tabulate.why":
     "A clear table earns marks on its own: headings as quantity over unit, decimal places that match the instrument, and means with one place more.",
-  "experiments.simple-pendulum.tabulate.layout":
-    "Choose a table: standard, a template, or your own",
-  "experiments.simple-pendulum.tabulate.readings": "Write in l and your timings for each length",
-  "experiments.simple-pendulum.tabulate.derived": "Work out the mean t, then T = t / 20 and T²",
-  "experiments.simple-pendulum.tabulate.check": "Check every heading has its unit",
   "experiments.simple-pendulum.explanation.title": "Why the period depends on length",
   "experiments.simple-pendulum.explanation.body":
     "Gravity pulls the bob back towards the middle. For small swings the pull grows in step with the distance from the middle, which is exactly the condition for a steady, repeating swing.",

@@ -18,8 +18,8 @@ request that introduces it.
 - **Parallax.** A reading error from looking at a scale at an angle instead of straight on.
 - **Slope triangle.** The large right-angled triangle drawn on the best-fit line to find its
   slope, with corners away from plotted points (A, B, C on the graph sheet).
-- **Graph sheet.** WAEC 2 mm graph paper at its real size, 20 cm across and 24 cm up, on which the
-  student plots in the Plot step. It downloads in colour or in black and white.
+- **Graph sheet.** WAEC 2 mm graph paper at its real size, 20 cm by 24 cm, either way up, on
+  which the student plots in the Plot step. It downloads in colour or in black and white.
 - **Scale.** What 2 cm on an axis stands for. The guide accepts only 1, 2 or 5 times a power of
   ten, and a scale should use at least half of each axis.
 - **Best-fit line.** The one straight line a student draws through their points: through the mean
@@ -71,8 +71,8 @@ request that introduces it.
 - **Slot.** A place a part can go. A slot exists only once the part that carries it is on the
   bench (the clamp jaw comes with the boss and clamp). Taking a part off takes everything resting
   on it back to the tray.
-- **Magnifier.** A lens laid over the bench that shows the part under it larger, for small parts
-  and fine scales. M turns it on and off.
+- **Magnifier.** A lens laid over the bench or the graph sheet that shows the part under it larger,
+  for small parts, fine scales and small squares. On the bench, M turns it on and off.
 - **Event.** One thing that happened in an attempt (a part placed, a reading taken). An attempt is
   an append-only list of events; everything else is rebuilt from it.
 - **Attempt file.** An attempt saved to a file with every one of its events, to move it to another
@@ -86,7 +86,7 @@ request that introduces it.
 - **Projection.** In code, one view of an attempt (the bench, the table, the current step) rebuilt
   by replaying its events in order. The same events always give the same state.
 - **Results table.** The table of readings in the Tabulate step. The student starts from the
-  standard table, a template, or draws their own; every column has a quantity, a unit and a role
+  standard table, another layout, or draws their own, and can change any of them; every column has a quantity, a unit and a role
   (setting, reading, repeat, mean, worked out by a formula, or notes), so the checks can mark any
   layout.
 - **Repeat.** One of several readings of the same thing at one setting (t₁, t₂ …). Repeats are

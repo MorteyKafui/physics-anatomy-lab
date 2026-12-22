@@ -9,7 +9,7 @@ apps is rebuilt from its mockup: same layout, copy, colours, spacing, states and
 | Landing page                       | `Main.dc.html`               | `screens/Main.jpg`     | `apps/web` `/`                                              |
 | Lab, desktop                       | `Lab.dc.html`                | `screens/Lab.jpg`      | `apps/web` lab                                              |
 | Lab, phone                         | `LabPhone.dc.html`           | `screens/LabPhone.jpg` | `apps/web` lab at phone width                               |
-| Table builder and graph sheet      | `Table.dc.html`              | `screens/Table.jpg`    | `apps/web` steps 6 and 7                                    |
+| Table builder and graph sheet      | `redesign/lab.html`          | its steps 4 and 5      | `apps/web` steps 4 and 5, ADR 0058                          |
 | Report and labelled export         | `Report.dc.html`             | `screens/Report.jpg`   | `apps/web` step 10                                          |
 | Snapshot notebook                  | `Notebook.dc.html`           | `screens/Notebook.jpg` | `apps/web` notebook                                         |
 | Review, retry and compare          | `Review.dc.html`             | on the canvas only     | `apps/web` review                                           |

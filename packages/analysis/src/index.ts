@@ -45,10 +45,11 @@ export {
   unreadableCells,
 } from "./table-rules";
 export type { TableContext, TableRule } from "./table-rules";
-export { evaluate, FUNCTIONS, parseFormula } from "./expression";
+export { evaluate, FUNCTIONS, parseFormula, renameSymbol } from "./expression";
 export type { Expr, FormulaProblem, FunctionName, ParseResult } from "./expression";
 export {
   addRepeat,
+  changeColumn,
   checkFormula,
   deriveFor,
   expectedDecimals,
@@ -61,12 +62,14 @@ export {
   subscript,
   toSIText,
   toTableView,
+  unitOfFormula,
 } from "./table-design";
 export type { ColumnRole, DesignColumn, FormulaCheck, TableDesign, TableRow } from "./table-design";
 export {
   acceptedScale,
   axisEnd,
   DIVISIONS,
+  divisionsOf,
   fromMm,
   lineSlope,
   mmBetween,
@@ -76,10 +79,13 @@ export {
   lineToXAxis,
   lineToYAxis,
   onPaper,
+  PLOT_TOLERANCE_MM,
+  plotMiss,
   readingDecimals,
   referenceLine,
   scalesAround,
   SHEET,
+  sheetSize,
   snapMm,
   suggestAxis,
   suggestTriangle,
@@ -93,12 +99,12 @@ export {
   lineUnbalanced,
   misplotted,
   offTheSheet,
-  PLOT_TOLERANCE_MM,
   pointsMissing,
   scaleTooSmall,
   triangleOffLine,
   triangleOnPoint,
   triangleSmall,
+  lineLean,
 } from "./graph-rules";
 export type { GraphContext, GraphRule } from "./graph-rules";
 export {

@@ -1,4 +1,4 @@
-import { evaluate, parseFormula, type FormulaProblem } from "./expression";
+import { evaluate, parseFormula, renameSymbol, type FormulaProblem } from "./expression";
 import type { Finding } from "./findings";
 import { formatDims, parseUnit, sameDimension, unitsOf, type Quantity } from "./quantity";
 import { decimalsForResolution, formatSigFigs, parseFigure } from "./sigfigs";
@@ -141,13 +141,17 @@ export function toTableView(design: TableDesign, constants?: Record<string, numb
 /**
  * Worked-out cells as the app fills them in at the Auto help level: a mean to one more decimal
  * place than its readings (the WASSCE rule), a derived value to four significant figures, which
- * keeps one figure more than the three the final answer carries. Each derived column is worked
- * out from the columns before it, so T² can follow from a filled-in T.
+ * keeps one figure more than the three the final answer carries. A column can follow from another
+ * worked-out one (T² from T) wherever it stands in the table.
  */
 export function fillDerived<D extends TableDesign>(design: D): D {
+  const worked = design.columns.filter((c) => deriveFor(design, c) !== undefined);
   const rows = design.rows.map((row) => {
     const cells = { ...row.cells };
-    for (const column of design.columns) {
+    // As many passes as there are worked-out columns: enough for the longest chain, whichever way
+    // round they stand. A column that needs one not worked out yet stays empty until it is.
+    for (const column of worked) cells[column.id] = "";
+    for (const column of worked.flatMap(() => worked)) {
       const derive = deriveFor(design, column);
       if (!derive) continue;
       const si: Record<string, number> = {};
@@ -273,22 +277,8 @@ export function formulaUnitFindings(design: Pick<TableDesign, "columns">): Findi
   return design.columns.flatMap((column): Finding[] => {
     if (column.role !== "derived" || !column.formula || column.unit === "") return [];
     const own = parseUnit(column.unit);
-    if (!own) return [];
-    const others = design.columns.filter((c) => c.id !== column.id && c.role !== "notes");
-    const symbols: Record<string, Quantity> = {};
-    for (const c of others) {
-      // A count has no unit; any other column without one cannot be judged yet.
-      if (c.unit === "" && c.kind === "count") symbols[c.symbol] = DIMENSIONLESS_QUANTITY;
-      const u = c.unit === "" ? undefined : parseUnit(c.unit);
-      if (u) symbols[c.symbol] = { value: 1, dims: u.dims };
-    }
-    const parsed = parseFormula(
-      column.formula,
-      others.map((c) => c.symbol),
-    );
-    if (!parsed.ok || parsed.symbols.some((s) => !(s in symbols))) return [];
-    const gives = unitsOf(column.formula, symbols);
-    if (!gives || sameDimension(gives.dims, own.dims)) return [];
+    const gives = formulaDims(design, column);
+    if (!own || !gives || sameDimension(gives, own.dims)) return [];
     return [
       {
         rule: "table-formula-units",
@@ -298,13 +288,85 @@ export function formulaUnitFindings(design: Pick<TableDesign, "columns">): Findi
         params: {
           symbol: column.symbol,
           formula: column.formula,
-          gives: formatDims(gives.dims) || "no unit",
+          gives: formatDims(gives) || "no unit",
           unit: column.unit,
         },
         column: column.id,
       },
     ];
   });
+}
+
+/** What a formula's units come to, or undefined while it or one of its columns cannot be judged. */
+function formulaDims(design: Pick<TableDesign, "columns">, column: DesignColumn) {
+  const others = design.columns.filter((c) => c.id !== column.id && c.role !== "notes");
+  const symbols: Record<string, Quantity> = {};
+  for (const c of others) {
+    // A count has no unit; any other column without one cannot be judged yet.
+    if (c.unit === "" && c.kind === "count") symbols[c.symbol] = DIMENSIONLESS_QUANTITY;
+    const u = c.unit === "" ? undefined : parseUnit(c.unit);
+    if (u) symbols[c.symbol] = { value: 1, dims: u.dims };
+  }
+  const parsed = parseFormula(
+    column.formula ?? "",
+    others.map((c) => c.symbol),
+  );
+  if (!parsed.ok || parsed.symbols.some((x) => !(x in symbols))) return undefined;
+  return unitsOf(column.formula ?? "", symbols)?.dims;
+}
+
+/**
+ * The quantity and SI unit a formula column works out in, so a student writing T² need not know
+ * that it is in s²: "" for a number with no unit. Undefined while it cannot be told, or when the
+ * lab has no name for the quantity.
+ */
+export function unitOfFormula(
+  design: Pick<TableDesign, "columns">,
+  column: DesignColumn,
+): { kind: QuantityKind; unit: string } | undefined {
+  const dims = formulaDims(design, column);
+  if (!dims) return undefined;
+  if (sameDimension(dims, DIMENSIONLESS_QUANTITY.dims)) return { kind: "count", unit: "" };
+  const kinds = Object.keys(UNITS) as QuantityKind[];
+  // The quantity the column already has comes first: θ in °C stays a temperature, not a difference.
+  for (const kind of [column.kind, ...kinds]) {
+    const si = UNITS[kind][0];
+    const own = si && si.symbol !== "" ? parseUnit(si.symbol) : undefined;
+    if (si && own && sameDimension(own.dims, dims)) return { kind, unit: si.symbol };
+  }
+  return undefined;
+}
+
+/**
+ * The table with one of its columns changed. A column that is renamed keeps its place in the
+ * formulas that use it, and readings already written change with their unit: 0.400 m becomes
+ * 40.0 cm, to the same precision.
+ */
+export function changeColumn(design: TableDesign, next: DesignColumn): TableDesign {
+  const was = design.columns.find((c) => c.id === next.id);
+  if (!was) return design;
+  const known = design.columns.map((c) => c.symbol);
+  const columns = design.columns.map((c) =>
+    c.id === next.id
+      ? next
+      : c.role === "derived" && c.formula && was.symbol !== next.symbol
+        ? { ...c, formula: renameSymbol(c.formula, was.symbol, next.symbol, known) }
+        : c,
+  );
+  const a = findUnit(was.kind, was.unit);
+  const b = findUnit(next.kind, next.unit);
+  if (!a || !b || was.kind !== next.kind || was.unit === next.unit) return { ...design, columns };
+  const places = Math.round(Math.log10(b.toSI / a.toSI));
+  const rows = design.rows.map((r) => {
+    const v = parseFigure(r.cells[next.id] ?? "");
+    if (!v) return r;
+    const value = fromSI(toSI(v.value, was.kind, was.unit), next.kind, next.unit);
+    return {
+      ...r,
+      cells: { ...r.cells, [next.id]: value.toFixed(Math.max(0, v.decimals + places)) },
+    };
+  });
+  return { ...design, columns, rows };
 }
 
 const DIMENSIONLESS_QUANTITY: Quantity = { value: 1, dims: [0, 0, 0, 0, 0] };

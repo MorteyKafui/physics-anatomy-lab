@@ -5,6 +5,7 @@ import { continueToMeasure, DIAGRAM, serious, wire } from "./ohms-walk";
 import { expectBenchLabels } from "./bench-labels";
 import { firstVisible } from "./first-visible";
 import { expectWholeBench, throughIntroduction } from "./room";
+import { paper, plotAsTold } from "./desk";
 
 /**
  * The bar for the lab (docs/planning/lab-overhaul-plan.md), for Ohm's law: someone who knows no
@@ -102,6 +103,15 @@ test("a beginner on Auto wires, measures and reports Ohm's law using only the co
     // pressed too soon, Tabulate ends with no table, and Review has no E to show. A beginner
     // waits for the panel to come.
     await expect(page.getByText("Opening this step…")).toHaveCount(0);
+    // The graph is the beginner's own: each cross where the lab says, and the line turned as it says.
+    if (
+      label.endsWith("Plot") &&
+      !(await page.locator('[data-graph-task="done"]').isVisible()) &&
+      (await paper(page).isVisible())
+    ) {
+      await plotAsTold(page);
+      continue;
+    }
     const fix = page.getByRole("button", { name: "Fix it for me" });
     // What the coach lights: the next shelf tile, terminal or button (not the step strip).
     const lit = page.locator('button[aria-current="step"]:not(nav button)');

@@ -12,7 +12,7 @@ import {
 } from "@pa/experiments";
 import { useSyncExternalStore, type Ref } from "react";
 
-import { GRAPH_VIEWBOX, GraphDrawing, graphView } from "../graph-sheet";
+import { GraphDrawing, graphView, graphViewBox } from "../graph-sheet";
 
 /**
  * The print sheets' figures (master plan, "Print sheets": drawn from the same figure as the lab):
@@ -123,12 +123,12 @@ export function SheetBench({
 /** T² against l at the sheet's five lengths, drawn the book's way, in black and white. */
 export function SheetGraph({ sheet, ref }: { sheet: PendulumSheet; ref?: Ref<SVGSVGElement> }) {
   const data = sheet.points.map((p, i) => ({ row: `r${i}`, ...p }));
-  const view = graphView(EMPTY_GRAPH, data, { x: "l", y: "T2" }, true);
+  const view = graphView(EMPTY_GRAPH, data, { x: "l", y: "T2" }, "draws");
   return (
     <svg
       ref={ref}
       xmlns="http://www.w3.org/2000/svg"
-      viewBox={GRAPH_VIEWBOX}
+      viewBox={graphViewBox(view.sheet)}
       width={SHEET_GRAPH.width}
       height={SHEET_GRAPH.height}
       fontFamily="var(--font-mono, ui-monospace, monospace)"

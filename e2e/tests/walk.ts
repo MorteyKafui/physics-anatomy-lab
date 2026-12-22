@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
 import { setHelp, throughIntroduction } from "./room";
+import { drawForMe } from "./desk";
 
 /**
  * Walking the lab from Build, its first step, onwards, shared by the specs that need a run in a given state.
@@ -148,10 +149,11 @@ export async function tabulateToPlot(page: Page) {
 }
 
 /**
- * Finish plotting and arrive at Analyse. The coach may have advice on the graph or not: wait for
+ * Have the graph drawn, finish plotting and arrive at Analyse. The coach may have advice on the graph or not: wait for
  * one or the other (an instant isVisible() check would race the coach), then carry on past it.
  */
 export async function finishPlotting(page: Page) {
+  await drawForMe(page);
   await page.getByRole("button", { name: "Finish plotting" }).click();
   const carryOn = page.getByRole("button", { name: "Carry on as it is" });
   const analyse = page.getByText("Step 6 of 8 · Analyse");
