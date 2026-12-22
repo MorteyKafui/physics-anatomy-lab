@@ -137,8 +137,10 @@ test("at Auto the whole lab runs: five readings, the table, 1/v against 1/u, and
   await expect(page.locator('[data-answer="f"]')).toContainText("cm");
   await finish(page, "Finish analysing", "Step 7 of 8 · Your notes");
 
-  await expect(page.getByText(`The focal length of the lens is ${f.toFixed(1)} cm.`)).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Report" }).click();
+  await expect(page.getByRole("textbox", { name: "Your conclusion" })).toHaveValue(
+    new RegExp(`^The focal length of the lens was found to be ${f.toFixed(1)} cm\\.`),
+  );
+  await page.getByRole("button", { name: "Write the report" }).click();
   await expect(page.getByText("Step 8 of 8 · Report")).toBeVisible();
 
   // Step 10: the report, written from this run.

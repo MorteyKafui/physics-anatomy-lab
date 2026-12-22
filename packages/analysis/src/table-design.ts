@@ -2,7 +2,7 @@ import { evaluate, parseFormula, renameSymbol, type FormulaProblem } from "./exp
 import type { Finding } from "./findings";
 import { formatDims, parseUnit, sameDimension, unitsOf, type Quantity } from "./quantity";
 import { decimalsForResolution, formatSigFigs, parseFigure } from "./sigfigs";
-import type { TableColumn, TableView } from "./table";
+import { repeatsForMean, type TableColumn, type TableView } from "./table";
 import { findUnit, fromSI, toSI, UNITS, type QuantityKind } from "./units";
 
 /**
@@ -98,7 +98,13 @@ export function deriveFor(
   if (column.role === "mean") {
     const ids = repeatsOf(design, column).map((c) => c.id);
     if (ids.length === 0) return undefined;
-    return (row) => ids.reduce((sum, id) => sum + (row[id] ?? Number.NaN), 0) / ids.length;
+    return (row) => {
+      // The mean of the repeats that were taken, once there are enough to call it one.
+      const taken = ids.flatMap((id) => (Number.isFinite(row[id]) ? [row[id]!] : []));
+      return taken.length >= repeatsForMean(ids.length)
+        ? taken.reduce((sum, v) => sum + v, 0) / taken.length
+        : Number.NaN;
+    };
   }
   if (column.role !== "derived") return undefined;
   const others = design.columns.filter((c) => c.id !== column.id && numeric(c));

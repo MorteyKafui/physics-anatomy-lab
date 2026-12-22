@@ -11,7 +11,7 @@ import { STEP_FOR_SKILL } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/notes";
 
-import type { ReportFacts } from "../report/shared";
+import type { ReportFacts, ReportMistake } from "../report/shared";
 
 import type { ExperimentNotes, Note } from "./types";
 
@@ -28,13 +28,19 @@ export function squares(n: number): string {
   return half === 1 ? t("notes.square.one") : t("notes.square.many", { n: half });
 }
 
+/** Too few readings, or too close together, are shown by the table and put right at the bench. */
+const AT_THE_BENCH = new Set(["table-too-few-rows", "table-narrow-range"]);
+const stepFor = (m: ReportMistake): Step =>
+  AT_THE_BENCH.has(m.rule) ? "measure" : STEP_FOR_SKILL[m.skill];
+const order = (m: ReportMistake) => STEPS.indexOf(stepFor(m));
+
 /** Mistakes still in the result, the ones that matter most first; a page of them helps nobody. */
 const MOST_MISTAKES = 3;
 /** Beyond this, one slip of a small square moves the slope more than a careful graph allows. */
 const CLOSE_TOGETHER = 5;
 
 /** The result, how sure of it the readings make the student, and what it can be compared with. */
-function resultNote(facts: ReportFacts, points: number, curve: boolean): Note {
+function resultNote(facts: ReportFacts, points: number, curve: boolean, explained: boolean): Note {
   const { results, accepted } = facts;
   if (!facts.rightGraph || !results.length)
     return {
@@ -73,7 +79,11 @@ function resultNote(facts: ReportFacts, points: number, curve: boolean): Note {
                 : ` ${t(
                     accepted.off <= accepted.allowed
                       ? "notes.result.inside"
-                      : "notes.result.outside",
+                      : explained
+                        ? "notes.result.outside"
+                        : curve
+                          ? "notes.result.run"
+                          : "notes.result.same",
                     { allowed: percent(accepted.allowed) },
                   )}`),
           ]
@@ -96,7 +106,26 @@ export function notesFor(
   const curve = experiment.curve === true;
   const points = pointsFor(worked, columns.x, columns.y);
   const square = squareOf(sheet.y);
-  const notes: Note[] = [resultNote(facts, points.length, curve)];
+  const still = facts.mistakes.filter((m) => m.stillIn).sort((a, b) => order(a) - order(b));
+  // The point furthest from the best line through all of them.
+  const far = curve
+    ? undefined
+    : furthestPoint(
+        points,
+        square,
+        points.map((p) => {
+          const u = uncertainties.get(p.row);
+          return u && { x: u[columns.x], y: u[columns.y] };
+        }),
+      );
+  const notes: Note[] = [
+    resultNote(
+      facts,
+      points.length,
+      curve,
+      still.some((m) => !AT_THE_BENCH.has(m.rule)) || far?.again === true,
+    ),
+  ];
 
   // What went well: the experiment's own way of keeping errors small, or how the points spread.
   const good = experiment.good?.(attempt, events, facts);
@@ -124,29 +153,32 @@ export function notesFor(
   }
 
   // What cost accuracy: mistakes still in the result, then the least certain reading.
-  const order = (skill: keyof typeof STEP_FOR_SKILL) => STEPS.indexOf(STEP_FOR_SKILL[skill]);
-  const still = facts.mistakes
-    .filter((m) => m.stillIn)
-    .sort((a, b) => order(a.skill) - order(b.skill));
   for (const m of still.slice(0, MOST_MISTAKES))
     notes.push({
       id: `mistake-${m.rule}`,
       title: msg(`${m.key}.title`, m.params),
       text: [msg(`${m.key}.detail`, m.params)],
-      go: back(STEP_FOR_SKILL[m.skill]),
+      go: back(stepFor(m)),
     });
   const worst = leastCertain(worked, uncertainties);
   if (worst) {
     const { column, uncertainty } = worst;
     const q = quotedUncertainty(uncertainty);
     const u = `${q.value.toFixed(q.decimals)} ${column.unit}`.trim();
-    const text = `${worst.text} ${column.unit}`.trim();
+    // A mean is quoted to the place its ± is known to; a reading as it was read.
+    const shown = column.role === "mean" ? Number(worst.text).toFixed(q.decimals) : worst.text;
+    const text = `${shown} ${column.unit}`.trim();
     const p = percent(worst.percent);
     notes.push({
       id: "certain",
       title: t("notes.certain.title", { symbol: column.symbol }),
       text: [
-        t(column.role === "mean" ? "notes.certain.mean" : "notes.certain.reading", { text, u, p }),
+        column.role === "mean"
+          ? t("notes.certain.mean", {
+              quoted: `${shown} ± ${u}`,
+              p,
+            })
+          : t("notes.certain.reading", { text, u, p }),
       ],
       figure: `± ${u}`,
       small: t("notes.certain.of", { p, text }),
@@ -170,14 +202,6 @@ export function notesFor(
       go: { step: "measure", label: t("notes.more.do") },
     });
   } else {
-    const far = furthestPoint(
-      points,
-      square,
-      points.map((p) => {
-        const u = uncertainties.get(p.row);
-        return u && { x: u[columns.x], y: u[columns.y] };
-      }),
-    );
     const row = far && worked.rows.find((r) => r.id === points[far.index]!.row);
     if (far && row) {
       const at = given ?? worked.columns.find((c) => c.id === columns.x)!;

@@ -1,7 +1,7 @@
 import type { Finding, Rule } from "./findings";
 import { findOutlier } from "./outliers";
 import { decimalsForResolution } from "./sigfigs";
-import { leastCountInColumnUnit, type ParsedTable } from "./table";
+import { leastCountInColumnUnit, type ParsedRow, type ParsedTable } from "./table";
 import { fromSI, suspectedUnitSlip, UNITS } from "./units";
 
 /**
@@ -172,16 +172,19 @@ export const meanDecimals: TableRule = {
   check: ({ table }) =>
     table.columns.flatMap((column) => {
       if (!column.meanOf?.length) return [];
+      // The most decimal places among the repeats taken in a row.
+      const placesOf = (r: ParsedRow) => {
+        const places = column.meanOf!.flatMap((id) => r.cells[id]?.figure?.decimals ?? []);
+        return places.length ? Math.max(...places) : undefined;
+      };
       const wrong = table.completeRows.filter((r) => {
-        const readingPlaces = column.meanOf!.map((id) => r.cells[id]?.figure?.decimals);
         const mean = r.cells[column.id]?.figure?.decimals;
-        if (mean === undefined || readingPlaces.some((p) => p === undefined)) return false;
-        return mean !== Math.max(...(readingPlaces as number[])) + 1;
+        const most = placesOf(r);
+        return mean !== undefined && most !== undefined && mean !== most + 1;
       });
       if (!wrong.length) return [];
       const first = wrong[0]!;
-      const expected =
-        Math.max(...column.meanOf.map((id) => first.cells[id]!.figure!.decimals)) + 1;
+      const expected = placesOf(first)! + 1;
       return [
         finding({
           rule: "table-mean-decimals",

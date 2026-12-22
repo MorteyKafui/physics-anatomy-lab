@@ -1,7 +1,11 @@
 import { readingUncertainty } from "@pa/analysis";
 import { coachProjection, replay } from "@pa/engine";
-import { asSolidReading, tabulatedRun, type SolidReading } from "@pa/experiments";
-import { THERMOMETER } from "@pa/instruments";
+import {
+  asSolidReading,
+  MIXTURES_THERMOMETER,
+  tabulatedRun,
+  type SolidReading,
+} from "@pa/experiments";
 import { t } from "@pa/i18n";
 
 import { solidReport } from "../method-of-mixtures-solid/report-content";
@@ -22,7 +26,7 @@ export const notes: ExperimentNotes = {
     );
     const rise = run && run.highest - run.start;
     if (!rise || rise <= 0) return undefined;
-    const u = 2 * readingUncertainty(THERMOMETER.resolution, "scale");
+    const u = 2 * readingUncertainty(MIXTURES_THERMOMETER.resolution, "scale");
     const p = (100 * u) / rise;
     return {
       id: "good",

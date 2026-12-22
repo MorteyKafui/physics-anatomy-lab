@@ -159,13 +159,13 @@ test("at Auto the whole hot-solid lab runs: a run read every minute, θ against 
   await finish(page, "Finish analysing", "Step 7 of 8 · Your notes");
 
   // The metal is named only now, and c is within 4% of its own (read every minute, to 0.1 °C).
-  const conclusion = page.getByText(/^The specific heat capacity of the solid is/);
-  await expect(conclusion).toBeVisible();
-  const metal = (await conclusion.textContent())!.match(
-    /The solid S is (copper|brass|iron|aluminium)/,
+  const conclusion = page.getByRole("textbox", { name: "Your conclusion" });
+  await expect(conclusion).toHaveValue(/^The specific heat capacity of the solid S is/);
+  const metal = (await conclusion.inputValue()).match(
+    /The solid is (copper|brass|iron|aluminium)/,
   )![1] as keyof typeof C;
   expect(Math.abs(c / C[metal] - 1)).toBeLessThan(0.04);
-  await page.getByRole("button", { name: "Continue to Report" }).click();
+  await page.getByRole("button", { name: "Write the report" }).click();
   await expect(page.getByText("Step 8 of 8 · Report")).toBeVisible();
 
   // Step 10: the report, written from this run, naming the metal.

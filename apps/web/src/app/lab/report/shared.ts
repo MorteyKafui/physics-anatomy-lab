@@ -89,6 +89,20 @@ export interface ReportFacts {
 const SEVERE = new Set(["error", "warning"]);
 
 /**
+ * The readings a table with `room` columns for each setting uses: the latest ones there, so a
+ * reading taken again counts in place of the one before it.
+ */
+export function latestReadings<R>(
+  readings: readonly R[],
+  setting: (r: R) => number,
+  room: number,
+): R[] {
+  const at = new Map<number, R[]>();
+  for (const r of readings) at.set(setting(r), [...(at.get(setting(r)) ?? []), r]);
+  return [...at.values()].flatMap((rs) => rs.slice(-Math.max(1, room)));
+}
+
+/**
  * Every mistake once: the coach's history, then what is in the work now. A mistake in how the
  * readings were taken (`procedure`) stays in them, so it is still in the result.
  */

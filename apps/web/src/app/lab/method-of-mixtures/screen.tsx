@@ -13,6 +13,7 @@ import {
   toTableView,
   type Finding,
   type Skill,
+  referenceLine,
 } from "@pa/analysis";
 import {
   answersProjection,
@@ -58,6 +59,7 @@ import {
   readThermometer,
   recordedTemperature,
   slopeOf,
+  mixturesReach,
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { WATER_LIVE } from "@pa/experiments/live-tiles-water";
@@ -525,6 +527,8 @@ export function MethodOfMixturesScreen() {
           plotted: graphShown.plotted,
           line: graphShown.line,
           triangle: graphShown.triangle,
+          // The line is read where it meets the V axis: the student's, or the best fit before it.
+          reach: mixturesReach(graphShown.line ?? referenceLine(graphData)?.line, graphColumns),
         })
       : [];
   const mixturesGraphFindings = runRules(MIXTURES_GRAPH_RULES, { columns: graphColumns, symbols });

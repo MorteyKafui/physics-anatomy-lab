@@ -28,6 +28,10 @@ export const enGBNotes = {
     "Your readings allow about {allowed}%, so this is as close as they can be expected to bring you.",
   "notes.result.outside":
     "Your readings allow about {allowed}%, so something else moved it too. The notes below say what to look at.",
+  "notes.result.same":
+    "Your readings allow about {allowed}%, so something moved every reading the same way. That does not show on a graph: look at how you took them, from where you started to where you stopped.",
+  "notes.result.run":
+    "Your readings allow about {allowed}%, so something more than reading the scales moved it. Doing it again shows whether it was this run.",
   "notes.result.none.title": "No result yet",
   "notes.result.otherGraph":
     "The question asks for a different graph, so this one cannot give the answer. Change what is plotted, and the result follows.",
@@ -52,7 +56,7 @@ export const enGBNotes = {
   "notes.certain.reading":
     "At {text} it is good to ± {u}, which is {p}% of it. The same ± matters less in a larger reading.",
   "notes.certain.mean":
-    "Your repeats make it {text} ± {u}, which is {p}% of it. The closer your repeats agree, the smaller the ±.",
+    "Your repeats make it {quoted}: the ± is {p}% of it. The closer your repeats agree, the smaller the ±.",
   "notes.certain.of": "{p}% of {text}",
 
   "notes.again.title": "One reading is worth taking again",

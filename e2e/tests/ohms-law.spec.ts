@@ -196,8 +196,10 @@ test("at Auto the whole experiment runs: two sets of readings, the table, I agai
   await page.getByRole("button", { name: "Finish analysing" }).click();
 
   await expect(page.getByText("Step 7 of 8 · Your notes")).toBeVisible();
-  await expect(page.getByText(`the cell's emf E is ${e.toFixed(2)} V`)).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Report" }).click();
+  await expect(page.getByRole("textbox", { name: "Your conclusion" })).toHaveValue(
+    new RegExp(`^The emf of the cells was found to be ${e.toFixed(2)} V`),
+  );
+  await page.getByRole("button", { name: "Write the report" }).click();
 
   // Step 10: the report, written from this run.
   await page.getByRole("link", { name: "Open your report" }).click();

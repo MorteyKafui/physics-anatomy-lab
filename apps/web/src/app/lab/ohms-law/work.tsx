@@ -32,8 +32,8 @@ import {
   plotsIAgainstV,
   slopeOf,
   typedQuantity,
-  vInterceptOf,
   type OhmsLawReading,
+  ohmsLawReach,
 } from "@pa/experiments";
 import { t } from "@pa/i18n";
 import { Button } from "@pa/ui/components/button";
@@ -191,7 +191,6 @@ function useOhmsLawWork(props: OhmsLawWorkProps) {
   })();
   // Where the line meets the V axis: the student's line, or the best fit before they draw one.
   const reachLine = graphShown.line ?? referenceLine(graphData)?.line;
-  const intercept = reachLine && plotsIAgainstV(graphColumns) ? vInterceptOf(reachLine) : undefined;
   const graphFindings =
     graphData.length >= 2
       ? runRules(GRAPH_RULES, {
@@ -202,7 +201,7 @@ function useOhmsLawWork(props: OhmsLawWorkProps) {
           line: graphShown.line,
           triangle: graphShown.triangle,
           // Both axes start from zero, and the line runs on to meet the V axis at E.
-          reach: { x: [0, ...(intercept === undefined ? [] : [intercept])], y: [0] },
+          reach: ohmsLawReach(reachLine, graphColumns),
         })
       : [];
   const graphPart = (rule: string) =>

@@ -42,11 +42,13 @@ import {
   wiredRight,
   WIRING_RULES,
   type OhmsLawReading,
+  ohmsLawReach,
 } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/ohms-law-pages";
 
 import { coachHistory } from "../coach-history";
+import { aboutLabsDrawing } from "../lesson-progress";
 import { graphColumnsFor, graphHelp, graphView, headingFor } from "../graph-sheet";
 import { sectionsOf, statusOf, type ReportContent, type ReportSection } from "../report/content";
 import {
@@ -231,6 +233,8 @@ export function ohmsLawReport(attempt: Attempt, events: readonly LabEvent[]): Re
           plotted: view.plotted,
           line: view.line,
           triangle: view.triangle,
+          // As in the lab: both axes start from zero, and the line runs on to the V axis at E.
+          reach: ohmsLawReach(view.line, columns),
         })
       : [];
   const analysisFindings =
@@ -344,7 +348,13 @@ export function ohmsLawReport(attempt: Attempt, events: readonly LabEvent[]): Re
     uncertainties,
     columns,
     sheet: view.sheet,
-    mistakes: mistakesOf(history, open, PROCEDURE, table.rows),
+    mistakes: mistakesOf(
+      history,
+      // What the lab drew for the student is not a mistake of theirs.
+      open.filter((f) => !aboutLabsDrawing(graphFindings, view.drawn).includes(f)),
+      PROCEDURE,
+      table.rows,
+    ),
   };
 
   const generated: Record<string, string> = {

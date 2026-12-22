@@ -163,6 +163,18 @@ export const plotsIAgainstV = (columns: { x: string; y: string }) =>
   columns.x === OHMS_LAW_PLOT.x && columns.y === OHMS_LAW_PLOT.y;
 
 /**
+ * What the graph must show besides its points, for the scale check: both axes start from zero, as
+ * the question asks, and the line runs on to meet the V axis at E.
+ */
+export function ohmsLawReach(
+  line: DrawnLine | undefined,
+  columns: { x: string; y: string },
+): { x: number[]; y: number[] } {
+  const e = line && plotsIAgainstV(columns) ? vInterceptOf(line) : undefined;
+  return { x: [0, ...(e === undefined ? [] : [e])], y: [0] };
+}
+
+/**
  * What each answer should be, worked from what the student drew: the slope from their triangle,
  * E where their line meets the V axis (in the V column's unit), and r from the slope they wrote
  * (if it can be read), so a slip in the slope is not marked again in r.

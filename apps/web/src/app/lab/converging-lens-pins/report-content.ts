@@ -41,18 +41,21 @@ import {
   plotsXyAgainstXPlusY,
   slopeOf,
   type PinsReading,
+  PINS_PROCEDURE_RULES,
 } from "@pa/experiments";
 import { METRE_RULE } from "@pa/instruments";
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/converging-lens-pages";
 
 import { coachHistory } from "../coach-history";
+import { aboutLabsDrawing } from "../lesson-progress";
 import { graphColumnsFor, graphHelp, graphView, headingFor } from "../graph-sheet";
 import { sectionsOf, statusOf, type ReportContent, type ReportSection } from "../report/content";
 import {
   answerText,
   figureAtTheEnd,
   levelOf,
+  latestReadings,
   mistakesOf,
   putRight,
   type ReportFacts,
@@ -76,8 +79,6 @@ const EYE_OFF = "pins-eye-off-axis";
 const TIPS_OFF = "pins-tips-off-axis";
 const PARALLAX_LEFT = "pins-parallax-left";
 const FROM_EDGE = "pins-read-from-edge";
-/** Mistakes in how the readings were taken: they stay in the readings, so they are sources of error. */
-const PROCEDURE = new Set([EYE_OFF, TIPS_OFF, PARALLAX_LEFT, FROM_EDGE]);
 const cm = (m: number) => (m * 100).toFixed(1);
 
 /** The whole two-pin report for one run. Pure. */
@@ -193,7 +194,16 @@ export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): R
 
   // Mistakes: the coach's history, and what is still wrong in the work now.
   const history = coachHistory(attempt, events);
-  const raised = new Set(history.map((h) => h.rule));
+  // The readings the table uses: one taken again counts in place of the one before it.
+  const judged = latestReadings(
+    readings,
+    (r) => r.x,
+    table.columns.filter((c) => c.role === "measured" || c.role === "repeat").length,
+  );
+  // How each reading was taken is kept with it, so a mistake put right before the reading is not in
+  // the result, and one the coach never saw is.
+  const taken = runRules(PINS_PROCEDURE_RULES, { readings: judged });
+  const raised = new Set(taken.map((x) => x.rule));
   const tableFindings = shownTable.layout
     ? [
         ...runRules(TABLE_RULES, {
@@ -225,7 +235,7 @@ export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): R
     state.completed.includes("analyse") && levelOf(state, "analysis") !== "auto"
       ? runRules(PINS_ANALYSIS_RULES, { answers, expected })
       : [];
-  const open: Finding[] = [...tableFindings, ...graphFindings, ...analysisFindings];
+  const open: Finding[] = [...taken, ...tableFindings, ...graphFindings, ...analysisFindings];
 
   const precautions = lines(
     !raised.has(TIPS_OFF) && t(`${R}.precaution.tips`),
@@ -333,7 +343,13 @@ export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): R
     uncertainties,
     columns,
     sheet: view.sheet,
-    mistakes: mistakesOf(history, open, PROCEDURE, table.rows),
+    mistakes: mistakesOf(
+      history,
+      // What the lab drew for the student is not a mistake of theirs.
+      open.filter((f) => !aboutLabsDrawing(graphFindings, view.drawn).includes(f)),
+      new Set(),
+      table.rows,
+    ),
   };
 
   const generated: Record<string, string> = {

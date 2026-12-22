@@ -32,6 +32,7 @@ import {
 import { t, type MessageKey } from "@pa/i18n";
 import { ANTICIPATED_EVENT, DEFAULT_ENVIRONMENT, METRE_RULE } from "@pa/instruments";
 
+import { aboutLabsDrawing } from "../lesson-progress";
 import { reviewRun, type RunReview } from "../run-review";
 import { figureDate, figureScene, type FigureScene } from "../snapshot-figure";
 import { quoteWithUncertainty } from "../uncertainty-format";
@@ -384,7 +385,10 @@ export function reportContent(
     uncertainties,
     columns,
     sheet: view.sheet,
-    mistakes: sayable(review.mistakes),
+    // What the lab drew for the student is not a mistake of theirs.
+    mistakes: sayable(review.mistakes).filter(
+      (m) => !aboutLabsDrawing([{ ...m, severity: "warning" }], view.drawn).length,
+    ),
   };
 
   const generated: Record<string, string> = {

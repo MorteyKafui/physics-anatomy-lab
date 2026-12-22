@@ -50,7 +50,10 @@ export interface ParsedRow {
 export interface ParsedTable {
   columns: TableColumn[];
   rows: ParsedRow[];
-  /** Rows with every non-derived cell filled and readable. */
+  /**
+   * Rows with every non-derived cell filled and readable. Of a group of repeats, enough to make a
+   * mean will do: one setting read more often than the rest does not leave the others unfinished.
+   */
   completeRows: ParsedRow[];
   constants: Record<string, number>;
 }
@@ -63,15 +66,27 @@ export function parseCell(raw: string | undefined, column: TableColumn): ParsedC
   return { raw: text, figure, si: toSI(figure.value, column.kind, column.unit) };
 }
 
+/** How many of a group's repeats make a mean: two, or all of a smaller group. */
+export const repeatsForMean = (repeats: number) => Math.min(2, repeats);
+
 export function parseTable(table: TableView): ParsedTable {
   const rows = table.rows.map((r): ParsedRow => ({
     id: r.id,
     cells: Object.fromEntries(table.columns.map((c) => [c.id, parseCell(r.cells[c.id], c)])),
   }));
+  const groups = table.columns.flatMap((c) => (c.meanOf?.length ? [c.meanOf] : []));
+  const filled = (r: ParsedRow, id: string) => r.cells[id]?.figure !== undefined;
   const completeRows = rows.filter((r) =>
     table.columns
       .filter((c) => c.source !== "derived")
-      .every((c) => r.cells[c.id]?.figure !== undefined),
+      .every((c) => {
+        const group = groups.find((ids) => ids.includes(c.id));
+        return (
+          filled(r, c.id) ||
+          (group !== undefined &&
+            group.filter((id) => filled(r, id)).length >= repeatsForMean(group.length))
+        );
+      }),
   );
   return { columns: table.columns, rows, completeRows, constants: table.constants ?? {} };
 }

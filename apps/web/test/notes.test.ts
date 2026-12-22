@@ -175,17 +175,60 @@ describe("what helped and what cost accuracy", () => {
 });
 
 describe("the result beside the accepted value", () => {
-  const accepted = (off: number) =>
-    run(straight, { accepted: { text: "9.79 m s⁻²", off, allowed: 1.2 } })("result")!.text[0];
+  const accepted = (off: number, readings = straight) =>
+    run(readings, { accepted: { text: "9.79 m s⁻²", off, allowed: 1.2 } })("result")!.text[0];
   test("inside what the readings allow, it is as good as they can give", () => {
     expect(accepted(0.6)).toContain("Yours is 0.6% away");
     expect(accepted(0.6)).toContain("as close as they can be expected");
   });
-  test("outside it, something else moved it", () => {
-    expect(accepted(4)).toContain("something else moved it");
+  test("outside it, with a point out of line, the notes below say what to look at", () => {
+    expect(accepted(4, slipped)).toContain("something else moved it too");
+  });
+  test("outside it with every point in line, the slip is the same in every reading", () => {
+    expect(accepted(4)).toContain("moved every reading the same way");
   });
   test("the other graph gives no result, and the way back is to Plot", () => {
     const result = run(straight, { rightGraph: false })("result")!;
     expect(result.go!.step).toBe("plot");
+  });
+});
+
+describe("timing many swings", () => {
+  const timed = (count: number) => {
+    const at = 1_760_000_000_000;
+    const kinds: [string, unknown][] = [
+      ["step.complete", { step: "introduction" }],
+      ["step.go-to", { step: "build" }],
+      ["step.complete", { step: "build" }],
+      ["step.go-to", { step: "measure" }],
+      ["reading.record", { id: "a", data: { t: 25.4, l: 0.4, count, countedFromOne: false } }],
+      ["reading.record", { id: "b", data: { t: 40.1, l: 1, count, countedFromOne: false } }],
+    ];
+    return kinds.map(([kind, data], seq) => ({
+      id: String(seq),
+      attemptId: "a",
+      device: "d",
+      seq,
+      at: at + seq,
+      kind,
+      data,
+    })) as unknown as LabEvent[];
+  };
+  const good = async (count: number) => {
+    const { notes } = (await import("../src/app/lab/notes/simple-pendulum")) as {
+      notes: ExperimentNotes;
+    };
+    return notes.good!(attempt("simple-pendulum"), timed(count), {} as ReportFacts);
+  };
+
+  test("shares one slip among them: said of the shortest timing, where it matters most", async () => {
+    // 0.1 s in 25.4 s; in one swing of it, twenty times as much.
+    const note = (await good(20))!;
+    expect(note.figure).toBe("0.4%");
+    expect(note.small).toBe("not 7.9%");
+    expect(note.text[0]).toContain("l = 0.400 m");
+  });
+  test("is not praised in a timing that did not count them all", async () => {
+    expect(await good(12)).toBeUndefined();
   });
 });

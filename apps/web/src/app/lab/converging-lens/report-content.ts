@@ -39,18 +39,21 @@ import {
   screenImage,
   sharpScreenRange,
   type LensReading,
+  LENS_PROCEDURE_RULES,
 } from "@pa/experiments";
 import { METRE_RULE } from "@pa/instruments";
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/converging-lens-pages";
 
 import { coachHistory } from "../coach-history";
+import { aboutLabsDrawing } from "../lesson-progress";
 import { graphColumnsFor, graphHelp, graphView, headingFor, lineAcrossAxes } from "../graph-sheet";
 import { sectionsOf, statusOf, type ReportContent, type ReportSection } from "../report/content";
 import {
   answerText,
   figureAtTheEnd,
   levelOf,
+  latestReadings,
   mistakesOf,
   putRight,
   type ReportFacts,
@@ -74,8 +77,6 @@ const FROM_EDGE = "lens-read-from-edge";
 const NOT_COAXIAL = "lens-not-coaxial";
 const BLURRED = "lens-blurred-image";
 const AT_ANGLE = "lens-scale-at-angle";
-/** Mistakes in how the readings were taken: they stay in the readings, so they are sources of error. */
-const PROCEDURE = new Set([FROM_EDGE, NOT_COAXIAL, BLURRED, AT_ANGLE]);
 const cm = (m: number) => (m * 100).toFixed(1);
 
 /** The whole converging lens report for one run. Pure. */
@@ -200,7 +201,16 @@ export function convergingLensReport(attempt: Attempt, events: readonly LabEvent
 
   // Mistakes: the coach's history, and what is still wrong in the work now.
   const history = coachHistory(attempt, events);
-  const raised = new Set(history.map((h) => h.rule));
+  // The readings the table uses: one taken again counts in place of the one before it.
+  const judged = latestReadings(
+    readings,
+    (r) => r.u,
+    table.columns.filter((c) => c.role === "measured" || c.role === "repeat").length,
+  );
+  // How each reading was taken is kept with it, so a mistake put right before the reading is not in
+  // the result, and one the coach never saw is.
+  const taken = runRules(LENS_PROCEDURE_RULES, { readings: judged, noImageAt: [] });
+  const raised = new Set(taken.map((x) => x.rule));
   const tableFindings = shownTable.layout
     ? [
         ...runRules(TABLE_RULES, {
@@ -237,7 +247,7 @@ export function convergingLensReport(attempt: Attempt, events: readonly LabEvent
     state.completed.includes("analyse") && levelOf(state, "analysis") !== "auto"
       ? runRules(LENS_ANALYSIS_RULES, { answers, expected })
       : [];
-  const open: Finding[] = [...tableFindings, ...graphFindings, ...analysisFindings];
+  const open: Finding[] = [...taken, ...tableFindings, ...graphFindings, ...analysisFindings];
 
   const precautions = lines(
     !raised.has(NOT_COAXIAL) && t(`${R}.precaution.coaxial`),
@@ -351,7 +361,13 @@ export function convergingLensReport(attempt: Attempt, events: readonly LabEvent
     uncertainties,
     columns,
     sheet: view.sheet,
-    mistakes: mistakesOf(history, open, PROCEDURE, table.rows),
+    mistakes: mistakesOf(
+      history,
+      // What the lab drew for the student is not a mistake of theirs.
+      open.filter((f) => !aboutLabsDrawing(graphFindings, view.drawn).includes(f)),
+      new Set(),
+      table.rows,
+    ),
   };
 
   const generated: Record<string, string> = {
