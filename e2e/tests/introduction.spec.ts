@@ -104,6 +104,38 @@ test("the hot water is poured, the thermometer climbs and stops, and it can be d
   await expect(page.locator("[data-intro-note]")).toHaveAttribute("data-intro-note", "before");
 });
 
+for (const [id, run] of [
+  ["method-of-mixtures", "Pour the hot water in"],
+  ["method-of-mixtures-solid", "Lower the block in"],
+] as const)
+  test(`${id}: a frame that began before the press does not turn the clock back`, async ({
+    page,
+  }) => {
+    // Browsers date a frame from when it began, so the first one after a press can be older than it.
+    await page.addInitScript(() => {
+      const raf = window.requestAnimationFrame.bind(window);
+      let first = true;
+      window.requestAnimationFrame = (f) =>
+        raf((t) => {
+          const early = first && (window as unknown as { early_?: boolean }).early_;
+          if (early) first = false;
+          f(early ? t - 60 : t);
+        });
+    });
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(`${WEB}/lab/${id}`);
+    await next(page).click();
+    const press = page.getByRole("button", { name: run });
+    await expect(press).toBeVisible();
+    await page.evaluate(() => ((window as unknown as { early_: boolean }).early_ = true));
+    await press.click();
+    await expect(page.locator("[data-intro-note]")).toHaveAttribute("data-intro-note", "rising");
+    await page.waitForTimeout(500);
+    await expect(page.locator("[data-intro-note]")).toHaveAttribute("data-intro-note", "rising");
+    expect(errors).toEqual([]);
+  });
+
 test("a reopened lab opens on the part the student had reached", async ({ page }) => {
   await page.goto(`${WEB}/lab/ohms-law`);
   await next(page).click();

@@ -35,7 +35,9 @@ export function useBenchClock(on = true) {
     let last = performance.now();
     const tick = (now: number) => {
       // Cap a step at 0.1 s so a tab coming back from the background does not jump the swing.
-      const dt = Math.min(0.1, (now - last) / 1000);
+      // Never less than nothing: a frame's time is when it began, which can be before the clock was
+      // started in it, and the physics refuses a time before the start.
+      const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
       last = now;
       timeRef.current += dt;
       notify();
