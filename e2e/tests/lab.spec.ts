@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { benchPeriod, countFromOneErrorPercent, wideSwing } from "@pa/experiments";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Locator } from "@playwright/test";
 import { WEB } from "../playwright.config";
 import {
   finishPlotting,
@@ -18,7 +18,7 @@ import {
   settings,
   throughIntroduction,
 } from "./room";
-import { drawForMe, guide, openAxes, paper, plotAsTold, pressAt } from "./desk";
+import { drawForMe, guide, openAxes, paper, plotAsTold, pressAt, shownTarget } from "./desk";
 
 const LAB = `${WEB}/lab/simple-pendulum`;
 
@@ -893,6 +893,71 @@ test("no sideways scrolling at phone width on the graph sheet", async ({ page },
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(sideways).toBe(0);
+});
+
+test("a finger places the cross, moves it by buttons and puts it down; so with the line", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "A touch screen");
+  await toPlot(page);
+  const says = page.locator("#graph-status");
+  const put = page.getByRole("button", { name: "Put it here" });
+  await expect(put).toBeDisabled();
+  const half = (way: string) =>
+    page.getByRole("button", { name: `Half a small square ${way}`, exact: true });
+  for (const n of [1, 2]) {
+    await expect(says).toContainText(`Point ${n} of 2`);
+    await page.getByRole("button", { name: "Show me where" }).click();
+    const box = (await (await shownTarget(page)).boundingBox())!;
+    // A fingertip lands a little off, and nothing is put down until the student says so.
+    await page.touchscreen.tap(box.x + box.width / 2 + 5, box.y + box.height / 2 - 5);
+    await expect(put).toBeEnabled();
+    await expect(sheetSvg(page).locator('[data-graph="points"] > g')).toHaveCount(n - 1);
+    for (let press = 0; press < 30; press += 1) {
+      await put.click();
+      const said = (await says.textContent()) ?? "";
+      if (!said.includes("Not quite")) break;
+      for (const [far, way] of [
+        [/([\d.]+|half a) small squares? too far right/, "left"],
+        [/([\d.]+|half a) small squares? too far left/, "right"],
+        [/([\d.]+|half a) small squares? too high/, "down"],
+        [/([\d.]+|half a) small squares? too low/, "up"],
+      ] as const) {
+        const by = far.exec(said)?.[1];
+        if (!by) continue;
+        for (let i = 0; i < (by === "half a" ? 1 : Number(by) * 2); i += 1) await half(way).click();
+      }
+    }
+    await expect(sheetSvg(page).locator('[data-graph="points"] > g')).toHaveCount(n);
+  }
+  // The line: each end dragged near a cross, then moved by the buttons, the end the lab names.
+  const touch = await page.context().newCDPSession(page);
+  const middle = async (at: Locator) => {
+    const b = (await at.boundingBox())!;
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  for (const [i, side] of (["left", "right"] as const).entries()) {
+    const from = await middle(page.locator(`[data-line-end="${side}"]`));
+    const to = await middle(sheetSvg(page).locator('[data-graph="points"] > g').nth(i));
+    const send = (
+      type: "touchStart" | "touchMove" | "touchEnd",
+      points: { x: number; y: number }[],
+    ) => touch.send("Input.dispatchTouchEvent", { type, touchPoints: points });
+    await send("touchStart", [from]);
+    await send("touchMove", [{ x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }]);
+    await send("touchMove", [to]);
+    await send("touchEnd", []);
+  }
+  for (let press = 0; press < 200; press += 1) {
+    if (await page.locator('[data-graph-task="done"]').isVisible()) break;
+    const move = /The (left|right) end is too (high|low)/.exec((await says.textContent()) ?? "");
+    if (!move) continue;
+    await page
+      .getByRole("button", { name: `${move[1] === "left" ? "Left" : "Right"} end` })
+      .click();
+    await half(move[2] === "high" ? "down" : "up").click();
+  }
+  await expect(says).toContainText("Your line is balanced");
 });
 
 /** Plot, by asking the lab to draw it, carry on, and arrive at Analyse. */

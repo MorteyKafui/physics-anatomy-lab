@@ -31,7 +31,9 @@ opened a form that covered the table being changed.
     level includes marks each part is checked as it is drawn. An exam says nothing.
 - **"Draw it for me"** finishes the graph for a student who is stuck. The attempt records which
   parts the lab drew, and the guide says so.
-- A magnifier follows the pointer, and stays clear of the finger on a phone.
+- A magnifier follows the pointer. On a touch screen a small square is narrower than a fingertip, so
+  the cross waits where the finger left it: buttons move it half a small square at a time, and the
+  student puts it down. The ends of the line are moved the same way.
 
 **The table.**
 

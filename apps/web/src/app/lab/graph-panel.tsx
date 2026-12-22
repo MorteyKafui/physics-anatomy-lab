@@ -34,6 +34,10 @@ import {
   RotateCwSquareIcon,
   SearchIcon,
   TriangleAlertIcon,
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ChevronUpIcon,
 } from "@pa/ui/icons";
 import {
   useId,
@@ -63,6 +67,14 @@ type Tool = "plot" | "line" | "triangle";
 const STAGE_MARGIN = { left: 24, top: 8, right: 6, bottom: 16 };
 /** The magnifier shows this much of the paper across, mm: one of its 2 cm squares. */
 const LOUPE_MM = 20;
+
+/** The buttons a finger moves the cross and the line with: half a small square at a press. */
+const MOVES = [
+  ["left", ChevronLeftIcon, [-1, 0]],
+  ["up", ChevronUpIcon, [0, 1]],
+  ["down", ChevronDownIcon, [0, -1]],
+  ["right", ChevronRightIcon, [1, 0]],
+] as const;
 
 /** "2 small squares", as a student counts them. */
 const squares = (n: number) =>
@@ -150,6 +162,13 @@ export function GraphPanel({
   const [cursor, setCursor] = useState({ x: 100, y: 100 });
   const [showCursor, setShowCursor] = useState(false);
   const [magnify, setMagnify] = useState(true);
+  // On a touch screen a small square is narrower than a fingertip: the cross waits where the finger
+  // left it, to be moved by the buttons and then put down, and so do the ends of the line.
+  const [finger, setFinger] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches,
+  );
+  const [waiting, setWaiting] = useState(false);
+  const [end, setEnd] = useState<"left" | "right">("left");
   const [guided, setGuided] = useState(false);
   const [said, setSaid] = useState<{ text: string; kind: "ok" | "no" }>();
   /** Tries at the point being plotted: at the second miss the guide lines come by themselves. */
@@ -239,6 +258,8 @@ export function GraphPanel({
   };
   const pick = (mm: Point) => {
     const at = value(mm);
+    setWaiting(false);
+    if (finger) setShowCursor(false);
     if (tool === "plot") {
       if (!nextRow) return;
       const miss = checks ? plotMiss(sheet, at, nextRow) : undefined;
@@ -246,6 +267,9 @@ export function GraphPanel({
       if (miss && assist) {
         setMisses(misses + 1);
         if (misses >= 1) setGuided(true);
+        // A cross that is not taken stays, so a finger can move it from where it is.
+        setWaiting(waiting);
+        if (waiting) setShowCursor(true);
         return;
       }
       const last = left.length === 1;
@@ -294,8 +318,9 @@ export function GraphPanel({
     if (!r?.width) return undefined;
     const x = box.x + ((clientX - r.left) / r.width) * box.w;
     const y = heightMm - (box.y + ((clientY - r.top) / r.height) * box.h);
-    // A press just over the edge (a point on the axis itself) still counts, at the edge.
-    const edge = 2;
+    // A press just over the edge (a point on the axis itself) still counts, at the edge: 2 mm of
+    // the paper, or a fingertip's half width.
+    const edge = finger ? Math.max(2, (16 / r.width) * box.w) : 2;
     if (x < -edge || x > widthMm + edge || y < -edge || y > heightMm + edge) return undefined;
     const clamp = (v: number, max: number) => Math.min(max, Math.max(0, snapMm(v)));
     return { x: clamp(x, widthMm), y: clamp(y, heightMm) };
@@ -325,20 +350,33 @@ export function GraphPanel({
     if (!mm) return;
     pressed.current = true;
     e.currentTarget.setPointerCapture(e.pointerId);
+    setFinger(e.pointerType === "touch");
     if (picks) aim(mm);
   };
   const onUp = (e: ReactPointerEvent<SVGSVGElement>) => {
     if (!pressed.current) return;
     pressed.current = false;
     const mm = toMm(e.clientX, e.clientY);
+    if (!mm || !picks) return;
+    if (e.pointerType === "touch") {
+      aim(mm);
+      setWaiting(true);
+      return;
+    }
     if (e.pointerType !== "mouse") setShowCursor(false);
-    if (mm && picks) pick(mm);
+    pick(mm);
   };
+  const moveCross = (by: readonly [number, number]) =>
+    aim({
+      x: Math.min(widthMm, Math.max(0, cursor.x + by[0])),
+      y: Math.min(heightMm, Math.max(0, cursor.y + by[1])),
+    });
 
   /** Move one end of the line while it is held, then keep it when it is let go. */
   const holdEnd = (which: "from" | "to") => (e: ReactPointerEvent<SVGGElement>) => {
     if (!line || e.button !== 0) return;
     e.stopPropagation();
+    setFinger(e.pointerType === "touch");
     const grip = e.currentTarget;
     grip.setPointerCapture(e.pointerId);
     let next = line;
@@ -358,18 +396,16 @@ export function GraphPanel({
       setShowCursor(false);
       setDragged(undefined);
       if (next !== line) void onRun(withAxes(drawLine(next)));
+      setEnd(next[which].x <= next[which === "from" ? "to" : "from"].x ? "left" : "right");
       setSaid(undefined);
     };
     grip.addEventListener("pointermove", move);
     grip.addEventListener("pointerup", up);
     grip.addEventListener("pointercancel", up);
   };
-  const nudge = (which: "from" | "to") => (e: ReactKeyboardEvent) => {
-    const by = arrow(e);
+  const moveEnd = (which: "from" | "to", by: readonly [number, number]) => {
     const now = latest().line ?? view.line;
-    if (!by || !now) return;
-    e.preventDefault();
-    e.stopPropagation();
+    if (!now) return;
     const mm = onPaper(sheet, now[which]);
     const at = value({
       x: Math.min(widthMm, Math.max(0, snapMm(mm.x + by[0]))),
@@ -379,15 +415,19 @@ export function GraphPanel({
     setSaid(undefined);
     void onRun(withAxes(drawLine({ ...now, [which]: at })));
   };
+  const nudge = (which: "from" | "to") => (e: ReactKeyboardEvent) => {
+    const by = arrow(e);
+    if (!by || !line) return;
+    e.preventDefault();
+    e.stopPropagation();
+    moveEnd(which, by);
+  };
 
   const onKey = (e: ReactKeyboardEvent) => {
     const by = arrow(e);
     if (by) {
       e.preventDefault();
-      aim({
-        x: Math.min(widthMm, Math.max(0, cursor.x + by[0])),
-        y: Math.min(heightMm, Math.max(0, cursor.y + by[1])),
-      });
+      moveCross(by);
     } else if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       if (picks) pick(cursor);
@@ -652,13 +692,13 @@ export function GraphPanel({
           })}
           aria-describedby="graph-status"
           className={cn(
-            "block h-auto w-full touch-none select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring md:w-[min(100cqw,calc(100cqh*var(--paper-shape)))]",
-            picks ? "cursor-crosshair" : "cursor-default",
+            "block h-auto w-full select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring md:w-[min(100cqw,calc(100cqh*var(--paper-shape)))]",
+            picks ? "touch-none cursor-crosshair" : "cursor-default",
           )}
           style={{ "--paper-shape": box.w / box.h } as CSSProperties}
           onKeyDown={onKey}
-          onFocus={(e) => e.target === svg.current && picks && aim(cursor)}
-          onBlur={() => setShowCursor(false)}
+          onFocus={(e) => e.target === svg.current && picks && !finger && aim(cursor)}
+          onBlur={() => !waiting && setShowCursor(false)}
           onPointerDown={onDown}
           onPointerUp={onUp}
           onPointerCancel={() => (pressed.current = false)}
@@ -667,7 +707,8 @@ export function GraphPanel({
             if (mm && picks && (e.pointerType === "mouse" || pressed.current)) aim(mm);
           }}
           onPointerLeave={() => {
-            if (!pressed.current) setShowCursor(document.activeElement === svg.current && picks);
+            if (!pressed.current && !waiting)
+              setShowCursor(document.activeElement === svg.current && picks);
           }}
         >
           <clipPath id={`${ink}-paper`}>
@@ -729,7 +770,7 @@ export function GraphPanel({
                     x: quantity("x", end.x),
                     y: quantity("y", end.y),
                   })}
-                  className="cursor-move focus-visible:outline-2 focus-visible:outline-ring"
+                  className="touch-none cursor-move focus-visible:outline-2 focus-visible:outline-ring"
                   onPointerDown={holdEnd(which)}
                   onKeyDown={nudge(which)}
                 >
@@ -765,6 +806,80 @@ export function GraphPanel({
           </svg>
         )}
       </div>
+
+      {finger && (picks || grips) && (
+        <div
+          role="group"
+          aria-label={t("graph.finger.label")}
+          data-finger={waiting ? "cross" : grips ? "line" : "paper"}
+          className="flex shrink-0 flex-wrap items-center justify-center gap-2 border-t border-border bg-background px-3 py-2"
+        >
+          {/* What the lab says, again: on a phone the guide that says it is below the screen. */}
+          <p
+            aria-hidden
+            className={cn(
+              "m-0 w-full text-center text-sm md:hidden",
+              notes.some((n) => n.kind === "no") && "text-warn",
+            )}
+          >
+            {notes.find((n) => n.kind === "no")?.text ?? task}
+          </p>
+          {waiting || !grips ? (
+            <>
+              {MOVES.map(([way, Icon, by]) => (
+                <Button
+                  key={way}
+                  variant="outline"
+                  size="icon"
+                  className="size-11"
+                  disabled={!waiting}
+                  aria-label={msg(`graph.finger.${way}`)}
+                  onClick={() => moveCross(by)}
+                >
+                  <Icon aria-hidden />
+                </Button>
+              ))}
+              <Button className="min-h-11" disabled={!waiting} onClick={() => pick(cursor)}>
+                {t("graph.finger.put")}
+              </Button>
+              {!waiting && (
+                <span className="w-full text-center text-xs text-muted-foreground">
+                  {t("graph.finger.touch")}
+                </span>
+              )}
+            </>
+          ) : (
+            <>
+              {(["left", "right"] as const).map((side) => (
+                <Button
+                  key={side}
+                  variant={end === side ? "default" : "outline"}
+                  className="min-h-11"
+                  aria-pressed={end === side}
+                  onClick={() => setEnd(side)}
+                >
+                  {t(`graph.finger.end.${side}`)}
+                </Button>
+              ))}
+              {MOVES.filter(([way]) => way === "up" || way === "down").map(([way, Icon, by]) => (
+                <Button
+                  key={way}
+                  variant="outline"
+                  size="icon"
+                  className="size-11"
+                  aria-label={msg(`graph.finger.${way}`)}
+                  onClick={() =>
+                    line &&
+                    moveEnd((end === "left") === line.from.x <= line.to.x ? "from" : "to", by)
+                  }
+                >
+                  <Icon aria-hidden />
+                </Button>
+              ))}
+            </>
+          )}
+        </div>
+      )}
 
       <InGuide>
         {below}
@@ -982,9 +1097,13 @@ export function GraphPanel({
             {t("lab.graph.worstLines")}
           </label>
         )}
-        <details open={!assist} className="border border-border bg-background">
-          <summary className="flex min-h-11 cursor-pointer items-center px-3.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring">
+        <details open={!assist} className="group border border-border bg-background">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring">
             {t("lab.graph.axes")}
+            <ChevronDownIcon
+              aria-hidden
+              className="size-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+            />
           </summary>
           <div className="flex flex-col gap-3 px-3.5 pb-3.5">
             {axisForm("x")}

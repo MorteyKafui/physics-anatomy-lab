@@ -38,6 +38,15 @@ export const enGBDesk = {
   "graph.end.left": "Left end of the line",
   "graph.end.right": "Right end of the line",
   "graph.end.at": "{y} at {x}",
+  "graph.finger.label": "Move the cross or the line with buttons",
+  "graph.finger.touch": "Touch the paper where the cross goes. The arrows then move it a little.",
+  "graph.finger.put": "Put it here",
+  "graph.finger.left": "Half a small square left",
+  "graph.finger.right": "Half a small square right",
+  "graph.finger.up": "Half a small square up",
+  "graph.finger.down": "Half a small square down",
+  "graph.finger.end.left": "Left end",
+  "graph.finger.end.right": "Right end",
   "graph.keys":
     "Keys: arrows move the cross by half a small square (with Shift, by 1 cm), and Enter puts it down. Tab reaches the ends of the line, and arrows move them.",
 

@@ -19,18 +19,40 @@ export async function drawForMe(page: Page) {
   await expect(done(page)).toBeVisible();
 }
 
+/** The ring "Show me where" draws, once it stands still: on a phone the page scrolls to it first. */
+export async function shownTarget(page: Page) {
+  const target = paper(page).locator('[data-graph="target"]');
+  let was = "";
+  await expect
+    .poll(async () => {
+      const at = JSON.stringify(await target.boundingBox());
+      const still = at === was;
+      was = at;
+      return still;
+    })
+    .toBe(true);
+  return target;
+}
+
 /**
  * Plot the graph as the lab says, and only that: ask where each point goes and put a cross there,
  * then move the end of the line it names, the way it says, until it says the line is balanced.
  */
 export async function plotAsTold(page: Page) {
+  if (process.env.KEEP)
+    await page
+      .context()
+      .storageState({
+        path: `${process.env.KEEP}/${page.url().split("/lab/")[1]!.split("?")[0]}-plot.json`,
+        indexedDB: true,
   await expect(paper(page)).toBeVisible();
   for (let point = 0; point < 20; point += 1) {
     const show = page.getByRole("button", { name: "Show me where" });
     if (!(await show.isVisible())) break;
     const task = await page.locator("#graph-status").textContent();
     await show.click();
-    await paper(page).locator('[data-graph="target"]').click({ force: true });
+    const target = await shownTarget(page);
+    await target.click({ force: true });
     await expect(page.locator("#graph-status")).not.toHaveText(task ?? "");
   }
   const note = page.locator('[data-graph-note="no"]');

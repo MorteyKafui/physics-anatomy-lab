@@ -32,6 +32,7 @@ import {
   Trash2Icon,
   TriangleAlertIcon,
   Undo2Icon,
+  ChevronDownIcon,
 } from "@pa/ui/icons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -169,7 +170,9 @@ function ColumnEditor({
     ? { text: problem, kind: "todo" }
     : unitsWarning
       ? { text: msg(`${unitsWarning.key}.title`, unitsWarning.params), kind: "warn" }
-      : { text: trial ?? t("table.headingWillRead", { heading: heading(draft) }), kind: "ok" };
+      : trial === t("table.trial.noUnit") || trial === t("table.trial.none")
+        ? { text: trial, kind: "todo" }
+        : { text: trial ?? t("table.headingWillRead", { heading: heading(draft) }), kind: "ok" };
 
   const put = (text: string) => {
     const el = box.current;
@@ -867,9 +870,13 @@ export function TableBuilder({
                     : t("lab.table.needed")}
               </p>
             )}
-            <details className="border border-border bg-background text-sm">
-              <summary className="flex min-h-11 cursor-pointer items-center px-3.5 font-semibold focus-visible:outline-2 focus-visible:outline-ring">
+            <details className="group border border-border bg-background text-sm">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3.5 font-semibold focus-visible:outline-2 focus-visible:outline-ring">
                 {t("lab.table.yourReadings")}
+                <ChevronDownIcon
+                  aria-hidden
+                  className="size-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                />
               </summary>
               <ul className="flex flex-col gap-1 px-3.5 pb-3.5 font-mono text-xs text-soft">
                 {(spec.readingsSummary ?? t("lab.table.noReadings")).split(" · ").map((r, i) => (
