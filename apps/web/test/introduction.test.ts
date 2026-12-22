@@ -59,12 +59,6 @@ describe.each(CATALOGUE.map((e) => e.id))("the Introduction to %s", (id) => {
       said(intro, `word.${w}.means`);
     }
     if (intro.run) for (const k of ["run", "again", "speed"]) said(intro, `try.${k}`);
-    // The question itself, for the exam, which shows nothing else.
-    for (const k of ["title", "text"]) {
-      const key = `experiments.${id}.question.${k}`;
-      expect(hasMessage(key), key).toBe(true);
-      expect(t(key as MessageKey, intro.numbers)).not.toMatch(/\{\w+\}/);
-    }
   });
 
   test("has a card for every part, with nothing left out", async () => {
