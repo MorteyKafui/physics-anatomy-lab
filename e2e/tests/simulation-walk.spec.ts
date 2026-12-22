@@ -103,12 +103,13 @@ test("tabbing to the walk's controls on a phone never hides them under the bars"
   await walk.getByRole("button", { name: "Smaller by 0.1 mm" }).focus();
   await page.keyboard.press("Tab");
   await expect(slider).toBeFocused();
-  const box = (await slider.boundingBox())!;
-  const top = await page.evaluate(
-    ([x, y]) => document.elementFromPoint(x!, y!)?.getAttribute("type"),
-    [box.x + box.width / 2, box.y + box.height / 2],
-  );
-  expect(top).toBe("range");
+  // The page scrolls smoothly: once it has arrived, the slider is what a finger there touches.
+  const touched = () =>
+    slider.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el;
+    });
+  await expect.poll(touched).toBe(true);
 });
 
 test("on a phone the walk fits the width of the screen", async ({ page }) => {
