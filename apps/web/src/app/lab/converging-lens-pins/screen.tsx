@@ -59,6 +59,7 @@ import {
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { PINS_LIVE } from "@pa/experiments/live-tiles-pins";
+import { PINS_LESSON } from "@pa/experiments/lesson-pins";
 import { PINS_FRAMES } from "@pa/experiments/step-frames-pins";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The lens copy, the two-pin lab's with it, is kept apart from the shared messages.
@@ -81,6 +82,7 @@ import {
   TableBuilder,
 } from "../lazy-panels";
 import { LabFrame, spokenStepFor } from "../lab-frame";
+import { aboutLabsDrawing, lessonStep } from "../lesson-progress";
 import { nextStepOf } from "../lab-steps";
 import { CheckItem } from "../parts";
 import {
@@ -260,9 +262,10 @@ export function ConvergingLensPinsScreen() {
     if (events.length) audio.sound("slide");
     if (events.length) await handle.record(events);
   };
-  const finishStep = async () => {
+  const finishStep = async (open: readonly Finding[] = [], labs: readonly Finding[] = []) => {
     const snapshotThisStep = snaps.finishing();
-    await handle.dispatch({ type: "complete-step" });
+    // What the lesson details tick from: the step, and any mistake still open as it is finished.
+    await handle.dispatch({ type: "complete-step" }, [lessonStep(handle.state.step, open, labs)]);
     if (next) await handle.dispatch({ type: "go-to-step", step: next });
     setAdvice([]);
     setRefusal(undefined);
@@ -270,7 +273,11 @@ export function ConvergingLensPinsScreen() {
     await snapshotThisStep();
   };
   /** Finish a step, first letting the coach act once on what the step's checks found. */
-  const finishChecked = async (findings: readonly Finding[], signature: string) => {
+  const finishChecked = async (
+    findings: readonly Finding[],
+    signature: string,
+    labs: readonly Finding[] = [],
+  ) => {
     const real = findings.filter((f) => f.severity !== "good");
     if (real.length && checked !== signature) {
       setChecked(signature);
@@ -279,7 +286,7 @@ export function ConvergingLensPinsScreen() {
       setAdvice(out.advice);
       if (out.advice.length) return;
     }
-    await finishStep();
+    await finishStep(real, labs);
   };
 
   const building = state.step === "build";
@@ -483,6 +490,7 @@ export function ConvergingLensPinsScreen() {
       await finishChecked(
         [...pinsGraphFindings, ...graphFindings],
         `graph:${JSON.stringify(plot.graph)}`,
+        aboutLabsDrawing(graphFindings, graphShown.drawn),
       );
     } else {
       await finishChecked(analysisFindings, `analysis:${JSON.stringify(answers)}`);
@@ -1013,6 +1021,7 @@ export function ConvergingLensPinsScreen() {
 
   return (
     <LabFrame
+      lesson={PINS_LESSON}
       live={liveReadings(PINS_LIVE, state.readings)}
       // x as the holders stand on the rule now, cm: amber in the first tile until it is measured.
       liveSetting={x * 100}

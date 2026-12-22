@@ -21,6 +21,7 @@
     "./revision": "./src/revision.ts",
     "./live": "./src/live.ts",
     "./camera": "./src/camera.ts",
+    "./lesson": "./src/lesson.ts",
     "./camera-keys": "./src/camera-keys.ts",
     "./landing": "./src/landing.ts",
     "./catalogue": "./src/catalogue.ts",

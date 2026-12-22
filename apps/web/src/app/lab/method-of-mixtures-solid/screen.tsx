@@ -57,6 +57,7 @@ import {
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { SOLID_LIVE } from "@pa/experiments/live-tiles-solid";
+import { SOLID_LESSON } from "@pa/experiments/lesson-solid";
 import { SOLID_FRAMES } from "@pa/experiments/step-frames-solid";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The mixtures copy, the hot solid's with it, is kept apart from the shared messages.
@@ -86,6 +87,7 @@ import {
 } from "../mixtures/shelf-state";
 import { useUncertainties } from "../use-uncertainties";
 import { LabFrame, spokenStepFor } from "../lab-frame";
+import { aboutLabsDrawing, lessonStep } from "../lesson-progress";
 import { nextStepOf } from "../lab-steps";
 import { CheckItem } from "../parts";
 import { flagsFor, useTable } from "../table-builder";
@@ -291,9 +293,10 @@ export function MethodOfMixturesSolidScreen() {
     await handle.record(d.events);
     return true;
   };
-  const finishStep = async () => {
+  const finishStep = async (open: readonly Finding[] = [], labs: readonly Finding[] = []) => {
     const snapshotThisStep = snaps.finishing();
-    await handle.dispatch({ type: "complete-step" });
+    // What the lesson details tick from: the step, and any mistake still open as it is finished.
+    await handle.dispatch({ type: "complete-step" }, [lessonStep(handle.state.step, open, labs)]);
     if (next) await handle.dispatch({ type: "go-to-step", step: next });
     setAdvice([]);
     setRefusal(undefined);
@@ -302,7 +305,11 @@ export function MethodOfMixturesSolidScreen() {
   };
   const coachOn = coachIsOn(state);
   /** Finish a step, first letting the coach act once on what the step's checks found. */
-  const finishChecked = async (findings: readonly Finding[], signature: string) => {
+  const finishChecked = async (
+    findings: readonly Finding[],
+    signature: string,
+    labs: readonly Finding[] = [],
+  ) => {
     const real = findings.filter((f) => f.severity !== "good");
     if (real.length && checked !== signature) {
       setChecked(signature);
@@ -311,7 +318,7 @@ export function MethodOfMixturesSolidScreen() {
       setAdvice(out.advice);
       if (out.advice.length) return;
     }
-    await finishStep();
+    await finishStep(real, labs);
   };
 
   const building = state.step === "build";
@@ -474,6 +481,7 @@ export function MethodOfMixturesSolidScreen() {
       await finishChecked(
         [...solidGraphFindings, ...graphFindings],
         `graph:${JSON.stringify(plot.graph)}`,
+        aboutLabsDrawing(graphFindings, graphShown.drawn),
       );
     } else {
       await finishChecked(analysisFindings, `analysis:${JSON.stringify(answers)}`);
@@ -1148,6 +1156,7 @@ export function MethodOfMixturesSolidScreen() {
   if (stepIndex >= STEPS.indexOf("build") && !later) return null;
   return (
     <LabFrame
+      lesson={SOLID_LESSON}
       live={liveReadings(SOLID_LIVE, state.readings)}
       // m, the solid as the balance weighed it, once it is weighed.
       {...(w.solid === undefined ? {} : { liveSetting: w.solid })}

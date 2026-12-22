@@ -95,7 +95,7 @@ export function PracticalSwitch({
         </span>
       </div>
       <div
-        className="hidden h-1 w-30 shrink-0 bg-border md:block"
+        className="hidden h-1 w-30 shrink-0 bg-border min-[1440px]:block"
         role="img"
         aria-label={t("lab.header.progress", { percent })}
       >

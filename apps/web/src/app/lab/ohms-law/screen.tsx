@@ -45,6 +45,7 @@ import {
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { OHMS_LAW_LIVE } from "@pa/experiments/live-tiles-ohms-law";
+import { OHMS_LAW_LESSON } from "@pa/experiments/lesson-ohms-law";
 import { OHMS_LAW_FRAMES } from "@pa/experiments/step-frames-ohms-law";
 import { createRng, METRE_RULE } from "@pa/instruments";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
@@ -58,6 +59,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { countTries, offersFix } from "../coach-tries";
 import { LabFrame, spokenStepFor } from "../lab-frame";
+import { lessonStep } from "../lesson-progress";
 import { nextStepOf } from "../lab-steps";
 import { CheckItem } from "../parts";
 import { lazyPanel } from "../lazy-panels";
@@ -235,9 +237,10 @@ export function OhmsLawScreen() {
     if (events.length) audio.sound(commands.some((c) => c.type.endsWith("key")) ? "plug" : "screw");
     if (events.length) await handle.record(events);
   };
-  const finishStep = async () => {
+  const finishStep = async (open: readonly Finding[] = [], labs: readonly Finding[] = []) => {
     const snapshotThisStep = snaps.finishing();
-    await handle.dispatch({ type: "complete-step" });
+    // What the lesson details tick from: the step, and any mistake still open as it is finished.
+    await handle.dispatch({ type: "complete-step" }, [lessonStep(handle.state.step, open, labs)]);
     if (next) await handle.dispatch({ type: "go-to-step", step: next });
     setAdvice([]);
     setRefusal(undefined);
@@ -378,7 +381,7 @@ export function OhmsLawScreen() {
       setAdvice(out.advice);
       if (out.advice.length) return;
     }
-    await finishStep();
+    await finishStep(wiringFindings);
   };
 
   // Help levels per skill, as in the pendulum lab (master plan, "Assist levels").
@@ -787,6 +790,7 @@ export function OhmsLawScreen() {
 
   return (
     <LabFrame
+      lesson={OHMS_LAW_LESSON}
       live={liveReadings(OHMS_LAW_LIVE, state.readings)}
       {...(bench.jockey === undefined ? {} : { liveSetting: bench.jockey * 100 })}
       snapshot={snaps.snapshot}
@@ -1066,7 +1070,7 @@ export function OhmsLawScreen() {
               ) : (
                 <span className="text-sm text-soft">{t(`${P}.measure.none`)}</span>
               )}
-              <Button disabled={!readings.length} onClick={() => void finishStep()}>
+              <Button disabled={!readings.length} onClick={() => void finishStep(procedure)}>
                 {t("lab.steps.finishMeasuring")}
               </Button>
             </>

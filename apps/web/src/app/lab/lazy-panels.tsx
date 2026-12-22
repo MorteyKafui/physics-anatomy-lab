@@ -33,7 +33,7 @@ export function lazyPanel<P extends object>(
     if (Panel) return <Panel {...props} />;
     return placeholder ? (
       <div className="flex justify-center p-6">
-        <LogoLoader size={36} label={t("lab.panelLoading")} />
+        <LogoLoader size={72} label={t("lab.panelLoading")} />
       </div>
     ) : null;
   };
@@ -97,3 +97,17 @@ export const PartsTray = lazyPanel(() => import("./bench-stage").then((m) => m.P
 
 // The exam's clock bar and its hand-in dialog, only in exam mode.
 export const ExamBar = lazyPanel(() => import("./exam/bar").then((m) => m.ExamBar), false);
+
+// The lesson details (LessonDetails board) load after the bench, with their words.
+export const LessonButton = lazyPanel(
+  () => import("./lesson-panel").then((m) => m.LessonButton),
+  false,
+);
+export const LessonTicked = lazyPanel(
+  () => import("./lesson-panel").then((m) => m.LessonTicked),
+  false,
+);
+export const LessonPanel = lazyPanel(
+  () => import("./lesson-panel").then((m) => m.LessonPanel),
+  false,
+);

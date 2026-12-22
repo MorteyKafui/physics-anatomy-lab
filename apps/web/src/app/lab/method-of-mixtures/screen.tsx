@@ -61,6 +61,7 @@ import {
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { WATER_LIVE } from "@pa/experiments/live-tiles-water";
+import { WATER_LESSON } from "@pa/experiments/lesson-water";
 import { WATER_FRAMES } from "@pa/experiments/step-frames-water";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The mixtures copy is kept apart from the shared messages.
@@ -91,6 +92,7 @@ import {
 import { showUncertainty } from "../uncertainty-format";
 import { useUncertainties } from "../use-uncertainties";
 import { LabFrame, spokenStepFor } from "../lab-frame";
+import { aboutLabsDrawing, lessonStep } from "../lesson-progress";
 import { nextStepOf } from "../lab-steps";
 import { CheckItem } from "../parts";
 import { flagsFor, useTable } from "../table-builder";
@@ -316,9 +318,10 @@ export function MethodOfMixturesScreen() {
     return true;
   };
   const coachOn = coachIsOn(state);
-  const finishStep = async () => {
+  const finishStep = async (open: readonly Finding[] = [], labs: readonly Finding[] = []) => {
     const snapshotThisStep = snaps.finishing();
-    await handle.dispatch({ type: "complete-step" });
+    // What the lesson details tick from: the step, and any mistake still open as it is finished.
+    await handle.dispatch({ type: "complete-step" }, [lessonStep(handle.state.step, open, labs)]);
     if (next) await handle.dispatch({ type: "go-to-step", step: next });
     setAdvice([]);
     setRefusal(undefined);
@@ -326,7 +329,11 @@ export function MethodOfMixturesScreen() {
     await snapshotThisStep();
   };
   /** Finish a step, first letting the coach act once on what the step's checks found. */
-  const finishChecked = async (findings: readonly Finding[], signature: string) => {
+  const finishChecked = async (
+    findings: readonly Finding[],
+    signature: string,
+    labs: readonly Finding[] = [],
+  ) => {
     const real = findings.filter((f) => f.severity !== "good");
     if (real.length && checked !== signature) {
       setChecked(signature);
@@ -335,7 +342,7 @@ export function MethodOfMixturesScreen() {
       setAdvice(out.advice);
       if (out.advice.length) return;
     }
-    await finishStep();
+    await finishStep(real, labs);
   };
 
   const building = state.step === "build";
@@ -576,6 +583,7 @@ export function MethodOfMixturesScreen() {
       await finishChecked(
         [...mixturesGraphFindings, ...graphFindings],
         `graph:${JSON.stringify(plot.graph)}`,
+        aboutLabsDrawing(graphFindings, graphShown.drawn),
       );
     } else {
       await finishChecked(analysisFindings, `analysis:${JSON.stringify(answers)}`);
@@ -1170,6 +1178,7 @@ export function MethodOfMixturesScreen() {
   if (stepIndex >= STEPS.indexOf("build") && !later) return null;
   return (
     <LabFrame
+      lesson={WATER_LESSON}
       live={liveReadings(WATER_LIVE, state.readings)}
       // V, the cold water in the calorimeter as the cylinder read it, recorded as a reading records
       // it. Not the cylinder's dial: between runs it is left at the hot water's volume.

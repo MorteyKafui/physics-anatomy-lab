@@ -1,5 +1,6 @@
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/catalogue";
+import "@pa/i18n/lesson";
 import { topicHue } from "@pa/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,7 +10,10 @@ import { absolute } from "../../site";
 import { CATALOGUE, entry, labLinks } from "../catalogue";
 import { citation, learningResource, page } from "../seo";
 import { SiteFrame } from "../site-frame";
+import { LESSONS } from "../../lab/lessons";
+import { shownSteps } from "../../lab/lab-steps";
 import { CopyCitation } from "./copy-citation";
+import { LessonGoals } from "./lesson-goals";
 
 export const dynamicParams = false;
 
@@ -34,6 +38,8 @@ export async function generateMetadata({
 
 const button =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pa-accent)]";
+const fact =
+  "inline-flex items-center gap-2 border border-[var(--pa-paper-line)] bg-white px-3 py-1.5";
 const box = "flex flex-col gap-2.5 border border-[var(--pa-paper-line)] bg-white p-5";
 const h2 = "m-0 font-display text-2xl font-bold tracking-[-0.01em]";
 
@@ -45,6 +51,8 @@ export default async function ExperimentPage({ params }: { params: Promise<{ id:
   const sibling = e.sibling ? entry(e.sibling) : undefined;
   const others = CATALOGUE.filter((o) => o.id !== e.id);
   const topic = t(`catalogue.topic.${e.topic}` as MessageKey);
+  const { lesson, params: numbers } = LESSONS[e.id]!;
+  const level = { introductory: 1, intermediate: 2, advanced: 3 }[lesson.difficulty];
   return (
     <SiteFrame>
       <script
@@ -79,6 +87,23 @@ export default async function ExperimentPage({ params }: { params: Promise<{ id:
               {e.title}
             </h1>
             <p className="m-0 text-xl">{e.aim}</p>
+            <ul className="m-0 flex list-none flex-wrap gap-2 p-0 text-sm" data-lesson-facts>
+              <li className={fact}>
+                <span aria-hidden className="inline-flex items-end gap-0.5">
+                  {[6, 9, 12].map((height, i) => (
+                    <i
+                      key={height}
+                      className={`block w-[3px] ${i < level ? "bg-[var(--pa-on-paper)]" : "bg-[var(--pa-paper-line)]"}`}
+                      style={{ height }}
+                    />
+                  ))}
+                </span>
+                <span className="sr-only">{t("lesson.difficulty.label")}: </span>
+                {t(`lesson.difficulty.${lesson.difficulty}`)}
+              </li>
+              <li className={fact}>{t("lesson.minutes.long", { minutes: lesson.minutes })}</li>
+              <li className={fact}>{t("lesson.steps", { n: shownSteps(e.id).length })}</li>
+            </ul>
             <div className="flex flex-wrap gap-2.5">
               <Link
                 prefetch={false}
@@ -116,6 +141,27 @@ export default async function ExperimentPage({ params }: { params: Promise<{ id:
             </svg>
           </div>
         </div>
+
+        <section className={box} aria-labelledby="learn">
+          <h2 id="learn" className={h2}>
+            {t("lesson.title")}
+          </h2>
+          <LessonGoals
+            experimentId={e.id}
+            labHref={links.open}
+            goals={lesson.goals.map((g) => ({
+              step: g.step,
+              name: t(`lab.steps.${g.step}`),
+              text: t(`lesson.${e.id}.${g.step}` as MessageKey, numbers),
+            }))}
+            words={{
+              how: t("lesson.how"),
+              device: t("lesson.device", { total: lesson.goals.length }),
+              carryOn: t("lesson.carryOn"),
+              done: t("lesson.state.done"),
+            }}
+          />
+        </section>
 
         <div className="grid gap-4 min-[900px]:grid-cols-2">
           <section className={box} aria-labelledby="catches">
