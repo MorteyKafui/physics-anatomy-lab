@@ -1,6 +1,7 @@
 # 0052. The offline pack's budget is 3.5 MB
 
-- Status: accepted (Mortey, 2026-12-17, in chat: "Raise it with an ADR")
+- Status: superseded by [0054](./0054-offline-pack-budget-4-mb.md) (2026-12-22); accepted by
+  Mortey, 2026-12-17, in chat: "Raise it with an ADR"
 - Date: 2026-12-17
 - Supersedes: [0051](./0051-offline-pack-budget-3-25-mb.md) (3.25 MB)
 - Changes: the master plan's "Performance budgets" row for the whole site's offline pack,
