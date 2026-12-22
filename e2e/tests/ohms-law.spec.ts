@@ -195,7 +195,7 @@ test("at Auto the whole experiment runs: two sets of readings, the table, I agai
   await expect(page.locator('[data-answer="slope"]')).toContainText("A V⁻¹");
   await page.getByRole("button", { name: "Finish analysing" }).click();
 
-  await expect(page.getByText("Step 7 of 8 · Conclude")).toBeVisible();
+  await expect(page.getByText("Step 7 of 8 · Your notes")).toBeVisible();
   await expect(page.getByText(`the cell's emf E is ${e.toFixed(2)} V`)).toBeVisible();
   await page.getByRole("button", { name: "Continue to Report" }).click();
 

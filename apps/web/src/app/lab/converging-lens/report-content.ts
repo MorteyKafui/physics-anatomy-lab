@@ -46,13 +46,15 @@ import "@pa/i18n/converging-lens-pages";
 
 import { coachHistory } from "../coach-history";
 import { graphColumnsFor, graphHelp, graphView, headingFor, lineAcrossAxes } from "../graph-sheet";
+import { sectionsOf, statusOf, type ReportContent, type ReportSection } from "../report/content";
 import {
-  REPORT_SECTIONS,
-  statusOf,
-  type ReportContent,
-  type ReportSection,
-} from "../report/content";
-import { answerText, figureAtTheEnd, levelOf } from "../report/shared";
+  answerText,
+  figureAtTheEnd,
+  levelOf,
+  mistakesOf,
+  putRight,
+  type ReportFacts,
+} from "../report/shared";
 import { figureDate, type FigureScene } from "../snapshot-figure";
 
 /**
@@ -68,8 +70,6 @@ const P = "experiments.converging-lens";
 const R = `${P}.report`;
 const lines = (...xs: (string | false | undefined)[]) => xs.filter(Boolean).join("\n");
 
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
-const SEVERE = new Set(["error", "warning"]);
 const FROM_EDGE = "lens-read-from-edge";
 const NOT_COAXIAL = "lens-not-coaxial";
 const BLURRED = "lens-blurred-image";
@@ -237,11 +237,7 @@ export function convergingLensReport(attempt: Attempt, events: readonly LabEvent
     state.completed.includes("analyse") && levelOf(state, "analysis") !== "auto"
       ? runRules(LENS_ANALYSIS_RULES, { answers, expected })
       : [];
-  const stillIn = new Set(
-    [...tableFindings, ...graphFindings, ...analysisFindings]
-      .filter((f: Finding) => SEVERE.has(f.severity))
-      .map((f) => f.rule),
-  );
+  const open: Finding[] = [...tableFindings, ...graphFindings, ...analysisFindings];
 
   const precautions = lines(
     !raised.has(NOT_COAXIAL) && t(`${R}.precaution.coaxial`),
@@ -304,33 +300,40 @@ export function convergingLensReport(attempt: Attempt, events: readonly LabEvent
   // The university format's uncertainty working (docs/content/uncertainty-brief.md, decision 7).
   // The lab never reveals the lens's own focal length, so there is no accepted value to agree with.
   const university = report.format === "university";
-  const worked = university ? fillDerived(table) : undefined;
-  const points = worked && rightGraph ? pointsFor(worked, columns.x, columns.y) : [];
+  const worked = fillDerived(table);
+  const uncertainties = tableUncertainties(worked);
+  const points = rightGraph ? pointsFor(worked, columns.x, columns.y) : [];
   const fit =
     points.length >= 3 && new Set(points.map((p) => p.x)).size >= 2 ? fitLine(points) : undefined;
   const quote = (v: number, u: number) => {
     const q = quotedUncertainty(u);
     return `${v.toFixed(q.decimals)} ± ${q.value.toFixed(q.decimals)}`;
   };
-  const largest = worked
-    ? largestPercentUncertainty(worked, tableUncertainties(worked))
-    : undefined;
-  const uncertaintyWorking = (() => {
-    if (!fit || !(fit.slope < 0)) return "";
+  const largest = largestPercentUncertainty(worked, uncertainties);
+  const byLine = (() => {
+    if (!fit || !(fit.slope < 0)) return undefined;
     const sum = interceptSum(fit);
-    if (!(sum.value > 0)) return "";
+    if (!(sum.value > 0)) return undefined;
     const f = 2 / sum.value;
     const u = (2 * sum.error) / sum.value ** 2;
-    return lines(
-      t("report.gen.uncertainty.rules"),
-      t("report.gen.uncertainty.sum", { sum: quote(sum.value, sum.error), unit: units.x }),
-      t("report.gen.uncertainty.f", {
-        f: quote(f, u),
-        unit: fUnit,
-        percent: ((100 * u) / f).toFixed(2),
-      }),
-    );
+    return { sum, f: quote(f, u), percent: (100 * u) / f };
   })();
+  const fQuoted = byLine && `${byLine.f} ${fUnit}`;
+  const uncertaintyWorking =
+    university && byLine
+      ? lines(
+          t("report.gen.uncertainty.rules"),
+          t("report.gen.uncertainty.sum", {
+            sum: quote(byLine.sum.value, byLine.sum.error),
+            unit: units.x,
+          }),
+          t("report.gen.uncertainty.f", {
+            f: byLine.f,
+            unit: fUnit,
+            percent: byLine.percent.toFixed(2),
+          }),
+        )
+      : "";
   const discussion =
     university && largest
       ? t("report.gen.uncertainty.largest", {
@@ -338,6 +341,18 @@ export function convergingLensReport(attempt: Attempt, events: readonly LabEvent
           percent: largest.percent.toFixed(2),
         })
       : "";
+
+  const conclusion = rightGraph && fText ? t(`${R}.conclusion`, { f: fText }) : "";
+  const facts: ReportFacts = {
+    conclusion,
+    rightGraph,
+    results: fText ? [{ symbol: "f", text: fText, quoted: fQuoted }] : [],
+    worked,
+    uncertainties,
+    columns,
+    sheet: view.sheet,
+    mistakes: mistakesOf(history, open, PROCEDURE, table.rows),
+  };
 
   const generated: Record<string, string> = {
     "date-title": `${date}. ${title}`,
@@ -356,12 +371,12 @@ export function convergingLensReport(attempt: Attempt, events: readonly LabEvent
     // In an exam the precautions and sources of error are the candidate's own to write.
     precautions: attempt.mode === "exam" ? "" : precautions,
     sources: attempt.mode === "exam" ? "" : sources,
-    conclusion: rightGraph && fText ? t(`${R}.conclusion`, { f: fText }) : "",
+    conclusion,
     references: "",
     "part-b": "",
   };
 
-  const sections: ReportSection[] = REPORT_SECTIONS[report.format].map(({ id, figure }) => {
+  const sections: ReportSection[] = sectionsOf(report, state).map(({ id, figure }) => {
     const own = report.texts[id];
     const text = own ?? generated[id] ?? "";
     return {
@@ -374,14 +389,6 @@ export function convergingLensReport(attempt: Attempt, events: readonly LabEvent
       status: statusOf(id, text),
     };
   });
-
-  const notes = [
-    ...new Map(
-      history
-        .filter((h) => !PROCEDURE.has(h.rule) && !stillIn.has(h.rule))
-        .map((h) => [h.rule, h] as const),
-    ).values(),
-  ].map((h) => t("report.note", { title: msg(`${h.key}.title`, h.params) }));
 
   return {
     format: report.format,
@@ -396,6 +403,7 @@ export function convergingLensReport(attempt: Attempt, events: readonly LabEvent
     },
     bench: benchScene,
     graph: graphScene,
-    notes,
+    notes: putRight(facts.mistakes),
+    facts,
   };
 }

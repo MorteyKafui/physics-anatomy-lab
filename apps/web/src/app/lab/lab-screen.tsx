@@ -153,6 +153,7 @@ const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
 const LENS_START = { x: PENDULUM_ART.anchors.cork![0], y: PENDULUM_ART.anchors.cork![1] };
 /** Numbers the parts' descriptions quote, all from the packages (AGENTS.md rule 1). */
 const loadIntroduction = () => import("./introduction/simple-pendulum");
+const loadNotes = () => import("./notes/simple-pendulum");
 
 const WHAT_PARAMS = {
   leastCount: E.stopwatch.resolution,
@@ -175,11 +176,7 @@ const newRowId = () => `row-${globalThis.crypto.randomUUID().slice(0, 8)}`;
 /** What the coach says on arriving at a step, and what Read aloud reads. */
 const stepLine = spokenStepFor("experiments.simple-pendulum", { swings: E.swings });
 const spokenStep = (s: Step) =>
-  s === "conclude"
-    ? `${stepName(s)}. ${t("report.concludeHint")}`
-    : s === "report"
-      ? `${stepName(s)}. ${t("report.openHint")}`
-      : stepLine(s);
+  s === "report" ? `${stepName(s)}. ${t("report.openHint")}` : stepLine(s);
 
 export { snapshotKindFor };
 
@@ -1228,6 +1225,7 @@ export function LabScreen() {
     <TooltipProvider>
       <LabFrame
         introduction={loadIntroduction}
+        notes={loadNotes}
         benchLabels={loadBenchLabels}
         topic={E.topic}
         labels={labels}
@@ -1815,9 +1813,7 @@ export function LabScreen() {
                 <h2 className="font-display text-2xl leading-tight font-bold">
                   {stepName(state.step)}
                 </h2>
-                <p className="text-soft">
-                  {state.step === "conclude" ? t("report.concludeHint") : t("report.openHint")}
-                </p>
+                <p className="text-soft">{t("report.openHint")}</p>
                 {state.step === "report" && (
                   <Link
                     data-tour="report"

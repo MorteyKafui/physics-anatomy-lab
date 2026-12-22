@@ -90,8 +90,6 @@ export const enGBConvergingLens = {
     "Draw your line on the graph first: m₁ and m₂ are read where it meets the axes.",
   "experiments.converging-lens.analyse.otherGraph":
     "Your graph is {y} against {x}. The question asks for 1/v against 1/u: only that line meets both axes at 1/f. Go back to Plot to change the axes.",
-  "experiments.converging-lens.conclude.text":
-    "The focal length of the lens is {f}. As the object moved away from the lens, the sharp image moved closer to it.",
   "lab.analyse.name.m1": "m₁",
   "lab.analyse.name.m2": "m₂",
   "lab.analyse.name.f": "f",
@@ -220,8 +218,6 @@ export const enGBConvergingLens = {
   "experiments.converging-lens-pins.analyse.fLead": "f = slope =",
   "experiments.converging-lens-pins.analyse.otherGraph":
     "Your graph is {y} against {x}. The question asks for xy against (x + y): only that line's slope is f. Go back to Plot to change the axes.",
-  "experiments.converging-lens-pins.conclude.text":
-    "The focal length of the lens is {f}. As the object pin moved away from the lens, the place of no parallax moved closer to it.",
   "experiments.converging-lens-pins.refused.off-the-rule": "That is off the end of the bench.",
   "experiments.converging-lens-pins.refused.holders-cross":
     "The holders cannot pass each other on the bench.",

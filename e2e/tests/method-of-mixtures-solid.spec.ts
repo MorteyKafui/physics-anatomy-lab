@@ -156,7 +156,7 @@ test("at Auto the whole hot-solid lab runs: a run read every minute, θ against 
   expect(T).toBeGreaterThan(37);
   expect(T).toBeLessThan(49);
   await expect(page.locator('[data-answer="c"]')).toContainText("J kg⁻¹ K⁻¹");
-  await finish(page, "Finish analysing", "Step 7 of 8 · Conclude");
+  await finish(page, "Finish analysing", "Step 7 of 8 · Your notes");
 
   // The metal is named only now, and c is within 4% of its own (read every minute, to 0.1 °C).
   const conclusion = page.getByText(/^The specific heat capacity of the solid is/);

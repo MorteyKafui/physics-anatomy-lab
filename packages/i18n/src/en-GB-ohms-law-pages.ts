@@ -77,7 +77,7 @@ export const enGBOhmsLawPages = {
   "experiments.ohms-law.report.source.contact":
     "The contact between the jockey and the wire has a small resistance of its own.",
   "experiments.ohms-law.report.conclusion":
-    "The emf of the cells was found to be {E}, and their internal resistance {r}.",
+    "The emf of the cells was found to be {E}, and their internal resistance {r}. The voltmeter reads less than E whenever current flows, because part of E drives the current through the cells themselves.",
   "experiments.ohms-law.sheet.drawingTitle":
     "Ohm's law and the potentiometer: how the line gives E and r",
   "experiments.ohms-law.sheet.style": "Find E and r from one graph",

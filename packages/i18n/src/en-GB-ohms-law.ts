@@ -261,8 +261,6 @@ export const enGBOhmsLaw = {
   "experiments.ohms-law.analyse.rLead": "r = −1 ⁄ slope = −1 ⁄ ({slope}) =",
   "experiments.ohms-law.analyse.otherGraph":
     "Your graph is {y} against {x}. E and r come from a graph of I against V.",
-  "experiments.ohms-law.conclude.text":
-    "From your graph, the cell's emf E is {E} and its internal resistance r is {r}. The voltmeter reads less than E whenever current flows, because part of E drives the current through the cell itself.",
   "experiments.ohms-law.bench":
     "{state}. The key is {key}. {jockey}. The ammeter reads {current} A and the voltmeter {voltage} V.",
   "experiments.ohms-law.benchWired": "The circuit has {count} leads",

@@ -225,7 +225,7 @@ test("at Auto the whole mixtures lab runs: four mixtures, the table, V against 1
   expect(intercept).toBeLessThan(-52);
   expect(W).toBeCloseTo(-intercept - 50, 1);
   await expect(page.locator('[data-answer="W"]')).toContainText("cm³");
-  await finish(page, "Finish analysing", "Step 7 of 8 · Conclude");
+  await finish(page, "Finish analysing", "Step 7 of 8 · Your notes");
 
   await expect(page.getByText(/The water equivalent of the calorimeter is/)).toBeVisible();
   await page.getByRole("button", { name: "Continue to Report" }).click();

@@ -117,9 +117,9 @@ test("no lab mentions a step that is not built, and all eight steps are in the b
   }
   await page.goto(LAB);
   const bar = page.getByRole("navigation", { name: "Stages" });
-  const names = "Introduction Build Measure Tabulate Plot Analyse Conclude Report";
+  const names = "Introduction, Build, Measure, Tabulate, Plot, Analyse, Your notes, Report";
   await expect(bar.getByRole("button")).toHaveCount(8);
-  for (const [i, name] of names.split(" ").entries())
+  for (const [i, name] of names.split(", ").entries())
     await expect(bar.getByRole("button").nth(i)).toHaveAccessibleName(
       `${String(i + 1).padStart(2, "0")} ${name}`,
     );

@@ -81,7 +81,7 @@ for (const c of CASES) {
     const bar = page.getByRole("status").filter({ hasText: "not marked" });
     await expect(bar).toContainText(BAR[c.id]!);
     // No conclusion and no report in a what-if run.
-    for (const name of [/^\d+ Conclude/, /^\d+ Report/])
+    for (const name of [/^\d+ Your notes/, /^\d+ Report/])
       await expect(page.getByRole("button", { name }).first()).toBeDisabled();
     expect(
       (await new AxeBuilder({ page }).analyze()).violations.filter(

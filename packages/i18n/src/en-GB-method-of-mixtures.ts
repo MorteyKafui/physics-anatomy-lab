@@ -49,8 +49,6 @@ export const enGBMethodOfMixtures = {
     "Draw your best straight line on the graph and carry it back to the V axis, then read where it meets it.",
   "experiments.method-of-mixtures.analyse.otherGraph":
     "Your graph is {y} against {x}. The question asks for V against 1/T: only that line meets the V axis at −(50 + W). Go back to Plot to change the axes.",
-  "experiments.method-of-mixtures.conclude.text":
-    "The water equivalent of the calorimeter is {W}: it takes in as much heat as that much water would. The more cold water there was, the smaller the rise.",
   "experiments.method-of-mixtures.axes.time": "t / s",
   "experiments.method-of-mixtures.axes.temperature": "θ / °C",
   "experiments.method-of-mixtures.fig.label": "Fig. 1",

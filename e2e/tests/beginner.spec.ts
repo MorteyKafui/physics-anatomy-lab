@@ -36,7 +36,7 @@ const STEP_NAMES = [
   "Tabulate",
   "Plot",
   "Analyse",
-  "Conclude",
+  "Your notes",
   "Report",
 ];
 

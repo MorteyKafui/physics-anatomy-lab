@@ -112,6 +112,7 @@ import { useUncertainties } from "../use-uncertainties";
 
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
 const loadIntroduction = () => import("../introduction/converging-lens");
+const loadNotes = () => import("../notes/converging-lens");
 const loadBenchLabels = () =>
   import("@pa/experiments/bench-labels-lens").then((m) => m.LENS_LABELS);
 
@@ -966,6 +967,7 @@ export function ConvergingLensScreen() {
   return (
     <LabFrame
       introduction={loadIntroduction}
+      notes={loadNotes}
       benchLabels={loadBenchLabels}
       topic={E.topic}
       labels={labels}
@@ -1249,30 +1251,19 @@ export function ConvergingLensScreen() {
               </Button>
             </>
           )}
-          {(state.step === "conclude" || state.step === "report") && (
+          {state.step === "report" && (
             <>
               <h2 className="font-display text-2xl leading-tight font-bold">
                 {stepName(state.step)}
               </h2>
-              <p className="text-soft">
-                {state.step === "conclude"
-                  ? t(`${P}.conclude.text`, { f: shownAnswer("f", fUnit, "f") })
-                  : t("report.openHint")}
-              </p>
-              {state.step === "report" && (
-                <Link
-                  data-tour="report"
-                  href={`/lab/${E.id}/report`}
-                  className="flex h-9 items-center self-start bg-primary px-3 text-sm font-semibold text-primary-foreground hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  {t("report.open")}
-                </Link>
-              )}
-              {state.step === "conclude" && next && (
-                <Button className="self-start" onClick={() => void finishStep()}>
-                  {t("lab.steps.continue", { step: stepName(next) })}
-                </Button>
-              )}
+              <p className="text-soft">{t("report.openHint")}</p>
+              <Link
+                data-tour="report"
+                href={`/lab/${E.id}/report`}
+                className="flex h-9 items-center self-start bg-primary px-3 text-sm font-semibold text-primary-foreground hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                {t("report.open")}
+              </Link>
             </>
           )}
         </>

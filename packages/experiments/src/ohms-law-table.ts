@@ -130,7 +130,8 @@ export function ohmsLawReadingsIntoTable(
     const row = design.rows[i]?.id ?? newRowId();
     i += 1;
     out.push({ row, column: pj.id, value: (position * toUnit).toFixed(places) });
-    rs.slice(0, Math.min(iCols.length, vCols.length)).forEach((r, k) => {
+    // Taken more often than the table has room for: the latest readings, so one taken again counts.
+    rs.slice(-Math.min(iCols.length, vCols.length)).forEach((r, k) => {
       out.push({ row, column: iCols[k]!.id, value: r.current.toFixed(2) });
       out.push({ row, column: vCols[k]!.id, value: r.voltage.toFixed(2) });
     });

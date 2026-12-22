@@ -76,6 +76,7 @@ import type { OhmsLawWorkProps } from "./work";
 
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
 const loadIntroduction = () => import("../introduction/ohms-law");
+const loadNotes = () => import("../notes/ohms-law");
 const loadBenchLabels = () =>
   import("@pa/experiments/bench-labels-ohms-law").then((m) => m.OHMS_LAW_LABELS);
 
@@ -89,7 +90,6 @@ const Shelf = lazyPanel(() => import("./shelf").then((m) => m.OhmsLawShelf));
 // The table, graph and analysis, from Tabulate on.
 const Work = lazyPanel(() => import("./work").then((m) => m.OhmsLawWork));
 const WorkFinish = lazyPanel(() => import("./work").then((m) => m.OhmsLawWorkFinish), false);
-const Conclusion = lazyPanel(() => import("./work").then((m) => m.OhmsLawConclusion), false);
 // The jockey's precise control is needed from Measure on.
 const PreciseControl = lazyPanel(
   () => import("../precise-control").then((m) => m.PreciseControl),
@@ -728,6 +728,7 @@ export function OhmsLawScreen() {
   return (
     <LabFrame
       introduction={loadIntroduction}
+      notes={loadNotes}
       benchLabels={loadBenchLabels}
       topic={E.topic}
       labels={labels}
@@ -969,28 +970,19 @@ export function OhmsLawScreen() {
               <WorkFinish {...work} />
             </>
           )}
-          {(state.step === "conclude" || state.step === "report") && (
+          {state.step === "report" && (
             <>
               <h2 className="font-display text-2xl leading-tight font-bold">
                 {stepName(state.step)}
               </h2>
-              <p className="text-soft">
-                {state.step === "conclude" ? <Conclusion {...work} /> : t("report.openHint")}
-              </p>
-              {state.step === "report" && (
-                <Link
-                  data-tour="report"
-                  href={`/lab/${E.id}/report`}
-                  className="flex h-9 items-center self-start bg-primary px-3 text-sm font-semibold text-primary-foreground hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  {t("report.open")}
-                </Link>
-              )}
-              {state.step === "conclude" && next && (
-                <Button className="self-start" onClick={() => void finishStep()}>
-                  {t("lab.steps.continue", { step: stepName(next) })}
-                </Button>
-              )}
+              <p className="text-soft">{t("report.openHint")}</p>
+              <Link
+                data-tour="report"
+                href={`/lab/${E.id}/report`}
+                className="flex h-9 items-center self-start bg-primary px-3 text-sm font-semibold text-primary-foreground hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                {t("report.open")}
+              </Link>
             </>
           )}
 

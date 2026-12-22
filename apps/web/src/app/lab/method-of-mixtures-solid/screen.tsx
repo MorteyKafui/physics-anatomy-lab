@@ -30,7 +30,6 @@ import {
   cWithUncertainty,
   decideSolid,
   hotSolid,
-  metalOf,
   methodOfMixtures,
   MIXTURES_THERMOMETER,
   plotsThetaAgainstT,
@@ -109,6 +108,7 @@ import { useDeviceFlag } from "../drills/use-device-flag";
 
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
 const loadIntroduction = () => import("../introduction/method-of-mixtures-solid");
+const loadNotes = () => import("../notes/method-of-mixtures-solid");
 const loadBenchLabels = () =>
   import("@pa/experiments/bench-labels-solid").then((m) => m.SOLID_LABELS);
 
@@ -478,7 +478,6 @@ export function MethodOfMixturesSolidScreen() {
     const worked = expected[id];
     return worked ? formatQuantity(worked, 3, unit) : id;
   };
-  const metal = metalOf(bench.world.metal.c);
 
   const finishPanelStep = async () => {
     if (state.step === "tabulate") {
@@ -1135,6 +1134,7 @@ export function MethodOfMixturesSolidScreen() {
   return (
     <LabFrame
       introduction={loadIntroduction}
+      notes={loadNotes}
       benchLabels={loadBenchLabels}
       topic={H.topic}
       labels={labels}
@@ -1359,33 +1359,19 @@ export function MethodOfMixturesSolidScreen() {
               </Button>
             </>
           )}
-          {(state.step === "conclude" || state.step === "report") && (
+          {state.step === "report" && (
             <>
               <h2 className="font-display text-2xl leading-tight font-bold">
                 {stepName(state.step)}
               </h2>
-              <p className="text-soft">
-                {state.step === "conclude"
-                  ? t(`${P}.conclude.text`, {
-                      c: answerText("c", "J kg⁻¹ K⁻¹"),
-                      metal: t(`${P}.metal.${metal?.id ?? "copper"}` as MessageKey),
-                      true: metal?.c ?? 0,
-                    })
-                  : t("report.openHint")}
-              </p>
-              {state.step === "report" && (
-                <Link
-                  href={`/lab/${H.id}/report`}
-                  className="flex h-9 items-center self-start bg-primary px-3 text-sm font-semibold text-primary-foreground hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  {t("report.open")}
-                </Link>
-              )}
-              {state.step === "conclude" && next && (
-                <Button className="self-start" onClick={() => void finishStep()}>
-                  {t("lab.steps.continue", { step: stepName(next) })}
-                </Button>
-              )}
+              <p className="text-soft">{t("report.openHint")}</p>
+              <Link
+                data-tour="report"
+                href={`/lab/${H.id}/report`}
+                className="flex h-9 items-center self-start bg-primary px-3 text-sm font-semibold text-primary-foreground hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                {t("report.open")}
+              </Link>
             </>
           )}
         </>

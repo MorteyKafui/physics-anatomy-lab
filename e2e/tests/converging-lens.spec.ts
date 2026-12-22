@@ -135,7 +135,7 @@ test("at Auto the whole lab runs: five readings, the table, 1/v against 1/u, and
   expect(f).toBeGreaterThan(14.4);
   expect(f).toBeLessThan(15.4);
   await expect(page.locator('[data-answer="f"]')).toContainText("cm");
-  await finish(page, "Finish analysing", "Step 7 of 8 · Conclude");
+  await finish(page, "Finish analysing", "Step 7 of 8 · Your notes");
 
   await expect(page.getByText(`The focal length of the lens is ${f.toFixed(1)} cm.`)).toBeVisible();
   await page.getByRole("button", { name: "Continue to Report" }).click();

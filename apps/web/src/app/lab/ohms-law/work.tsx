@@ -1,13 +1,12 @@
 "use client";
 
-// Tabulate, Plot, Analyse and Conclude for Ohm's law: the table, the graph and the analysis, with
+// Tabulate, Plot and Analyse for Ohm's law: the table, the graph and the analysis, with
 // the coach's checks on each. Loaded the first time one of those steps shows, so the lab's first
 // screen does not download the graph and analysis code (the lab's JavaScript budget).
 
 import {
   fillDerived,
   fitLine,
-  formatQuantity,
   formulaUnitFindings,
   GRAPH_RULES,
   parseTable,
@@ -513,29 +512,6 @@ export function OhmsLawWorkFinish(props: OhmsLawWorkProps) {
             ? t("lab.steps.finishPlotting")
             : t("lab.steps.finishAnalysing")}
       </Button>
-    </>
-  );
-}
-
-/** The conclusion, with E and r as the student wrote them or, at Auto, as worked out. */
-export function OhmsLawConclusion(props: OhmsLawWorkProps) {
-  const { answers } = props;
-  const { expected, graphUnits } = useOhmsLawWork(props);
-  return (
-    <>
-      {t(`${P}.conclude.text`, {
-        // What the student wrote, or the worked-out value at Auto.
-        E: answers.E?.value
-          ? `${answers.E.value} ${answers.E.unit}`
-          : expected.E
-            ? formatQuantity(expected.E, 3, graphUnits.x)
-            : "E",
-        r: answers.r?.value
-          ? `${answers.r.value} ${answers.r.unit}`
-          : expected.r
-            ? formatQuantity(expected.r, 3, "Ω")
-            : "r",
-      })}
     </>
   );
 }

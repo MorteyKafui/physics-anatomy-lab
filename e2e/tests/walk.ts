@@ -166,5 +166,5 @@ export async function finishPlotting(page: Page) {
 export async function plotToConclude(page: Page) {
   await finishPlotting(page);
   await page.getByRole("button", { name: "Finish analysing" }).click();
-  await expect(page.getByText("Step 7 of 8 · Conclude")).toBeVisible();
+  await expect(page.getByText("Step 7 of 8 · Your notes")).toBeVisible();
 }

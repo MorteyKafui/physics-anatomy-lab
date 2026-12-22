@@ -46,9 +46,9 @@ export const enGBTours = {
   "tour.ohms-law.analyse.analyse.title": "E and r from your line",
   "tour.ohms-law.analyse.analyse.text":
     "Where the line meets the V axis is the emf E. The slope is −1/r, so r comes from it. Use the triangle you drew.",
-  "tour.ohms-law.conclude.coach.title": "Your conclusion",
+  "tour.ohms-law.conclude.coach.title": "Your notes",
   "tour.ohms-law.conclude.coach.text":
-    "State E and r with their units, and say what your graph shows about the terminal p.d. as the current rises.",
+    "These notes come from your own readings: the result, what helped, what cost you accuracy, and any reading worth taking again. The last one is yours to write.",
   "tour.ohms-law.report.report.title": "Your report",
   "tour.ohms-law.report.report.text":
     "Open the report to see everything you did, laid out as WASSCE asks, ready to print or save.",
@@ -85,9 +85,9 @@ export const enGBTours = {
   "tour.simple-pendulum.analyse.analyse.title": "Find g from the slope",
   "tour.simple-pendulum.analyse.analyse.text":
     "Take two points far apart on your line, work out its slope, and use it to find g, with its unit.",
-  "tour.simple-pendulum.conclude.coach.title": "Your conclusion",
+  "tour.simple-pendulum.conclude.coach.title": "Your notes",
   "tour.simple-pendulum.conclude.coach.text":
-    "Your conclusion, precautions and sources of error are written into the report from what you did. Read them there, and change any you would put differently.",
+    "These notes come from your own readings: the result, what helped, what cost you accuracy, and any reading worth taking again. The last one is yours to write.",
   "tour.simple-pendulum.report.report.title": "Your report",
   "tour.simple-pendulum.report.report.text":
     "Open the report: it is written from this attempt in the WASSCE format. Edit any section, then download it as PDF or Word.",
@@ -136,9 +136,9 @@ export const enGBTours = {
   "tour.converging-lens.analyse.analyse.title": "f from your line",
   "tour.converging-lens.analyse.analyse.text":
     "Read where your line meets each axis, then work out f from the two intercepts.",
-  "tour.converging-lens.conclude.coach.title": "Your conclusion",
+  "tour.converging-lens.conclude.coach.title": "Your notes",
   "tour.converging-lens.conclude.coach.text":
-    "State f with its unit, and how your prediction compares with what you found.",
+    "These notes come from your own readings: the result, what helped, what cost you accuracy, and any reading worth taking again. The last one is yours to write.",
   "tour.converging-lens.report.report.title": "Your report",
   "tour.converging-lens.report.report.text":
     "Open the report to see everything you did, laid out as WASSCE asks, ready to print or save.",
@@ -187,9 +187,9 @@ export const enGBTours = {
   "tour.converging-lens-pins.analyse.analyse.title": "f from your line",
   "tour.converging-lens-pins.analyse.analyse.text":
     "f is the slope of your line: pick two points far apart on it.",
-  "tour.converging-lens-pins.conclude.coach.title": "Your conclusion",
+  "tour.converging-lens-pins.conclude.coach.title": "Your notes",
   "tour.converging-lens-pins.conclude.coach.text":
-    "State f with its unit, and how your prediction compares with what you found.",
+    "These notes come from your own readings: the result, what helped, what cost you accuracy, and any reading worth taking again. The last one is yours to write.",
   "tour.converging-lens-pins.report.report.title": "Your report",
   "tour.converging-lens-pins.report.report.text":
     "Open the report to see everything you did, laid out as WASSCE asks, ready to print or save.",
@@ -234,9 +234,9 @@ export const enGBTours = {
   "tour.method-of-mixtures.analyse.analyse.title": "W from your line",
   "tour.method-of-mixtures.analyse.analyse.text":
     "Where the line meets the V axis gives the water equivalent W.",
-  "tour.method-of-mixtures.conclude.coach.title": "Your conclusion",
+  "tour.method-of-mixtures.conclude.coach.title": "Your notes",
   "tour.method-of-mixtures.conclude.coach.text":
-    "State W with its unit, and how your prediction compares with what you found.",
+    "These notes come from your own readings: the result, what helped, what cost you accuracy, and any reading worth taking again. The last one is yours to write.",
   "tour.method-of-mixtures.report.report.title": "Your report",
   "tour.method-of-mixtures.report.report.text":
     "Open the report to see everything you did, laid out as WASSCE asks, ready to print or save.",
@@ -275,9 +275,9 @@ export const enGBTours = {
   "tour.method-of-mixtures-solid.analyse.analyse.title": "c from your graph",
   "tour.method-of-mixtures-solid.analyse.analyse.text":
     "Use the highest temperature and the masses to find the metal's specific heat capacity.",
-  "tour.method-of-mixtures-solid.conclude.coach.title": "Your conclusion",
+  "tour.method-of-mixtures-solid.conclude.coach.title": "Your notes",
   "tour.method-of-mixtures-solid.conclude.coach.text":
-    "State c with its unit, and which metal it could be.",
+    "These notes come from your own readings: the result, what helped, what cost you accuracy, and any reading worth taking again. The last one is yours to write.",
   "tour.method-of-mixtures-solid.report.report.title": "Your report",
   "tour.method-of-mixtures-solid.report.report.text":
     "Open the report to see everything you did, laid out as WASSCE asks, ready to print or save.",

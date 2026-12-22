@@ -57,6 +57,7 @@ import { HelpMenu } from "./help-menu";
 import { LoaderOf } from "./loader-of";
 import { hasStepTour, loadStepTour } from "./step-tours";
 import { useIntroduction, type LoadIntroduction } from "./introduction/use-introduction";
+import { useNotes, type LoadNotes } from "./notes/use-notes";
 import type { useAudio } from "./use-audio";
 import { backToPractice, type AttemptHandle } from "./use-attempt";
 import type { BenchClock } from "./use-bench-clock";
@@ -130,6 +131,7 @@ export function LabFrame({
   stepOpen,
   review,
   introduction,
+  notes,
   countAlong = false,
   live,
   liveSetting,
@@ -179,6 +181,8 @@ export function LabFrame({
    * for every experiment, so a new one gives its question, its bench and its words.
    */
   introduction: LoadIntroduction;
+  /** Loads the experiment's own part of Your notes (notes/types.ts), drawn by the frame too. */
+  notes: LoadNotes;
   /** Whether the sound menu offers the count-along. */
   countAlong?: boolean;
   /** The student's own readings for the live tiles and What changed (LiveTiles board). */
@@ -200,9 +204,11 @@ export function LabFrame({
   const [tab, setTab] = useState("instructions");
   const showHint = useCallback(() => setTab("tips"), []);
   const examMode = handle.attempt.mode === "exam";
-  // At the Introduction the frame draws the stage and the guide itself.
+  // At the Introduction and at Your notes the frame draws the stage and the guide itself.
   const intro = useIntroduction(handle, introduction);
-  const playback = intro ? intro.playback : benchPlayback;
+  const ownNotes = useNotes(handle, notes);
+  const framed = intro ?? ownNotes;
+  const playback = framed ? intro?.playback : benchPlayback;
   // What if (FixExperiment board): a practical may give its own, as the pendulum does; every other
   // practical has the shared panel, which loads the first time it opens.
   const [whatIf, setWhatIf] = useState({ open: false, used: false });
@@ -237,9 +243,9 @@ export function LabFrame({
   const { say, read } = audio;
   const soundOn = audio.settings.on;
   const step = state.step;
-  const line = intro ? intro.line : spokenStep(step);
+  const line = framed ? framed.line : spokenStep(step);
   // Said once per step, and once for each part of the Introduction.
-  const lineOnce = intro ? intro.line : step;
+  const lineOnce = framed ? framed.line : step;
   useEffect(() => {
     if (soundOn && line) say(line, "step");
     // A new line for the same step (a reading taken) is not said again.
@@ -652,7 +658,7 @@ export function LabFrame({
                     data-tour="bench"
                     className="@container relative flex min-w-0 flex-col md:min-h-0 md:flex-1 md:flex-row"
                   >
-                    {intro ? intro.main : main}
+                    {framed ? framed.main : main}
                     {audio.settings.on && audio.caption && (
                       // What the coach is saying, for anyone who cannot hear it: on the stage, at its
                       // foot, and only while sound is on.
@@ -673,7 +679,7 @@ export function LabFrame({
                       "min-w-0 border-border bg-surface md:w-[380px] md:shrink-0 md:overflow-y-auto md:border-l",
                       // On a phone the guide is under the stage: shown before the stage has its size,
                       // it would jump down the page as someone pressed it.
-                      intro?.loading && "max-md:hidden",
+                      framed?.loading && "max-md:hidden",
                     )}
                   >
                     {!examMode && tourSeen === false && !touring && (
@@ -738,7 +744,7 @@ export function LabFrame({
                             {t("lab.audio.readAloud")}
                           </Button>
                         )}
-                        {intro ? intro.guide : instructions}
+                        {framed ? framed.guide : instructions}
                         {showLive && (
                           <LiveTileRow
                             experiment={experimentId}

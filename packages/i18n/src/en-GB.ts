@@ -461,8 +461,6 @@ export const enGB = {
   "report.open": "Open your report",
   "report.openHint":
     "Your report is written from this attempt. Edit any section, then download it as PDF or Word.",
-  "report.concludeHint":
-    "Your conclusion, precautions and sources of error are written in the report, from what you did.",
   "report.section.date-title": "Date and title",
   "report.section.aim": "Aim",
   "report.section.apparatus": "Apparatus",
@@ -504,7 +502,8 @@ export const enGB = {
   "report.gen.method.lengths": "I took {n} timings at {lengths} lengths from {min} m to {max} m.",
   "report.gen.method.analyse":
     "I worked out T = t ⁄ {swings} and T², plotted {y} against {x} and found the slope from a large triangle.",
-  "report.gen.conclusion": "The acceleration due to gravity was found to be {g}.",
+  "report.gen.conclusion":
+    "The straight line shows that T² is proportional to l. From its slope, the acceleration due to gravity was found to be {g}.",
   "report.gen.conclusionAccepted":
     "This is {percent}% from the accepted value here, {accepted} m s⁻².",
   "report.gen.precaution.zero": "I started counting at zero as the bob passed the mark.",
@@ -677,7 +676,7 @@ export const enGB = {
   "lab.steps.tabulate": "Tabulate",
   "lab.steps.plot": "Plot",
   "lab.steps.analyse": "Analyse",
-  "lab.steps.conclude": "Conclude",
+  "lab.steps.conclude": "Your notes",
   "lab.steps.report": "Report",
   "lab.steps.continue": "Continue to {step}",
   "lab.steps.finishMeasuring": "Finish measuring",

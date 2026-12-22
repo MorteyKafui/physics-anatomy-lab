@@ -71,7 +71,7 @@ test("a scenario opens on the bench, not marked, and the practice run comes back
   await expect(bar).toContainText("What if: The Moon, 0.80 m, 8° · not marked");
   await expect(page.getByText("Step 3 of 8 · Measure")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Time 20 oscillations" })).toBeVisible();
-  // Conclude and Report stay closed.
+  // Your notes and Report stay closed.
   await expect(
     page.getByRole("navigation", { name: "Stages" }).getByRole("button", { name: /Report/ }),
   ).toHaveAttribute("aria-disabled", "true");

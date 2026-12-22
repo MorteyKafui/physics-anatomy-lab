@@ -48,13 +48,15 @@ import "@pa/i18n/ohms-law-pages";
 
 import { coachHistory } from "../coach-history";
 import { graphColumnsFor, graphHelp, graphView, headingFor } from "../graph-sheet";
+import { sectionsOf, statusOf, type ReportContent, type ReportSection } from "../report/content";
 import {
-  REPORT_SECTIONS,
-  statusOf,
-  type ReportContent,
-  type ReportSection,
-} from "../report/content";
-import { answerText, figureAtTheEnd, levelOf } from "../report/shared";
+  answerText,
+  figureAtTheEnd,
+  levelOf,
+  mistakesOf,
+  putRight,
+  type ReportFacts,
+} from "../report/shared";
 import { figureDate, type FigureScene } from "../snapshot-figure";
 import { quoteWithUncertainty } from "../uncertainty-format";
 
@@ -71,8 +73,6 @@ const P = "experiments.ohms-law";
 const R = `${P}.report`;
 const lines = (...xs: (string | false | undefined)[]) => xs.filter(Boolean).join("\n");
 
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
-const SEVERE = new Set(["error", "warning"]);
 /** A negative number printed with the minus sign, not a hyphen, as a report is typeset. */
 const minusSigns = (text: string) => text.replace(/(^|[\s(])-(?=\d)/gm, "$1−");
 const KEY_LEFT_CLOSED = "ohms-law-key-left-closed";
@@ -237,16 +237,12 @@ export function ohmsLawReport(attempt: Attempt, events: readonly LabEvent[]): Re
     state.completed.includes("analyse") && levelOf(state, "analysis") !== "auto"
       ? runRules(OHMS_LAW_ANALYSIS_RULES, { answers, expected })
       : [];
-  const stillIn = new Set(
-    [
-      ...runRules(WIRING_RULES, { leads: bench.leads }),
-      ...tableFindings,
-      ...graphFindings,
-      ...analysisFindings,
-    ]
-      .filter((f: Finding) => SEVERE.has(f.severity))
-      .map((f) => f.rule),
-  );
+  const open: Finding[] = [
+    ...runRules(WIRING_RULES, { leads: bench.leads }),
+    ...tableFindings,
+    ...graphFindings,
+    ...analysisFindings,
+  ];
 
   const precautions = lines(
     !raised.has(KEY_LEFT_CLOSED) && readings.length > 0 && t(`${R}.precaution.key`),
@@ -296,31 +292,36 @@ export function ohmsLawReport(attempt: Attempt, events: readonly LabEvent[]): Re
   // percentage, and the largest percentage uncertainty in the table. A real cell's E and r are not
   // known, so there is no accepted value to agree with.
   const university = report.format === "university";
-  const worked = university ? fillDerived(table) : undefined;
-  const points = worked && iAgainstV ? pointsFor(worked, columns.x, columns.y) : [];
+  const worked = fillDerived(table);
+  const uncertainties = tableUncertainties(worked);
+  const points = iAgainstV ? pointsFor(worked, columns.x, columns.y) : [];
   const fit =
     points.length >= 3 && new Set(points.map((p) => p.x)).size >= 2 ? fitLine(points) : undefined;
   const quote = quoteWithUncertainty;
-  const largest = worked
-    ? largestPercentUncertainty(worked, tableUncertainties(worked))
-    : undefined;
-  const uncertaintyWorking =
+  const largest = largestPercentUncertainty(worked, uncertainties);
+  const byLine =
     fit && fit.slope < 0
       ? (() => {
           const e = xIntercept(fit);
           const r = -1 / fit.slope;
           const percent = (100 * fit.slopeError) / Math.abs(fit.slope);
-          return [
-            t("report.gen.uncertainty.rules"),
-            t("report.gen.uncertainty.slope", {
-              slope: quote(fit.slope, fit.slopeError),
-              unit: slopeUnit,
-              percent: percent.toFixed(2),
-            }),
-            t("report.gen.uncertainty.e", { E: quote(e.value, e.error), unit: units.x }),
-            t("report.gen.uncertainty.r", { r: quote(r, (r * percent) / 100) }),
-          ].join("\n");
+          return { fit, percent, E: quote(e.value, e.error), r: quote(r, (r * percent) / 100) };
         })()
+      : undefined;
+  const eQuoted = byLine && `${byLine.E} ${units.x}`;
+  const rQuoted = byLine && `${byLine.r} Ω`;
+  const uncertaintyWorking =
+    university && byLine
+      ? [
+          t("report.gen.uncertainty.rules"),
+          t("report.gen.uncertainty.slope", {
+            slope: quote(byLine.fit.slope, byLine.fit.slopeError),
+            unit: slopeUnit,
+            percent: byLine.percent.toFixed(2),
+          }),
+          t("report.gen.uncertainty.e", { E: byLine.E, unit: units.x }),
+          t("report.gen.uncertainty.r", { r: byLine.r }),
+        ].join("\n")
       : "";
   const discussion =
     university && largest
@@ -329,6 +330,22 @@ export function ohmsLawReport(attempt: Attempt, events: readonly LabEvent[]): Re
           percent: largest.percent.toFixed(2),
         })
       : "";
+
+  const conclusion =
+    iAgainstV && eText && rText ? t(`${R}.conclusion`, { E: eText, r: rText }) : "";
+  const facts: ReportFacts = {
+    conclusion,
+    rightGraph: iAgainstV,
+    results: [
+      ...(eText ? [{ symbol: "E", text: eText, quoted: eQuoted }] : []),
+      ...(rText ? [{ symbol: "r", text: rText, quoted: rQuoted }] : []),
+    ],
+    worked,
+    uncertainties,
+    columns,
+    sheet: view.sheet,
+    mistakes: mistakesOf(history, open, PROCEDURE, table.rows),
+  };
 
   const generated: Record<string, string> = {
     "date-title": `${date}. ${title}`,
@@ -347,12 +364,12 @@ export function ohmsLawReport(attempt: Attempt, events: readonly LabEvent[]): Re
     // In an exam the precautions and sources of error are the candidate's own to write.
     precautions: attempt.mode === "exam" ? "" : precautions,
     sources: attempt.mode === "exam" ? "" : sources,
-    conclusion: iAgainstV && eText && rText ? t(`${R}.conclusion`, { E: eText, r: rText }) : "",
+    conclusion,
     references: "",
     "part-b": "",
   };
 
-  const sections: ReportSection[] = REPORT_SECTIONS[report.format].map(({ id, figure }) => {
+  const sections: ReportSection[] = sectionsOf(report, state).map(({ id, figure }) => {
     const own = report.texts[id];
     const text = own ?? generated[id] ?? "";
     return {
@@ -365,14 +382,6 @@ export function ohmsLawReport(attempt: Attempt, events: readonly LabEvent[]): Re
       status: statusOf(id, text),
     };
   });
-
-  const notes = [
-    ...new Map(
-      history
-        .filter((h) => !PROCEDURE.has(h.rule) && !stillIn.has(h.rule))
-        .map((h) => [h.rule, h] as const),
-    ).values(),
-  ].map((h) => t("report.note", { title: msg(`${h.key}.title`, h.params) }));
 
   return {
     format: report.format,
@@ -387,6 +396,7 @@ export function ohmsLawReport(attempt: Attempt, events: readonly LabEvent[]): Re
     },
     bench: benchScene,
     graph: graphScene,
-    notes,
+    notes: putRight(facts.mistakes),
+    facts,
   };
 }
