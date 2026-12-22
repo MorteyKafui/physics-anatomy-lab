@@ -1,4 +1,4 @@
-import { LOADER_BOB, LOADER_STILL, LOADER_THREAD, LOADER_VIEWBOX } from "../loader-art";
+import { LOADER_BOB, LOADER_THREAD, LOADER_VIEWBOX } from "../loader-art";
 import { cn } from "../lib/utils";
 
 export interface LogoLoaderProps {
@@ -17,7 +17,8 @@ const [, , VB_W, VB_H] = LOADER_VIEWBOX.split(" ").map(Number) as [number, numbe
  * The one loading state across the site (LessonDetails board): the lab's own pendulum, the clamp's
  * jaw, the split cork, the thread and the brass bob, cut from the Anatomy kit's drawing
  * (packages/apparatus/scripts/loader-art.ts). The bob swings 8° either side, under the 10° the
- * coach warns about. Pure SVG and CSS (loader.css), so it costs no JavaScript of its own and shows
+ * coach warns about. The clamp and the cork are one shared image (loader.css), so
+ * pages and scripts carry only the thread and the bob; it moves with no JavaScript, so it shows
  * before hydration. Reduced motion hangs the bob still.
  */
 export function LogoLoader({
@@ -34,9 +35,8 @@ export function LogoLoader({
         // The kit's .iso-svg fills its box and shows what runs past it; the loader keeps its own
         // size and cuts the clamp's arm at its edge.
         style={{ width: Math.round((size * VB_W) / VB_H), height: size, overflow: "hidden" }}
-        className="iso iso-svg pa-figure"
+        className="iso iso-svg pa-figure pa-loader-still"
       >
-        <g dangerouslySetInnerHTML={{ __html: LOADER_STILL }} />
         <g
           data-material="thread"
           className="pa-loader-thread"
