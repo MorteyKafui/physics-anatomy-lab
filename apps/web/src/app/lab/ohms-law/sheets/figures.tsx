@@ -6,7 +6,7 @@ import { CORRECT_LEADS, type OhmsLawSheet } from "@pa/experiments";
 import type { Ref } from "react";
 
 import { GRAPH_VIEWBOX, GraphDrawing, graphView } from "../../graph-sheet";
-import { SHEET_GRAPH } from "../../sheets/figures";
+import { type SheetTone, SHEET_GRAPH } from "../../sheets/figures";
 
 /**
  * The Ohm's law print sheets' figures: the circuit wired right, in its paper tones, with the
@@ -53,10 +53,13 @@ function needles(sheet: OhmsLawSheet, step: CircuitStep | undefined) {
 export function SheetCircuit({
   sheet,
   step,
+  tone = "paper",
   ref,
 }: {
   sheet: OhmsLawSheet;
   step?: CircuitStep;
+  /** On paper (the PDF) or in the lab's colours (the revision sheet on screen). */
+  tone?: SheetTone;
   ref?: Ref<SVGSVGElement>;
 }) {
   // Lit parts stay black; everything else fades back, as the Anatomy sheets show a step.
@@ -68,7 +71,7 @@ export function SheetCircuit({
     <svg
       ref={ref}
       xmlns="http://www.w3.org/2000/svg"
-      data-figure="paper"
+      data-figure={tone}
       viewBox={`0 0 ${SHEET_CIRCUIT.width} ${SHEET_CIRCUIT.height}`}
       width={SHEET_CIRCUIT.width}
       height={SHEET_CIRCUIT.height}

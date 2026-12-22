@@ -1,3 +1,4 @@
+import { PENDULUM_REVISION } from "@pa/experiments/revision-pendulum";
 import {
   PENDULUM_PARTS,
   PENDULUM_SHEET_NUMBER,
@@ -8,6 +9,7 @@ import {
 import { t, type MessageKey } from "@pa/i18n";
 import { ANTICIPATED_EVENT, DEFAULT_ENVIRONMENT } from "@pa/instruments";
 
+import { revisionContent, type RevisionContent } from "./revision";
 import { SHEET_STEPS } from "./figures";
 
 /**
@@ -15,7 +17,7 @@ import { SHEET_STEPS } from "./figures";
  * (packages/i18n), and every number comes from pendulumSheet, worked out from the physics.
  */
 
-export const SHEET_KINDS = ["poster", "drawing", "explainer"] as const;
+export const SHEET_KINDS = ["poster", "drawing", "explainer", "revision"] as const;
 export type SheetKind = (typeof SHEET_KINDS)[number];
 
 /** What every experiment's print sheets say. */
@@ -34,6 +36,8 @@ export interface SheetContent {
   steps: { title: string; text: string }[];
   why: { title: string; text: string };
   motto: string;
+  /** The revision sheet: the formula, the graph, the mistakes and numbers to remember. */
+  revision: RevisionContent;
 }
 
 /** The pendulum's sheets, with the model its graph is drawn from. */
@@ -55,6 +59,7 @@ export function sheetContent(g = DEFAULT_ENVIRONMENT.g): PendulumSheetContent {
   });
   return {
     name: t(`${P}.title`),
+    revision: revisionContent(PENDULUM_REVISION),
     drawingTitle: t("sheet.drawingTitle"),
     number: PENDULUM_SHEET_NUMBER,
     kicker: t("sheet.kicker"),

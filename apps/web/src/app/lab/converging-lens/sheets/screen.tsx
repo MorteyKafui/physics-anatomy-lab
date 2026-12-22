@@ -14,7 +14,7 @@ const content = lensSheetContent();
 const figures: SheetFigures = {
   main: {
     size: SHEET_OPTICAL,
-    Figure: ({ ref }) => <SheetOptical sheet={content.model} ref={ref} />,
+    Figure: ({ ref, tone }) => <SheetOptical sheet={content.model} tone={tone} ref={ref} />,
   },
   steps: LENS_STEPS.map((s) =>
     s.id === "plot"

@@ -1,7 +1,9 @@
+import { WATER_REVISION } from "@pa/experiments/revision-water";
 import { MIXTURES_SHEET_NUMBER, mixturesSheet, type MixturesSheet } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/method-of-mixtures-pages";
 
+import { revisionContent } from "../../sheets/revision";
 import type { SheetContent } from "../../sheets/content";
 import { MIXTURES_STEPS } from "./figures";
 
@@ -44,6 +46,7 @@ export function mixturesSheetContent(): MixturesSheetContent {
   };
   return {
     name: t("experiments.method-of-mixtures.title"),
+    revision: revisionContent(WATER_REVISION),
     drawingTitle: t(`${S}.drawingTitle`),
     number: MIXTURES_SHEET_NUMBER,
     kicker: t("sheet.kicker"),

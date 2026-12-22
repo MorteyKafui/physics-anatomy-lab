@@ -37,7 +37,7 @@ const water = (grams: number, temperature: number): Body => ({
 /** Reading a scale from well to one side, °. */
 const STEEP_VIEW_DEG = 30;
 /** The question's story: the thermometer read while still rising, this far below its highest, °C. */
-const READ_EARLY = 1;
+export const READ_EARLY = 1;
 /** The question's story: the hot water left standing in its beaker before pouring, s. */
 const STOOD = 60;
 

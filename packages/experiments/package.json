@@ -27,7 +27,14 @@
     "./bench-labels-lens": "./src/bench-labels-lens.ts",
     "./bench-labels-pins": "./src/bench-labels-pins.ts",
     "./bench-labels-water": "./src/bench-labels-water.ts",
-    "./bench-labels-solid": "./src/bench-labels-solid.ts"
+    "./bench-labels-solid": "./src/bench-labels-solid.ts",
+    "./revision-sheet": "./src/revision-sheet.ts",
+    "./revision-pendulum": "./src/revision-pendulum.ts",
+    "./revision-ohms-law": "./src/revision-ohms-law.ts",
+    "./revision-lens": "./src/revision-lens.ts",
+    "./revision-pins": "./src/revision-pins.ts",
+    "./revision-water": "./src/revision-water.ts",
+    "./revision-solid": "./src/revision-solid.ts"
   },
   "scripts": {
     "lint": "eslint .",

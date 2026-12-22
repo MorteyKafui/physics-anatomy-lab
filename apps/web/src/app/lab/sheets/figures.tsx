@@ -31,6 +31,9 @@ const useInBrowser = () =>
     () => false,
   );
 
+/** The tones a sheet figure is drawn in: paper for print, colour on screen. */
+export type SheetTone = "paper" | "colour";
+
 export const SHEET_BENCH = { width: BENCH_VIEWBOX.width, height: BENCH_VIEWBOX.height };
 export const SHEET_GRAPH = { width: 234 * 2, height: 276 * 2 };
 
@@ -73,12 +76,15 @@ export function SheetBench({
   focus,
   angle = 0,
   pins = false,
+  tone = "paper",
   ref,
 }: {
   assembly?: Assembly;
   focus?: readonly PendulumPart[];
   angle?: number;
   pins?: boolean;
+  /** On paper (the PDF) or in the lab's colours (the revision sheet on screen). */
+  tone?: SheetTone;
   ref?: Ref<SVGSVGElement>;
 }) {
   const inBrowser = useInBrowser();
@@ -90,7 +96,7 @@ export function SheetBench({
     <svg
       ref={ref}
       xmlns="http://www.w3.org/2000/svg"
-      data-figure="paper"
+      data-figure={tone}
       viewBox={`0 0 ${SHEET_BENCH.width} ${SHEET_BENCH.height}`}
       width={SHEET_BENCH.width}
       height={SHEET_BENCH.height}

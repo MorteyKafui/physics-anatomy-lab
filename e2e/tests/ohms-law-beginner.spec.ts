@@ -1,8 +1,9 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
 import { continueToMeasure, DIAGRAM, serious, wire } from "./ohms-walk";
 import { expectBenchLabels, expectMeasureFramed } from "./step-camera";
+import { firstVisible } from "./first-visible";
 
 /**
  * The bar for the lab (docs/planning/lab-overhaul-plan.md), for Ohm's law: someone who knows no
@@ -48,21 +49,6 @@ const STEP_NAMES = [
 
 /** Pressed once in a step, they stay on screen: a beginner does not press them again. */
 const ONCE = new Set(["Standard", "Fill in my readings"]);
-
-/** The first of these that is on screen and can be pressed (and is not pressed already), or none. */
-async function firstVisible(candidates: Locator[]): Promise<Locator | undefined> {
-  for (const c of candidates) {
-    const b = c.first();
-    if (
-      (await c.count()) > 0 &&
-      (await b.isVisible()) &&
-      (await b.isEnabled()) &&
-      (await b.getAttribute("aria-pressed")) !== "true"
-    )
-      return b;
-  }
-  return undefined;
-}
 
 /** The mistake: the jockey's lead taken to Q instead of P, twice, as a stuck beginner might. */
 async function wrongLeadTwice(page: Page) {
@@ -114,22 +100,25 @@ test("a beginner on Auto wires, measures and reports Ohm's law using only the co
       stepNow = label;
       pressedOnce.clear();
     }
-    // Once on the bench, before the first lead, the beginner makes the classic mistake.
-    if (
-      !madeMistake &&
-      label.endsWith("Build") &&
-      (await page.locator('[data-terminal-button="jockey"]').isVisible())
-    ) {
+    // A step's panel loads just after the step opens, while its Finish button is there already:
+    // pressed too soon, Tabulate ends with no table, and Review has no E to show. A beginner
+    // waits for the panel to come.
+    await expect(page.getByText("Opening this step…")).toHaveCount(0);
+    const fix = page.getByRole("button", { name: "Fix it for me" });
+    // What the coach lights: the next shelf tile, terminal or button (not the step strip).
+    const lit = page.locator('button[aria-current="step"]:not(nav button)');
+    const litTerminal = page.locator('button[data-terminal-button][aria-current="step"]');
+    const predict = page.getByRole("button", { name: "It rises" });
+    const action = await firstVisible([fix, lit]);
+    // The first terminal the coach lights is the first lead: here the beginner makes the classic
+    // mistake instead. Looked for after the button to press, never before it: the bench loads on
+    // its own time, and one that arrived in between had its lit terminal pressed, so the mistake
+    // began with a lead already in hand.
+    if (!madeMistake && action && (await firstVisible([litTerminal]))) {
       madeMistake = true;
       await wrongLeadTwice(page);
       continue;
     }
-
-    const fix = page.getByRole("button", { name: "Fix it for me" });
-    // What the coach lights: the next shelf tile, terminal or button (not the step strip).
-    const lit = page.locator('button[aria-current="step"]:not(nav button)');
-    const predict = page.getByRole("button", { name: "It rises" });
-    const action = await firstVisible([fix, lit]);
     if (action) {
       await action.click();
     } else if (

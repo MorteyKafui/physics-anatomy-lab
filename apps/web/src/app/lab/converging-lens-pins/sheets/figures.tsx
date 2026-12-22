@@ -6,7 +6,7 @@ import type { Ref } from "react";
 
 import { GRAPH_VIEWBOX, GraphDrawing, graphView } from "../../graph-sheet";
 import { LENS_DRAWING, LensDrawing } from "../../lens/drawing";
-import { SHEET_GRAPH } from "../../sheets/figures";
+import { type SheetTone, SHEET_GRAPH } from "../../sheets/figures";
 
 /**
  * The two-pin print sheets' figures: the bench in its paper tones, with the parts at work lit and
@@ -50,10 +50,13 @@ const OBJECT_AT = 0.1;
 export function SheetPins({
   sheet,
   step,
+  tone = "paper",
   ref,
 }: {
   sheet: PinsSheet;
   step?: PinsStep;
+  /** On paper (the PDF) or in the lab's colours (the revision sheet on screen). */
+  tone?: SheetTone;
   ref?: Ref<SVGSVGElement>;
 }) {
   const lit = step?.focus
@@ -67,7 +70,7 @@ export function SheetPins({
     <svg
       ref={ref}
       xmlns="http://www.w3.org/2000/svg"
-      data-figure="paper"
+      data-figure={tone}
       viewBox={`0 0 ${SHEET_PINS.width} ${SHEET_PINS.height}`}
       width={SHEET_PINS.width}
       height={SHEET_PINS.height}

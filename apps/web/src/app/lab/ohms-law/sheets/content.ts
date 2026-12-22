@@ -1,7 +1,9 @@
+import { OHMS_LAW_REVISION } from "@pa/experiments/revision-ohms-law";
 import { OHMS_LAW_SHEET_NUMBER, ohmsLawSheet, type OhmsLawSheet } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/ohms-law-pages";
 
+import { revisionContent } from "../../sheets/revision";
 import type { SheetContent } from "../../sheets/content";
 import { CIRCUIT_STEPS } from "./figures";
 
@@ -51,6 +53,7 @@ export function ohmsLawSheetContent(): OhmsLawSheetContent {
   };
   return {
     name: t("experiments.ohms-law.title"),
+    revision: revisionContent(OHMS_LAW_REVISION),
     drawingTitle: t(`${S}.drawingTitle`),
     number: OHMS_LAW_SHEET_NUMBER,
     kicker: t("sheet.kicker"),
