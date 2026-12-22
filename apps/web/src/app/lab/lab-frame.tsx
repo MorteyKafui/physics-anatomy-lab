@@ -669,7 +669,12 @@ export function LabFrame({
                     data-tour="coach"
                     aria-label={t("lab.coach.label")}
                     hidden={!guide}
-                    className="min-w-0 border-border bg-surface md:w-[380px] md:shrink-0 md:overflow-y-auto md:border-l"
+                    className={cn(
+                      "min-w-0 border-border bg-surface md:w-[380px] md:shrink-0 md:overflow-y-auto md:border-l",
+                      // On a phone the guide is under the stage: shown before the stage has its size,
+                      // it would jump down the page as someone pressed it.
+                      intro?.loading && "max-md:hidden",
+                    )}
                   >
                     {!examMode && tourSeen === false && !touring && (
                       <div

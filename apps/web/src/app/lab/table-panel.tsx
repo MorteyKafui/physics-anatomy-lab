@@ -712,6 +712,7 @@ export function TableBuilder({
                         >
                           {worked ? (
                             <span
+                              role="img"
                               className="flex h-12 items-center gap-1.5 px-3 text-soft"
                               aria-label={`${label}: ${value}${plusMinus(uncertainties, row.id, c.id)}`}
                             >

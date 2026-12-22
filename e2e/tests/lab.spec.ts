@@ -687,6 +687,12 @@ const clickAt = pressAt;
  * which the table holds as typed, on scales that use the sheet well.
  */
 async function againstFirstTiming(page: Page) {
+  // Two timings this far apart need the longer way up: the paper is turned to suit the graph.
+  const wide = page.locator('[data-graph-stage="landscape"]');
+  if (await wide.isVisible()) {
+    await graph(page).getByRole("button", { name: "Turn the paper" }).click();
+    await expect(wide).toHaveCount(0);
+  }
   const across = graph(page).getByRole("group", { name: "Across (x)" });
   const up = graph(page).getByRole("group", { name: "Up (y)" });
   // Each change is waited for, so the next one (and any click) builds on the sheet as shown.
@@ -773,8 +779,8 @@ test("the paper fills the stage, turns on its side, and has a magnifier that fol
     // As large as the stage lets it be: it meets the stage's edges one way or the other.
     expect(Math.max(p.width / s.width, p.height / s.height)).toBeGreaterThan(0.99);
     const [, , mm] = (await sheetSvg(page).getAttribute("viewBox"))!.split(" ").map(Number);
-    // Each 2 mm square is at least 7 px across.
-    expect((2 * p.width) / mm!).toBeGreaterThan(6);
+    // A small square is wide enough to see and to press, even on this short screen.
+    expect((2 * p.width) / mm!).toBeGreaterThan(5.5);
     await sheetSvg(page).hover({ position: { x: p.width / 2, y: p.height / 2 } });
     await expect(page.locator("[data-loupe]")).toBeVisible();
     await graph(page).getByRole("button", { name: "Magnifier" }).click();

@@ -880,7 +880,10 @@ export function GraphPanel({
                     <td>{read(sheet.y, d.y)}</td>
                     <td className="pr-2 text-right font-sans text-xs">
                       {flaggedRows.has(d.row) ? (
-                        <TriangleAlertIcon className="ml-auto size-3.5 text-warn" aria-hidden />
+                        <span className="inline-flex items-center gap-1.5 text-warn">
+                          <TriangleAlertIcon className="size-3.5" aria-hidden />
+                          {t("lab.graph.plotted")}
+                        </span>
                       ) : (
                         done && <span className="text-ok">{t("lab.graph.plotted")}</span>
                       )}
