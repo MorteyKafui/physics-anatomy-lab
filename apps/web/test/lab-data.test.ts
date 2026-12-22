@@ -62,7 +62,11 @@ describe("each experiment's template", () => {
 
   // A student's file is matched by these words, so one that is missing refuses the file.
   test.each(TEMPLATES)("%s has every one of its words", (_name, template) => {
-    for (const key of [template.title, template.note, ...template.values.map((v) => v.label)])
+    for (const key of [
+      template.title,
+      template.note ?? template.title,
+      ...(template.values ?? []).map((v) => v.label),
+    ])
       expect(hasMessage(key), key).toBe(true);
   });
 });

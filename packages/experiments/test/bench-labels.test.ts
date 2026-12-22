@@ -7,12 +7,6 @@ import { PENDULUM_LABELS } from "../src/bench-labels-pendulum";
 import { PINS_LABELS } from "../src/bench-labels-pins";
 import { SOLID_LABELS } from "../src/bench-labels-solid";
 import { WATER_LABELS } from "../src/bench-labels-water";
-import { LENS_LESSON } from "../src/lesson-lens";
-import { OHMS_LAW_LESSON } from "../src/lesson-ohms-law";
-import { PENDULUM_LESSON } from "../src/lesson-pendulum";
-import { PINS_LESSON } from "../src/lesson-pins";
-import { SOLID_LESSON } from "../src/lesson-solid";
-import { WATER_LESSON } from "../src/lesson-water";
 import { ohmsLaw } from "../src/ohms-law";
 import { simplePendulum } from "../src/simple-pendulum";
 
