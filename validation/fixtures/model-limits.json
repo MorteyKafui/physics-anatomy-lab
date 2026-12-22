@@ -1,0 +1,2291 @@
+{
+  "model": "model limits: Duffing ODE (DOP853), banded FD eigenvalues, LRF Bessel tube, slug-chain neck",
+  "stretch": [
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.0040980316828536
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.0162770386277822
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.0972382108566665
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.3438867374000574
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.6726927762610424
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 2.848892220723722
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 2.8488922207237004
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 5.41751329728819
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.0010796155938433
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.0043103494115666
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.0265960381640153
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.1020245506862694
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.2163412516380683
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.7000938397729533
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.7000938397729537
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 2.91272770986021
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.000256700521282
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.0010263414410379
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.0063946386998928
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.0253015613695133
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.055951616448916
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.2066590598613742
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.206659059861374
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 1.672692776261041
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.0008415595875488
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.003361302625367
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.0207976136209052
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.080454845053631
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.1724078137149443
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.5738772250875457
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.5738772250875463
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 2.615425379028295
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.0002213974893797
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.0008852472387364
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.005517902752469
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.02186445368047
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.0484586040687975
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.180602752560049
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.1806027525600487
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 1.59780484703105
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.0000526216769832
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.0002104673300234
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.0013145744020635
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.0052462838295415
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.0117596831440296
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.0461263567448462
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.0461263567448442
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 1.1724078137149463
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.000513324217935
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.0020514573249517
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.0127423751049092
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.049903316439927
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.1087182260074586
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.3804474157229236
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.3804474157229232
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 2.138572677832699
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.0001350262925617
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.0005399776361568
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.003369303720963
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.0133991279583126
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.0298648259340506
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.114039437631075
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.1140394376310754
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 1.397193573598336
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.0000320917691035
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.0001283598684705
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.0008019341417909
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.0032032537752964
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.0071906473692238
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.0284137339191979
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.0284137339192037
+    },
+    {
+      "wire": "steel-28",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 1.108718226007457
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.0028787454305657
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.0114578340058322
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.069308907200248
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.2521546326680095
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.5055836024652893
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 2.4505476495517526
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 2.4505476495517553
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 4.5730750619478195
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.0007580022660405
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.003028003054774
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.018753725102041
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.0727696944915932
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.1565583542571505
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.5270401311549262
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.5270401311549264
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 2.502701259837567
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.000180204680152
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.0007205916198232
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.0044938167828181
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.0178371538691438
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.0396379620483818
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.1493849683265855
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.149384968326585
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 1.5055836024652893
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.000590837826379
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.0023609152479864
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.0146510372858353
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.0572073819404388
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.124116264530252
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.428580619808391
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.4285806198083906
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 2.2603175125950368
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.0001554208726486
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.0006215145392139
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.003877109457833
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.0154053077007132
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.034289700952285
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.1301463483439462
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.1301463483439464
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 1.44716955448071
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.0000369392945043
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.000147747628305
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.000923005351944
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.003686086625564
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.008271647583653
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.0326274310415269
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.0326274310415204
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 1.1241162645302518
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.0003603714926512
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.0014405786170923
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.0089643542649345
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.0353199725202173
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.0776165790342114
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.2798899493640121
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.2798899493640101
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 1.8750800173242061
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.000094786934082
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.000379084875741
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.0023665383332705
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.0094274305585391
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.0210699100715737
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.0814753921727476
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.0814753921727476
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 1.2926373926669905
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.0000225276568027
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.000090107075176
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.0005630139257626
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.0022498433597176
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.0050538988719098
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.0200414052781805
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.0200414052781948
+    },
+    {
+      "wire": "steel-30",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 1.0776165790342114
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.0021846550719353
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.0087055899114419
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.0530538952864772
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.1966305597871747
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.4013750092386044
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 2.191804831389408
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 2.191804831389403
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.2,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 4.014414028531357
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.0005750703321423
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.0022979733660522
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.0142631083254405
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.0557262209553748
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.121002967292051
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.4189275111887647
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.4189275111887643
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.39,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 2.2360930782958834
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.000136704001024
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.000546685282237
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.0034110879142535
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.0135643330844735
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.0302296473162424
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.1153741633777914
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.1153741633777914
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.8,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 1.4013750092386064
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.0004482378672397
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.0017915483561293
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.0111366238820523
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.0437257708660246
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.0956035935318087
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.338630541622105
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.3386305416221043
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.2,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 2.030673014692988
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.0001179024928206
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.0004715127246306
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.0029427153870791
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.011711165450999
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.0261327239613878
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.1003133161380894
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.1003133161380902
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 1.3537401035401615
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.0000280217333721
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.0001120814377864
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.000700268756404
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.0027976549820496
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.0062819898643134
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.0248604881278662
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.0248604881278662
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.8,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 1.0956035935318091
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.0002733862074193
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.0010930224008279
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.0068087242920147
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.026921518893026
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.0594722775835874
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.218764846927782
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.2187648469277812
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.2,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 1.706918955854629
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.0000719048878457
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.0002875833728901
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.001795816772016
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.007160903226677
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.016029672215377
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.062457497334888
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.062457497334887
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.39,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 1.2289640363928418
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.0002,
+      "n": 1,
+      "factor": 1.0000170891924116
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.0002,
+      "n": 2,
+      "factor": 1.000068354725559
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.001,
+      "n": 1,
+      "factor": 1.000427127652511
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.001,
+      "n": 2,
+      "factor": 1.001707236406061
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.003,
+      "n": 1,
+      "factor": 1.0038365244936083
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.003,
+      "n": 2,
+      "factor": 1.015245094705124
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.006,
+      "n": 1,
+      "factor": 1.0152450947051048
+    },
+    {
+      "wire": "steel-32",
+      "tension": 40.0,
+      "length": 0.8,
+      "amplitude": 0.006,
+      "n": 2,
+      "factor": 1.0594722775835872
+    }
+  ],
+  "stiffness": [
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.1,
+      "n": 1,
+      "factor": 1.0191662489524707
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.1,
+      "n": 3,
+      "factor": 1.161161606867849
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.39,
+      "n": 1,
+      "factor": 1.001271380426954
+    },
+    {
+      "wire": "steel-28",
+      "tension": 5.0,
+      "length": 0.39,
+      "n": 3,
+      "factor": 1.0113847760057897
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.1,
+      "n": 1,
+      "factor": 1.003958278315111
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.1,
+      "n": 3,
+      "factor": 1.03507952515262
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "n": 1,
+      "factor": 1.0002607254321862
+    },
+    {
+      "wire": "steel-28",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "n": 3,
+      "factor": 1.0023440517235245
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.1,
+      "n": 1,
+      "factor": 1.0094899837047275
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.1,
+      "n": 3,
+      "factor": 1.0824177739386285
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.39,
+      "n": 1,
+      "factor": 1.0006266964502961
+    },
+    {
+      "wire": "steel-30",
+      "tension": 5.0,
+      "length": 0.39,
+      "n": 3,
+      "factor": 1.0056261272045035
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.1,
+      "n": 1,
+      "factor": 1.0019524646238682
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.1,
+      "n": 3,
+      "factor": 1.0174371293786062
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "n": 1,
+      "factor": 1.0001284855228039
+    },
+    {
+      "wire": "steel-30",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "n": 3,
+      "factor": 1.0011557526532489
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.1,
+      "n": 1,
+      "factor": 1.0054719365366347
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.1,
+      "n": 3,
+      "factor": 1.0482192601179825
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.39,
+      "n": 1,
+      "factor": 1.0003606782439172
+    },
+    {
+      "wire": "steel-32",
+      "tension": 5.0,
+      "length": 0.39,
+      "n": 3,
+      "factor": 1.0032414141735022
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.1,
+      "n": 1,
+      "factor": 1.0011240066843659
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.1,
+      "n": 3,
+      "factor": 1.0100709827974554
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "n": 1,
+      "factor": 1.0000739388838547
+    },
+    {
+      "wire": "steel-32",
+      "tension": 24.394041875,
+      "length": 0.39,
+      "n": 3,
+      "factor": 1.0006652419637165
+    }
+  ],
+  "wall": [
+    {
+      "radius": 0.005,
+      "frequency": 256.0,
+      "temperatureC": 10.0,
+      "slowing": 0.01918676085730353
+    },
+    {
+      "radius": 0.005,
+      "frequency": 256.0,
+      "temperatureC": 28.0,
+      "slowing": 0.020242657140555398
+    },
+    {
+      "radius": 0.005,
+      "frequency": 512.0,
+      "temperatureC": 10.0,
+      "slowing": 0.0136454854104342
+    },
+    {
+      "radius": 0.005,
+      "frequency": 512.0,
+      "temperatureC": 28.0,
+      "slowing": 0.014401120120739908
+    },
+    {
+      "radius": 0.01,
+      "frequency": 256.0,
+      "temperatureC": 10.0,
+      "slowing": 0.009688145086491962
+    },
+    {
+      "radius": 0.01,
+      "frequency": 256.0,
+      "temperatureC": 28.0,
+      "slowing": 0.01022698457614113
+    },
+    {
+      "radius": 0.01,
+      "frequency": 512.0,
+      "temperatureC": 10.0,
+      "slowing": 0.006870264507008339
+    },
+    {
+      "radius": 0.01,
+      "frequency": 512.0,
+      "temperatureC": 28.0,
+      "slowing": 0.007253552381238482
+    },
+    {
+      "radius": 0.02,
+      "frequency": 256.0,
+      "temperatureC": 10.0,
+      "slowing": 0.004867882781319888
+    },
+    {
+      "radius": 0.02,
+      "frequency": 256.0,
+      "temperatureC": 28.0,
+      "slowing": 0.005140046576165069
+    },
+    {
+      "radius": 0.02,
+      "frequency": 512.0,
+      "temperatureC": 10.0,
+      "slowing": 0.003447054822376283
+    },
+    {
+      "radius": 0.02,
+      "frequency": 512.0,
+      "temperatureC": 28.0,
+      "slowing": 0.0036400738939944555
+    },
+    {
+      "radius": 0.04,
+      "frequency": 256.0,
+      "temperatureC": 10.0,
+      "slowing": 0.002439908846180172
+    },
+    {
+      "radius": 0.04,
+      "frequency": 256.0,
+      "temperatureC": 28.0,
+      "slowing": 0.0025766794106234503
+    },
+    {
+      "radius": 0.04,
+      "frequency": 512.0,
+      "temperatureC": 10.0,
+      "slowing": 0.0017265133211672445
+    },
+    {
+      "radius": 0.04,
+      "frequency": 512.0,
+      "temperatureC": 28.0,
+      "slowing": 0.001823367579414592
+    }
+  ],
+  "neck": [
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.003,
+      "neckLength": 0.02,
+      "water": 0.0,
+      "temperatureC": 28.0,
+      "frequency": 80.38323122070537
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.003,
+      "neckLength": 0.02,
+      "water": 0.00015,
+      "temperatureC": 28.0,
+      "frequency": 94.25031001056485
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.003,
+      "neckLength": 0.02,
+      "water": 0.0004,
+      "temperatureC": 28.0,
+      "frequency": 153.83649803391918
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.003,
+      "neckLength": 0.075,
+      "water": 0.0,
+      "temperatureC": 28.0,
+      "frequency": 44.526874498752846
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.003,
+      "neckLength": 0.075,
+      "water": 0.00015,
+      "temperatureC": 28.0,
+      "frequency": 52.1990834846298
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.003,
+      "neckLength": 0.075,
+      "water": 0.0004,
+      "temperatureC": 28.0,
+      "frequency": 85.1082680238827
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.003,
+      "neckLength": 0.15,
+      "water": 0.0,
+      "temperatureC": 28.0,
+      "frequency": 31.908287112881254
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.003,
+      "neckLength": 0.15,
+      "water": 0.00015,
+      "temperatureC": 28.0,
+      "frequency": 37.39726362684511
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.003,
+      "neckLength": 0.15,
+      "water": 0.0004,
+      "temperatureC": 28.0,
+      "frequency": 60.88537782978986
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.006,
+      "neckLength": 0.02,
+      "water": 0.0,
+      "temperatureC": 28.0,
+      "frequency": 147.90427980892838
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.006,
+      "neckLength": 0.02,
+      "water": 0.00015,
+      "temperatureC": 28.0,
+      "frequency": 173.36914067388386
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.006,
+      "neckLength": 0.02,
+      "water": 0.0004,
+      "temperatureC": 28.0,
+      "frequency": 282.47375335029693
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.006,
+      "neckLength": 0.075,
+      "water": 0.0,
+      "temperatureC": 28.0,
+      "frequency": 86.50478282115299
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.006,
+      "neckLength": 0.075,
+      "water": 0.00015,
+      "temperatureC": 28.0,
+      "frequency": 101.32716013227154
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.006,
+      "neckLength": 0.075,
+      "water": 0.0004,
+      "temperatureC": 28.0,
+      "frequency": 164.39100675768546
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.006,
+      "neckLength": 0.15,
+      "water": 0.0,
+      "temperatureC": 28.0,
+      "frequency": 62.67252156200322
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.006,
+      "neckLength": 0.15,
+      "water": 0.00015,
+      "temperatureC": 28.0,
+      "frequency": 73.34141181064436
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.006,
+      "neckLength": 0.15,
+      "water": 0.0004,
+      "temperatureC": 28.0,
+      "frequency": 118.3062270519478
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.012,
+      "neckLength": 0.02,
+      "water": 0.0,
+      "temperatureC": 28.0,
+      "frequency": 257.91385197675186
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.012,
+      "neckLength": 0.02,
+      "water": 0.00015,
+      "temperatureC": 28.0,
+      "frequency": 301.85229540588983
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.012,
+      "neckLength": 0.02,
+      "water": 0.0004,
+      "temperatureC": 28.0,
+      "frequency": 487.23604075943257
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.012,
+      "neckLength": 0.075,
+      "water": 0.0,
+      "temperatureC": 28.0,
+      "frequency": 163.0229743428782
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.012,
+      "neckLength": 0.075,
+      "water": 0.00015,
+      "temperatureC": 28.0,
+      "frequency": 190.27069361828669
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.012,
+      "neckLength": 0.075,
+      "water": 0.0004,
+      "temperatureC": 28.0,
+      "frequency": 302.14608110615166
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.012,
+      "neckLength": 0.15,
+      "water": 0.0,
+      "temperatureC": 28.0,
+      "frequency": 119.93988218656398
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.012,
+      "neckLength": 0.15,
+      "water": 0.00015,
+      "temperatureC": 28.0,
+      "frequency": 139.47529383168836
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.012,
+      "neckLength": 0.15,
+      "water": 0.0004,
+      "temperatureC": 28.0,
+      "frequency": 216.87174554277217
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.02,
+      "neckLength": 0.02,
+      "water": 0.0,
+      "temperatureC": 28.0,
+      "frequency": 370.38557479179644
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.02,
+      "neckLength": 0.02,
+      "water": 0.00015,
+      "temperatureC": 28.0,
+      "frequency": 431.35582257485333
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.02,
+      "neckLength": 0.02,
+      "water": 0.0004,
+      "temperatureC": 28.0,
+      "frequency": 676.4354772715561
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.02,
+      "neckLength": 0.075,
+      "water": 0.0,
+      "temperatureC": 28.0,
+      "frequency": 249.41674319232328
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.02,
+      "neckLength": 0.075,
+      "water": 0.00015,
+      "temperatureC": 28.0,
+      "frequency": 288.38928948679506
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.02,
+      "neckLength": 0.075,
+      "water": 0.0004,
+      "temperatureC": 28.0,
+      "frequency": 434.61435658261206
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.02,
+      "neckLength": 0.15,
+      "water": 0.0,
+      "temperatureC": 28.0,
+      "frequency": 185.1767635335305
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.02,
+      "neckLength": 0.15,
+      "water": 0.00015,
+      "temperatureC": 28.0,
+      "frequency": 212.1738445171336
+    },
+    {
+      "bulbVolume": 0.00055,
+      "neckRadius": 0.02,
+      "neckLength": 0.15,
+      "water": 0.0004,
+      "temperatureC": 28.0,
+      "frequency": 305.4209332013091
+    }
+  ]
+}

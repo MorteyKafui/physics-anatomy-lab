@@ -20,6 +20,7 @@ import {
   TEMPERATURE,
   type TubeState,
 } from "./model";
+import { TUBE_WALK } from "./walk";
 
 const one = (v: number) => v.toFixed(1);
 const cm = (m: number) => (m * 100).toFixed(1);
@@ -223,6 +224,7 @@ export const RESONANCE_TUBE: Simulation<TubeState> = {
       point: [s.airColumn, r.loudness],
     };
   },
+  walk: TUBE_WALK,
   prompts: [
     {
       id: "first",

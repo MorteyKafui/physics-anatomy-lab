@@ -245,3 +245,73 @@ export function fromTwoResonances(
     return undefined;
   return { speed: 2 * frequency * (second - first), endCorrection: (second - 3 * first) / 2 };
 }
+
+/**
+ * Where the tube's formula breaks (design/mockups/ModelBreaks.dc.html).
+ *
+ * L₁ = λ/4 − e takes sound in the tube to travel at its free-air speed. Near the wall the air is
+ * held back by viscosity and its heat leaks into the glass, in layers a fraction of a millimetre
+ * thick; in a narrow tube those layers are a large share of the air, and sound is slower
+ * (Kirchhoff 1868):
+ *
+ *   v_tube = v (1 − δ),  δ = (1 / r) √(ν / 2ω) (1 + (γ − 1) / √Pr),
+ *
+ * with ν = η / ρ the air's kinematic viscosity and Pr its Prandtl number. Valid while the layers
+ * are thin next to the radius (δ small). The plane wave the formula assumes also needs the tube
+ * narrow next to the wavelength: above f = 1.8412 v / 2πr (the first zero of J₁′) sound can cross
+ * the tube as well as run along it.
+ */
+
+/** Prandtl number of air near room temperature. */
+export const AIR_PRANDTL = 0.71;
+/** Standard atmospheric pressure, Pa. */
+export const ATMOSPHERE = 101325;
+/** Sutherland's law for air: η₀ at T₀, and the constant S. */
+const SUTHERLAND = { eta0: 1.716e-5, t0: 273.15, s: 110.4 } as const;
+/** The first zero of J₁′, where the tube's first cross mode starts to carry sound. */
+export const FIRST_CROSS_MODE = 1.8411837813406593;
+
+/** Viscosity of air at a temperature, Pa s (Sutherland's law). */
+export function airViscosity(temperatureC: number): number | undefined {
+  if (!Number.isFinite(temperatureC) || temperatureC <= -273.15) return undefined;
+  const t = temperatureC + 273.15;
+  const { eta0, t0, s } = SUTHERLAND;
+  return eta0 * (t / t0) ** 1.5 * ((t0 + s) / (t + s));
+}
+
+/** Density of dry air at a temperature and pressure, kg m⁻³: ρ = p M / R T. */
+export function airDensityAt(temperatureC: number, pressure = ATMOSPHERE): number | undefined {
+  if (!Number.isFinite(temperatureC) || temperatureC <= -273.15 || !positive(pressure))
+    return undefined;
+  return (pressure * AIR_MOLAR_MASS) / (GAS_CONSTANT * (temperatureC + 273.15));
+}
+
+/** The fraction δ by which the wall slows sound in the tube at frequency f (Kirchhoff). */
+export function wallSlowing(tube: ResonanceTube, frequency: number): number | undefined {
+  if (!valid(tube) || !positive(frequency)) return undefined;
+  const nu = airViscosity(tube.temperatureC)! / airDensityAt(tube.temperatureC)!;
+  const omega = 2 * Math.PI * frequency;
+  return (
+    (Math.sqrt(nu / (2 * omega)) / tube.radius) * (1 + (AIR_GAMMA - 1) / Math.sqrt(AIR_PRANDTL))
+  );
+}
+
+/** L for the n-th resonance with sound slowed by the wall: (2n − 1) v(1 − δ) / 4f − e, m. */
+export function resonanceLengthWithWall(
+  tube: ResonanceTube,
+  frequency: number,
+  n: number,
+): number | undefined {
+  if (!Number.isInteger(n) || n < 1) return undefined;
+  const lambda = wavelength(tube, frequency);
+  const d = wallSlowing(tube, frequency);
+  if (lambda === undefined || d === undefined || d >= 1) return undefined;
+  const l = ((2 * n - 1) * lambda * (1 - d)) / 4 - endCorrection(tube)!;
+  return l > 0 ? l : undefined;
+}
+
+/** The lowest frequency at which sound can cross the tube as well as run along it, Hz. */
+export function crossModeFrequency(tube: ResonanceTube): number | undefined {
+  if (!valid(tube)) return undefined;
+  return (FIRST_CROSS_MODE * speedOfSound(tube.temperatureC)!) / (2 * Math.PI * tube.radius);
+}
