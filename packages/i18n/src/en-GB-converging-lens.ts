@@ -8,13 +8,6 @@ export const enGBConvergingLens = {
   "experiments.converging-lens.question.title": "The focal length of a converging lens",
   "experiments.converging-lens.question.text":
     "Set the illuminated ray box at a distance u = 20.0 cm from the lens. Move the screen until a sharp image of the wire gauze is formed on it, and read its distance v from the lens. Repeat for u = 25.0, 30.0, 35.0 and 40.0 cm. Plot 1/v against 1/u, and find f from the two intercepts.",
-  "experiments.converging-lens.predict.title": "As the object moves away, what does the image do?",
-  "experiments.converging-lens.predict.text":
-    "You will move the ray box further from the lens each time. Where will the sharp image be?",
-  "experiments.converging-lens.predict.rise": "It moves further from the lens",
-  "experiments.converging-lens.predict.fall": "It moves closer to the lens",
-  "experiments.converging-lens.predict.same": "It stays in the same place",
-  "experiments.converging-lens.predict.saved": "You said: {choice}. Measure and see.",
   "experiments.converging-lens.build.title": "Set up the bench",
   "experiments.converging-lens.build.why":
     "Put the lens 20.0 cm from the ray box, and set the gauze at the height of the lens's centre, so its image falls in the middle of the screen.",
@@ -26,12 +19,8 @@ export const enGBConvergingLens = {
   "experiments.converging-lens.build.gauzeOn": "On the axis",
   "experiments.converging-lens.build.raise": "Raise the gauze",
   "experiments.converging-lens.build.lower": "Lower the gauze",
-  "experiments.converging-lens.check.title": "Check the set-up",
   "experiments.converging-lens.check.right":
     "The gauze, the lens and the screen are on one axis, and the lens is 20.0 cm from the ray box.",
-  "experiments.converging-lens.check.u":
-    "The lens is {u} cm from the ray box. Set it 20.0 cm away for the first reading.",
-  "experiments.converging-lens.check.fix": "Back to the bench",
   "experiments.converging-lens.measure.title": "Find the sharpest image",
   "experiments.converging-lens.measure.why":
     "Set u, then move the screen towards the lens and away from it. The image of the gauze is sharp at one place only. Read u and v from the holders' centre marks.",
@@ -140,14 +129,6 @@ export const enGBConvergingLens = {
     "The focal length of a converging lens, with two pins",
   "experiments.converging-lens-pins.question.text":
     "Set the object pin P₁ at a distance x = 20.0 cm from the lens. Look through the lens from the other side, and move the search pin P₂ until it and the image of P₁ show no parallax. Read the distance y of P₂ from the lens. Repeat for x = 30.0, 40.0 and 50.0 cm. Plot xy against (x + y), and find f from the slope.",
-  "experiments.converging-lens-pins.predict.title":
-    "As the object pin moves away, where will the image be?",
-  "experiments.converging-lens-pins.predict.text":
-    "You will move the object pin further from the lens each time. Where will the search pin show no parallax?",
-  "experiments.converging-lens-pins.predict.rise": "Further from the lens",
-  "experiments.converging-lens-pins.predict.fall": "Closer to the lens",
-  "experiments.converging-lens-pins.predict.same": "In the same place",
-  "experiments.converging-lens-pins.predict.saved": "You said: {choice}. Measure and see.",
   "experiments.converging-lens-pins.build.title": "Set up the bench",
   "experiments.converging-lens-pins.build.why":
     "Put the lens 20.0 cm from the object pin, and set both pins' tips level with the centre of the lens, so the tip of the image can meet the tip of the search pin.",
@@ -162,12 +143,8 @@ export const enGBConvergingLens = {
   "experiments.converging-lens-pins.build.lower.object": "Lower the object pin",
   "experiments.converging-lens-pins.build.raise.search": "Raise the search pin",
   "experiments.converging-lens-pins.build.lower.search": "Lower the search pin",
-  "experiments.converging-lens-pins.check.title": "Check the set-up",
   "experiments.converging-lens-pins.check.right":
     "Both tips are level with the lens's centre, and the lens is 20.0 cm from the object pin.",
-  "experiments.converging-lens-pins.check.x":
-    "The lens is {x} cm from the object pin. Set it 20.0 cm away for the first reading.",
-  "experiments.converging-lens-pins.check.fix": "Back to the bench",
   "experiments.converging-lens-pins.measure.title": "Find where there is no parallax",
   "experiments.converging-lens-pins.measure.why":
     "Look through the lens at the image of the object pin. Move your head from side to side, and move the search pin until its tip and the image's tip stay together.",
@@ -293,14 +270,12 @@ export const enGBConvergingLens = {
     "The illuminated object: a lamp behind a window of ground glass, with a {gauze} cm square of wire gauze over it. Its image on the screen is what you focus.",
   "experiments.lens.parts.raybox.handle":
     "The lamp house gets hot: hold it by its saddle. Slide the gauze up or down until its centre is level with the lens's centre.",
-  "experiments.lens.parts.raybox.least": "None: it is the object, not a scale",
   "experiments.lens.parts.raybox.symbol": "An upright arrow on the axis: the object, height h.",
   "experiments.lens.parts.lens.name": "Converging lens",
   "experiments.lens.parts.lens.what":
     "A biconvex glass lens {aperture} cm across, marked f = {f} cm: thicker at the middle than at the edge. It bends the light from each point of the object to meet again at one point: the image.",
   "experiments.lens.parts.lens.handle":
     "Hold it by its edge or its rod, never by the glass faces: a fingerprint blurs the image. Stand it square across the bench.",
-  "experiments.lens.parts.lens.least": "None: read its place on the scale",
   "experiments.lens.parts.lens.symbol":
     "A line across the axis with outward arrowheads at both ends.",
   "experiments.lens.parts.screen.name": "White screen",
@@ -308,33 +283,19 @@ export const enGBConvergingLens = {
     "A matt white card {screen} cm high in a frame. Where the light from the lens meets on it, the image of the gauze is sharp; either side of that place, it blurs.",
   "experiments.lens.parts.screen.handle":
     "Move it a little at a time, both ways, and stop where the gauze's wires look thinnest.",
-  "experiments.lens.parts.screen.least": "None: read its place on the scale",
   "experiments.lens.parts.screen.symbol": "A short thick line across the axis.",
   "experiments.lens.parts.pin-object.name": "Object pin",
   "experiments.lens.parts.pin-object.what":
     "An optical pin upright in a cork, its tip on the lens's axis: the object, P₁. You look at its image through the lens.",
   "experiments.lens.parts.pin-object.handle":
     "Push it into the cork straight up, its tip level with the lens's centre. Mind the point.",
-  "experiments.lens.parts.pin-object.least": "None: read its place on the scale",
   "experiments.lens.parts.pin-object.symbol": "An upright arrow on the axis: the object.",
   "experiments.lens.parts.pin-search.name": "Search pin",
   "experiments.lens.parts.pin-search.what":
     "A second pin, P₂, on the far side of the lens. You move it until its tip and the image of P₁'s tip stay together as you move your head: no parallax. Then it stands where the image is.",
   "experiments.lens.parts.pin-search.handle":
     "Keep its tip level with the lens's centre, and look at it through the lens and over the lens's top at the same time.",
-  "experiments.lens.parts.pin-search.least": "None: read its place on the scale",
   "experiments.lens.parts.pin-search.symbol": "An upright line where the image is found.",
-  "experiments.lens.meet.fig": "Fig. 1  Meet the apparatus",
-  "experiments.lens.meet.title": "The apparatus, part by part",
-  "experiments.lens.meet.benchAlt": "The lens bench with the {part} lit",
-  "experiments.lens.meet.real": "Real look",
-  "experiments.lens.meet.apart": "Taken apart",
-  "experiments.lens.meet.for": "What it is for",
-  "experiments.lens.meet.handle": "How to handle it",
-  "experiments.lens.meet.least": "Least count",
-  "experiments.lens.meet.symbol": "In a diagram",
-  "experiments.lens.meet.next": "Next part",
-  "experiments.lens.meet.done": "Got it: on to Predict",
   "experiments.lens.shelf.fig": "Fig. 1  The apparatus shelf",
   "experiments.lens.shelf.title": "Take what the experiment needs",
   "experiments.lens.shelf.text.screen":

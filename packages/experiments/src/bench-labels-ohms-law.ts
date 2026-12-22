@@ -1,4 +1,4 @@
-// Right and wrong on the bench, Tricky steps and step times (bench-labels.ts) for Ohm's law, in
+// Right and wrong on the bench and the Tricky steps (bench-labels.ts) for Ohm's law, in
 // their own module: its lab imports them by path and loads them after the bench.
 import { fitLine } from "@pa/analysis";
 import { polarise, terminalPdReadings } from "@pa/physics";
@@ -54,16 +54,4 @@ export const OHMS_LAW_LABELS: BenchLabels = {
     ],
   },
   tricky: ["build", "measure"],
-  minutes: {
-    question: 1,
-    predict: 1,
-    build: 6,
-    check: 2,
-    measure: 9,
-    tabulate: 4,
-    plot: 7,
-    analyse: 5,
-    conclude: 1,
-    report: 4,
-  },
 };

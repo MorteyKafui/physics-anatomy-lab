@@ -27,7 +27,9 @@ for (const path of files) {
   const slowest = Object.entries(s.stepSeconds).sort((a, b) => b[1] - a[1])[0];
   rows.push([
     label,
-    s.finished ? "yes" : `no, stopped at ${s.reached} (${STEPS.indexOf(s.reached) + 1} of 10)`,
+    s.finished
+      ? "yes"
+      : `no, stopped at ${s.reached} (${STEPS.indexOf(s.reached) + 1} of ${STEPS.length})`,
     minutes(s.seconds),
     slowest ? `${slowest[0]} ${minutes(slowest[1])}` : "",
     String(s.coachHelp),

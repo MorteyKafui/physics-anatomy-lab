@@ -1,5 +1,5 @@
 /**
- * English (en-GB) messages for right and wrong on the bench, Tricky steps and step times
+ * English (en-GB) messages for right and wrong on the bench and the Tricky steps
  * (design/mockups/GoodBadLabels.dc.html). Registered by importing "@pa/i18n/bench-labels" in the
  * lab's labels, which load after the bench, so the lab's first download does not carry them. The
  * numbers are the parameters each practical's labels module works out from packages/physics.
@@ -13,8 +13,6 @@ export const enGBBenchLabels = {
   "lab.labels.wrong": "Wrong",
   "lab.labels.pin": "Label {n}: {title}",
   "lab.steps.tricky": "Tricky",
-  "lab.steps.minutes": "About {n} min",
-  "lab.steps.total": "About {n} min in all",
   "lab.tricky.heading": "Tricky: {step}",
   "lab.tricky.intro":
     "Candidates often lose marks on this step, in WASSCE and in class. The usual ways:",

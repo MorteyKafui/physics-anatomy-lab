@@ -6,7 +6,7 @@ import type { Json, NewEvent } from "@pa/engine";
 import { CORRECT_LEADS, methodOfMixtures } from "@pa/experiments";
 import {
   practicalScenarioEvent,
-  throughCheck,
+  throughBuild,
   type Scenario,
 } from "@pa/experiments/what-if-scenario";
 
@@ -55,5 +55,5 @@ const BUILT: Record<string, (s: Scenario) => NewEvent[]> = {
 /** The first events of a practical's what-if run, or undefined where it cannot open on a bench. */
 export function practicalWhatIfStart(experiment: string, set: Scenario): NewEvent[] | undefined {
   const built = BUILT[experiment];
-  return built && [practicalScenarioEvent(experiment, set), ...throughCheck(built(set))];
+  return built && [practicalScenarioEvent(experiment, set), ...throughBuild(built(set))];
 }

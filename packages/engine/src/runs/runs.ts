@@ -1,6 +1,6 @@
 import type { Projection } from "../events/replay";
 import type { Json, LabEvent, NewEvent } from "../events/types";
-import { STEPS, type Step } from "../steps/machine";
+import { asStep, STEPS, type Step } from "../steps/machine";
 
 /**
  * Runs (master plan, "Review, retry and compare"): the student can redo an attempt from any step,
@@ -16,24 +16,20 @@ export interface RunOrigin {
   of: string;
 }
 
-const isStep = (v: unknown): v is Step =>
-  typeof v === "string" && (STEPS as readonly string[]).includes(v);
-
 /** Where a run came from, or undefined for a first run. The first marker counts. */
 export const runProjection: Projection<RunOrigin | undefined> = {
   initial: () => undefined,
   apply(state, e) {
     if (state || e.kind !== "run.start") return state;
     const d = (e.data ?? {}) as Record<string, Json>;
-    return isStep(d.from) && typeof d.of === "string" && d.of.length <= 80
-      ? { from: d.from, of: d.of }
-      : state;
+    const from = asStep(d.from);
+    return from && typeof d.of === "string" && d.of.length <= 80 ? { from, of: d.of } : state;
   },
 };
 
 /**
  * The events a redo from `from` keeps: everything before the run first went to that step. A redo
- * from Question keeps nothing; a step the run never reached cannot be redone from.
+ * from Introduction keeps nothing; a step the run never reached cannot be redone from.
  */
 export function eventsBeforeStep(events: readonly LabEvent[], from: Step): LabEvent[] | undefined {
   if (from === STEPS[0]) return [];

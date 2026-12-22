@@ -1,7 +1,7 @@
 # @pa/engine
 
-The event log, the guided ten-step state machine, the rule engine, the coach, audio cues and
-scoring. So far it holds the event log and the ten-step machine.
+The event log, the guided eight-step state machine, the rule engine, the coach, audio cues and
+scoring. So far it holds the event log and the eight-step machine.
 
 ## Attempts and events
 
@@ -28,9 +28,9 @@ One contract suite runs against both stores (the IndexedDB one on `fake-indexedd
 tests check that closing and reopening mid-attempt gives the same state, that two devices working
 offline converge whatever order they swap events in, and that attempt files round-trip.
 
-## The ten steps
+## The eight steps
 
-`steps/machine.ts` holds the steps of an attempt (Question to Report, `GLOSSARY.md`) and the help
+`steps/machine.ts` holds the steps of an attempt (Introduction to Report, `GLOSSARY.md`) and the help
 levels (Auto, Check my work, On my own). `decide` turns what the student asks for into events or
 refuses with a reason (a message key under `steps.refused`); `guidedProjection` rebuilds the
 state from events and skips any event that breaks a rule. The rules:
@@ -43,10 +43,9 @@ state from events and skips any event that breaks a rule. The rules:
 
 They are checked twice:
 
-- `spec/GuidedSteps.tla`, by TLC, the TLA+ model checker (13,785 states, every mode and help
-  level). CI runs it on every pull request.
-- `test/steps.test.ts`, which walks every state the TypeScript itself can reach (6,870 in guided
-  and own-data modes, 1,145 in exam) and checks each rule, including that a report is reachable
+- `spec/GuidedSteps.tla`, by TLC, the TLA+ model checker (every mode and help level). CI runs it on every pull request.
+- `test/steps.test.ts`, which walks every state the TypeScript itself can reach (5,256 in guided
+  and own-data modes, 876 in exam) and checks each rule, including that a report is reachable
   from every state, plus 2,000 random and tampered event lists.
 
 Run TLC locally (Java 11 or later; download `tla2tools.jar` v1.7.4 from the TLA+ releases on

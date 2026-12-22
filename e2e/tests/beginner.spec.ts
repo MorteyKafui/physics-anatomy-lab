@@ -8,34 +8,29 @@ import { expectWholeBench } from "./room";
 
 /**
  * The bar for the lab (docs/planning/lab-overhaul-plan.md): someone who knows no physics finishes
- * the practical on Auto, Question to Report, using only what the coach shows them.
+ * the practical on Auto, Introduction to Report, using only what the coach shows them.
  *
  * So this run never names a part, a slot or a length. At every turn it does only what the screen
  * points to: the part or place the coach lights (marked as the current step), "Fix it for me" when
- * the coach offers it, the reading the coach names next, and the step's own button to go on. A
- * beginner who guesses at Predict guesses the first answer.
+ * the coach offers it, the reading the coach names next, and the step's own button to go on.
  */
 
 test.describe.configure({ timeout: 240_000 });
 
 /** The step's own buttons to go on, the one that does the most for a beginner first. */
 const GO_ON = [
-  "Got it, next part",
-  "Got it",
+  "Next",
+  "Start building",
   "Standard",
   "Fill in my readings",
   "Carry on as it is",
   /^Continue to /,
   /^Finish (building|measuring|tabulating|plotting|analysing)$/,
-  // Check found something: the coach sends the beginner back to put it right.
-  "Back to the bench",
 ];
 
 const STEP_NAMES = [
-  "Question",
-  "Predict",
+  "Introduction",
   "Build",
-  "Check",
   "Measure",
   "Tabulate",
   "Plot",
@@ -77,7 +72,7 @@ async function followNextReading(page: Page, card: Locator): Promise<boolean> {
   return false;
 }
 
-test("a beginner on Auto goes from Question to Report using only the coach's guidance", async ({
+test("a beginner on Auto goes from Introduction to Report using only the coach's guidance", async ({
   page,
 }) => {
   await page.clock.install();
@@ -96,7 +91,7 @@ test("a beginner on Auto goes from Question to Report using only the coach's gui
   for (let turn = 0; turn < 250 && !(await report.isVisible()); turn++) {
     const label =
       (await page
-        .getByText(/^Step \d+ of 10 · /)
+        .getByText(/^Step \d+ of 8 · /)
         .first()
         .textContent()) ?? "";
     if (label !== stepNow) {
@@ -107,7 +102,6 @@ test("a beginner on Auto goes from Question to Report using only the coach's gui
     const fix = page.getByRole("button", { name: "Fix it for me" });
     // What the coach lights: the next part or place (the step strip marks its step the same way).
     const lit = page.locator('button[aria-current="step"]:not(nav button)');
-    const predict = page.getByRole("button", { name: "It takes longer" });
     const next = page.locator("[data-next-reading]");
 
     // The practice drill before the first reading comes first when it is open.
@@ -117,12 +111,6 @@ test("a beginner on Auto goes from Question to Report using only the coach's gui
     const action = await firstVisible([fix, lit, drill]);
     if (action) {
       await action.click();
-    } else if (
-      (await predict.isVisible()) &&
-      (await page.getByRole("button", { name: "Continue to Build" }).isDisabled())
-    ) {
-      // Predict: a guess, the first answer offered.
-      await predict.click();
     } else if (
       (await next.isVisible()) &&
       !/^Every length is timed/.test((await next.textContent()) ?? "")
@@ -152,7 +140,7 @@ test("a beginner on Auto goes from Question to Report using only the coach's gui
   }
 
   await expect(report).toBeVisible();
-  await expect(page.getByText("Step 10 of 10 · Report").first()).toBeVisible();
+  await expect(page.getByText("Step 8 of 8 · Report").first()).toBeVisible();
   // Every step was reached on the way: the step strip opens only the steps a student has reached.
   for (const name of STEP_NAMES)
     await expect(

@@ -248,3 +248,53 @@ export function CheckItem({
     </div>
   );
 }
+
+/**
+ * The set-up, checked as it is built (ADR 0057): each thing a teacher looks at before the readings
+ * start, ticking as it comes right on the bench, then one line when they all are.
+ */
+export function SetUpChecks({
+  title,
+  checks,
+  right,
+}: {
+  title: string;
+  checks: readonly { readonly id: string; readonly ok: boolean; readonly text: string }[];
+  right: string;
+}) {
+  const all = checks.every((c) => c.ok);
+  return (
+    <section aria-label={title} data-tour="checks" className="flex flex-col gap-2">
+      <h3 className="text-sm font-semibold">{title}</h3>
+      <ul className="flex flex-col gap-1.5">
+        {checks.map(({ id, ok, text }) => (
+          <li
+            key={id}
+            data-check={id}
+            data-ok={ok}
+            className={cn("flex items-start gap-2 text-sm", ok ? "text-foreground" : "text-soft")}
+          >
+            <span
+              aria-hidden
+              className={cn(
+                "mt-0.5 flex size-4 shrink-0 items-center justify-center border",
+                ok ? "border-ok text-ok" : "border-border",
+              )}
+            >
+              {ok && <CheckIcon className="size-3" />}
+            </span>
+            <span>
+              {text}
+              <span className="sr-only">
+                {t(ok ? "lab.build.checkDone" : "lab.build.checkToDo")}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p role="status" className={cn("m-0 text-sm text-ok", !all && "hidden")}>
+        {all ? right : ""}
+      </p>
+    </section>
+  );
+}

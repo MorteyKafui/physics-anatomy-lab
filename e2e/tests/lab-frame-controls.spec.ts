@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
+import { takeWhatIsLit, throughIntroduction } from "./room";
 
 /**
  * The shared lab frame's controls in the five practicals overhauled after the pendulum (Phase 8:
@@ -17,26 +18,11 @@ const PRACTICALS = [
   { id: "method-of-mixtures-solid", title: "hot solid", clock: true },
 ] as const;
 
-/** From a fresh attempt's Question to Predict, the first step with the bench on the stage. */
-async function toPredict(page: Page, id: string) {
-  await page.goto(`${WEB}/lab/${id}`);
-  await expect(page.getByText("Step 1 of 10 · Question")).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Predict" }).click();
-  await expect(page.getByText("Step 2 of 10 · Predict")).toBeVisible();
-}
-
-/** On to Build, with any prediction. */
+/** From a fresh attempt to Build, with the bench on the stage. */
 async function toBuild(page: Page, id: string) {
-  await toPredict(page, id);
-  // The first answer offered: a guess is enough here.
-  const coach = page.getByRole("complementary", { name: "Coach" });
-  await coach
-    .getByRole("button")
-    .filter({ hasNotText: /Read aloud|Continue|Take the tour|Not now|Show me/ })
-    .first()
-    .click();
-  await page.getByRole("button", { name: "Continue to Build" }).click();
-  await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
+  await page.goto(`${WEB}/lab/${id}`);
+  await throughIntroduction(page);
+  await takeWhatIsLit(page);
 }
 
 const camera = (page: Page) => page.getByRole("button", { name: "Take a snapshot" });
@@ -75,7 +61,7 @@ for (const p of PRACTICALS) {
   });
 
   test(`${p.id}: reset${p.clock ? ", and pause, kept across a reload" : ""}`, async ({ page }) => {
-    await toPredict(page, p.id);
+    await toBuild(page, p.id);
     const bar = page.getByRole("toolbar", { name: "Playback" });
     await expect(bar.getByRole("button", { name: "Reset the step" })).toBeVisible();
     if (!p.clock) {
@@ -86,7 +72,7 @@ for (const p of PRACTICALS) {
     await bar.getByRole("button", { name: "Pause" }).click();
     await expect(bar.getByRole("button", { name: "Play", exact: true })).toBeVisible();
     await page.reload();
-    await expect(page.getByText("Step 2 of 10 · Predict")).toBeVisible();
+    await expect(page.getByText("Step 2 of 8 · Build")).toBeVisible();
     await expect(bar.getByRole("button", { name: "Play", exact: true })).toBeVisible();
     await bar.getByRole("button", { name: "Play", exact: true }).click();
     await expect(bar.getByRole("button", { name: "Pause" })).toBeVisible();

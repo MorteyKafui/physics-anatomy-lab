@@ -4,17 +4,16 @@ import { WEB } from "../playwright.config";
 import { continueToMeasure, DIAGRAM, serious, wire } from "./ohms-walk";
 import { expectBenchLabels } from "./bench-labels";
 import { firstVisible } from "./first-visible";
-import { expectWholeBench } from "./room";
+import { expectWholeBench, throughIntroduction } from "./room";
 
 /**
  * The bar for the lab (docs/planning/lab-overhaul-plan.md), for Ohm's law: someone who knows no
- * physics finishes the practical on Auto, Question to Report, using only what the coach shows
+ * physics finishes the practical on Auto, Introduction to Report, using only what the coach shows
  * them.
  *
  * So this run never names a part, a terminal or a jockey position. At every turn it does only what
  * the screen points to: the shelf tile, terminal or button the coach lights (marked as the current
- * step), "Fix it for me" when the coach offers it, and the step's own button to go on. A beginner
- * who guesses at Predict guesses the first answer. On the way it makes the mistake beginners make
+ * step), "Fix it for me" when the coach offers it, and the step's own button to go on. On the way it makes the mistake beginners make
  * most, a lead to the wrong end of the wire, and lets the coach put it right.
  */
 
@@ -24,8 +23,8 @@ test.describe.configure({ timeout: 360_000 });
 
 /** The step's own buttons to go on, the one that does the most for a beginner first. */
 const GO_ON = [
-  "Next part",
-  "Got it: on to Predict",
+  "Next",
+  "Start building",
   "Start wiring",
   "Done, take the readings",
   "Standard",
@@ -33,15 +32,11 @@ const GO_ON = [
   "Carry on as it is",
   /^Continue to /,
   /^Finish (building|measuring|tabulating|plotting|analysing)$/,
-  // Check found something: the coach sends the beginner back to put it right.
-  "Back to the bench",
 ];
 
 const STEP_NAMES = [
-  "Question",
-  "Predict",
+  "Introduction",
   "Build",
-  "Check",
   "Measure",
   "Tabulate",
   "Plot",
@@ -96,7 +91,7 @@ test("a beginner on Auto wires, measures and reports Ohm's law using only the co
   for (let turn = 0; turn < 600 && !(await report.isVisible()); turn++) {
     const label =
       (await page
-        .getByText(/^Step \d+ of 10 · /)
+        .getByText(/^Step \d+ of 8 · /)
         .first()
         .textContent()) ?? "";
     if (label !== stepNow) {
@@ -111,7 +106,6 @@ test("a beginner on Auto wires, measures and reports Ohm's law using only the co
     // What the coach lights: the next shelf tile, terminal or button (not the step strip).
     const lit = page.locator('button[aria-current="step"]:not(nav button)');
     const litTerminal = page.locator('button[data-terminal-button][aria-current="step"]');
-    const predict = page.getByRole("button", { name: "It rises" });
     const action = await firstVisible([fix, lit]);
     // The first terminal the coach lights is the first lead: here the beginner makes the classic
     // mistake instead. Looked for after the button to press, never before it: the bench loads on
@@ -124,12 +118,6 @@ test("a beginner on Auto wires, measures and reports Ohm's law using only the co
     }
     if (action) {
       await action.click();
-    } else if (
-      (await predict.isVisible()) &&
-      (await page.getByRole("button", { name: "Continue to Build" }).isDisabled())
-    ) {
-      // Predict: a guess, the first answer offered.
-      await predict.click();
     } else {
       const go = await firstVisible(
         GO_ON.filter((name) => typeof name !== "string" || !pressedOnce.has(name)).map((name) =>
@@ -153,7 +141,7 @@ test("a beginner on Auto wires, measures and reports Ohm's law using only the co
 
   expect(madeMistake).toBe(true);
   await expect(report).toBeVisible();
-  await expect(page.getByText("Step 10 of 10 · Report").first()).toBeVisible();
+  await expect(page.getByText("Step 8 of 8 · Report").first()).toBeVisible();
   for (const name of STEP_NAMES)
     await expect(
       page.getByRole("button", { name: new RegExp(`^\\d+ ${name}( Done)?$`) }).first(),
@@ -194,9 +182,7 @@ test("a meter joined backwards is safe: its needle kicks back and the coach puts
   page,
 }) => {
   await page.goto(OHMS);
-  await page.getByRole("button", { name: "Continue to Predict" }).click();
-  await page.getByRole("button", { name: "It falls" }).click();
-  await page.getByRole("button", { name: "Continue to Build" }).click();
+  await throughIntroduction(page);
   await wire(
     page,
     DIAGRAM.map(([a, b]) => [

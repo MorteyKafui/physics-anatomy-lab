@@ -70,12 +70,12 @@ export const OHMS_LAW_FIX: FixPractical<OhmsNumbers> = {
     {
       // A voltmeter whose needle rests one division above zero: every V reads one division high.
       id: "voltmeter-zero",
-      step: "check",
+      step: "build",
       apply: (n) => shift(n, ohmsLaw.voltmeter.resolution, 0),
     },
     {
       id: "ammeter-zero",
-      step: "check",
+      step: "build",
       apply: (n) => shift(n, 0, ohmsLaw.ammeter.resolution),
     },
     {

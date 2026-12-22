@@ -62,7 +62,7 @@ test("handing in early asks first, then marks the script and offers follow-up qu
   page,
 }) => {
   await startExam(page);
-  // The exam opens on the question; past Predict and the shelf, the bench is built as usual.
+  // The exam opens on the question; past the question and the shelf, the bench is built as usual.
   await pastIntro(page);
   for (const [part, slot] of BUILD_ORDER) await put(page, part, slot);
 

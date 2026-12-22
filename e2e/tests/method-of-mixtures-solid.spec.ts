@@ -4,7 +4,7 @@ import { WEB } from "../playwright.config";
 import { finish } from "./finish";
 import { pickApparatus, skipDrill } from "./mixtures-walk";
 import { serious } from "./ohms-walk";
-import { setHelp, setSwitch } from "./room";
+import { setHelp, setSwitch, throughIntroduction } from "./room";
 
 /*
  * The method of mixtures with a hot solid, steps 1 to 5: the approved board "The method of
@@ -19,11 +19,7 @@ const coach = (page: Page) => page.getByRole("complementary", { name: "Coach" })
 async function toBuild(page: Page) {
   await page.clock.install();
   await page.goto(SOLID);
-  await expect(page.getByText("Step 1 of 10 · Question")).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Predict" }).click();
-  await page.getByRole("button", { name: "The solid's temperature falls more" }).click();
-  await page.getByRole("button", { name: "Continue to Build" }).click();
-  await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
+  await throughIntroduction(page);
   await pickApparatus(page, "solid");
 }
 
@@ -39,11 +35,9 @@ async function weighAll(page: Page) {
 async function toMeasure(page: Page) {
   await toBuild(page);
   await weighAll(page);
-  await page.getByRole("button", { name: "Finish building" }).click();
-  await expect(page.getByText("Step 4 of 10 · Check")).toBeVisible();
   await expect(page.getByText(/with 50\.0 g of water in it, and the lid is on/)).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
-  await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
+  await page.getByRole("button", { name: "Finish building" }).click();
+  await expect(page.getByText("Step 3 of 8 · Measure")).toBeVisible();
   await skipDrill(page);
 }
 
@@ -84,7 +78,7 @@ test("the student weighs everything, moves the solid across, and reads every min
   ).toHaveCount(0);
 });
 
-test("the balance weighs only what is there, and the check waits for every weighing", async ({
+test("the balance weighs only what is there, and building waits for every weighing", async ({
   page,
 }) => {
   await toBuild(page);
@@ -92,9 +86,8 @@ test("the balance weighs only what is there, and the check waits for every weigh
   await expect(page.getByText("That is not on the balance as the bench stands.")).toBeVisible();
   await page.getByRole("button", { name: "Weigh the solid" }).click();
   await expect(page.getByText("100.0 g").first()).toBeVisible();
-  await page.getByRole("button", { name: "Finish building" }).click();
-  await expect(page.getByText(/Weigh the solid, the calorimeter empty/)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Continue to Measure" })).toBeDisabled();
+  // The rest is still to weigh, and the lid is off.
+  await expect(page.getByRole("button", { name: "Finish building" })).toBeDisabled();
 });
 
 test("not shaken, boiling water goes in with the solid and the coach says what it does to c", async ({
@@ -119,7 +112,6 @@ test("the hot-solid bench has no serious accessibility issues, weighing and meas
   await weighAll(page);
   expect(await serious(page)).toEqual([]);
   await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
   await skipDrill(page);
   await moveAcross(page, { shake: true });
   await page.clock.fastForward("01:00");
@@ -138,7 +130,6 @@ test("at Auto the whole hot-solid lab runs: a run read every minute, θ against 
   await setHelp(page, "Auto");
   await weighAll(page);
   await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
   await skipDrill(page);
   await moveAcross(page, { shake: true });
   for (let m = 1; m <= 3; m += 1) {
@@ -147,15 +138,15 @@ test("at Auto the whole hot-solid lab runs: a run read every minute, θ against 
     await expect(page.locator("tbody tr")).toHaveCount(m + 1);
   }
   await page.getByRole("button", { name: "Take this reading" }).click();
-  await finish(page, "Finish measuring", "Step 6 of 10 · Tabulate");
+  await finish(page, "Finish measuring", "Step 4 of 8 · Tabulate");
   // With nothing in the table yet there is nothing to finish: it would leave no graph.
   await expect(page.getByRole("button", { name: "Finish tabulating" })).toBeDisabled();
   await expect(page.getByText("Put your readings in the table first")).toBeVisible();
   await page.getByRole("button", { name: "Standard" }).click();
   await page.getByRole("button", { name: "Fill in my readings" }).click();
-  await finish(page, "Finish tabulating", "Step 7 of 10 · Plot");
+  await finish(page, "Finish tabulating", "Step 5 of 8 · Plot");
   await expect(page.getByText(/A graph of θ against t/)).toBeVisible();
-  await finish(page, "Finish plotting", "Step 8 of 10 · Analyse");
+  await finish(page, "Finish plotting", "Step 6 of 8 · Analyse");
 
   const read = async (id: string) =>
     Number((await page.locator(`[data-answer="${id}"]`).textContent())!.split(" ")[0]);
@@ -163,7 +154,7 @@ test("at Auto the whole hot-solid lab runs: a run read every minute, θ against 
   expect(T).toBeGreaterThan(37);
   expect(T).toBeLessThan(49);
   await expect(page.locator('[data-answer="c"]')).toContainText("J kg⁻¹ K⁻¹");
-  await finish(page, "Finish analysing", "Step 9 of 10 · Conclude");
+  await finish(page, "Finish analysing", "Step 7 of 8 · Conclude");
 
   // The metal is named only now, and c is within 4% of its own (read every minute, to 0.1 °C).
   const conclusion = page.getByText(/^The specific heat capacity of the solid is/);
@@ -173,7 +164,7 @@ test("at Auto the whole hot-solid lab runs: a run read every minute, θ against 
   )![1] as keyof typeof C;
   expect(Math.abs(c / C[metal] - 1)).toBeLessThan(0.04);
   await page.getByRole("button", { name: "Continue to Report" }).click();
-  await expect(page.getByText("Step 10 of 10 · Report")).toBeVisible();
+  await expect(page.getByText("Step 8 of 8 · Report")).toBeVisible();
 
   // Step 10: the report, written from this run, naming the metal.
   await page.getByRole("link", { name: "Open your report" }).click();
@@ -209,7 +200,6 @@ test("with the uncertainty layer on, the table, the curve's error bars, c and th
   await setHelp(page, "Auto");
   await weighAll(page);
   await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
   await skipDrill(page);
   await moveAcross(page, { shake: true });
   for (let m = 1; m <= 3; m += 1) {
@@ -218,21 +208,21 @@ test("with the uncertainty layer on, the table, the curve's error bars, c and th
     await expect(page.locator("tbody tr")).toHaveCount(m + 1);
   }
   await page.getByRole("button", { name: "Take this reading" }).click();
-  await finish(page, "Finish measuring", "Step 6 of 10 · Tabulate");
+  await finish(page, "Finish measuring", "Step 4 of 8 · Tabulate");
   await page.getByRole("button", { name: "Standard" }).click();
   await page.getByRole("button", { name: "Fill in my readings" }).click();
   // θ on the thermometer, ± half its 0.1 °C.
   await expect(
     page.getByRole("region", { name: "Results table" }).locator('[data-uncertainty="theta"]'),
   ).toHaveText("± 0.05");
-  await finish(page, "Finish tabulating", "Step 7 of 10 · Plot");
+  await finish(page, "Finish tabulating", "Step 5 of 8 · Plot");
 
   // A curve: error bars, but no worst lines to draw.
   await expect(page.locator('[data-graph="error-bars"]')).toHaveCount(1);
   await expect(
     page.getByLabel("Draw the steepest and least steep lines through the error bars"),
   ).toHaveCount(0);
-  await finish(page, "Finish plotting", "Step 8 of 10 · Analyse");
+  await finish(page, "Finish plotting", "Step 6 of 8 · Analyse");
 
   await expect(page.getByLabel("c, your value")).toBeVisible();
   await page.getByLabel("c, your value").fill("390");

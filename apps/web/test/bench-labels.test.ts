@@ -105,11 +105,10 @@ describe.each(inLab)("%s's bench labels", (practical) => {
       }
   });
 
-  test("Tricky steps have reasons, and every step has a time", () => {
+  test("Tricky steps have reasons", () => {
     const { labels } = LABELS[practical]!;
     expect(labels.tricky.length).toBeGreaterThan(0);
     for (const step of labels.tricky)
       expect(hasMessage(`lab.tricky.${practical}.${step}`)).toBe(true);
-    for (const step of STEPS) expect(labels.minutes[step]).toBeGreaterThan(0);
   });
 });

@@ -55,6 +55,7 @@ import { DOCKED } from "./bench-tools";
 import { HelpMenu } from "./help-menu";
 import { LoaderOf } from "./loader-of";
 import { hasStepTour, loadStepTour } from "./step-tours";
+import { useIntroduction, type LoadIntroduction } from "./introduction/use-introduction";
 import type { useAudio } from "./use-audio";
 import { backToPractice, type AttemptHandle } from "./use-attempt";
 import type { BenchClock } from "./use-bench-clock";
@@ -119,7 +120,7 @@ export function LabFrame({
   advice,
   rowOf,
   spokenStep,
-  playback,
+  playback: benchPlayback,
   snapshot,
   snapshotsTaken,
   onWhatIf,
@@ -127,6 +128,7 @@ export function LabFrame({
   overlay,
   stepOpen,
   review,
+  introduction,
   countAlong = false,
   live,
   liveSetting,
@@ -171,6 +173,11 @@ export function LabFrame({
   stepOpen?: (step: Step) => boolean;
   /** The review after the steps, where the practical has one. */
   review?: { href: string; open: boolean };
+  /**
+   * Loads the experiment's Introduction (introduction/types.ts). The frame draws it, the same way
+   * for every experiment, so a new one gives its question, its bench and its words.
+   */
+  introduction: LoadIntroduction;
   /** Whether the sound menu offers the count-along. */
   countAlong?: boolean;
   /** The student's own readings for the live tiles and What changed (LiveTiles board). */
@@ -192,6 +199,9 @@ export function LabFrame({
   const [tab, setTab] = useState("instructions");
   const showHint = useCallback(() => setTab("tips"), []);
   const examMode = handle.attempt.mode === "exam";
+  // At the Introduction the frame draws the stage and the guide itself.
+  const intro = useIntroduction(handle, introduction);
+  const playback = intro ? intro.playback : benchPlayback;
   // What if (FixExperiment board): a practical may give its own, as the pendulum does; every other
   // practical has the shared panel, which loads the first time it opens.
   const [whatIf, setWhatIf] = useState({ open: false, used: false });
@@ -226,12 +236,14 @@ export function LabFrame({
   const { say, read } = audio;
   const soundOn = audio.settings.on;
   const step = state.step;
-  const line = spokenStep(step);
+  const line = intro ? intro.line : spokenStep(step);
+  // Said once per step, and once for each part of the Introduction.
+  const lineOnce = intro ? intro.line : step;
   useEffect(() => {
-    if (soundOn) say(line, "step");
-    // Said once per step: a new line for the same step (a reading taken) is not said again.
+    if (soundOn && line) say(line, "step");
+    // A new line for the same step (a reading taken) is not said again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, soundOn, say]);
+  }, [lineOnce, soundOn, say]);
 
   // What changed is said once for each new reading, when sound is on (LiveTiles board).
   const sayLive = useCallback((line: string) => say(line, "correction"), [say]);
@@ -629,7 +641,7 @@ export function LabFrame({
                   data-tour="bench"
                   className="@container relative flex min-w-0 flex-col md:min-h-0 md:flex-1 md:flex-row"
                 >
-                  {main}
+                  {intro ? intro.main : main}
                   {audio.settings.on && audio.caption && (
                     // What the coach is saying, for anyone who cannot hear it: on the stage, at its
                     // foot, and only while sound is on.
@@ -646,7 +658,12 @@ export function LabFrame({
                   data-tour="coach"
                   aria-label={t("lab.coach.label")}
                   hidden={!guide}
-                  className="min-w-0 border-border bg-surface md:w-[380px] md:shrink-0 md:overflow-y-auto md:border-l"
+                  className={cn(
+                    "min-w-0 border-border bg-surface md:w-[380px] md:shrink-0 md:overflow-y-auto md:border-l",
+                    // On a phone the guide is under the stage: shown before the stage has its size,
+                    // it would jump down the page as someone pressed it.
+                    intro?.loading && "max-md:hidden",
+                  )}
                 >
                   {!examMode && tourSeen === false && !touring && (
                     <div
@@ -710,7 +727,7 @@ export function LabFrame({
                           {t("lab.audio.readAloud")}
                         </Button>
                       )}
-                      {instructions}
+                      {intro ? intro.guide : instructions}
                       {showLive && (
                         <LiveTileRow
                           experiment={experimentId}

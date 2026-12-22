@@ -63,20 +63,6 @@ export const enGBOhmsLaw = {
   "findings.ohmsLaw.jockeySlid.demonstrate":
     "Lift the jockey clear of the wire, set it over the next mark, and tap it straight down.",
   // Meet the apparatus: the part cards.
-  "experiments.ohms-law.meet.fig": "Fig. 1  Meet the apparatus",
-  "experiments.ohms-law.meet.title": "The apparatus, part by part",
-  "experiments.ohms-law.meet.benchAlt": "The Ohm's law bench with the {part} lit",
-  "experiments.ohms-law.meet.diagram": "In the circuit diagram",
-  "experiments.ohms-law.meet.both": "Tap a part on the bench or in the diagram: both light it.",
-  "experiments.ohms-law.meet.real": "Real look",
-  "experiments.ohms-law.meet.apart": "Taken apart",
-  "experiments.ohms-law.meet.for": "What it is for",
-  "experiments.ohms-law.meet.handle": "How to handle it",
-  "experiments.ohms-law.meet.least": "Least count",
-  "experiments.ohms-law.meet.symbol": "In a diagram",
-  "experiments.ohms-law.meet.next": "Next part",
-  "experiments.ohms-law.meet.done": "Got it: on to Predict",
-  "experiments.ohms-law.parts.leastCountNone": "None: it is not read",
   "experiments.ohms-law.parts.cells.name": "Dry cells",
   "experiments.ohms-law.parts.cells.what":
     "Two dry cells in series, in a holder. Together they are the source whose emf E (about {emf} V) and internal resistance r you will find.",
@@ -139,7 +125,7 @@ export const enGBOhmsLaw = {
   "experiments.ohms-law.shelf.start": "Start wiring",
   "experiments.ohms-law.shelf.rheostat.name": "Slide rheostat",
   "experiments.ohms-law.shelf.rheostat.why":
-    "A rheostat varies the current too, but in this practical the jockey on the wire does that. It is not in the diagram.",
+    "A rheostat varies the current too, but in this experiment the jockey on the wire does that. It is not in the diagram.",
   "experiments.ohms-law.shelf.galvanometer.name": "Galvanometer",
   "experiments.ohms-law.shelf.galvanometer.why":
     "A galvanometer finds where no current flows. Here you need the current and the p.d. themselves, from the ammeter and voltmeter.",
@@ -178,7 +164,7 @@ export const enGBOhmsLaw = {
   "experiments.ohms-law.workspace.slide": "Slide along the bench",
   "experiments.ohms-law.workspace.label": "The bench: slide along it with the arrow keys",
   "experiments.ohms-law.drill.text":
-    "Read the ammeter and the voltmeter as you will in the practical: the needles are set where this bench's readings will put them. It is not marked, and you can skip it.",
+    "Read the ammeter and the voltmeter as you will in the experiment: the needles are set where this bench's readings will put them. It is not marked, and you can skip it.",
   "experiments.ohms-law.drill.ammeter.tab": "Read the ammeter",
   "experiments.ohms-law.drill.voltmeter.tab": "Read the voltmeter",
   "experiments.ohms-law.drill.ammeter.name": "ammeter",
@@ -210,13 +196,6 @@ export const enGBOhmsLaw = {
   "experiments.ohms-law.question.title": "The terminal p.d. of a cell",
   "experiments.ohms-law.question.text":
     "Connect the circuit in the diagram. Close the key and record the ammeter reading I and the voltmeter reading V with the jockey not touching the wire. Then press the jockey on the wire at J, with PJ = 40 cm, and record I and V. Repeat with PJ = 50, 60, 70 and 80 cm. Plot I against V, and find the slope of the graph and the value of V when I = 0.",
-  "experiments.ohms-law.predict.title": "What will the voltmeter do?",
-  "experiments.ohms-law.predict.text":
-    "Pressing the jockey further from P cuts more of the wire out of the circuit, so more current flows. As the current rises, what happens to the voltmeter reading across the cell?",
-  "experiments.ohms-law.predict.rise": "It rises",
-  "experiments.ohms-law.predict.fall": "It falls",
-  "experiments.ohms-law.predict.same": "It stays the same",
-  "experiments.ohms-law.predict.saved": "You said: {choice}. Measure and see.",
   "experiments.ohms-law.build.title": "Wire the circuit",
   "experiments.ohms-law.build.why":
     "Join two terminals with a lead: drag from one to the other, or choose one and then the other. Follow the diagram; the order you join them in does not matter.",
@@ -248,9 +227,7 @@ export const enGBOhmsLaw = {
   "experiments.ohms-law.terminals.wire.P": "the end P of the wire",
   "experiments.ohms-law.terminals.wire.Q": "the end Q of the wire",
   "experiments.ohms-law.terminals.jockey": "the jockey",
-  "experiments.ohms-law.check.title": "Check the circuit",
   "experiments.ohms-law.check.right": "The circuit matches the diagram. Next, take the readings.",
-  "experiments.ohms-law.check.fix": "Back to wiring",
   "experiments.ohms-law.measure.title": "Read I and V",
   "experiments.ohms-law.measure.why":
     "Close the key, press the jockey at the length, and read both meters with your eye square-on. Then open the key straight away, so the cell does not run down. Take a reading with the jockey lifted, then at PJ = 40, 50, 60, 70 and 80 cm; then take them all again with PJ decreasing, for the second set.",

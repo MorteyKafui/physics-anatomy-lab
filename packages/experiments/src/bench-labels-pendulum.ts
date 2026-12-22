@@ -1,4 +1,4 @@
-// Right and wrong on the bench, Tricky steps and step times (bench-labels.ts) for the simple
+// Right and wrong on the bench and the Tricky steps (bench-labels.ts) for the simple
 // pendulum, in their own module: its lab imports them by path and loads them after the bench.
 import { gFromPeriod, periodExact, placeById, recordedPeriod } from "@pa/physics";
 
@@ -35,16 +35,4 @@ export const PENDULUM_LABELS: BenchLabels = {
     ],
   },
   tricky: ["measure", "plot"],
-  minutes: {
-    question: 1,
-    predict: 1,
-    build: 2,
-    check: 1,
-    measure: 9,
-    tabulate: 3,
-    plot: 5,
-    analyse: 4,
-    conclude: 1,
-    report: 3,
-  },
 };

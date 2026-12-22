@@ -1,6 +1,6 @@
 import type { Projection } from "../events/replay";
 import { compareEvents, type Json, type LabEvent, type NewEvent } from "../events/types";
-import { STEPS, type Step } from "../steps/machine";
+import { asStep, STEPS, type Step } from "../steps/machine";
 
 /**
  * Snapshots (master plan, "Snapshots, labelled exports and research use"): a labelled capture of
@@ -142,12 +142,14 @@ function commandOf(e: LabEvent): SnapshotCommand | undefined {
   if (!short(id, 40)) return undefined;
   switch (e.kind) {
     case "snapshot.take": {
+      const step = asStep(d.step);
+      if (!step) return undefined;
       const bench = d.bench as Record<string, Json> | undefined;
       return {
         type: "take",
         id,
         kind: d.kind as SnapshotKind,
-        step: d.step as Step,
+        step,
         caption: typeof d.caption === "string" ? d.caption : "",
         auto: d.auto === true,
         ...(bench && finite(bench.time) && finite(bench.stopwatch)

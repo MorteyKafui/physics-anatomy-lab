@@ -145,7 +145,7 @@ describe("opening a what-if attempt", () => {
     }));
     const state = replay(guidedProjection, ATTEMPT, events);
     expect(state.step).toBe("measure");
-    expect(state.completed).toEqual(["question", "predict", "build", "check"]);
+    expect(state.completed).toEqual(["introduction", "build"]);
     expect(replay(assemblyProjection, ATTEMPT, events)).toEqual(CORRECT_ASSEMBLY);
     expect(replay(scenarioProjection, ATTEMPT, events)).toEqual(moon);
     expect(replay(lengthProjection, ATTEMPT, events)).toBe(0.85);

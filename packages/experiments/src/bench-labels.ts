@@ -1,7 +1,7 @@
 import type { Step } from "@pa/engine";
 
 /**
- * Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board, approved by
+ * Right and wrong on the bench and the Tricky steps (GoodBadLabels board, approved by
  * Mortey on 18 December 2026). Each practical declares them in its own module of plain data,
  * which its lab imports by path (@pa/experiments/bench-labels-<practical>) and loads after the
  * bench: the labs share no code for it.
@@ -33,8 +33,6 @@ export interface BenchLabels {
    * its reasons as the message lab.tricky.<practical>.<step>.
    */
   readonly tricky: readonly Step[];
-  /** Roughly how long each step takes, in minutes; they add up to the lesson's time (lesson.ts). */
-  readonly minutes: Readonly<Record<Step, number>>;
 }
 
 /** A number to a fixed number of decimal places, as a label shows it. */

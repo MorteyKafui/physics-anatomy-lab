@@ -20,7 +20,7 @@ import { setHelp, setSwitch } from "./room";
  */
 const verdict = (page: Page) => page.locator("[data-parallax]");
 
-/** Through the question, the prediction and the shelf to the bench. */
+/** Through the Introduction and the shelf to the bench. */
 async function toBuild(page: Page) {
   await toBench(page, "pins");
   await pickApparatus(page, "pins");
@@ -52,11 +52,10 @@ test("the student levels the tips, the check passes, and the search pin finds no
     page.getByRole("status").filter({ hasText: "The tips are not level" }).first(),
   ).toBeVisible();
   await levelTips(page);
-  await page.getByRole("button", { name: "Finish building" }).click();
-  await expect(page.getByText("Step 4 of 10 · Check")).toBeVisible();
   await expect(page.getByText(/Both tips are level with the lens's centre/)).toBeVisible();
+  await page.getByRole("button", { name: "Finish building" }).click();
   await continueToMeasure(page);
-  await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
+  await expect(page.getByText("Step 3 of 8 · Measure")).toBeVisible();
 
   // Far from the image there is parallax; at the right place, none.
   await expect(verdict(page)).toHaveAttribute("data-parallax", "seen");
@@ -72,7 +71,7 @@ test("the student levels the tips, the check passes, and the search pin finds no
   await expect(readingRows(page)).toHaveCount(1);
   await expect(readingRows(page).first()).toContainText("20.0");
   await page.getByRole("button", { name: "Finish measuring" }).click();
-  await expect(page.getByText("Step 6 of 10 · Tabulate")).toBeVisible();
+  await expect(page.getByText("Step 4 of 8 · Tabulate")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Tabulate your readings" })).toBeVisible();
 });
 
@@ -93,13 +92,13 @@ async function measureAll(page: Page, xs: number[]) {
     await expect(readingRows(page)).toHaveCount(rows + 1);
     await expect(readingRows(page).last()).toContainText(`${x}.0`);
   }
-  await finish(page, "Finish measuring", "Step 6 of 10 · Tabulate");
+  await finish(page, "Finish measuring", "Step 4 of 8 · Tabulate");
   // With nothing in the table yet there is nothing to finish: it would leave no graph.
   await expect(page.getByRole("button", { name: "Finish tabulating" })).toBeDisabled();
   await expect(page.getByText("Put your readings in the table first")).toBeVisible();
   await page.getByRole("button", { name: "Standard" }).click();
   await page.getByRole("button", { name: "Fill in my readings" }).click();
-  await finish(page, "Finish tabulating", "Step 7 of 10 · Plot");
+  await finish(page, "Finish tabulating", "Step 5 of 8 · Plot");
 }
 
 test("at Auto the whole two-pin lab runs: four readings, the table, xy against (x + y), and f from its slope", async ({
@@ -109,7 +108,7 @@ test("at Auto the whole two-pin lab runs: four readings, the table, xy against (
   test.setTimeout(180_000);
   await measureAll(page, [20, 30, 40, 50]);
   await expect(page.getByText(/A graph of xy against \(x \+ y\)/)).toBeVisible();
-  await finish(page, "Finish plotting", "Step 8 of 10 · Analyse");
+  await finish(page, "Finish plotting", "Step 6 of 8 · Analyse");
 
   // f is the slope. The lens is 15.0 cm, 2% either way, and the walk takes the first place of no
   // parallax it finds, anywhere in a 7 to 8 mm stretch, as a student may: so f is within about 7%.
@@ -121,11 +120,11 @@ test("at Auto the whole two-pin lab runs: four readings, the table, xy against (
   expect(f).toBeGreaterThan(14.0);
   expect(f).toBeLessThan(16.0);
   await expect(page.locator('[data-answer="f"]')).toContainText("cm");
-  await finish(page, "Finish analysing", "Step 9 of 10 · Conclude");
+  await finish(page, "Finish analysing", "Step 7 of 8 · Conclude");
 
   await expect(page.getByText(`The focal length of the lens is ${f.toFixed(1)} cm.`)).toBeVisible();
   await page.getByRole("button", { name: "Continue to Report" }).click();
-  await expect(page.getByText("Step 10 of 10 · Report")).toBeVisible();
+  await expect(page.getByText("Step 8 of 8 · Report")).toBeVisible();
 
   // Step 10: the report, written from this run.
   await page.getByRole("link", { name: "Open your report" }).click();
@@ -167,7 +166,7 @@ test("plotting y against x is caught, and the analysis asks for xy against (x + 
   ).toBeVisible();
   await page.getByRole("button", { name: "Finish plotting" }).click();
   await page.getByRole("button", { name: "Finish plotting" }).click();
-  await expect(page.getByText("Step 8 of 10 · Analyse")).toBeVisible();
+  await expect(page.getByText("Step 6 of 8 · Analyse")).toBeVisible();
   await expect(page.getByText(/Your graph is y against x/)).toBeVisible();
 });
 
@@ -229,7 +228,7 @@ test("the two-pin bench has no serious accessibility issues, building and measur
 test("no sideways scrolling at phone width in the two-pin lab", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "Phone layout");
   await page.goto(PINS);
-  await expect(page.getByText("Step 1 of 10 · Question")).toBeVisible();
+  await expect(page.getByText("Step 1 of 8 · Introduction")).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -258,7 +257,7 @@ test("with the uncertainty layer on, the table, graph, f and the report carry un
   await expect(page.locator('[data-graph="error-bars"]')).toHaveCount(1);
   await page.getByLabel("Draw the steepest and least steep lines through the error bars").check();
   await expect(page.locator('[data-graph="worst-lines"] line')).toHaveCount(2);
-  await finish(page, "Finish plotting", "Step 8 of 10 · Analyse");
+  await finish(page, "Finish plotting", "Step 6 of 8 · Analyse");
 
   await expect(page.getByText(/^Least squares: the slope ± /)).toBeVisible();
   await page.getByLabel("f, your value").fill("15.0");

@@ -34,8 +34,8 @@ export async function pickApparatus(page: Page, method: "water" | "solid") {
  * (a test about something else does not practise first).
  */
 export async function skipDrill(page: Page) {
-  // Measure first: the Check step's bench is not the one to wait for.
-  await expect(page.getByText("Step 5 of 10 · Measure").first()).toBeVisible();
+  // Measure first: Build's bench is not the one to wait for.
+  await expect(page.getByText("Step 3 of 8 · Measure").first()).toBeVisible();
   const drill = page.locator("[data-skill-drill]");
   const bench = page.locator("[data-workspace]");
   await expect(drill.or(bench).first()).toBeVisible();

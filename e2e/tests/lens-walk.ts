@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
+import { throughIntroduction } from "./room";
 
 /** What the two lens experiments' tests share: the shelf, the bench's precise controls, the coach's notes. */
 
@@ -13,15 +14,10 @@ export const APPARATUS = {
   pins: ["rule", "pin-object", "lens", "pin-search"],
 } as const;
 
-/** Through the question and the prediction to Build. */
+/** Through the Introduction to Build. */
 export async function toBuild(page: Page, method: "screen" | "pins") {
   await page.goto(method === "screen" ? LENS : PINS);
-  await expect(page.getByText("Step 1 of 10 · Question")).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Predict" }).click();
-  const guess = method === "screen" ? "It moves closer to the lens" : "Closer to the lens";
-  await page.getByRole("button", { name: guess }).click();
-  await page.getByRole("button", { name: "Continue to Build" }).click();
-  await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
+  await throughIntroduction(page);
 }
 
 /** Build starts at the apparatus shelf: take every part the experiment needs, then set up. */
@@ -37,12 +33,11 @@ export async function pickApparatus(page: Page, method: "screen" | "pins") {
 }
 
 /**
- * From Check on to Measure, skipping the scale-reading drill that comes before the first reading
+ * From Finish building on to Measure, skipping the scale-reading drill that comes before the first reading
  * (a test about something else does not practise first).
  */
 export async function continueToMeasure(page: Page) {
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
-  await expect(page.getByText("Step 5 of 10 · Measure").first()).toBeVisible();
+  await expect(page.getByText("Step 3 of 8 · Measure").first()).toBeVisible();
   const drill = page.locator("[data-skill-drill]");
   const bench = page.locator("[data-workspace]");
   await expect(drill.or(bench).first()).toBeVisible();

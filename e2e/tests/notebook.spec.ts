@@ -45,7 +45,7 @@ const details = (page: Page) => page.getByRole("complementary", { name: "Snapsho
 async function twoOfMine(page: Page) {
   await page.goto(LAB);
   await pastIntro(page);
-  await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
+  await expect(page.getByText("Step 2 of 8 · Build")).toBeVisible();
   await snapshotButton(page).click();
   await expect(page.getByRole("status").filter({ hasText: "Fig. 1 taken" })).toBeVisible();
   await snapshotButton(page).click();
@@ -70,14 +70,14 @@ test("finishing building puts a labelled figure of the bench in the notebook", a
   await expect(figure.getByText("G: Stopwatch")).toBeVisible();
   await expect(figure.getByText("l = 0.800 m")).toBeVisible();
   await expect(figure.getByText(/Simple pendulum, version 1 · .* · seed \d+/)).toBeVisible();
-  await expect(details(page).getByText("Step 3: Build")).toBeVisible();
+  await expect(details(page).getByText("Step 2: Build")).toBeVisible();
 });
 
 test("C takes a snapshot anywhere in the lab", async ({ page }, info) => {
   test.skip(info.project.name === "phone", "Keyboard shortcuts are for desktop");
   await page.goto(LAB);
   await pastIntro(page);
-  await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
+  await expect(page.getByText("Step 2 of 8 · Build")).toBeVisible();
   await page.keyboard.press("c");
   await expect(page.getByRole("status").filter({ hasText: "Fig. 1 taken" })).toBeVisible();
   await page.goto(NOTEBOOK);

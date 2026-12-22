@@ -115,7 +115,7 @@ test("See it opens the lab, and says so when the step is not reached yet", async
     .getByRole("link", { name: /^See it.*Measure/ })
     .first()
     .click();
-  // A new student is on Question: Measure opens once they reach it, and the address is the lab's.
+  // A new student is on Introduction: Measure opens once they reach it, and the address is the lab's.
   await expect(
     page.getByRole("status").filter({ hasText: "Measure opens once you reach it." }),
   ).toBeVisible({ timeout: 20_000 });
@@ -125,7 +125,7 @@ test("See it opens the lab, and says so when the step is not reached yet", async
 test("a link to a step the student has reached opens the lab there", async ({ page }) => {
   await toMeasure(page);
   await page.goto(`${LAB}?step=build`);
-  await expect(page.getByText("Step 3 of 10")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Step 2 of 8")).toBeVisible({ timeout: 20_000 });
   await expect(page).toHaveURL(LAB);
 });
 

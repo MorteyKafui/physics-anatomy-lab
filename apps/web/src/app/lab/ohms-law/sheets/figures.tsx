@@ -64,7 +64,7 @@ export function SheetCircuit({
 }) {
   // Lit parts stay black; everything else fades back, as the Anatomy sheets show a step.
   const lit = step?.focus
-    ? `[data-part]{opacity:.22}${step.focus.map((p) => `[data-part="${p}"]`).join(",")}{opacity:1}`
+    ? `[data-part]{opacity:.22}${step.focus.map((p) => `[data-part="${p}"]`).join(",")},[data-part="leads"]{opacity:1}`
     : "";
   const n = needles(sheet, step);
   return (

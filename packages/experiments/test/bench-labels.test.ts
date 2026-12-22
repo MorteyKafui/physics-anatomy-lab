@@ -7,12 +7,6 @@ import { PENDULUM_LABELS } from "../src/bench-labels-pendulum";
 import { PINS_LABELS } from "../src/bench-labels-pins";
 import { SOLID_LABELS } from "../src/bench-labels-solid";
 import { WATER_LABELS } from "../src/bench-labels-water";
-import { LENS_LESSON } from "../src/lesson-lens";
-import { OHMS_LAW_LESSON } from "../src/lesson-ohms-law";
-import { PENDULUM_LESSON } from "../src/lesson-pendulum";
-import { PINS_LESSON } from "../src/lesson-pins";
-import { SOLID_LESSON } from "../src/lesson-solid";
-import { WATER_LESSON } from "../src/lesson-water";
 import { ohmsLaw } from "../src/ohms-law";
 import { simplePendulum } from "../src/simple-pendulum";
 
@@ -84,20 +78,5 @@ describe("the mixtures' labels", () => {
     expect(n(shake!.good.c)).toBeGreaterThan(350);
     expect(n(shake!.good.c)).toBeLessThan(400);
     expect(n(shake!.bad.c)).toBeGreaterThan(n(shake!.good.c));
-  });
-});
-
-describe("the step times", () => {
-  // The strip shows the steps' total and the lesson details show the practical's: one answer.
-  test.each([
-    [PENDULUM_LABELS, PENDULUM_LESSON],
-    [OHMS_LAW_LABELS, OHMS_LAW_LESSON],
-    [LENS_LABELS, LENS_LESSON],
-    [PINS_LABELS, PINS_LESSON],
-    [WATER_LABELS, WATER_LESSON],
-    [SOLID_LABELS, SOLID_LESSON],
-  ])("$experiment: the steps add up to the lesson's time", (labels, lesson) => {
-    const total = Object.values(labels.minutes).reduce((sum, m) => sum + m, 0);
-    expect(total).toBe(lesson.minutes);
   });
 });

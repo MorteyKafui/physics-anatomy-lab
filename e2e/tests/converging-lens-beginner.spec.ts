@@ -8,13 +8,12 @@ import { expectWholeBench } from "./room";
 
 /**
  * The bar for the lab (docs/planning/lab-overhaul-plan.md), for both lens experiments: someone who
- * knows no physics finishes the experiment on Auto, Question to Report, using only what the coach
+ * knows no physics finishes the experiment on Auto, Introduction to Report, using only what the coach
  * shows them.
  *
  * So these runs never name a part, a place on the scale or a distance. At every turn they do only
  * what the screen points to: the shelf tile or button the coach lights (marked as the current
- * step), "Fix it for me" when the coach offers it, and the step's own button to go on. A beginner
- * who guesses at Predict guesses the first answer. On the way each makes the mistake beginners
+ * step), "Fix it for me" when the coach offers it, and the step's own button to go on. On the way each makes the mistake beginners
  * make most, reading before the image is sharp (or while there is still parallax), and lets the
  * coach put it right.
  */
@@ -23,8 +22,8 @@ test.describe.configure({ timeout: 300_000 });
 
 /** The step's own buttons to go on, the one that does the most for a beginner first. */
 const GO_ON = [
-  "Next part",
-  "Got it: on to Predict",
+  "Next",
+  "Start building",
   "Start setting up",
   "Done, take the readings",
   "Standard",
@@ -32,18 +31,12 @@ const GO_ON = [
   "Carry on as it is",
   /^Continue to /,
   /^Finish (building|measuring|tabulating|plotting|analysing)$/,
-  // Check found something: the coach sends the beginner back to put it right.
-  "Back to the bench",
-  // Check found something: the coach sends the beginner back to put it right.
-  "Back to the bench",
 ];
 /** Pressed once in a step, they stay on screen: a beginner does not press them again. */
 const ONCE = new Set(["Standard", "Fill in my readings"]);
 const STEP_NAMES = [
-  "Question",
-  "Predict",
+  "Introduction",
   "Build",
-  "Check",
   "Measure",
   "Tabulate",
   "Plot",
@@ -53,13 +46,13 @@ const STEP_NAMES = [
 ];
 
 /**
- * Walk the experiment on Auto, from Question to Report, pressing only what the coach lights; the
+ * Walk the experiment on Auto, from Introduction to Report, pressing only what the coach lights; the
  * mistake is made once, at the first reading.
  */
 async function beginnerRun(
   page: Page,
   url: string,
-  { guess, mistake }: { guess: string; mistake: { card: string; ready: RegExp } },
+  { mistake }: { mistake: { card: string; ready: RegExp } },
 ) {
   await page.goto(url);
   const notNow = page.getByRole("region", { name: "A tour of the lab" }).getByRole("button", {
@@ -77,7 +70,7 @@ async function beginnerRun(
   for (let turn = 0; turn < 700 && !(await report.isVisible()); turn++) {
     const label =
       (await page
-        .getByText(/^Step \d+ of 10 · /)
+        .getByText(/^Step \d+ of 8 · /)
         .first()
         .textContent()) ?? "";
     if (label !== stepNow) {
@@ -113,16 +106,10 @@ async function beginnerRun(
     const lit = page.locator(
       'button[aria-current="step"]:not(nav button):not([data-holder-handle])',
     );
-    const predict = page.getByRole("button", { name: guess });
     const action = await firstVisible([fix, lit]);
     if (action) {
       waited = 0;
       await action.click();
-    } else if (
-      (await predict.isVisible()) &&
-      (await page.getByRole("button", { name: "Continue to Build" }).isDisabled())
-    ) {
-      await predict.click();
     } else {
       const go = await firstVisible(
         GO_ON.filter((name) => typeof name !== "string" || !pressedOnce.has(name)).map((name) =>
@@ -145,7 +132,7 @@ async function beginnerRun(
 
   expect(madeMistake).toBe(true);
   await expect(report).toBeVisible();
-  await expect(page.getByText("Step 10 of 10 · Report").first()).toBeVisible();
+  await expect(page.getByText("Step 8 of 8 · Report").first()).toBeVisible();
   for (const name of STEP_NAMES)
     await expect(
       page.getByRole("button", { name: new RegExp(`^\\d+ ${name}( Done)?$`) }).first(),
@@ -192,7 +179,6 @@ test("a beginner on Auto sets up, focuses and reports the converging lens using 
   page,
 }) => {
   await beginnerRun(page, LENS, {
-    guess: "It moves further from the lens",
     mistake: { card: "The image is not sharp yet", ready: /move the screen/ },
   });
 });
@@ -201,7 +187,6 @@ test("a beginner on Auto finds the image with two pins and reports it using only
   page,
 }) => {
   await beginnerRun(page, PINS, {
-    guess: "Further from the lens",
     mistake: { card: "There is still parallax", ready: /move the search pin/ },
   });
 });

@@ -42,7 +42,6 @@ import {
   benchPeriod,
   bobAngle,
   carriedBy,
-  CORRECT_ASSEMBLY,
   countedFromOne,
   decideAssembly,
   EMPTY_ASSEMBLY,
@@ -107,7 +106,7 @@ import { countTries, offersFix } from "./coach-tries";
 import { useDeviceFlag } from "./drills/use-device-flag";
 import { PreciseControl } from "./precise-control";
 import { shelfName, shelfState } from "./shelf-state";
-import { CheckItem, Rich } from "./parts";
+import { CheckItem, Rich, SetUpChecks } from "./parts";
 import { shownNeighbour } from "./lab-steps";
 import { FormulaBox } from "./formula";
 import { graphColumnsFor, graphView, headingFor, useGraph } from "./graph-sheet";
@@ -116,7 +115,6 @@ import {
   ApparatusShelf,
   BenchStage,
   GraphPanel,
-  MeetApparatus,
   PartsTray,
   PendulumWhatIf,
   ReadingsTable,
@@ -145,6 +143,8 @@ const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
 /** Where the magnifier starts: over the split cork, the part the mockup's callout points at. */
 const LENS_START = { x: PENDULUM_ART.anchors.cork![0], y: PENDULUM_ART.anchors.cork![1] };
 /** Numbers the parts' descriptions quote, all from the packages (AGENTS.md rule 1). */
+const loadIntroduction = () => import("./introduction/simple-pendulum");
+
 const WHAT_PARAMS = {
   leastCount: E.stopwatch.resolution,
   reaction: ANTICIPATED_EVENT.meanDelay,
@@ -200,12 +200,6 @@ export function LabScreen() {
   const [snapshotsTaken, setSnapshotsTaken] = useState<{ n: number; at: number }>();
   const [checkedGraph, setCheckedGraph] = useState<string>();
   const [checkedAnalysis, setCheckedAnalysis] = useState<string>();
-  // Predict: the student's guess, kept as an event like the other practicals'.
-  const prediction = useMemo(() => {
-    const e = handle?.events.findLast((x) => x.kind === "simple-pendulum.predict");
-    const c = (e?.data as { choice?: string } | null)?.choice;
-    return c === "longer" || c === "shorter" || c === "same" ? c : undefined;
-  }, [handle]);
   const answers = useMemo(
     () => (handle ? replay(answersProjection, handle.attempt, handle.events) : {}),
     [handle],
@@ -926,8 +920,7 @@ export function LabScreen() {
       }),
     );
 
-  // Before building, the bench shows the set-up the student will make.
-  const onStage = STEPS.indexOf(state.step) < STEPS.indexOf("build") ? CORRECT_ASSEMBLY : assembly;
+  const onStage = assembly;
   // The bob hangs still until there is something to time; before the bench is built, the
   // figure describes what is on it.
   const swinging = STEPS.indexOf(state.step) >= STEPS.indexOf("measure");
@@ -959,12 +952,13 @@ export function LabScreen() {
     state.readings.length === 0 &&
     drillDone === false &&
     !handle.events.some((e) => e.kind === "simple-pendulum.drill");
-  // Check: what a teacher looks at before the timing starts, each from the bench as built.
+  // What a teacher looks at before the timing starts: each ticks as the bench is built.
+  const hung = assembly.bob !== undefined;
   const checks = [
     ["pivot", assembly.thread === "cork"],
-    ["length", assembly.thread !== undefined],
-    ["angle", amplitudeDeg < 10],
-    ["plane", true],
+    ["length", hung],
+    ["angle", hung && amplitudeDeg < 10],
+    ["plane", hung],
   ] as const;
   // The Labels switch: a letter on each part on the bench, keyed beside it (LabLabels board).
   const letters = Object.fromEntries(
@@ -1234,6 +1228,7 @@ export function LabScreen() {
   return (
     <TooltipProvider>
       <LabFrame
+        introduction={loadIntroduction}
         benchLabels={loadBenchLabels}
         topic={E.topic}
         labels={labels}
@@ -1408,13 +1403,6 @@ export function LabScreen() {
                 }
               />
             </section>
-          ) : state.step === "question" ? (
-            <section
-              data-tour="meet"
-              className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6"
-            >
-              <MeetApparatus whatParams={WHAT_PARAMS} onDone={() => void finishStep()} />
-            </section>
           ) : (
             <Stage
               label={t("experiments.simple-pendulum.figureTitle")}
@@ -1546,24 +1534,30 @@ export function LabScreen() {
                   {t("experiments.simple-pendulum.build.title")}
                 </h2>
                 <p className="text-soft">{t("experiments.simple-pendulum.build.why")}</p>
+                {building && nextPart(assembly) && coachIsOn(state) && (
+                  <p
+                    data-next-part
+                    className="border border-primary bg-accent-wash px-3.5 py-2.5 text-sm"
+                  >
+                    {t("lab.build.next", {
+                      what: t(
+                        `experiments.simple-pendulum.build.${nextPart(assembly)!}` as MessageKey,
+                      ),
+                    })}
+                  </p>
+                )}
                 {building && tray}
-                <div className="flex flex-col gap-2">
-                  {PENDULUM_PARTS.map((part, i) => (
-                    <CheckItem
-                      key={part}
-                      n={i + 1}
-                      state={
-                        assembly[part] !== undefined
-                          ? "done"
-                          : part === nextPart(assembly)
-                            ? "current"
-                            : "todo"
-                      }
-                    >
-                      {t(`experiments.simple-pendulum.build.${part}` as MessageKey)}
-                    </CheckItem>
-                  ))}
-                </div>
+                {coachIsOn(state) && (
+                  <SetUpChecks
+                    title={t("experiments.simple-pendulum.check.title")}
+                    checks={checks.map(([key, ok]) => ({
+                      id: key,
+                      ok,
+                      text: t(`experiments.simple-pendulum.check.${key}`),
+                    }))}
+                    right={t("experiments.simple-pendulum.check.allGood")}
+                  />
+                )}
                 {levelFor("apparatus") === "on-my-own" &&
                   coachIsOn(state) &&
                   assembled(assembly) && (
@@ -1776,111 +1770,6 @@ export function LabScreen() {
                   <Button className="self-start" onClick={() => void goOn()}>
                     {t("lab.steps.continue", { step: stepName(next) })}
                   </Button>
-                )}
-              </>
-            ) : state.step === "question" ? (
-              <>
-                <h2 className="font-display text-2xl leading-tight font-bold">
-                  {t("experiments.simple-pendulum.question.title")}
-                </h2>
-                <p className="text-soft">
-                  {t("experiments.simple-pendulum.question.text", {
-                    swings: E.swings,
-                    min: LENGTHS.min.toFixed(1),
-                    max: LENGTHS.max.toFixed(1),
-                  })}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {t("experiments.simple-pendulum.meet.both")}
-                </p>
-                {next && (
-                  <Button className="self-start" onClick={() => void finishStep()}>
-                    {t("lab.steps.continue", { step: stepName(next) })}
-                  </Button>
-                )}
-              </>
-            ) : state.step === "predict" ? (
-              <>
-                <h2 className="font-display text-2xl leading-tight font-bold">
-                  {t("experiments.simple-pendulum.predict.title")}
-                </h2>
-                <p className="text-soft">{t("experiments.simple-pendulum.predict.text")}</p>
-                <div
-                  data-tour="predict"
-                  className="flex flex-col gap-2"
-                  role="group"
-                  aria-label={t("experiments.simple-pendulum.predict.title")}
-                >
-                  {(["longer", "shorter", "same"] as const).map((c) => (
-                    <Button
-                      key={c}
-                      variant={prediction === c ? "default" : "outline"}
-                      aria-pressed={prediction === c}
-                      onClick={() =>
-                        void handle.record([
-                          { kind: "simple-pendulum.predict", data: { choice: c } },
-                        ])
-                      }
-                    >
-                      {t(`experiments.simple-pendulum.predict.${c}`)}
-                    </Button>
-                  ))}
-                </div>
-                {prediction && (
-                  <p className="text-muted-foreground">
-                    {t("experiments.simple-pendulum.predict.saved", {
-                      choice: t(`experiments.simple-pendulum.predict.${prediction}`),
-                    })}
-                  </p>
-                )}
-                {next && (
-                  <Button
-                    className="self-start"
-                    disabled={!prediction}
-                    onClick={() => void finishStep()}
-                  >
-                    {t("lab.steps.continue", { step: stepName(next) })}
-                  </Button>
-                )}
-              </>
-            ) : state.step === "check" ? (
-              <>
-                <h2 className="font-display text-2xl leading-tight font-bold">
-                  {t("experiments.simple-pendulum.check.title")}
-                </h2>
-                <p className="text-soft">{t("experiments.simple-pendulum.check.why")}</p>
-                <div data-tour="checks" className="flex flex-col gap-2">
-                  {checks.map(([key, ok], i) => (
-                    <CheckItem key={key} n={i + 1} state={ok ? "done" : "current"}>
-                      {t(`experiments.simple-pendulum.check.${key}`)}
-                    </CheckItem>
-                  ))}
-                </div>
-                {checks.every(([, ok]) => ok) ? (
-                  <>
-                    <p className="text-sm text-soft">
-                      {t("experiments.simple-pendulum.check.allGood")}
-                    </p>
-                    {next && (
-                      <Button className="self-start" onClick={() => void finishStep()}>
-                        {t("lab.steps.continue", { step: stepName(next) })}
-                      </Button>
-                    )}
-                  </>
-                ) : (
-                  // The coach says what is wrong; it never stops the student going on.
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      onClick={() => void handle.dispatch({ type: "go-to-step", step: "build" })}
-                    >
-                      {t("experiments.simple-pendulum.check.fix")}
-                    </Button>
-                    {next && (
-                      <Button variant="outline" onClick={() => void finishStep()}>
-                        {t("lab.steps.carryOn")}
-                      </Button>
-                    )}
-                  </div>
                 )}
               </>
             ) : state.step === "measure" ? (

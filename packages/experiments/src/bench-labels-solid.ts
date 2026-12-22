@@ -1,4 +1,4 @@
-// Right and wrong on the bench, Tricky steps and step times (bench-labels.ts) for the hot solid,
+// Right and wrong on the bench and the Tricky steps (bench-labels.ts) for the hot solid,
 // in their own module: its lab imports them by path and loads them after the bench.
 import { specificHeatCapacityFromMixture } from "@pa/physics";
 
@@ -46,16 +46,4 @@ export const SOLID_LABELS: BenchLabels = {
     ],
   },
   tricky: ["measure", "analyse"],
-  minutes: {
-    question: 1,
-    predict: 2,
-    build: 5,
-    check: 2,
-    measure: 13,
-    tabulate: 4,
-    plot: 5,
-    analyse: 7,
-    conclude: 2,
-    report: 4,
-  },
 };

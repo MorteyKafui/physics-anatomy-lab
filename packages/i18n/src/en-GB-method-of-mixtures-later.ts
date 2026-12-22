@@ -1,6 +1,6 @@
 /**
  * English (en-GB) messages for the method of mixtures that the lab shows from Build on: measuring, and the coach's
- * findings. The lab loads them at Predict, so its first visit does not download them (the lab's
+ * findings. The lab loads them at Build, so its first visit does not download them (the lab's
  * JavaScript budget); the pages register them with the rest. Registered by "@pa/i18n/method-of-mixtures-later".
  */
 export const enGBMethodOfMixturesLater = {

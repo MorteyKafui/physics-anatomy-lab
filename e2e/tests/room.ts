@@ -58,3 +58,40 @@ export async function expectWholeBench(page: Page) {
   expect(bench.height).toBeLessThanOrEqual(stage.height + 1);
   expect(Math.max(bench.width / stage.width, bench.height / stage.height)).toBeGreaterThan(0.98);
 }
+
+/**
+ * Through the Introduction to Build, as a student goes: its four parts, one after another. An exam
+ * shows the question alone, so it has one.
+ */
+export async function throughIntroduction(page: Page) {
+  const guide = page.locator("[data-introduction]");
+  await expect(guide).toBeVisible();
+  if ((await guide.getAttribute("data-introduction")) !== "exam")
+    for (const part of ["try", "parts", "plan"]) {
+      await page.getByRole("button", { name: "Next", exact: true }).click();
+      await expect(guide).toHaveAttribute("data-introduction", part);
+    }
+  await page.getByRole("button", { name: "Start building" }).click();
+  await expect(page.getByText("Step 2 of 8 · Build")).toBeVisible();
+}
+
+/**
+ * From Build's shelf to its bench, in any experiment: take each thing the coach lights, then go on.
+ */
+export async function takeWhatIsLit(page: Page) {
+  const lit = page.locator('[data-shelf][aria-current="step"]');
+  await expect(page.locator("[data-shelf]").first()).toBeVisible();
+  const start = page.getByRole("button", {
+    name: /^(Continue to building|Start wiring|Start setting up)$/,
+  });
+  while (await start.isDisabled()) {
+    const name = await lit.getAttribute("data-shelf");
+    await lit.click();
+    await expect(page.locator(`[data-shelf="${name}"]`)).not.toHaveAttribute(
+      "aria-current",
+      "step",
+    );
+  }
+  await start.click();
+  await expect(page.getByRole("toolbar", { name: "Playback" })).toBeVisible();
+}

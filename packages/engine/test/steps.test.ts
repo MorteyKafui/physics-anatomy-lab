@@ -2,13 +2,16 @@ import { describe, expect, test } from "bun:test";
 import * as fc from "fast-check";
 
 import {
+  asStep,
   decide,
   frontier,
   guidedProjection,
   HELP_LEVELS,
   initialGuidedState,
   replay,
+  snapshotsProjection,
   STEPS,
+  summariseRun,
   type Attempt,
   type Command,
   type GuidedState,
@@ -123,7 +126,7 @@ describe("model check: every reachable state, every mode", () => {
       }
       const stuck = [...states.keys()].filter((k) => !canReach.has(k));
       expect(stuck).toEqual([]);
-      expect(states.size).toBeGreaterThan(1000);
+      expect(states.size).toBeGreaterThan(500);
     });
   }
 });
@@ -132,13 +135,13 @@ describe("the machine", () => {
   const guided = initialGuidedState(attemptIn("guided"));
 
   test("steps forward only as far as the first unfinished step, and back anywhere", () => {
-    expect(decide(guided, { type: "go-to-step", step: "predict" })).toEqual({
+    expect(decide(guided, { type: "go-to-step", step: "build" })).toEqual({
       ok: false,
       reason: "step-not-open",
     });
     const s = run(guided, { type: "complete-step" })!;
-    expect(decide(s, { type: "go-to-step", step: "predict" }).ok).toBe(true);
-    expect(decide(s, { type: "go-to-step", step: "build" })).toEqual({
+    expect(decide(s, { type: "go-to-step", step: "build" }).ok).toBe(true);
+    expect(decide(s, { type: "go-to-step", step: "measure" })).toEqual({
       ok: false,
       reason: "step-not-open",
     });
@@ -146,7 +149,7 @@ describe("the machine", () => {
 
   test("measure cannot finish without a reading", () => {
     let s = guided;
-    for (let i = 0; i < 4; i++)
+    for (let i = 0; i < STEPS.indexOf("measure"); i++)
       s = run(run(s, { type: "complete-step" })!, { type: "go-to-step", step: STEPS[i + 1]! })!;
     expect(s.step).toBe("measure");
     expect(decide(s, { type: "complete-step" })).toEqual({
@@ -170,7 +173,11 @@ describe("the machine", () => {
   });
 
   test("the accepted value waits for analysis and feedback", () => {
-    const analysed = { ...guided, completed: [...STEPS.slice(0, 8)], step: "analyse" as const };
+    const analysed = {
+      ...guided,
+      completed: [...STEPS.slice(0, STEPS.indexOf("analyse") + 1)],
+      step: "analyse" as const,
+    };
     expect(decide(guided, { type: "reveal-accepted-value" })).toEqual({
       ok: false,
       reason: "analyse-first",
@@ -181,6 +188,57 @@ describe("the machine", () => {
     });
     const read = run(analysed, { type: "read-feedback" })!;
     expect(run(read, { type: "reveal-accepted-value" })!.acceptedValueShown).toBe(true);
+  });
+});
+
+/** What the ten-step lab saved (before ADR 0057): each step finished, then the next one opened. */
+const TEN = ["question", "predict", "build", "check", "measure", "tabulate"] as const;
+const savedUpTo = (last: (typeof TEN)[number]): LabEvent[] =>
+  TEN.slice(0, TEN.indexOf(last)).flatMap((name, i) => [
+    ...(name === "measure"
+      ? [asEvent({ kind: "reading.record", data: { id: "r1", data: { t: 40.1 } } })]
+      : []),
+    asEvent({ kind: "step.complete", data: { step: name } }),
+    asEvent({ kind: "step.go-to", data: { step: TEN[i + 1]! } }),
+  ]);
+
+describe("an attempt saved with the ten steps", () => {
+  test.each([
+    ["question", "introduction", []],
+    ["predict", "introduction", ["introduction"]],
+    ["build", "build", ["introduction"]],
+    ["check", "build", ["introduction", "build"]],
+    ["measure", "measure", ["introduction", "build"]],
+    ["tabulate", "tabulate", ["introduction", "build", "measure"]],
+  ] as const)("left on %s, it opens on %s", (left, opens, completed) => {
+    const s = replay(guidedProjection, attemptIn("guided"), savedUpTo(left));
+    expect(s.step).toBe(opens);
+    expect(s.completed).toEqual([...completed]);
+    if (left === "tabulate") expect(s.readings).toHaveLength(1);
+    // And its student can go on from there.
+    const done = s.completed.includes(s.step) ? s : run(s, { type: "complete-step" });
+    const next = STEPS[STEPS.indexOf(opens) + 1]!;
+    if (left !== "measure") expect(run(done!, { type: "go-to-step", step: next })?.step).toBe(next);
+  });
+
+  test("a name that was never a step is still ignored", () => {
+    for (const name of ["constructor", "", "Question", 3, null])
+      expect(asStep(name)).toBe(undefined);
+  });
+
+  test("its pictures keep their place in the notebook", () => {
+    const taken = asEvent({
+      kind: "snapshot.take",
+      data: { id: "s1", kind: "bench", step: "check", caption: "The set-up", auto: true },
+    });
+    const shots = replay(snapshotsProjection, attemptIn("guided"), [taken]);
+    expect(shots.byId.s1?.step).toBe("build");
+  });
+
+  test("its summary does not call Predict or Check a way back", () => {
+    const s = summariseRun(attemptIn("guided"), savedUpTo("tabulate"));
+    expect(s.wentBack).toBe(0);
+    expect(s.reached).toBe("tabulate");
   });
 });
 

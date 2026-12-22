@@ -1,6 +1,6 @@
 "use client";
 
-// The method of mixtures bench, loaded the first time a step shows it (Question does not), so the
+// The method of mixtures bench, loaded the first time a step shows it (the shelf does not), so the
 // lab stays inside its JavaScript budget. Shared by both mixtures experiments.
 
 import { ThermometerTrace } from "@pa/apparatus/calorimeter";

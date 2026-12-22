@@ -11,7 +11,7 @@ import {
   terminal,
   wire,
 } from "./ohms-walk";
-import { setHelp } from "./room";
+import { setHelp, throughIntroduction } from "./room";
 
 /*
  * The Ohm's law lab, steps 1 to 5 (Phase 2, PR 3): the approved board "Ohm's law: wiring and
@@ -20,15 +20,10 @@ import { setHelp } from "./room";
  */
 const OHMS = `${WEB}/lab/ohms-law`;
 
-/** Through the question and the prediction to the bench. */
+/** Through the Introduction to the bench. */
 async function toBuild(page: Page) {
   await page.goto(OHMS);
-  await expect(page.getByText("Step 1 of 10 · Question")).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Predict" }).click();
-  await page.getByRole("button", { name: "It falls" }).click();
-  await expect(page.getByText("You said: It falls. Measure and see.")).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Build" }).click();
-  await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
+  await throughIntroduction(page);
 }
 
 test("the student wires the circuit terminal by terminal, the check passes, and the meters read the circuit", async ({
@@ -177,16 +172,16 @@ test("at Auto the whole experiment runs: two sets of readings, the table, I agai
   ]);
   await page.getByRole("button", { name: "Finish measuring" }).click();
 
-  await expect(page.getByText("Step 6 of 10 · Tabulate")).toBeVisible();
+  await expect(page.getByText("Step 4 of 8 · Tabulate")).toBeVisible();
   // With nothing in the table yet there is nothing to finish: it would leave no graph.
   await expect(page.getByRole("button", { name: "Finish tabulating" })).toBeDisabled();
   await expect(page.getByText("Put your readings in the table first")).toBeVisible();
   await page.getByRole("button", { name: "Standard" }).click();
   await page.getByRole("button", { name: "Fill in my readings" }).click();
-  await finish(page, "Finish tabulating", "Step 7 of 10 · Plot");
+  await finish(page, "Finish tabulating", "Step 5 of 8 · Plot");
 
   await expect(page.getByText(/A graph of I against V/)).toBeVisible();
-  await finish(page, "Finish plotting", "Step 8 of 10 · Analyse");
+  await finish(page, "Finish plotting", "Step 6 of 8 · Analyse");
 
   // The worked answers come from the graph: E near the cells' 3.0 V and r near their 1.5 Ω.
   const e = Number((await page.locator('[data-answer="E"]').textContent())!.split(" ")[0]);
@@ -198,7 +193,7 @@ test("at Auto the whole experiment runs: two sets of readings, the table, I agai
   await expect(page.locator('[data-answer="slope"]')).toContainText("A V⁻¹");
   await page.getByRole("button", { name: "Finish analysing" }).click();
 
-  await expect(page.getByText("Step 9 of 10 · Conclude")).toBeVisible();
+  await expect(page.getByText("Step 7 of 8 · Conclude")).toBeVisible();
   await expect(page.getByText(`the cell's emf E is ${e.toFixed(2)} V`)).toBeVisible();
   await page.getByRole("button", { name: "Continue to Report" }).click();
 
@@ -239,7 +234,6 @@ test("before the first reading, the student practises reading the dials", async 
   await toBuild(page);
   await wire(page, DIAGRAM);
   await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
   const drill = page.locator("[data-skill-drill]");
   await expect(drill.getByRole("heading", { name: "Practise the skill first" })).toBeVisible();
   const answer = drill.getByRole("textbox", { name: "What does the ammeter read?" });

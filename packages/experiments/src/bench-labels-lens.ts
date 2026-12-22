@@ -1,4 +1,4 @@
-// Right and wrong on the bench, Tricky steps and step times (bench-labels.ts) for the converging
+// Right and wrong on the bench and the Tricky steps (bench-labels.ts) for the converging
 // lens, in their own module: its lab imports them by path and loads them after the bench.
 import { focalLengthFromDistances, imageDistance, sharpRange } from "@pa/physics";
 
@@ -28,16 +28,4 @@ export const LENS_LABELS: BenchLabels = {
     ],
   },
   tricky: ["measure", "analyse"],
-  minutes: {
-    question: 1,
-    predict: 1,
-    build: 3,
-    check: 1,
-    measure: 8,
-    tabulate: 4,
-    plot: 7,
-    analyse: 5,
-    conclude: 1,
-    report: 4,
-  },
 };

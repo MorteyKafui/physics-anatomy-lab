@@ -52,18 +52,18 @@ describe("a run's summary, for the unaided test", () => {
     expect(s.reached).toBe("report");
     expect(s.wentBack).toBe(0);
     expect(s.coachHelp).toBe(0);
-    // Question is completed on the first event; every later step took one second to complete.
-    expect(s.stepSeconds.predict).toBe(1);
+    // Introduction is completed on the first event; every later step took one second to complete.
+    expect(s.stepSeconds.build).toBe(1);
     expect(s.stepSeconds.conclude).toBe(1);
   });
 
   test("counts the coach's visible help by level and skill, readings and going back", async () => {
     const store = createMemoryStore(testOptions("summary-b"));
     const attempt = await walk(store, [
-      ...through(["predict", "build", "check", "measure"]),
+      ...through(["build", "measure"]),
       { type: "record-reading", id: "r1", data: { t: 34.1, count: 20, countedFromOne: true } },
       { type: "show-hint", hint: "count-from-zero" },
-      { type: "go-to-step", step: "check" },
+      { type: "go-to-step", step: "build" },
     ]);
     // The coach's own events, as the lab records them: a silent note does not count as help.
     await store.append(attempt.id, [
@@ -72,7 +72,7 @@ describe("a run's summary, for the unaided test", () => {
     ]);
     const s = summariseRun(attempt, await store.events(attempt.id));
     expect(s.finished).toBe(false);
-    expect(s.reached).toBe("check");
+    expect(s.reached).toBe("build");
     expect(s.wentBack).toBe(1);
     expect(s.readings).toBe(1);
     expect(s.coachHelp).toBe(2);

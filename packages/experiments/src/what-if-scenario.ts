@@ -52,10 +52,10 @@ export function scenarioOf(
 }
 
 /** The steps a what-if run starts past: the bench is built the right way, and it opens at Measure. */
-export function throughCheck(built: readonly NewEvent[]): NewEvent[] {
+export function throughBuild(built: readonly NewEvent[]): NewEvent[] {
   const events: NewEvent[] = [];
-  for (const step of ["question", "predict", "build", "check"] as const) {
-    if (step !== "question") events.push({ kind: "step.go-to", data: { step } });
+  for (const step of ["introduction", "build"] as const) {
+    if (step !== "introduction") events.push({ kind: "step.go-to", data: { step } });
     if (step === "build") events.push(...built);
     events.push({ kind: "step.complete", data: { step } });
   }

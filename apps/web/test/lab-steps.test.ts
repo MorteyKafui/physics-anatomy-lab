@@ -8,6 +8,7 @@ import {
   percentDone,
   shownNeighbour,
   shownSteps,
+  stepFromLink,
   stepPlace,
 } from "../src/app/lab/lab-steps";
 
@@ -20,10 +21,9 @@ const PRACTICALS = [
   "method-of-mixtures-solid",
 ];
 
-// Every practical's lab now builds all ten steps (LabOpen board); the pendulum gained Question,
-// Predict and Check last.
+// Every experiment's lab builds all eight steps (ADR 0057).
 describe("the steps each practical's lab shows", () => {
-  test("every practical shows all ten", () => {
+  test("every experiment shows all eight", () => {
     for (const id of PRACTICALS) expect(shownSteps(id), id).toEqual([...STEPS]);
   });
 
@@ -35,20 +35,32 @@ describe("the steps each practical's lab shows", () => {
   });
 
   test("steps are numbered among the ones shown", () => {
-    expect(stepPlace("simple-pendulum", "build")).toEqual({ n: 3, total: 10 });
-    expect(stepPlace("simple-pendulum", "measure")).toEqual({ n: 5, total: 10 });
-    expect(stepPlace("ohms-law", "measure")).toEqual({ n: 5, total: 10 });
+    expect(stepPlace("simple-pendulum", "build")).toEqual({ n: 2, total: 8 });
+    expect(stepPlace("simple-pendulum", "measure")).toEqual({ n: 3, total: 8 });
+    expect(stepPlace("ohms-law", "measure")).toEqual({ n: 3, total: 8 });
   });
 
   test("progress counts the steps done", () => {
-    expect(percentDone("simple-pendulum", ["question", "predict"])).toBe(20);
-    expect(percentDone("simple-pendulum", ["question", "predict", "build", "check"])).toBe(40);
+    expect(percentDone("simple-pendulum", ["introduction"])).toBe(13);
+    expect(percentDone("simple-pendulum", ["introduction", "build"])).toBe(25);
   });
 
   test("the next and previous steps are the neighbours", () => {
-    expect(shownNeighbour("simple-pendulum", "build", 1)).toBe("check");
-    expect(shownNeighbour("simple-pendulum", "measure", -1)).toBe("check");
-    expect(shownNeighbour("simple-pendulum", "question", -1)).toBeUndefined();
+    expect(shownNeighbour("simple-pendulum", "build", 1)).toBe("measure");
+    expect(shownNeighbour("simple-pendulum", "measure", -1)).toBe("build");
+    expect(shownNeighbour("simple-pendulum", "introduction", -1)).toBeUndefined();
+  });
+});
+
+describe("a link that asks for a step", () => {
+  test("goes to it, and an older link's step is the one it is part of now", () => {
+    const to = (step: string) => stepFromLink("simple-pendulum", `?step=${step}`);
+    expect(to("measure")).toBe("measure");
+    expect(to("question")).toBe("introduction");
+    expect(to("predict")).toBe("introduction");
+    expect(to("check")).toBe("build");
+    expect(to("nowhere")).toBeUndefined();
+    expect(stepFromLink("simple-pendulum", "")).toBeUndefined();
   });
 });
 
@@ -70,10 +82,10 @@ function carried(id: string, state: GuidedState): GuidedState {
 }
 
 describe("carrying an attempt past the steps its lab leaves out", () => {
-  test("with nothing left out, a new attempt stays on Question", () => {
+  test("with nothing left out, a new attempt stays on Introduction", () => {
     for (const id of PRACTICALS) {
       const fresh = carried(id, initialGuidedState({ mode: "guided" }));
-      expect(fresh.step, id).toBe("question");
+      expect(fresh.step, id).toBe("introduction");
       expect(fresh.completed, id).toEqual([]);
     }
   });

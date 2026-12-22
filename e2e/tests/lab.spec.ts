@@ -5,12 +5,19 @@ import { WEB } from "../playwright.config";
 import {
   finishPlotting,
   lengthBox,
-  pastCheck,
+  onToMeasure,
   pastIntro,
   pickApparatus,
   setLengthCm,
 } from "./walk";
-import { closeWindow, openSettings, setHelp, setSwitch, settings } from "./room";
+import {
+  closeWindow,
+  openSettings,
+  setHelp,
+  setSwitch,
+  settings,
+  throughIntroduction,
+} from "./room";
 
 const LAB = `${WEB}/lab/simple-pendulum`;
 
@@ -58,7 +65,7 @@ async function toMeasure(page: Page) {
   await toBuild(page);
   for (const [part, slot] of BUILD_ORDER) await put(page, part, slot);
   await page.getByRole("button", { name: "Finish building" }).click();
-  await pastCheck(page);
+  await onToMeasure(page);
   await expect(page.getByRole("heading", { name: "Time 20 oscillations" })).toBeVisible();
 }
 
@@ -84,32 +91,19 @@ async function seriousViolations(page: Page) {
 test("opens a fresh attempt on step 1 and walks to Measure", async ({ page }) => {
   await page.goto(LAB);
   await expect(page.getByRole("heading", { level: 1, name: "Simple pendulum" })).toBeVisible();
-  await expect(page.getByText("Step 1 of 10 · Question")).toBeVisible();
-  // Meet the apparatus: a part card for each part, the bench and the diagram lit together.
-  await expect(page.getByRole("heading", { name: "Base plate", level: 3 })).toBeVisible();
-  await page.getByRole("tab", { name: /Split cork/ }).click();
-  await expect(page.getByRole("heading", { name: "Split cork", level: 3 })).toBeVisible();
-  await expect(page.locator('[data-part="cork"][data-lit]').first()).toBeVisible();
-  await page.getByRole("button", { name: "Taken apart" }).click();
-  // Predict waits for a guess, then Build.
-  await page.getByRole("button", { name: "Continue to Predict" }).click();
-  await expect(page.getByRole("button", { name: "Continue to Build" })).toBeDisabled();
-  await page.getByRole("button", { name: "It takes longer" }).click();
-  await expect(page.getByText("You said: It takes longer. Measure and see.")).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Build" }).click();
-  await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
+  await expect(page.getByText("Step 1 of 8 · Introduction")).toBeVisible();
+  await throughIntroduction(page);
   // The shelf: a wrong pick goes back with its reason; building opens once every part is picked.
   await page.locator('button[data-shelf="spring"]').click();
   await expect(page.getByText("Spiral spring went back on the shelf")).toBeVisible();
   await expect(page.getByRole("button", { name: "Continue to building" })).toBeDisabled();
   await pickApparatus(page);
   for (const [part, slot] of BUILD_ORDER) await put(page, part, slot);
-  await page.getByRole("button", { name: "Finish building" }).click();
-  // Check: built the right way, every check passes and the lab goes on to Measure.
-  await expect(page.getByText("Step 4 of 10 · Check")).toBeVisible();
+  // The set-up is checked as it is built: every line ticked, and the lab goes on to Measure.
+  await expect(page.locator('[data-check][data-ok="true"]')).toHaveCount(4);
   await expect(page.getByText("Everything is right. Next, take the readings.")).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
-  await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
+  await page.getByRole("button", { name: "Finish building" }).click();
+  await expect(page.getByText("Step 3 of 8 · Measure")).toBeVisible();
 });
 
 test("the bench is built part by part, each resting on the one before", async ({ page }) => {
@@ -203,8 +197,8 @@ test("a thread tied round the clamp is caught when building ends, and can be let
 
   // Findings never block a step (allowed mistakes): the student may carry on as it is.
   await page.getByRole("button", { name: "Carry on as it is" }).click();
-  await pastCheck(page);
-  await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
+  await onToMeasure(page);
+  await expect(page.getByText("Step 3 of 8 · Measure")).toBeVisible();
 });
 
 test("the coach marks a wrong action on the bench at once, and fixes it from the second try", async ({
@@ -290,7 +284,7 @@ test("a reading survives a reload, and Reset and try again removes it", async ({
   await expect(page.getByText(/^Readings: 0\.800 m: \d+\.\d{2} s$/)).toBeVisible();
 
   await page.reload();
-  await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
+  await expect(page.getByText("Step 3 of 8 · Measure")).toBeVisible();
   await expect(page.getByText(/^Readings: 0\.800 m: \d+\.\d{2} s$/)).toBeVisible();
 
   await timeCountingFromOne(page);
@@ -307,7 +301,7 @@ test("the step strip opens only steps the student has reached", async ({ page })
     "true",
   );
   await strip.getByRole("button", { name: /Measure/ }).click({ force: true });
-  await expect(page.getByText("Step 1 of 10 · Question")).toBeVisible();
+  await expect(page.getByText("Step 1 of 8 · Introduction")).toBeVisible();
 });
 
 test("the stopwatch works from the keyboard", async ({ page }, info) => {
@@ -375,7 +369,7 @@ async function toTabulate(page: Page) {
   await timeFor(page, 2.2);
   await timeFor(page, 2.2);
   await page.getByRole("button", { name: "Finish measuring" }).click();
-  await expect(page.getByText("Step 6 of 10 · Tabulate")).toBeVisible();
+  await expect(page.getByText("Step 4 of 8 · Tabulate")).toBeVisible();
 }
 
 const results = (page: Page) => page.getByRole("region", { name: "Results table" });
@@ -420,7 +414,6 @@ test("before the first reading, a drill on the stopwatch and on reading the rule
   await toBuild(page);
   for (const [part, slot] of BUILD_ORDER) await put(page, part, slot);
   await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
   const drill = page.locator("[data-skill-drill]");
   await expect(drill.getByRole("heading", { name: "Practise the skill first" })).toBeVisible();
   // The stopwatch: its reading, written to the least count, or not.
@@ -518,7 +511,7 @@ test("at Check my work each worked-out cell is ticked or flagged with its reason
   const card = page.getByRole("status").filter({ hasText: "1 of 5 sets of readings so far" });
   await expect(card).toBeVisible();
   await card.getByRole("button", { name: "Back to Measure" }).click();
-  await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
+  await expect(page.getByText("Step 3 of 8 · Measure")).toBeVisible();
 });
 
 test("a table of the student's own design is checked for what it means", async ({ page }) => {
@@ -630,7 +623,7 @@ async function toPlot(page: Page) {
   await expect(cell(page, 2, "l/m")).toHaveValue("0.850");
   await page.getByRole("button", { name: "Finish tabulating" }).click();
   await page.getByRole("button", { name: "Carry on as it is" }).click();
-  await expect(page.getByText("Step 7 of 10 · Plot")).toBeVisible();
+  await expect(page.getByText("Step 5 of 8 · Plot")).toBeVisible();
 }
 
 const graph = (page: Page) => page.getByRole("region", { name: "Graph sheet" });
@@ -993,7 +986,7 @@ test("sound is off until turned on; then every line is captioned, and the choice
 }) => {
   await page.goto(LAB);
   await pastIntro(page);
-  await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
+  await expect(page.getByText("Step 2 of 8 · Build")).toBeVisible();
   await expect(caption(page)).toHaveCount(0);
   await turnSoundOn(page);
   await expect(caption(page)).toContainText("Set up the pendulum.");
@@ -1034,7 +1027,7 @@ test("the sound settings, open over the lab, have no serious accessibility issue
 }) => {
   await page.goto(LAB);
   await pastIntro(page);
-  await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
+  await expect(page.getByText("Step 2 of 8 · Build")).toBeVisible();
   await openSettings(page);
   await settings(page).getByRole("switch", { name: "Sound" }).click();
   await expect(page.getByRole("slider", { name: "Coach voice" })).toBeVisible();

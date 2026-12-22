@@ -1,11 +1,11 @@
-import { STEPS, type Command, type GuidedState, type Step } from "@pa/engine";
+import { asStep, STEPS, type Command, type GuidedState, type Step } from "@pa/engine";
 
 /**
  * The steps each practical's lab has built (LabOpen board, redesign brief section 4). A step whose
  * activity is not built yet stays out of the step strip, the header and the review, and the lab
  * carries an attempt straight past it (use-attempt.ts), so no screen mentions it.
  *
- * Every practical now builds all ten; the pendulum gained Question, Predict and Check last.
+ * Every experiment now builds all eight.
  */
 const HIDDEN: Readonly<Record<string, readonly Step[]>> = {};
 
@@ -57,7 +57,9 @@ export function shownNeighbour(experimentId: string, step: Step, by: 1 | -1): St
 /** The step a link asks for, "?step=measure" (the revision sheet's "See it"), if it is a step. */
 export function stepFromLink(experimentId: string, search: string): Step | undefined {
   const asked = new URLSearchParams(search).get("step");
-  return shownSteps(experimentId).find((s) => s === asked);
+  // A link made before the Introduction may name Question, Predict or Check (asStep).
+  const step = asStep(asked);
+  return step && shownSteps(experimentId).find((s) => s === step);
 }
 
 /** Whether a run has a step: a what-if run stops at Analyse, with no conclusion or report. */

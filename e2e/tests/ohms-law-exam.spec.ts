@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
 import { DIAGRAM, serious, wire } from "./ohms-walk";
-import { closeWindow, openSettings, settings } from "./room";
+import { closeWindow, openSettings, settings, throughIntroduction } from "./room";
 
 test.describe.configure({ timeout: 90_000 });
 
@@ -28,8 +28,8 @@ test("the Ohm's law lab offers its exam, which starts with the question and runs
   page,
 }) => {
   await page.goto(OHMS);
-  // The part cards load just after the page; wait for them, as a student would.
-  await expect(page.getByRole("heading", { name: "The apparatus, part by part" })).toBeVisible();
+  // The Introduction loads just after the page; wait for it, as a student would.
+  await expect(page.locator("[data-introduction]")).toBeVisible();
   await page.getByRole("tab", { name: "Explanation" }).click();
   await page.getByRole("link", { name: "Try it as an exam" }).click();
   await expect(page).toHaveURL(EXAM);
@@ -53,9 +53,7 @@ test("a circuit wired and handed in early is marked against the Ohm's law rubric
   page,
 }) => {
   await startExam(page);
-  await page.getByRole("button", { name: "Continue to Predict" }).click();
-  await page.getByRole("button", { name: "It falls" }).click();
-  await page.getByRole("button", { name: "Continue to Build" }).click();
+  await throughIntroduction(page);
   await wire(page, DIAGRAM);
 
   await page.getByRole("button", { name: "Hand in" }).click();

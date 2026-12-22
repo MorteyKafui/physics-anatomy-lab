@@ -52,7 +52,7 @@ apps is rebuilt from its mockup: same layout, copy, colours, spacing, states and
 | The redesign: homepage             | `redesign/home.html`         | approved 2026-12-22    | `apps/web` `/`                                              |
 
 The redesign boards are working pages: open them in a browser. Where they differ from an older board,
-they win (ADR 0055); what is built and what is next is in `docs/planning/redesign-plan.md`.
+they win (ADR 0055 and 0057); what is built and what is next is in `docs/planning/redesign-plan.md`.
 
 The lab overhaul boards have desktop and phone screenshots in `screens/lab-overhaul/`. Their
 apparatus is drawn with the Anatomy kit, and their example readings come from the Ohm's law

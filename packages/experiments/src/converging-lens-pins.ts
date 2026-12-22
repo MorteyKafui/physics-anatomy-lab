@@ -437,9 +437,14 @@ export interface PinsEyeView {
  * The eye view from the left, the centre and the right of the head's travel (the approved board).
  * Across is parallaxAngle (positive when the image moves against the head, so it shows to the left
  * from the right). Up is the tips' heights, the image's −m times the object pin's, as each is seen
- * from the eye. Undefined when there is no real image to look at.
+ * from the eye. Undefined when there is no real image to look at. `sides` are the places to look
+ * from, as fractions of the head's travel: the three by default.
  */
-export function pinsEyeView(world: LensWorld, bench: PinsBench): PinsEyeView[] | undefined {
+export function pinsEyeView(
+  world: LensWorld,
+  bench: PinsBench,
+  sides: readonly number[] = [-1, 0, 1],
+): PinsEyeView[] | undefined {
   const v = pinsView(world, bench);
   if (v.kind !== "image") return undefined;
   const eye = eyeDistance(world, v.x);
@@ -449,7 +454,7 @@ export function pinsEyeView(world: LensWorld, bench: PinsBench): PinsEyeView[] |
     (Math.atan((imageTip - bench.eye) / (eye - v.at)) -
       Math.atan((bench.pinTip - bench.eye) / (eye - v.y))) /
     minute;
-  return [-1, 0, 1].map((side) => {
+  return sides.map((side) => {
     const head = side * lensPins.view.head;
     const across = parallaxAngle(world.lens, v.x, v.y, eye, bench.eye + head) ?? 0;
     return { head, across: across / minute, up };
