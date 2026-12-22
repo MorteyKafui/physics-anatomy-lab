@@ -7,12 +7,13 @@ import { methodOfMixtures } from "./method-of-mixtures";
 import {
   correctSolidBench,
   hotSolid,
+  labSolidWorld,
   solidPeak,
   type SolidBench,
 } from "./method-of-mixtures-solid";
 
 /** A copper solid, as the worked solution has it. */
-const careful = correctSolidBench({ metal: hotSolid.metals[0] });
+const careful = correctSolidBench(labSolidWorld(hotSolid.metals[0]));
 /** c as the student works it out from the highest temperature, with the question's values. */
 function cFrom(bench: SolidBench): number {
   const M = methodOfMixtures;
