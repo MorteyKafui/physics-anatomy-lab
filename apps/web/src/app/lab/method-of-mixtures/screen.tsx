@@ -91,7 +91,7 @@ import {
 import { showUncertainty } from "../uncertainty-format";
 import { useUncertainties } from "../use-uncertainties";
 import { LabFrame, spokenStepFor } from "../lab-frame";
-import { lessonStep } from "../lesson-progress";
+import { aboutLabsDrawing, lessonStep } from "../lesson-progress";
 import { CheckItem } from "../parts";
 import { flagsFor, useTable } from "../table-builder";
 import { useEventClock } from "../use-event-clock";
@@ -314,9 +314,9 @@ export function MethodOfMixturesScreen() {
     return true;
   };
   const coachOn = coachIsOn(state);
-  const finishStep = async (open: readonly Finding[] = []) => {
+  const finishStep = async (open: readonly Finding[] = [], labs: readonly Finding[] = []) => {
     // What the lesson details tick from: the step, and any mistake still open as it is finished.
-    await handle.record([lessonStep(handle.state.step, open)]);
+    await handle.record([lessonStep(handle.state.step, open, labs)]);
     const snapshotThisStep = snaps.finishing();
     await handle.dispatch({ type: "complete-step" });
     if (next) await handle.dispatch({ type: "go-to-step", step: next });
@@ -326,7 +326,11 @@ export function MethodOfMixturesScreen() {
     await snapshotThisStep();
   };
   /** Finish a step, first letting the coach act once on what the step's checks found. */
-  const finishChecked = async (findings: readonly Finding[], signature: string) => {
+  const finishChecked = async (
+    findings: readonly Finding[],
+    signature: string,
+    labs: readonly Finding[] = [],
+  ) => {
     const real = findings.filter((f) => f.severity !== "good");
     if (real.length && checked !== signature) {
       setChecked(signature);
@@ -335,7 +339,7 @@ export function MethodOfMixturesScreen() {
       setAdvice(out.advice);
       if (out.advice.length) return;
     }
-    await finishStep(real);
+    await finishStep(real, labs);
   };
 
   const building = state.step === "build";
@@ -574,6 +578,7 @@ export function MethodOfMixturesScreen() {
       await finishChecked(
         [...mixturesGraphFindings, ...graphFindings],
         `graph:${JSON.stringify(plot.graph)}`,
+        aboutLabsDrawing(graphFindings, graphShown.drawn),
       );
     } else {
       await finishChecked(analysisFindings, `analysis:${JSON.stringify(answers)}`);

@@ -14,18 +14,20 @@ export async function expectGoalsTicked(
   putRight?: string,
 ) {
   await page.goto(`${WEB}/lab/${experiment}`);
-  const button = page.getByRole("button", {
-    name: `You’ll learn: ${goals} of ${goals} done`,
-  });
-  await expect(button).toBeVisible();
   // Folded once Build has begun: the list opens from its button.
+  const button = page.getByRole("button", { name: /^You’ll learn/ });
   await expect(button).toHaveAttribute("aria-expanded", "false");
   await button.click();
   const list = page.getByRole("region", { name: "You’ll learn" });
   await expect(list.locator("[data-goal]")).toHaveCount(goals);
-  await expect(
-    list.locator('[data-goal][data-state="done"], [data-goal][data-state="put-right"]'),
-  ).toHaveCount(goals);
+  // Named, so a goal that did not tick says which and why.
+  const states = await list
+    .locator("[data-goal]")
+    .evaluateAll((els) =>
+      els.map((e) => `${e.getAttribute("data-goal")}: ${e.getAttribute("data-state")}`),
+    );
+  expect(states.filter((s) => !/: (done|put-right)$/.test(s))).toEqual([]);
+  await expect(button).toHaveAccessibleName(`You’ll learn ${goals} of ${goals} done`);
   if (putRight)
     await expect(list.locator(`[data-goal="${putRight}"]`)).toHaveAttribute(
       "data-state",

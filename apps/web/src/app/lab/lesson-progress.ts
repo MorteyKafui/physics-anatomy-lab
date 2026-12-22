@@ -1,4 +1,4 @@
-import type { Finding, Skill } from "@pa/analysis";
+import type { Finding } from "@pa/analysis";
 import {
   STEPS,
   type Attempt,
@@ -17,29 +17,54 @@ import { coachHistory } from "./coach-history";
  * events, so a resumed or replayed attempt ticks the same goals, and nothing leaves the device.
  */
 
-/** Recorded each time a step is finished (again, too): the skills it was finished with open. */
+/** Recorded each time a step is finished (again, too): the mistakes it was finished with open. */
 export const LESSON_STEP = "lesson.step";
 
-const SKILLS: readonly Skill[] = [
-  "apparatus",
-  "measurement",
-  "tabulation",
-  "graph",
-  "analysis",
-  "writing",
-];
+type Raised = Pick<Finding, "rule" | "skill" | "severity">;
+const isMistake = (f: Raised) => f.severity === "error" || f.severity === "warning";
+
+/** Which part of the graph each graph rule judges, for telling the lab's drawing from theirs. */
+const graphPart = (rule: string) =>
+  rule === "graph-scale-small" || rule === "graph-off-sheet"
+    ? "sheet"
+    : rule === "graph-points-missing" || rule === "graph-misplotted"
+      ? "plotted"
+      : rule.startsWith("graph-line")
+        ? "line"
+        : rule.startsWith("graph-triangle")
+          ? "triangle"
+          : undefined;
+
+/**
+ * The graph findings about what the lab drew for the student (at Auto it draws the scales, points,
+ * line or triangle they have not). They are not the student's mistakes, so they hold no goal back.
+ */
+export const aboutLabsDrawing = <F extends Raised>(
+  findings: readonly F[],
+  drawn: Readonly<Record<"sheet" | "plotted" | "line" | "triangle", boolean>>,
+) =>
+  findings.filter((f) => {
+    const part = graphPart(f.rule);
+    return part !== undefined && drawn[part];
+  });
 
 /**
  * The event for finishing a step with these findings still showing. Only mistakes count (errors
- * and warnings, as the coach acts on): a note or a "good" is not left open.
+ * and warnings, as the coach acts on): a note or a "good" is not left open. `labs` are the ones
+ * about the lab's own work, not the student's.
  */
-export function lessonStep(step: Step, open: readonly Pick<Finding, "skill" | "severity">[] = []) {
-  const skills = [
-    ...new Set(
-      open.filter((f) => f.severity === "error" || f.severity === "warning").map((f) => f.skill),
-    ),
-  ].sort();
-  return { kind: LESSON_STEP, data: { step, open: skills } } satisfies NewEvent;
+export function lessonStep(step: Step, open: readonly Raised[] = [], labs: readonly Raised[] = []) {
+  const labRules = [...new Set(labs.filter(isMistake).map((f) => f.rule))];
+  return {
+    kind: LESSON_STEP,
+    data: {
+      step,
+      open: open
+        .filter((f) => isMistake(f) && !labRules.includes(f.rule))
+        .map(({ rule, skill }) => ({ rule, skill })),
+      labs: labRules,
+    },
+  } satisfies NewEvent;
 }
 
 export type GoalState = "todo" | "done" | "put-right" | "not-yet";
@@ -58,24 +83,36 @@ export function lessonProgress(
   events: readonly LabEvent[],
   completed: readonly Step[],
 ): GoalProgress[] {
-  // The last time each step was finished, the skills left open then.
-  const open = new Map<Step, readonly Skill[]>();
+  // The last time each step was finished, what was left open then; and every rule raised about the
+  // lab's own work in it. What the lab drew becomes the student's on finishing, so a later finish
+  // reports it as open: it stays the lab's.
+  const open = new Map<Step, { rule: string; skill: string }[]>();
+  const labs = new Map<Step, Set<string>>();
   for (const e of events) {
     if (e.kind !== LESSON_STEP) continue;
     const d = (e.data ?? {}) as Record<string, Json>;
     if (typeof d.step !== "string" || !(STEPS as readonly string[]).includes(d.step)) continue;
-    const skills = Array.isArray(d.open)
-      ? d.open.filter((s): s is Skill => typeof s === "string" && SKILLS.includes(s as Skill))
-      : [];
-    open.set(d.step as Step, skills);
+    const step = d.step as Step;
+    open.set(
+      step,
+      (Array.isArray(d.open) ? d.open : []).flatMap((o) => {
+        const { rule, skill } = (o ?? {}) as Record<string, Json>;
+        return typeof rule === "string" && typeof skill === "string" ? [{ rule, skill }] : [];
+      }),
+    );
+    const mine = labs.get(step) ?? new Set<string>();
+    for (const r of Array.isArray(d.labs) ? d.labs : []) if (typeof r === "string") mine.add(r);
+    labs.set(step, mine);
   }
   const history = coachHistory(attempt, events);
   return lesson.goals.map((goal) => {
-    const hints = history.filter((h) => h.step === goal.step && h.skill === goal.skill);
+    const theirs = (x: { rule: string; skill: string }) =>
+      x.skill === goal.skill && !labs.get(goal.step)?.has(x.rule);
+    const hints = history.filter((h) => h.step === goal.step && theirs(h));
     const finished = completed.includes(goal.step) || open.has(goal.step);
     const state: GoalState = !finished
       ? "todo"
-      : open.get(goal.step)?.includes(goal.skill)
+      : open.get(goal.step)?.some(theirs)
         ? "not-yet"
         : hints.length
           ? "put-right"

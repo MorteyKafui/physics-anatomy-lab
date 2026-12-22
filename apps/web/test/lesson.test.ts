@@ -9,7 +9,7 @@ import { describe, expect, test } from "bun:test";
 
 import { CATALOGUE } from "../src/app/experiments/catalogue";
 import { shownSteps } from "../src/app/lab/lab-steps";
-import { lessonProgress, lessonStep } from "../src/app/lab/lesson-progress";
+import { aboutLabsDrawing, lessonProgress, lessonStep } from "../src/app/lab/lesson-progress";
 import { LESSONS } from "../src/app/lab/lessons";
 
 // The lesson details (LessonDetails board): every practical in the lab declares its goals, its
@@ -96,7 +96,9 @@ describe("a goal's tick", () => {
       level: "hint",
     },
   };
-  const mistake = [{ skill: "measurement", severity: "error" } as const];
+  const mistake = [
+    { rule: "pendulum-count-from-one", skill: "measurement", severity: "error" } as const,
+  ];
   const states = (news: NewEvent[], completed: Step[]) =>
     lessonProgress(
       PENDULUM_LESSON,
@@ -138,9 +140,34 @@ describe("a goal's tick", () => {
   });
 
   test("does not wait for another skill's mistake, or for a note", () => {
-    const other = lessonStep("measure", [{ skill: "graph", severity: "error" }]);
-    const good = lessonStep("measure", [{ skill: "measurement", severity: "good" }]);
+    const other = lessonStep("measure", [{ rule: "x", skill: "graph", severity: "error" }]);
+    const good = lessonStep("measure", [{ rule: "x", skill: "measurement", severity: "good" }]);
     expect(states([...toMeasure, other], ["measure"])[1]).toBe("done");
     expect(states([...toMeasure, good], ["measure"])[1]).toBe("done");
+  });
+
+  test("is not held back, or called put right, by what the lab drew for the student", () => {
+    const small = { rule: "graph-scale-small", skill: "graph", severity: "warning" } as const;
+    const drawn = { sheet: true, plotted: false, line: false, triangle: false };
+    expect(aboutLabsDrawing([small], drawn)).toEqual([small]);
+    expect(aboutLabsDrawing([small], { ...drawn, sheet: false })).toEqual([]);
+    const raised: NewEvent = {
+      kind: "coach.hint",
+      data: { hint: "graph.scaleSmall", rule: small.rule, skill: "graph", level: "hint" },
+    };
+    const run = [
+      ...toMeasure,
+      ...at("measure"),
+      go("tabulate"),
+      ...at("tabulate"),
+      go("plot"),
+      raised,
+      lessonStep("plot", [small], [small]),
+    ];
+    expect(states(run, ["plot"])[2]).toBe("done");
+    // Finished again later, the drawing counts as the student's: the goal stays ticked.
+    expect(states([...run, lessonStep("plot", [small])], ["plot"])[2]).toBe("done");
+    // The same scale, chosen by the student, does hold it back.
+    expect(states([...toMeasure, lessonStep("plot", [small])], ["plot"])[2]).toBe("not-yet");
   });
 });

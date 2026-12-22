@@ -40,6 +40,7 @@ import { t } from "@pa/i18n";
 import { Button } from "@pa/ui/components/button";
 import type { ReactNode } from "react";
 
+import { aboutLabsDrawing } from "../lesson-progress";
 import { graphColumnsFor, graphView, headingFor, useGraph } from "../graph-sheet";
 import { AnswerLine, Calculator, GraphPanel, QuoteLine, TableBuilder } from "../lazy-panels";
 import { flagsFor, type useTable } from "../table-builder";
@@ -69,7 +70,7 @@ export interface OhmsLawWorkProps {
   checked: string | undefined;
   setChecked: (s: string) => void;
   setAdvice: (a: Advice[]) => void;
-  finishStep: (open?: readonly Finding[]) => Promise<void>;
+  finishStep: (open?: readonly Finding[], labs?: readonly Finding[]) => Promise<void>;
 }
 
 function useOhmsLawWork(props: OhmsLawWorkProps) {
@@ -230,7 +231,11 @@ function useOhmsLawWork(props: OhmsLawWorkProps) {
   };
 
   /** Finish a step, first letting the coach act once on what the step's checks found. */
-  const finishChecked = async (findings: readonly Finding[], signature: string) => {
+  const finishChecked = async (
+    findings: readonly Finding[],
+    signature: string,
+    labs: readonly Finding[] = [],
+  ) => {
     const real = findings.filter((f) => f.severity !== "good");
     if (real.length && checked !== signature) {
       setChecked(signature);
@@ -239,7 +244,7 @@ function useOhmsLawWork(props: OhmsLawWorkProps) {
       setAdvice(out.advice);
       if (out.advice.length) return false;
     }
-    await finishStep(real);
+    await finishStep(real, labs);
     return true;
   };
   const finishPanelStep = async () => {
@@ -248,7 +253,11 @@ function useOhmsLawWork(props: OhmsLawWorkProps) {
       if (tableAssist) await keepWorkedCells();
       await finishChecked(tableFindings, `table:${JSON.stringify(shownTable)}`);
     } else if (state.step === "plot") {
-      await finishChecked(graphFindings, `graph:${JSON.stringify(plot.graph)}`);
+      await finishChecked(
+        graphFindings,
+        `graph:${JSON.stringify(plot.graph)}`,
+        aboutLabsDrawing(graphFindings, graphShown.drawn),
+      );
     } else {
       await finishChecked(analysisFindings, `analysis:${JSON.stringify(answers)}`);
     }

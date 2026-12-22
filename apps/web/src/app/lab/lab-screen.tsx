@@ -126,7 +126,7 @@ import {
 import { flagsFor, useTable } from "./table-builder";
 import { backToPractice, startWhatIf, useAttempt } from "./use-attempt";
 import { LabFrame, spokenStepFor } from "./lab-frame";
-import { lessonStep } from "./lesson-progress";
+import { aboutLabsDrawing, lessonStep } from "./lesson-progress";
 import { useAudio } from "./use-audio";
 
 import { Clocked, useBenchClock, useClockTime, type BenchClock } from "./use-bench-clock";
@@ -725,9 +725,12 @@ export function LabScreen() {
   const goOn = () => handle.dispatch({ type: "go-to-step", step: STEPS[stepIndex + 1]! });
   // A what-if stops after Analyse: there is no conclusion or report to write.
   const next = whatIfRun && (after === "conclude" || after === "report") ? undefined : after;
-  const finishStep = async (open: Parameters<typeof lessonStep>[1] = []) => {
+  const finishStep = async (
+    open: Parameters<typeof lessonStep>[1] = [],
+    labs: Parameters<typeof lessonStep>[2] = [],
+  ) => {
     // What the lesson details tick from: the step, and any mistake still open as it is finished.
-    await handle.record([lessonStep(state.step, open)]);
+    await handle.record([lessonStep(state.step, open, labs)]);
     // The first time a step is finished, its snapshot goes in the notebook.
     const auto = autoCaption(state.step);
     if (auto && !state.completed.includes(state.step)) await takeSnapshot(auto);
@@ -741,11 +744,14 @@ export function LabScreen() {
 
   // A timing mistake is open while a reading that timed fewer than the 20 swings is still in the
   // table (counted from one, or stopped early), or while the bob is still pulled aside too far.
-  const openTimings =
-    amplitudeDeg >= WIDE_SWING_DEG ||
-    state.readings.some((r) => swingsTimed(r.data as unknown as TimedReading) < E.swings)
-      ? [{ skill: "measurement", severity: "error" } as const]
-      : [];
+  const openTimings = [
+    ...(amplitudeDeg >= WIDE_SWING_DEG ? ["pendulum-wide-swing"] : []),
+    ...state.readings.flatMap((r) => {
+      const timed = r.data as unknown as TimedReading;
+      if (swingsTimed(timed) >= E.swings) return [];
+      return [timed.countedFromOne ? "pendulum-count-from-one" : "pendulum-stopped-early"];
+    }),
+  ].map((rule) => ({ rule, skill: "measurement", severity: "error" }) as const);
 
   const finishBuilding = async () => {
     const signature = JSON.stringify(assembly);
@@ -885,7 +891,7 @@ export function LabScreen() {
     // At Auto the graph was drawn for the student; finishing makes it theirs, so the later
     // steps (and a change of help level) keep it.
     if (graphAssist) await keepDrawnGraph();
-    await finishStep(graphFindings);
+    await finishStep(graphFindings, aboutLabsDrawing(graphFindings, graphShown.drawn));
   };
 
   const keepDrawnGraph = () =>

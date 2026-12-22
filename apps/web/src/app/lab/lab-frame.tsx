@@ -212,7 +212,7 @@ export function LabFrame({
   // with no mistake for its skill left open, worked out from the attempt's own events. Never in an
   // exam. The list is open at the start, and folds into its button once Build begins; the button
   // opens it again.
-  const showLesson = !!lesson && !examMode;
+  const showLesson = lesson !== undefined && !examMode;
   const progress = useMemo(
     () =>
       lesson && !examMode
@@ -252,15 +252,10 @@ export function LabFrame({
   const toggleLesson = useCallback(() => setLessonPick(!lessonOpen), [lessonOpen]);
   const lessonButton = useMemo(
     () =>
-      showLesson && lesson ? (
-        <LessonButton
-          lesson={lesson}
-          progress={progress}
-          open={lessonOpen}
-          onToggle={toggleLesson}
-        />
+      showLesson ? (
+        <LessonButton progress={progress} open={lessonOpen} onToggle={toggleLesson} />
       ) : undefined,
-    [showLesson, lesson, progress, lessonOpen, toggleLesson],
+    [showLesson, progress, lessonOpen, toggleLesson],
   );
 
   // The spoken coach: each step's instructions as the student arrives, and on turning sound on.
@@ -456,6 +451,7 @@ export function LabFrame({
           {showLesson && lessonOpen && (
             <LessonPanel
               experimentId={experimentId}
+              lesson={lesson}
               progress={progress}
               {...(lessonParams ? { params: lessonParams } : {})}
               {...(justTicked ? { fresh: justTicked } : {})}
@@ -716,7 +712,7 @@ const FrameHeader = memo(function FrameHeader({
   countAlong: boolean;
   onTour: (() => void) | undefined;
   onStepTour: (() => void) | undefined;
-  /** The lesson details' button, with the difficulty and time beside it. */
+  /** The lesson details' button, which opens the list of goals. */
   lessonButton: ReactNode;
 }) {
   const state = handle.state;

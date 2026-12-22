@@ -9,8 +9,8 @@ import { CheckIcon, ClockIcon } from "@pa/ui/icons";
 import { ticked, type GoalProgress } from "./lesson-progress";
 
 /**
- * The lesson details in the lab (LessonDetails board): the difficulty and time beside the
- * practical, a "You'll learn" button with a square for each goal, and the list it opens. Loaded
+ * The lesson details in the lab (LessonDetails board): a "You'll learn" button with a square
+ * for each goal, and the list it opens, with the practical's difficulty and time. Loaded
  * after the bench (lazy-panels.tsx), with its words.
  */
 
@@ -22,6 +22,9 @@ export const goalText = (
 ) => t(`lesson.${experimentId}.${step}` as MessageKey, params);
 
 const stepName = (step: string) => t(`lab.steps.${step}` as MessageKey);
+
+const fact =
+  "inline-flex items-center gap-1.5 border border-border bg-background px-2 py-0.5 text-xs text-soft";
 
 /** The difficulty as one to three bars, filled to its level. */
 export function DifficultyBars({ level }: { level: Lesson["difficulty"] }) {
@@ -39,13 +42,15 @@ export function DifficultyBars({ level }: { level: Lesson["difficulty"] }) {
   );
 }
 
+/**
+ * The list's button in the lab's header. On a laptop's width it is its label alone, so the header
+ * keeps to one row; a screen reader always hears how many goals are done.
+ */
 export function LessonButton({
-  lesson,
   progress,
   open,
   onToggle,
 }: {
-  lesson: Lesson;
   progress: readonly GoalProgress[];
   open: boolean;
   onToggle: () => void;
@@ -53,30 +58,18 @@ export function LessonButton({
   const n = progress.filter((p) => ticked(p.state)).length;
   const total = progress.length;
   return (
-    <span className="flex items-center gap-2">
-      <span
-        title={t("lesson.difficulty.label")}
-        className="hidden items-center gap-1.5 border border-border bg-surface px-2.5 py-1 text-xs text-soft min-[1100px]:inline-flex"
-      >
-        <DifficultyBars level={lesson.difficulty} />
-        <span className="sr-only">{t("lesson.difficulty.label")}: </span>
-        {t(`lesson.difficulty.${lesson.difficulty}`)}
-      </span>
-      <span className="hidden items-center gap-1.5 border border-border bg-surface px-2.5 py-1 text-xs text-soft min-[1100px]:inline-flex">
-        <ClockIcon className="size-3.5" aria-hidden />
-        {t("lesson.minutes.short", { minutes: lesson.minutes })}
-      </span>
-      <button
-        type="button"
-        data-lesson-button
-        aria-expanded={open}
-        aria-controls="lesson-goals"
-        aria-label={t("lesson.button", { n, total })}
-        onClick={onToggle}
-        className="flex h-9 items-center gap-2 border border-border bg-surface px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring"
-      >
-        <span>{t("lesson.title")}</span>
-        <span aria-hidden className="flex gap-[3px]">
+    <button
+      type="button"
+      data-lesson-button
+      aria-expanded={open}
+      aria-controls="lesson-goals"
+      onClick={onToggle}
+      className="flex h-9 items-center gap-2 border border-border bg-surface px-2.5 text-sm whitespace-nowrap focus-visible:outline-2 focus-visible:outline-ring"
+    >
+      <span>{t("lesson.title")}</span>
+      <span className="sr-only">{t("lesson.button", { n, total })}</span>
+      <span aria-hidden className="flex items-center gap-2 md:hidden min-[1440px]:flex">
+        <span className="flex gap-[3px]">
           {progress.map((p) => (
             <i
               key={p.goal.step}
@@ -87,21 +80,21 @@ export function LessonButton({
             />
           ))}
         </span>
-        <span aria-hidden className="font-mono text-xs">
-          {t("lesson.count", { n, total })}
-        </span>
-      </button>
-    </span>
+        <span className="font-mono text-xs">{t("lesson.count", { n, total })}</span>
+      </span>
+    </button>
   );
 }
 
 export function LessonPanel({
   experimentId,
+  lesson,
   progress,
   params,
   fresh,
 }: {
   experimentId: string;
+  lesson: Lesson;
   progress: readonly GoalProgress[];
   /** The practical's own numbers in its goals' words (the pendulum's swings). */
   params?: Record<string, string | number>;
@@ -115,15 +108,24 @@ export function LessonPanel({
       aria-labelledby="lesson-goals-h"
       className="flex flex-col gap-2.5 border-b border-border bg-surface px-5 py-3"
     >
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <h2 id="lesson-goals-h" className="m-0 font-display text-base font-bold">
           {t("lesson.title")}
         </h2>
+        <span className={fact}>
+          <DifficultyBars level={lesson.difficulty} />
+          <span className="sr-only">{t("lesson.difficulty.label")}: </span>
+          {t(`lesson.difficulty.${lesson.difficulty}`)}
+        </span>
+        <span className={fact}>
+          <ClockIcon className="size-3.5" aria-hidden />
+          {t("lesson.minutes.short", { minutes: lesson.minutes })}
+        </span>
         <span className="text-xs text-muted-foreground">
           {t("lesson.count", { n, total: progress.length })} · {t("lesson.how")}
         </span>
       </div>
-      <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 md:grid-cols-2 min-[1280px]:grid-cols-4">
+      <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 md:grid-cols-2 xl:grid-cols-4">
         {progress.map((p) => {
           const done = ticked(p.state);
           const step = stepName(p.goal.step);

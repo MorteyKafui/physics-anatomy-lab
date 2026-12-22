@@ -7,7 +7,7 @@
 export const enGBLesson = {
   "lesson.title": "You’ll learn",
   "lesson.count": "{n} of {total}",
-  "lesson.button": "You’ll learn: {n} of {total} done",
+  "lesson.button": "{n} of {total} done",
   "lesson.how":
     "Each goal ticks itself when you finish its step with no mistake left open. Kept on this device only.",
   "lesson.difficulty.label": "Difficulty",

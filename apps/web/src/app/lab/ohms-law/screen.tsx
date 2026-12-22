@@ -237,9 +237,9 @@ export function OhmsLawScreen() {
     if (events.length) audio.sound(commands.some((c) => c.type.endsWith("key")) ? "plug" : "screw");
     if (events.length) await handle.record(events);
   };
-  const finishStep = async (open: readonly Finding[] = []) => {
+  const finishStep = async (open: readonly Finding[] = [], labs: readonly Finding[] = []) => {
     // What the lesson details tick from: the step, and any mistake still open as it is finished.
-    await handle.record([lessonStep(handle.state.step, open)]);
+    await handle.record([lessonStep(handle.state.step, open, labs)]);
     const snapshotThisStep = snaps.finishing();
     await handle.dispatch({ type: "complete-step" });
     if (next) await handle.dispatch({ type: "go-to-step", step: next });
