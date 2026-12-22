@@ -113,5 +113,7 @@ test("the lens exam's start screen and marked script have no serious accessibili
     .getByRole("button", { name: "Hand in" })
     .click();
   await expect(page.getByRole("region", { name: "Your marked script" })).toContainText("/ 25");
+  // Moving to the script, the page is without a title for a moment.
+  await expect(page).toHaveTitle(/./);
   expect(await serious(page)).toEqual([]);
 });
