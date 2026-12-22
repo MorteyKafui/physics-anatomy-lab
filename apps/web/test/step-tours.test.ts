@@ -14,15 +14,19 @@ describe.each([
   "method-of-mixtures",
   "method-of-mixtures-solid",
 ])("%s's step tours", (practical) => {
-  test.each([...STEPS])("%s has a tour, every stop with a title and a text", (step) => {
-    const stops = stepTourFor(practical, step);
-    expect(stops.length).toBeGreaterThan(0);
-    for (const s of stops) {
-      expect(s.title.length).toBeGreaterThan(0);
-      expect(s.text.length).toBeGreaterThan(20);
-      expect(s.target.length).toBeGreaterThan(0);
-    }
-  });
+  // The Introduction is its own guide, one part at a time: it has no tour on top.
+  test.each(STEPS.filter((s) => s !== "introduction"))(
+    "%s has a tour, every stop with a title and a text",
+    (step) => {
+      const stops = stepTourFor(practical, step);
+      expect(stops.length).toBeGreaterThan(0);
+      for (const s of stops) {
+        expect(s.title.length).toBeGreaterThan(0);
+        expect(s.text.length).toBeGreaterThan(20);
+        expect(s.target.length).toBeGreaterThan(0);
+      }
+    },
+  );
 });
 
 test("a practical without step tours yet has none, so only the screen tour is offered", () => {

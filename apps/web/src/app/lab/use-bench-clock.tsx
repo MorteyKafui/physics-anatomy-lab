@@ -17,8 +17,9 @@ import {
  * The time is not React state: each frame it reaches only the parts that show it (the bench, the
  * stopwatch, the count-along) through `subscribe`, so the rest of the lab is not drawn again 60
  * times a second (master plan, "Performance budgets": 30 fps on the benchmark phone).
+ * `on` is whether anything on the screen runs on this clock at all.
  */
-export function useBenchClock() {
+export function useBenchClock(on = true) {
   const [playing, setPlaying] = useState(
     () =>
       typeof window === "undefined" ||
@@ -29,7 +30,7 @@ export function useBenchClock() {
   const notify = useCallback(() => listeners.current.forEach((l) => l()), []);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !on) return;
     let frame = 0;
     let last = performance.now();
     const tick = (now: number) => {
@@ -42,7 +43,7 @@ export function useBenchClock() {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing, notify]);
+  }, [playing, on, notify]);
 
   /** The bench time right now. */
   const now = useCallback(() => timeRef.current, []);

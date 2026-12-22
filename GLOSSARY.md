@@ -61,8 +61,10 @@ request that introduces it.
 - **Review.** The page after Analyse listing every mistake in a run with what it did to the
   result, with Compare (two runs, or a run and the right way, side by side) and redo from any step.
 - **The right way.** The same bench with every step done correctly, worked out from the physics.
-- **Step (stage).** One of the ten steps of an attempt: Question, Predict, Build, Check, Measure,
-  Tabulate, Plot, Analyse, Conclude, Report.
+- **Step (stage).** One of the eight steps of an attempt: Introduction, Build, Measure, Tabulate,
+  Plot, Analyse, Conclude, Report.
+- **Introduction.** The first step, in four short parts beside the bench: the question and why it
+  matters, one thing to try, what is on the bench, and what the student will do.
 - **Bench.** The area where the apparatus is built and readings are taken.
 - **Parts tray.** The parts of an experiment's apparatus, waiting to go on the bench in the Build
   step. A part goes on by dragging it, or by selecting it and then choosing where it goes.

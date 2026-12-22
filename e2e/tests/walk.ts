@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
-import { setHelp } from "./room";
+import { setHelp, throughIntroduction } from "./room";
 
 /**
  * Walking the lab from Build, its first step, onwards, shared by the specs that need a run in a given state.
@@ -29,21 +29,18 @@ export async function pickApparatus(page: Page) {
 }
 
 /**
- * From a fresh attempt's Question, through Predict (the thread made longer takes longer) and the
- * apparatus shelf, to building at the parts tray.
+ * From a fresh attempt's Introduction, through the apparatus shelf, to building at the parts tray.
  */
 export async function pastIntro(page: Page) {
-  await page.getByRole("button", { name: "Continue to Predict" }).click();
-  await page.getByRole("button", { name: "It takes longer" }).click();
-  await page.getByRole("button", { name: "Continue to Build" }).click();
+  await throughIntroduction(page);
   await pickApparatus(page);
   await expect(page.getByRole("heading", { name: "Set up the pendulum" })).toBeVisible();
 }
 
-/** From Check, on to Measure, whether or not the set-up passed every check. */
-export async function pastCheck(page: Page) {
+/** From Finish building on to Measure, whether or not the coach found something in the set-up. */
+export async function onToMeasure(page: Page) {
   const measuring = page.getByRole("heading", { name: "Time 20 oscillations" });
-  const go = page.getByRole("button", { name: /^(Continue to Measure|Carry on as it is)$/ });
+  const go = page.getByRole("button", { name: "Carry on as it is" });
   await expect(measuring.or(go.first())).toBeVisible();
   if (!(await measuring.isVisible())) await go.first().click();
   await expect(measuring).toBeVisible();
@@ -60,7 +57,7 @@ export async function skipDrill(page: Page) {
   await expect(start).toBeVisible();
 }
 
-/** Open a fresh attempt and walk past Question and Predict to Build, at the parts tray. */
+/** Open a fresh attempt and walk past the Introduction to Build, at the parts tray. */
 export async function toBuild(page: Page) {
   // A fake clock: the bench only moves when the test says, so "the same pass" is exact.
   await page.clock.install();
@@ -83,8 +80,7 @@ export async function toMeasure(page: Page) {
   await toBuild(page);
   for (const [part, slot] of BUILD_ORDER) await put(page, part, slot);
   await page.getByRole("button", { name: "Finish building" }).click();
-  await pastCheck(page);
-  await pastCheck(page);
+  await onToMeasure(page);
   await expect(page.getByRole("heading", { name: "Time 20 oscillations" })).toBeVisible();
 }
 
@@ -126,7 +122,7 @@ export async function toTabulate(page: Page) {
   await timeFor(page, 2.2);
   await timeFor(page, 2.2);
   await page.getByRole("button", { name: "Finish measuring" }).click();
-  await expect(page.getByText("Step 6 of 10 · Tabulate")).toBeVisible();
+  await expect(page.getByText("Step 4 of 8 · Tabulate")).toBeVisible();
 }
 
 export const results = (page: Page) => page.getByRole("region", { name: "Results table" });
@@ -147,7 +143,7 @@ export async function tabulateToPlot(page: Page) {
   await expect(cell(page, 1, "t₁/s")).toHaveValue(/^\d+\.\d{2}$/);
   await page.getByRole("button", { name: "Finish tabulating" }).click();
   await page.getByRole("button", { name: "Carry on as it is" }).click();
-  await expect(page.getByText("Step 7 of 10 · Plot")).toBeVisible();
+  await expect(page.getByText("Step 5 of 8 · Plot")).toBeVisible();
 }
 
 /**
@@ -157,7 +153,7 @@ export async function tabulateToPlot(page: Page) {
 export async function finishPlotting(page: Page) {
   await page.getByRole("button", { name: "Finish plotting" }).click();
   const carryOn = page.getByRole("button", { name: "Carry on as it is" });
-  const analyse = page.getByText("Step 8 of 10 · Analyse");
+  const analyse = page.getByText("Step 6 of 8 · Analyse");
   await expect(carryOn.or(analyse)).toBeVisible();
   if (await carryOn.isVisible()) await carryOn.click();
   await expect(analyse).toBeVisible();
@@ -167,5 +163,5 @@ export async function finishPlotting(page: Page) {
 export async function plotToConclude(page: Page) {
   await finishPlotting(page);
   await page.getByRole("button", { name: "Finish analysing" }).click();
-  await expect(page.getByText("Step 9 of 10 · Conclude")).toBeVisible();
+  await expect(page.getByText("Step 7 of 8 · Conclude")).toBeVisible();
 }

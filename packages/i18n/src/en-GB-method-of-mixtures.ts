@@ -9,13 +9,6 @@ export const enGBMethodOfMixtures = {
     "The water equivalent of a calorimeter, by the method of mixtures",
   "experiments.method-of-mixtures.question.text":
     "Heat 50 cm³ of water in a beaker to 65 °C. Meanwhile put V = 40 cm³ of cold water in the lagged calorimeter and read its temperature. Pour the hot water in quickly, stir, and read the highest temperature the mixture reaches; the rise T is that minus the starting temperature. Repeat for V = 50, 60 and 70 cm³. Plot V against 1/T, find its slope, and find V where 1/T = 0.",
-  "experiments.method-of-mixtures.predict.title": "As V gets larger, what happens to the rise T?",
-  "experiments.method-of-mixtures.predict.text":
-    "The same 50 cm³ of hot water goes into more cold water each time. Choose what you expect, then measure and see.",
-  "experiments.method-of-mixtures.predict.rise": "It gets larger",
-  "experiments.method-of-mixtures.predict.fall": "It gets smaller",
-  "experiments.method-of-mixtures.predict.same": "It stays the same",
-  "experiments.method-of-mixtures.predict.saved": "You said: {choice}. Measure and see.",
   "experiments.method-of-mixtures.build.title": "Set up the calorimeter",
   "experiments.method-of-mixtures.build.why":
     "Measure 40 cm³ of cold water into the calorimeter and 50 cm³ of water into the beaker, with your eye level with the water in the measuring cylinder. Put the lid on, so the mixture keeps its heat.",
@@ -35,16 +28,8 @@ export const enGBMethodOfMixtures = {
   "experiments.method-of-mixtures.eye.below": "Below",
   "experiments.method-of-mixtures.lid.on": "Lid on",
   "experiments.method-of-mixtures.lid.off": "Put the lid on",
-  "experiments.method-of-mixtures.check.title": "Check the set-up",
   "experiments.method-of-mixtures.check.right":
     "The calorimeter holds 40 cm³ of cold water and the beaker 50 cm³, both measured with your eye level with the water, and the lid is on.",
-  "experiments.method-of-mixtures.check.cold":
-    "The calorimeter holds {v} cm³ by the cylinder; the question starts with 40 cm³.",
-  "experiments.method-of-mixtures.check.hot":
-    "The beaker holds {v} cm³ by the cylinder; the question pours in 50 cm³.",
-  "experiments.method-of-mixtures.check.empty":
-    "Measure the cold water into the calorimeter and the hot water into the beaker first.",
-  "experiments.method-of-mixtures.check.fix": "Back to the bench",
   "experiments.method-of-mixtures.tabulate.title": "Tabulate your readings",
   "experiments.method-of-mixtures.tabulate.why":
     "Record V and the rise T for each volume, and work out 1/T in °C⁻¹.",

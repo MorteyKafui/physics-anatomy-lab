@@ -2,7 +2,7 @@ import type { Attempt, Json, LabEvent, NewEvent } from "../events/types";
 import type { Projection } from "../events/replay";
 
 /**
- * The ten steps of an attempt (GLOSSARY.md) and the rules for moving between them. The machine
+ * The eight steps of an attempt (GLOSSARY.md) and the rules for moving between them. The machine
  * is modelled in spec/GuidedSteps.tla and checked by TLC; test/steps.test.ts checks this code
  * exhaustively against the same rules:
  *
@@ -18,10 +18,8 @@ import type { Projection } from "../events/replay";
  */
 
 export const STEPS = [
-  "question",
-  "predict",
+  "introduction",
   "build",
-  "check",
   "measure",
   "tabulate",
   "plot",
@@ -30,6 +28,25 @@ export const STEPS = [
   "report",
 ] as const;
 export type Step = (typeof STEPS)[number];
+
+/**
+ * Steps an attempt had before the Introduction (ADR 0057), and the step each one is part of now.
+ * A saved attempt, a shared file or a link may still name them, and every event is kept as it was
+ * written, so they are read as today's step. The machine then refuses the moves that lead nowhere
+ * ("already on this step"), and the attempt opens where its student left it.
+ */
+const FORMER_STEPS: Readonly<Record<string, Step>> = {
+  question: "introduction",
+  predict: "introduction",
+  check: "build",
+};
+
+/** The step a stored or linked name means today, or undefined if it names none. */
+export function asStep(name: unknown): Step | undefined {
+  if (typeof name !== "string") return undefined;
+  if ((STEPS as readonly string[]).includes(name)) return name as Step;
+  return Object.hasOwn(FORMER_STEPS, name) ? FORMER_STEPS[name] : undefined;
+}
 
 /** How much the coach steps in (GLOSSARY.md, "Help level"). Exam mode turns the coach off. */
 export const HELP_LEVELS = ["auto", "check-my-work", "on-my-own"] as const;
@@ -143,11 +160,11 @@ export function decide(state: GuidedState, command: Command): Decision {
 /** The command an event records, or undefined for an event this machine does not handle. */
 function commandOf(e: LabEvent): Command | undefined {
   const d = (e.data ?? {}) as Record<string, Json>;
-  const isStep = (v: Json | undefined): v is Step =>
-    typeof v === "string" && (STEPS as readonly string[]).includes(v);
   switch (e.kind) {
-    case "step.go-to":
-      return isStep(d.step) ? { type: "go-to-step", step: d.step } : undefined;
+    case "step.go-to": {
+      const to = asStep(d.step);
+      return to && { type: "go-to-step", step: to };
+    }
     case "step.complete":
       return { type: "complete-step" };
     case "reading.record":
@@ -213,7 +230,7 @@ export function initialGuidedState(attempt: Pick<Attempt, "mode">): GuidedState 
   return {
     mode: attempt.mode,
     helpLevel: "auto",
-    step: "question",
+    step: "introduction",
     completed: [],
     readings: [],
     deleted: [],

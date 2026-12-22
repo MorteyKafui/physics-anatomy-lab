@@ -68,7 +68,7 @@ for (const c of CASES) {
     page,
   }) => {
     await page.goto(`${WEB}/lab/${c.id}`);
-    await expect(page.getByText("Step 1 of 10 · Question")).toBeVisible();
+    await expect(page.getByText("Step 1 of 8 · Introduction")).toBeVisible();
     await page.getByRole("button", { name: "What if" }).filter({ visible: true }).click();
     const panel = page.getByRole("dialog", { name: "What if" });
     if ("slider" in c.change)
@@ -77,7 +77,7 @@ for (const c of CASES) {
     await panel.getByRole("button", { name: "Open on the bench" }).click();
 
     // Built already, at Measure, under a bar that says what changed.
-    await expect(page.getByText("Step 5 of 10 · Measure").first()).toBeVisible();
+    await expect(page.getByText("Step 3 of 8 · Measure").first()).toBeVisible();
     const bar = page.getByRole("status").filter({ hasText: "not marked" });
     await expect(bar).toContainText(BAR[c.id]!);
     // No conclusion and no report in a what-if run.
@@ -90,7 +90,7 @@ for (const c of CASES) {
     ).toEqual([]);
 
     await bar.getByRole("button", { name: "Back to my practice" }).click();
-    await expect(page.getByText("Step 1 of 10 · Question")).toBeVisible();
+    await expect(page.getByText("Step 1 of 8 · Introduction")).toBeVisible();
     await expect(bar).toBeHidden();
   });
 }

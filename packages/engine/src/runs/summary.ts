@@ -1,6 +1,6 @@
 import type { Attempt, Json, LabEvent } from "../events/types";
 import { compareEvents } from "../events/types";
-import { STEPS, type Step } from "../steps/machine";
+import { asStep, STEPS, type Step } from "../steps/machine";
 
 /**
  * What one run of an experiment looked like, from its events alone: for the unaided test
@@ -32,12 +32,8 @@ export interface RunSummary {
   partsRemoved: number;
 }
 
-const isStep = (v: unknown): v is Step =>
-  typeof v === "string" && (STEPS as readonly string[]).includes(v);
-const stepOf = (e: LabEvent): Step | undefined => {
-  const step = (e.data as Record<string, Json> | null)?.step;
-  return isStep(step) ? step : undefined;
-};
+const stepOf = (e: LabEvent): Step | undefined =>
+  asStep((e.data as Record<string, Json> | null)?.step);
 const index = (s: Step) => STEPS.indexOf(s);
 
 export function summariseRun(attempt: Attempt, events: readonly LabEvent[]): RunSummary {
@@ -47,6 +43,8 @@ export function summariseRun(attempt: Attempt, events: readonly LabEvent[]): Run
 
   let step: Step = STEPS[0];
   let arrived = first;
+  /** The step just finished, until the run moves on. */
+  let finishing: Step | undefined;
   const completed = new Set<Step>();
   const stepSeconds: Partial<Record<Step, number>> = {};
   const byLevel: Record<string, number> = {};
@@ -63,6 +61,7 @@ export function summariseRun(attempt: Attempt, events: readonly LabEvent[]): Run
         const s: Step = stepOf(e) ?? step;
         completed.add(s);
         stepSeconds[s] = (stepSeconds[s] ?? 0) + (e.at - arrived) / 1000;
+        finishing = s;
         const next: Step | undefined = STEPS[index(s) + 1];
         if (next) step = next;
         arrived = e.at;
@@ -71,7 +70,10 @@ export function summariseRun(attempt: Attempt, events: readonly LabEvent[]): Run
       case "step.go-to": {
         const s = stepOf(e);
         if (!s) break;
-        if (index(s) < index(step)) wentBack += 1;
+        // An older run's Predict and Check are part of the step just finished: not a way back.
+        if (index(s) < index(step) && !(s === finishing && index(s) === index(step) - 1))
+          wentBack += 1;
+        finishing = undefined;
         step = s;
         arrived = e.at;
         break;

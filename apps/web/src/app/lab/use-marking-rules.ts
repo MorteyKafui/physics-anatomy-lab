@@ -20,14 +20,14 @@ const load = async (tries = 4): Promise<MarkingRules> => {
 };
 
 /**
- * The table and graph marking rules, loaded once the student reaches Predict, long before
+ * The table and graph marking rules, loaded once the student reaches Build, long before
  * Tabulate needs them. `waiting` is true from Tabulate on while they are still on their way: the
  * lab shows its loader then, so the coach never marks a table without its rules.
  */
 export function useMarkingRules(step: Step | undefined) {
   const [rules, setRules] = useState<MarkingRules | undefined>(() => loaded);
   const at = step ? STEPS.indexOf(step) : -1;
-  const wanted = at >= STEPS.indexOf("predict");
+  const wanted = at >= STEPS.indexOf("build");
   useEffect(() => {
     if (!wanted || rules) return;
     let live = true;

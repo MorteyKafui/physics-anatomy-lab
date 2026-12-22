@@ -9,14 +9,6 @@ export const enGBMethodOfMixturesSolid = {
     "The specific heat capacity of a solid, by the method of mixtures",
   "experiments.method-of-mixtures-solid.question.text":
     "Weigh the solid, then the calorimeter with its stirrer, empty and again about half full of water at room temperature, and read the water's temperature. Heat the solid in boiling water until it has been steady for some time. Move it quickly but gently into the lagged calorimeter, cover it, stir, and read the temperature every minute until it is steady. The highest reading is the final temperature. Find the solid's specific heat capacity, given those of the calorimeter and of water.",
-  "experiments.method-of-mixtures-solid.predict.title":
-    "Which changes more: the solid's temperature or the water's?",
-  "experiments.method-of-mixtures-solid.predict.text":
-    "The solid comes out of boiling water and goes into water at room temperature, until they share one temperature. Choose what you expect, then measure and see.",
-  "experiments.method-of-mixtures-solid.predict.solid": "The solid's temperature falls more",
-  "experiments.method-of-mixtures-solid.predict.water": "The water's temperature rises more",
-  "experiments.method-of-mixtures-solid.predict.same": "They change by about the same",
-  "experiments.method-of-mixtures-solid.predict.saved": "You said: {choice}. Measure and see.",
   "experiments.method-of-mixtures-solid.build.title": "Weigh everything first",
   "experiments.method-of-mixtures-solid.build.why":
     "Weigh the solid, then the calorimeter with its stirrer while it is empty. Fill it about half full of water from the tap and weigh it again: the difference is the water. Put the lid on, so the mixture keeps its heat.",
@@ -36,12 +28,8 @@ export const enGBMethodOfMixturesSolid = {
   "experiments.method-of-mixtures-solid.mass.empty": "Calorimeter",
   "experiments.method-of-mixtures-solid.mass.filled": "With water",
   "experiments.method-of-mixtures-solid.mass.start": "Water at",
-  "experiments.method-of-mixtures-solid.check.title": "Check the set-up",
-  "experiments.method-of-mixtures-solid.check.weigh":
-    "Weigh the solid, the calorimeter empty, and the calorimeter with its water first.",
   "experiments.method-of-mixtures-solid.check.right":
     "The solid and the calorimeter are weighed, with {water} g of water in it, and the lid is on.",
-  "experiments.method-of-mixtures-solid.check.fix": "Back to the bench",
   "experiments.method-of-mixtures-solid.move.title": "Moving it across",
   "experiments.method-of-mixtures-solid.move.lift": "Lift it out of the boiling water",
   "experiments.method-of-mixtures-solid.move.inAir": "In the air",
@@ -121,7 +109,6 @@ export const enGBMethodOfMixturesSolid = {
     "That is not on the balance as the bench stands.",
   "experiments.method-of-mixtures-solid.refused.not-a-number":
     "That is not something the bench can do.",
-  "experiments.method-of-mixtures-solid.check.empty": "Mass of the empty calorimeter",
   "experiments.method-of-mixtures-solid.next.weigh-empty": "Weigh the empty, dry calorimeter.",
   "experiments.method-of-mixtures-solid.next.fill":
     "Fill the calorimeter about half full with water.",

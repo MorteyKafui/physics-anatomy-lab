@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
 import { finish } from "./finish";
 import { continueToMeasure, DIAGRAM, serious, setPJ, wire } from "./ohms-walk";
-import { setHelp, setSwitch } from "./room";
+import { setHelp, setSwitch, throughIntroduction } from "./room";
 
 const OHMS = `${WEB}/lab/ohms-law`;
 
@@ -13,9 +13,7 @@ async function toPlot(page: Page) {
   await setSwitch(page, "Uncertainties");
   // At Auto the app plots the points and draws the line, so the graph has something to bar.
   await setHelp(page, "Auto");
-  await page.getByRole("button", { name: "Continue to Predict" }).click();
-  await page.getByRole("button", { name: "It falls" }).click();
-  await page.getByRole("button", { name: "Continue to Build" }).click();
+  await throughIntroduction(page);
   await wire(page, DIAGRAM);
   await page.getByRole("button", { name: "Finish building" }).click();
   await continueToMeasure(page);
@@ -34,7 +32,7 @@ async function toPlot(page: Page) {
   await take.click();
   await page.getByRole("button", { name: "Open the key" }).click();
   await page.getByRole("button", { name: "Finish measuring" }).click();
-  await expect(page.getByText("Step 6 of 10 · Tabulate")).toBeVisible();
+  await expect(page.getByText("Step 4 of 8 · Tabulate")).toBeVisible();
   await page.getByRole("button", { name: "Standard" }).click();
   await page.getByRole("button", { name: "Fill in my readings" }).click();
   // The readings land in the table before it is read or finished.
@@ -55,14 +53,14 @@ test("with the layer on, Ohm's law's table, graph and Analyse carry the uncertai
   // The meters are needles on scales: half their least count, 0.01 A and 0.025 V.
   await expect(results.locator('[data-uncertainty="I1"]')).toHaveText("± 0.01");
   await expect(results.locator('[data-uncertainty="V1"]')).toHaveText("± 0.025");
-  await finish(page, "Finish tabulating", "Step 7 of 10 · Plot");
+  await finish(page, "Finish tabulating", "Step 5 of 8 · Plot");
 
   await expect(page.locator('[data-graph="error-bars"]')).toHaveCount(1);
   // The app plots the points at Auto as the graph opens.
   await expect(page.locator('[data-graph="points"] > g').first()).toBeVisible();
   await page.getByLabel("Draw the steepest and least steep lines through the error bars").check();
   await expect(page.locator('[data-graph="worst-lines"] line')).toHaveCount(2);
-  await finish(page, "Finish plotting", "Step 8 of 10 · Analyse");
+  await finish(page, "Finish plotting", "Step 6 of 8 · Analyse");
 
   await expect(page.getByText(/^Least squares: the slope ± /)).toBeVisible();
   await expect(page.getByLabel("E, your value")).toBeVisible();

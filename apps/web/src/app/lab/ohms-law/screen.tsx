@@ -75,6 +75,7 @@ import { useDeviceFlag } from "../drills/use-device-flag";
 import type { OhmsLawWorkProps } from "./work";
 
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
+const loadIntroduction = () => import("../introduction/ohms-law");
 const loadBenchLabels = () =>
   import("@pa/experiments/bench-labels-ohms-law").then((m) => m.OHMS_LAW_LABELS);
 
@@ -84,7 +85,6 @@ const BenchStage = lazyPanel(() => import("./bench").then((m) => m.OhmsLawBenchS
 const MeterDials = lazyPanel(() => import("./bench").then((m) => m.MeterDials), false);
 // The meter-reading drill, before the first reading only.
 const Drill = lazyPanel(() => import("./drill").then((m) => m.OhmsLawDrill));
-const Meet = lazyPanel(() => import("./meet").then((m) => m.OhmsLawMeet));
 const Shelf = lazyPanel(() => import("./shelf").then((m) => m.OhmsLawShelf));
 // The table, graph and analysis, from Tabulate on.
 const Work = lazyPanel(() => import("./work").then((m) => m.OhmsLawWork));
@@ -149,11 +149,6 @@ export function OhmsLawScreen() {
     () => (handle ? replay(benchProjection, handle.attempt, clock.events) : undefined),
     [handle, clock.events],
   );
-  const prediction = useMemo(() => {
-    const e = handle?.events.findLast((x) => x.kind === "ohms-law.predict");
-    const choice = (e?.data as { choice?: string } | null)?.choice;
-    return choice === "rise" || choice === "fall" || choice === "same" ? choice : undefined;
-  }, [handle]);
 
   const results = useTable(handle);
   const answers = useMemo(
@@ -321,7 +316,11 @@ export function OhmsLawScreen() {
   const volts = meters ? recorded(meters.voltmeter, world.voltmeter) : 0;
   const net = netsOf(bench.leads);
   const done = (l: Lead) => net(l[0]) === net(l[1]);
-  const wrong = state.step === "check" ? wrongTerminals(bench.leads) : [];
+  // The set-up as the student last tried to finish it: what is wrong with it is marked.
+  const wrong =
+    checked === JSON.stringify(bench.leads) && state.step === "build"
+      ? wrongTerminals(bench.leads)
+      : [];
   // The shelf comes first at Build: the parts the student picked are the ones on the bench.
   const shelf = ohmsShelfState(handle.events);
   const shelfDone =
@@ -524,28 +523,6 @@ export function OhmsLawScreen() {
 
   const main = panel ? (
     <Work {...work} />
-  ) : state.step === "question" ? (
-    <section
-      data-tour="meet"
-      // On a phone the panel stands under the part cards, which load just after the page: their
-      // space is kept from the start (about their height there), so the panel does not jump down
-      // under a finger as they arrive.
-      className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 max-md:min-h-[1350px] md:p-6"
-    >
-      <Meet
-        params={{
-          emf: E.cell.emf,
-          ohms: E.resistor,
-          ammeterLeast: world.ammeter.resolution,
-          ammeterMax: world.ammeter.scale![1],
-          voltmeterLeast: world.voltmeter.resolution,
-          voltmeterMax: world.voltmeter.scale![1],
-          ruleLeast: METRE_RULE.resolution,
-          wireLength: E.wire.length,
-        }}
-        onDone={() => void finishStep()}
-      />
-    </section>
   ) : measuring && showDrill ? (
     <section
       data-tour="drill"
@@ -750,6 +727,7 @@ export function OhmsLawScreen() {
 
   return (
     <LabFrame
+      introduction={loadIntroduction}
       benchLabels={loadBenchLabels}
       topic={E.topic}
       labels={labels}
@@ -771,47 +749,6 @@ export function OhmsLawScreen() {
       instructions={
         <>
           {benchNotes}
-          {state.step === "question" && (
-            <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {t(`${P}.question.title`)}
-              </h2>
-              <p className="text-soft">{t(`${P}.question.text`)}</p>
-              <OhmsLawDiagram />
-            </>
-          )}
-          {state.step === "predict" && (
-            <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {t(`${P}.predict.title`)}
-              </h2>
-              <p className="text-soft">{t(`${P}.predict.text`)}</p>
-              <div
-                data-tour="predict"
-                className="flex flex-col gap-2"
-                role="group"
-                aria-label={t(`${P}.predict.title`)}
-              >
-                {(["rise", "fall", "same"] as const).map((c) => (
-                  <Button
-                    key={c}
-                    variant={prediction === c ? "default" : "outline"}
-                    aria-pressed={prediction === c}
-                    onClick={() =>
-                      void handle.record([{ kind: "ohms-law.predict", data: { choice: c } }])
-                    }
-                  >
-                    {t(`${P}.predict.${c}`)}
-                  </Button>
-                ))}
-              </div>
-              {prediction && (
-                <p className="text-muted-foreground">
-                  {t(`${P}.predict.saved`, { choice: t(`${P}.predict.${prediction}`) })}
-                </p>
-              )}
-            </>
-          )}
           {building && !shelfDone && (
             <>
               <h2 className="font-display text-2xl leading-tight font-bold">
@@ -894,31 +831,14 @@ export function OhmsLawScreen() {
                   {t(`${P}.build.cancel`)}
                 </Button>
               )}
+              {wiringFindings.length === 0 && (
+                <p role="status" className="text-sm text-ok">
+                  {t(`${P}.check.right`)}
+                </p>
+              )}
               {advice
                 .filter((a) => a.finding.rule !== "ohms-law-wrong-lead")
                 .map((a) => findingCard(a.finding, a.level === "demonstrate"))}
-            </>
-          )}
-          {state.step === "check" && (
-            <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {t(`${P}.check.title`)}
-              </h2>
-              <div data-tour="checks" className="flex flex-col gap-2">
-                {wiringFindings.length ? (
-                  wiringFindings.map((f) => findingCard(f))
-                ) : (
-                  <p className="text-soft">{t(`${P}.check.right`)}</p>
-                )}
-              </div>
-              {wiringFindings.length > 0 && (
-                <Button
-                  variant="outline"
-                  onClick={() => void handle.dispatch({ type: "go-to-step", step: "build" })}
-                >
-                  {t(`${P}.check.fix`)}
-                </Button>
-              )}
             </>
           )}
           {measuring && (
@@ -1074,15 +994,6 @@ export function OhmsLawScreen() {
             </>
           )}
 
-          {(state.step === "question" || state.step === "predict" || state.step === "check") &&
-            next && (
-              <Button
-                disabled={state.step === "predict" && !prediction}
-                onClick={() => void finishStep()}
-              >
-                {t("lab.steps.continue", { step: stepName(next) })}
-              </Button>
-            )}
           {building && shelfDone && (
             <Button onClick={() => void finishBuilding()}>{t("lab.steps.finishBuilding")}</Button>
           )}

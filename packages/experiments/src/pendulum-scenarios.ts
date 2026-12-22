@@ -90,8 +90,8 @@ export function whatIfStart(s: PendulumScenario): NewEvent[] {
       data: { part, slot: CORRECT_ASSEMBLY[part]! },
     })),
   ];
-  for (const step of ["question", "predict", "build", "check"] as const) {
-    if (step !== "question") events.push({ kind: "step.go-to", data: { step } });
+  for (const step of ["introduction", "build"] as const) {
+    if (step !== "introduction") events.push({ kind: "step.go-to", data: { step } });
     events.push({ kind: "step.complete", data: { step } });
   }
   events.push({ kind: "step.go-to", data: { step: "measure" } });

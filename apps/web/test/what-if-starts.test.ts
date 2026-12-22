@@ -94,7 +94,7 @@ describe("Open on the bench", () => {
         const events = eventsOf(m, set);
         const state = replay(coachProjection, attempt(m.experiment), events);
         expect(state.step).toBe("measure");
-        expect(state.completed).toContain("check");
+        expect(state.completed).toContain("build");
         ON_BENCH[m.experiment]!(events, set);
       }
     });

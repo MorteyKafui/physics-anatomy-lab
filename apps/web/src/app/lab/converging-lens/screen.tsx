@@ -101,6 +101,7 @@ import { useDeviceFlag } from "../drills/use-device-flag";
 import { useUncertainties } from "../use-uncertainties";
 
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
+const loadIntroduction = () => import("../introduction/converging-lens");
 const loadBenchLabels = () =>
   import("@pa/experiments/bench-labels-lens").then((m) => m.LENS_LABELS);
 
@@ -108,7 +109,6 @@ const loadBenchLabels = () =>
 // shows it, so the first screen stays inside the lab's JavaScript budget.
 const BenchStage = lazyPanel(() => import("../lens/bench").then((m) => m.LensBenchStage));
 const CloseUp = lazyPanel(() => import("../lens/bench").then((m) => m.LensCloseUp), false);
-const Meet = lazyPanel(() => import("../lens/meet").then((m) => m.LensMeet));
 const Shelf = lazyPanel(() => import("../lens/shelf").then((m) => m.LensShelf));
 // The scale-reading drill, before the first reading only.
 const Drill = lazyPanel(() => import("../lens/drill").then((m) => m.LensScaleDrill));
@@ -197,11 +197,6 @@ export function ConvergingLensScreen() {
     () => (handle ? replay(lensBenchProjection, handle.attempt, handle.events) : undefined),
     [handle],
   );
-  const prediction = useMemo(() => {
-    const e = handle?.events.findLast((x) => x.kind === "converging-lens.predict");
-    const choice = (e?.data as { choice?: string } | null)?.choice;
-    return choice === "rise" || choice === "fall" || choice === "same" ? choice : undefined;
-  }, [handle]);
   const results = useTable(handle);
   const plot = useGraph(handle);
   const answers = useMemo(
@@ -839,24 +834,6 @@ export function ConvergingLensScreen() {
         </section>
       )}
     </section>
-  ) : state.step === "question" ? (
-    <section
-      data-tour="meet"
-      className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 max-md:min-h-[1100px] md:p-6"
-    >
-      <Meet
-        method={METHOD}
-        params={{
-          f: Number(cm(E.lens.focalLength)),
-          aperture: Number(cm(E.lens.aperture)),
-          least: METRE_RULE.resolution,
-          length: Number(cm(E.benchLength)),
-          screen: Number(cm(2 * E.screenHalfHeight)),
-          gauze: Number(cm(2 * E.objectHalfHeight)),
-        }}
-        onDone={() => void finishStep()}
-      />
-    </section>
   ) : measuring && showDrill ? (
     <section
       data-tour="drill"
@@ -968,6 +945,7 @@ export function ConvergingLensScreen() {
 
   return (
     <LabFrame
+      introduction={loadIntroduction}
       benchLabels={loadBenchLabels}
       topic={E.topic}
       labels={labels}
@@ -990,46 +968,6 @@ export function ConvergingLensScreen() {
       instructions={
         <>
           {benchNotes}
-          {state.step === "question" && (
-            <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {t(`${P}.question.title`)}
-              </h2>
-              <p className="text-soft">{t(`${P}.question.text`)}</p>
-            </>
-          )}
-          {state.step === "predict" && (
-            <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {t(`${P}.predict.title`)}
-              </h2>
-              <p className="text-soft">{t(`${P}.predict.text`)}</p>
-              <div
-                data-tour="predict"
-                className="flex flex-col gap-2"
-                role="group"
-                aria-label={t(`${P}.predict.title`)}
-              >
-                {(["rise", "fall", "same"] as const).map((c) => (
-                  <Button
-                    key={c}
-                    variant={prediction === c ? "default" : "outline"}
-                    aria-pressed={prediction === c}
-                    onClick={() =>
-                      void handle.record([{ kind: "converging-lens.predict", data: { choice: c } }])
-                    }
-                  >
-                    {t(`${P}.predict.${c}`)}
-                  </Button>
-                ))}
-              </div>
-              {prediction && (
-                <p className="text-muted-foreground">
-                  {t(`${P}.predict.saved`, { choice: t(`${P}.predict.${prediction}`) })}
-                </p>
-              )}
-            </>
-          )}
           {building && !shelfDone && (
             <>
               <h2 className="font-display text-2xl leading-tight font-bold">
@@ -1110,6 +1048,11 @@ export function ConvergingLensScreen() {
                   }
                 />
               </div>
+              {coachOn && atFirstU && coaxialFinding.length === 0 && (
+                <p role="status" className="text-sm text-ok">
+                  {t(`${P}.check.right`)}
+                </p>
+              )}
               {adviceCards}
               <Button
                 onClick={() =>
@@ -1121,28 +1064,6 @@ export function ConvergingLensScreen() {
               >
                 {t("lab.steps.finishBuilding")}
               </Button>
-            </>
-          )}
-          {state.step === "check" && (
-            <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {t(`${P}.check.title`)}
-              </h2>
-              <div data-tour="checks" className="flex flex-col gap-2">
-                {coaxialFinding.map((f) => findingCard(f))}
-                {!atFirstU && <p className="text-soft">{t(`${P}.check.u`, { u: cm(u) })}</p>}
-                {coaxialFinding.length === 0 && atFirstU && (
-                  <p className="text-soft">{t(`${P}.check.right`)}</p>
-                )}
-              </div>
-              {(coaxialFinding.length > 0 || !atFirstU) && (
-                <Button
-                  variant="outline"
-                  onClick={() => void handle.dispatch({ type: "go-to-step", step: "build" })}
-                >
-                  {t(`${P}.check.fix`)}
-                </Button>
-              )}
             </>
           )}
           {measuring && (
@@ -1329,18 +1250,6 @@ export function ConvergingLensScreen() {
               )}
             </>
           )}
-          {(state.step === "question" || state.step === "predict" || state.step === "check") &&
-            next && (
-              <Button
-                disabled={
-                  (state.step === "predict" && !prediction) ||
-                  (state.step === "check" && (coaxialFinding.length > 0 || !atFirstU))
-                }
-                onClick={() => void finishStep()}
-              >
-                {t("lab.steps.continue", { step: stepName(next) })}
-              </Button>
-            )}
         </>
       }
       explanation={

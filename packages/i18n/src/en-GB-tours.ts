@@ -4,18 +4,6 @@
  * the lab registers them then, by importing "@pa/i18n/tours". Copy follows AGENTS.md rule 6.
  */
 export const enGBTours = {
-  "tour.ohms-law.question.meet.title": "Meet the apparatus",
-  "tour.ohms-law.question.meet.text":
-    "Each card shows one part: the cells, the key, R, the two meters, the potentiometer wire, the jockey and the leads. Tap a part on the bench or in the diagram and both light it.",
-  "tour.ohms-law.question.coach.title": "The question",
-  "tour.ohms-law.question.coach.text":
-    "This is what the examiner asks: wire the circuit, read I and V with the jockey off the wire and at five places along it, then plot I against V.",
-  "tour.ohms-law.predict.predict.title": "Say what you expect",
-  "tour.ohms-law.predict.predict.text":
-    "As the jockey moves further from P, more current flows. Choose what you think the voltmeter across the cells will do; you will see if you were right.",
-  "tour.ohms-law.predict.bench.title": "Look closely",
-  "tour.ohms-law.predict.bench.text":
-    "Zoom in on the meters' scales and the terminals with + and −, or with Ctrl and the wheel.",
   "tour.ohms-law.build.shelf.title": "Take what the circuit needs",
   "tour.ohms-law.build.shelf.text":
     "The shelf holds everything in the diagram and a few things it does not. Tap each part you will use; a wrong one goes back with the reason.",
@@ -28,9 +16,6 @@ export const enGBTours = {
   "tour.ohms-law.build.zoom.title": "Zoom in on small terminals",
   "tour.ohms-law.build.zoom.text":
     "The meters' + and − terminals are close together. Zoom in before you join them.",
-  "tour.ohms-law.check.checks.title": "Check the circuit",
-  "tour.ohms-law.check.checks.text":
-    "The circuit is compared with the diagram. If anything is wrong, the terminals to look at are lit and you can go back to wiring.",
   "tour.ohms-law.measure.drill.title": "Practise reading the meters",
   "tour.ohms-law.measure.drill.text":
     "Before your first reading, read a few needles at the readings this bench will give. It is not marked; skip it if you know how.",
@@ -67,30 +52,15 @@ export const enGBTours = {
   "tour.ohms-law.report.report.title": "Your report",
   "tour.ohms-law.report.report.text":
     "Open the report to see everything you did, laid out as WASSCE asks, ready to print or save.",
-  "tour.simple-pendulum.question.meet.title": "Meet the apparatus",
-  "tour.simple-pendulum.question.meet.text":
-    "Choose a part from the chips, on the bench or in the diagram to see its real look, what it is for, how to handle it and its least count. The part you choose lights in both places.",
-  "tour.simple-pendulum.question.coach.title": "Your instructions",
-  "tour.simple-pendulum.question.coach.text":
-    "What to do at each step is here, and Read aloud says it. Continue when you have met the parts.",
-  "tour.simple-pendulum.predict.predict.title": "Make a prediction",
-  "tour.simple-pendulum.predict.predict.text":
-    "Choose what you think happens to the time of one swing when the thread is made longer. There is no wrong guess: your readings will tell you.",
-  "tour.simple-pendulum.predict.bench.title": "Look closely",
-  "tour.simple-pendulum.predict.bench.text":
-    "Zoom in on any part of the apparatus, and drag to look around. 100% shows the whole bench again.",
   "tour.simple-pendulum.build.shelf.title": "Pick from the shelf",
   "tour.simple-pendulum.build.shelf.text":
-    "Choose only what this practical needs. Some things on the shelf are not needed; pick one and the coach says why.",
+    "Choose only what this experiment needs. Some things on the shelf are not needed; pick one and the coach says why.",
   "tour.simple-pendulum.build.tray.title": "Place each part",
   "tour.simple-pendulum.build.tray.text":
     "Take a part from the tray, then choose where it goes on the bench. On Auto the right place is marked.",
   "tour.simple-pendulum.build.zoom.title": "Zoom in for small parts",
   "tour.simple-pendulum.build.zoom.text":
     "Zoom in to see the cork and the clamp's jaws while you place them; 100% shows the whole bench.",
-  "tour.simple-pendulum.check.checks.title": "Check the set-up",
-  "tour.simple-pendulum.check.checks.text":
-    "Each line is something that spoils the result if it is wrong. Put right anything not ticked before you measure.",
   "tour.simple-pendulum.measure.drill.title": "Practise first",
   "tour.simple-pendulum.measure.drill.text":
     "A short drill on reading the stopwatch before your first timing. It comes once.",
@@ -121,18 +91,6 @@ export const enGBTours = {
   "tour.simple-pendulum.report.report.title": "Your report",
   "tour.simple-pendulum.report.report.text":
     "Open the report: it is written from this attempt in the WASSCE format. Edit any section, then download it as PDF or Word.",
-  "tour.converging-lens.question.meet.title": "Meet the apparatus",
-  "tour.converging-lens.question.meet.text":
-    "Choose a part from the chips or on the bench to see its real look, how it comes apart, what it is for and how to handle it. The optical bench, the ray box, the lens and the screen are all you need.",
-  "tour.converging-lens.question.coach.title": "The question",
-  "tour.converging-lens.question.coach.text":
-    "The question and what to do at each step are here; Read aloud says them. Continue when you have met the parts.",
-  "tour.converging-lens.predict.predict.title": "Say what you expect",
-  "tour.converging-lens.predict.predict.text":
-    "As the ray box goes further from the lens, where will the sharp image be? Choose one: your readings will tell you.",
-  "tour.converging-lens.predict.bench.title": "Look closely",
-  "tour.converging-lens.predict.bench.text":
-    "Zoom in on the bench to see the lens, the gauze in its lit window and the scale the holders are read on.",
   "tour.converging-lens.build.shelf.title": "Take what you need",
   "tour.converging-lens.build.shelf.text":
     "Tap each thing the screen method uses. Some things on the shelf are for other experiments; a wrong pick goes back with the reason.",
@@ -151,9 +109,6 @@ export const enGBTours = {
   "tour.converging-lens.build.screen.title": "The screen close up",
   "tour.converging-lens.build.screen.text":
     "This is the card as you see it leaning in. Watch the image move as you set the gauze.",
-  "tour.converging-lens.check.checks.title": "Check the set-up",
-  "tour.converging-lens.check.checks.text":
-    "The lens 20.0 cm from the ray box, and the gauze on the axis. Anything wrong is listed with how to put it right.",
   "tour.converging-lens.measure.next.title": "Your next reading",
   "tour.converging-lens.measure.next.text":
     "The coach names each u the question asks for, and where the lens goes for it.",
@@ -187,18 +142,6 @@ export const enGBTours = {
   "tour.converging-lens.report.report.title": "Your report",
   "tour.converging-lens.report.report.text":
     "Open the report to see everything you did, laid out as WASSCE asks, ready to print or save.",
-  "tour.converging-lens-pins.question.meet.title": "Meet the apparatus",
-  "tour.converging-lens-pins.question.meet.text":
-    "Choose a part from the chips or on the bench to see its real look, how it comes apart, what it is for and how to handle it. Two pins, the lens and the optical bench are all you need.",
-  "tour.converging-lens-pins.question.coach.title": "The question",
-  "tour.converging-lens-pins.question.coach.text":
-    "The question and what to do at each step are here; Read aloud says them. Continue when you have met the parts.",
-  "tour.converging-lens-pins.predict.predict.title": "Say what you expect",
-  "tour.converging-lens-pins.predict.predict.text":
-    "As the object pin goes further from the lens, where will the search pin show no parallax? Choose one: your readings will tell you.",
-  "tour.converging-lens-pins.predict.bench.title": "Look closely",
-  "tour.converging-lens-pins.predict.bench.text":
-    "Zoom in to see the two pins in their corks, their points level with the lens's centre.",
   "tour.converging-lens-pins.build.shelf.title": "Take what you need",
   "tour.converging-lens-pins.build.shelf.text":
     "Tap each thing the two-pin method uses. The screen and the ray box are for the other method; a wrong pick goes back with the reason.",
@@ -217,9 +160,6 @@ export const enGBTours = {
   "tour.converging-lens-pins.build.view.title": "Through the lens",
   "tour.converging-lens-pins.build.view.text":
     "This is what you see through the lens from the left, the middle and the right of your head's travel.",
-  "tour.converging-lens-pins.check.checks.title": "Check the set-up",
-  "tour.converging-lens-pins.check.checks.text":
-    "The lens 20.0 cm from the object pin, and both tips level. Anything wrong is listed with how to put it right.",
   "tour.converging-lens-pins.measure.next.title": "Your next reading",
   "tour.converging-lens-pins.measure.next.text":
     "The coach names each x the question asks for, and where the lens goes for it.",
@@ -259,18 +199,6 @@ export const enGBTours = {
   "tour.converging-lens-pins.measure.drill.title": "Practise reading the scale",
   "tour.converging-lens-pins.measure.drill.text":
     "Before your first reading, read the scale under a holder’s index point at the places your holders will stand. Look straight down: from the side the point seems to move.",
-  "tour.method-of-mixtures.question.meet.title": "Meet the apparatus",
-  "tour.method-of-mixtures.question.meet.text":
-    "Choose a part from the chips or on the bench to see its real look, how it comes apart, what it is for and how to handle it.",
-  "tour.method-of-mixtures.question.coach.title": "The question",
-  "tour.method-of-mixtures.question.coach.text":
-    "The question and what to do at each step are here; Read aloud says them. Continue when you have met the parts.",
-  "tour.method-of-mixtures.predict.predict.title": "Say what you expect",
-  "tour.method-of-mixtures.predict.predict.text":
-    "As the cold water's volume V grows, what happens to the rise T? Choose one: your readings will tell you.",
-  "tour.method-of-mixtures.predict.bench.title": "Look closely",
-  "tour.method-of-mixtures.predict.bench.text":
-    "Zoom in on the calorimeter, its lid, the thermometer and the stirrer.",
   "tour.method-of-mixtures.build.shelf.title": "Take what you need",
   "tour.method-of-mixtures.build.shelf.text":
     "Tap each thing this experiment uses. Some things on the shelf are for other experiments; a wrong pick goes back with the reason.",
@@ -283,9 +211,6 @@ export const enGBTours = {
   "tour.method-of-mixtures.build.thermometer.title": "The thermometer close up",
   "tour.method-of-mixtures.build.thermometer.text":
     "Read it with your eye level with the top of the mercury, to 0.1 °C.",
-  "tour.method-of-mixtures.check.checks.title": "Check the set-up",
-  "tour.method-of-mixtures.check.checks.text":
-    "The cold water, the hot water and the lid. Anything wrong is listed with how to put it right.",
   "tour.method-of-mixtures.measure.next.title": "Your next step",
   "tour.method-of-mixtures.measure.next.text":
     "The coach names each step of the run: lid, stir, heat, pour, wait, read, empty.",
@@ -315,18 +240,6 @@ export const enGBTours = {
   "tour.method-of-mixtures.report.report.title": "Your report",
   "tour.method-of-mixtures.report.report.text":
     "Open the report to see everything you did, laid out as WASSCE asks, ready to print or save.",
-  "tour.method-of-mixtures-solid.question.meet.title": "Meet the apparatus",
-  "tour.method-of-mixtures-solid.question.meet.text":
-    "Choose a part from the chips or on the bench to see its real look, how it comes apart, what it is for and how to handle it.",
-  "tour.method-of-mixtures-solid.question.coach.title": "The question",
-  "tour.method-of-mixtures-solid.question.coach.text":
-    "The question and what to do at each step are here; Read aloud says them. Continue when you have met the parts.",
-  "tour.method-of-mixtures-solid.predict.predict.title": "Say what you expect",
-  "tour.method-of-mixtures-solid.predict.predict.text":
-    "When the hot metal goes into the water, which changes temperature more? Choose one: your readings will tell you.",
-  "tour.method-of-mixtures-solid.predict.bench.title": "Look closely",
-  "tour.method-of-mixtures-solid.predict.bench.text":
-    "Zoom in on the block in the boiling water, the balance and the calorimeter.",
   "tour.method-of-mixtures-solid.build.shelf.title": "Take what you need",
   "tour.method-of-mixtures-solid.build.shelf.text":
     "Tap each thing this experiment uses. Some things on the shelf are for other experiments; a wrong pick goes back with the reason.",
@@ -339,9 +252,6 @@ export const enGBTours = {
   "tour.method-of-mixtures-solid.build.thermometer.title": "The thermometer close up",
   "tour.method-of-mixtures-solid.build.thermometer.text":
     "Read it with your eye level with the top of the mercury, to 0.1 °C.",
-  "tour.method-of-mixtures-solid.check.checks.title": "Check the set-up",
-  "tour.method-of-mixtures-solid.check.checks.text":
-    "Every mass weighed and the lid on. Anything missing is listed.",
   "tour.method-of-mixtures-solid.measure.next.title": "Your next step",
   "tour.method-of-mixtures-solid.measure.next.text":
     "The coach names each step: lift, shake, lower gently, then read every minute.",

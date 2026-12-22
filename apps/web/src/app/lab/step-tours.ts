@@ -15,20 +15,11 @@ const STEPS_NAV = (): string => `nav[aria-label="${t("lab.steps.label")}"]`;
 
 const TOURS: Record<string, Stops> = {
   "simple-pendulum": {
-    question: [
-      { stop: "meet", target: '[data-tour="meet"]' },
-      { stop: "coach", target: '[data-tour="coach"]' },
-    ],
-    predict: [
-      { stop: "predict", target: '[data-tour="predict"]' },
-      { stop: "bench", target: "[data-viewport-controls]" },
-    ],
     build: [
       { stop: "shelf", target: '[data-tour="shelf"]' },
       { stop: "tray", target: '[data-tour="tray"]' },
       { stop: "zoom", target: "[data-viewport-controls]" },
     ],
-    check: [{ stop: "checks", target: '[data-tour="checks"]' }],
     measure: [
       { stop: "drill", target: '[data-tour="drill"]' },
       { stop: "next", target: "[data-next-reading]" },
@@ -43,21 +34,12 @@ const TOURS: Record<string, Stops> = {
     report: [{ stop: "report", target: '[data-tour="report"]' }],
   },
   "ohms-law": {
-    question: [
-      { stop: "meet", target: '[data-tour="meet"]' },
-      { stop: "coach", target: '[data-tour="coach"]' },
-    ],
-    predict: [
-      { stop: "predict", target: '[data-tour="predict"]' },
-      { stop: "bench", target: "[data-viewport-controls]" },
-    ],
     build: [
       { stop: "shelf", target: '[data-tour="shelf"]' },
       { stop: "wiring", target: '[data-tour="bench"]' },
       { stop: "leads", target: '[data-tour="leads"]' },
       { stop: "zoom", target: "[data-viewport-controls]" },
     ],
-    check: [{ stop: "checks", target: '[data-tour="checks"]' }],
     measure: [
       { stop: "drill", target: '[data-tour="drill"]' },
       { stop: "next", target: "[data-next-reading]" },
@@ -74,14 +56,6 @@ const TOURS: Record<string, Stops> = {
     report: [{ stop: "report", target: '[data-tour="report"]' }],
   },
   "converging-lens": {
-    question: [
-      { stop: "meet", target: '[data-tour="meet"]' },
-      { stop: "coach", target: '[data-tour="coach"]' },
-    ],
-    predict: [
-      { stop: "predict", target: '[data-tour="predict"]' },
-      { stop: "bench", target: "[data-viewport-controls]" },
-    ],
     build: [
       { stop: "shelf", target: '[data-tour="shelf"]' },
       { stop: "next", target: "[data-next-step]" },
@@ -90,7 +64,6 @@ const TOURS: Record<string, Stops> = {
       { stop: "gauze", target: '[data-tour="gauze"]' },
       { stop: "screen", target: "[data-close-up]" },
     ],
-    check: [{ stop: "checks", target: '[data-tour="checks"]' }],
     measure: [
       { stop: "drill", target: '[data-tour="drill"]' },
       { stop: "next", target: "[data-next-reading]" },
@@ -107,14 +80,6 @@ const TOURS: Record<string, Stops> = {
     report: [{ stop: "report", target: '[data-tour="report"]' }],
   },
   "converging-lens-pins": {
-    question: [
-      { stop: "meet", target: '[data-tour="meet"]' },
-      { stop: "coach", target: '[data-tour="coach"]' },
-    ],
-    predict: [
-      { stop: "predict", target: '[data-tour="predict"]' },
-      { stop: "bench", target: "[data-viewport-controls]" },
-    ],
     build: [
       { stop: "shelf", target: '[data-tour="shelf"]' },
       { stop: "next", target: "[data-next-step]" },
@@ -123,7 +88,6 @@ const TOURS: Record<string, Stops> = {
       { stop: "tips", target: '[data-tour="tips"]' },
       { stop: "view", target: "[data-close-up]" },
     ],
-    check: [{ stop: "checks", target: '[data-tour="checks"]' }],
     measure: [
       { stop: "drill", target: '[data-tour="drill"]' },
       { stop: "next", target: "[data-next-reading]" },
@@ -140,21 +104,12 @@ const TOURS: Record<string, Stops> = {
     report: [{ stop: "report", target: '[data-tour="report"]' }],
   },
   "method-of-mixtures": {
-    question: [
-      { stop: "meet", target: '[data-tour="meet"]' },
-      { stop: "coach", target: '[data-tour="coach"]' },
-    ],
-    predict: [
-      { stop: "predict", target: '[data-tour="predict"]' },
-      { stop: "bench", target: "[data-viewport-controls]" },
-    ],
     build: [
       { stop: "shelf", target: '[data-tour="shelf"]' },
       { stop: "next", target: "[data-next-step]" },
       { stop: "cylinder", target: '[data-tour="cylinder"]' },
       { stop: "thermometer", target: '[data-close-up="thermometer"]' },
     ],
-    check: [{ stop: "checks", target: '[data-tour="checks"]' }],
     measure: [
       { stop: "next", target: "[data-next-reading]" },
       { stop: "pour", target: '[data-tour="pour"]' },
@@ -169,21 +124,12 @@ const TOURS: Record<string, Stops> = {
     report: [{ stop: "report", target: '[data-tour="report"]' }],
   },
   "method-of-mixtures-solid": {
-    question: [
-      { stop: "meet", target: '[data-tour="meet"]' },
-      { stop: "coach", target: '[data-tour="coach"]' },
-    ],
-    predict: [
-      { stop: "predict", target: '[data-tour="predict"]' },
-      { stop: "bench", target: "[data-viewport-controls]" },
-    ],
     build: [
       { stop: "shelf", target: '[data-tour="shelf"]' },
       { stop: "next", target: "[data-next-step]" },
       { stop: "balance", target: '[data-tour="balance"]' },
       { stop: "thermometer", target: '[data-close-up="thermometer"]' },
     ],
-    check: [{ stop: "checks", target: '[data-tour="checks"]' }],
     measure: [
       { stop: "next", target: "[data-next-reading]" },
       { stop: "move", target: '[data-tour="move"]' },

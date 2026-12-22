@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
 
-import { BUILD_ORDER, LAB, put, pastIntro, pastCheck } from "./walk";
+import { BUILD_ORDER, LAB, put, pastIntro, onToMeasure } from "./walk";
 
 test.describe.configure({ timeout: 90_000 });
 
@@ -11,7 +11,7 @@ test.describe.configure({ timeout: 90_000 });
 async function installed(page: Page) {
   await page.goto(LAB);
   await pastIntro(page);
-  await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
+  await expect(page.getByText("Step 2 of 8 · Build")).toBeVisible();
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
@@ -28,7 +28,7 @@ test("after one visit, the lab, the notebook, the report and the sheets open wit
   await context.setOffline(true);
 
   await page.reload();
-  await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
+  await expect(page.getByText("Step 2 of 8 · Build")).toBeVisible();
   await expect(
     page.getByRole("status").filter({ hasText: "Offline. Your work is saved on this device." }),
   ).toBeVisible();
@@ -36,8 +36,8 @@ test("after one visit, the lab, the notebook, the report and the sheets open wit
   // The lab works: build the bench, and the work is kept.
   for (const [part, slot] of BUILD_ORDER) await put(page, part, slot);
   await page.getByRole("button", { name: "Finish building" }).click();
-  await pastCheck(page);
-  await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
+  await onToMeasure(page);
+  await expect(page.getByText("Step 3 of 8 · Measure")).toBeVisible();
 
   for (const [path, heading] of [
     ["notebook", "Notebook"],
@@ -63,7 +63,7 @@ test("after one visit, the lab, the notebook, the report and the sheets open wit
   // Back online, the work is still there.
   await context.setOffline(false);
   await page.goto(LAB);
-  await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
+  await expect(page.getByText("Step 3 of 8 · Measure")).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "Offline." })).toHaveCount(0);
 });
 
@@ -86,7 +86,7 @@ test("with no connection, the experiment shelf opens another lab from this devic
   await expect(
     page.getByRole("heading", { level: 1, name: "The method of mixtures" }),
   ).toBeVisible();
-  await expect(page.getByText("Step 1 of 10 · Question")).toBeVisible();
+  await expect(page.getByText("Step 1 of 8 · Introduction")).toBeVisible();
 });
 
 test("the app installs: a manifest that opens on the lab, and PNG icons at 192 and 512 px", async ({

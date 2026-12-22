@@ -71,19 +71,15 @@ describe("a goal's tick", () => {
   };
   const at = (step: Step): NewEvent[] => [
     { kind: "step.complete", data: { step } },
-    ...(step === "check" ? [{ kind: "step.go-to", data: { step: "measure" } }] : []),
+    ...(step === "build" ? [{ kind: "step.go-to", data: { step: "measure" } }] : []),
   ];
   const go = (step: Step): NewEvent => ({ kind: "step.go-to", data: { step } });
   // To Measure, by finishing and leaving each step before it.
   const toMeasure: NewEvent[] = [
-    ...at("question"),
-    go("predict"),
-    ...at("predict"),
+    ...at("introduction"),
     go("build"),
     lessonStep("build"),
     ...at("build"),
-    go("check"),
-    ...at("check"),
   ];
   const hint: NewEvent = {
     kind: "coach.hint",

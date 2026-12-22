@@ -19,6 +19,7 @@
     "./what-if": "./src/what-if.ts",
     "./fix": "./src/fix.ts",
     "./revision": "./src/revision.ts",
+    "./introduction/*": "./src/introduction/*.ts",
     "./lab-room": "./src/lab-room.ts",
     "./live": "./src/live.ts",
     "./lesson": "./src/lesson.ts",

@@ -1,4 +1,4 @@
-// Right and wrong on the bench, Tricky steps and step times (bench-labels.ts) for the converging
+// Right and wrong on the bench and the Tricky steps (bench-labels.ts) for the converging
 // lens with two pins, in their own module: its lab imports them by path and loads them after the
 // bench.
 import {
@@ -40,16 +40,4 @@ export const PINS_LABELS: BenchLabels = {
     ],
   },
   tricky: ["measure", "analyse"],
-  minutes: {
-    question: 1,
-    predict: 1,
-    build: 3,
-    check: 1,
-    measure: 10,
-    tabulate: 3,
-    plot: 6,
-    analyse: 5,
-    conclude: 1,
-    report: 4,
-  },
 };

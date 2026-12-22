@@ -71,10 +71,7 @@ export const ScenarioBar = lazyPanel(
   false,
 );
 
-// The steps before Build has begun: the part cards and the apparatus shelf, with their art.
-export const MeetApparatus = lazyPanel(() =>
-  import("./meet-apparatus").then((m) => m.MeetApparatus),
-);
+// The apparatus shelf at the start of Build, with its art.
 export const ApparatusShelf = lazyPanel(() =>
   import("./apparatus-shelf").then((m) => m.ApparatusShelf),
 );
@@ -93,8 +90,7 @@ export const ReadingsTable = lazyPanel(
   false,
 );
 
-// The bench and the parts tray: from Predict on, not on the first screen (Question), so they load
-// when a step first shows the bench, keeping the lab inside its JavaScript budget.
+// The bench and the parts tray load when a step first shows them, keeping the lab inside its JavaScript budget.
 export const BenchStage = lazyPanel(() => import("./bench-stage").then((m) => m.BenchStage));
 export const PartsTray = lazyPanel(() => import("./bench-stage").then((m) => m.PartsTray), false);
 

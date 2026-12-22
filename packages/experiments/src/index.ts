@@ -557,7 +557,7 @@ export {
   SCENARIO_EVENT,
   scenarioFor,
   scenarioOf,
-  throughCheck,
+  throughBuild,
 } from "./what-if-scenario";
 export type { Scenario } from "./what-if-scenario";
 export { liveReadings, liveShown } from "./live-tiles";

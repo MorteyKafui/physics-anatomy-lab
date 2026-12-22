@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
 import { DIAGRAM, serious, wire } from "./ohms-walk";
-import { closeWindow, openSettings, settings } from "./room";
+import { closeWindow, openSettings, settings, throughIntroduction } from "./room";
 
 test.describe.configure({ timeout: 90_000 });
 
@@ -53,9 +53,7 @@ test("a circuit wired and handed in early is marked against the Ohm's law rubric
   page,
 }) => {
   await startExam(page);
-  await page.getByRole("button", { name: "Continue to Predict" }).click();
-  await page.getByRole("button", { name: "It falls" }).click();
-  await page.getByRole("button", { name: "Continue to Build" }).click();
+  await throughIntroduction(page);
   await wire(page, DIAGRAM);
 
   await page.getByRole("button", { name: "Hand in" }).click();

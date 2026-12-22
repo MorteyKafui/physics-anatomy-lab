@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
 import { serious } from "./ohms-walk";
-import { closeWindow, openSettings, settings } from "./room";
+import { closeWindow, openSettings, settings, throughIntroduction } from "./room";
 
 test.describe.configure({ timeout: 90_000 });
 
@@ -52,9 +52,7 @@ test("a bench set up and handed in early is marked against the lens rubric, with
   page,
 }) => {
   await startExam(page);
-  await page.getByRole("button", { name: "Continue to Predict" }).click();
-  await page.getByRole("button", { name: "It moves closer to the lens" }).click();
-  await page.getByRole("button", { name: "Continue to Build" }).click();
+  await throughIntroduction(page);
 
   await page.getByRole("button", { name: "Hand in" }).click();
   await page

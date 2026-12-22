@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
 import { serious } from "./ohms-walk";
-import { closeWindow, openSettings, settings } from "./room";
+import { closeWindow, openSettings, settings, throughIntroduction } from "./room";
 
 test.describe.configure({ timeout: 90_000 });
 
@@ -62,9 +62,7 @@ test("a bench handed in early is marked against the hot-solid rubric, with part 
   page,
 }) => {
   await startExam(page);
-  await page.getByRole("button", { name: "Continue to Predict" }).click();
-  await page.getByRole("button", { name: "The solid's temperature falls more" }).click();
-  await page.getByRole("button", { name: "Continue to Build" }).click();
+  await throughIntroduction(page);
   await handIn(page);
 
   await expect(page).toHaveURL(EXAM);

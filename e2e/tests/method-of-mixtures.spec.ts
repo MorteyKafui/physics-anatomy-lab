@@ -4,7 +4,7 @@ import { WEB } from "../playwright.config";
 import { finish } from "./finish";
 import { pickApparatus, skipDrill } from "./mixtures-walk";
 import { serious } from "./ohms-walk";
-import { setHelp, setSwitch } from "./room";
+import { setHelp, setSwitch, throughIntroduction } from "./room";
 
 /*
  * The method of mixtures: the approved board "The method of mixtures: reading the
@@ -15,16 +15,11 @@ import { setHelp, setSwitch } from "./room";
 const MIXTURES = `${WEB}/lab/method-of-mixtures`;
 const coach = (page: Page) => page.getByRole("complementary", { name: "Coach" });
 
-/** Through the question and the prediction to the bench. */
+/** Through the Introduction to the bench. */
 async function toBuild(page: Page) {
   await page.clock.install();
   await page.goto(MIXTURES);
-  await expect(page.getByText("Step 1 of 10 · Question")).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Predict" }).click();
-  await page.getByRole("button", { name: "It gets smaller" }).click();
-  await expect(page.getByText("You said: It gets smaller. Measure and see.")).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Build" }).click();
-  await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
+  await throughIntroduction(page);
   await pickApparatus(page, "water");
 }
 
@@ -53,8 +48,7 @@ test("before the first reading, a drill reads the thermometer with the eye level
   await fill(page);
   await page.getByRole("button", { name: "Put the lid on" }).first().click();
   await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
-  await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
+  await expect(page.getByText("Step 3 of 8 · Measure")).toBeVisible();
   const drill = page.locator("[data-skill-drill]");
   await expect(
     drill.getByRole("heading", { name: "Read the thermometer without parallax" }),
@@ -80,11 +74,9 @@ test("the student measures the water, the check passes, and the thermometer rise
   await toBuild(page);
   await fill(page);
   await page.getByRole("button", { name: "Put the lid on" }).first().click();
-  await page.getByRole("button", { name: "Finish building" }).click();
-  await expect(page.getByText("Step 4 of 10 · Check")).toBeVisible();
   await expect(page.getByText(/The calorimeter holds 40 cm³ of cold water/)).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
-  await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
+  await page.getByRole("button", { name: "Finish building" }).click();
+  await expect(page.getByText("Step 3 of 8 · Measure")).toBeVisible();
   await skipDrill(page);
 
   // Stir, heat and pour at once; then watch.
@@ -134,7 +126,6 @@ test("not stirred, the hot water stays on top and the coach says what it costs",
   await fill(page);
   await page.getByRole("button", { name: "Put the lid on" }).first().click();
   await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
   await skipDrill(page);
   await page.getByRole("button", { name: "Heat the beaker to 65 °C" }).click();
   await pour(page);
@@ -161,7 +152,6 @@ test("the mixtures bench has no serious accessibility issues, building and measu
   // The lid's toggle, pressed and still enabled, keeps its contrast.
   expect(await serious(page)).toEqual([]);
   await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
   await skipDrill(page);
   await page.getByRole("button", { name: "Stir", exact: true }).click();
   await page.getByRole("button", { name: "Heat the beaker to 65 °C" }).click();
@@ -186,7 +176,6 @@ async function measureAll(page: Page, volumes: number[]) {
   await fill(page);
   await page.getByRole("button", { name: "Put the lid on" }).first().click();
   await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
   await skipDrill(page);
   await page.getByRole("button", { name: "Stir", exact: true }).click();
   // The cylinder reads 50 cm³ after the first hot water.
@@ -205,13 +194,13 @@ async function measureAll(page: Page, volumes: number[]) {
     await page.getByRole("button", { name: "Take this reading" }).click();
     await expect(page.locator("aside ol li").last()).toContainText(`V = ${v} cm³`);
   }
-  await finish(page, "Finish measuring", "Step 6 of 10 · Tabulate");
+  await finish(page, "Finish measuring", "Step 4 of 8 · Tabulate");
   // With nothing in the table yet there is nothing to finish: it would leave no graph.
   await expect(page.getByRole("button", { name: "Finish tabulating" })).toBeDisabled();
   await expect(page.getByText("Put your readings in the table first")).toBeVisible();
   await page.getByRole("button", { name: "Standard" }).click();
   await page.getByRole("button", { name: "Fill in my readings" }).click();
-  await finish(page, "Finish tabulating", "Step 7 of 10 · Plot");
+  await finish(page, "Finish tabulating", "Step 5 of 8 · Plot");
 }
 
 test("at Auto the whole mixtures lab runs: four mixtures, the table, V against 1/T, and W", async ({
@@ -220,7 +209,7 @@ test("at Auto the whole mixtures lab runs: four mixtures, the table, V against 1
   test.skip(info.project.name === "phone", "The help level is set on desktop");
   test.setTimeout(180_000);
   await measureAll(page, [40, 50, 60, 70]);
-  await finish(page, "Finish plotting", "Step 8 of 10 · Analyse");
+  await finish(page, "Finish plotting", "Step 6 of 8 · Analyse");
 
   // Read to 0.1 °C at the highest, the line meets the V axis about 54 cm³ below zero, so W is 3 to
   // 6 cm³ (4.6 cm³ for the 50 g copper calorimeter). The exact numbers are checked against the
@@ -234,11 +223,11 @@ test("at Auto the whole mixtures lab runs: four mixtures, the table, V against 1
   expect(intercept).toBeLessThan(-52);
   expect(W).toBeCloseTo(-intercept - 50, 1);
   await expect(page.locator('[data-answer="W"]')).toContainText("cm³");
-  await finish(page, "Finish analysing", "Step 9 of 10 · Conclude");
+  await finish(page, "Finish analysing", "Step 7 of 8 · Conclude");
 
   await expect(page.getByText(/The water equivalent of the calorimeter is/)).toBeVisible();
   await page.getByRole("button", { name: "Continue to Report" }).click();
-  await expect(page.getByText("Step 10 of 10 · Report")).toBeVisible();
+  await expect(page.getByText("Step 8 of 8 · Report")).toBeVisible();
 
   // Step 10: the report, written from this run.
   await page.getByRole("link", { name: "Open your report" }).click();
@@ -275,7 +264,7 @@ test("plotting V against T is caught, and the analysis asks for V against 1/T", 
   ).toBeVisible();
   await page.getByRole("button", { name: "Finish plotting" }).click();
   await page.getByRole("button", { name: "Finish plotting" }).click();
-  await expect(page.getByText("Step 8 of 10 · Analyse")).toBeVisible();
+  await expect(page.getByText("Step 6 of 8 · Analyse")).toBeVisible();
   await expect(page.getByText(/Your graph is V against T/)).toBeVisible();
 });
 
@@ -301,7 +290,7 @@ test("with the uncertainty layer on, the table, graph, W and the report carry un
   await expect(page.locator('[data-graph="error-bars"]')).toHaveCount(1);
   await page.getByLabel("Draw the steepest and least steep lines through the error bars").check();
   await expect(page.locator('[data-graph="worst-lines"] line')).toHaveCount(2);
-  await finish(page, "Finish plotting", "Step 8 of 10 · Analyse");
+  await finish(page, "Finish plotting", "Step 6 of 8 · Analyse");
 
   await expect(page.getByText(/^Least squares: the slope ± /)).toBeVisible();
   await page.getByLabel("W, your value").fill("4.6");

@@ -37,7 +37,7 @@ test("the experiment's name opens the shelf: every experiment, its picture, and 
     await expect(cards(page).nth(i).locator("svg .iso, svg.iso").first()).toBeAttached();
   }
   await expect(cards(page).first()).toHaveAttribute("aria-current", "page");
-  await expect(cards(page).first()).toContainText("Step 3 of 10 · Build");
+  await expect(cards(page).first()).toContainText("Step 2 of 8 · Build");
   await expect(cards(page).nth(1)).toContainText("Not started");
   expect(await serious(page)).toEqual([]);
 });
@@ -58,7 +58,7 @@ test("the shelf is searched and filtered by topic, and opens the lab that is cho
   await expect(cards(page)).toHaveCount(1);
   await cards(page).first().click();
   await expect(page).toHaveURL(`${WEB}/lab/ohms-law`);
-  await expect(page.getByText("Step 1 of 10 · Question")).toBeVisible();
+  await expect(page.getByText("Step 1 of 8 · Introduction")).toBeVisible();
 });
 
 test("the settings open from the cog, work from the keyboard, and give the focus back", async ({
@@ -106,7 +106,7 @@ test("with no clipboard, Share shows the link in a field, selected", async ({ pa
   ).toBe(LAB.length);
 });
 
-test("no lab mentions a step that is not built, and all ten steps are in the bar", async ({
+test("no lab mentions a step that is not built, and all eight steps are in the bar", async ({
   page,
 }) => {
   for (const [id] of EXPERIMENTS) {
@@ -117,8 +117,8 @@ test("no lab mentions a step that is not built, and all ten steps are in the bar
   }
   await page.goto(LAB);
   const bar = page.getByRole("navigation", { name: "Stages" });
-  const names = "Question Predict Build Check Measure Tabulate Plot Analyse Conclude Report";
-  await expect(bar.getByRole("button")).toHaveCount(10);
+  const names = "Introduction Build Measure Tabulate Plot Analyse Conclude Report";
+  await expect(bar.getByRole("button")).toHaveCount(8);
   for (const [i, name] of names.split(" ").entries())
     await expect(bar.getByRole("button").nth(i)).toHaveAccessibleName(
       `${String(i + 1).padStart(2, "0")} ${name}`,

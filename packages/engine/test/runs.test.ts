@@ -39,7 +39,7 @@ describe("redoing a run from a step", () => {
   test("keeps everything before the run first reached the step, and marks where it came from", async () => {
     const store = createMemoryStore(testOptions("tablet"));
     const first = await walk(store, [
-      ...through(["predict", "build", "check", "measure"]),
+      ...through(["build", "measure"]),
       { type: "record-reading", id: "r1", data: { t: 34.1, count: 20, countedFromOne: true } },
       ...through(["tabulate"]),
     ]);
@@ -57,7 +57,7 @@ describe("redoing a run from a step", () => {
     const again = await store.events(second.id);
     const state = replay(coachProjection, second, again);
     expect(state.step).toBe("measure");
-    expect(state.completed).toEqual(["question", "predict", "build", "check"]);
+    expect(state.completed).toEqual(["introduction", "build"]);
     expect(state.readings).toEqual([]);
     expect(replay(runProjection, second, again)).toEqual({ from: "measure", of: first.id });
     // The first run is untouched.
@@ -67,11 +67,11 @@ describe("redoing a run from a step", () => {
 
   test("from Question keeps nothing; a step never reached cannot be redone from", async () => {
     const store = createMemoryStore(testOptions("phone"));
-    const first = await walk(store, through(["predict", "build"]));
+    const first = await walk(store, through(["build"]));
     const events = await store.events(first.id);
-    expect(eventsBeforeStep(events, "question")).toEqual([]);
-    expect(redoEvents(events, "question", first.id)).toEqual([
-      { kind: "run.start", data: { from: "question", of: first.id } },
+    expect(eventsBeforeStep(events, "introduction")).toEqual([]);
+    expect(redoEvents(events, "introduction", first.id)).toEqual([
+      { kind: "run.start", data: { from: "introduction", of: first.id } },
     ]);
     expect(eventsBeforeStep(events, "measure")).toBeUndefined();
     expect(redoEvents(events, "measure", first.id)).toBeUndefined();

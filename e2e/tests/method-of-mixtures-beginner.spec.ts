@@ -8,22 +8,21 @@ import { expectWholeBench } from "./room";
 
 /**
  * The bar for the lab (docs/planning/lab-overhaul-plan.md), for both method of mixtures
- * experiments: someone who knows no physics finishes the experiment on Auto, Question to Report,
+ * experiments: someone who knows no physics finishes the experiment on Auto, Introduction to Report,
  * using only what the coach shows them.
  *
  * So these runs never name a volume, a mass or a temperature. At every turn they do only what the
  * screen points to: the shelf tile or button the coach lights (marked as the current step), "Fix
  * it for me" when the coach offers it, and the step's own button to go on; while the coach says
- * to wait, they wait (the page's clock is driven by the test, so a minute takes no time). A
- * beginner who guesses at Predict guesses the first answer. On the way each makes the mistake
+ * to wait, they wait (the page's clock is driven by the test, so a minute takes no time). On the way each makes the mistake
  * beginners make most, reading the thermometer too soon, and the coach marks it at once.
  */
 
 test.describe.configure({ timeout: 300_000 });
 
 const GO_ON = [
-  "Next part",
-  "Got it: on to Predict",
+  "Next",
+  "Start building",
   "Start setting up",
   "Standard",
   "Fill in my readings",
@@ -31,15 +30,11 @@ const GO_ON = [
   "Carry on as it is",
   /^Continue to /,
   /^Finish (building|measuring|tabulating|plotting|analysing)$/,
-  // Check found something: the coach sends the beginner back to put it right.
-  "Back to the bench",
 ];
 const ONCE = new Set(["Standard", "Fill in my readings"]);
 const STEP_NAMES = [
-  "Question",
-  "Predict",
+  "Introduction",
   "Build",
-  "Check",
   "Measure",
   "Tabulate",
   "Plot",
@@ -48,11 +43,7 @@ const STEP_NAMES = [
   "Report",
 ];
 
-async function beginnerRun(
-  page: Page,
-  url: string,
-  { guess, mistake }: { guess: string; mistake: string },
-) {
+async function beginnerRun(page: Page, url: string, { mistake }: { mistake: string }) {
   await page.clock.install();
   await page.goto(url);
   const notNow = page.getByRole("region", { name: "A tour of the lab" }).getByRole("button", {
@@ -71,7 +62,7 @@ async function beginnerRun(
   for (let turn = 0; turn < 1500 && !(await report.isVisible()); turn++) {
     const label =
       (await page
-        .getByText(/^Step \d+ of 10 · /)
+        .getByText(/^Step \d+ of 8 · /)
         .first()
         .textContent()) ?? "";
     if (label !== stepNow) {
@@ -103,16 +94,10 @@ async function beginnerRun(
 
     const fix = page.getByRole("button", { name: "Fix it for me" });
     const lit = page.locator('button[aria-current="step"]:not(nav button)');
-    const predict = page.getByRole("button", { name: guess });
     const action = await firstVisible([fix, lit]);
     if (action) {
       waited = 0;
       await action.click();
-    } else if (
-      (await predict.isVisible()) &&
-      (await page.getByRole("button", { name: "Continue to Build" }).isDisabled())
-    ) {
-      await predict.click();
     } else if (label.endsWith("Measure") && /Watch|wait/i.test(note)) {
       // The coach says to wait: the mixture's time moves on.
       waited = 0;
@@ -140,7 +125,7 @@ async function beginnerRun(
 
   expect(madeMistake).toBe(true);
   await expect(report).toBeVisible();
-  await expect(page.getByText("Step 10 of 10 · Report").first()).toBeVisible();
+  await expect(page.getByText("Step 8 of 8 · Report").first()).toBeVisible();
   for (const name of STEP_NAMES)
     await expect(
       page.getByRole("button", { name: new RegExp(`^\\d+ ${name}( Done)?$`) }).first(),
@@ -201,7 +186,6 @@ test("a beginner on Auto mixes hot and cold water and reports W using only the c
   page,
 }) => {
   await beginnerRun(page, `${WEB}/lab/method-of-mixtures`, {
-    guess: "It gets larger",
     mistake: "The thermometer is still rising",
   });
 });
@@ -210,7 +194,6 @@ test("a beginner on Auto drops in the hot solid and reports c using only the coa
   page,
 }) => {
   await beginnerRun(page, `${WEB}/lab/method-of-mixtures-solid`, {
-    guess: "The solid's temperature falls more",
     mistake: "The reading has not fallen yet",
   });
 });

@@ -1,6 +1,6 @@
 import type { Finding } from "@pa/analysis";
 import {
-  STEPS,
+  asStep,
   type Attempt,
   type Json,
   type LabEvent,
@@ -98,8 +98,8 @@ export function lessonProgress(
     if (e.kind === "table.start") tabulated = true;
     if (e.kind !== LESSON_STEP) continue;
     const d = (e.data ?? {}) as Record<string, Json>;
-    if (typeof d.step !== "string" || !(STEPS as readonly string[]).includes(d.step)) continue;
-    const step = d.step as Step;
+    const step = asStep(d.step);
+    if (!step) continue;
     open.set(
       step,
       (Array.isArray(d.open) ? d.open : []).flatMap((o) => {

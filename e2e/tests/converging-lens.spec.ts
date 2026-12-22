@@ -31,9 +31,8 @@ async function toMeasure(page: Page) {
   await pickApparatus(page, "screen");
   await centreGauze(page);
   await page.getByRole("button", { name: "Finish building" }).click();
-  await expect(page.getByText("Step 4 of 10 · Check")).toBeVisible();
   await continueToMeasure(page);
-  await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
+  await expect(page.getByText("Step 3 of 8 · Measure")).toBeVisible();
 }
 
 /** A reading at u: the lens put at 10.0 + u cm, the screen where the coach says it is sharp. */
@@ -62,11 +61,10 @@ test("the student sets up the bench, the check passes, and the screen finds the 
     page.getByRole("status").filter({ hasText: "The gauze and the lens are not on one axis" }),
   ).toBeVisible();
   await centreGauze(page);
-  await page.getByRole("button", { name: "Finish building" }).click();
-  await expect(page.getByText("Step 4 of 10 · Check")).toBeVisible();
   await expect(page.getByText(/The gauze, the lens and the screen are on one axis/)).toBeVisible();
+  await page.getByRole("button", { name: "Finish building" }).click();
   await continueToMeasure(page);
-  await expect(page.getByText("Step 5 of 10 · Measure")).toBeVisible();
+  await expect(page.getByText("Step 3 of 8 · Measure")).toBeVisible();
 
   // Short of the image the screen shows it blurred; where the coach says, sharp.
   await expect(page.getByRole("img", { name: /the image is blurred/ })).toBeVisible();
@@ -82,7 +80,7 @@ test("the student sets up the bench, the check passes, and the screen finds the 
   await expect(readingRows(page)).toHaveCount(1);
   await expect(readingRows(page).first()).toContainText("20.0");
   await page.getByRole("button", { name: "Finish measuring" }).click();
-  await expect(page.getByText("Step 6 of 10 · Tabulate")).toBeVisible();
+  await expect(page.getByText("Step 4 of 8 · Tabulate")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Tabulate your readings" })).toBeVisible();
 });
 
@@ -112,17 +110,17 @@ test("at Auto the whole lab runs: five readings, the table, 1/v against 1/u, and
   // The ray box stays at 10.0 cm; the lens is set for each u, then the screen finds the image.
   for (const u of [20, 25, 30, 35, 40]) await readAt(page, u);
   await expect(readingRows(page)).toHaveCount(5);
-  await finish(page, "Finish measuring", "Step 6 of 10 · Tabulate");
+  await finish(page, "Finish measuring", "Step 4 of 8 · Tabulate");
 
   // With nothing in the table yet there is nothing to finish: it would leave no graph.
   await expect(page.getByRole("button", { name: "Finish tabulating" })).toBeDisabled();
   await expect(page.getByText("Put your readings in the table first")).toBeVisible();
   await page.getByRole("button", { name: "Standard" }).click();
   await page.getByRole("button", { name: "Fill in my readings" }).click();
-  await finish(page, "Finish tabulating", "Step 7 of 10 · Plot");
+  await finish(page, "Finish tabulating", "Step 5 of 8 · Plot");
 
   await expect(page.getByText(/A graph of v⁻¹ against u⁻¹/)).toBeVisible();
-  await finish(page, "Finish plotting", "Step 8 of 10 · Analyse");
+  await finish(page, "Finish plotting", "Step 6 of 8 · Analyse");
 
   // Both intercepts are 1/f, and f from them is the lens's own, a little short (brief, decision 7).
   const read = async (id: string) =>
@@ -135,11 +133,11 @@ test("at Auto the whole lab runs: five readings, the table, 1/v against 1/u, and
   expect(f).toBeGreaterThan(14.4);
   expect(f).toBeLessThan(15.4);
   await expect(page.locator('[data-answer="f"]')).toContainText("cm");
-  await finish(page, "Finish analysing", "Step 9 of 10 · Conclude");
+  await finish(page, "Finish analysing", "Step 7 of 8 · Conclude");
 
   await expect(page.getByText(`The focal length of the lens is ${f.toFixed(1)} cm.`)).toBeVisible();
   await page.getByRole("button", { name: "Continue to Report" }).click();
-  await expect(page.getByText("Step 10 of 10 · Report")).toBeVisible();
+  await expect(page.getByText("Step 8 of 8 · Report")).toBeVisible();
 
   // Step 10: the report, written from this run.
   await page.getByRole("link", { name: "Open your report" }).click();
@@ -178,10 +176,10 @@ test("plotting v against u is caught, and the analysis asks for 1/v against 1/u"
   await toMeasure(page);
   // Two readings, in the order the coach asks for them.
   for (const u of [20, 25]) await readAt(page, u);
-  await finish(page, "Finish measuring", "Step 6 of 10 · Tabulate");
+  await finish(page, "Finish measuring", "Step 4 of 8 · Tabulate");
   await page.getByRole("button", { name: "Standard" }).click();
   await page.getByRole("button", { name: "Fill in my readings" }).click();
-  await finish(page, "Finish tabulating", "Step 7 of 10 · Plot");
+  await finish(page, "Finish tabulating", "Step 5 of 8 · Plot");
 
   const column = (axis: string) =>
     page
@@ -195,7 +193,7 @@ test("plotting v against u is caught, and the analysis asks for 1/v against 1/u"
   ).toBeVisible();
   await page.getByRole("button", { name: "Finish plotting" }).click();
   await page.getByRole("button", { name: "Finish plotting" }).click();
-  await expect(page.getByText("Step 8 of 10 · Analyse")).toBeVisible();
+  await expect(page.getByText("Step 6 of 8 · Analyse")).toBeVisible();
   await expect(page.getByText(/Your graph is v against u/)).toBeVisible();
 });
 
@@ -255,7 +253,6 @@ test("before the first reading, a drill reads the scale under an index point, st
   await pickApparatus(page, "screen");
   await type(page, "Gauze height, above the axis", 0, 0);
   await page.getByRole("button", { name: "Finish building" }).click();
-  await page.getByRole("button", { name: "Continue to Measure" }).click();
   const drill = page.locator("[data-skill-drill]");
   await expect(
     drill.getByRole("heading", { name: "Read the scale without parallax" }),
@@ -305,7 +302,7 @@ test("the lens bench has no serious accessibility issues, building and measuring
 test("no sideways scrolling at phone width in the lens lab", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "Phone layout");
   await page.goto(LENS);
-  await expect(page.getByText("Step 1 of 10 · Question")).toBeVisible();
+  await expect(page.getByText("Step 1 of 8 · Introduction")).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -324,10 +321,10 @@ test("with the uncertainty layer on, the table, graph, f and the report carry un
   await setHelp(page, "Auto");
   await toMeasure(page);
   for (const u of [20, 25, 30, 35, 40]) await readAt(page, u);
-  await finish(page, "Finish measuring", "Step 6 of 10 · Tabulate");
+  await finish(page, "Finish measuring", "Step 4 of 8 · Tabulate");
   await page.getByRole("button", { name: "Standard" }).click();
   await page.getByRole("button", { name: "Fill in my readings" }).click();
-  await finish(page, "Finish tabulating", "Step 7 of 10 · Plot");
+  await finish(page, "Finish tabulating", "Step 5 of 8 · Plot");
   // Back to the table for its headings, then on to the graph again.
   await page
     .getByRole("button", { name: /Tabulate/ })
@@ -341,7 +338,7 @@ test("with the uncertainty layer on, the table, graph, f and the report carry un
   await expect(page.locator('[data-graph="error-bars"]')).toHaveCount(1);
   await page.getByLabel("Draw the steepest and least steep lines through the error bars").check();
   await expect(page.locator('[data-graph="worst-lines"] line')).toHaveCount(2);
-  await finish(page, "Finish plotting", "Step 8 of 10 · Analyse");
+  await finish(page, "Finish plotting", "Step 6 of 8 · Analyse");
 
   await expect(page.getByText(/^Least squares: the slope ± /)).toBeVisible();
   await page.getByLabel("f, your value").fill("15.0");

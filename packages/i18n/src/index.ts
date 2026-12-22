@@ -27,6 +27,18 @@ import type { enGBLive } from "./en-GB-live";
 import type { enGBSimulations } from "./en-GB-simulations";
 import type { enGBTours } from "./en-GB-tours";
 
+/** The words of the Introduction, the shared ones and each experiment's own (introduction/). */
+type IntroductionWords =
+  | typeof import("./introduction/shell").words
+  | typeof import("./introduction/simple-pendulum").words
+  | typeof import("./introduction/ohms-law").words
+  | typeof import("./introduction/converging-lens").words
+  | typeof import("./introduction/converging-lens-pins").words
+  | typeof import("./introduction/method-of-mixtures").words
+  | typeof import("./introduction/method-of-mixtures-solid").words;
+/** Every key of a union of word lists. */
+type KeysOf<T> = T extends unknown ? keyof T : never;
+
 export { enGB };
 
 /**
@@ -60,7 +72,8 @@ export type MessageKey =
   | keyof typeof enGBCatalogue
   | keyof typeof enGBPeople
   | keyof typeof enGBSimulations
-  | keyof typeof enGBTours;
+  | keyof typeof enGBTours
+  | KeysOf<IntroductionWords>;
 
 const messages: Record<string, string> = { ...enGB };
 

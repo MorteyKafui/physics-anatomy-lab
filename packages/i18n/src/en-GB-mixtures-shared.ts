@@ -3,6 +3,7 @@
  * shelf. Registered by each mixtures lab's entry.
  */
 export const enGBMixturesShared = {
+  "experiments.mixtures.build.done": "The bench is set up. Finish building.",
   "lab.analyse.name.intercept": "the intercept",
   "lab.analyse.name.W": "W",
   "lab.analyse.name.T": "T",
@@ -16,7 +17,6 @@ export const enGBMixturesShared = {
     "A copper can of mass {mass} g (c = {c} J kg⁻¹ K⁻¹) inside an aluminium can packed with felt, with a wooden lid. The lagging and the lid keep the mixture's heat in while you read it.",
   "experiments.mixtures.parts.calorimeter.handle":
     "Keep the lid on except to fill or empty it. Wipe it dry inside before each run.",
-  "experiments.mixtures.parts.calorimeter.least": "None: the balance weighs it",
   "experiments.mixtures.parts.calorimeter.symbol":
     "A can drawn inside a larger one, the gap shaded for the lagging.",
   "experiments.mixtures.parts.thermometer.name": "Thermometer",
@@ -31,7 +31,6 @@ export const enGBMixturesShared = {
     "A copper ring on a rod. Moved up and down, it mixes the hot water through the cold so the whole mixture reaches one temperature quickly.",
   "experiments.mixtures.parts.stirrer.handle":
     "Stir gently and all the time from the moment the hot water goes in.",
-  "experiments.mixtures.parts.stirrer.least": "None",
   "experiments.mixtures.parts.stirrer.symbol": "A ring on a straight rod.",
   "experiments.mixtures.parts.cylinder.name": "Measuring cylinder",
   "experiments.mixtures.parts.cylinder.what":
@@ -45,20 +44,17 @@ export const enGBMixturesShared = {
     "A glass beaker on the gauze, where the water is heated: to {hot} °C for the hot water, or to boiling for the solid.",
   "experiments.mixtures.parts.beaker.handle":
     "It gets very hot: hold it with a cloth or tongs, never with bare hands.",
-  "experiments.mixtures.parts.beaker.least": "None: its marks are only a guide",
   "experiments.mixtures.parts.beaker.symbol": "An open vessel with a lip.",
   "experiments.mixtures.parts.tripod.name": "Tripod and gauze",
   "experiments.mixtures.parts.tripod.what":
     "An iron tripod with a wire gauze on top: the gauze spreads the flame's heat across the beaker's base.",
   "experiments.mixtures.parts.tripod.handle": "It stays hot long after the burner is off.",
-  "experiments.mixtures.parts.tripod.least": "None",
   "experiments.mixtures.parts.tripod.symbol": "Three legs under a square of gauze.",
   "experiments.mixtures.parts.burner.name": "Bunsen burner",
   "experiments.mixtures.parts.burner.what":
     "Gas burns at its top. Opening its collar lets air in for a hot, pale blue flame.",
   "experiments.mixtures.parts.burner.handle":
     "Light the match first, then turn on the gas. Turn it off when the water is hot.",
-  "experiments.mixtures.parts.burner.least": "None",
   "experiments.mixtures.parts.burner.symbol": "A burner with a flame, under the gauze.",
   "experiments.mixtures.parts.balance.name": "Top-pan balance",
   "experiments.mixtures.parts.balance.what": "A balance whose display shows the mass on its pan.",
@@ -71,19 +67,7 @@ export const enGBMixturesShared = {
     "A {block} g block of metal on a thread. You heat it in boiling water, then move it quickly into the calorimeter's water.",
   "experiments.mixtures.parts.block.handle":
     "Shake off the boiling water and lower it in gently by its thread: no splash.",
-  "experiments.mixtures.parts.block.least": "None: the balance weighs it",
   "experiments.mixtures.parts.block.symbol": "A small block hanging on a thread.",
-  "experiments.mixtures.meet.fig": "Fig. 1  Meet the apparatus",
-  "experiments.mixtures.meet.title": "The apparatus, part by part",
-  "experiments.mixtures.meet.benchAlt": "The method of mixtures bench with the {part} lit",
-  "experiments.mixtures.meet.real": "Real look",
-  "experiments.mixtures.meet.apart": "Taken apart",
-  "experiments.mixtures.meet.for": "What it is for",
-  "experiments.mixtures.meet.handle": "How to handle it",
-  "experiments.mixtures.meet.least": "Least count",
-  "experiments.mixtures.meet.symbol": "In a diagram",
-  "experiments.mixtures.meet.next": "Next part",
-  "experiments.mixtures.meet.done": "Got it: on to Predict",
   "experiments.mixtures.shelf.bench": "On your bench",
   "experiments.mixtures.shelf.count": "{n} of {total} parts",
   "experiments.mixtures.shelf.start": "Start setting up",

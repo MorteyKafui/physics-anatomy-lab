@@ -1,5 +1,5 @@
-// @pa/engine: the event log, the guided ten-step state machine, the rule engine, the coach, audio
-// cues and scoring. So far: the event log, the ten-step machine and the coach.
+// @pa/engine: the event log, the guided eight-step state machine, the rule engine, the coach, audio
+// cues and scoring. So far: the event log, the eight-step machine and the coach.
 export { ATTEMPT_FORMAT_VERSION, assertJson, compareEvents } from "./events/types";
 export type { Attempt, AttemptMode, Json, LabEvent, NewEvent } from "./events/types";
 export { newDeviceId } from "./events/store";
@@ -23,6 +23,7 @@ export {
   guidedProjection,
   HELP_LEVELS,
   initialGuidedState,
+  asStep,
   STEPS,
 } from "./steps/machine";
 export type { Command, Decision, GuidedState, HelpLevel, Refusal, Step } from "./steps/machine";

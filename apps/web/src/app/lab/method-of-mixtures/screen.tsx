@@ -104,6 +104,7 @@ import { useAudio } from "../use-audio";
 import { useDeviceFlag } from "../drills/use-device-flag";
 
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
+const loadIntroduction = () => import("../introduction/method-of-mixtures");
 const loadBenchLabels = () =>
   import("@pa/experiments/bench-labels-water").then((m) => m.WATER_LABELS);
 
@@ -115,7 +116,6 @@ const CloseUp = lazyPanel(
   () => import("../mixtures/bench").then((m) => m.ThermometerCloseUp),
   false,
 );
-const Meet = lazyPanel(() => import("../mixtures/meet").then((m) => m.MixturesMeet));
 const Shelf = lazyPanel(() => import("../mixtures/shelf").then((m) => m.MixturesShelf));
 // The thermometer-reading drill, before the first reading only.
 const Drill = lazyPanel(() => import("../mixtures/drill").then((m) => m.MixturesThermometerDrill));
@@ -152,7 +152,6 @@ const live = (rule: LiveRule, params: Record<string, string | number> = {}): Fin
 });
 const P = "experiments.method-of-mixtures";
 const HEATED = "method-of-mixtures.heated";
-const PREDICT = "method-of-mixtures.predict";
 const msg = (key: string, params?: Record<string, string | number>) =>
   hasMessage(key) ? t(key as MessageKey, params) : key;
 const stepName = (s: Step) => t(`lab.steps.${s}` as MessageKey);
@@ -204,11 +203,6 @@ export function MethodOfMixturesScreen() {
     () => (handle ? replay(mixturesProjection, handle.attempt, handle.events) : undefined),
     [handle],
   );
-  const prediction = useMemo(() => {
-    const e = handle?.events.findLast((x) => x.kind === PREDICT);
-    const choice = (e?.data as { choice?: string } | null)?.choice;
-    return choice === "rise" || choice === "fall" || choice === "same" ? choice : undefined;
-  }, [handle]);
   const results = useTable(handle);
   const plot = useGraph(handle);
   const answers = useMemo(
@@ -284,11 +278,11 @@ export function MethodOfMixturesScreen() {
   const [later, setLater] = useState(() =>
     hasMessage("experiments.method-of-mixtures.measure.title"),
   );
-  const pastQuestion = !!handle && handle.state.step !== "question";
+  const pastIntroduction = !!handle && handle.state.step !== "introduction";
   useEffect(() => {
-    if (pastQuestion && !later)
+    if (pastIntroduction && !later)
       void import("@pa/i18n/method-of-mixtures-later").then(() => setLater(true));
-  }, [pastQuestion, later]);
+  }, [pastIntroduction, later]);
   if (!handle || !bench || !view || waiting) {
     return <LogoLoader of={E.id} fullScreen label={t("lab.loading")} />;
   }
@@ -406,16 +400,14 @@ export function MethodOfMixturesScreen() {
     drillDone === false &&
     !handle.events.some((e) => e.kind === "method-of-mixtures.drill");
   const auto = ((building && apparatusAuto) || (measuring && measureAuto)) && !drilling;
+  // Once the set-up is right the coach says to finish building: what comes next is Measure's.
+  const coachNext = state.step === "build" && setUpRight ? undefined : guide.next;
   const cue = (m: typeof guide.next) =>
-    auto && guide.next === m
+    auto && coachNext === m
       ? { "aria-current": "step" as const, className: "ring-2 ring-primary" }
       : {};
   const cylinderTarget =
-    guide.next === "fill-cold"
-      ? guide.volume
-      : guide.next === "fill-hot"
-        ? E.hot.volume
-        : undefined;
+    coachNext === "fill-cold" ? guide.volume : coachNext === "fill-hot" ? E.hot.volume : undefined;
   const readingText = (r: MixturesReading) =>
     t(`${P}.measure.reading`, {
       v: r.volume,
@@ -807,7 +799,7 @@ export function MethodOfMixturesScreen() {
           variant="outline"
           className={pressed(bench.stirring)}
           aria-pressed={bench.stirring}
-          aria-current={auto && guide.next === "stir" ? "step" : undefined}
+          aria-current={auto && coachNext === "stir" ? "step" : undefined}
           disabled={poured}
           onClick={() => void act({ type: "stir", on: !bench.stirring })}
         >
@@ -817,7 +809,7 @@ export function MethodOfMixturesScreen() {
           variant="outline"
           className={pressed(bench.covered)}
           aria-pressed={bench.covered}
-          aria-current={auto && guide.next === "lid" ? "step" : undefined}
+          aria-current={auto && coachNext === "lid" ? "step" : undefined}
           disabled={poured}
           onClick={() => void act({ type: "cover", on: !bench.covered })}
         >
@@ -829,12 +821,14 @@ export function MethodOfMixturesScreen() {
     </div>
   );
 
-  const nextNote = t(`${P}.next.${guide.next}` as MessageKey, {
-    ...heated,
-    v: guide.volume ?? "",
-    temperature: guide.peak ? deg(guide.peak.temperature) : "",
-    seconds: guide.peak ? Math.round(guide.peak.at) : "",
-  });
+  const nextNote = !coachNext
+    ? t("experiments.mixtures.build.done")
+    : t(`${P}.next.${coachNext}` as MessageKey, {
+        ...heated,
+        v: guide.volume ?? "",
+        temperature: guide.peak ? deg(guide.peak.temperature) : "",
+        seconds: guide.peak ? Math.round(guide.peak.at) : "",
+      });
   const measureTitle = !poured
     ? `${P}.measure.title`
     : !bench.stirring
@@ -994,26 +988,6 @@ export function MethodOfMixturesScreen() {
           {advice.length > 0 && <div className="flex flex-col gap-3">{adviceCards}</div>}
         </section>
       )}
-    </section>
-  ) : state.step === "question" ? (
-    <section
-      data-tour="meet"
-      className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 max-md:min-h-[1200px] md:p-6"
-    >
-      <Meet
-        method={METHOD}
-        params={{
-          thermometer: MIXTURES_THERMOMETER.resolution,
-          cylinder: MEASURING_CYLINDER.resolution,
-          capacity: E.cylinderCapacity,
-          balance: 0.1,
-          mass: E.calorimeter.mass * 1000,
-          c: E.calorimeter.specificHeatCapacity,
-          hot: envOf(bench).hot,
-          block: 100,
-        }}
-        onDone={() => void finishStep()}
-      />
     </section>
   ) : drilling ? (
     <section
@@ -1180,6 +1154,7 @@ export function MethodOfMixturesScreen() {
 
   return (
     <LabFrame
+      introduction={loadIntroduction}
       benchLabels={loadBenchLabels}
       topic={E.topic}
       labels={labels}
@@ -1212,43 +1187,6 @@ export function MethodOfMixturesScreen() {
       instructions={
         <>
           {benchNotes}
-          {state.step === "question" && (
-            <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {t(`${P}.question.title`)}
-              </h2>
-              <p className="text-soft">{t(`${P}.question.text`)}</p>
-            </>
-          )}
-          {state.step === "predict" && (
-            <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {t(`${P}.predict.title`)}
-              </h2>
-              <p className="text-soft">{t(`${P}.predict.text`)}</p>
-              <div
-                className="flex flex-col gap-2"
-                role="group"
-                aria-label={t(`${P}.predict.title`)}
-              >
-                {(["rise", "fall", "same"] as const).map((c) => (
-                  <Button
-                    key={c}
-                    variant={prediction === c ? "default" : "outline"}
-                    aria-pressed={prediction === c}
-                    onClick={() => void handle.record([{ kind: PREDICT, data: { choice: c } }])}
-                  >
-                    {t(`${P}.predict.${c}`)}
-                  </Button>
-                ))}
-              </div>
-              {prediction && (
-                <p className="text-muted-foreground">
-                  {t(`${P}.predict.saved`, { choice: t(`${P}.predict.${prediction}`) })}
-                </p>
-              )}
-            </>
-          )}
           {building && !shelfDone && (
             <>
               <h2 className="font-display text-2xl leading-tight font-bold">
@@ -1310,8 +1248,14 @@ export function MethodOfMixturesScreen() {
                   {t(`${P}.build.lid`)}
                 </CheckItem>
               </div>
+              {coachOn && setUpRight && cylinderFinding.length === 0 && (
+                <p role="status" className="text-sm text-ok">
+                  {t(`${P}.check.right`)}
+                </p>
+              )}
               {adviceCards}
               <Button
+                disabled={!setUpRight}
                 onClick={() =>
                   void finishChecked(
                     cylinderFinding,
@@ -1321,35 +1265,6 @@ export function MethodOfMixturesScreen() {
               >
                 {t("lab.steps.finishBuilding")}
               </Button>
-            </>
-          )}
-          {state.step === "check" && (
-            <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {t(`${P}.check.title`)}
-              </h2>
-              {cylinderFinding.map((f) => findingCard(f))}
-              {!filled && <p className="text-soft">{t(`${P}.check.empty`)}</p>}
-              {filled && !near(coldRead, FIRST_V) && (
-                <p className="text-soft">
-                  {t(`${P}.check.cold`, { v: Math.round(coldRead ?? 0) })}
-                </p>
-              )}
-              {filled && !near(hotRead, E.hot.volume) && (
-                <p className="text-soft">{t(`${P}.check.hot`, { v: Math.round(hotRead ?? 0) })}</p>
-              )}
-              {filled && !bench.covered && <p className="text-soft">{t(`${P}.build.lid`)}</p>}
-              {setUpRight && cylinderFinding.length === 0 && (
-                <p className="text-soft">{t(`${P}.check.right`)}</p>
-              )}
-              {(!setUpRight || cylinderFinding.length > 0) && (
-                <Button
-                  variant="outline"
-                  onClick={() => void handle.dispatch({ type: "go-to-step", step: "build" })}
-                >
-                  {t(`${P}.check.fix`)}
-                </Button>
-              )}
             </>
           )}
           {measuring && (
@@ -1540,18 +1455,6 @@ export function MethodOfMixturesScreen() {
               )}
             </>
           )}
-          {(state.step === "question" || state.step === "predict" || state.step === "check") &&
-            next && (
-              <Button
-                disabled={
-                  (state.step === "predict" && !prediction) ||
-                  (state.step === "check" && (!setUpRight || cylinderFinding.length > 0))
-                }
-                onClick={() => void finishStep()}
-              >
-                {t("lab.steps.continue", { step: stepName(next) })}
-              </Button>
-            )}
         </>
       }
       explanation={

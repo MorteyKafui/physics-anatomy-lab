@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
+import { takeWhatIsLit, throughIntroduction } from "./room";
 import { serious } from "./ohms-walk";
 
 /**
@@ -19,10 +20,11 @@ const EXPERIMENTS = [
 
 const tip = (page: Page) => page.locator("[data-tip]");
 
-/** The lab with its bench on the stage: Predict is the first step that shows it. */
+/** The lab with the bench being built on the stage, and every tool of its dock. */
 async function openLab(page: Page, id: string) {
   await page.goto(`${WEB}/lab/${id}`);
-  await page.getByRole("button", { name: "Continue to Predict" }).click();
+  await throughIntroduction(page);
+  await takeWhatIsLit(page);
   await expect(page.getByRole("toolbar", { name: "Playback" })).toBeVisible();
 }
 

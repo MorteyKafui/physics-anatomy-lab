@@ -1,6 +1,6 @@
 ---------------------------- MODULE GuidedSteps ----------------------------
 (***************************************************************************)
-(* The ten steps of an attempt (GLOSSARY.md), as a TLA+ model of           *)
+(* The eight steps of an attempt (GLOSSARY.md), as a TLA+ model of         *)
 (* packages/engine/src/steps/machine.ts. TLC checks the rules the master   *)
 (* plan asks for ("Proven, not hoped"):                                     *)
 (*                                                                          *)
@@ -18,8 +18,8 @@ EXTENDS Naturals, Sequences, FiniteSets
 
 CONSTANTS Readings   \* reading ids the model may record, e.g. {r1, r2}
 
-Steps == <<"question", "predict", "build", "check", "measure",
-           "tabulate", "plot", "analyse", "conclude", "report">>
+Steps == <<"introduction", "build", "measure", "tabulate",
+           "plot", "analyse", "conclude", "report">>
 N == Len(Steps)
 Idx(s) == CHOOSE i \in 1..N : Steps[i] = s
 

@@ -98,7 +98,7 @@ export const enGB = {
   "lab.help.fix": "Fix the experiment",
   "lab.help.fixNote": "Find the mistake behind a wrong result. Works offline, not marked.",
   "lab.fix.title": "Practise spotting mistakes",
-  "lab.fix.text": "Three short questions about this practical. About 3 minutes, not marked.",
+  "lab.fix.text": "Three short questions about this experiment. About 3 minutes, not marked.",
   "lab.fix.start": "Start",
   "lab.tour.offerLabel": "A tour of the lab",
   "lab.tour.offer": "First time here? A one-minute tour shows you round.",
@@ -671,10 +671,8 @@ export const enGB = {
   "figure.empty.table": "No table yet",
   "figure.footer": "{experiment}, version {version} · {date} · seed {seed}",
   "lab.steps.label": "Stages",
-  "lab.steps.question": "Question",
-  "lab.steps.predict": "Predict",
+  "lab.steps.introduction": "Introduction",
   "lab.steps.build": "Build",
-  "lab.steps.check": "Check",
   "lab.steps.measure": "Measure",
   "lab.steps.tabulate": "Tabulate",
   "lab.steps.plot": "Plot",
@@ -701,6 +699,9 @@ export const enGB = {
   "lab.build.notYet": "{part} needs {needs} on the bench first.",
   "lab.build.benchState": "On the bench: {list}.",
   "lab.build.benchEmpty": "The bench is empty.",
+  "lab.build.next": "Next: {what}.",
+  "lab.build.checkDone": ", done",
+  "lab.build.checkToDo": ", not yet",
   "lab.build.keys":
     "Keys: Enter picks a part up or puts it down, Escape puts it back, M turns the magnifier on",
   "lab.build.and": "and",
@@ -1032,16 +1033,7 @@ export const enGB = {
   "experiments.simple-pendulum.question.title": "How long is a swing?",
   "experiments.simple-pendulum.question.text":
     "Set up a simple pendulum at the edge of the bench. Time {swings} oscillations at five lengths from {min} m to {max} m, find the period T each time, and plot T² against l. Use the slope to find g, the acceleration due to gravity.",
-  "experiments.simple-pendulum.predict.title": "What happens to the swing?",
-  "experiments.simple-pendulum.predict.text":
-    "You will make the thread longer. What do you think happens to the time for one swing?",
-  "experiments.simple-pendulum.predict.longer": "It takes longer",
-  "experiments.simple-pendulum.predict.shorter": "It takes less time",
-  "experiments.simple-pendulum.predict.same": "It stays the same",
-  "experiments.simple-pendulum.predict.saved": "You said: {choice}. Measure and see.",
   "experiments.simple-pendulum.check.title": "Check the set-up",
-  "experiments.simple-pendulum.check.why":
-    "Two things spoil a pendulum's timing: a pivot that moves and a swing that is too wide. Check both before you time anything.",
   "experiments.simple-pendulum.check.pivot":
     "The thread is gripped between the two halves of the cork",
   "experiments.simple-pendulum.check.length":
@@ -1049,7 +1041,6 @@ export const enGB = {
   "experiments.simple-pendulum.check.angle": "The bob is pulled aside less than 10°",
   "experiments.simple-pendulum.check.plane": "The bob swings in a flat plane, not in a circle",
   "experiments.simple-pendulum.check.allGood": "Everything is right. Next, take the readings.",
-  "experiments.simple-pendulum.check.fix": "Back to building",
 
   // Part cards: handling, least count and diagram symbol (purpose is parts.<p>.what)
   "experiments.simple-pendulum.parts.base.handle":
@@ -1068,7 +1059,6 @@ export const enGB = {
     "Start it as the bob passes the mark and say zero. Stop it on the last pass in the same direction.",
   "experiments.simple-pendulum.parts.rule.handle":
     "Read it with your eye level with the mark, not from above or below, so you do not misread it (parallax).",
-  "experiments.simple-pendulum.parts.leastCount.none": "Not a measuring instrument.",
   "experiments.simple-pendulum.parts.watch.leastCount":
     "{leastCount} s: the last digit on the display.",
   "experiments.simple-pendulum.parts.rule.leastCount":
@@ -1085,29 +1075,13 @@ export const enGB = {
   "experiments.simple-pendulum.parts.rule.symbol": "Not drawn; you write l in the table.",
   "experiments.simple-pendulum.parts.rule.what":
     "Measures l, the length from the pivot to the centre of the bob. Its zero sits level with the bottom of the cork.",
-  "experiments.simple-pendulum.meet.fig": "Fig. 2",
-  "experiments.simple-pendulum.meet.title":
-    "Meet the apparatus: tap a part on the bench or in the diagram",
-  "experiments.simple-pendulum.meet.open": "Meet the apparatus",
-  "experiments.simple-pendulum.meet.benchAlt":
-    "The simple pendulum set up on the bench, with the {part} lit.",
-  "experiments.simple-pendulum.meet.diagram": "Diagram, as an exam draws it",
   "experiments.simple-pendulum.meet.diagramAlt":
     "Line diagram of the simple pendulum: the stand on the bench edge, the clamp, the split cork, the thread of length l and the bob.",
-  "experiments.simple-pendulum.meet.both": "The lit part is lit in both places.",
-  "experiments.simple-pendulum.meet.real": "Real look",
-  "experiments.simple-pendulum.meet.apart": "Taken apart",
-  "experiments.simple-pendulum.meet.for": "What it is for",
-  "experiments.simple-pendulum.meet.handle": "How to handle it",
-  "experiments.simple-pendulum.meet.least": "Least count",
-  "experiments.simple-pendulum.meet.symbol": "Diagram symbol",
-  "experiments.simple-pendulum.meet.next": "Got it, next part",
-  "experiments.simple-pendulum.meet.done": "Got it",
 
   "experiments.simple-pendulum.shelf.fig": "Fig. 3",
   "experiments.simple-pendulum.shelf.title": "Pick your apparatus",
   "experiments.simple-pendulum.shelf.text":
-    "The shelf holds more than this practical needs. Tap each thing you will use. If you pick something you don't need, the coach says why.",
+    "The shelf holds more than this experiment needs. Tap each thing you will use. If you pick something you don't need, the coach says why.",
   "experiments.simple-pendulum.shelf.bench": "Your bench",
   "experiments.simple-pendulum.shelf.count": "{n} of {total}",
   "experiments.simple-pendulum.shelf.back": "{name} went back on the shelf",
@@ -1115,10 +1089,10 @@ export const enGB = {
   "experiments.simple-pendulum.shelf.next": "Next, pick the {name}.",
   "experiments.simple-pendulum.shelf.thermometer.name": "Thermometer",
   "experiments.simple-pendulum.shelf.thermometer.why":
-    "Not needed here. Temperature hardly changes a pendulum's swing, so nothing in this practical is measured with a thermometer.",
+    "Not needed here. Temperature hardly changes a pendulum's swing, so nothing in this experiment is measured with a thermometer.",
   "experiments.simple-pendulum.shelf.beaker.name": "Beaker",
   "experiments.simple-pendulum.shelf.beaker.why":
-    "Not needed here. Nothing in this practical holds a liquid.",
+    "Not needed here. Nothing in this experiment holds a liquid.",
   "experiments.simple-pendulum.shelf.spring.name": "Spiral spring",
   "experiments.simple-pendulum.shelf.spring.why":
     "Not needed here. The bob hangs on a thread that does not stretch. On a spring it would bounce up and down as well as swing, and the length would keep changing.",

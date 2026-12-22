@@ -102,7 +102,7 @@ async function openAttempt(experimentId: string) {
         attempt = await newAttempt({ experimentId, mode: "guided", seed: newSeed() });
         remember(key, attempt.id);
       }
-      // A new attempt starts on Question: where a lab leaves steps out, it opens on its first
+      // A new attempt starts on Introduction: where a lab leaves steps out, it opens on its first
       // step instead. Done once per opening, so a second mount does not record it twice.
       await carryPastHidden(attempt, await store().events(attempt.id));
       return attempt;
