@@ -21,6 +21,7 @@ import {
   WIRES,
   type StringState,
 } from "./model";
+import { STRING_WALK } from "./walk";
 
 const one = (v: number) => v.toFixed(1);
 
@@ -225,6 +226,7 @@ export const VIBRATING_STRING: Simulation<StringState> = {
       point: [x, r.f1],
     };
   },
+  walk: STRING_WALK,
   prompts: [
     {
       id: "fork512",
