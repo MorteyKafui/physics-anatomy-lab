@@ -61,6 +61,7 @@ export function markOhmsLawScript(f: OhmsLawExamFacts): {
   got: number;
   of: number;
 } {
+  const read = f.positions > 0 || f.noContact;
   const ruled = (...ids: string[]) => f.graph.filter((x) => ids.includes(x.rule));
   const means = f.table.filter(
     (x) =>
@@ -138,7 +139,8 @@ export function markOhmsLawScript(f: OhmsLawExamFacts): {
               "meterDecimals",
             ),
             meansMark,
-            all("keyOpened", 1, f.keyOpened, { key: "keyOpened" }),
+            // With no reading taken there is nothing done to give a mark for.
+            all("keyOpened", 1, read && f.keyOpened, { key: read ? "keyOpened" : "noReadings" }),
           ],
     },
     {

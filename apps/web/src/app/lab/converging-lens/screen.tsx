@@ -66,10 +66,11 @@ import "@pa/i18n/converging-lens";
 import { createRng, METRE_RULE, parallaxShift } from "@pa/instruments";
 import { LogoLoader } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
-import { LayersIcon, TriangleAlertIcon } from "@pa/ui/icons";
+import { TriangleAlertIcon } from "@pa/ui/icons";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 
+import { LabelsButton } from "../bench-tools";
 import { countTries, offersFix } from "../coach-tries";
 import { graphColumnsFor, graphView, headingFor, lineAcrossAxes, useGraph } from "../graph-sheet";
 import {
@@ -91,7 +92,7 @@ import {
   partName,
   SHELF_EVENT,
 } from "../lens/shelf-state";
-import { flagsFor, useTable } from "../table-builder";
+import { flagsFor, hasEntries, useTable } from "../table-builder";
 import { showUncertainty } from "../uncertainty-format";
 import { useMarkingRules } from "../use-marking-rules";
 import { useLabSnapshots } from "../use-lab-snapshots";
@@ -209,17 +210,7 @@ export function ConvergingLensScreen() {
     [handle],
   );
   const tools = useMemo(
-    () => (
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={t("lab.playback.labels")}
-        aria-pressed={labels}
-        onClick={() => setLabels((v) => !v)}
-      >
-        <LayersIcon />
-      </Button>
-    ),
+    () => <LabelsButton on={labels} onToggle={() => setLabels((v) => !v)} />,
     [labels],
   );
   const consult = useCallback(
@@ -1315,7 +1306,15 @@ export function ConvergingLensScreen() {
                 {t(`${P}.${state.step}.title` as MessageKey)}
               </h2>
               <p className="text-soft">{t(`${P}.${state.step}.why` as MessageKey)}</p>
-              <Button onClick={() => void finishPanelStep()}>
+              {state.step === "tabulate" && !hasEntries(table) && (
+                <span className="text-sm text-soft">{t("lab.table.needed")}</span>
+              )}
+              {/* Off until the table has a reading in it, as Finish measuring is until one is taken: the
+                  table loads a moment after the step, and finishing without it left no graph. */}
+              <Button
+                disabled={state.step === "tabulate" && !hasEntries(table)}
+                onClick={() => void finishPanelStep()}
+              >
                 {state.step === "tabulate"
                   ? t("lab.steps.finishTabulating")
                   : state.step === "plot"

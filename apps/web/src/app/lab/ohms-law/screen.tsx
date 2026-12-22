@@ -53,10 +53,11 @@ import { hasMessage, t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/ohms-law";
 import { LogoLoader } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
-import { LayersIcon, TriangleAlertIcon } from "@pa/ui/icons";
+import { TriangleAlertIcon } from "@pa/ui/icons";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { LabelsButton } from "../bench-tools";
 import { countTries, offersFix } from "../coach-tries";
 import { LabFrame, spokenStepFor } from "../lab-frame";
 import { lessonStep } from "../lesson-progress";
@@ -171,17 +172,7 @@ export function OhmsLawScreen() {
   }, [keyClosed, handle]);
 
   const tools = useMemo(
-    () => (
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={t("lab.playback.labels")}
-        aria-pressed={labels}
-        onClick={() => setLabels((v) => !v)}
-      >
-        <LayersIcon />
-      </Button>
-    ),
+    () => <LabelsButton on={labels} onToggle={() => setLabels((v) => !v)} />,
     [labels],
   );
   const consult = useCallback(

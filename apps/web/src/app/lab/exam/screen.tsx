@@ -1,6 +1,13 @@
 "use client";
 
-import { eventsBefore, examProjection, replay, type Attempt, type LabEvent } from "@pa/engine";
+import {
+  decideExam,
+  eventsBefore,
+  examProjection,
+  replay,
+  type Attempt,
+  type LabEvent,
+} from "@pa/engine";
 import {
   EXAM_MINUTES,
   EXAM_PARTS,
@@ -14,7 +21,7 @@ import { Button } from "@pa/ui/components/button";
 import { CheckIcon, MinusIcon, XIcon } from "@pa/ui/icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { save } from "../snapshot-export";
 import { startExam, useAttempt } from "../use-attempt";
@@ -58,7 +65,9 @@ export function ExamScreen({ experiment: E }: { experiment: ExamExperiment }) {
   const router = useRouter();
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [toast, setToast] = useState<string>();
-  const [now] = useState(() => Date.now());
+  const [now, setNow] = useState(() => Date.now());
+  // The question again, over a marked script: sitting the exam another time.
+  const [again, setAgain] = useState(false);
   useEffect(() => {
     if (!toast) return;
     const id = setTimeout(() => setToast(undefined), 6000);
@@ -76,12 +85,28 @@ export function ExamScreen({ experiment: E }: { experiment: ExamExperiment }) {
     return E.mark(attempt, asHandedIn(events));
   }, [attempt, events, exam, E]);
 
+  // The clock runs here as it does in the lab: it counts down, and at the end of the hour it hands
+  // the script in, whichever page the candidate is on.
+  const startedAt =
+    attempt?.mode === "exam" && exam && !exam.handedInAt ? exam.startedAt : undefined;
+  useEffect(() => {
+    if (startedAt === undefined) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [startedAt]);
+  const over = startedAt !== undefined && examClock(startedAt, now).over;
+  const handingIn = useRef(false);
+  useEffect(() => {
+    if (!over || !handle || !exam || handingIn.current) return;
+    handingIn.current = true;
+    const d = decideExam(handle.attempt.mode, exam, { type: "hand-in", auto: true });
+    if (d.ok) void handle.record(d.events);
+  }, [over, handle, exam]);
+
   if (!handle || !exam) {
     return <LogoLoader fullScreen label={t("lab.loading")} />;
   }
 
-  const running =
-    handle.attempt.mode === "exam" && exam.startedAt !== undefined && !exam.handedInAt;
   const questions: readonly { id: string; q: string; a: string }[] = E.followUps;
   const used =
     exam.startedAt !== undefined && exam.handedInAt !== undefined
@@ -148,7 +173,7 @@ export function ExamScreen({ experiment: E }: { experiment: ExamExperiment }) {
         </span>
       </header>
 
-      {marked ? (
+      {marked && !again ? (
         <div className="flex flex-wrap items-stretch gap-3.5">
           <section
             aria-label={t("exam.script")}
@@ -253,6 +278,16 @@ export function ExamScreen({ experiment: E }: { experiment: ExamExperiment }) {
                 >
                   {t("exam.download")}
                 </Button>
+                <Button
+                  variant="outline"
+                  className="h-[38px] border-input"
+                  onClick={() => {
+                    setAgain(true);
+                    window.scrollTo(0, 0);
+                  }}
+                >
+                  {t("exam.again")}
+                </Button>
                 <Link
                   href={`/lab/${E.id}/review`}
                   className="flex h-[38px] items-center border border-input px-3.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring"
@@ -263,9 +298,9 @@ export function ExamScreen({ experiment: E }: { experiment: ExamExperiment }) {
             </div>
           </aside>
         </div>
-      ) : running ? (
+      ) : startedAt !== undefined ? (
         <section className="flex flex-col items-start gap-3 border border-border bg-[var(--pa-ink-900)] p-5">
-          <p>{t("exam.running", { left: mmss(examClock(exam.startedAt!, now).left) })}</p>
+          <p>{t("exam.running", { left: mmss(examClock(startedAt, now).left) })}</p>
           <Link
             href={`/lab/${E.id}`}
             className="flex h-10 items-center bg-primary px-4 text-sm font-semibold text-primary-foreground"
@@ -290,12 +325,22 @@ export function ExamScreen({ experiment: E }: { experiment: ExamExperiment }) {
               <Button className="h-10 px-4 font-semibold" onClick={() => void begin()}>
                 {t("exam.start")}
               </Button>
-              <Link
-                href={`/lab/${E.id}`}
-                className="flex h-10 items-center border border-input px-3.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                {t("exam.back")}
-              </Link>
+              {again ? (
+                <Button
+                  variant="outline"
+                  className="h-10 border-input px-3.5"
+                  onClick={() => setAgain(false)}
+                >
+                  {t("exam.backToScript")}
+                </Button>
+              ) : (
+                <Link
+                  href={`/lab/${E.id}`}
+                  className="flex h-10 items-center border border-input px-3.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  {t("exam.back")}
+                </Link>
+              )}
               <span className="text-xs text-muted-foreground">{t("exam.startHint")}</span>
             </div>
           </section>

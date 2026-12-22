@@ -328,22 +328,43 @@ test("the vibrating string answers a press within 200 ms on the benchmark phone 
   await expect(page.getByRole("tablist", { name: "Panel" })).toBeVisible();
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+  type Seen = { seen: { at: number; ms: number }[] };
   await page.evaluate(() => {
-    const seen: number[] = [];
-    (window as unknown as { seen: number[] }).seen = seen;
+    const w = window as unknown as Seen;
+    w.seen = [];
     new PerformanceObserver((list) => {
-      for (const e of list.getEntries()) seen.push(e.duration);
-    }).observe({ type: "event", buffered: true, durationThreshold: 16 } as PerformanceObserverInit);
+      for (const e of list.getEntries()) w.seen.push({ at: e.startTime, ms: e.duration });
+    }).observe({ type: "event", durationThreshold: 16 } as PerformanceObserverInit);
   });
   // CSS locators, not role queries: at 6× a role query walks the drawing's thousands of nodes
   // inside the very press being timed, and that is Playwright's time, not the page's.
-  await page.locator('[data-control="strike"] button').click();
-  await page.locator('[data-control="length"] button[aria-label="More by 1 cm"]').click();
-  await page.locator("#sim-tab-readings").click();
-  await page.waitForTimeout(1000);
-  const worst = await page.evaluate(() =>
-    Math.max(0, ...(window as unknown as { seen: number[] }).seen),
-  );
-  info.annotations.push({ type: "INP", description: `${Math.round(worst)} ms` });
-  expect(worst).toBeLessThanOrEqual(200);
+  // Five rounds, and the median held to the budget, as the bob's test does: one round's slowest
+  // press moves by tens of milliseconds with whatever else the computer is doing.
+  const rounds: number[] = [];
+  for (let i = 0; i < 5; i++) {
+    const from = await page.evaluate(() => performance.now());
+    await page.locator('[data-control="strike"] button').click();
+    await page.locator('[data-control="length"] button[aria-label="More by 1 cm"]').click();
+    await page.locator("#sim-tab-readings").click();
+    await page.waitForTimeout(1000);
+    rounds.push(
+      await page.evaluate(
+        (since) =>
+          Math.max(
+            0,
+            ...(window as unknown as Seen).seen.filter((e) => e.at >= since).map((e) => e.ms),
+          ),
+        from,
+      ),
+    );
+    // Back to where the round began, so each round draws the same change of tab.
+    await page.locator('.sim-tabs [role="tab"]').first().click();
+    await page.waitForTimeout(300);
+  }
+  const inp = [...rounds].sort((a, b) => a - b)[2]!;
+  info.annotations.push({
+    type: "INP",
+    description: `${Math.round(inp)} ms, the median of five rounds (${rounds.map(Math.round).join(", ")} ms)`,
+  });
+  expect(inp).toBeLessThanOrEqual(200);
 });

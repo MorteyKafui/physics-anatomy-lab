@@ -63,6 +63,7 @@ export function markPinsScript(f: PinsExamFacts): {
   got: number;
   of: number;
 } {
+  const read = f.distances > 0;
   const ruled = (...ids: string[]) => f.graph.filter((x) => ids.includes(x.rule));
   const worked = f.table.filter(
     (x) => x.rule === "table-derived-arithmetic" && f.formulaColumns.includes(x.column ?? ""),
@@ -84,7 +85,8 @@ export function markPinsScript(f: PinsExamFacts): {
       got: 0,
       items: [
         all("tipsLevel", 1, f.tipsLevel, { key: "tipsLevel" }),
-        all("eyeOnAxis", 1, f.eyeOnAxis, { key: "eyeOnAxis" }),
+        // With no reading taken there is nothing done to give a mark for.
+        all("eyeOnAxis", 1, read && f.eyeOnAxis, { key: read ? "eyeOnAxis" : "noReadings" }),
       ],
     },
     {
@@ -108,7 +110,9 @@ export function markPinsScript(f: PinsExamFacts): {
                   of: 2,
                   lost: { key: "distances", params: { n: f.distances } },
                 },
-            twoLess("noParallax", f.parallaxLeft, "parallaxLeft"),
+            read
+              ? twoLess("noParallax", f.parallaxLeft, "parallaxLeft")
+              : { id: "noParallax", got: 0, of: 2, lost: { key: "noReadings" } },
             byFindings(
               "headings",
               f.table.filter((x) => x.rule === "table-heading-unit"),

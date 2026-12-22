@@ -89,10 +89,11 @@ import { placeById } from "@pa/physics";
 import { cn, LogoLoader } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
 import { TooltipProvider } from "@pa/ui/components/tooltip";
-import { LayersIcon, SearchIcon, TriangleAlertIcon } from "@pa/ui/icons";
+import { TriangleAlertIcon } from "@pa/ui/icons";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
+import { LabelsButton, MagnifierButton } from "./bench-tools";
 import {
   benchDescription,
   DragGhost,
@@ -123,7 +124,7 @@ import {
   SkillDrill,
   TableBuilder,
 } from "./lazy-panels";
-import { flagsFor, useTable } from "./table-builder";
+import { flagsFor, hasEntries, useTable } from "./table-builder";
 import { backToPractice, startWhatIf, useAttempt } from "./use-attempt";
 import { LabFrame, spokenStepFor } from "./lab-frame";
 import { aboutLabsDrawing, lessonStep } from "./lesson-progress";
@@ -589,25 +590,11 @@ export function LabScreen() {
   const tools = useMemo(
     () => (
       <>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t("lab.playback.labels")}
-          aria-pressed={labels}
-          onClick={() => setLabels((v) => !v)}
-        >
-          <LayersIcon />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t("lab.magnifier.label")}
-          aria-pressed={lens !== undefined}
-          aria-keyshortcuts="M"
-          onClick={() => setLens((l) => (l ? undefined : LENS_START))}
-        >
-          <SearchIcon />
-        </Button>
+        <LabelsButton on={labels} onToggle={() => setLabels((v) => !v)} />
+        <MagnifierButton
+          on={lens !== undefined}
+          onToggle={() => setLens((l) => (l ? undefined : LENS_START))}
+        />
       </>
     ),
     [labels, lens],
@@ -1813,10 +1800,14 @@ export function LabScreen() {
                     {t("lab.table.check")}
                   </Button>
                 )}
+                {table.layout && !hasEntries(table) && (
+                  <span className="text-sm text-soft">{t("lab.table.needed")}</span>
+                )}
                 {!state.completed.includes("tabulate") && table.layout && (
                   <Button
                     data-finish-tabulating
                     className="self-start"
+                    disabled={!hasEntries(table)}
                     onClick={() => void finishTabulating()}
                   >
                     {checkedTable &&

@@ -147,6 +147,9 @@ test("at Auto the whole hot-solid lab runs: a run read every minute, θ against 
   }
   await page.getByRole("button", { name: "Take this reading" }).click();
   await finish(page, "Finish measuring", "Step 6 of 10 · Tabulate");
+  // With nothing in the table yet there is nothing to finish: it would leave no graph.
+  await expect(page.getByRole("button", { name: "Finish tabulating" })).toBeDisabled();
+  await expect(page.getByText("Put your readings in the table first")).toBeVisible();
   await page.getByRole("button", { name: "Standard" }).click();
   await page.getByRole("button", { name: "Fill in my readings" }).click();
   await finish(page, "Finish tabulating", "Step 7 of 10 · Plot");

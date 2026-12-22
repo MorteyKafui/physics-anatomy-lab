@@ -68,10 +68,11 @@ import { hasMessage, t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/method-of-mixtures";
 import { createRng, MEASURING_CYLINDER, parallaxShift } from "@pa/instruments";
 import { Button } from "@pa/ui/components/button";
-import { LayersIcon, TriangleAlertIcon } from "@pa/ui/icons";
+import { TriangleAlertIcon } from "@pa/ui/icons";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { LabelsButton } from "../bench-tools";
 import { graphColumnsFor, graphView, headingFor, useGraph } from "../graph-sheet";
 import { countTries, offersFix } from "../coach-tries";
 import {
@@ -95,7 +96,7 @@ import { LabFrame, spokenStepFor } from "../lab-frame";
 import { aboutLabsDrawing, lessonStep } from "../lesson-progress";
 import { nextStepOf } from "../lab-steps";
 import { CheckItem } from "../parts";
-import { flagsFor, useTable } from "../table-builder";
+import { flagsFor, hasEntries, useTable } from "../table-builder";
 import { useEventClock } from "../use-event-clock";
 import { useMarkingRules } from "../use-marking-rules";
 import { useLabSnapshots } from "../use-lab-snapshots";
@@ -257,17 +258,7 @@ export function MethodOfMixturesScreen() {
   const [show, setShow] = useState(false);
   const [status, setStatus] = useState<string>();
   const tools = useMemo(
-    () => (
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={t("lab.playback.labels")}
-        aria-pressed={labels}
-        onClick={() => setLabels((v) => !v)}
-      >
-        <LayersIcon />
-      </Button>
-    ),
+    () => <LabelsButton on={labels} onToggle={() => setLabels((v) => !v)} />,
     [labels],
   );
   const consult = useCallback(
@@ -1507,7 +1498,15 @@ export function MethodOfMixturesScreen() {
                 {t(`${P}.${state.step}.title` as MessageKey)}
               </h2>
               <p className="text-soft">{t(`${P}.${state.step}.why` as MessageKey, heated)}</p>
-              <Button onClick={() => void finishPanelStep()}>
+              {state.step === "tabulate" && !hasEntries(table) && (
+                <span className="text-sm text-soft">{t("lab.table.needed")}</span>
+              )}
+              {/* Off until the table has a reading in it, as Finish measuring is until one is taken: the
+                  table loads a moment after the step, and finishing without it left no graph. */}
+              <Button
+                disabled={state.step === "tabulate" && !hasEntries(table)}
+                onClick={() => void finishPanelStep()}
+              >
                 {state.step === "tabulate"
                   ? t("lab.steps.finishTabulating")
                   : state.step === "plot"

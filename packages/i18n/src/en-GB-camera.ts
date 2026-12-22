@@ -8,6 +8,8 @@ export const enGBCamera = {
   "figure.view.pause": "Pause",
   "figure.view.carryOn": "Carry on",
   "figure.view.keys": "Keys",
+  "figure.view.replayDoes": "Move the view to this step's parts again.",
+  "figure.view.keysDoes": "Show the keys that work on the bench.",
   "lab.camera.caption": "Step {n}, {step}: {frame}",
   "lab.camera.replaying": "Replaying step {n}: from the whole bench to {frame}",
   "lab.camera.whole": "the whole bench",

@@ -61,8 +61,9 @@ test("a bench set up and handed in early is marked against the lens rubric, with
 
   await expect(page).toHaveURL(EXAM);
   const script = page.getByRole("region", { name: "Your marked script" });
-  // The set-up's two marks only: no readings, table, graph or answers yet.
-  await expect(script).toContainText(/Your mark\s*2\s*\/ 25/);
+  // No readings were taken, so nothing has been done to give a mark for.
+  await expect(script).toContainText(/Your mark\s*0\s*\/ 25/);
+  await expect(script).toContainText("No readings were taken.");
   await expect(script).toContainText("Gauze and lens set on one axis");
   await expect(script).toContainText("u and v read from the holders' centre marks");
   await expect(script).toContainText("No table of readings.");

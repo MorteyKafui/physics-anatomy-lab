@@ -4,12 +4,16 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 
 import { cn } from "../lib/utils";
 import { FigureViewport, type FigureViewportProps, type View } from "./figure-viewport";
+import { Tip } from "./tip";
 
 export interface StepCameraWords {
   readonly replay: string;
   readonly pause: string;
   readonly carryOn: string;
   readonly keys: string;
+  /** What a press on Replay and on Keys does, for their tips. */
+  readonly replayDoes: string;
+  readonly keysDoes: string;
 }
 
 /**
@@ -192,7 +196,8 @@ export function StepCameraViewport({
   }, [replayOrPause]);
 
   const framed = hole && dim > 0 ? hole : undefined;
-  const lit = "bg-foreground text-background";
+  // Lit, it stays lit under the pointer: the plain hover would put black words on a black button.
+  const lit = "bg-foreground text-background hover:bg-soft hover:text-background";
   const button =
     "flex h-8 items-center border border-border bg-background/90 px-2 text-sm text-foreground hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
   const { words } = camera;
@@ -224,24 +229,28 @@ export function StepCameraViewport({
         overlay={overlay}
         controls={
           <>
-            <button
-              type="button"
-              className={cn(button, cam !== "idle" && lit)}
-              aria-keyshortcuts="R"
-              data-replay
-              onClick={replayOrPause}
-            >
-              {cam === "playing" ? words.pause : cam === "paused" ? words.carryOn : words.replay}
-            </button>
-            {camera.keys && (
+            <Tip side="top" name={words.replay} does={words.replayDoes} keys="R">
               <button
                 type="button"
-                className={cn(button, "hidden md:flex", keysOpen && lit)}
-                aria-expanded={keysOpen}
-                onClick={() => setKeysOpen((o) => !o)}
+                className={cn(button, cam !== "idle" && lit)}
+                aria-keyshortcuts="R"
+                data-replay
+                onClick={replayOrPause}
               >
-                {words.keys}
+                {cam === "playing" ? words.pause : cam === "paused" ? words.carryOn : words.replay}
               </button>
+            </Tip>
+            {camera.keys && (
+              <Tip side="top" name={words.keys} does={words.keysDoes}>
+                <button
+                  type="button"
+                  className={cn(button, "hidden md:flex", keysOpen && lit)}
+                  aria-expanded={keysOpen}
+                  onClick={() => setKeysOpen((o) => !o)}
+                >
+                  {words.keys}
+                </button>
+              </Tip>
             )}
             <span className="flex-1" />
           </>

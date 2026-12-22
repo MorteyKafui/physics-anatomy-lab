@@ -10,6 +10,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@pa/ui/components/popover";
+import { Tip } from "@pa/ui/components/tip";
 import { Volume2Icon, VolumeXIcon } from "@pa/ui/icons";
 
 import type { useAudio } from "./use-audio";
@@ -67,18 +68,21 @@ export function SoundMenu({
   ] as const;
   return (
     <Popover>
-      <PopoverTrigger
-        aria-label={t("lab.audio.label")}
-        className="ml-auto flex h-9 items-center gap-1.5 border border-input bg-surface px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring md:ml-0"
-      >
-        {settings.on ? (
-          <Volume2Icon className="size-4" aria-hidden />
-        ) : (
-          <VolumeXIcon className="size-4" aria-hidden />
-        )}
-        {/* The word gives way below 1320 px, as the help level's does; the button keeps its name. */}
-        <span className="hidden min-[1320px]:inline">{t("lab.audio.label")}</span>
-      </PopoverTrigger>
+      <Tip name={t("lab.audio.label")} does={t("lab.tip.sound")}>
+        <PopoverTrigger
+          aria-label={t("lab.audio.label")}
+          className="ml-auto flex h-9 items-center gap-1.5 border border-input bg-surface px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring md:ml-0"
+        >
+          {settings.on ? (
+            <Volume2Icon className="size-4" aria-hidden />
+          ) : (
+            <VolumeXIcon className="size-4" aria-hidden />
+          )}
+          {/* The word gives way below 1320 px, as the help level's does; the button keeps its
+              name. */}
+          <span className="hidden min-[1320px]:inline">{t("lab.audio.label")}</span>
+        </PopoverTrigger>
+      </Tip>
       <PopoverContent align="end" className="w-80">
         <PopoverTitle>{t("lab.audio.title")}</PopoverTitle>
         <PopoverDescription>

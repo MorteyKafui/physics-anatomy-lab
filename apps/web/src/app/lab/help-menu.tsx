@@ -3,6 +3,7 @@
 // offline, Fix the experiment (FixExperiment board), and the lab's tour where it has one.
 import { t } from "@pa/i18n";
 import { Popover, PopoverContent, PopoverTrigger } from "@pa/ui/components/popover";
+import { Tip } from "@pa/ui/components/tip";
 import { CircleHelpIcon } from "@pa/ui/icons";
 import Link from "next/link";
 import { useState } from "react";
@@ -39,17 +40,23 @@ export function HelpMenu({
   const item = "flex flex-col gap-0.5 px-3.5 py-3 text-left";
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        aria-label={t("lab.help.label")}
-        data-tour="help"
-        className={
-          place === "rail"
-            ? "flex size-11 items-center justify-center text-muted-foreground hover:bg-raised hover:text-foreground"
-            : "flex size-11 items-center justify-center border border-border bg-surface md:hidden"
-        }
+      <Tip
+        side={place === "rail" ? "right" : "bottom"}
+        name={t("lab.help.label")}
+        does={t("lab.tip.help")}
       >
-        <CircleHelpIcon className="size-5" aria-hidden />
-      </PopoverTrigger>
+        <PopoverTrigger
+          aria-label={t("lab.help.label")}
+          data-tour="help"
+          className={
+            place === "rail"
+              ? "flex size-11 items-center justify-center text-muted-foreground hover:bg-raised hover:text-foreground"
+              : "flex size-11 items-center justify-center border border-border bg-surface md:hidden"
+          }
+        >
+          <CircleHelpIcon className="size-5" aria-hidden />
+        </PopoverTrigger>
+      </Tip>
       <PopoverContent
         align="end"
         {...(place === "rail" ? { side: "right" as const } : {})}

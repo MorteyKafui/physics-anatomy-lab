@@ -11,6 +11,7 @@ import {
 
 import { cn } from "../lib/utils";
 import { setFigureColour, storedFigureColour, type FigureColour } from "../materials";
+import { Tip } from "./tip";
 
 export interface FigureViewportWords {
   /** The group's name for screen readers, with how to use it: "Zoom and pan the apparatus…". */
@@ -245,33 +246,39 @@ export function FigureViewport({
           there would cover a part, a slot or the lab's own controls. */}
       <div data-viewport-controls className="flex flex-wrap justify-end gap-1">
         {controls}
-        <button
-          type="button"
-          className={button}
-          aria-label={words.zoomOut}
-          disabled={view.s <= MIN}
-          onClick={() => zoomAt(1 / STEP)}
-        >
-          −
-        </button>
-        <button
-          type="button"
-          className={cn(button, "font-mono tabular-nums")}
-          // The name starts with what the button shows (WCAG 2.5.3): "100%, show it all".
-          aria-label={`${Math.round(view.s * 100)}%, ${words.fit.toLowerCase()}`}
-          onClick={() => setView({ s: 1, x: 0, y: 0 })}
-        >
-          {Math.round(view.s * 100)}%
-        </button>
-        <button
-          type="button"
-          className={button}
-          aria-label={words.zoomIn}
-          disabled={view.s >= MAX}
-          onClick={() => zoomAt(STEP)}
-        >
-          +
-        </button>
+        <Tip side="top" name={words.zoomOut} keys="−">
+          <button
+            type="button"
+            className={button}
+            aria-label={words.zoomOut}
+            disabled={view.s <= MIN}
+            onClick={() => zoomAt(1 / STEP)}
+          >
+            −
+          </button>
+        </Tip>
+        <Tip side="top" name={words.fit} keys="0">
+          <button
+            type="button"
+            className={cn(button, "font-mono tabular-nums")}
+            // The name starts with what the button shows (WCAG 2.5.3): "100%, show it all".
+            aria-label={`${Math.round(view.s * 100)}%, ${words.fit.toLowerCase()}`}
+            onClick={() => setView({ s: 1, x: 0, y: 0 })}
+          >
+            {Math.round(view.s * 100)}%
+          </button>
+        </Tip>
+        <Tip side="top" name={words.zoomIn} keys="+">
+          <button
+            type="button"
+            className={button}
+            aria-label={words.zoomIn}
+            disabled={view.s >= MAX}
+            onClick={() => zoomAt(STEP)}
+          >
+            +
+          </button>
+        </Tip>
         <button type="button" className={button} data-figure-colour={colour} onClick={toggleColour}>
           {colour === "line" ? words.realColour : words.lineDrawing}
         </button>

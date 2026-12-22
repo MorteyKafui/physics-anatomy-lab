@@ -43,7 +43,7 @@ import type { ReactNode } from "react";
 import { aboutLabsDrawing } from "../lesson-progress";
 import { graphColumnsFor, graphView, headingFor, useGraph } from "../graph-sheet";
 import { AnswerLine, Calculator, GraphPanel, QuoteLine, TableBuilder } from "../lazy-panels";
-import { flagsFor, type useTable } from "../table-builder";
+import { flagsFor, hasEntries, type useTable } from "../table-builder";
 import { showUncertainty } from "../uncertainty-format";
 import type { useAttempt } from "../use-attempt";
 
@@ -478,14 +478,19 @@ export function OhmsLawWork(props: OhmsLawWorkProps) {
 export function OhmsLawWorkFinish(props: OhmsLawWorkProps) {
   const { finishPanelStep } = useOhmsLawWork(props);
   const step = props.handle.state.step;
+  // Off until the table has a reading in it, as Finish measuring is until one is taken.
+  const needed = step === "tabulate" && !hasEntries(props.results.table);
   return (
-    <Button onClick={() => void finishPanelStep()}>
-      {step === "tabulate"
-        ? t("lab.steps.finishTabulating")
-        : step === "plot"
-          ? t("lab.steps.finishPlotting")
-          : t("lab.steps.finishAnalysing")}
-    </Button>
+    <>
+      {needed && <span className="text-sm text-soft">{t("lab.table.needed")}</span>}
+      <Button disabled={needed} onClick={() => void finishPanelStep()}>
+        {step === "tabulate"
+          ? t("lab.steps.finishTabulating")
+          : step === "plot"
+            ? t("lab.steps.finishPlotting")
+            : t("lab.steps.finishAnalysing")}
+      </Button>
+    </>
   );
 }
 

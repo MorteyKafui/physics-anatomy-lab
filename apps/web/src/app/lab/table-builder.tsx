@@ -15,6 +15,11 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import type { AttemptHandle } from "./use-attempt";
 
+/** Whether the table has anything written in it: columns, and at least one filled cell. */
+export const hasEntries = (table: TableState) =>
+  table.columns.length > 0 &&
+  table.rows.some((row) => Object.values(row.cells).some((v) => v.trim() !== ""));
+
 /** The table as of every decided change, even one still being saved, so quick typing is safe. */
 export function useTable(handle: AttemptHandle | undefined) {
   const table = useMemo(

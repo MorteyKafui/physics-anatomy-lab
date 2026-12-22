@@ -12,8 +12,10 @@ import {
   type Step,
 } from "@pa/engine";
 import { hasMessage, t } from "@pa/i18n";
-import { Button } from "@pa/ui/components/button";
+import { cn } from "@pa/ui";
+import { Button, buttonVariants } from "@pa/ui/components/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@pa/ui/components/tabs";
+import { Tip } from "@pa/ui/components/tip";
 import {
   BookOpenIcon,
   CameraIcon,
@@ -95,6 +97,10 @@ export type FramePlayback = {
   onReset: () => void;
   tools?: ReactNode;
 };
+
+/** The coach panel's tabs. An exam keeps the first alone: the explanation gives the working, the
+ * revision sheet and the answer checker, and the tips give model precautions, which are marked. */
+const COACH_TABS = ["instructions", "explanation", "tips"] as const;
 
 /**
  * The lab around a practical's bench, the same for every practical: the rail, the header with its
@@ -651,7 +657,7 @@ export function LabFrame({
                   variant="line"
                   className="h-auto! w-full justify-start gap-5 border-b border-border px-5 py-0"
                 >
-                  {(["instructions", "explanation", "tips"] as const).map((v) => (
+                  {(examMode ? COACH_TABS.slice(0, 1) : COACH_TABS).map((v) => (
                     <TabsTrigger
                       key={v}
                       value={v}
@@ -706,22 +712,26 @@ export function LabFrame({
                     <div className="flex flex-col gap-2 border border-border bg-background p-3.5">
                       <span className="font-semibold">{t("lab.fix.title")}</span>
                       <span className="text-sm text-soft">{t("lab.fix.text")}</span>
-                      <Button
-                        variant="outline"
-                        className="self-start"
-                        render={<Link prefetch={false} href={`/lab/${experimentId}/fix`} />}
+                      <Link
+                        prefetch={false}
+                        href={`/lab/${experimentId}/fix`}
+                        className={cn(buttonVariants({ variant: "outline" }), "self-start")}
                       >
                         {t("lab.fix.start")}
-                      </Button>
+                      </Link>
                     </div>
                   )}
                 </TabsContent>
-                <TabsContent value="explanation" className="flex flex-col gap-3.5 p-5">
-                  {explanation}
-                </TabsContent>
-                <TabsContent value="tips" className="flex flex-col gap-3 p-5">
-                  {tips}
-                </TabsContent>
+                {!examMode && (
+                  <>
+                    <TabsContent value="explanation" className="flex flex-col gap-3.5 p-5">
+                      {explanation}
+                    </TabsContent>
+                    <TabsContent value="tips" className="flex flex-col gap-3 p-5">
+                      {tips}
+                    </TabsContent>
+                  </>
+                )}
               </Tabs>
             </aside>
           </div>
@@ -831,43 +841,58 @@ const FrameHeader = memo(function FrameHeader({
         className="hidden items-center gap-0.5 border border-border bg-surface p-[3px] md:flex"
       >
         {playback && (
+          <Tip name={t("lab.playback.reset")} does={t("lab.tip.reset")}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t("lab.playback.reset")}
+              onClick={playback.onReset}
+            >
+              <RotateCcwIcon />
+            </Button>
+          </Tip>
+        )}
+        {playback?.tools}
+        <Tip name={t("lab.playback.stepBack")} does={t("lab.tip.stepBack")}>
           <Button
             variant="ghost"
             size="icon"
-            aria-label={t("lab.playback.reset")}
-            onClick={playback.onReset}
+            aria-label={t("lab.playback.stepBack")}
+            disabled={!back}
+            onClick={() => back && void handle.dispatch({ type: "go-to-step", step: back })}
           >
-            <RotateCcwIcon />
+            <SkipBackIcon />
           </Button>
-        )}
-        {playback?.tools}
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t("lab.playback.stepBack")}
-          disabled={!back}
-          onClick={() => back && void handle.dispatch({ type: "go-to-step", step: back })}
-        >
-          <SkipBackIcon />
-        </Button>
+        </Tip>
         {clock && (
           <>
-            <Button
-              size="icon"
-              aria-label={clock.playing ? t("lab.playback.pause") : t("lab.playback.play")}
-              className="bg-foreground text-background hover:bg-soft"
-              onClick={() => clock.setPlaying((p) => !p)}
+            <Tip
+              name={clock.playing ? t("lab.playback.pause") : t("lab.playback.play")}
+              does={clock.playing ? t("lab.tip.pause") : t("lab.tip.play")}
             >
-              {clock.playing ? <PauseIcon fill="currentColor" /> : <PlayIcon fill="currentColor" />}
-            </Button>
-            <Button
-              variant="ghost"
-              aria-label={t("lab.playback.speed", { speed: clock.speed })}
-              className="font-mono"
-              onClick={clock.nextSpeed}
-            >
-              {clock.speed}×
-            </Button>
+              <Button
+                size="icon"
+                aria-label={clock.playing ? t("lab.playback.pause") : t("lab.playback.play")}
+                className="bg-foreground text-background hover:bg-soft"
+                onClick={() => clock.setPlaying((p) => !p)}
+              >
+                {clock.playing ? (
+                  <PauseIcon fill="currentColor" />
+                ) : (
+                  <PlayIcon fill="currentColor" />
+                )}
+              </Button>
+            </Tip>
+            <Tip name={t("lab.playback.speed", { speed: clock.speed })} does={t("lab.tip.speed")}>
+              <Button
+                variant="ghost"
+                aria-label={t("lab.playback.speed", { speed: clock.speed })}
+                className="font-mono"
+                onClick={clock.nextSpeed}
+              >
+                {clock.speed}×
+              </Button>
+            </Tip>
           </>
         )}
       </div>
@@ -895,16 +920,18 @@ const FrameHeader = memo(function FrameHeader({
       <ShareLink experimentId={experimentId} />
       {onSnapshot && (
         <>
-          <Button
-            data-tour="camera"
-            aria-label={t("lab.snapshot.label")}
-            aria-keyshortcuts="C"
-            className="h-9 gap-2 px-3 font-semibold"
-            onClick={onSnapshot}
-          >
-            <CameraIcon aria-hidden />
-            <span className="hidden min-[1440px]:inline">{t("lab.snapshot.take")}</span>
-          </Button>
+          <Tip name={t("lab.snapshot.label")} does={t("lab.tip.snapshot")} keys="C">
+            <Button
+              data-tour="camera"
+              aria-label={t("lab.snapshot.label")}
+              aria-keyshortcuts="C"
+              className="h-9 gap-2 px-3 font-semibold"
+              onClick={onSnapshot}
+            >
+              <CameraIcon aria-hidden />
+              <span className="hidden min-[1440px]:inline">{t("lab.snapshot.take")}</span>
+            </Button>
+          </Tip>
           {/* The rail holds the notebook on a wide screen; the phone has it here. */}
           <Link
             href={`/lab/${experimentId}/notebook`}
