@@ -103,20 +103,21 @@ test("no lab mentions a step or section that is not built", async ({ page }) => 
     const text = await page.locator("body").innerText();
     expect(text, id).not.toMatch(/built (next|later)|Phase 1/);
   }
-  // The pendulum's strip has all ten steps, as the other practicals do, and its review.
+  // The pendulum's strip has all ten steps, as the other practicals do, and its review. Each
+  // step's time joins its number once the labels have loaded (GoodBadLabels board).
   await page.goto(LAB);
   const strip = page.getByRole("navigation", { name: "Stages" });
   await expect(strip.getByRole("button")).toHaveText([
-    /01\s*Question/,
-    /02\s*Predict/,
-    /03\s*Build/,
-    /04\s*Check/,
-    /05\s*Measure/,
-    /06\s*Tabulate/,
-    /07\s*Plot/,
-    /08\s*Analyse/,
-    /09\s*Conclude/,
-    /10\s*Report/,
+    /^01( · About \d+ min)?\s*Question/,
+    /^02( · About \d+ min)?\s*Predict/,
+    /^03( · About \d+ min)?\s*Build/,
+    /^04( · About \d+ min)?\s*Check/,
+    /^05( · About \d+ min)?\s*Measure/,
+    /^06( · About \d+ min)?\s*Tabulate/,
+    /^07( · About \d+ min)?\s*Plot/,
+    /^08( · About \d+ min)?\s*Analyse/,
+    /^09( · About \d+ min)?\s*Conclude/,
+    /^10( · About \d+ min)?\s*Report/,
     /Review/,
   ]);
 });
