@@ -114,22 +114,20 @@ test("a beginner on Auto wires, measures and reports Ohm's law using only the co
       stepNow = label;
       pressedOnce.clear();
     }
-    // Once on the bench, before the first lead, the beginner makes the classic mistake.
-    if (
-      !madeMistake &&
-      label.endsWith("Build") &&
-      (await page.locator('[data-terminal-button="jockey"]').isVisible())
-    ) {
-      madeMistake = true;
-      await wrongLeadTwice(page);
-      continue;
-    }
-
     const fix = page.getByRole("button", { name: "Fix it for me" });
     // What the coach lights: the next shelf tile, terminal or button (not the step strip).
     const lit = page.locator('button[aria-current="step"]:not(nav button)');
     const predict = page.getByRole("button", { name: "It rises" });
     const action = await firstVisible([fix, lit]);
+    // The first terminal the coach lights is the first lead: here the beginner makes the classic
+    // mistake instead. Judged on the button about to be pressed, not on whether the bench is up:
+    // the bench loads on its own time, and one that arrived in between had its lit terminal
+    // pressed, so the mistake began with a lead already in hand.
+    if (!madeMistake && action && (await action.getAttribute("data-terminal-button")) !== null) {
+      madeMistake = true;
+      await wrongLeadTwice(page);
+      continue;
+    }
     if (action) {
       await action.click();
     } else if (
