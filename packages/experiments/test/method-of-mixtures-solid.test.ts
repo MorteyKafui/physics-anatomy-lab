@@ -18,6 +18,7 @@ import {
   solidWorld,
   type SolidBench,
   type SolidCommand,
+  labSolidWorld,
 } from "../src";
 
 const attempt: Attempt = {
@@ -72,7 +73,7 @@ function reading(b: SolidBench, t: number, id = "r1", thermometerAngle = 0) {
 }
 const findings = (b: SolidBench, t: number, angle = 0) =>
   runRules(SOLID_PROCEDURE_RULES, { readings: [reading(b, t, "r1", angle)] });
-const copper = { metal: H.metals[0] };
+const copper = labSolidWorld(H.metals[0]);
 const careful = () => correctSolidBench(copper);
 const atPeak = (b: SolidBench) => solidPeak(b).at;
 
@@ -126,7 +127,7 @@ describe("the bench", () => {
 describe("c, done carefully", () => {
   test("for each metal comes out 1 to 3% low, read at the highest, about 79 s in", () => {
     for (const metal of H.metals) {
-      const b = correctSolidBench({ metal });
+      const b = correctSolidBench(labSolidWorld(metal));
       const r = reading(b, atPeak(b));
       const c = cFromReadings(r);
       expect(atPeak(b)).toBeGreaterThan(70);
@@ -195,7 +196,7 @@ describe("the seven mistakes, each with its effect on c", () => {
 
   test("read every minute as the book asks, the highest minute reading is no mistake", () => {
     // Aluminium's highest comes between the 1- and 2-minute readings, 0.1 °C above both.
-    const b = correctSolidBench({ metal: H.metals[3] });
+    const b = correctSolidBench(labSolidWorld(H.metals[3]));
     const minute = [60, 120, 180].map((t) => ({ t, at: solidThermometer(b, t) }));
     const best = minute.reduce((x, m) => (m.at > x.at ? m : x));
     const data = solidReadingData(

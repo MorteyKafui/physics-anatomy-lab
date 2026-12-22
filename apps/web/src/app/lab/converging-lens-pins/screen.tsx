@@ -81,6 +81,7 @@ import {
   TableBuilder,
 } from "../lazy-panels";
 import { LabFrame, spokenStepFor } from "../lab-frame";
+import { nextStepOf } from "../lab-steps";
 import { CheckItem } from "../parts";
 import {
   LENS_APPARATUS,
@@ -242,7 +243,7 @@ export function ConvergingLensPinsScreen() {
 
   const state = handle.state;
   const stepIndex = STEPS.indexOf(state.step);
-  const next = STEPS[stepIndex + 1];
+  const next = nextStepOf(handle.attempt.mode, state.step);
   const coachOn = coachIsOn(state);
 
   const act = async (command: PinsBenchCommand) => {
@@ -1018,6 +1019,8 @@ export function ConvergingLensPinsScreen() {
     <LabFrame
       benchLabels={loadBenchLabels}
       live={liveReadings(PINS_LIVE, state.readings)}
+      // x as the holders stand on the rule now, cm: amber in the first tile until it is measured.
+      liveSetting={x * 100}
       snapshot={snaps.snapshot}
       snapshotsTaken={snaps.taken}
       experimentId={E.id}
