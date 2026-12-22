@@ -1,0 +1,3 @@
+# Findings of the secret scan that were read and are not secrets, one line each: file:rule:line.
+# React's own code, bundled into the homepage board: names such as internalPropsKey (checked 2026-12-22).
+design/mockups/redesign/home.js:generic-api-key:8
