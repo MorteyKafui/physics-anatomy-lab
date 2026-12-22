@@ -119,7 +119,12 @@ test("a part is chosen by pressing it on the bench too", async ({ page }) => {
   await page.goto(`${WEB}/lab/simple-pendulum`);
   await next(page).click();
   await next(page).click();
-  await page.locator('[data-tour="bench"] [data-part="watch"]').first().click();
+  await expect(guide(page)).toHaveAttribute("data-introduction", "parts");
+  // The stopwatch is drawn in several pieces, one over another: press the middle of it.
+  const watch = page.locator('[data-tour="bench"] [data-part="watch"]').first();
+  await watch.scrollIntoViewIfNeeded();
+  const box = (await watch.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(page.getByRole("button", { name: "Stopwatch" })).toHaveAttribute(
     "aria-pressed",
     "true",

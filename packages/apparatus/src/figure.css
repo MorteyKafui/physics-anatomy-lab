@@ -127,6 +127,7 @@
 .pa-figure [data-lit] .iso-line,
 .pa-figure [data-lit] .iso-edge {
   stroke: var(--pa-accent-fill);
+  stroke-width: 1.6px;
 }
 .pa-figure .pa-wrong {
   fill: none;

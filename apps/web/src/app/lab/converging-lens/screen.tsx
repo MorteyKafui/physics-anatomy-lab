@@ -177,7 +177,7 @@ export function ConvergingLensScreen() {
   const handle = useAttempt(E.id);
   // Snapshots: the camera and C, and one for the notebook as each step is first finished.
   const snaps = useLabSnapshots(handle, LENS_PLOT);
-  // The table and graph marking rules, loaded from Predict on.
+  // The table and graph marking rules, loaded from Build on.
   const { rules, waiting } = useMarkingRules(handle?.state.step);
   const [uncertain, setUncertain] = useUncertainties();
   const audio = useAudio();

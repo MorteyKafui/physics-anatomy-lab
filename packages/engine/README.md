@@ -43,10 +43,9 @@ state from events and skips any event that breaks a rule. The rules:
 
 They are checked twice:
 
-- `spec/GuidedSteps.tla`, by TLC, the TLA+ model checker (13,785 states, every mode and help
-  level). CI runs it on every pull request.
-- `test/steps.test.ts`, which walks every state the TypeScript itself can reach (6,870 in guided
-  and own-data modes, 1,145 in exam) and checks each rule, including that a report is reachable
+- `spec/GuidedSteps.tla`, by TLC, the TLA+ model checker (every mode and help level). CI runs it on every pull request.
+- `test/steps.test.ts`, which walks every state the TypeScript itself can reach (5,256 in guided
+  and own-data modes, 876 in exam) and checks each rule, including that a report is reachable
   from every state, plus 2,000 random and tampered event lists.
 
 Run TLC locally (Java 11 or later; download `tla2tools.jar` v1.7.4 from the TLA+ releases on

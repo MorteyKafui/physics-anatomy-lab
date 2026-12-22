@@ -298,7 +298,7 @@ export function OhmsLawFigure({
     const b = at(l[1]);
     const marked = wrongLeads.some((m) => same(l, m))
       ? "wrong"
-      : litLeads.some((m) => same(l, m))
+      : highlight === "leads" || litLeads.some((m) => same(l, m))
         ? "lit"
         : undefined;
     return (
@@ -375,7 +375,7 @@ export function OhmsLawFigure({
         </>
       )}
       {!exploded && (
-        <g className="pa-leads">
+        <g className="pa-leads" data-part="leads" data-lit={highlight === "leads" ? "" : undefined}>
           {leads.map((l) => drawLead(l))}
           {ghostLeads.map((l) => (
             <path

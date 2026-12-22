@@ -48,7 +48,7 @@ request that introduces it.
 - **Singing flask.** The name on screen for the Helmholtz resonator simulation: a round-bottom
   flask driven by a loudspeaker. In code and in routes it is `helmholtz-resonator`, and the model
   is `helmholtz` in `packages/physics`.
-- **Attempt.** One student's run of one experiment, from Question to Report.
+- **Attempt.** One student's run of one experiment, from Introduction to Report.
 - **Run.** What the student calls an attempt once they redo one: run 1, run 2. A redo is a new
   attempt with the same seed that keeps the earlier run's work before the step it was redone
   from; the earlier run is never changed. In code, `run.start` marks where a run came from.

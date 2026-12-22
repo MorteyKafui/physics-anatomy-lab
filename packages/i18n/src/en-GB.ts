@@ -1029,7 +1029,7 @@ export const enGB = {
   "experiments.simple-pendulum.labels.key": "Key",
   "experiments.simple-pendulum.labels.hint": "Letters name each part, as an exam diagram does.",
 
-  // Question, Predict and Check (the steps the pendulum gains)
+  // The question, as an exam puts it, and what is checked as the bench is built
   "experiments.simple-pendulum.question.title": "How long is a swing?",
   "experiments.simple-pendulum.question.text":
     "Set up a simple pendulum at the edge of the bench. Time {swings} oscillations at five lengths from {min} m to {max} m, find the period T each time, and plot T² against l. Use the slope to find g, the acceleration due to gravity.",

@@ -33,7 +33,7 @@ experiment).
   open `http://localhost:3100/lab/simple-pendulum`. On a phone, use port forwarding.
 - **A clean start for each tester.** Use a new Chrome profile, or in Chrome go to Settings ›
   Privacy and security › Site settings › View permissions and data stored across sites, and delete
-  the data for `localhost`. The lab must open at "Step 1 of 10 · Question".
+  the data for `localhost`. The lab must open at "Step 1 of 8 · Introduction".
 - One printed recording sheet per tester (at the end of this page), and a watch or clock.
 - A quiet place. Sit beside and slightly behind the tester, not in front of the screen.
 
@@ -174,4 +174,4 @@ Print one per tester.
 4. How sure, 1 to 5: \_\_
 5. Anything else:
 
-**Pass:** all ten steps in 60 minutes ☐ table and graph correct ☐ no help from me ☐
+**Pass:** all eight steps in 60 minutes ☐ table and graph correct ☐ no help from me ☐

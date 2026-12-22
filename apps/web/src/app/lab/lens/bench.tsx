@@ -1,6 +1,6 @@
 "use client";
 
-// The lens bench, loaded the first time a step shows it (Question does not), so the lab stays
+// The lens bench, loaded the first time a step shows it (the shelf does not), so the lab stays
 // inside its JavaScript budget. Shared by both lens experiments.
 
 import {

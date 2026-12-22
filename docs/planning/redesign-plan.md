@@ -12,7 +12,7 @@ request.
 - [x] The boards and the decision record (ADR 0055)
 - [x] The lab room: one bar, the settings window, the experiment shelf, a bench that fills the screen
 - [x] Loaders: each experiment's and simulation's own apparatus doing its own job
-- [ ] Introduction in place of Question, Predict removed, and Check made part of Build: eight steps
+- [x] Introduction in place of Question, Predict removed, and Check made part of Build: eight steps
 - [ ] The graph: paper the size of the stage, a magnifier, help at each point; the student always plots, with "Draw it for me" when stuck. The table: layouts, own columns and formulas, across the whole stage
 - [ ] Your notes in place of Conclude: what went well, what cost accuracy, the reading worth taking again
 - [ ] Exam mode: the question beside the bench, part (b) answered and marked by the student, the script, and one page that lists every exam. A new experiment does not pass its tests without its own exam

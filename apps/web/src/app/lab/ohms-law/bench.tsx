@@ -1,6 +1,6 @@
 "use client";
 
-// The Ohm's law bench, loaded the first time a step shows it (the Question step does not), so
+// The Ohm's law bench, loaded the first time a step shows it (the shelf does not), so
 // the lab stays inside its JavaScript budget.
 
 import {

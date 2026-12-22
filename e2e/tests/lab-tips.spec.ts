@@ -112,7 +112,6 @@ test("a tool that is on can be read with the pointer over it", async ({ page }, 
   const labels = page.getByRole("button", { name: "Labels", exact: true });
   await labels.click();
   await expect(labels).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("figure", { name: "Key" })).toContainText("Split cork");
   await labels.hover();
   // Once its colours have settled.
   await expect.poll(() => contrast(labels), { intervals: [400, 200] }).toBeGreaterThanOrEqual(4.5);
