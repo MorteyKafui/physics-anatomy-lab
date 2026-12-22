@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import exact from "../../../validation/fixtures/lens-exact.json";
 import {
@@ -72,8 +72,8 @@ describe("blur on the screen", () => {
     expect(defocusBlur(10, 15, 20, 4)).toBeGreaterThan(4);
   });
 
-  test("the sharp range is v (1 ± c ⁄ D), centred on the image, and there is none inside f", () => {
-    fc.assert(
+  test("the sharp range is v (1 ± c ⁄ D), centred on the image, and there is none inside f", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 16, max: 100, noNaN: true }),
         fc.double({ min: 0.01, max: 0.2, noNaN: true }),

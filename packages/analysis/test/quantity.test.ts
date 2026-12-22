@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import {
   calculate,
@@ -42,8 +42,8 @@ describe("units", () => {
     expect(formatDims([2, 1, -2, 0, 0])).toBe("m² kg s⁻²");
   });
 
-  test("survive any unit written and formatted back (round trip)", () => {
-    fc.assert(
+  test("survive any unit written and formatted back (round trip)", async () => {
+    await fc.assert(
       fc.property(
         fc.tuple(...Array.from({ length: 5 }, () => fc.integer({ min: -3, max: 3 }))),
         (dims) => {
@@ -90,8 +90,8 @@ describe("the calculator", () => {
     expect(calculate("")).toMatchObject({ ok: false, problem: "empty" });
   });
 
-  test("never throws, whatever is typed", () => {
-    fc.assert(
+  test("never throws, whatever is typed", async () => {
+    await fc.assert(
       fc.property(fc.string({ maxLength: 30 }), (text) => typeof calculate(text).ok === "boolean"),
     );
   });

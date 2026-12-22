@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import {
   actualConditions,
@@ -25,8 +25,8 @@ const sd = (xs: number[]) => {
 };
 
 describe("seeded world", () => {
-  test("the same seed builds the same apparatus", () => {
-    fc.assert(
+  test("the same seed builds the same apparatus", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 2 ** 32 - 1 }), (seed) => {
         const a = Array.from({ length: 5 }, createRng(seed));
         const b = Array.from({ length: 5 }, createRng(seed));
@@ -35,8 +35,8 @@ describe("seeded world", () => {
     );
   });
 
-  test("every draw is in [0, 1)", () => {
-    fc.assert(
+  test("every draw is in [0, 1)", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 2 ** 32 - 1 }), (seed) => {
         const rng = createRng(seed);
         return Array.from({ length: 50 }, rng).every((v) => v >= 0 && v < 1);
@@ -49,8 +49,8 @@ describe("seeded world", () => {
     expect(substream(7, "bob")()).not.toBe(substream(7, "stopwatch")());
   });
 
-  test("a part is never outside its stated tolerance", () => {
-    fc.assert(
+  test("a part is never outside its stated tolerance", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: 2 ** 32 - 1 }),
         fc.double({ min: 0.001, max: 0.2, noNaN: true }),
@@ -70,8 +70,8 @@ describe("seeded world", () => {
     expect(sd(xs) / 2).toBeLessThan(1.03);
   });
 
-  test("the room drifts at most 1.5 °C and the mains stays within 0.2%", () => {
-    fc.assert(
+  test("the room drifts at most 1.5 °C and the mains stays within 0.2%", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 2 ** 32 - 1 }), (seed) => {
         const c = actualConditions(DEFAULT_ENVIRONMENT, seed);
         return (
@@ -108,8 +108,8 @@ describe("readings", () => {
     expect(quantise(1.234, STOPWATCH.resolution)).toBe(1.23);
   });
 
-  test("quantised values are always within half a division", () => {
-    fc.assert(
+  test("quantised values are always within half a division", async () => {
+    await fc.assert(
       fc.property(fc.double({ min: -1000, max: 1000, noNaN: true }), (v) => {
         return Math.abs(quantise(v, 0.1) - v) <= 0.05 + 1e-9;
       }),

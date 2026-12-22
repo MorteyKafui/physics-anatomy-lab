@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { DesignColumn } from "@pa/analysis";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import {
   decideTable,
@@ -109,7 +109,7 @@ describe("the results table", () => {
     });
   });
 
-  test("a damaged event list never leaves a cell outside the table", () => {
+  test("a damaged event list never leaves a cell outside the table", async () => {
     const anyEvent = fc.oneof(
       fc.record({
         kind: fc.constant("table.start"),
@@ -135,7 +135,7 @@ describe("the results table", () => {
         }),
       }),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(anyEvent, { maxLength: 30 }), (news) => {
         const s = replay(tableProjection, attempt, asEvents(news as unknown as NewEvent[]));
         const ids = new Set(s.columns.map((c) => c.id));

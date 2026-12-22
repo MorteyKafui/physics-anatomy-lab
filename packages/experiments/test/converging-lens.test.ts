@@ -2,7 +2,7 @@ import { fitLine, runRules } from "@pa/analysis";
 import { createRng, METRE_RULE, parallaxShift } from "@pa/instruments";
 import { bestFocus, imageDistance } from "@pa/physics";
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import {
   convergingLens,
@@ -20,9 +20,9 @@ const E = convergingLens;
 const world = lensWorld(7);
 
 describe("each attempt's lens", () => {
-  test("is the same for the same seed, and within ±2% of 15.0 cm for every seed", () => {
+  test("is the same for the same seed, and within ±2% of 15.0 cm for every seed", async () => {
     expect(lensWorld(7)).toEqual(world);
-    fc.assert(
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 2 ** 31 - 1 }), (seed) => {
         const f = lensWorld(seed).focalLength;
         return Math.abs(f / E.lens.focalLength - 1) <= E.tolerance.focalLength + 1e-12;

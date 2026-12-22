@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import {
   assertJson,
@@ -107,49 +107,45 @@ for (const kind of STORE_KINDS) {
 
     test("exact resume: closing and reopening mid-attempt gives the same state", async () => {
       await fc.assert(
-        fc.asyncProperty(
-          fc.array(newEventArb, { maxLength: 30 }),
-          fc.nat(),
-          async (events, cut) => {
-            const db = freshDbName();
-            const split = events.length ? cut % (events.length + 1) : 0;
-            const first = kind.open("tablet-a", db);
-            const attempt = await first.createAttempt({
-              experimentId: "simple-pendulum",
-              mode: "guided",
-              seed: 42,
-            });
-            for (const e of events.slice(0, split)) await first.append(attempt.id, [e]);
-            first.close?.();
+        fc.property(fc.array(newEventArb, { maxLength: 30 }), fc.nat(), async (events, cut) => {
+          const db = freshDbName();
+          const split = events.length ? cut % (events.length + 1) : 0;
+          const first = kind.open("tablet-a", db);
+          const attempt = await first.createAttempt({
+            experimentId: "simple-pendulum",
+            mode: "guided",
+            seed: 42,
+          });
+          for (const e of events.slice(0, split)) await first.append(attempt.id, [e]);
+          first.close?.();
 
-            const reopened = kind.open("tablet-a", db);
-            await reopened.append(attempt.id, events.slice(split));
-            const { state } = await resume(reopened, attempt.id, benchProjection);
+          const reopened = kind.open("tablet-a", db);
+          await reopened.append(attempt.id, events.slice(split));
+          const { state } = await resume(reopened, attempt.id, benchProjection);
 
-            // The same events folded directly, as the lab would have done live.
-            const live = events.reduce(
-              (s, e, i) =>
-                benchProjection.apply(s, {
-                  ...e,
-                  id: `${i}`,
-                  attemptId: attempt.id,
-                  seq: i + 1,
-                  device: "x",
-                  at: 0,
-                }),
-              benchProjection.initial(attempt),
-            );
-            expect(state).toEqual(live);
-            reopened.close?.();
-          },
-        ),
+          // The same events folded directly, as the lab would have done live.
+          const live = events.reduce(
+            (s, e, i) =>
+              benchProjection.apply(s, {
+                ...e,
+                id: `${i}`,
+                attemptId: attempt.id,
+                seq: i + 1,
+                device: "x",
+                at: 0,
+              }),
+            benchProjection.initial(attempt),
+          );
+          expect(state).toEqual(live);
+          reopened.close?.();
+        }),
         { numRuns: kind.name === "IndexedDB" ? 25 : 100 },
       );
     });
 
     test("two devices working offline converge, whatever order they swap events in", async () => {
       await fc.assert(
-        fc.asyncProperty(
+        fc.property(
           fc.array(newEventArb, { maxLength: 12 }),
           fc.array(newEventArb, { maxLength: 12 }),
           fc.boolean(),
@@ -277,8 +273,8 @@ describe("replay order", () => {
     expect([...events].sort(compareEvents).map((x) => x.id)).toEqual(["w", "x", "y", "z"]);
   });
 
-  test("replay does not depend on the order events arrive in", () => {
-    fc.assert(
+  test("replay does not depend on the order events arrive in", async () => {
+    await fc.assert(
       fc.property(fc.array(newEventArb, { maxLength: 20 }), fc.array(fc.nat()), (news, keys) => {
         const attempt = {
           id: "a",

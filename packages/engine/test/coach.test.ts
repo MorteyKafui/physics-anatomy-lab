@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { parseTable, runRules, TABLE_RULES, type Finding, type TableView } from "@pa/analysis";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import {
   coach,
@@ -137,8 +137,8 @@ describe("exam mode never shows a hint", () => {
     key: fc.string(),
   });
 
-  test("for any findings, at any moment, at any help level", () => {
-    fc.assert(
+  test("for any findings, at any moment, at any help level", async () => {
+    await fc.assert(
       fc.property(
         fc.array(findingArb, { maxLength: 8 }),
         fc.constantFrom("live", "step-exit", "asked" as const),

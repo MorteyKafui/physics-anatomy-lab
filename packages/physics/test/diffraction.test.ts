@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import fixture from "../../../validation/fixtures/diffraction.json";
 import { singleSlitIntensity, slitsIntensity, whichSlitIntensity, type Slits } from "../src";
@@ -47,17 +47,17 @@ describe("N-slit diffraction (landing page brief, decision 1)", () => {
     }
   });
 
-  test("a which-slit detector removes the fringes: what is left is one slit's envelope", () => {
+  test("a which-slit detector removes the fringes: what is left is one slit's envelope", async () => {
     const s: Slits = { count: 2, width: 2 * UM, spacing: 11.25 * UM, wavelength: 500 * NM };
-    fc.assert(
+    await fc.assert(
       fc.property(fc.double({ min: -0.3, max: 0.3, noNaN: true }), (x) => {
         expect(whichSlitIntensity(s, x)).toBe(singleSlitIntensity(s, x));
       }),
     );
   });
 
-  test("never negative and never above the centre", () => {
-    fc.assert(
+  test("never negative and never above the centre", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 8 }),
         fc.double({ min: -0.5, max: 0.5, noNaN: true }),

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import {
   decide,
@@ -212,8 +212,8 @@ describe("the projection never breaks a rule, whatever events it is given", () =
     data: dataArb,
   });
 
-  test("random, tampered or out-of-order event lists", () => {
-    fc.assert(
+  test("random, tampered or out-of-order event lists", async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom("guided", "exam", "own-data", "what-if" as const),
         fc.array(eventArb, { maxLength: 60 }),

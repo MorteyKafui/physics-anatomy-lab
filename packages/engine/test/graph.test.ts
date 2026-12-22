@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Sheet } from "@pa/analysis";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import {
   decideGraph,
@@ -94,7 +94,7 @@ describe("the graph", () => {
     ).toEqual({ ok: false, reason: "bad-point" });
   });
 
-  test("a damaged event list never gives a graph without axes, or a point twice", () => {
+  test("a damaged event list never gives a graph without axes, or a point twice", async () => {
     const anyEvent = fc.oneof(
       fc.record({
         kind: fc.constant("graph.axes"),
@@ -117,7 +117,7 @@ describe("the graph", () => {
         data: fc.constant({}),
       }),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(anyEvent, { maxLength: 30 }), (news) => {
         const s = replay(graphProjection, attempt, asEvents(news as unknown as NewEvent[]));
         const rows = s.plotted.map((p) => p.row);

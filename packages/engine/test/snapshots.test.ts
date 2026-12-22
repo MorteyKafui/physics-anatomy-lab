@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import {
   decideSnapshot,
@@ -115,7 +115,7 @@ describe("snapshots", () => {
     expect(decideSnapshot(state, { type: "restore", id: "a" }).ok).toBe(false);
   });
 
-  test("a damaged event list never shows a snapshot twice or loses its order", () => {
+  test("a damaged event list never shows a snapshot twice or loses its order", async () => {
     const anyEvent = fc.oneof(
       fc.record({
         kind: fc.constant("snapshot.take"),
@@ -138,7 +138,7 @@ describe("snapshots", () => {
         }),
       }),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(anyEvent, { maxLength: 30 }), (news) => {
         const s = replay(snapshotsProjection, attempt, asEvents(news as unknown as NewEvent[]));
         return (

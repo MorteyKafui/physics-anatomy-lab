@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import fitFixtures from "../../../validation/fixtures/fit.json";
 import sigfigFixtures from "../../../validation/fixtures/sigfigs.json";
@@ -61,8 +61,8 @@ describe("line fits: properties", () => {
     )
     .filter((ps) => new Set(ps.map((p) => p.x)).size >= 2);
 
-  test("the line passes through the centroid", () => {
-    fc.assert(
+  test("the line passes through the centroid", async () => {
+    await fc.assert(
       fc.property(pointsArb, (ps) => {
         const f = fitLine(ps);
         return close(f.slope * f.centroid.x + f.intercept, f.centroid.y, 1e-9);
@@ -70,8 +70,8 @@ describe("line fits: properties", () => {
     );
   });
 
-  test("shifting every y by c shifts only the intercept", () => {
-    fc.assert(
+  test("shifting every y by c shifts only the intercept", async () => {
+    await fc.assert(
       fc.property(pointsArb, fc.double({ min: -50, max: 50, noNaN: true }), (ps, c) => {
         const a = fitLine(ps);
         const b = fitLine(ps.map((p) => ({ x: p.x, y: p.y + c })));
@@ -80,8 +80,8 @@ describe("line fits: properties", () => {
     );
   });
 
-  test("r² is between 0 and 1", () => {
-    fc.assert(
+  test("r² is between 0 and 1", async () => {
+    await fc.assert(
       fc.property(pointsArb, (ps) => {
         const { r2 } = fitLine(ps);
         return r2 >= -1e-12 && r2 <= 1 + 1e-12;
@@ -113,10 +113,10 @@ describe("line fits: properties", () => {
     expect(Math.abs(r[5]!)).toBeGreaterThan(2.5);
   });
 
-  test("with n readings no standardised residual can exceed √(n − 2)", () => {
+  test("with n readings no standardised residual can exceed √(n − 2)", async () => {
     // The outlier counts in its own spread, so a single wild reading among 8 tops out near 2.45:
     // a fixed 2.5 cut-off never fires on a typical school table of 5 to 8 readings.
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.integer({ min: 3, max: 12 }),
         fc.double({ min: 1, max: 1000, noNaN: true }),
@@ -168,8 +168,8 @@ describe("significant figures", () => {
     expect(formatSigFigs(99.96, 3)).toBe("100");
   });
 
-  test("a formatted number reads back with the asked-for figures", () => {
-    fc.assert(
+  test("a formatted number reads back with the asked-for figures", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 0.001, max: 999, noNaN: true }),
         fc.integer({ min: 1, max: 6 }),
@@ -204,11 +204,11 @@ describe("units", () => {
     expect(toSI(15, "temperature", "°C")).toBeCloseTo(288.15, 9);
   });
 
-  test("every unit round-trips through SI", () => {
+  test("every unit round-trips through SI", async () => {
     const pairs = (Object.keys(UNITS) as QuantityKind[]).flatMap((kind) =>
       UNITS[kind].map((u) => [kind, u.symbol] as const),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.constantFrom(...pairs),
         fc.double({ min: -1e6, max: 1e6, noNaN: true }),

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import {
   addRepeat,
@@ -58,8 +58,8 @@ describe("formulas", () => {
     });
   });
 
-  test("never throw, whatever is typed", () => {
-    fc.assert(
+  test("never throw, whatever is typed", async () => {
+    await fc.assert(
       fc.property(fc.string({ maxLength: 30 }), (text) => {
         const p = parseFormula(text, ["t", "T", "l"]);
         if (p.ok) evaluate(p.expr, { t: 1, T: 2, l: 3 });

@@ -4,6 +4,7 @@
     "jsx": "react-jsx",
     "allowJs": true,
     "incremental": true,
+    "types": ["bun", "node", "react", "react-dom"],
     "exactOptionalPropertyTypes": false,
     "plugins": [
       {

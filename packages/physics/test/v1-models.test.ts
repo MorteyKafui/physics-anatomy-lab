@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import circuits from "../../../validation/fixtures/circuits.json";
 import lens from "../../../validation/fixtures/lens.json";
@@ -35,8 +35,8 @@ describe("Ohm's law", () => {
     }
   });
 
-  test("with an ideal voltmeter, V / I is exactly R", () => {
-    fc.assert(
+  test("with an ideal voltmeter, V / I is exactly R", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 0.5, max: 12, noNaN: true }),
         fc.double({ min: 0, max: 5, noNaN: true }),
@@ -133,8 +133,8 @@ describe("the potentiometer", () => {
     expect(balanceLength(driver, 1.5)).toBe(0.75);
   });
 
-  test("comparing emfs: the ratio of balance lengths is the ratio of emfs", () => {
-    fc.assert(
+  test("comparing emfs: the ratio of balance lengths is the ratio of emfs", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 0.1, max: 1.9, noNaN: true }),
         fc.double({ min: 0.1, max: 1.9, noNaN: true }),
@@ -176,8 +176,8 @@ describe("the converging lens", () => {
     expect(magnification(20, 10)).toBe(1);
   });
 
-  test("f from u and v undoes the lens formula", () => {
-    fc.assert(
+  test("f from u and v undoes the lens formula", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 1, max: 50, noNaN: true }),
         fc.double({ min: 1.01, max: 20, noNaN: true }),
@@ -199,8 +199,8 @@ describe("the converging lens", () => {
     expect(focalLengthFromIntercept(intercept)).toBeCloseTo(f, 10);
   });
 
-  test("no screen nearer than 4f catches a real image", () => {
-    fc.assert(
+  test("no screen nearer than 4f catches a real image", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 1, max: 50, noNaN: true }),
         fc.double({ min: 1.001, max: 100, noNaN: true }),
@@ -249,13 +249,13 @@ describe("the method of mixtures", () => {
     }
   });
 
-  test("the final temperature lies between the hottest and coldest", () => {
+  test("the final temperature lies between the hottest and coldest", async () => {
     const body = fc.record({
       mass: fc.double({ min: 0.001, max: 2, noNaN: true }),
       specificHeatCapacity: fc.double({ min: 100, max: 5000, noNaN: true }),
       temperature: fc.double({ min: 0, max: 100, noNaN: true }),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(body, { minLength: 2, maxLength: 5 }), (bodies) => {
         const t = finalTemperature(bodies);
         const temps = bodies.map((b) => b.temperature);

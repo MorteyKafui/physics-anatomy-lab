@@ -1,5 +1,5 @@
 import { IDBKeyRange, indexedDB } from "fake-indexeddb";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import {
   createIndexedDbStore,

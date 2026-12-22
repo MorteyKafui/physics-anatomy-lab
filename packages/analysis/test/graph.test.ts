@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import {
   acceptedScale,
@@ -63,10 +63,10 @@ describe("the sheet's scales", () => {
     expect(scalesAround(0.03, 6)).toEqual([0.0001, 0.0002, 0.0005, 0.001, 0.002, 0.005]);
   });
 
-  test("the suggested scale fits every value and uses at least half of each axis", () => {
+  test("the suggested scale fits every value and uses at least half of each axis", async () => {
     expect(sheet.x).toEqual({ column: "l", start: 0.6, per2cm: 0.05 });
     expect(sheet.y).toEqual({ column: "T2", start: 2.4, per2cm: 0.2 });
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(fc.double({ min: 0.01, max: 1000, noNaN: true }), { minLength: 2, maxLength: 8 }),
         fc.constantFrom(DIVISIONS.x, DIVISIONS.y),
@@ -209,8 +209,8 @@ describe("lineToYAxis", () => {
     expect(out.from.y).toBeCloseTo(-54.6, 9);
   });
 
-  test("keeps the slope, whichever way the line was drawn", () => {
-    fc.assert(
+  test("keeps the slope, whichever way the line was drawn", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: -10, max: 10, noNaN: true }),
         fc.double({ min: -10, max: 10, noNaN: true }),
@@ -241,8 +241,8 @@ describe("lineToXAxis", () => {
     expect(out.to.x).toBeCloseTo(3, 12);
   });
 
-  test("keeps the slope, whichever way the line was drawn", () => {
-    fc.assert(
+  test("keeps the slope, whichever way the line was drawn", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: -10, max: 10, noNaN: true }),
         fc.double({ min: 0.1, max: 10, noNaN: true }),

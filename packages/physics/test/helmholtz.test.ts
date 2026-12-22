@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import fixture from "../../../validation/fixtures/helmholtz.json";
 import { helmholtz as H } from "../src";
@@ -208,8 +208,8 @@ describe("inputs outside the physical range give no result", () => {
     expect(H.waterFromFrequency(FLASK, 28, 0)).toBeNull();
   });
 
-  test("never NaN for any input", () => {
-    fc.assert(
+  test("never NaN for any input", async () => {
+    await fc.assert(
       fc.property(fc.double(), fc.double(), fc.double(), fc.double(), (water, temp, freq, time) => {
         const state = { waterVolume: water, temperatureC: temp };
         const values = [
