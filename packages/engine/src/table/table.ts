@@ -96,10 +96,18 @@ export type TableCommand =
   | { type: "set-columns"; columns: DesignColumn[] }
   | { type: "add-row"; id: string }
   | { type: "remove-row"; id: string }
-  | { type: "set-cell"; row: string; column: string; value: string };
+  | { type: "set-cell"; row: string; column: string; value: string }
+  /** Put the table back as it was: Undo. */
+  | { type: "restore"; table: TableState };
 
 export type TableRefusal =
-  "bad-columns" | "row-exists" | "no-such-row" | "no-such-column" | "cell-too-long" | "unchanged";
+  | "bad-table"
+  | "bad-columns"
+  | "row-exists"
+  | "no-such-row"
+  | "no-such-column"
+  | "cell-too-long"
+  | "unchanged";
 
 export type TableDecision = { ok: true; events: NewEvent[] } | { ok: false; reason: TableRefusal };
 
@@ -134,6 +142,12 @@ export function decideTable(state: TableState, command: TableCommand): TableDeci
         ],
       };
     }
+    case "restore": {
+      const table = asTable(command.table as unknown as Json);
+      return table
+        ? { ok: true, events: [{ kind: "table.restore", data: tableJson(table) }] }
+        : { ok: false, reason: "bad-table" };
+    }
     case "add-row":
       if (!str(command.id, 40) || state.rows.some((r) => r.id === command.id))
         return { ok: false, reason: "row-exists" };
@@ -162,6 +176,43 @@ export function decideTable(state: TableState, command: TableCommand): TableDeci
   }
 }
 
+const tableJson = (t: TableState) =>
+  ({
+    ...(t.layout ? { layout: t.layout } : {}),
+    ...(t.template ? { template: t.template } : {}),
+    columns: t.columns,
+    rows: t.rows,
+  }) as unknown as Json;
+
+/** A whole table as stored, or undefined if it is not one. */
+function asTable(v: Json | undefined): TableState | undefined {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return undefined;
+  const { layout, template, columns, rows } = v;
+  if (layout !== undefined && !(TABLE_LAYOUTS as readonly Json[]).includes(layout))
+    return undefined;
+  if (!Array.isArray(columns) || !Array.isArray(rows)) return undefined;
+  const cols = columns.map(asColumn);
+  if (!cols.every((c) => c !== undefined) || !validColumns(cols as DesignColumn[]))
+    return undefined;
+  const ids = new Set<string>();
+  const kept: TableState["rows"] = [];
+  for (const row of rows) {
+    if (!row || typeof row !== "object" || Array.isArray(row)) return undefined;
+    const { id, cells } = row;
+    if (!str(id, 40) || id === "" || ids.has(id)) return undefined;
+    if (!cells || typeof cells !== "object" || Array.isArray(cells)) return undefined;
+    if (!Object.values(cells).every((c) => str(c, MAX_CELL))) return undefined;
+    ids.add(id);
+    kept.push({ id, cells: cells as Record<string, string> });
+  }
+  return {
+    layout: layout as TableLayout | undefined,
+    template: str(template, 40) ? template : undefined,
+    columns: cols as DesignColumn[],
+    rows: prune(kept, cols as DesignColumn[]),
+  };
+}
+
 function commandOf(e: LabEvent): TableCommand | undefined {
   const d = (e.data ?? {}) as Record<string, Json>;
   const columns = () => {
@@ -183,6 +234,10 @@ function commandOf(e: LabEvent): TableCommand | undefined {
     case "table.columns": {
       const cols = columns();
       return cols ? { type: "set-columns", columns: cols } : undefined;
+    }
+    case "table.restore": {
+      const table = asTable(e.data);
+      return table && { type: "restore", table };
     }
     case "table.row-add":
       return str(d.id, 40) ? { type: "add-row", id: d.id } : undefined;
@@ -218,6 +273,8 @@ function applyTable(state: TableState, command: TableCommand): TableState {
       };
     case "set-columns":
       return { ...state, columns: command.columns, rows: prune(state.rows, command.columns) };
+    case "restore":
+      return command.table;
     case "add-row":
       return { ...state, rows: [...state.rows, { id: command.id, cells: {} }] };
     case "remove-row":

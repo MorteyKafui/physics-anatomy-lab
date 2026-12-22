@@ -1028,6 +1028,19 @@ export function GraphPanel({
             </button>
           </div>
         </div>
+        <p className="text-sm">
+          <span className="font-semibold">
+            {t("lab.graph.title", { x: symbolOf(headings.x), y: symbolOf(headings.y) })}
+          </span>{" "}
+          <span className="text-soft">
+            {t("lab.graph.scale", {
+              x: `${sheet.x.per2cm} ${unitOf(headings.x)}`.trim(),
+              xs: symbolOf(headings.x),
+              y: `${sheet.y.per2cm} ${unitOf(headings.y)}`.trim(),
+              ys: symbolOf(headings.y),
+            })}
+          </span>
+        </p>
         <p className="text-xs text-muted-foreground">
           {t("graph.square", { x: square("x"), y: square("y") })} {t("graph.keys")}
         </p>

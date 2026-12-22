@@ -53,7 +53,7 @@ import {
 import { GuideSlot } from "../guide-slot";
 import { DESK, ON_STAGE } from "../parts";
 import { AnswerLine, Calculator, GraphPanel, QuoteLine, TableBuilder } from "../lazy-panels";
-import { flagsFor, hasEntries, type useTable } from "../table-builder";
+import { flagsFor, hasEntries, type useTable, workOut } from "../table-builder";
 import { showUncertainty } from "../uncertainty-format";
 import type { useAttempt } from "../use-attempt";
 
@@ -96,7 +96,7 @@ function useOhmsLawWork(props: OhmsLawWorkProps) {
     setAdvice,
     finishStep,
   } = props;
-  const { tableAssist, tableMarks, graphAssist, graphMarks, analysisMarks } = props.levels;
+  const { tableAssist, tableMarks, graphMarks, analysisMarks } = props.levels;
   const state = handle.state;
   const plot = useGraph(handle);
   // The table (step 6).
@@ -356,7 +356,8 @@ export function OhmsLawWork(props: OhmsLawWorkProps) {
             readingsSummary: readings.length ? readings.map(readingText).join(" · ") : undefined,
           }}
           onRun={results.run}
-          onFillReadings={tableAssist ? fillReadings : undefined}
+          onFillReadings={coachIsOn(state) ? fillReadings : undefined}
+          onWorkOut={workOut(handle)}
           onCommit={() => undefined}
           uncertainties={uncertainties}
           below={

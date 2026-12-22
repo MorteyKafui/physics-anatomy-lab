@@ -5,6 +5,7 @@ import { serious } from "./ohms-walk";
 import { expectBenchLabels } from "./bench-labels";
 import { firstVisible } from "./first-visible";
 import { expectWholeBench } from "./room";
+import { paper, plotAsTold } from "./desk";
 
 /**
  * The bar for the lab (docs/planning/lab-overhaul-plan.md), for both method of mixtures
@@ -92,6 +93,15 @@ async function beginnerRun(page: Page, url: string, { mistake }: { mistake: stri
       continue;
     }
 
+    // The graph is the beginner's own: each cross where the lab says, and the line turned as it says.
+    if (
+      label.endsWith("Plot") &&
+      !(await page.locator('[data-graph-task="done"]').isVisible()) &&
+      (await paper(page).isVisible())
+    ) {
+      await plotAsTold(page);
+      continue;
+    }
     const fix = page.getByRole("button", { name: "Fix it for me" });
     const lit = page.locator('button[aria-current="step"]:not(nav button)');
     const action = await firstVisible([fix, lit]);

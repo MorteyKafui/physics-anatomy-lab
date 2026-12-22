@@ -130,3 +130,57 @@ describe("the graph", () => {
     );
   });
 });
+
+describe("what the lab drew", () => {
+  const line = { from: { x: 0.6, y: 2.4 }, to: { x: 1, y: 4 } };
+  const triangle = { a: { x: 0.65, y: 2.6 }, b: { x: 0.95, y: 3.8 } };
+
+  test("is told apart from the student's own, mark by mark", () => {
+    const asked = run([
+      { type: "set-axes", sheet },
+      { type: "plot", point: { row: "r1", x: 0.8, y: 3.22 } },
+      { type: "plot", point: { row: "r2", x: 0.9, y: 3.63 }, byLab: true },
+      { type: "draw-line", line, byLab: true },
+      { type: "draw-triangle", triangle, byLab: true },
+    ]);
+    expect(asked.byLab).toEqual({ plotted: ["r2"], line: true, triangle: true });
+    expect(asked.plotted).toHaveLength(2);
+  });
+
+  test("becomes the student's when they draw it themselves", () => {
+    const own = run([
+      { type: "set-axes", sheet },
+      { type: "plot", point: { row: "r2", x: 0.9, y: 3.63 }, byLab: true },
+      { type: "draw-line", line, byLab: true },
+      { type: "plot", point: { row: "r2", x: 0.9, y: 3.62 } },
+      { type: "draw-line", line },
+    ]);
+    expect(own.byLab).toEqual({ plotted: [], line: false, triangle: false });
+    const rubbed = run([
+      { type: "set-axes", sheet },
+      { type: "plot", point: { row: "r2", x: 0.9, y: 3.63 }, byLab: true },
+      { type: "unplot", row: "r2" },
+    ]);
+    expect(rubbed.byLab.plotted).toEqual([]);
+  });
+
+  test("a graph saved before this is all the student's, on upright paper", () => {
+    const old = replay(
+      graphProjection,
+      attempt,
+      asEvents([
+        { kind: "graph.axes", data: { x: sheet.x, y: sheet.y } as unknown as NewEvent["data"] },
+        { kind: "graph.point", data: { row: "r1", x: 0.8, y: 3.22 } },
+      ]),
+    );
+    expect(old.byLab).toEqual({ plotted: [], line: false, triangle: false });
+    expect(old.sheet?.landscape).toBeUndefined();
+  });
+
+  test("the paper turned on its side is kept", () => {
+    expect(run([{ type: "set-axes", sheet: { ...sheet, landscape: true } }]).sheet).toEqual({
+      ...sheet,
+      landscape: true,
+    });
+  });
+});

@@ -970,6 +970,8 @@ export const enGB = {
   "quantity.energy": "Energy",
   "quantity.heat-capacity": "Heat capacity",
   "quantity.specific-heat-capacity": "Specific heat capacity",
+  "quantity.speed": "Speed",
+  "quantity.acceleration": "Acceleration",
   "quantity.count": "Number",
 
   "table.formula.empty": "Write a formula for this column.",

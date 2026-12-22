@@ -2,9 +2,11 @@
 
 import type { DesignColumn, Finding, QuantityKind } from "@pa/analysis";
 import {
+  coachIsOn,
   decideTable,
   EMPTY_TABLE,
   replay,
+  setSkillLevel,
   tableProjection,
   type TableCommand,
   type TableLayout,
@@ -62,6 +64,18 @@ export function useTable(handle: AttemptHandle | undefined) {
   const now = useCallback(() => live.current, []);
   return { table, run, now };
 }
+
+/**
+ * Has the lab work out the mean and formula columns, or leaves them to the student: the help level for
+ * tables, set beside the table. Undefined in an exam, where the coach is off.
+ */
+export const workOut = (handle: AttemptHandle) =>
+  coachIsOn(handle.state)
+    ? (on: boolean) => {
+        const e = setSkillLevel(handle.state, "tabulation", on ? "auto" : "check-my-work");
+        if (e) void handle.record([e]);
+      }
+    : undefined;
 
 export const newRowId = () => `row-${globalThis.crypto.randomUUID().slice(0, 8)}`;
 

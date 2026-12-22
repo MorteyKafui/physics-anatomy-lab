@@ -12,6 +12,7 @@ import {
   wire,
 } from "./ohms-walk";
 import { setHelp, throughIntroduction } from "./room";
+import { drawForMe } from "./desk";
 
 /*
  * The Ohm's law lab, steps 1 to 5 (Phase 2, PR 3): the approved board "Ohm's law: wiring and
@@ -181,6 +182,7 @@ test("at Auto the whole experiment runs: two sets of readings, the table, I agai
   await finish(page, "Finish tabulating", "Step 5 of 8 · Plot");
 
   await expect(page.getByText(/A graph of I against V/)).toBeVisible();
+  await drawForMe(page);
   await finish(page, "Finish plotting", "Step 6 of 8 · Analyse");
 
   // The worked answers come from the graph: E near the cells' 3.0 V and r near their 1.5 Ω.

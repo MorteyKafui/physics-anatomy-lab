@@ -100,7 +100,7 @@ import {
   partName,
   SHELF_EVENT,
 } from "../lens/shelf-state";
-import { flagsFor, hasEntries, useTable } from "../table-builder";
+import { flagsFor, hasEntries, useTable, workOut } from "../table-builder";
 import { showUncertainty } from "../uncertainty-format";
 import { useMarkingRules } from "../use-marking-rules";
 import { useLabSnapshots } from "../use-lab-snapshots";
@@ -747,7 +747,8 @@ export function ConvergingLensPinsScreen() {
             readingsSummary: readings.length ? readings.map(readingText).join(" · ") : undefined,
           }}
           onRun={results.run}
-          onFillReadings={tableAssist ? fillReadings : undefined}
+          onFillReadings={coachIsOn(state) ? fillReadings : undefined}
+          onWorkOut={workOut(handle)}
           onCommit={() => undefined}
           uncertainties={uncertainties}
           below={

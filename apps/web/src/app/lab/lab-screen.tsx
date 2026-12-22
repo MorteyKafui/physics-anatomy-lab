@@ -130,7 +130,7 @@ import {
   SkillDrill,
   TableBuilder,
 } from "./lazy-panels";
-import { flagsFor, hasEntries, useTable } from "./table-builder";
+import { flagsFor, hasEntries, useTable, workOut } from "./table-builder";
 import { backToPractice, startWhatIf, useAttempt } from "./use-attempt";
 import { LabFrame, spokenStepFor } from "./lab-frame";
 import { aboutLabsDrawing, lessonStep } from "./lesson-progress";
@@ -1362,7 +1362,8 @@ export function LabScreen() {
                   readingsSummary: readings.length ? byLength(readings) : undefined,
                 }}
                 onRun={results.run}
-                onFillReadings={tableAssist ? fillReadings : undefined}
+                onFillReadings={coachIsOn(state) ? fillReadings : undefined}
+                onWorkOut={workOut(handle)}
                 onCommit={tableCommitted}
                 uncertainties={uncertainties}
                 below={
@@ -1673,39 +1674,6 @@ export function LabScreen() {
                 </h2>
                 <p className="text-soft">{t("experiments.simple-pendulum.tabulate.why")}</p>
                 <GuideSlot />
-                <div className="flex flex-col gap-2">
-                  {(
-                    [
-                      ["layout", table.layout !== undefined],
-                      ["readings", parseTable(toTableView(shownTable)).completeRows.length >= 5],
-                      [
-                        "derived",
-                        table.layout !== undefined &&
-                          !tableFindings.some((f) => f.rule === "table-derived-arithmetic") &&
-                          shownTable.rows.some((r) =>
-                            table.columns.some(
-                              (c) => c.role === "derived" && (r.cells[c.id] ?? "") !== "",
-                            ),
-                          ),
-                      ],
-                      [
-                        "check",
-                        table.layout !== undefined &&
-                          !tableFindings.some((f) => f.rule === "table-heading-unit"),
-                      ],
-                    ] as const
-                  ).map(([key, done], i, all) => (
-                    <CheckItem
-                      key={key}
-                      n={i + 1}
-                      state={
-                        done ? "done" : all.findIndex(([, d]) => !d) === i ? "current" : "todo"
-                      }
-                    >
-                      {t(`experiments.simple-pendulum.tabulate.${key}` as MessageKey)}
-                    </CheckItem>
-                  ))}
-                </div>
                 {levelFor("tabulation") !== "auto" && coachIsOn(state) && table.layout && (
                   <Button
                     variant="link"

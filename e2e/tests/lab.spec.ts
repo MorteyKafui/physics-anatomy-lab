@@ -18,6 +18,7 @@ import {
   settings,
   throughIntroduction,
 } from "./room";
+import { drawForMe, guide, openAxes, paper, plotAsTold, pressAt } from "./desk";
 
 const LAB = `${WEB}/lab/simple-pendulum`;
 
@@ -477,7 +478,59 @@ test("at Auto the standard table fills in the readings and works out t, T and T�
   await expect(cell(page, 1, "t₁/s")).toHaveValue(/^\d+\.\d{2}$/);
   // The worked-out cells are shown, not typed: the mean to one more place, T and T² to 4 figures.
   await expect(results(page).getByRole("row").nth(1)).toContainText(/\d+\.\d{3}/);
-  await expect(page.getByText("Worked out for you")).toBeVisible();
+  await expect(guide(page).getByRole("switch", { name: /^Work out/ })).toBeChecked();
+  await expect(guide(page).getByText("Your table is ready to plot.")).toBeVisible();
+});
+
+test("the student's own table: from an empty page, a formula by pressing keys, a new unit, and Undo", async ({
+  page,
+}) => {
+  await toTabulate(page);
+  await results(page).getByRole("button", { name: "Draw your own" }).click();
+  await results(page).getByRole("button", { name: "Start with my readings" }).click();
+  await expect(cell(page, 1, "l/m")).toHaveValue("0.800");
+
+  // T² straight from t, its unit found for them, and what the first row gives shown at once.
+  await results(page).getByRole("button", { name: "Formula column" }).click();
+  const form = guide(page).getByRole("form", { name: "New column" });
+  await form.getByLabel("Symbol", { exact: true }).fill("T²");
+  const formula = form.getByLabel("Formula", { exact: true });
+  const press = (name: string) => form.getByRole("button", { name, exact: true }).click();
+  for (const k of ["(", "t", "÷"]) await press(k);
+  await expect(formula).toHaveValue("(t÷");
+  await formula.press("End");
+  await formula.pressSequentially("20");
+  await press(")");
+  await press("²");
+  await expect(formula).toHaveValue("(t÷20)²");
+  await expect(form.getByLabel("Unit")).toHaveValue("s²");
+  await expect(form).toContainText(/Row 1 gives [\d.]+ s²\./);
+  await form.getByRole("button", { name: "Save column" }).click();
+  await expect(results(page).getByRole("columnheader", { name: /^T²\/s²/ })).toBeVisible();
+
+  // The length in centimetres: the readings change with it.
+  await results(page)
+    .getByRole("button", { name: /^l\/m setting/ })
+    .click();
+  const change = guide(page).getByRole("form", { name: "Change column" });
+  await change.getByLabel("Unit").selectOption("cm");
+  await change.getByRole("button", { name: "Save column" }).click();
+  await expect(cell(page, 1, "l/cm")).toHaveValue("80.0");
+  await results(page).getByRole("button", { name: "Undo" }).click();
+  await expect(cell(page, 1, "l/m")).toHaveValue("0.800");
+
+  // Enter on the last row adds one, ready to write in.
+  const rows = results(page).locator("tbody tr");
+  const n = await rows.count();
+  await cell(page, n, "l/m").press("Enter");
+  await expect(rows).toHaveCount(n + 1);
+  await expect(cell(page, n + 1, "l/m")).toBeFocused();
+  await results(page).getByRole("button", { name: "Remove row 1", exact: true }).click();
+  await expect(cell(page, 1, "l/m")).toHaveValue("0.850");
+  await results(page).getByRole("button", { name: "Undo" }).click();
+  await expect(cell(page, 1, "l/m")).toHaveValue("0.800");
+  await page.clock.resume();
+  expect(await seriousViolations(page)).toEqual([]);
 });
 
 test("at Check my work each worked-out cell is ticked or flagged with its reason", async ({
@@ -518,7 +571,7 @@ test("a table of the student's own design is checked for what it means", async (
   await toTabulate(page);
   await chooseHelp(page, "Check my work");
   await results(page).getByRole("button", { name: "Draw your own" }).click();
-  await expect(results(page)).toContainText("Your table has no columns yet");
+  await expect(results(page)).toContainText("An empty page");
 
   const addColumn = async (
     button: "Column" | "Formula column",
@@ -529,7 +582,7 @@ test("a table of the student's own design is checked for what it means", async (
     formula?: string,
   ) => {
     await results(page).getByRole("button", { name: button, exact: true }).click();
-    const form = results(page).getByRole("form", { name: "New column" });
+    const form = guide(page).getByRole("form", { name: "New column" });
     await form.getByLabel("Symbol", { exact: true }).fill(symbol);
     await form.getByLabel("What goes in it").selectOption({ label: role });
     await form.getByLabel("Quantity").selectOption({ label: quantity });
@@ -574,8 +627,7 @@ test("a table of the student's own design is checked for what it means", async (
   await results(page)
     .getByRole("button", { name: /^t\/s reading ?, change this column$/ })
     .click();
-  await results(page).getByRole("button", { name: "Cancel" }).click();
-  await results(page).getByRole("button", { name: "Repeat", exact: true }).click();
+  await guide(page).getByRole("button", { name: "Add a repeat beside it" }).click();
   await expect(results(page).getByRole("columnheader")).toHaveText([
     /^l\/cm/,
     /^t₁\/s/,
@@ -626,33 +678,9 @@ async function toPlot(page: Page) {
   await expect(page.getByText("Step 5 of 8 · Plot")).toBeVisible();
 }
 
-const graph = (page: Page) => page.getByRole("region", { name: "Graph sheet" });
-const sheetSvg = (page: Page) => graph(page).locator('svg[role="application"]');
-
-/** Click the sheet where a value goes, using the axes the page shows. */
-async function clickAt(page: Page, x: number, y: number) {
-  const axis = async (name: "Across (x)" | "Up (y)") => {
-    const group = graph(page).getByRole("group", { name });
-    return {
-      per: Number(await group.getByLabel("2 cm stands for").inputValue()),
-      start: Number(await group.getByLabel("Starts at").inputValue()),
-    };
-  };
-  const ax = await axis("Across (x)");
-  const ay = await axis("Up (y)");
-  const box = (await sheetSvg(page).boundingBox())!;
-  // The sheet's viewBox: -26 -10 234 276, paper 200 × 240 mm with y measured up.
-  const mmX = ((x - ax.start) / ax.per) * 20;
-  const mmY = ((y - ay.start) / ay.per) * 20;
-  // Relative to the sheet, so Playwright scrolls it into view first: the lab's top bars (a first-
-  // run offer, say) can push it below the fold.
-  await sheetSvg(page).click({
-    position: {
-      x: ((mmX + 26) / 234) * box.width,
-      y: ((240 - mmY + 10) / 276) * box.height,
-    },
-  });
-}
+const graph = guide;
+const sheetSvg = paper;
+const clickAt = pressAt;
 
 /**
  * At Check my work nothing is worked out for the student, so plot l against the first timing,
@@ -675,7 +703,7 @@ async function againstFirstTiming(page: Page) {
   const firstTiming = async (row: number) => {
     const text = await graph(page)
       .getByRole("button", { name: new RegExp(`^Row ${row}: `) })
-      .textContent();
+      .getAttribute("aria-label");
     return Number(/, ([\d.]+)/.exec(text ?? "")![1]);
   };
   const lowest = Math.min(await firstTiming(1), await firstTiming(2));
@@ -690,16 +718,74 @@ const checksRow = (page: Page, part: string) =>
     .getByText(new RegExp(`^${part}: `))
     .locator("..");
 
-test("at Auto the graph is drawn for you: scales, points, line and a large triangle", async ({
+test("at Auto the student plots, told where a cross belongs, how far out one is, and which way to turn the line", async ({
   page,
 }) => {
   await toPlot(page);
-  await expect(graph(page).getByText("Drawn for you")).toBeVisible();
-  await expect(graph(page).getByText("Fig. 2  A graph of T² against l")).toBeVisible();
+  const says = page.locator("#graph-status");
+  await expect(says).toContainText(/^Point 1 of 2\. Go along to l = 0\.80/);
+  // Nothing is drawn for them, and there is nothing to finish yet.
+  await expect(sheetSvg(page).locator('[data-graph="points"] > g')).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Finish plotting" })).toBeDisabled();
+
+  // A cross in the wrong place is not taken: the lab says how far out it is, in small squares.
+  await openAxes(page);
+  const [, x, y] = /l = ([\d.]+) m, then up to T² = ([\d.]+)/.exec((await says.textContent())!)!;
+  const across = graph(page).getByRole("group", { name: "Across (x)" });
+  const square = Number(await across.getByLabel("2 cm stands for").inputValue()) / 10;
+  await clickAt(page, Number(x) + 2 * square, Number(y));
+  await expect(says).toContainText("2 small squares too far right");
+  await expect(sheetSvg(page).locator('[data-graph="points"] > g')).toHaveCount(0);
+
+  await plotAsTold(page);
+  await expect(says).toContainText("Your line is balanced");
+  await expect(sheetSvg(page).locator('[data-graph="points"] > g')).toHaveCount(2);
   await expect(sheetSvg(page).locator('[data-graph="line"]')).toBeVisible();
+  // The line is theirs, so it is drawn as theirs; the triangle on it is the lab's.
+  await expect(sheetSvg(page).locator('[data-graph="line"]')).not.toHaveAttribute(
+    "stroke-dasharray",
+    /./,
+  );
   await expect(sheetSvg(page).locator('[data-graph="triangle"]')).toBeVisible();
   await expect(graph(page).getByText(/^A \(/)).toBeVisible();
-  await expect(graph(page).getByText(/^C \(/)).toBeVisible();
+  await expect(graph(page).getByText("Fig. 2  A graph of T² against l")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Finish plotting" })).toBeEnabled();
+});
+
+test("Draw it for me finishes the graph, says so, and rubs out again", async ({ page }) => {
+  await toPlot(page);
+  await drawForMe(page);
+  await expect(graph(page).getByText("The lab drew part of this graph")).toBeVisible();
+  await expect(sheetSvg(page).locator('[data-graph="points"] > g')).toHaveCount(2);
+  for (let i = 0; i < 3; i += 1) await graph(page).getByRole("button", { name: "Rub out" }).click();
+  await expect(sheetSvg(page).locator('[data-graph="points"] > g')).toHaveCount(0);
+  await expect(page.locator("#graph-status")).toContainText("Point 1 of 2");
+});
+
+test("the paper fills the stage, turns on its side, and has a magnifier that follows", async ({
+  page,
+}, info) => {
+  await toPlot(page);
+  const stage = page.locator("[data-graph-stage]");
+  if (info.project.name !== "phone") {
+    await expect(stage).toHaveAttribute("data-graph-stage", "landscape");
+    const [s, p] = [(await stage.boundingBox())!, (await sheetSvg(page).boundingBox())!];
+    // As large as the stage lets it be: it meets the stage's edges one way or the other.
+    expect(Math.max(p.width / s.width, p.height / s.height)).toBeGreaterThan(0.99);
+    const [, , mm] = (await sheetSvg(page).getAttribute("viewBox"))!.split(" ").map(Number);
+    // Each 2 mm square is at least 7 px across.
+    expect((2 * p.width) / mm!).toBeGreaterThan(6);
+    await sheetSvg(page).hover({ position: { x: p.width / 2, y: p.height / 2 } });
+    await expect(page.locator("[data-loupe]")).toBeVisible();
+    await graph(page).getByRole("button", { name: "Magnifier" }).click();
+    await sheetSvg(page).hover({ position: { x: p.width / 3, y: p.height / 2 } });
+    await expect(page.locator("[data-loupe]")).toHaveCount(0);
+  }
+  const was = await stage.getAttribute("data-graph-stage");
+  await graph(page).getByRole("button", { name: "Turn the paper" }).click();
+  await expect(stage).not.toHaveAttribute("data-graph-stage", was!);
+  await drawForMe(page);
+  await expect(page.getByRole("button", { name: "Finish plotting" })).toBeEnabled();
 });
 
 test("at Check my work the student plots, draws the line and the triangle, and each is checked", async ({
@@ -714,7 +800,7 @@ test("at Check my work the student plots, draws the line and the triangle, and e
   const coords = async (row: number) => {
     const text = await graph(page)
       .getByRole("button", { name: new RegExp(`^Row ${row}: `) })
-      .textContent();
+      .getAttribute("aria-label");
     const [, x, y] = /: ([\d.]+), ([\d.]+)/.exec(text ?? "")!;
     return { x: Number(x), y: Number(y) };
   };
@@ -761,7 +847,7 @@ test("points can be plotted from the keyboard", async ({ page }) => {
   await page.keyboard.press("Shift+ArrowRight");
   await page.keyboard.press("Shift+ArrowUp");
   await page.keyboard.press("Enter");
-  await expect(graph(page).getByRole("button", { name: /^Row 1: .*plotted/ })).toBeVisible();
+  await expect(graph(page).locator('[data-point="1"]')).toContainText("plotted");
   await expect(sheetSvg(page)).toHaveAccessibleName("Graph sheet: 1 of 2 points plotted");
 });
 
@@ -769,6 +855,7 @@ test("the graph is drawn in colour or black and white, and the choice is remembe
   page,
 }) => {
   await toPlot(page);
+  await drawForMe(page);
   const mono = graph(page).getByRole("button", { name: "Black and white" });
   await mono.click();
   await expect(mono).toHaveAttribute("aria-pressed", "true");
@@ -802,7 +889,7 @@ test("no sideways scrolling at phone width on the graph sheet", async ({ page },
   expect(sideways).toBe(0);
 });
 
-/** Plot at Auto (the graph drawn for you, then kept), carry on, and arrive at Analyse. */
+/** Plot, by asking the lab to draw it, carry on, and arrive at Analyse. */
 async function toAnalyse(page: Page) {
   await toPlot(page);
   await finishPlotting(page);
@@ -940,7 +1027,7 @@ test("units that are not SI say what they are in SI, and a formula's units are c
   await results(page).getByRole("button", { name: "Draw your own" }).click();
   const add = async (button: "Column" | "Formula column") => {
     await results(page).getByRole("button", { name: button, exact: true }).click();
-    return results(page).getByRole("form", { name: "New column" });
+    return guide(page).getByRole("form", { name: "New column" });
   };
   let form = await add("Column");
   await form.getByLabel("Symbol", { exact: true }).fill("l");

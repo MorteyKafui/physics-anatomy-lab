@@ -99,7 +99,7 @@ import { aboutLabsDrawing, lessonStep } from "../lesson-progress";
 import { nextStepOf } from "../lab-steps";
 import { GuideSlot } from "../guide-slot";
 import { CheckItem, DESK, ON_STAGE } from "../parts";
-import { flagsFor, hasEntries, useTable } from "../table-builder";
+import { flagsFor, hasEntries, useTable, workOut } from "../table-builder";
 import { useEventClock } from "../use-event-clock";
 import { useMarkingRules } from "../use-marking-rules";
 import { useLabSnapshots } from "../use-lab-snapshots";
@@ -885,7 +885,8 @@ export function MethodOfMixturesSolidScreen() {
               : undefined,
           }}
           onRun={results.run}
-          onFillReadings={tableAssist ? fillReadings : undefined}
+          onFillReadings={coachIsOn(state) ? fillReadings : undefined}
+          onWorkOut={workOut(handle)}
           onCommit={() => undefined}
           uncertainties={uncertainties}
           below={

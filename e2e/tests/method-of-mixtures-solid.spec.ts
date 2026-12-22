@@ -5,6 +5,7 @@ import { finish } from "./finish";
 import { pickApparatus, skipDrill } from "./mixtures-walk";
 import { serious } from "./ohms-walk";
 import { setHelp, setSwitch, throughIntroduction } from "./room";
+import { drawForMe } from "./desk";
 
 /*
  * The method of mixtures with a hot solid, steps 1 to 5: the approved board "The method of
@@ -146,6 +147,7 @@ test("at Auto the whole hot-solid lab runs: a run read every minute, θ against 
   await page.getByRole("button", { name: "Fill in my readings" }).click();
   await finish(page, "Finish tabulating", "Step 5 of 8 · Plot");
   await expect(page.getByText(/A graph of θ against t/)).toBeVisible();
+  await drawForMe(page);
   await finish(page, "Finish plotting", "Step 6 of 8 · Analyse");
 
   const read = async (id: string) =>
@@ -218,10 +220,12 @@ test("with the uncertainty layer on, the table, the curve's error bars, c and th
   await finish(page, "Finish tabulating", "Step 5 of 8 · Plot");
 
   // A curve: error bars, but no worst lines to draw.
+  await drawForMe(page);
   await expect(page.locator('[data-graph="error-bars"]')).toHaveCount(1);
   await expect(
     page.getByLabel("Draw the steepest and least steep lines through the error bars"),
   ).toHaveCount(0);
+  await drawForMe(page);
   await finish(page, "Finish plotting", "Step 6 of 8 · Analyse");
 
   await expect(page.getByLabel("c, your value")).toBeVisible();

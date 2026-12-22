@@ -40,4 +40,33 @@ export const enGBDesk = {
   "graph.end.at": "{y} at {x}",
   "graph.keys":
     "Keys: arrows move the cross by half a small square (with Shift, by 1 cm), and Enter puts it down. Tab reaches the ends of the line, and arrows move them.",
+
+  "lab.table.template.temperatures": "Both temperatures",
+  "table.layout.standard": "The table a WASSCE marker expects.",
+  "table.layout.single": "One reading at each setting: the shortest table that works.",
+  "table.layout.two-repeats": "Two readings at each setting, and their mean.",
+  "table.layout.three-repeats": "More repeats, for a steadier mean.",
+  "table.layout.temperatures": "The start and the highest temperature, with the rise worked out.",
+  "table.layout.own": "Starts empty: you add every column.",
+  "table.undo": "Undo",
+  "table.empty.title": "An empty page",
+  "table.empty.text":
+    "Add columns with the buttons above, in any order. Or start with what you measured, and your readings fill in.",
+  "table.empty.start": "Start with my readings",
+  "table.new.reading": "Add a column",
+  "table.new.derived": "Add a formula",
+  "table.new.notes": "Add notes",
+  "table.notesHeading": "Heading",
+  "table.keys": "Put into the formula",
+  "table.trial": "Row {row} gives {value}.",
+  "table.trial.none": "It fills in once the other columns have numbers.",
+  "table.trial.noUnit":
+    "The lab cannot name what this gives, so it cannot fill the column in. Choose a quantity and unit if you know them.",
+  "table.headingWillRead": "The heading will read {heading}.",
+  "table.repeatBeside": "Add a repeat beside it",
+  "table.ready": "Your table is ready to plot.",
+  "table.workOut": "Work out the formula columns",
+  "table.workOut.does": "Turn this off to do the sums yourself. Your answers are still checked.",
+  "table.how":
+    "Press a heading to rename it, change its unit or formula, move it or delete it. In a cell, Enter goes down a row, and adds one at the end.",
 } as const;
