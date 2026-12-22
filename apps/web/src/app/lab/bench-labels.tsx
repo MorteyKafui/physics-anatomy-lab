@@ -58,11 +58,14 @@ function spotOf(box: HTMLElement, l: BenchLabel): Spot {
     x1 = Math.max(x1, r.right);
     y1 = Math.max(y1, r.bottom);
   }
-  if (x0 === Infinity) return undefined;
+  // Only what shows of the part: zoomed in, a tall part may run out of the view.
+  x0 = Math.max(x0, o.left);
+  y0 = Math.max(y0, o.top);
+  x1 = Math.min(x1, o.right);
+  y1 = Math.min(y1, o.bottom);
+  if (!(x1 > x0 && y1 > y0)) return undefined;
   const [fx, fy] = l.at ?? [0.5, 0.5];
-  const x = x0 + (x1 - x0) * fx - o.left;
-  const y = y0 + (y1 - y0) * fy - o.top;
-  return x < 0 || y < 0 || x > o.width || y > o.height ? undefined : { x, y };
+  return { x: x0 + (x1 - x0) * fx - o.left, y: y0 + (y1 - y0) * fy - o.top };
 }
 
 /**
