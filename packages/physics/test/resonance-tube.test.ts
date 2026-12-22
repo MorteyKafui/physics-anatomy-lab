@@ -4,6 +4,7 @@ import * as fc from "fast-check";
 import fixture from "../../../validation/fixtures/resonance-tube.json";
 import {
   airAt,
+  airWaves,
   columnFrequency,
   endCorrection,
   FORK_TAU,
@@ -195,6 +196,42 @@ describe("the standing wave", () => {
   });
 });
 
+describe("the two waves that make it", () => {
+  test("one going down and one coming back add to the air's displacement, at every place and time", () => {
+    fc.assert(
+      fc.property(
+        fc.double({ min: 0.08, max: 0.96, noNaN: true }),
+        fc.double({ min: 200, max: 600, noNaN: true }),
+        fc.double({ min: 0, max: 1, noNaN: true }),
+        fc.double({ min: 0, max: 7, noNaN: true }),
+        (l, f, share, phase) => {
+          const w = airWaves(TUBE, l, f, l * share, phase)!;
+          expect(w.down + w.up).toBeCloseTo(airAt(TUBE, l, f, l * share, phase)!.displacement, 12);
+        },
+      ),
+    );
+  });
+
+  test("the first runs down the tube at the speed of sound, the second runs up it", () => {
+    const l = 0.6;
+    const f = 512;
+    // A tenth of a cycle later each wave is the same a tenth of a wavelength further on.
+    const later = (2 * Math.PI) / 10;
+    const step = wavelength(TUBE, f)! / 10;
+    const at = (depth: number, phase: number) => airWaves(TUBE, l, f, depth, phase)!;
+    expect(at(0.2 + step, later).down).toBeCloseTo(at(0.2, 0).down, 12);
+    expect(at(0.2 - step, later).up).toBeCloseTo(at(0.2, 0).up, 12);
+  });
+
+  test("they cancel at the water, where the air cannot move, and stop at the column's ends", () => {
+    const w = airWaves(TUBE, 0.4, 384, 0.4, 1.1)!;
+    expect(w.down + w.up).toBeCloseTo(0, 12);
+    expect(airWaves(TUBE, 0.4, 384, 0.41, 0)).toBeUndefined();
+    expect(airWaves(TUBE, 0.4, 384, -0.02, 0)).toBeUndefined();
+    expect(airWaves(TUBE, 0.4, 384, 0.1, Number.NaN)).toBeUndefined();
+  });
+});
+
 describe("agrees with the independent Python model (validation/pa_validation/resonance_tube.py)", () => {
   test("speed of sound", () => {
     for (const c of fixture.speed)
@@ -235,6 +272,17 @@ describe("agrees with the independent Python model (validation/pa_validation/res
         const a = airAt(tube, c.airColumn, c.frequency, p.depth, 0)!;
         expect(Math.abs(a.displacement - p.displacement)).toBeLessThan(1e-7);
         expect(Math.abs(a.pressure - p.pressure)).toBeLessThan(1e-7);
+      }
+    }
+  });
+
+  test("the waves going down and coming back, a third of the way through a cycle", () => {
+    for (const c of fixture.standingWave) {
+      const tube: ResonanceTube = { length: 1, radius: c.radius, temperatureC: c.temperatureC };
+      for (const p of c.points) {
+        const w = airWaves(tube, c.airColumn, c.frequency, p.depth, c.phase)!;
+        expect(Math.abs(w.down - p.down)).toBeLessThan(1e-7);
+        expect(Math.abs(w.up - p.up)).toBeLessThan(1e-7);
       }
     }
   });

@@ -108,3 +108,19 @@ def air_at(
     p, dp = _pressure_along(k, air_column - depth)
     amp = loudness(radius, temperature_c, 30.0, air_column, frequency)
     return amp * (-dp / k), amp * p
+
+
+def air_waves(
+    radius: float,
+    temperature_c: float,
+    air_column: float,
+    frequency: float,
+    depth: float,
+    phase: float,
+) -> tuple[float, float]:
+    """The displacement carried by the wave going down to the water and by the one coming back, at
+    a phase of the cycle. The shot standing wave is split into the two by its displacement and its
+    pressure, which are a quarter of a cycle apart in a running wave."""
+    disp, pres = air_at(radius, temperature_c, air_column, frequency, depth)
+    c, s = math.cos(phase), math.sin(phase)
+    return (disp * c + pres * s) / 2, (disp * c - pres * s) / 2

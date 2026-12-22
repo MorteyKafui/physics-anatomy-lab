@@ -1,0 +1,131 @@
+import { describe, expect, test } from "bun:test";
+import { hasMessage, t, type MessageKey } from "@pa/i18n";
+import "@pa/i18n/simulations";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
+import { SIMULATIONS } from "../src/app/_landing/simulations";
+import { snap } from "../src/app/simulations/_screen/logic";
+import type { Simulation } from "../src/app/simulations/_screen/types";
+import { HELMHOLTZ_RESONATOR } from "../src/app/simulations/helmholtz-resonator/sim";
+import { RESONANCE_TUBE } from "../src/app/simulations/resonance-tube/sim";
+import { VIBRATING_STRING } from "../src/app/simulations/vibrating-string/sim";
+
+// Every simulation, now and later (ADR 0061): what the shared screen needs from each, so a new
+// one cannot be added with a part missing. Add its definition here when it goes live.
+const DEFINED: readonly Simulation<never>[] = [
+  VIBRATING_STRING,
+  RESONANCE_TUBE,
+  HELMHOLTZ_RESONATOR,
+] as unknown as readonly Simulation<never>[];
+
+test("every live simulation is defined, and is on the shelf with a name, a line and a picture", () => {
+  const live = SIMULATIONS.filter((s) => s.live).map((s) => s.id);
+  expect(DEFINED.map((s) => s.id).sort()).toEqual([...live].sort());
+  for (const id of live) {
+    for (const key of ["name", "text", "figure"])
+      expect(hasMessage(`page.card.${id}.${key}`), `${id} ${key}`).toBe(true);
+    for (const kind of ["svg", "webp"])
+      expect(existsSync(join(import.meta.dir, `../public/simulations/${id}.${kind}`))).toBe(true);
+  }
+  for (const s of SIMULATIONS) expect(hasMessage(`page.topic.${s.topic}`)).toBe(true);
+});
+
+for (const sim of DEFINED)
+  describe(sim.name, () => {
+    const start = sim.initial;
+    const off = Object.fromEntries(sim.layers.map((l) => [l.id, l.on]));
+
+    test("asks a question in plain words, and has a name that matches its card", () => {
+      expect(sim.question.endsWith("?")).toBe(true);
+      expect(sim.lead.length).toBeGreaterThan(40);
+      expect(sim.name).toBe(t(`page.card.${sim.id}.name` as MessageKey));
+    });
+
+    test("has at least three things to find, and none is found when it opens", () => {
+      expect(sim.prompts.length).toBeGreaterThanOrEqual(3);
+      expect(new Set(sim.prompts.map((p) => p.id)).size).toBe(sim.prompts.length);
+      for (const p of sim.prompts) {
+        expect(p.found(start, [start], off), p.id).toBe(false);
+        const text = typeof p.text === "string" ? p.text : p.text(start);
+        expect(text.length).toBeGreaterThan(20);
+        expect(text).not.toMatch(/NaN|undefined|\{/);
+      }
+    });
+
+    test("the first thing to find is somewhere its first controls can reach", () => {
+      // Swept one at a time from the opening set-up, as a visitor who knows no physics would.
+      const [first] = sim.prompts;
+      const got = sim.controls.some(
+        (c) =>
+          c.kind === "number" &&
+          Array.from({ length: Math.round((c.spec.max - c.spec.min) / c.spec.step) + 1 }, (_, i) =>
+            c.set(start, snap(c.spec.min + i * c.spec.step, c.spec)),
+          ).some((s) => first!.found(s, [start], off)),
+      );
+      expect(got).toBe(true);
+    });
+
+    test("an action kept back names something that can be found", () => {
+      const ids = sim.prompts.map((p) => p.id);
+      expect(sim.actions[0].after).toBeUndefined();
+      for (const a of sim.actions) if (a.after) expect(ids).toContain(a.after);
+    });
+
+    test("its numbers can be typed, and its opening values are ones the controls can make", () => {
+      for (const c of sim.controls)
+        if (c.kind === "number") {
+          expect(snap(c.get(start), c.spec)).toBe(c.get(start));
+          for (const v of c.presets?.values ?? []) expect(snap(v, c.spec)).toBe(v);
+          // The ends of its range give numbers too.
+          for (const v of [c.spec.min, c.spec.max]) {
+            const s = c.set(start, v);
+            expect(sim.watch(s).value).not.toMatch(/NaN/);
+            for (const r of sim.readings(s)) expect(r.value, r.id).not.toMatch(/NaN/);
+          }
+        } else expect(c.options.map((o) => o.value)).toContain(c.get(start));
+    });
+
+    test("its graphs show where the apparatus is, on their line", () => {
+      for (const g of sim.graphs) {
+        const [x, y] = g.point(start);
+        expect(x >= (g.xMin ?? 0) && x <= g.xMax && y >= 0 && y <= g.yMax, g.id).toBe(true);
+        const line = g.line(start);
+        expect(line.length).toBeGreaterThan(1);
+        for (let i = 1; i < line.length; i++)
+          expect(line[i]![0]).toBeGreaterThanOrEqual(line[i - 1]![0]);
+        // Read off the line at the point's place, it gives the point.
+        const after = Math.max(
+          1,
+          line.findIndex(([v]) => v >= x),
+        );
+        const [[x0, y0], [x1, y1]] = [line[after - 1]!, line[after]!];
+        const there = y0 + ((y1 - y0) * (x - x0)) / (x1 - x0 || 1);
+        expect(Math.abs(there - y) / g.yMax, g.id).toBeLessThan(0.02);
+        for (const words of [g.label(start), g.caption(start)])
+          expect(words).not.toMatch(/NaN|undefined|\{/);
+      }
+    });
+
+    test("its link brings back the same set-up, and nonsense is kept in range", () => {
+      const query = new URLSearchParams(sim.encode(start)).toString();
+      expect(sim.same(sim.decode(query, start), start)).toBe(true);
+      const wild = new URLSearchParams(
+        Object.keys(sim.encode(start)).map((k) => [k, "1e9"]),
+      ).toString();
+      for (const c of sim.controls)
+        if (c.kind === "number") {
+          const v = c.get(sim.decode(wild, start));
+          expect(v >= c.spec.min && v <= c.spec.max, c.id).toBe(true);
+        }
+    });
+
+    test("its parts are lettered in order, and its tour has its own words", () => {
+      expect(sim.legend.map((e) => e.letter)).toEqual(
+        sim.legend.map((_, i) => String.fromCharCode(65 + i)),
+      );
+      for (const stop of ["apparatus", "change", "see", "time", "graph"])
+        for (const part of ["title", "text"])
+          expect(hasMessage(`sim.tour.${sim.id}.${stop}.${part}`), stop).toBe(true);
+    });
+  });

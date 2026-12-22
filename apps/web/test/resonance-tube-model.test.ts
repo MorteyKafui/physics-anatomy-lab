@@ -1,13 +1,19 @@
 import { describe, expect, test } from "bun:test";
-import { endCorrection, fromTwoResonances, resonanceLength, speedOfSound } from "@pa/physics";
+import { endCorrection, resonanceLength, speedOfSound } from "@pa/physics";
 
 import {
   AIR,
+  BENCH,
+  BOOMING,
+  FORK,
+  FORKS,
+  gapOf,
   INITIAL,
   loudnessCurve,
   peaksOf,
   readingsOf,
-  speedFromTwo,
+  RULED,
+  speedFromGap,
 } from "../src/app/simulations/resonance-tube/model";
 
 // The resonance tube's readings are the model's (AGENTS.md rule 1): the figure's tube is 1 m long
@@ -15,13 +21,25 @@ import {
 const tube = (temperatureC: number) => ({ length: 1, radius: 0.02, temperatureC });
 
 describe("the resonance tube's model", () => {
-  test("opens at the 512 Hz fork's first resonance at 28 °C", () => {
+  test("opens short of the 512 Hz fork's first resonance, every reading from the model", () => {
     const r = readingsOf(INITIAL);
-    expect(r.resonance).toBe(1);
+    expect(r.resonance).toBe(0);
+    expect(r.loudness).toBeLessThan(0.3);
+    expect(INITIAL.airColumn / 100).toBeLessThan(r.l1!);
     expect(r.speed).toBe(speedOfSound(28)!);
     expect(r.e).toBe(endCorrection(tube(28))!);
     expect(r.l1).toBe(resonanceLength(tube(28), 512, 1)!);
-    expect(r.loudness).toBeGreaterThan(0.99);
+  });
+
+  test("the first and second booms can be landed on with the 0.1 cm buttons, for every fork", () => {
+    for (const fork of FORKS)
+      for (const l of [readingsOf({ ...INITIAL, fork }).l1, readingsOf({ ...INITIAL, fork }).l2]) {
+        if (l === undefined) continue;
+        const airColumn = Math.round(l * 1000) / 10;
+        expect(readingsOf({ ...INITIAL, fork, airColumn }).loudness).toBeGreaterThan(BOOMING);
+      }
+    // Typed by hand, a fork's note may be any the control allows.
+    for (const f of FORKS) expect(f >= FORK.min && f <= FORK.max).toBe(true);
   });
 
   test("between resonances the tube is not resonating", () => {
@@ -45,11 +63,16 @@ describe("the resonance tube's model", () => {
     expect(curve.at(-1)![0]).toBe(AIR.max);
   });
 
-  test("v from two resonances needs no end correction", () => {
-    const a = resonanceLength(tube(28), 512, 1)!;
-    const b = resonanceLength(tube(28), 512, 2)!;
-    expect(speedFromTwo(INITIAL)).toBe(fromTwoResonances(512, a, b)!.speed);
-    expect(speedFromTwo(INITIAL)!).toBeCloseTo(speedOfSound(28)!, 6);
+  test("the ruler laid between two booms gives the speed of sound, with no end correction", () => {
+    const { l1, l2, lambda } = readingsOf(INITIAL);
+    const laid = { ...BENCH, ends: [l1!, l2!] as const };
+    expect(gapOf(laid)).toBeCloseTo(lambda / 2, 12);
+    expect(speedFromGap(laid)!).toBeCloseTo(speedOfSound(28)!, 6);
+    // Either end may be the upper one.
+    expect(speedFromGap({ ...BENCH, ends: [l2!, l1!] })!).toBeCloseTo(speedOfSound(28)!, 6);
+    // It opens away from the answer, and a reading good enough to count is within 4% of it.
+    expect(Math.abs(gapOf(BENCH) - lambda / 2)).toBeGreaterThan(RULED);
+    expect((RULED * 2) / lambda).toBeLessThan(0.04);
   });
 
   test("warmer air moves the first resonance down the tube", () => {

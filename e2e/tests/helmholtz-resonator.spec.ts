@@ -1,9 +1,10 @@
 import { helmholtz } from "@pa/physics";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { WEB } from "../playwright.config";
+import { box, found, more, openSim, reading, readout, said, type } from "./sims";
 
-// The singing flask (a Helmholtz resonator) on the shared simulation screen (Simulation.dc.html,
-// ADR 0049). Every number the test expects comes from the model, as the screen's do.
+// The singing flask (a Helmholtz resonator) on the shared simulation screen (redesign/sims.html,
+// ADR 0061). Every number the test expects comes from the model, as the screen's do.
 const SIM = `${WEB}/simulations/helmholtz-resonator`;
 const FLASK = helmholtz.ROUND_BOTTOM_FLASK;
 const f0 = (water: number, temperatureC = 28) =>
@@ -11,81 +12,63 @@ const f0 = (water: number, temperatureC = 28) =>
 /** The generator's dial is set to a half hertz. */
 const dial = (hz: number) => (Math.round(hz * 2) / 2).toFixed(1);
 
-const reading = (page: Page, id: string) => page.locator(`[data-reading="${id}"]`);
 const desktop = (name: string) => name === "desktop";
 
-/** On a phone the panel is a bottom sheet: open the tab that holds a section. */
-async function show(page: Page, tab: "Change" | "See" | "Readings" | "Try this" | "Why") {
-  const tabs = page.getByRole("tablist", { name: "Panel" });
-  // On a phone the tabs come with the page's script: wait for them rather than race it.
-  if (page.viewportSize()!.width > 640) return;
-  await expect(tabs).toBeVisible();
-  const button = tabs.getByRole("tab", { name: tab, exact: true });
-  if ((await button.getAttribute("aria-selected")) !== "true") await button.click();
-}
-
-async function type(page: Page, label: string, value: string) {
-  await show(page, "Change");
-  const box = page.getByRole("textbox", { name: label });
-  await box.fill(value);
-  await box.press("Enter");
-}
-const setWater = (page: Page, cm3: number) =>
-  type(page, "Water in the flask, in cubic centimetres", String(cm3));
-const setFrequency = (page: Page, hz: string) => type(page, "Signal generator, f, in hertz", hz);
-
 test.beforeEach(async ({ page }) => {
-  // The first-run tour has its own tests (simulation-tour.spec.ts); here it has been seen.
-  await page.addInitScript(() =>
-    window.localStorage.setItem("pa.sim.tour:helmholtz-resonator", "1"),
-  );
-  await page.goto(SIM);
+  await openSim(page, "helmholtz-resonator");
   await expect(page.getByRole("heading", { level: 1, name: /Singing flask/ })).toBeVisible();
 });
 
 test("opens with 150 cm³ of water, every reading from the model", async ({ page }) => {
-  await show(page, "Readings");
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText("Why does a bottle hum?");
+  await more(page, "readings");
   await expect(reading(page, "speed")).toHaveText(`${helmholtz.speedOfSound(28)!.toFixed(1)} m/s`);
   await expect(reading(page, "air")).toHaveText("400 cm³");
   await expect(reading(page, "f0")).toHaveText(`${f0(150).toFixed(1)} Hz`);
   await expect(reading(page, "match")).toHaveText("Below the flask's note");
-  await expect(page.locator("[data-readout]")).toContainText(
-    `f ${dial(f0(150) * 0.92)} Hz · f₀ ${f0(150).toFixed(1)} Hz`,
-  );
+  // The set-up is said without giving the answer away.
+  await expect(readout(page)).toContainText(`f ${dial(f0(150) * 0.92)} Hz`);
+  await expect(readout(page)).not.toContainText(f0(150).toFixed(1));
 });
 
-test("tuning to resonance makes the flask sing, and the prompt says so", async ({ page }) => {
-  await show(page, "Change");
-  await page.getByRole("button", { name: "Tune to resonance" }).click();
-  await expect(page.locator('[data-control="frequency"] output')).toHaveText(`${dial(f0(150))} Hz`);
-  await show(page, "Readings");
-  await expect(reading(page, "match")).toHaveText("In resonance: the flask sings");
-  await show(page, "Try this");
-  await expect(page.locator('[data-prompt="sing"]')).toContainText("You found it.");
-  await show(page, "Change");
+test("the four things to find: its note, another note, twice the note, a warmer room", async ({
+  page,
+}) => {
+  const card = page.getByRole("region", { name: "Try this" });
+  // Playing it says which way to go; the button that tunes it is kept back until it is found.
   await page.getByRole("button", { name: "Play the note" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "The flask sings loudly" })).toHaveText(
-    `The flask sings loudly: ${dial(f0(150))} Hz is its note.`,
+  await expect(said(page)).toContainText("The flask's own note is higher.");
+  const tune = page.getByRole("button", { name: "Tune to resonance" });
+  await expect(tune).toHaveCount(0);
+  await type(page, "frequency", dial(f0(150)));
+  await expect(found(page, "sing")).toBeVisible();
+  await page.getByRole("button", { name: "Play the note" }).click();
+  await expect(said(page)).toHaveText(`The flask sings loudly: ${dial(f0(150))} Hz is its note.`);
+  await expect(card).toContainText("50 cm³ of water or more");
+  await type(page, "water", "250");
+  await tune.click();
+  await expect(box(page, "frequency")).toHaveValue(dial(f0(250)));
+  await expect(found(page, "again")).toContainText(
+    `It sang at ${f0(150).toFixed(0)} Hz with 400 cm³ of air inside`,
   );
+  // A quarter of the air doubles the note.
+  await type(page, "water", "450");
+  await expect(found(page, "double")).toBeVisible();
+  await tune.click();
+  await type(page, "temperature", "38");
+  await tune.click();
+  await expect(found(page, "warm")).toBeVisible();
+  await expect(card).toContainText("You found them all");
 });
 
-test("a quarter of the air doubles the note", async ({ page }) => {
-  await setWater(page, 450);
-  await show(page, "Readings");
-  await expect(reading(page, "air")).toHaveText("100 cm³");
-  await expect(reading(page, "f0")).toHaveText(`${f0(450).toFixed(1)} Hz`);
-  await show(page, "Try this");
-  await expect(page.locator('[data-prompt="double"]')).toContainText("You found it.");
-});
-
-test("warmer air raises the flask's note", async ({ page }) => {
-  await setFrequency(page, dial(f0(150)));
-  await type(page, "Room temperature, θ, in degrees Celsius", "38");
-  await show(page, "Readings");
-  await expect(reading(page, "f0")).toHaveText(`${f0(150, 38).toFixed(1)} Hz`);
-  await setFrequency(page, dial(f0(150, 38)));
-  await show(page, "Try this");
-  await expect(page.locator('[data-prompt="warm"]')).toContainText("You found it.");
+test("the graph can show the note for every volume of air instead", async ({ page }) => {
+  const graph = page.getByRole("region", { name: "Graph" });
+  await expect(graph).toContainText("Loudness against the note");
+  await graph.getByRole("button", { name: "The flask's note" }).click();
+  await expect(graph).toContainText("The flask's own note against the air inside");
+  await expect(graph.getByRole("img")).toHaveAccessibleName(
+    new RegExp(`V = 400 cubic centimetres, f₀ = ${f0(150).toFixed(1)}`),
+  );
 });
 
 test("the apparatus's keys tune the generator and pour water", async ({ page }) => {
@@ -93,16 +76,11 @@ test("the apparatus's keys tune the generator and pour water", async ({ page }) 
   const apparatus = page.getByRole("slider", { name: /^Singing flask/ });
   await apparatus.focus();
   await apparatus.press("ArrowRight");
-  await show(page, "Change");
-  await expect(page.locator('[data-control="frequency"] output')).toHaveText(
-    `${(start + 1).toFixed(1)} Hz`,
-  );
+  await expect(box(page, "frequency")).toHaveValue((start + 1).toFixed(1));
   await apparatus.press("Shift+ArrowLeft");
-  await expect(page.locator('[data-control="frequency"] output')).toHaveText(
-    `${(start - 9).toFixed(1)} Hz`,
-  );
+  await expect(box(page, "frequency")).toHaveValue((start - 9).toFixed(1));
   await apparatus.press("ArrowUp");
-  await expect(page.locator('[data-control="water"] output')).toHaveText("155 cm³");
+  await expect(box(page, "water")).toHaveValue("155");
   await expect(apparatus).toHaveAttribute(
     "aria-valuetext",
     `${(start - 9).toFixed(1)} Hz; the flask sings at ${f0(155).toFixed(1)} Hz`,
@@ -112,33 +90,31 @@ test("the apparatus's keys tune the generator and pour water", async ({ page }) 
 test("dragging across the bench tunes the generator", async ({ page }, info) => {
   test.skip(!desktop(info.project.name), "A mouse drag; a phone uses the controls");
   const stage = page.getByRole("slider", { name: /^Singing flask/ });
-  const box = (await stage.boundingBox())!;
-  const value = page.locator('[data-control="frequency"] output');
-  const before = Number.parseFloat((await value.textContent()) ?? "0");
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const drawn = (await stage.boundingBox())!;
+  const value = box(page, "frequency");
+  const before = Number(await value.inputValue());
+  await page.mouse.move(drawn.x + drawn.width / 2, drawn.y + drawn.height / 2);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2 + 15, { steps: 6 });
+  await page.mouse.move(drawn.x + drawn.width / 2 + 80, drawn.y + drawn.height / 2 + 15, {
+    steps: 6,
+  });
   await page.mouse.up();
-  await expect
-    .poll(async () => Number.parseFloat((await value.textContent()) ?? "0"))
-    .toBeGreaterThan(before);
+  await expect.poll(async () => Number(await value.inputValue())).toBeGreaterThan(before);
 });
 
 test("a share link opens on its set-up; nonsense in it is refused", async ({ page }) => {
   await page.goto(`${SIM}?w=300&f=250.5&t=20`);
-  await show(page, "Change");
-  await expect(page.locator('[data-control="water"] output')).toHaveText("300 cm³");
-  await expect(page.locator('[data-control="frequency"] output')).toHaveText("250.5 Hz");
-  await expect(page.locator('[data-control="temperature"] output')).toHaveText("20 °C");
+  await expect(box(page, "water")).toHaveValue("300");
+  await expect(box(page, "frequency")).toHaveValue("250.5");
+  await expect(box(page, "temperature")).toHaveValue("20");
   await page.goto(`${SIM}?w=9000&f=-3&t=abc`);
-  await show(page, "Change");
-  await expect(page.locator('[data-control="water"] output')).toHaveText("450 cm³");
-  await expect(page.locator('[data-control="frequency"] output')).toHaveText("100.0 Hz");
-  await expect(page.locator('[data-control="temperature"] output')).toHaveText("28 °C");
+  await expect(box(page, "water")).toHaveValue("450");
+  await expect(box(page, "frequency")).toHaveValue("100.0");
+  await expect(box(page, "temperature")).toHaveValue("28");
 });
 
 test("the layers and the legend pick out the hidden physics and the parts", async ({ page }) => {
-  await show(page, "See");
+  await more(page, "see");
   const plug = page.getByRole("checkbox", { name: "The plug of air in the neck (enlarged)" });
   await expect(plug).toBeChecked();
   await plug.uncheck();
@@ -163,7 +139,7 @@ test("the parts are drawn in their real materials", async ({ page }) => {
 });
 
 test("the generator's display shows its frequency", async ({ page }) => {
-  await setFrequency(page, "321.5");
+  await type(page, "frequency", "321.5");
   await expect(page.locator("svg.hz-svg [data-digits]")).toHaveText("321.5");
 });
 
@@ -189,16 +165,11 @@ test("on a phone the apparatus fits the width", async ({ page }, info) => {
 test("with reduced motion the apparatus is drawn still", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
-  await page.addInitScript(() =>
-    window.localStorage.setItem("pa.sim.tour:helmholtz-resonator", "1"),
-  );
-  await page.goto(SIM);
+  await openSim(page, "helmholtz-resonator");
   await expect(page.getByText("Your device asks for reduced motion")).toBeVisible();
-  await show(page, "Change");
-  await page.getByRole("button", { name: "Tune to resonance" }).click();
-  await expect(
-    page.getByRole("status").filter({ hasText: "Tuned to the flask's note" }),
-  ).toBeVisible();
+  await type(page, "frequency", dial(f0(150)));
+  await page.getByRole("button", { name: "Play the note" }).click();
+  await expect(said(page)).toContainText("The flask sings loudly");
   await context.close();
 });
 
@@ -211,10 +182,8 @@ test("after one visit it works with no connection", async ({ page, context }) =>
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await context.setOffline(true);
   await page.reload();
-  await show(page, "Change");
-  await page.getByRole("button", { name: "Tune to resonance" }).click();
-  await expect(
-    page.getByRole("status").filter({ hasText: "Tuned to the flask's note" }),
-  ).toBeVisible();
+  await type(page, "frequency", dial(f0(150)));
+  await page.getByRole("button", { name: "Play the note" }).click();
+  await expect(said(page)).toContainText("The flask sings loudly");
   await context.setOffline(false);
 });

@@ -5,9 +5,11 @@ import type { NumberSpec, Prompt } from "./logic";
 import type { Walk } from "./walk";
 
 /**
- * One simulation, as the shared screen (design/mockups/Simulation.dc.html) needs it: its figure,
- * controls, layers, readings, graph, prompts and words. Every simulation is one of these; a
- * feature added to the screen reaches them all (ADR 0049).
+ * One simulation, as the shared screen (design/mockups/redesign/sims.html, ADR 0061) needs it: the
+ * question it asks, its apparatus, what can be changed, the tools to pick up, its graph, and
+ * something to find. Every simulation is one of these; a feature added to the screen reaches them
+ * all (ADR 0049), and a new one cannot leave a part out: TypeScript and
+ * test/simulation-catalogue.test.ts ask for each.
  */
 
 export interface NumberControl<S> {
@@ -20,6 +22,10 @@ export interface NumberControl<S> {
   /** "kilograms", for screen readers. */
   readonly unitName: string;
   readonly spec: NumberSpec;
+  /** Values one press away, such as the school set of forks. Any other can still be typed. */
+  readonly presets?: { readonly label: string; readonly values: readonly number[] };
+  /** A line under the control, such as the fork's wavelength. */
+  readonly note?: (s: S) => string;
   readonly get: (s: S) => number;
   readonly set: (s: S, value: number) => S;
 }
@@ -29,28 +35,33 @@ export interface ChoiceControl<S> {
   readonly id: string;
   readonly label: string;
   readonly options: readonly { readonly value: string; readonly label: string }[];
-  /** Shown after the choices, such as "Hz". */
-  readonly unit?: string;
   /** A line under the choices, such as the wire's μ. */
   readonly note?: (s: S) => string;
   readonly get: (s: S) => string;
   readonly set: (s: S, value: string) => S;
 }
 
-/** A button that does something to the apparatus: "Strike the fork". */
-export interface ActionControl {
-  readonly kind: "action";
+export type Control<S> = NumberControl<S> | ChoiceControl<S>;
+
+/** A button that does something to the apparatus: "Strike the fork". The first is the main one. */
+export interface Action {
   readonly id: string;
   readonly label: string;
+  /** Kept back until this prompt is found, where the button would give the answer away. */
+  readonly after?: string;
 }
 
-export type Control<S> = NumberControl<S> | ChoiceControl<S> | ActionControl;
-
+/** Something drawn on the apparatus that can be switched on and off. */
 export interface Layer {
   readonly id: string;
   readonly label: string;
   /** On when the simulation opens. */
   readonly on: boolean;
+  /**
+   * A tool to pick up: its button is in the tray at the foot of the stage, not in the panel's
+   * list. `does` is its tip.
+   */
+  readonly tool?: { readonly icon: "meter" | "ruler" | "waves"; readonly does: string };
 }
 
 export interface LegendEntry {
@@ -69,25 +80,36 @@ export interface Reading {
   readonly status?: boolean;
 }
 
-export interface Graph {
+/** A graph under the stage. It follows the apparatus, and "Record this" drops points on it. */
+export interface Graph<S> {
+  readonly id: string;
+  /** Its button's name, where a simulation has more than one: "Against 1/l". */
+  readonly name: string;
   readonly title: string;
-  readonly caption: string;
-  /** The whole graph in words, for a screen reader. */
-  readonly label: string;
   readonly xLabel: string;
   readonly yLabel: string;
+  readonly xMin?: number;
   readonly xMax: number;
   readonly yMax: number;
-  /** The line, in data units, drawn clipped to the axes. */
-  readonly line: readonly (readonly [number, number])[];
-  /** Where the apparatus is now. */
-  readonly point: readonly [number, number];
+  /** The model's line, in data units, drawn clipped to the axes. */
+  readonly line: (s: S) => readonly (readonly [number, number])[];
+  /** Where the apparatus is. A recorded set-up is drawn where it was. */
+  readonly point: (s: S) => readonly [number, number];
+  /**
+   * What the line depends on. A point recorded with another line is drawn hollow, so points off
+   * the line are never a puzzle.
+   */
+  readonly curve: (s: S) => string;
+  readonly caption: (s: S) => string;
+  /** The whole graph in words, for a screen reader. */
+  readonly label: (s: S) => string;
 }
 
 export interface TryThis<S> extends Prompt<S> {
-  readonly text: string;
+  /** What to find; a function where it needs a number from the set-up, such as where to measure. */
+  readonly text: string | ((now: S) => string);
   /** What the visitor found, and why, said when they get there. */
-  readonly why: (now: S) => string;
+  readonly why: (now: S, before: readonly S[]) => string;
 }
 
 /** What the screen hands the figure. */
@@ -108,7 +130,7 @@ export interface FigureContext<S> {
   readonly letters: Readonly<Record<string, string>>;
   /** The sound player, or null while sound is off or before the visitor's first press. */
   readonly sounds: SimSounds | null;
-  /** Say something to a screen reader (and show it under the figure). */
+  /** Say something to a screen reader (and show it by the readings). */
   readonly say: (text: string) => void;
   /** Press an action, as its button does. */
   readonly act: (id: string) => void;
@@ -121,29 +143,41 @@ export interface Simulation<S> {
   readonly subtitle: string;
   /** Its topic's colour, a token: "var(--pa-topic-waves)". */
   readonly colour: string;
+  /** What it asks, in plain words: "Where does the tube boom?". */
+  readonly question: string;
+  /** The idea behind the answer, in a sentence or two anyone can read. */
+  readonly lead: string;
+  /** Away from every answer, so there is something to find. */
   readonly initial: S;
   readonly controls: readonly Control<S>[];
+  readonly actions: readonly [Action, ...Action[]];
   readonly layers: readonly Layer[];
   readonly legend: readonly LegendEntry[];
+  /** The one number to watch, large at the top of the panel. */
+  readonly watch: (s: S) => { readonly value: string; readonly unit: string };
+  /** Every reading, for those who want them. */
   readonly readings: (s: S) => readonly Reading[];
-  readonly graph: (s: S) => Graph;
+  readonly graphs: readonly [Graph<S>, ...Graph<S>[]];
+  /** Something to find: one at a time, in this order. */
   readonly prompts: readonly TryThis<S>[];
   /** "Where the model breaks": every simulation has one, in its own walk.ts. */
   readonly walk: Walk<S>;
+  /** The whole explanation, with its formula. */
   readonly why: string;
-  /** A line beside the time controls. */
+  /** A line under the time controls while time is real. */
   readonly timeNote: string;
-  /** The rates the time controls offer, fastest first. Real time, 1/100 and 1/1000. */
+  /** How fast time runs when it opens: 1, 1/100 or 1/1000. */
   readonly rate: number;
-  /** The plate's hint and live readout, under the figure. */
+  /** How to work the apparatus by hand, over the stage. */
   readonly hint: string;
+  /** The set-up in a few words, over the graph. */
   readonly readout: (s: S) => string;
-  /** The matching practical, when there is one. */
-  readonly related?: { readonly href: string; readonly name: string };
   /** The share link: the state as text, and back (each value checked). */
   readonly encode: (s: S) => Record<string, string>;
   readonly decode: (query: string, initial: S) => S;
   /** Two states the "Try this" history counts as one. */
   readonly same: (a: S, b: S) => boolean;
   readonly figure: (ctx: FigureContext<S>) => ReactNode;
+  /** A second half of the stage: the hidden physics, magnified, beside the apparatus. */
+  readonly inside?: (ctx: FigureContext<S>) => ReactNode;
 }

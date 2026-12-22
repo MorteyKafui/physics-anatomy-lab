@@ -77,26 +77,34 @@ export function decodeState(
 }
 
 /**
- * A "Try this" prompt. It checks itself against the history of states the visitor has been
- * through, so "make the load four times as big" can compare with an earlier load. Nothing is
- * marked: a prompt is only ever open or found.
+ * A "Try this" prompt: something to find. It checks itself against the history of states the
+ * visitor has been through, so "make the load four times as big" can compare with an earlier
+ * load, and against the tools they have out. Nothing is marked: a prompt is only ever open or
+ * found.
  */
 export interface Prompt<S> {
   readonly id: string;
   /** True once the visitor has got there. */
-  readonly found: (now: S, before: readonly S[]) => boolean;
+  readonly found: (
+    now: S,
+    before: readonly S[],
+    layers: Readonly<Record<string, boolean>>,
+  ) => boolean;
 }
 
-/** The ids of the prompts found, given the newest state and the ones before it (oldest first). */
-export function foundPrompts<S>(
-  prompts: readonly Prompt<S>[],
+/**
+ * The prompt just found, if any, given the newest state and the ones before it (oldest first).
+ * Prompts are offered one at a time, in order, so only the first one still open is checked.
+ */
+export function foundNow<P extends Prompt<S>, S>(
+  prompts: readonly P[],
   now: S,
   before: readonly S[],
-  already: ReadonlySet<string>,
-): Set<string> {
-  const found = new Set(already);
-  for (const p of prompts) if (!found.has(p.id) && p.found(now, before)) found.add(p.id);
-  return found;
+  already: { readonly has: (id: string) => boolean },
+  layers: Readonly<Record<string, boolean>> = {},
+): P | undefined {
+  const next = prompts.find((p) => !already.has(p.id));
+  return next?.found(now, before, layers) ? next : undefined;
 }
 
 /** Keep the history short: the states the visitor settled on, newest last, at most `limit`. */
@@ -111,13 +119,14 @@ export function remember<S>(
   return [...history, state].slice(-limit);
 }
 
-/** Axis ticks: a "nice" step (1, 2 or 5 × 10ⁿ) giving about `count` ticks from 0 to `max`. */
-export function niceTicks(max: number, count = 5): number[] {
-  if (!(max > 0)) return [0];
-  const raw = max / count;
+/** Axis ticks from `min` to `max`: a "nice" step (1, 2 or 5 × 10ⁿ), about `count` of them. */
+export function niceTicks(max: number, count = 5, min = 0): number[] {
+  if (!(max > min)) return [min];
+  const raw = (max - min) / count;
   const power = 10 ** Math.floor(Math.log10(raw));
   const step = [1, 2, 5, 10].map((m) => m * power).find((s) => s >= raw) ?? 10 * power;
   const ticks: number[] = [];
-  for (let v = 0; v <= max + step * 1e-9; v += step) ticks.push(Number(v.toFixed(10)));
+  for (let v = Math.ceil(min / step - 1e-9) * step; v <= max + step * 1e-9; v += step)
+    ticks.push(Number(v.toFixed(10)));
   return ticks;
 }

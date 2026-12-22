@@ -1,8 +1,10 @@
 import { endCorrection, resonanceLength, speedOfSound, wavelength } from "@pa/physics";
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
+import { box, found, more, openSim, reading, readout, said, tool, type } from "./sims";
 
-// The resonance tube on the shared simulation screen (Simulation.dc.html, ADR 0049). Every
+// The resonance tube on the shared simulation screen (redesign/sims.html, ADR 0061). Every
 // number the test expects comes from the model, as the screen's do: the figure's tube is 1 m long
 // with a 2.0 cm inside radius.
 const SIM = `${WEB}/simulations/resonance-tube`;
@@ -11,146 +13,196 @@ const cm = (m: number) => (m * 100).toFixed(1);
 const l1 = (f: number, c = 28) => resonanceLength(tube(c), f, 1)!;
 const l2 = (f: number, c = 28) => resonanceLength(tube(c), f, 2)!;
 
-const reading = (page: Page, id: string) => page.locator(`[data-reading="${id}"]`);
 const desktop = (name: string) => name === "desktop";
-
-/** On a phone the panel is a bottom sheet: open the tab that holds a section. */
-async function show(page: Page, tab: "Change" | "See" | "Readings" | "Try this" | "Why") {
-  const tabs = page.getByRole("tablist", { name: "Panel" });
-  // On a phone the tabs come with the page's script: wait for them rather than race it.
-  if (page.viewportSize()!.width > 640) return;
-  await expect(tabs).toBeVisible();
-  const button = tabs.getByRole("tab", { name: tab, exact: true });
-  if ((await button.getAttribute("aria-selected")) !== "true") await button.click();
-}
-
-async function setAir(page: Page, value: string) {
-  await show(page, "Change");
-  const box = page.getByRole("textbox", { name: "Air column, L (mouth to water), in centimetres" });
-  await box.fill(value);
-  await box.press("Enter");
-}
-
-async function chooseFork(page: Page, f: string) {
-  await show(page, "Change");
-  await page.getByRole("group", { name: "Tuning fork" }).getByRole("button", { name: f }).click();
-}
+const chooseFork = (page: Page, f: string) =>
+  page
+    .getByRole("group", { name: "The school set of forks" })
+    .getByRole("button", { name: f })
+    .click();
 
 test.beforeEach(async ({ page }) => {
-  // The first-run tour has its own tests (simulation-tour.spec.ts); here it has been seen.
-  await page.addInitScript(() => window.localStorage.setItem("pa.sim.tour:resonance-tube", "1"));
-  await page.goto(SIM);
+  await openSim(page, "resonance-tube");
   await expect(page.getByRole("heading", { level: 1, name: /Resonance tube/ })).toBeVisible();
 });
 
-test("opens at the 512 Hz fork's first resonance, every reading from the model", async ({
+test("opens short of the 512 Hz fork's first resonance, every reading from the model", async ({
   page,
 }) => {
-  await show(page, "Readings");
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText("Where does the tube boom?");
+  await more(page, "readings");
   await expect(reading(page, "speed")).toHaveText(`${speedOfSound(28)!.toFixed(1)} m/s`);
   await expect(reading(page, "lambda")).toHaveText(`${wavelength(tube(28), 512)!.toFixed(3)} m`);
   await expect(reading(page, "e")).toHaveText(`${cm(endCorrection(tube(28))!)} cm`);
   await expect(reading(page, "l1")).toHaveText(`${cm(l1(512))} cm`);
   await expect(reading(page, "l2")).toHaveText(`${cm(l2(512))} cm`);
-  await expect(reading(page, "match")).toHaveText("In resonance: the first, L₁");
-  await expect(page.locator("[data-readout]")).toHaveText(`L ${cm(l1(512))} cm · resonance, n = 1`);
+  await expect(reading(page, "match")).toHaveText("Not in resonance");
+  await expect(readout(page)).toContainText("L 13.0 cm · fork 512 Hz");
+});
+
+test("the four things to find: two booms, the ruler between them, and a warmer room", async ({
+  page,
+}) => {
+  const card = page.getByRole("region", { name: "Try this" });
+  await expect(card).toContainText("Find the first boom.");
+  await type(page, "air", cm(l1(512)));
+  await expect(page.locator("[data-watch]")).toContainText("100");
+  await expect(found(page, "first")).toContainText(`The tube booms with ${cm(l1(512))} cm of air`);
+  await type(page, "air", cm(l2(512)));
+  await expect(found(page, "second")).toContainText(
+    `The second boom needs ${cm(l2(512))} cm of air`,
+  );
+  // The ruler: its ends follow the keys as well as a finger, 1 mm a press and 1 cm with Shift.
+  await expect(card).toContainText(
+    `Measure from the first boom, ${cm(l1(512))} cm down, to the second, ${cm(l2(512))} cm down.`,
+  );
+  await tool(page, "Ruler").click();
+  const [first, second] = [
+    page.getByRole("slider", { name: "Ruler, first end" }),
+    page.getByRole("slider", { name: "Ruler, second end" }),
+  ];
+  await first.focus();
+  await first.press("Home");
+  for (let i = 0; i < 16; i++) await first.press("Shift+ArrowDown");
+  await second.focus();
+  for (let i = 0; i < 36; i++) await second.press("Shift+ArrowDown");
+  // 16 cm to 50 cm: 34 cm, half a wavelength of this note.
+  await expect(second).toHaveAttribute(
+    "aria-valuetext",
+    "50.0 centimetres down; the ruler reads 34.0 centimetres",
+  );
+  const v = 2 * 0.34 * 512;
+  await expect(found(page, "gap")).toContainText(`= ${v.toFixed(0)} m/s`);
+  // Warmer air carries sound faster, so the same boom is further down.
+  await type(page, "temperature", "38");
+  await more(page, "readings");
+  await expect(reading(page, "l2")).toHaveText(`${cm(l2(512, 38))} cm`);
+  await type(page, "air", cm(l2(512, 38)));
+  await expect(found(page, "warm")).toBeVisible();
+  await expect(card).toContainText("You found them all");
+});
+
+test("the ruler's ends can be dragged", async ({ page }) => {
+  await tool(page, "Ruler").click();
+  const end = page.getByRole("slider", { name: "Ruler, second end" });
+  const at = (await end.boundingBox())!;
+  const before = Number(await end.getAttribute("aria-valuenow"));
+  await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2 + 80, { steps: 4 });
+  await page.mouse.up();
+  await expect
+    .poll(async () => Number(await end.getAttribute("aria-valuenow")))
+    .toBeGreaterThan(before + 8);
+});
+
+test("the sound meter reads most at the water, and least at a node of pressure", async ({
+  page,
+}) => {
+  await type(page, "air", cm(l2(512)));
+  const meter = page.getByRole("slider", { name: "Sound meter, depth down the tube" });
+  const squeeze = async () =>
+    Number(/: (\d+)% of the/.exec((await meter.getAttribute("aria-valuetext")) ?? "")?.[1] ?? -1);
+  await meter.focus();
+  await meter.press("End");
+  await expect.poll(squeeze).toBeGreaterThan(97);
+  // A quarter of a wavelength above the water the air moves most and is squeezed least.
+  const node = l2(512) - wavelength(tube(28), 512)! / 4;
+  await meter.press("Home");
+  for (let i = 0; i < Math.round(node * 100); i++) await meter.press("ArrowDown");
+  await expect.poll(squeeze).toBeLessThan(6);
+  await expect(page.locator(".rt-in-number")).toHaveText(`${await squeeze()}%`);
+  // Put away, it is gone.
+  await tool(page, "Sound meter").click();
+  await expect(meter).toHaveCount(0);
+});
+
+test("the two waves have a key, and are named", async ({ page }) => {
+  const inside = page.locator("[data-inside].rt-in");
+  await expect(inside.locator(".rt-in-down")).toHaveCount(0);
+  await tool(page, "Two waves").click();
+  for (const which of ["down", "up", "sum"])
+    await expect(inside.locator(`.rt-in-${which}`)).toBeVisible();
 });
 
 test("striking the fork at resonance makes the tube boom", async ({ page }) => {
-  await show(page, "Change");
+  await type(page, "air", cm(l1(512)));
   await page.getByRole("button", { name: "Strike the fork" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "The tube booms" })).toHaveText(
-    `The tube booms: resonance at L = ${cm(l1(512))} cm.`,
-  );
+  await expect(said(page)).toHaveText(`The tube booms: resonance at L = ${cm(l1(512))} cm.`);
 });
 
-test("away from a resonance the tube is quiet; the second one is found", async ({ page }) => {
-  await setAir(page, "30");
-  await show(page, "Readings");
-  await expect(reading(page, "match")).toHaveText("Not in resonance");
-  await setAir(page, cm(l2(512)));
-  await show(page, "Readings");
-  await expect(reading(page, "match")).toHaveText("In resonance: the second, L₂");
-  await show(page, "Try this");
-  const prompt = page.locator('[data-prompt="second"]');
-  await expect(prompt).toContainText("You found it.");
-  const v = 2 * 512 * (l2(512) - l1(512));
-  await expect(prompt).toContainText(`v = 2f(L₂ − L₁) = ${v.toFixed(1)} m/s`);
-});
-
-test("the 256 Hz fork resonates lower down, not quite twice as far", async ({ page }) => {
+test("a fork's note can be typed, or picked from the school set", async ({ page }) => {
   await chooseFork(page, "256");
-  await setAir(page, cm(l1(256)));
-  await show(page, "Try this");
-  const prompt = page.locator('[data-prompt="first"]');
-  await expect(prompt).toContainText("You found it.");
-  await expect(prompt).toContainText(`L₁ = ${cm(l1(256))} cm for 256 Hz`);
-});
-
-test("warmer air moves the resonance down the tube", async ({ page }) => {
-  await show(page, "Change");
-  const room = page.getByRole("textbox", { name: "Room temperature, θ, in degrees Celsius" });
-  await room.fill("38");
-  await room.press("Enter");
-  await show(page, "Readings");
-  await expect(reading(page, "l1")).toHaveText(`${cm(l1(512, 38))} cm`);
-  await setAir(page, cm(l1(512, 38)));
-  await show(page, "Try this");
-  await expect(page.locator('[data-prompt="warm"]')).toContainText("You found it.");
+  await type(page, "air", cm(l1(256)));
+  await more(page, "readings");
+  await expect(reading(page, "match")).toHaveText("In resonance: the first, L₁");
+  await type(page, "fork", "440");
+  await expect(reading(page, "l1")).toHaveText(`${cm(l1(440))} cm`);
+  await expect(page).toHaveURL(/fork=440/);
 });
 
 test("the ± buttons, the slider's keys and the apparatus's keys move the water", async ({
   page,
 }) => {
-  await show(page, "Change");
-  const value = page.locator('[data-control="air"] output');
-  const start = Number(cm(l1(512)));
-  await page.getByRole("button", { name: "More by 1 cm" }).click();
-  await expect(value).toHaveText(`${(start + 1).toFixed(1)} cm`);
-  await page.getByRole("button", { name: "Less by 0.1 cm" }).click();
-  await expect(value).toHaveText(`${(start + 0.9).toFixed(1)} cm`);
+  const air = page.locator('[data-control="air"]');
+  const value = box(page, "air");
+  await air.getByRole("button", { name: "More by 1 cm" }).click();
+  await expect(value).toHaveValue("14.0");
+  await air.getByRole("button", { name: "Less by 0.1 cm" }).click();
+  await expect(value).toHaveValue("13.9");
   const apparatus = page.getByRole("slider", { name: /^Resonance tube/ });
   await apparatus.focus();
   // Up raises the water: a shorter air column.
   await apparatus.press("ArrowUp");
-  await expect(value).toHaveText(`${(start + 0.8).toFixed(1)} cm`);
+  await expect(value).toHaveValue("13.8");
   await apparatus.press("Shift+ArrowDown");
-  await expect(value).toHaveText(`${(start + 1.8).toFixed(1)} cm`);
-  await expect(apparatus).toHaveAttribute("aria-valuetext", `L = ${(start + 1.8).toFixed(1)} cm`);
-  await expect(page).toHaveURL(new RegExp(`l=${(start + 1.8).toFixed(1).replace(".", "\\.")}`));
+  await expect(value).toHaveValue("14.8");
+  await expect(apparatus).toHaveAttribute("aria-valuetext", "L = 14.8 cm");
+  await expect(page).toHaveURL(/l=14\.8/);
+});
+
+test("every tool out and every part open, it has no serious accessibility issues", async ({
+  page,
+}) => {
+  await tool(page, "Ruler").click();
+  await tool(page, "Two waves").click();
+  await tool(page, "Record this").click();
+  for (const part of ["see", "readings", "why", "walk"] as const) await more(page, part);
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(
+    violations
+      .filter((v) => v.impact === "serious" || v.impact === "critical")
+      .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
+  ).toEqual([]);
 });
 
 test("dragging the water down lengthens the air column", async ({ page }, info) => {
   test.skip(!desktop(info.project.name), "A mouse drag; a phone uses the controls");
   const stage = page.getByRole("slider", { name: /^Resonance tube/ });
-  const box = (await stage.boundingBox())!;
-  const value = page.locator('[data-control="air"] output');
-  const before = await value.textContent();
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const drawn = (await stage.boundingBox())!;
+  const value = box(page, "air");
+  const before = await value.inputValue();
+  await page.mouse.move(drawn.x + drawn.width / 2, drawn.y + drawn.height / 2);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 60, { steps: 6 });
+  await page.mouse.move(drawn.x + drawn.width / 2, drawn.y + drawn.height / 2 + 60, { steps: 6 });
   await page.mouse.up();
-  await expect(value).not.toHaveText(before ?? "");
-  expect(Number.parseFloat((await value.textContent()) ?? "0")).toBeGreaterThan(
-    Number.parseFloat(before ?? "0"),
-  );
+  await expect.poll(async () => Number(await value.inputValue())).toBeGreaterThan(Number(before));
 });
 
 test("a share link opens on its set-up; nonsense in it is refused", async ({ page }) => {
   await page.goto(`${SIM}?l=40.5&fork=384&t=20`);
-  await show(page, "Change");
-  await expect(page.locator('[data-control="air"] output')).toHaveText("40.5 cm");
-  await expect(page.locator('[data-control="temperature"] output')).toHaveText("20 °C");
+  await expect(box(page, "air")).toHaveValue("40.5");
+  await expect(box(page, "temperature")).toHaveValue("20");
   await expect(page.getByRole("button", { name: "384" })).toHaveAttribute("aria-pressed", "true");
-  await page.goto(`${SIM}?l=500&fork=1&t=-90`);
-  await show(page, "Change");
-  await expect(page.locator('[data-control="air"] output')).toHaveText("96.0 cm");
-  await expect(page.locator('[data-control="temperature"] output')).toHaveText("10 °C");
+  await page.goto(`${SIM}?l=500&fork=x&t=-90`);
+  await expect(box(page, "air")).toHaveValue("96.0");
+  await expect(box(page, "temperature")).toHaveValue("10");
   await expect(page.getByRole("button", { name: "512" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the layers and the legend pick out the hidden physics and the parts", async ({ page }) => {
-  await show(page, "See");
+  await more(page, "see");
   await page.getByRole("checkbox", { name: "The end correction, e" }).check();
   await expect(page.locator(".rt-svg text").filter({ hasText: /^e = / })).toHaveText(
     `e = ${cm(endCorrection(tube(28))!)} cm`,
@@ -196,12 +248,10 @@ test("on a phone the whole apparatus fits, and the page still scrolls past it", 
 test("with reduced motion the apparatus is drawn still", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
-  await page.addInitScript(() => window.localStorage.setItem("pa.sim.tour:resonance-tube", "1"));
-  await page.goto(SIM);
+  await openSim(page, "resonance-tube", `?l=${cm(l1(512))}`);
   await expect(page.getByText("Your device asks for reduced motion")).toBeVisible();
-  await show(page, "Change");
   await page.getByRole("button", { name: "Strike the fork" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "The tube booms" })).toBeVisible();
+  await expect(said(page)).toContainText("The tube booms");
   // The still frame draws the standing wave at once.
   await expect(page.locator(".rt-svg .rt-env")).toHaveCount(1);
   await context.close();
@@ -216,8 +266,8 @@ test("after one visit it works with no connection", async ({ page, context }) =>
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await context.setOffline(true);
   await page.reload();
-  await show(page, "Change");
+  await type(page, "air", cm(l1(512)));
   await page.getByRole("button", { name: "Strike the fork" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "The tube booms" })).toBeVisible();
+  await expect(said(page)).toContainText("The tube booms");
   await context.setOffline(false);
 });

@@ -20,7 +20,7 @@ import {
   standingWave,
   type ResonanceTube,
 } from "@pa/physics";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 
 import {
   iso,
@@ -48,7 +48,7 @@ export interface ResonanceTubeLayers {
 export interface ResonanceTubeFigureProps {
   /** The air column, mouth to water, m. */
   readonly airColumn: number;
-  /** The fork's frequency, Hz (one of the school forks). */
+  /** The fork's frequency, Hz. The fork drawn is the school fork nearest to it. */
   readonly fork: number;
   /** The air's temperature, °C. */
   readonly temperatureC: number;
@@ -70,6 +70,19 @@ export interface ResonanceTubeFigureProps {
   readonly valueText: string;
   readonly onAirColumn: (metres: number) => void;
   readonly onStrike: () => void;
+  /** Opens with the fork already ringing (silently), so the air is moving from the first look. */
+  readonly ringing?: boolean;
+  /** Told each frame as it is drawn, for a second view of the same moment (inside.tsx). */
+  readonly onFrame?: (frame: TubeFrame) => void;
+}
+
+/** One moment on the bench: where the water is, the air's clock and when the fork was struck. */
+export interface TubeFrame {
+  /** Mouth to water as drawn, on its way to where it is set, m. */
+  readonly airColumn: number;
+  /** The air's clock, and when on it the fork was last struck, s. */
+  readonly clock: number;
+  readonly struck: number;
 }
 
 /** The figure's tube, as the model takes it, at a temperature. */
@@ -109,6 +122,12 @@ const ACROSS = (() => {
   return [L.V[1] / n, -L.V[0] / n] as const;
 })();
 const inPlane = (w: number, z: number): Flat => at3([TX + ACROSS[0] * w, TY + ACROSS[1] * w, z]);
+
+/** The forks as drawn: the school set. */
+const DRAWN = Object.keys(RESONANCE_TUBE_FORKS).map(Number);
+/** The drawn fork nearest in note: a visitor may type a note no school fork has. */
+const nearest = (f: number) =>
+  DRAWN.reduce((a, b) => (Math.abs(b - f) < Math.abs(a - f) ? b : a), DRAWN[0] ?? f);
 
 /** A ring round the tube's axis at height z, as path data. */
 function ring(r: number, z: number, steps = 48): string {
@@ -172,7 +191,7 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
     l: props.airColumn,
     clock: 0,
     shown: 0,
-    struck: -1e9,
+    struck: props.ringing ? 0 : -1e9,
     frame: 0,
     last: 0,
     visible: false,
@@ -216,7 +235,8 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
     };
     let prongs: SVGGElement[] = [];
 
-    const drawFork = (f: number) => {
+    const drawFork = (note: number) => {
+      const f = nearest(note);
       if (!fork || drawn.fork === f) return;
       fork.innerHTML = RESONANCE_TUBE_FORKS[String(f)] ?? "";
       drawn.fork = f;
@@ -400,6 +420,7 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
         }
       }
       if (over !== drawn.overlay) overlay.innerHTML = drawn.overlay = over;
+      p.onFrame?.({ airColumn: l, clock: S.clock, struck: S.struck });
     };
 
     // ---------- the loop ----------
@@ -575,7 +596,9 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
         event.preventDefault();
       }}
       // The drawing is put in on mount (see above): sized from the start, so nothing moves.
-      style={{ aspectRatio: `${L.width} / ${L.height}` }}
+      style={
+        { aspectRatio: `${L.width} / ${L.height}`, "--iso-ar": L.width / L.height } as CSSProperties
+      }
     />
   );
 }

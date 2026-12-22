@@ -14,11 +14,14 @@ import { TUBE_WALK } from "../src/app/simulations/resonance-tube/walk";
 import { FORKS, INITIAL as TUBE } from "../src/app/simulations/resonance-tube/model";
 import { STRING_WALK } from "../src/app/simulations/vibrating-string/walk";
 import {
-  INITIAL as STRING,
+  INITIAL as OPENING,
   LENGTH,
   LOAD,
   WIRES,
 } from "../src/app/simulations/vibrating-string/model";
+
+// The board's string: 39 cm between the bridges, in tune with the 256 Hz fork.
+const STRING = { ...OPENING, length: 39 };
 
 // "Where the model breaks" (ModelBreaks board): every simulation declares a walk from where its
 // formula holds to where it fails. A simulation added without one fails here.

@@ -23,7 +23,7 @@ import {
   waveSpeed,
   type DrivenSonometer,
 } from "@pa/physics";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 
 import { iso, pathOf, translateAlong, type Flat, type Point3, type Projection } from "./project";
 import { SONOMETER_LAYOUT as L, SONOMETER_SVG } from "./art";
@@ -620,7 +620,9 @@ export function SonometerFigure(props: SonometerFigureProps) {
         event.preventDefault();
       }}
       // The drawing is put in on mount (see above): sized from the start, so nothing moves.
-      style={{ aspectRatio: `${L.width} / ${L.height}` }}
+      style={
+        { aspectRatio: `${L.width} / ${L.height}`, "--iso-ar": L.width / L.height } as CSSProperties
+      }
     />
   );
 }

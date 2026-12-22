@@ -6,7 +6,13 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from pa_validation.resonance_tube import air_at, loudness, resonance_lengths, speed_of_sound
+from pa_validation.resonance_tube import (
+    air_at,
+    air_waves,
+    loudness,
+    resonance_lengths,
+    speed_of_sound,
+)
 from scripts.make_fixtures import build_resonance_tube
 
 FIXTURE = Path(__file__).resolve().parent.parent / "fixtures" / "resonance-tube.json"
@@ -50,6 +56,15 @@ def test_the_water_is_a_displacement_node_and_the_top_an_antinode() -> None:
     disp, pres = air_at(0.02, 20.0, first, 384, -0.012)
     assert disp == pytest.approx(1.0, rel=1e-9)
     assert pres == pytest.approx(0.0, abs=1e-9)
+
+
+def test_the_two_waves_run_opposite_ways_at_the_speed_of_sound() -> None:
+    f, air = 512.0, 0.6
+    step = speed_of_sound(20.0) / f / 10
+    later = 2 * math.pi / 10
+    down0, up0 = air_waves(0.02, 20.0, air, f, 0.2, 0.0)
+    assert air_waves(0.02, 20.0, air, f, 0.2 + step, later)[0] == pytest.approx(down0, abs=1e-9)
+    assert air_waves(0.02, 20.0, air, f, 0.2 - step, later)[1] == pytest.approx(up0, abs=1e-9)
 
 
 def _close(old: object, new: object) -> None:

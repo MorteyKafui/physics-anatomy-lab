@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { WEB } from "../playwright.config";
+import { more, type } from "./sims";
 
-// "Where the model breaks" (ModelBreaks board), under the live graph of every simulation.
+// "Where the model breaks" (ModelBreaks board), at the foot of every simulation's
+// panel, closed until it is asked for.
 const SIMS = [
   {
     id: "vibrating-string",
@@ -10,7 +12,7 @@ const SIMS = [
     to: "3",
     then: "breaks",
     fresh: "The wire stretches as it swings",
-    key: "Breaks past 0.8 mm",
+    key: "Breaks past 1.0 mm",
   },
   {
     id: "resonance-tube",
@@ -47,6 +49,7 @@ for (const sim of SIMS)
     page,
   }) => {
     await page.goto(`${WEB}/simulations/${sim.id}`);
+    await more(page, "walk");
     const walk = page.getByRole("region", { name: "Where the model breaks" });
     const verdict = walk.locator("p[role=status]");
     const fresh = walk.getByRole("region", { name: "New at this size" });
@@ -75,6 +78,7 @@ for (const sim of SIMS)
 
 test("the slider answers the keyboard, and the walk follows the bench", async ({ page }) => {
   await page.goto(`${WEB}/simulations/vibrating-string`);
+  await more(page, "walk");
   const walk = page.getByRole("region", { name: "Where the model breaks" });
   const slider = walk.getByRole("slider", { name: /How far the wire swings/ });
   await slider.focus();
@@ -85,11 +89,10 @@ test("the slider answers the keyboard, and the walk follows the bench", async ({
   await walk.getByRole("button", { name: "Larger by 0.1 mm" }).click();
   await expect(slider).toHaveAttribute("aria-valuetext", "1.5 millimetres");
   const formula = walk.locator("[data-formula]");
+  await type(page, "length", "39");
   await expect(formula).toHaveText("256.04 Hz");
   // Half the wire between the bridges, twice the note.
-  const length = page.getByRole("textbox", { name: /Length between the bridges/ });
-  await length.fill("19.5");
-  await length.press("Enter");
+  await type(page, "length", "19.5");
   await expect(formula).toHaveText("512.09 Hz");
 });
 
@@ -98,9 +101,10 @@ test("tabbing to the walk's controls on a phone never hides them under the bars"
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${WEB}/simulations/vibrating-string`);
+  await more(page, "walk");
   const walk = page.getByRole("region", { name: "Where the model breaks" });
   const slider = walk.getByRole("slider");
-  await walk.getByRole("button", { name: "Smaller by 0.1 mm" }).focus();
+  await walk.getByRole("button", { name: "Larger by 0.1 mm" }).focus();
   await page.keyboard.press("Tab");
   await expect(slider).toBeFocused();
   // The page scrolls smoothly: once it has arrived, the slider is what a finger there touches.
@@ -116,6 +120,7 @@ test("on a phone the walk fits the width of the screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const sim of SIMS) {
     await page.goto(`${WEB}/simulations/${sim.id}`);
+    await more(page, "walk");
     const box = await page.getByRole("region", { name: "Where the model breaks" }).boundingBox();
     expect(box!.x).toBeGreaterThanOrEqual(0);
     expect(box!.x + box!.width).toBeLessThanOrEqual(390);

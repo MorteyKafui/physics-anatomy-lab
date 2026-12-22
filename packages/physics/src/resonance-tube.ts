@@ -233,6 +233,30 @@ export function airAt(
 }
 
 /**
+ * The two waves that make the standing wave, at a depth below the mouth and a phase ωt of the
+ * fork's cycle: the one going down to the water and the one coming back up from it, on the scale
+ * of `airAt`. Each is half the standing wave's size, sin(kx ± ωt) with x measured up from the
+ * water, and the two add to the air's displacement: ½ sin(kx + ωt) + ½ sin(kx − ωt) = sin kx cos ωt.
+ */
+export function airWaves(
+  tube: ResonanceTube,
+  airColumn: number,
+  frequency: number,
+  depth: number,
+  phase: number,
+): { down: number; up: number } | undefined {
+  const amplitude = loudness(tube, airColumn, frequency);
+  if (amplitude === undefined || !Number.isFinite(depth) || !Number.isFinite(phase))
+    return undefined;
+  if (depth > airColumn || depth < -endCorrection(tube)!) return undefined;
+  const kx = ((2 * Math.PI) / wavelength(tube, frequency)!) * (airColumn - depth);
+  return {
+    down: (amplitude / 2) * Math.sin(kx + phase),
+    up: (amplitude / 2) * Math.sin(kx - phase),
+  };
+}
+
+/**
  * The speed of sound found from two successive resonances, v = 2f (L₂ − L₁), which needs no end
  * correction; and e from them, e = (L₂ − 3L₁) / 2.
  */

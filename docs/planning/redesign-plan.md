@@ -16,7 +16,7 @@ request.
 - [x] The graph: paper the size of the stage, a magnifier, help at each point; the student always plots, with "Draw it for me" when stuck. The table: layouts, own columns and formulas, across the whole stage
 - [x] Your notes in place of Conclude: what went well, what cost accuracy, the reading worth taking again
 - [x] Exam mode: the question beside the bench, part (b) answered and marked by the student, the script, and one page that lists every exam. A new experiment does not pass its tests without its own exam
-- [ ] Simulations: one screen, tools to pick up, two waves, a graph that follows, something to find
+- [x] Simulations: one screen, tools to pick up, two waves, a graph that follows, something to find
 - [ ] The homepage: today's design kept, with a stronger hero, pendulum, exam section, features grid and footer
 - [ ] Heavier apparatus and the sounds of the bench
 
