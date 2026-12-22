@@ -34,7 +34,7 @@ function lastPart(handle: AttemptHandle): number {
 export function useIntroduction(
   handle: AttemptHandle,
   load: LoadIntroduction,
-): (IntroductionView & { playback: FramePlayback | undefined }) | undefined {
+): (IntroductionView & { playback: FramePlayback | undefined; loading?: boolean }) | undefined {
   const on = handle.state.step === "introduction";
   const exam = handle.attempt.mode === "exam";
   const [loaded, setLoaded] = useState<{
@@ -118,6 +118,7 @@ export function useIntroduction(
       guide: null,
       line: "",
       playback: undefined,
+      loading: true,
     };
   const { intro, ui } = loaded;
   const shared = { intro, state, set, clock, exam };
