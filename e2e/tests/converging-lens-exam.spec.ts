@@ -5,6 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
 import { serious } from "./ohms-walk";
+import { closeWindow, openSettings, settings } from "./room";
 
 test.describe.configure({ timeout: 90_000 });
 
@@ -42,7 +43,9 @@ test("the lens lab offers its exam, which starts with the question and runs the 
   await expect(clock(page)).toContainText("Reading the question");
   await expect(clock(page)).toContainText("Coach off");
   // The coach is off: no help level to choose.
-  await expect(page.getByLabel("Help level")).toHaveCount(0);
+  await openSettings(page);
+  await expect(settings(page).getByRole("radio")).toHaveCount(0);
+  await closeWindow(page);
 });
 
 test("a bench set up and handed in early is marked against the lens rubric, with part (b) and its answers", async ({

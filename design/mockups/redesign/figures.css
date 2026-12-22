@@ -1,0 +1,1955 @@
+/* ../../../../../../../Desktop/physics-anatomy/packages/ui/src/tokens.css */
+:root {
+  --pa-ink-1000: #0a0a0a;
+  --pa-ink-950: #0d0d0d;
+  --pa-ink-900: #111110;
+  --pa-ink-850: #161616;
+  --pa-ink-800: #1e1d1d;
+  --pa-line: #2a2928;
+  --pa-line-strong: #3a3936;
+  --pa-text: #f2f0ea;
+  --pa-text-soft: #c9c6bf;
+  --pa-text-muted: #a3a19b;
+  --pa-text-faint: #8f8d88;
+  --pa-paper: #fbfbf6;
+  --pa-paper-2: #f3f1e8;
+  --pa-paper-line: #e6e4db;
+  --pa-on-paper: #141414;
+  --pa-on-paper-muted: #4a4843;
+  --pa-accent: #f0482a;
+  --pa-accent-soft: #ff8a6e;
+  --pa-topic-mechanics: #f5a524;
+  --pa-topic-heat: #ff7a3d;
+  --pa-topic-light: #8b7cf6;
+  --pa-topic-waves: #2ec4b6;
+  --pa-topic-electricity: #3b82f6;
+  --pa-topic-measurement: #6cc25a;
+  --pa-topic-modern: #e64980;
+  --pa-ok: #6cc25a;
+  --pa-ok-text: #8fd18a;
+  --pa-warn: #f5a524;
+  --pa-warn-text: #f5c46b;
+  --pa-danger: #f0482a;
+  --pa-danger-text: #f27a6e;
+  --pa-graph-grid-minor: #cfe7c8;
+  --pa-graph-grid-major: #8fc98a;
+  --pa-graph-frame: #4f8f4a;
+  --pa-graph-point: #b86e00;
+  --pa-graph-fit: #f0482a;
+  --pa-graph-triangle: #6d5bd8;
+  --pa-graph-paper: #fff;
+  --pa-graph-label: #3d3b37;
+  --pa-graph-mark: #6b6963;
+  --pa-graph-mono-grid-minor: #e3e3e3;
+  --pa-graph-mono-grid-major: #bdbdbd;
+  --pa-graph-mono-frame: #555;
+  --pa-graph-mono-point: #141414;
+  --pa-graph-mono-fit: #141414;
+  --pa-graph-mono-triangle: #141414;
+  --pa-graph-mono-paper: #fff;
+  --pa-graph-mono-label: #3d3b37;
+  --pa-graph-mono-mark: #6b6963;
+  --pa-figure-floor: #121211;
+  --pa-figure-floor-line: #1f1e1d;
+  --pa-figure-floor-edge: #2a2928;
+  --pa-figure-base-top: #3a3936;
+  --pa-figure-base-edge: #55534f;
+  --pa-figure-base-side: #262524;
+  --pa-figure-base-side-dark: #1c1b1a;
+  --pa-figure-rod: #8f8c86;
+  --pa-figure-rod-light: #c9c6bf;
+  --pa-figure-clamp: #5a5853;
+  --pa-figure-clamp-edge: #77746e;
+  --pa-figure-cork: #b98b5e;
+  --pa-figure-cork-edge: #8a6440;
+  --pa-figure-guide: #4a4845;
+  --pa-figure-thread: #e8e4dc;
+  --pa-figure-bob-light: #ff9a80;
+  --pa-figure-dial: #e8e4dc;
+  --pa-figure-dial-rim: #1e1d1d;
+  --pa-figure-ink: #141414;
+  --pa-figure-terminal-plus: #b8352a;
+  --pa-figure-terminal-minus: #141414;
+  --pa-figure-lead: #77746e;
+  --pa-figure-lead-plus: #b8352a;
+  --pa-figure-lamp: #f5a524;
+  --pa-figure-gauze: #ffe6a8;
+  --pa-figure-glass: #6fa8c9;
+  --pa-figure-glass-edge: #9cc6dd;
+  --pa-figure-light: #ffd27a;
+  --pa-figure-screen: #e8e4dc;
+  --pa-figure-image: #5a4318;
+  --pa-figure-image-light: #fff3d2;
+  --pa-figure-mark: #f0482a;
+  --pa-figure-copper: #b87333;
+  --pa-figure-felt: #1b1a19;
+  --pa-figure-felt-line: #3a3936;
+  --pa-figure-water: #6fa8c9;
+  --pa-figure-hot-water: #f5a524;
+  --pa-figure-mercury: #e8e4dc;
+  --pa-figure-wood: #d9c48f;
+  --pa-figure-wood-side: #a68f5c;
+  --pa-figure-lcd: #b8c4a8;
+  --pa-figure-lcd-ink: #1d231a;
+  --pa-dash-hover: #1a1a19;
+  --pa-dash-press: #242322;
+  --pa-dash-quiet: #55534f;
+  --pa-dash-axis: #6b6963;
+  --pa-dash-chip-red-bg: #2a1414;
+  --pa-dash-chip-red-fg: #f27a6e;
+  --pa-dash-chip-red-line: #5a2320;
+  --pa-dash-chip-amber-bg: #22190a;
+  --pa-dash-chip-amber-fg: #f5c46b;
+  --pa-dash-chip-amber-line: #4a3a16;
+  --pa-dash-chip-violet-bg: #1a1730;
+  --pa-dash-chip-violet-fg: #b3a8fa;
+  --pa-dash-chip-violet-line: #352d66;
+  --pa-dash-chip-green-bg: #132111;
+  --pa-dash-chip-green-fg: #8fd18a;
+  --pa-dash-chip-green-line: #24451f;
+  --pa-dash-chip-grey-bg: #1a1a19;
+  --pa-dash-chip-grey-fg: #c9c6bf;
+  --pa-dash-chip-grey-line: #2e2d2b;
+  --pa-dash-hatch-ok: #183317;
+  --pa-dash-hatch-danger: #3a1710;
+  --pa-dash-hatch-warn: #3a2a0f;
+  --pa-radius: 0;
+  --pa-round: 9999px;
+  --pa-font-sans: "Geist", system-ui, sans-serif;
+  --pa-font-mono: "Geist Mono", ui-monospace, monospace;
+  --pa-font-display: "Bricolage Grotesque", "Geist", sans-serif;
+  --pa-ease-out: cubic-bezier(.2, .8, .2, 1);
+  --pa-duration: .25s;
+}
+
+[data-figure="paper"] {
+  --pa-figure-floor: #fafaf7;
+  --pa-figure-floor-line: #e6e4db;
+  --pa-figure-floor-edge: #bdbab1;
+  --pa-figure-base-top: #f3f1e8;
+  --pa-figure-base-edge: #77746e;
+  --pa-figure-base-side: #e6e4db;
+  --pa-figure-base-side-dark: #d6d3c9;
+  --pa-figure-rod: #a3a19b;
+  --pa-figure-rod-light: #e6e4db;
+  --pa-figure-clamp: #c9c6bf;
+  --pa-figure-clamp-edge: #77746e;
+  --pa-figure-cork: #d9b98f;
+  --pa-figure-cork-edge: #8a6440;
+  --pa-figure-guide: #bdbab1;
+  --pa-figure-thread: #3d3b37;
+  --pa-figure-bob-light: #ffd0c2;
+  --pa-figure-dial: #fff;
+  --pa-figure-dial-rim: #3d3b37;
+  --pa-figure-ink: #141414;
+  --pa-figure-terminal-plus: #b8352a;
+  --pa-figure-terminal-minus: #141414;
+  --pa-figure-lead: #5a5853;
+  --pa-figure-lead-plus: #b8352a;
+  --pa-figure-lamp: #d98a12;
+  --pa-figure-gauze: #f2d58c;
+  --pa-figure-glass: #bbd8e8;
+  --pa-figure-glass-edge: #3e7090;
+  --pa-figure-light: #c98a1a;
+  --pa-figure-screen: #fff;
+  --pa-figure-image: #3d2e10;
+  --pa-figure-image-light: #fff3d2;
+  --pa-figure-mark: #b8352a;
+  --pa-figure-copper: #a0612a;
+  --pa-figure-felt: #f3f1e8;
+  --pa-figure-felt-line: #bdbab1;
+  --pa-figure-water: #bbd8e8;
+  --pa-figure-hot-water: #f2c46b;
+  --pa-figure-mercury: #3d3b37;
+  --pa-figure-wood: #efe2bc;
+  --pa-figure-wood-side: #bfa874;
+  --pa-figure-lcd: #dde5d2;
+  --pa-figure-lcd-ink: #141414;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --pa-duration: 0s;
+  }
+}
+
+/* ../../../../../../../Desktop/physics-anatomy/packages/ui/src/themes.css */
+:root, [data-theme="lab"] {
+  --pa-bg: #0d0d0d;
+  --pa-surface: #161616;
+  --pa-raised: #1e1d1d;
+  --pa-border: #2a2928;
+  --pa-control: #66645e;
+  --pa-fg: #f2f0ea;
+  --pa-fg-soft: #c9c6bf;
+  --pa-fg-muted: #a3a19b;
+  --pa-accent-fill: #f0482a;
+  --pa-on-accent: #0d0d0d;
+  --pa-accent-text: #ff8a6e;
+  --pa-ring: #ff8a6e;
+  --pa-ok-fg: #8fd18a;
+  --pa-warn-fg: #f5c46b;
+  --pa-danger-fg: #f27a6e;
+  --pa-accent-wash: #2a1914;
+  --pa-warn-wash: #2b2112;
+  color-scheme: dark;
+}
+
+[data-theme="bench"] {
+  --pa-bg: #f4efe6;
+  --pa-surface: #fbf8f2;
+  --pa-raised: #fff;
+  --pa-border: #e6dfd2;
+  --pa-control: #8c8579;
+  --pa-fg: #1f1d1a;
+  --pa-fg-soft: #3d3b37;
+  --pa-fg-muted: #5f5a51;
+  --pa-accent-fill: #e2401f;
+  --pa-on-accent: #0d0d0d;
+  --pa-accent-text: #a8300f;
+  --pa-ring: #a8300f;
+  --pa-ok-fg: #2f6b2a;
+  --pa-warn-fg: #7a5200;
+  --pa-danger-fg: #a8300f;
+  --pa-accent-wash: #f6ded4;
+  --pa-warn-wash: #f3e6cc;
+  color-scheme: light;
+}
+
+[data-theme="site"] {
+  --pa-bg: #fbfbf6;
+  --pa-surface: #fff;
+  --pa-raised: #efede6;
+  --pa-border: #e2dfd6;
+  --pa-control: #8f8c86;
+  --pa-fg: #141414;
+  --pa-fg-soft: #3d3b37;
+  --pa-fg-muted: #5f5d57;
+  --pa-accent-fill: #f0482a;
+  --pa-on-accent: #141414;
+  --pa-accent-text: #c2361b;
+  --pa-ring: #c2361b;
+  --pa-ok-fg: #2f6b2a;
+  --pa-warn-fg: #7a5200;
+  --pa-danger-fg: #c2361b;
+  --pa-accent-wash: #fbe7e1;
+  --pa-warn-wash: #faf0da;
+  color-scheme: light;
+}
+
+[data-theme="projector"] {
+  --pa-bg: #fff;
+  --pa-surface: #fff;
+  --pa-raised: #f1f0eb;
+  --pa-border: #8f8c86;
+  --pa-control: #3d3b37;
+  --pa-fg: #0a0a0a;
+  --pa-fg-soft: #2a2928;
+  --pa-fg-muted: #3d3b37;
+  --pa-accent-fill: #9e2a12;
+  --pa-on-accent: #fff;
+  --pa-accent-text: #8f2410;
+  --pa-ring: #0a0a0a;
+  --pa-ok-fg: #1f4d1b;
+  --pa-warn-fg: #5c3d00;
+  --pa-danger-fg: #8f2410;
+  --pa-accent-wash: #fbe3dc;
+  --pa-warn-wash: #fbf0d9;
+  color-scheme: light;
+}
+
+/* ../../../../../../../Desktop/physics-anatomy/packages/ui/src/materials.css */
+:root:not([data-colour="line"]) .iso {
+  --anatomy-halo: #2a1d12;
+  --anatomy-halo-opacity: .42;
+}
+
+:root:not([data-colour="line"]) [data-material="cast-iron"] {
+  --anatomy-paper: #3f4a55;
+  --anatomy-face: #3f4a55;
+  --anatomy-top: #56626e;
+  --anatomy-shade-0: #262d35;
+  --anatomy-shade-1: #2f3740;
+  --anatomy-shade-2: #38424c;
+  --anatomy-shade-3: #444f5a;
+  --anatomy-lo: #1b2128;
+  --anatomy-faint: #66727e;
+  --anatomy-mid: #151a1f;
+  --anatomy-hi: #0e1216;
+  --anatomy-lit-top: #66727e;
+  --anatomy-lit-shade: #444f5a;
+  --anatomy-dot: #8c97a2;
+}
+
+:root:not([data-colour="line"]) [data-material="chrome"] {
+  --anatomy-paper: #c9cfd5;
+  --anatomy-face: #c9cfd5;
+  --anatomy-top: #f5f7f9;
+  --anatomy-shade-0: #7c858e;
+  --anatomy-shade-1: #aab2ba;
+  --anatomy-shade-2: #e6eaee;
+  --anatomy-shade-3: #cfd5db;
+  --anatomy-lo: #5f6870;
+  --anatomy-faint: #aeb5bc;
+  --anatomy-mid: #4b535a;
+  --anatomy-hi: #2b3036;
+  --anatomy-lit-top: #fff;
+  --anatomy-lit-shade: #eef1f4;
+}
+
+:root:not([data-colour="line"]) [data-material="aluminium"] {
+  --anatomy-paper: #b9bec3;
+  --anatomy-face: #b9bec3;
+  --anatomy-top: #dfe2e5;
+  --anatomy-shade-0: #8b9197;
+  --anatomy-shade-1: #a2a8ae;
+  --anatomy-shade-2: #b6bbc0;
+  --anatomy-shade-3: #c8ccd0;
+  --anatomy-lo: #6c7278;
+  --anatomy-faint: #9aa0a6;
+  --anatomy-mid: #565c62;
+  --anatomy-hi: #34383c;
+  --anatomy-lit-top: #eceef0;
+  --anatomy-lit-shade: #c8ccd0;
+}
+
+:root:not([data-colour="line"]) [data-material="brass"] {
+  --anatomy-paper: #c99a3e;
+  --anatomy-face: #c99a3e;
+  --anatomy-top: #ecc871;
+  --anatomy-shade-0: #8a6521;
+  --anatomy-shade-1: #a87d2d;
+  --anatomy-shade-2: #d9ae52;
+  --anatomy-shade-3: #c4963b;
+  --anatomy-lo: #6e4f17;
+  --anatomy-faint: #b08436;
+  --anatomy-mid: #5a4012;
+  --anatomy-hi: #3a290b;
+  --anatomy-lit-top: #f6dc93;
+  --anatomy-lit-shade: #e3bd65;
+  --pa-accent-fill: #c99a3e;
+  --pa-figure-bob-light: #f3d88f;
+}
+
+:root:not([data-colour="line"]) [data-material="bench-wood"] {
+  --anatomy-paper: #8f5a31;
+  --anatomy-face: #8f5a31;
+  --anatomy-top: #a96f40;
+  --anatomy-shade-0: #5a3519;
+  --anatomy-shade-1: #6a3f1f;
+  --anatomy-shade-2: #7a4a26;
+  --anatomy-shade-3: #85522b;
+  --anatomy-lo: #3e2410;
+  --anatomy-faint: #8a5a33;
+  --anatomy-mid: #331d0c;
+  --anatomy-hi: #221306;
+  --anatomy-lit-top: #b97d4c;
+  --anatomy-lit-shade: #85522b;
+}
+
+:root:not([data-colour="line"]) [data-material="box-wood"] {
+  --anatomy-paper: #b57d45;
+  --anatomy-face: #b57d45;
+  --anatomy-top: #d39a5c;
+  --anatomy-shade-0: #6f461f;
+  --anatomy-shade-1: #84552a;
+  --anatomy-shade-2: #9a6434;
+  --anatomy-shade-3: #a8703c;
+  --anatomy-lo: #4a2d12;
+  --anatomy-faint: #9b6a3a;
+  --anatomy-mid: #3b230d;
+  --anatomy-hi: #26160a;
+  --anatomy-lit-top: #e0aa6c;
+  --anatomy-lit-shade: #a8703c;
+  --sn-void: #170e07;
+}
+
+:root:not([data-colour="line"]) [data-material="rule"] {
+  --anatomy-paper: #ead3a0;
+  --anatomy-face: #ead3a0;
+  --anatomy-top: #f4e2b8;
+  --anatomy-shade-0: #c7a868;
+  --anatomy-shade-1: #d4b678;
+  --anatomy-shade-2: #e0c48a;
+  --anatomy-shade-3: #e7cc95;
+  --anatomy-lo: #3a2c12;
+  --anatomy-faint: #b8995c;
+  --anatomy-mid: #1f170a;
+  --anatomy-hi: #111;
+  --anatomy-lit-top: #fbedcc;
+  --anatomy-lit-shade: #e7cc95;
+  --pa-wood-top: #f4e2b8;
+  --pa-wood-side: #d4b678;
+}
+
+:root:not([data-colour="line"]) [data-material="black-iron"] {
+  --anatomy-paper: #2c2f33;
+  --anatomy-face: #2c2f33;
+  --anatomy-top: #4a4f55;
+  --anatomy-shade-0: #16181b;
+  --anatomy-shade-1: #1e2124;
+  --anatomy-shade-2: #272a2e;
+  --anatomy-shade-3: #323539;
+  --anatomy-lo: #0b0c0e;
+  --anatomy-faint: #565b61;
+  --anatomy-mid: #08090a;
+  --anatomy-hi: #000;
+  --anatomy-lit-top: #5a6067;
+  --anatomy-lit-shade: #323539;
+  --anatomy-dot: #8a9096;
+}
+
+:root:not([data-colour="line"]) [data-material="black-plastic"] {
+  --anatomy-paper: #303236;
+  --anatomy-face: #303236;
+  --anatomy-top: #45484d;
+  --anatomy-shade-0: #1a1b1e;
+  --anatomy-shade-1: #222427;
+  --anatomy-shade-2: #2b2d31;
+  --anatomy-shade-3: #36383c;
+  --anatomy-lo: #0f1012;
+  --anatomy-faint: #5a5d62;
+  --anatomy-mid: #0a0a0b;
+  --anatomy-hi: #000;
+  --anatomy-lit-top: #55585e;
+  --anatomy-lit-shade: #36383c;
+}
+
+:root:not([data-colour="line"]) [data-material="steel"] {
+  --anatomy-paper: #a9b0b7;
+  --anatomy-face: #a9b0b7;
+  --anatomy-top: #e1e5e9;
+  --anatomy-shade-0: #6b737b;
+  --anatomy-shade-1: #8d959d;
+  --anatomy-shade-2: #c9cfd5;
+  --anatomy-shade-3: #b3bac1;
+  --anatomy-lo: #50575e;
+  --anatomy-faint: #9aa1a8;
+  --anatomy-mid: #3c4248;
+  --anatomy-hi: #23272b;
+  --anatomy-lit-top: #f0f2f4;
+  --anatomy-lit-shade: #c9cfd5;
+}
+
+:root:not([data-colour="line"]) [data-material="enamel"] {
+  --anatomy-paper: #efe8d6;
+  --anatomy-face: #efe8d6;
+  --anatomy-top: #f7f2e4;
+  --anatomy-shade-0: #c9c0a8;
+  --anatomy-shade-1: #d6ceb8;
+  --anatomy-shade-2: #e3dcc7;
+  --anatomy-shade-3: #ebe4d0;
+  --anatomy-lo: #3b372e;
+  --anatomy-faint: #a59d88;
+  --anatomy-mid: #26231d;
+  --anatomy-hi: #111;
+  --anatomy-lit-top: #fbf8ee;
+  --anatomy-lit-shade: #ebe4d0;
+  --anatomy-dot: #111;
+}
+
+:root:not([data-colour="line"]) [data-material="red-plastic"] {
+  --anatomy-paper: #b3261e;
+  --anatomy-face: #b3261e;
+  --anatomy-top: #d63a2f;
+  --anatomy-shade-0: #6e140f;
+  --anatomy-shade-1: #861a14;
+  --anatomy-shade-2: #9e2019;
+  --anatomy-shade-3: #b3261e;
+  --anatomy-lo: #4a0d09;
+  --anatomy-faint: #c9473d;
+  --anatomy-mid: #3a0a07;
+  --anatomy-hi: #220503;
+  --anatomy-lit-top: #e4574b;
+  --anatomy-lit-shade: #b3261e;
+}
+
+:root:not([data-colour="line"]) [data-material="cell-jacket"] {
+  --anatomy-paper: #23407a;
+  --anatomy-face: #23407a;
+  --anatomy-top: #3358a0;
+  --anatomy-shade-0: #12224a;
+  --anatomy-shade-1: #192d5c;
+  --anatomy-shade-2: #2a4d8f;
+  --anatomy-shade-3: #23407a;
+  --anatomy-lo: #0b1530;
+  --anatomy-faint: #c9a43a;
+  --anatomy-mid: #0a1228;
+  --anatomy-hi: #050a18;
+  --anatomy-lit-top: #4369b3;
+  --anatomy-lit-shade: #2a4d8f;
+}
+
+:root:not([data-colour="line"]) [data-material="glass"] {
+  --anatomy-paper: #cfe3df;
+  --anatomy-face: #cfe3df;
+  --anatomy-top: #eef7f5;
+  --anatomy-shade-0: #8fb3ad;
+  --anatomy-shade-1: #a9c8c2;
+  --anatomy-shade-2: #dcece9;
+  --anatomy-shade-3: #c3dad6;
+  --anatomy-lo: #5f8580;
+  --anatomy-faint: #a3c2bd;
+  --anatomy-mid: #4a6e69;
+  --anatomy-hi: #2e4a46;
+  --anatomy-lit-top: #fff;
+  --anatomy-lit-shade: #e6f2f0;
+}
+
+:root:not([data-colour="line"]) [data-material="screen-white"] {
+  --anatomy-paper: #f6f5f0;
+  --anatomy-face: #f6f5f0;
+  --anatomy-top: #fff;
+  --anatomy-shade-0: #d9d7cf;
+  --anatomy-shade-1: #e4e2db;
+  --anatomy-shade-2: #efede7;
+  --anatomy-shade-3: #f6f5f0;
+  --anatomy-lo: #8d8a80;
+  --anatomy-faint: #cfcdc5;
+  --anatomy-mid: #5c5a53;
+  --anatomy-hi: #2a2924;
+  --anatomy-lit-top: #fff;
+  --anatomy-lit-shade: #f6f5f0;
+}
+
+:root:not([data-colour="line"]) [data-material="lamp-glass"] {
+  --anatomy-paper: #ffe7a8;
+  --anatomy-face: #ffe7a8;
+  --anatomy-top: #fff3d1;
+  --anatomy-shade-0: #f3c867;
+  --anatomy-shade-1: #f7d47f;
+  --anatomy-shade-2: #fbe09a;
+  --anatomy-shade-3: #ffe7a8;
+  --anatomy-lo: #b8862b;
+  --anatomy-faint: #e9c06a;
+  --anatomy-mid: #8a6114;
+  --anatomy-hi: #5a3e0a;
+  --anatomy-lit-top: #fff8e4;
+  --anatomy-lit-shade: #ffe7a8;
+}
+
+:root:not([data-colour="line"]) [data-material="cork"] {
+  --anatomy-paper: #c79a68;
+  --anatomy-face: #c79a68;
+  --anatomy-top: #d9b082;
+  --anatomy-shade-0: #8e6638;
+  --anatomy-shade-1: #a47645;
+  --anatomy-shade-2: #b98a56;
+  --anatomy-shade-3: #c79a68;
+  --anatomy-lo: #6b4a24;
+  --anatomy-faint: #a98055;
+  --anatomy-mid: #55391a;
+  --anatomy-hi: #3a260f;
+  --anatomy-lit-top: #e4c094;
+  --anatomy-lit-shade: #c79a68;
+}
+
+:root:not([data-colour="line"]) [data-material="copper"] {
+  --anatomy-paper: #c06a3a;
+  --anatomy-face: #c06a3a;
+  --anatomy-top: #e39466;
+  --anatomy-shade-0: #7a3a1a;
+  --anatomy-shade-1: #964823;
+  --anatomy-shade-2: #d27c4c;
+  --anatomy-shade-3: #b8633a;
+  --anatomy-lo: #5c2a10;
+  --anatomy-faint: #a85c35;
+  --anatomy-mid: #4a210c;
+  --anatomy-hi: #2c1306;
+  --anatomy-lit-top: #f0aa80;
+  --anatomy-lit-shade: #d27c4c;
+}
+
+:root:not([data-colour="line"]) [data-material="felt"] {
+  --anatomy-paper: #e8e2d4;
+  --anatomy-face: #e8e2d4;
+  --anatomy-top: #f3eee3;
+  --anatomy-shade-0: #bfb7a6;
+  --anatomy-shade-1: #cdc6b6;
+  --anatomy-shade-2: #ddd7c8;
+  --anatomy-shade-3: #e8e2d4;
+  --anatomy-lo: #8f8878;
+  --anatomy-faint: #c9c2b2;
+  --anatomy-mid: #6b6558;
+  --anatomy-hi: #3d3a32;
+  --anatomy-lit-top: #faf7f0;
+  --anatomy-lit-shade: #e8e2d4;
+}
+
+:root:not([data-colour="line"]) [data-material="flame"] {
+  --anatomy-paper: #8fb8f0;
+  --anatomy-face: #8fb8f0;
+  --anatomy-top: #c4dcfb;
+  --anatomy-shade-0: #4f7fd0;
+  --anatomy-shade-1: #6a96df;
+  --anatomy-shade-2: #a9c8f6;
+  --anatomy-shade-3: #8fb8f0;
+  --anatomy-lo: #3a66b8;
+  --anatomy-faint: #9cc0f2;
+  --anatomy-mid: #2f5aa8;
+  --anatomy-hi: #244a8f;
+  --anatomy-lit-top: #e0ecfd;
+  --anatomy-lit-shade: #a9c8f6;
+}
+
+:root:not([data-colour="line"]) [data-material="lcd"] {
+  --anatomy-paper: #a9b8a0;
+  --anatomy-face: #a9b8a0;
+  --anatomy-top: #b7c6ad;
+  --anatomy-shade-0: #7f8d77;
+  --anatomy-shade-1: #8e9c86;
+  --anatomy-shade-2: #9dab94;
+  --anatomy-shade-3: #a9b8a0;
+  --anatomy-lo: #4d5848;
+  --anatomy-faint: #94a28b;
+  --anatomy-mid: #333b30;
+  --anatomy-hi: #1c211a;
+  --anatomy-lit-top: #c5d3bc;
+  --anatomy-lit-shade: #a9b8a0;
+}
+
+:root:not([data-colour="line"]) [data-material="constantan"] .iso-line {
+  stroke: #8f8a80;
+}
+
+:root:not([data-colour="line"]) [data-material="lead-red"] .pa-lead {
+  stroke: #c62828;
+}
+
+:root:not([data-colour="line"]) [data-material="lead-black"] .pa-lead {
+  stroke: #26282c;
+}
+
+:root:not([data-colour="line"]) [data-material="thread"] :is(.pa-thread, .iso-line) {
+  stroke: #d8ccae;
+}
+
+/* ../../../../../../../Desktop/physics-anatomy/packages/apparatus/kit/iso.css */
+.iso {
+  --anatomy-page: #0b0b0b;
+  --anatomy-card: #131313;
+  --anatomy-text: #a3a3a3;
+  --anatomy-strong: #e6e6e6;
+  --anatomy-muted: #6e6e6e;
+  --anatomy-paper: #131313;
+  --anatomy-face: #1b1b1b;
+  --anatomy-top: #1c1c1c;
+  --anatomy-shade-0: #0f0f0f;
+  --anatomy-shade-1: #121212;
+  --anatomy-shade-2: #151515;
+  --anatomy-shade-3: #181818;
+  --anatomy-lit-top: #262626;
+  --anatomy-lit-shade: #1d1d1d;
+  --anatomy-hi: #d4d4d4;
+  --anatomy-mid: #6a6a6a;
+  --anatomy-lo: #3e3e3e;
+  --anatomy-faint: #2a2a2a;
+  --anatomy-lit: #fff;
+  --anatomy-halo: #050505;
+  --anatomy-halo-opacity: .9;
+  --anatomy-dot: #e6e6e6;
+  --anatomy-red: #ff6b6b;
+  --anatomy-green: #6be0a0;
+  --anatomy-blue: #6b9bff;
+  --anatomy-weight: .6px;
+  --anatomy-ease: cubic-bezier(.32, .72, 0, 1);
+  --anatomy-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --anatomy-lift: inset 0 1px 0 0 #ffffff0a, inset 0 0 0 1px #ffffff06, 0 0 0 1px #00000026, 0 1px 1px -.5px #00000014, 0 3px 3px -1.5px #00000014, 0 6px 6px -3px #00000014, 0 12px 12px -6px #00000014;
+}
+
+.iso[data-theme="light"] {
+  --anatomy-page: #f2f2ef;
+  --anatomy-card: #fbfbfa;
+  --anatomy-text: #57575a;
+  --anatomy-strong: #18181a;
+  --anatomy-muted: #8c8c90;
+  --anatomy-paper: #fbfbfa;
+  --anatomy-face: #fff;
+  --anatomy-top: #fff;
+  --anatomy-shade-0: #dcdcd9;
+  --anatomy-shade-1: #e5e5e2;
+  --anatomy-shade-2: #ededea;
+  --anatomy-shade-3: #f4f4f1;
+  --anatomy-lit-top: #fff;
+  --anatomy-lit-shade: #eeeeeb;
+  --anatomy-hi: #26262a;
+  --anatomy-mid: #8a8a8f;
+  --anatomy-lo: #b4b4b8;
+  --anatomy-faint: #d4d4d6;
+  --anatomy-lit: #000;
+  --anatomy-halo: #8a8a80;
+  --anatomy-halo-opacity: .32;
+  --anatomy-dot: #3a3a3e;
+  --anatomy-red: #e5484d;
+  --anatomy-green: #30a46c;
+  --anatomy-blue: #3e63dd;
+  --anatomy-lift: inset 0 1px 0 0 #fff, 0 0 0 1px #0000000f, 0 1px 1px -.5px #0000000a, 0 3px 3px -1.5px #0000000a, 0 6px 6px -3px #0000000a, 0 12px 12px -6px #0000000a;
+}
+
+.iso-svg {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  height: auto;
+}
+
+.iso-svg path, .iso-svg circle {
+  vector-effect: non-scaling-stroke;
+}
+
+.iso-fill {
+  fill: var(--anatomy-paper);
+  stroke: none;
+}
+
+.iso-solid[data-lit] > .iso-fill {
+  fill: var(--anatomy-face);
+}
+
+.iso-shade, .iso-top {
+  stroke: none;
+}
+
+.iso-shade[data-shade="0"] {
+  fill: var(--anatomy-shade-0);
+}
+
+.iso-shade[data-shade="1"] {
+  fill: var(--anatomy-shade-1);
+}
+
+.iso-shade[data-shade="2"] {
+  fill: var(--anatomy-shade-2);
+}
+
+.iso-shade[data-shade="3"] {
+  fill: var(--anatomy-shade-3);
+}
+
+.iso-top {
+  fill: var(--anatomy-top);
+}
+
+.iso-solid[data-lit] > .iso-top {
+  fill: var(--anatomy-lit-top);
+}
+
+.iso-solid[data-lit] > .iso-shade {
+  fill: var(--anatomy-lit-shade);
+}
+
+.iso-solid[data-seamless] > .iso-shade, .iso-solid[data-seamless] > .iso-top {
+  stroke-width: .4;
+  stroke-linejoin: round;
+}
+
+.iso-solid[data-seamless] > .iso-shade[data-shade="0"] {
+  stroke: var(--anatomy-shade-0);
+}
+
+.iso-solid[data-seamless] > .iso-shade[data-shade="1"] {
+  stroke: var(--anatomy-shade-1);
+}
+
+.iso-solid[data-seamless] > .iso-shade[data-shade="2"] {
+  stroke: var(--anatomy-shade-2);
+}
+
+.iso-solid[data-seamless] > .iso-shade[data-shade="3"] {
+  stroke: var(--anatomy-shade-3);
+}
+
+.iso-solid[data-seamless] > .iso-top {
+  stroke: var(--anatomy-top);
+}
+
+.iso-solid[data-seamless][data-lit] > .iso-top {
+  stroke: var(--anatomy-lit-top);
+}
+
+.iso-solid[data-seamless][data-lit] > .iso-shade {
+  stroke: var(--anatomy-lit-shade);
+}
+
+.iso-solid[data-lit] > .iso-edge {
+  stroke: var(--anatomy-lit);
+}
+
+.iso-halo {
+  fill: var(--anatomy-halo);
+  stroke: none;
+  filter: blur(9px);
+  opacity: var(--anatomy-halo-opacity);
+  transform: translateY(3px);
+}
+
+.iso-line {
+  fill: none;
+  stroke: var(--anatomy-lo);
+  stroke-width: var(--anatomy-weight);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.iso-line[data-tone="hi"] {
+  stroke: var(--anatomy-hi);
+}
+
+.iso-line[data-tone="mid"] {
+  stroke: var(--anatomy-mid);
+}
+
+.iso-line[data-tone="lo"] {
+  stroke: var(--anatomy-lo);
+}
+
+.iso-line[data-tone="faint"] {
+  stroke: var(--anatomy-faint);
+}
+
+.iso-line[data-tone="lit"] {
+  stroke: var(--anatomy-lit);
+}
+
+.iso-line[data-tone="red"] {
+  stroke: var(--anatomy-red);
+}
+
+.iso-line[data-tone="green"] {
+  stroke: var(--anatomy-green);
+}
+
+.iso-line[data-tone="blue"] {
+  stroke: var(--anatomy-blue);
+}
+
+.iso-line[data-dotted] {
+  stroke-dasharray: .01 3.5;
+  stroke-width: 1;
+}
+
+.iso-line[data-dashed] {
+  stroke-dasharray: 3 3;
+}
+
+.iso-line[data-flow] {
+  stroke-dasharray: 2 6;
+}
+
+.iso-wire-end {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-lo);
+  stroke-width: var(--anatomy-weight);
+}
+
+.iso-wire[data-tone="hi"] .iso-wire-end {
+  stroke: var(--anatomy-hi);
+}
+
+.iso-wire[data-tone="mid"] .iso-wire-end {
+  stroke: var(--anatomy-mid);
+}
+
+.iso-wire[data-tone="faint"] .iso-wire-end {
+  stroke: var(--anatomy-faint);
+}
+
+.iso-wire[data-tone="lit"] .iso-wire-end {
+  stroke: var(--anatomy-lit);
+}
+
+.iso-dots circle {
+  fill: var(--anatomy-dot);
+  stroke: none;
+  opacity: .32;
+}
+
+.iso-dots[data-tone="hi"] circle {
+  opacity: .85;
+}
+
+.iso-dots[data-tone="mid"] circle {
+  opacity: .45;
+}
+
+.iso-dots[data-tone="lo"] circle {
+  opacity: .22;
+}
+
+.iso-dots[data-tone="faint"] circle {
+  opacity: .12;
+}
+
+.iso-face-text {
+  fill: var(--anatomy-mid);
+  font-family: var(--anatomy-mono);
+  letter-spacing: .04em;
+}
+
+.iso-face-text[data-tone="hi"] {
+  fill: var(--anatomy-hi);
+}
+
+.iso-face-text[data-tone="lo"] {
+  fill: var(--anatomy-lo);
+}
+
+.iso-face-text[data-tone="faint"] {
+  fill: var(--anatomy-faint);
+}
+
+.tb-body {
+  fill: var(--anatomy-shade-2);
+  stroke: none;
+}
+
+.tb-shine {
+  fill: var(--anatomy-top);
+  stroke: none;
+}
+
+.tb-shade {
+  fill: var(--anatomy-shade-0);
+  stroke: none;
+}
+
+.tb-ring {
+  fill: none;
+  stroke: var(--anatomy-lo);
+  stroke-width: .45;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+}
+
+.tb-ring[data-tone="mid"] {
+  stroke: var(--anatomy-mid);
+}
+
+.tb-ring[data-tone="faint"] {
+  stroke: var(--anatomy-faint);
+}
+
+.tb-ring[data-tone="hi"] {
+  stroke: var(--anatomy-hi);
+}
+
+@keyframes iso-flow {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+@keyframes iso-pulse {
+  0%, 100% {
+    opacity: .18;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  40% {
+    opacity: .18;
+  }
+}
+
+.iso-line[data-flow] {
+  animation: 1.6s linear infinite iso-flow;
+}
+
+.iso-dots circle[data-pulse] {
+  animation: 1.6s step-end infinite iso-pulse;
+  animation-delay: var(--pulse-at, 0s);
+}
+
+.iso-figure {
+  margin: 32px 0 36px;
+}
+
+.iso-plate {
+  position: relative;
+  background: var(--anatomy-card);
+  box-shadow: 0 0 0 1px var(--anatomy-mid);
+  --anatomy-paper: var(--anatomy-card);
+  border-radius: 0;
+  padding: 52px 24px;
+}
+
+.iso-plate-corners {
+  position: absolute;
+  pointer-events: none;
+  inset: 18px 20px;
+}
+
+.iso-plate-corner {
+  position: absolute;
+  color: var(--anatomy-muted);
+  font-family: var(--anatomy-mono);
+  letter-spacing: .04em;
+  white-space: nowrap;
+  font-size: 10.5px;
+  line-height: 1;
+}
+
+.iso-plate-corner[data-corner="fig"] {
+  color: var(--anatomy-text);
+  top: 0;
+  left: 0;
+}
+
+.iso-plate-corner[data-corner="title"] {
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  top: 0;
+  right: 0;
+}
+
+.iso-plate-corner[data-corner="hint"] {
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  bottom: 0;
+  left: 0;
+}
+
+.iso-plate-corner[data-corner="readout"] {
+  color: var(--anatomy-text);
+  font-variant-numeric: tabular-nums;
+  bottom: 0;
+  right: 0;
+}
+
+.iso-plate .iso-svg {
+  margin: 0 auto;
+}
+
+.iso-legend {
+  display: grid;
+  color: var(--anatomy-muted);
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.iso-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.iso-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.iso-swatch {
+  overflow: visible;
+  flex: none;
+  width: 16px;
+  height: 10px;
+}
+
+.iso-swatch path {
+  fill: none;
+  stroke: var(--anatomy-hi);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.iso-swatch[data-mark="raised"] path, .iso-swatch[data-mark="flat"] path {
+  stroke: var(--anatomy-mid);
+}
+
+.iso-swatch[data-mark="lit"] path {
+  stroke: var(--anatomy-lit);
+}
+
+.iso-swatch[data-mark="dim"] path {
+  stroke: var(--anatomy-lo);
+}
+
+.iso-swatch[data-mark="dotted"] path {
+  stroke-dasharray: .01 3;
+  stroke-width: 1.4;
+}
+
+.iso-swatch[data-mark="dashed"] path {
+  stroke-dasharray: 3 2.5;
+}
+
+.iso-swatch[data-mark="red"] path {
+  stroke: var(--anatomy-red);
+}
+
+.iso-swatch[data-mark="green"] path {
+  stroke: var(--anatomy-green);
+}
+
+.iso-swatch[data-mark="blue"] path {
+  stroke: var(--anatomy-blue);
+}
+
+.iso-swatch-crease {
+  stroke: var(--anatomy-lo) !important;
+}
+
+@media (width <= 560px) {
+  .iso-plate {
+    padding: 48px 12px 70px;
+  }
+
+  .iso-plate-corner[data-corner="hint"] {
+    bottom: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iso-line[data-flow], .iso-dots circle[data-pulse] {
+    animation: none;
+  }
+}
+
+/* ../../../../../../../Desktop/physics-anatomy/packages/apparatus/src/figure.css */
+[data-theme="bench"] .iso, [data-theme="site"] .iso, [data-theme="projector"] .iso, [data-figure="paper"] .iso, .iso[data-theme="light"] {
+  --anatomy-page: #f2f2ef;
+  --anatomy-card: #fbfbfa;
+  --anatomy-text: #57575a;
+  --anatomy-strong: #18181a;
+  --anatomy-muted: #8c8c90;
+  --anatomy-paper: #fbfbfa;
+  --anatomy-face: #fff;
+  --anatomy-top: #fff;
+  --anatomy-shade-0: #dcdcd9;
+  --anatomy-shade-1: #e5e5e2;
+  --anatomy-shade-2: #ededea;
+  --anatomy-shade-3: #f4f4f1;
+  --anatomy-lit-top: #fff;
+  --anatomy-lit-shade: #eeeeeb;
+  --anatomy-hi: #26262a;
+  --anatomy-mid: #8a8a8f;
+  --anatomy-lo: #b4b4b8;
+  --anatomy-faint: #d4d4d6;
+  --anatomy-lit: #000;
+  --anatomy-halo: #8a8a80;
+  --anatomy-halo-opacity: .32;
+  --anatomy-dot: #3a3a3e;
+  --anatomy-red: #e5484d;
+  --anatomy-green: #30a46c;
+  --anatomy-blue: #3e63dd;
+  --anatomy-lift: inset 0 1px 0 0 #fff, 0 0 0 1px #0000000f, 0 1px 1px -.5px #0000000a, 0 3px 3px -1.5px #0000000a, 0 6px 6px -3px #0000000a, 0 12px 12px -6px #0000000a;
+}
+
+.pa-figure {
+  --pa-cork-top: var(--pa-figure-cork);
+  --pa-cork-side: var(--pa-figure-cork-edge);
+  --pa-wood-top: var(--pa-figure-wood);
+  --pa-wood-side: var(--pa-figure-wood-side);
+  --pa-lcd: var(--pa-figure-lcd);
+  --pa-lcd-ink: var(--pa-figure-lcd-ink);
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+
+.pa-figure .pa-cork .iso-shade, .pa-figure .pa-cork .iso-top {
+  fill: var(--pa-cork-side);
+  stroke: var(--pa-cork-side);
+}
+
+.pa-figure .pa-cork .iso-top {
+  fill: var(--pa-cork-top);
+}
+
+.pa-figure .pa-wood .iso-shade {
+  fill: var(--pa-wood-side);
+}
+
+.pa-figure .pa-wood .iso-top {
+  fill: var(--pa-wood-top);
+}
+
+.pa-figure .pa-lcd .iso-top, .pa-figure .pa-lcd .iso-fill {
+  fill: var(--pa-lcd);
+}
+
+.pa-figure .pa-lcd-text {
+  fill: var(--pa-lcd-ink);
+  font-weight: 600;
+}
+
+.pa-figure .pa-thread {
+  stroke: var(--anatomy-hi);
+  stroke-width: .9px;
+  vector-effect: non-scaling-stroke;
+}
+
+.pa-figure .pa-mark {
+  stroke: var(--pa-accent-fill);
+  stroke-width: 1.4px;
+  stroke-linecap: round;
+}
+
+.pa-figure .pa-bob-body {
+  fill: var(--pa-accent-fill);
+}
+
+.pa-figure .pa-bob-light {
+  fill: var(--pa-figure-bob-light);
+  opacity: .55;
+}
+
+.pa-figure .pa-bob-edge {
+  fill: none;
+  stroke: var(--anatomy-hi);
+  stroke-width: .6px;
+}
+
+.pa-figure .pa-bob-hook {
+  fill: var(--anatomy-hi);
+}
+
+.pa-figure .pa-label {
+  fill: var(--pa-fg);
+}
+
+.pa-figure .pa-pin {
+  fill: var(--anatomy-strong);
+}
+
+.pa-figure .pa-pin-text {
+  fill: var(--anatomy-card);
+  font-weight: 600;
+}
+
+.pa-figure .pa-tag {
+  fill: var(--anatomy-card);
+  stroke: var(--anatomy-hi);
+  stroke-width: .8px;
+}
+
+.pa-figure .pa-tag-text {
+  fill: var(--anatomy-strong);
+  font-weight: 600;
+}
+
+.pa-figure .pa-slot {
+  fill: var(--pa-accent-fill);
+  fill-opacity: .12;
+  stroke: var(--pa-accent-fill);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+}
+
+.pa-figure [data-lit] .iso-line, .pa-figure [data-lit] .iso-edge {
+  stroke: var(--pa-accent-fill);
+}
+
+.pa-figure .pa-wrong {
+  fill: none;
+  stroke: var(--pa-danger-fg);
+  stroke-width: 2px;
+}
+
+.pa-figure .pa-lead, .pa-figure .pa-lead-shade, .pa-figure .pa-lead-pending {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.pa-figure .pa-lead {
+  stroke: var(--pa-figure-lead);
+  stroke-width: 2.2px;
+}
+
+.pa-figure .pa-lead-plus {
+  stroke: var(--pa-figure-lead-plus);
+}
+
+.pa-figure .pa-lead-shade {
+  stroke: var(--anatomy-halo);
+  stroke-opacity: .35;
+  stroke-width: 4px;
+  filter: blur(1.2px);
+  transform: translate(0, 2px);
+}
+
+.pa-figure .pa-lead-end {
+  fill: var(--anatomy-dot);
+}
+
+.pa-figure .pa-lead-pending {
+  stroke: var(--pa-accent-fill);
+  stroke-width: 2px;
+  stroke-dasharray: 5 6;
+}
+
+.pa-figure [data-mark="lit"] .pa-lead {
+  stroke: var(--pa-accent-fill);
+}
+
+.pa-figure [data-mark="wrong"] .pa-lead {
+  stroke: var(--pa-danger-fg);
+  stroke-dasharray: 5 3;
+}
+
+.pa-figure .pa-needle {
+  stroke: var(--anatomy-hi);
+  stroke-width: .9px;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.pa-figure .pa-needle-hub {
+  fill: var(--anatomy-hi);
+}
+
+.pa-figure .pa-contact {
+  fill: var(--pa-accent-fill);
+}
+
+.pa-figure .pa-image-light {
+  fill: #ffe9a6;
+}
+
+.pa-figure .pa-image-wire {
+  fill: #3a2c12;
+}
+
+.pa-figure .pa-image-mesh {
+  opacity: .45;
+}
+
+[data-colour="line"] .pa-figure .pa-image-light {
+  fill: var(--anatomy-faint);
+}
+
+[data-colour="line"] .pa-figure .pa-image-wire {
+  fill: var(--anatomy-hi);
+}
+
+.pa-figure .pa-card-frame {
+  stroke: var(--anatomy-hi);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.pa-figure .pa-water {
+  fill: var(--pa-figure-water);
+  fill-opacity: .45;
+  stroke: var(--anatomy-lo);
+  stroke-width: .5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.pa-figure .pa-water-top {
+  fill: var(--pa-figure-water);
+  fill-opacity: .75;
+  stroke: var(--anatomy-lo);
+  stroke-width: .5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.pa-figure .pa-water-warm {
+  fill: var(--pa-accent-fill);
+  fill-opacity: .55;
+}
+
+.pa-figure .pa-mercury {
+  stroke: var(--anatomy-mid);
+  stroke-width: 1.1px;
+  stroke-linecap: round;
+  fill: none;
+}
+
+[data-colour="line"] .pa-figure .pa-water, [data-colour="line"] .pa-figure .pa-water-top, [data-colour="line"] .pa-figure .pa-water-warm {
+  fill: var(--anatomy-faint);
+}
+
+/* ../../../../../../../Desktop/physics-anatomy/packages/apparatus/src/sonometer/sonometer.css */
+.iso {
+  --sn-void: #050505;
+  --sn-wall: #1a1a1a;
+  --sn-paper: #e9e9e4;
+}
+
+.iso[data-theme="light"] {
+  --sn-void: #8f8f8a;
+  --sn-wall: #d2d2ce;
+  --sn-paper: #fff;
+}
+
+.sn-void {
+  fill: var(--sn-void);
+  stroke: none;
+}
+
+.sn-wall {
+  fill: var(--sn-wall);
+  stroke: none;
+}
+
+.sn-paper {
+  fill: var(--sn-paper);
+  stroke: none;
+}
+
+.sn-wire {
+  stroke-width: 1.05;
+}
+
+.sn-stage {
+  outline: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.sn-stage:focus-visible {
+  box-shadow: 0 0 0 1px var(--anatomy-mid);
+}
+
+.sn-sr {
+  position: absolute;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  width: 1px;
+  height: 1px;
+}
+
+.sn-svg .it {
+  transition: opacity .3s var(--anatomy-ease);
+}
+
+.sn-svg[data-pick] .sn-rig .it:not([data-on]) {
+  opacity: .18;
+}
+
+.sn-svg[data-pick="rider"] .sn-rig .it[data-g="wire"] {
+  opacity: 1;
+}
+
+.sn-svg[data-pick="rider"] .sn-wire, .sn-svg[data-pick="rider"] [data-part="lead"] {
+  opacity: .18;
+}
+
+.sn-pick {
+  appearance: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  padding: 2px 0;
+}
+
+.sn-pick:hover, .sn-pick[aria-pressed="true"] {
+  color: var(--anatomy-strong);
+}
+
+.sn-pick:focus-visible {
+  outline: 1px solid var(--anatomy-mid);
+  outline-offset: 2px;
+}
+
+.sn-readings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  font-variant-numeric: tabular-nums;
+  gap: 6px 18px;
+  margin: 0 0 6px;
+}
+
+.sn-readings div {
+  display: grid;
+  gap: 1px;
+}
+
+.sn-readings dt {
+  letter-spacing: .04em;
+  color: var(--anatomy-muted);
+  font-size: 11px;
+}
+
+.sn-readings dd {
+  font-family: var(--anatomy-mono);
+  color: var(--anatomy-strong);
+  margin: 0;
+  font-size: 12.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sn-svg .it {
+    transition: none;
+  }
+}
+
+.sn-svg[data-pick] .iso-halo {
+  opacity: .08;
+}
+
+.iso-plate-corner[data-corner="title"], .iso-plate-corner[data-corner="hint"] {
+  text-transform: none;
+  letter-spacing: .04em;
+}
+
+.sn-stage {
+  position: relative;
+  cursor: pointer;
+}
+
+.sn-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sn-stage svg.sn-live {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+}
+
+.sn-blur {
+  fill: var(--pa-topic-waves, var(--anatomy-strong));
+  fill-opacity: .3;
+  stroke: none;
+}
+
+.iso-line.sn-env[data-tone] {
+  stroke: var(--pa-topic-waves, var(--anatomy-strong));
+  stroke-width: 1.4;
+}
+
+.sn-node {
+  fill: var(--sn-void);
+  stroke: var(--anatomy-strong);
+  stroke-width: .9;
+}
+
+.sn-tag, .sn-letter {
+  font-family: var(--anatomy-mono);
+  fill: var(--anatomy-strong);
+  text-anchor: middle;
+  font-size: 8px;
+}
+
+.sn-tag {
+  paint-order: stroke;
+  stroke: var(--pa-ink-950, #0d0d0d);
+  stroke-width: 2.4px;
+  stroke-linejoin: round;
+  font-weight: 600;
+}
+
+.sn-letter {
+  font-weight: 600;
+}
+
+.sn-letter-box {
+  fill: var(--sn-void);
+  stroke: var(--anatomy-mid);
+  stroke-width: .8;
+}
+
+/* ../../../../../../../Desktop/physics-anatomy/packages/apparatus/src/resonance-tube/resonance-tube.css */
+.iso {
+  --rt-glass: color-mix(in srgb, var(--anatomy-paper) 86%, var(--anatomy-mid));
+  --rt-bore: color-mix(in srgb, var(--anatomy-paper) 93%, var(--anatomy-lo));
+  --rt-water: color-mix(in srgb, color-mix(in srgb, var(--anatomy-paper) 72%, var(--anatomy-mid)) 90%, var(--anatomy-blue));
+  --rt-water-top: color-mix(in srgb, var(--rt-water) 70%, var(--anatomy-hi));
+  --rt-void: #050505;
+}
+
+.iso[data-theme="light"] {
+  --rt-void: #8f8f8a;
+}
+
+:root:not([data-colour="line"]) .rt-svg .rt-glass {
+  fill: #cfe3df;
+  fill-opacity: .16;
+}
+
+:root:not([data-colour="line"]) .rt-svg .rt-bore {
+  fill: #cfe3df;
+  fill-opacity: .06;
+}
+
+:root:not([data-colour="line"]) .rt-svg .rt-glassy :is(.iso-fill, .iso-top, .iso-shade) {
+  fill: #cfe3df;
+  fill-opacity: .32;
+}
+
+:root:not([data-colour="line"]) .rt-svg .rt-glass-edge {
+  stroke: #8fb3ad;
+}
+
+:root:not([data-colour="line"]) .rt-svg .rt-shine {
+  fill: #fff;
+  opacity: .22;
+}
+
+:root:not([data-colour="line"]) .rt-svg .rt-shine-soft {
+  opacity: .1;
+}
+
+:root:not([data-colour="line"]) .rt-svg .rt-water {
+  fill: var(--pa-figure-water, #6fa8c9);
+  fill-opacity: .82;
+}
+
+:root:not([data-colour="line"]) .rt-svg .rt-water-top {
+  fill: var(--pa-figure-water, #6fa8c9);
+  fill-opacity: .95;
+}
+
+:root:not([data-colour="line"]) .rt-svg .rt-mercury {
+  stroke: #c8372d;
+}
+
+.rt-stage {
+  position: relative;
+  outline: none;
+  cursor: ns-resize;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.rt-stage:focus-visible {
+  box-shadow: 0 0 0 1px var(--anatomy-mid);
+}
+
+.rt-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (width >= 641px) {
+  .rt-stage {
+    width: auto;
+    max-width: 100%;
+    height: min(78vh, 820px);
+    margin-inline: auto;
+  }
+}
+
+.rt-glass {
+  fill: var(--rt-glass);
+}
+
+.rt-bore {
+  fill: var(--rt-bore);
+}
+
+.rt-glassy .iso-fill, .rt-glassy .iso-top, .rt-glassy .iso-shade {
+  fill: var(--rt-glass);
+}
+
+.rt-glass-edge {
+  fill: none;
+}
+
+.rt-shine {
+  fill: var(--anatomy-hi);
+  opacity: .16;
+}
+
+.rt-shine-soft {
+  opacity: .08;
+}
+
+.rt-water {
+  fill: var(--rt-water);
+}
+
+.rt-water-top {
+  fill: var(--rt-water-top);
+}
+
+.rt-mercury {
+  stroke-width: 1.1;
+}
+
+.rt-blur {
+  fill: var(--pa-topic-waves, var(--anatomy-strong));
+  fill-opacity: .28;
+  stroke: none;
+}
+
+.iso-line.rt-env[data-tone] {
+  stroke: var(--pa-topic-waves, var(--anatomy-strong));
+  stroke-width: 1.1;
+  fill: none;
+}
+
+.rt-air circle {
+  fill: var(--anatomy-strong);
+}
+
+.rt-node {
+  fill: var(--rt-void);
+  stroke: var(--anatomy-strong);
+  stroke-width: .8;
+}
+
+.rt-antinode {
+  fill: none;
+  stroke: var(--pa-topic-waves, var(--anatomy-lit));
+  stroke-width: .9;
+}
+
+.iso-line.rt-ring[data-tone] {
+  stroke: var(--pa-topic-waves, var(--anatomy-hi));
+  stroke-width: 1;
+}
+
+.iso-line.rt-dim[data-tone] {
+  stroke: var(--anatomy-strong);
+  stroke-width: .7;
+}
+
+.rt-tag, .rt-letter {
+  font-family: var(--anatomy-mono);
+  fill: var(--anatomy-strong);
+  text-anchor: middle;
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.rt-tag {
+  paint-order: stroke;
+  stroke: var(--pa-ink-950, #0d0d0d);
+  stroke-width: 2.4px;
+  stroke-linejoin: round;
+}
+
+.rt-tag[data-side="left"] {
+  text-anchor: end;
+}
+
+.rt-tag[data-side="right"] {
+  text-anchor: start;
+}
+
+.rt-letter-box {
+  fill: var(--rt-void);
+  stroke: var(--anatomy-mid);
+  stroke-width: .8;
+}
+
+.rt-svg .it {
+  transition: opacity .3s var(--anatomy-ease);
+}
+
+.rt-svg[data-pick] .rt-rig > .it:not([data-on]), .rt-svg[data-pick] .rt-rig > g:not(.it) {
+  opacity: .18;
+}
+
+.rt-svg[data-pick] .iso-halo {
+  opacity: .08;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rt-svg .it {
+    transition: none;
+  }
+}
+
+/* ../../../../../../../Desktop/physics-anatomy/packages/apparatus/src/helmholtz/helmholtz.css */
+.iso {
+  --hz-glass: #1a1f22;
+  --hz-glass-shade: #20282c;
+  --hz-water: #18252e;
+  --hz-water-shade: #142029;
+  --hz-water-top: #213340;
+  --hz-squeezed: #ff7b52;
+  --hz-stretched: #5b9bff;
+  --hz-lcd: #12201a;
+  --hz-lcd-ink: #8fe3a8;
+  --hz-bezel: #1d1d1d;
+  --hz-window: #181818;
+  --hz-void: #050505;
+}
+
+.iso[data-theme="light"] {
+  --hz-glass: #e9eef1;
+  --hz-glass-shade: #d3dce1;
+  --hz-water: #cfdde6;
+  --hz-water-shade: #b9cbd7;
+  --hz-water-top: #e1eaf0;
+  --hz-squeezed: #d9603b;
+  --hz-stretched: #3a78c9;
+  --hz-lcd: #c9d3c4;
+  --hz-lcd-ink: #1d2a1c;
+  --hz-bezel: #cfcfcc;
+  --hz-window: #f3f3ef;
+  --hz-void: #8f8f8a;
+}
+
+:root:not([data-colour="line"]) .hz-svg {
+  --hz-glass: #cfe3df;
+  --hz-glass-shade: #a9c8c2;
+}
+
+:root:not([data-colour="line"]) .hz-svg .hz-water > .iso-fill {
+  fill: var(--pa-figure-water, #6fa8c9);
+  fill-opacity: .55;
+}
+
+:root:not([data-colour="line"]) .hz-svg .hz-water > .iso-top {
+  fill: var(--pa-figure-water, #6fa8c9);
+  fill-opacity: .8;
+  stroke: none;
+}
+
+.hz-stage {
+  position: relative;
+  outline: none;
+  cursor: ew-resize;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hz-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hz-glass > .iso-fill {
+  fill: var(--hz-glass);
+  fill-opacity: .32;
+}
+
+.hz-glass > .iso-shade, .hz-glass > .iso-top {
+  fill: var(--hz-glass-shade);
+  stroke: none;
+  opacity: .28;
+}
+
+.hz-glass > .iso-edge {
+  stroke: var(--anatomy-hi);
+  stroke-opacity: .85;
+}
+
+.hz-water > .iso-fill {
+  fill: var(--hz-water);
+}
+
+.hz-water > .iso-shade {
+  fill: var(--hz-water-shade);
+  stroke: var(--hz-water-shade);
+}
+
+.hz-water > .iso-top {
+  fill: var(--hz-water-top);
+  stroke: var(--hz-water-top);
+}
+
+.hz-tint {
+  fill: var(--hz-squeezed);
+  stroke: none;
+  opacity: 0;
+  mix-blend-mode: multiply;
+}
+
+.iso:not([data-theme="light"]) .hz-tint {
+  mix-blend-mode: screen;
+}
+
+.hz-tint[data-sign="stretched"] {
+  fill: var(--hz-stretched);
+}
+
+.hz-cavity {
+  fill: var(--anatomy-shade-0);
+  stroke: none;
+}
+
+.hz-panel-groove {
+  fill: none;
+  stroke: var(--anatomy-lo);
+  stroke-width: var(--anatomy-weight);
+}
+
+.hz-screw {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-lo);
+  stroke-width: var(--anatomy-weight);
+}
+
+.hz-screw-dot, .hz-hub {
+  fill: var(--anatomy-mid);
+  stroke: none;
+}
+
+.hz-bezel {
+  fill: var(--hz-bezel);
+  stroke: var(--anatomy-lo);
+  stroke-width: var(--anatomy-weight);
+}
+
+.hz-lcd {
+  fill: var(--hz-lcd);
+  stroke: var(--anatomy-mid);
+  stroke-width: var(--anatomy-weight);
+}
+
+.hz-digits {
+  fill: var(--hz-lcd-ink);
+  font-family: var(--anatomy-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 19px;
+}
+
+.hz-unit {
+  fill: var(--hz-lcd-ink);
+  font-family: var(--anatomy-mono);
+  font-size: 9px;
+}
+
+.hz-window {
+  fill: var(--hz-window);
+  stroke: var(--anatomy-lo);
+  stroke-width: var(--anatomy-weight);
+}
+
+.hz-svg text, .hz-svg rect {
+  vector-effect: non-scaling-stroke;
+}
+
+.hz-svg .it {
+  transition: opacity .25s var(--anatomy-ease);
+}
+
+.hz-svg[data-pick] .hz-rig > .it:not([data-on]) {
+  opacity: .2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hz-svg .it {
+    transition: none;
+  }
+}
+
+.hz-letter {
+  font-family: var(--anatomy-mono);
+  fill: var(--anatomy-strong);
+  text-anchor: middle;
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.hz-letter-box {
+  fill: var(--hz-void);
+  stroke: var(--anatomy-mid);
+  stroke-width: .8;
+}
+
+/* figures.css */
+

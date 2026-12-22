@@ -10,6 +10,7 @@ import {
   pickApparatus,
   setLengthCm,
 } from "./walk";
+import { closeWindow, openSettings, setHelp, setSwitch, settings } from "./room";
 
 const LAB = `${WEB}/lab/simple-pendulum`;
 
@@ -384,7 +385,7 @@ const cell = (page: Page, row: number, head: string) =>
 /** The help level is chosen on the desktop header; the phone keeps the default (Auto). */
 async function chooseHelp(page: Page, level: "Auto" | "Check my work" | "On my own") {
   test.skip(test.info().project.name === "phone", "The help level is set on desktop");
-  await page.getByRole("combobox", { name: "Help level" }).selectOption({ label: level });
+  await setHelp(page, level);
 }
 
 test("the pendulum is timed at several lengths, each reading keeping its length", async ({
@@ -909,14 +910,16 @@ test("one skill can be given its own help level while the rest follow the overal
   test.skip(test.info().project.name === "phone", "The help levels are set on desktop");
   await toAnalyse(page);
   await expect(working(page).getByText("Worked out for you")).toBeVisible();
-  await page.getByRole("button", { name: "Per skill" }).click();
+  await openSettings(page);
+  await page.getByText("Different help for each skill").click();
   await page
     .getByRole("combobox", { name: "Calculations" })
     .selectOption({ label: "Check my work" });
-  await page.keyboard.press("Escape");
+  await closeWindow(page);
   // Calculations now ask the student; the overall help level is still Auto.
   await expect(working(page).getByRole("textbox", { name: "Value of the slope" })).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Help level" })).toHaveValue("auto");
+  await openSettings(page);
+  await expect(settings(page).getByRole("radio", { name: /^Auto/ })).toBeChecked();
   await page.reload();
   await expect(working(page).getByRole("textbox", { name: "Value of the slope" })).toBeVisible();
 });
@@ -981,9 +984,7 @@ test("a symbol card open over the lab has no serious accessibility issues", asyn
 });
 
 async function turnSoundOn(page: Page) {
-  await page.getByRole("button", { name: "Sound", exact: true }).click();
-  await page.getByRole("checkbox", { name: "Sound on" }).check();
-  await page.keyboard.press("Escape");
+  await setSwitch(page, "Sound");
 }
 const caption = (page: Page) => page.getByRole("status", { name: "What the coach says" });
 
@@ -1021,7 +1022,7 @@ test("the count-along says 0 at the start and counts each oscillation", async ({
 test("the coach says a correction aloud, and its caption shows it", async ({ page }) => {
   await toMeasure(page);
   await turnSoundOn(page);
-  await page.getByRole("button", { name: "Sound", exact: true }).click();
+  await openSettings(page);
   await page.getByRole("checkbox", { name: "Count along while timing" }).uncheck();
   await page.keyboard.press("Escape");
   await timeCountingFromOne(page);
@@ -1034,7 +1035,8 @@ test("the sound settings, open over the lab, have no serious accessibility issue
   await page.goto(LAB);
   await pastIntro(page);
   await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
-  await page.getByRole("button", { name: "Sound", exact: true }).click();
-  await expect(page.getByRole("checkbox", { name: "Sound on" })).toBeVisible();
+  await openSettings(page);
+  await settings(page).getByRole("switch", { name: "Sound" }).click();
+  await expect(page.getByRole("slider", { name: "Coach voice" })).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);
 });

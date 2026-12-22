@@ -28,7 +28,7 @@ import {
 
 import { VIEW, partName, partThe, slotPhrase, toFigure } from "./build";
 
-import { BenchView, captionRoom, type BenchCamera } from "./bench-view";
+import { BENCH_FIT, BenchView, benchShape } from "./bench-view";
 
 const P = "experiments.simple-pendulum";
 
@@ -74,9 +74,8 @@ export function BenchStage({
   magnifier,
   onMagnifier,
   target = false,
-  camera,
-  reserve = 230,
-  className,
+  onCount,
+  count,
 }: {
   box: RefObject<HTMLDivElement | null>;
   bench: PendulumBenchProps;
@@ -88,19 +87,18 @@ export function BenchStage({
   onMagnifier: (at: { x: number; y: number }) => void;
   /** Show the finished stand faintly, as the target, while the bench is built. */
   target?: boolean;
-  /**
-   * Height of the screen, px, that the rest of the lab takes (header, step strip, the tray), so
-   * the tall figure fits in what is left without scrolling.
-   */
-  /** The step camera: the step and the parts it frames (StepCamera board). */
-  camera?: BenchCamera;
-  reserve?: number;
-  className?: string;
+  /** While the stopwatch runs: a press on the bob counts a pass. */
+  onCount?: (() => void) | undefined;
+  /** The count, called aloud, beside the bob (only with sound on). */
+  count?: ReactNode;
 }) {
   const firstSlot = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (held) firstSlot.current?.focus();
   }, [held]);
+
+  // Where the bob hangs at rest: the middle of its swing.
+  const bob = slotPoint("thread-end", bench.assembly, bench.length);
 
   const onKey = (e: ReactKeyboardEvent) => {
     if (!magnifier) return;
@@ -120,17 +118,11 @@ export function BenchStage({
   };
 
   return (
-    <BenchView
-      camera={camera}
-      className={cn("w-full", className)}
-      style={{
-        // The zoom controls take a row of their own under the bench (about 40 px).
-        maxWidth: `min(600px, max(240px, calc((100dvh - ${reserve + 40 + captionRoom(camera)}px) * ${VIEW.width / VIEW.height})))`,
-      }}
-    >
+    <BenchView>
       <div
         ref={box}
-        className="relative w-full outline-offset-4"
+        className={cn("relative mx-auto max-w-[420px] outline-offset-4 md:max-w-none", BENCH_FIT)}
+        style={benchShape(VIEW)}
         tabIndex={magnifier ? 0 : undefined}
         role={magnifier ? "group" : undefined}
         aria-label={magnifier ? t("lab.magnifier.on") : undefined}
@@ -185,6 +177,26 @@ export function BenchStage({
               />
             );
           })}
+        {(onCount || count) && (
+          <div
+            className="absolute flex -translate-x-1/2 -translate-y-1/2 items-center"
+            style={{ left: pct(bob.x - VIEW.x, VIEW.width), top: pct(bob.y - VIEW.y, VIEW.height) }}
+          >
+            {onCount && (
+              // Wide enough to press without chasing the bob as it swings. A phone has the button in
+              // the guide, beside Stop.
+              <button
+                type="button"
+                data-tour="count"
+                aria-label={t("lab.readout.countPass")}
+                aria-keyshortcuts="Space"
+                className="hidden h-28 w-44 cursor-pointer md:block touch-manipulation focus-visible:outline-2 focus-visible:outline-ring"
+                onClick={onCount}
+              />
+            )}
+            {count && <div className="pointer-events-none absolute left-full -ml-4">{count}</div>}
+          </div>
+        )}
         {magnifier && (
           <Magnifier at={magnifier} figure={VIEW}>
             {(viewBox) => (
@@ -227,14 +239,14 @@ export function PartsTray({
     <section
       data-tour="tray"
       aria-label={t("lab.build.tray")}
-      className="flex w-full max-w-[1040px] flex-col gap-2.5 border border-border bg-surface p-3 lg:max-w-[380px]"
+      className="flex w-full flex-col gap-2.5 border border-border bg-background p-3"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 className="font-semibold">{t("lab.build.tray")}</h2>
         <p className="text-xs text-muted-foreground">{t("lab.build.trayHint")}</p>
       </div>
       {notice}
-      <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-2">
+      <ul className="grid grid-cols-2 gap-1.5 sm:max-md:grid-cols-4">
         {PENDULUM_PARTS.map((part) => {
           const placed = assembly[part] !== undefined;
           const needs = waitsFor(assembly, part);

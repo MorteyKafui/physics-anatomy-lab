@@ -11,6 +11,7 @@ import {
   type,
 } from "./lens-walk";
 import { serious } from "./ohms-walk";
+import { setHelp, setSwitch } from "./room";
 
 /*
  * The converging lens lab, steps 1 to 5: the approved board "The converging lens: finding the
@@ -105,7 +106,7 @@ test("at Auto the whole lab runs: five readings, the table, 1/v against 1/u, and
   test.skip(info.project.name === "phone", "The help level is set on desktop");
   test.setTimeout(180_000);
   await toBuild(page, "screen");
-  await page.getByLabel("Help level").selectOption("auto");
+  await setHelp(page, "Auto");
   await toMeasure(page);
 
   // The ray box stays at 10.0 cm; the lens is set for each u, then the screen finds the image.
@@ -173,7 +174,7 @@ test("plotting v against u is caught, and the analysis asks for 1/v against 1/u"
   test.skip(info.project.name === "phone", "The help level is set on desktop");
   test.setTimeout(120_000);
   await toBuild(page, "screen");
-  await page.getByLabel("Help level").selectOption("auto");
+  await setHelp(page, "Auto");
   await toMeasure(page);
   // Two readings, in the order the coach asks for them.
   for (const u of [20, 25]) await readAt(page, u);
@@ -318,9 +319,9 @@ test("with the uncertainty layer on, the table, graph, f and the report carry un
   test.skip(info.project.name === "phone", "The help level is set on desktop");
   test.setTimeout(180_000);
   await page.goto(LENS);
-  await page.getByRole("switch", { name: "Uncertainties" }).click();
+  await setSwitch(page, "Uncertainties");
   await toBuild(page, "screen");
-  await page.getByLabel("Help level").selectOption("auto");
+  await setHelp(page, "Auto");
   await toMeasure(page);
   for (const u of [20, 25, 30, 35, 40]) await readAt(page, u);
   await finish(page, "Finish measuring", "Step 6 of 10 · Tabulate");

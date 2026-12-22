@@ -57,8 +57,6 @@ import {
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { SOLID_LIVE } from "@pa/experiments/live-tiles-solid";
-import { SOLID_LESSON } from "@pa/experiments/lesson-solid";
-import { SOLID_FRAMES } from "@pa/experiments/step-frames-solid";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The mixtures copy, the hot solid's with it, is kept apart from the shared messages.
 import "@pa/i18n/method-of-mixtures-solid";
@@ -69,6 +67,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { LabelsButton } from "../bench-tools";
+import { Stage } from "../stage";
 import { graphColumnsFor, graphView, headingFor, useGraph } from "../graph-sheet";
 import { countTries, offersFix } from "../coach-tries";
 import {
@@ -223,7 +222,7 @@ export function MethodOfMixturesSolidScreen() {
     return () => clearInterval(id);
   }, [ticking]);
 
-  const [labels, setLabels] = useState(true);
+  const [labels, setLabels] = useState(false);
   // Done or skipped once on this device, the drill is not offered again (as in the pendulum).
   const [drillDone, markDrillDone] = useDeviceFlag("drill:lab:method-of-mixtures-solid");
   const [tries, setTries] = useState<Record<string, number>>({});
@@ -632,7 +631,7 @@ export function MethodOfMixturesSolidScreen() {
   const balanceCard = (
     <div
       data-tour="balance"
-      className="flex min-w-0 flex-[1_1_300px] flex-col gap-3 border border-border bg-surface p-3.5"
+      className="flex min-w-0 w-full flex-col gap-3 border border-border bg-surface p-3.5"
     >
       <span className="flex justify-between text-sm text-muted-foreground">
         {t(`${P}.balance.title`)}
@@ -663,7 +662,7 @@ export function MethodOfMixturesSolidScreen() {
   const transferCard = (
     <div
       data-tour="move"
-      className="flex min-w-0 flex-[1_1_300px] flex-col gap-2.5 border border-border bg-surface p-3.5"
+      className="flex min-w-0 w-full flex-col gap-2.5 border border-border bg-surface p-3.5"
     >
       <span className="text-xs text-muted-foreground">{t(`${P}.move.title`)}</span>
       {run.lifted === undefined ? (
@@ -762,7 +761,7 @@ export function MethodOfMixturesSolidScreen() {
   );
 
   const thermometerCard = (
-    <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-2.5 border border-border bg-surface p-3.5">
+    <div className="flex min-w-0 w-full flex-col gap-2.5 border border-border bg-surface p-3.5">
       <div className="flex items-baseline justify-between">
         <span className="text-sm text-muted-foreground">{t(`${P}.thermometer`)}</span>
         <span className="font-mono text-[28px] leading-none">{deg(shown)} °C</span>
@@ -1038,42 +1037,45 @@ export function MethodOfMixturesSolidScreen() {
       />
     </section>
   ) : (
-    <section
-      aria-label={t("experiments.mixtures.figure")}
-      className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto px-4 pt-6 pb-10 md:px-6"
-    >
-      <div className="flex w-full max-w-[1100px] flex-col">
-        <span className="text-xs text-muted-foreground">{t(`${P}.fig.label`)}</span>
-        <span className="font-semibold">{t(`${P}.fig.${where}`)}</span>
-      </div>
-      <div className="flex w-full flex-col items-center gap-4 2xl:flex-row 2xl:items-start 2xl:justify-center">
-        <BenchStage
-          camera={{ experimentId: H.id, step: state.step, frame: SOLID_FRAMES[state.step] }}
-          figure={{
-            parts: onBench,
-            water: { calorimeter: bench.water ?? 0, beaker: inside ? 110 : 120 },
-            thermometer: solidThermometer(bench, t0),
-            covered: bench.covered,
-            stroke: bench.stirring && inside ? (Math.sin(benchNow / 160) + 1) / 2 : 0,
-            block: where,
-            wet: bench.transfer ? !bench.transfer.shaken : !shaken && run.lifted !== undefined,
-            display: balance === undefined ? "0.0" : balance.toFixed(1),
-            flame: !inside,
-            ...(labels ? { letters: LETTERS } : {}),
-            label: description,
-          }}
-          reserve={measuring ? 520 : 320}
-        />
-        {(building || measuring) && (
-          <div className="w-full max-w-[220px] 2xl:w-48">
+    <Stage
+      label={`${t("experiments.mixtures.figure")}: ${t(`${P}.fig.${where}`)}`}
+      status={status ?? ""}
+      parts={labels && onBench.map((p) => [LETTERS[p], partName(p)] as const)}
+      size="small"
+      closeUp={
+        (building || measuring) && (
+          <div className="w-full">
             <CloseUp
               reading={solidThermometer(bench, t0)}
               seem={parallaxShift(MIXTURES_THERMOMETER.pointerHeight ?? 0, EYE[eye])}
               caption={t(`${P}.closeUp`)}
             />
           </div>
-        )}
-      </div>
+        )
+      }
+    >
+      <BenchStage
+        figure={{
+          parts: onBench,
+          water: { calorimeter: bench.water ?? 0, beaker: inside ? 110 : 120 },
+          thermometer: solidThermometer(bench, t0),
+          covered: bench.covered,
+          stroke: bench.stirring && inside ? (Math.sin(benchNow / 160) + 1) / 2 : 0,
+          block: where,
+          wet: bench.transfer ? !bench.transfer.shaken : !shaken && run.lifted !== undefined,
+          display: balance === undefined ? "0.0" : balance.toFixed(1),
+          flame: !inside,
+          ...(labels ? { letters: LETTERS } : {}),
+          label: description,
+        }}
+      />
+    </Stage>
+  );
+
+  if (stepIndex >= STEPS.indexOf("build") && !later) return null;
+  /** The coach on a wrong move, at the top of the guide, beside the bench. */
+  const benchNotes = (
+    <>
       {benchAdvice.length > 0 && (
         <div data-bench-coach ref={reveal} className="flex w-full max-w-xl flex-col gap-3">
           {benchAdvice.map((a) => (
@@ -1112,31 +1114,6 @@ export function MethodOfMixturesSolidScreen() {
           ))}
         </div>
       )}
-      <div className="flex w-full max-w-[1100px] flex-wrap items-stretch gap-4">
-        {building && balanceCard}
-        {measuring && !inside && transferCard}
-        {measuring && inside && minutesCard}
-        {(building || measuring) && thermometerCard}
-      </div>
-      {labels && (
-        <figure
-          aria-label={t("experiments.mixtures.labels.key")}
-          className="w-full max-w-[920px] border border-border bg-surface px-3.5 py-3 text-sm"
-        >
-          <figcaption className="font-semibold">{t("experiments.mixtures.labels.key")}</figcaption>
-          <dl className="mt-1.5 grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-x-4 gap-y-1">
-            {onBench.map((p) => (
-              <div key={p} className="flex gap-2">
-                <dt className="font-mono">{LETTERS[p]}</dt>
-                <dd>{partName(p)}</dd>
-              </div>
-            ))}
-          </dl>
-        </figure>
-      )}
-      <div role="status" aria-live="polite" className="sr-only">
-        {status ?? ""}
-      </div>
       {refusal && (
         <p
           role="alert"
@@ -1145,14 +1122,25 @@ export function MethodOfMixturesSolidScreen() {
           {refusal}
         </p>
       )}
-    </section>
+    </>
+  );
+  /** The instruments the student works, in the guide. */
+  const instruments = (
+    <div className="flex flex-wrap items-stretch gap-3">
+      <p className="m-0 w-full font-semibold">{t(`${P}.fig.${where}`)}</p>
+      {building && balanceCard}
+      {measuring && !inside && transferCard}
+      {measuring && inside && minutesCard}
+      {(building || measuring) && thermometerCard}
+    </div>
   );
 
-  if (stepIndex >= STEPS.indexOf("build") && !later) return null;
   return (
     <LabFrame
       benchLabels={loadBenchLabels}
-      lesson={SOLID_LESSON}
+      topic={H.topic}
+      labels={labels}
+      setLabels={setLabels}
       live={liveReadings(SOLID_LIVE, state.readings)}
       // m, the solid as the balance weighed it, once it is weighed.
       {...(w.solid === undefined ? {} : { liveSetting: w.solid })}
@@ -1179,6 +1167,7 @@ export function MethodOfMixturesSolidScreen() {
       main={main}
       instructions={
         <>
+          {benchNotes}
           {state.step === "question" && (
             <>
               <h2 className="font-display text-2xl leading-tight font-bold">
@@ -1256,6 +1245,7 @@ export function MethodOfMixturesSolidScreen() {
                   {nextNote}
                 </p>
               )}
+              {!drilling && instruments}
               <div className="flex flex-col gap-1.5">
                 <CheckItem n={1} state={w.solid !== undefined ? "done" : "current"}>
                   {t(`${P}.build.solid`)}
@@ -1330,6 +1320,7 @@ export function MethodOfMixturesSolidScreen() {
                   {nextNote}
                 </p>
               )}
+              {!drilling && instruments}
               <div className="flex flex-col gap-1.5">
                 <CheckItem n={1} state="done">
                   {t(`${P}.measure.step1`)}

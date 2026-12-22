@@ -9,12 +9,9 @@ import {
   type ReactNode,
 } from "react";
 
-export const SPEEDS = [1, 2, 0.5] as const;
-export type Speed = (typeof SPEEDS)[number];
-
 /**
- * The bench's own time, in seconds: it runs while playing, at the chosen speed, and stops when
- * paused. The stopwatch and the swing both run on it, so slowing the bench slows both together.
+ * The bench's own time, in seconds: it runs while playing and stops when paused. The
+ * stopwatch and the swing both run on it, so a pause holds both together.
  * With reduced motion preferred, the bench starts paused.
  *
  * The time is not React state: each frame it reaches only the parts that show it (the bench, the
@@ -27,7 +24,6 @@ export function useBenchClock() {
       typeof window === "undefined" ||
       !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
   );
-  const [speed, setSpeed] = useState<Speed>(1);
   const timeRef = useRef(0);
   const listeners = useRef(new Set<() => void>());
   const notify = useCallback(() => listeners.current.forEach((l) => l()), []);
@@ -38,7 +34,7 @@ export function useBenchClock() {
     let last = performance.now();
     const tick = (now: number) => {
       // Cap a step at 0.1 s so a tab coming back from the background does not jump the swing.
-      const dt = Math.min(0.1, (now - last) / 1000) * speed;
+      const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       timeRef.current += dt;
       notify();
@@ -46,7 +42,7 @@ export function useBenchClock() {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing, speed, notify]);
+  }, [playing, notify]);
 
   /** The bench time right now. */
   const now = useCallback(() => timeRef.current, []);
@@ -64,12 +60,7 @@ export function useBenchClock() {
     notify();
   }, [notify]);
 
-  const nextSpeed = useCallback(
-    () => setSpeed((s) => SPEEDS[(SPEEDS.indexOf(s) + 1) % SPEEDS.length]!),
-    [],
-  );
-
-  return { now, subscribe, playing, setPlaying, speed, nextSpeed, reset };
+  return { now, subscribe, playing, setPlaying, reset };
 }
 
 export type BenchClock = ReturnType<typeof useBenchClock>;

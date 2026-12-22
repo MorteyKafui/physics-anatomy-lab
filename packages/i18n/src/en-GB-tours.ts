@@ -15,7 +15,7 @@ export const enGBTours = {
     "As the jockey moves further from P, more current flows. Choose what you think the voltmeter across the cells will do; you will see if you were right.",
   "tour.ohms-law.predict.bench.title": "Look closely",
   "tour.ohms-law.predict.bench.text":
-    "Zoom in on the meters' scales and the terminals with + and −, or with Ctrl and the wheel. Line drawing switches the bench to black and white.",
+    "Zoom in on the meters' scales and the terminals with + and −, or with Ctrl and the wheel.",
   "tour.ohms-law.build.shelf.title": "Take what the circuit needs",
   "tour.ohms-law.build.shelf.text":
     "The shelf holds everything in the diagram and a few things it does not. Tap each part you will use; a wrong one goes back with the reason.",
@@ -78,7 +78,7 @@ export const enGBTours = {
     "Choose what you think happens to the time of one swing when the thread is made longer. There is no wrong guess: your readings will tell you.",
   "tour.simple-pendulum.predict.bench.title": "Look closely",
   "tour.simple-pendulum.predict.bench.text":
-    "Zoom in on any part of the apparatus, drag to look around, or switch to the line drawing. 100% shows the whole bench again.",
+    "Zoom in on any part of the apparatus, and drag to look around. 100% shows the whole bench again.",
   "tour.simple-pendulum.build.shelf.title": "Pick from the shelf",
   "tour.simple-pendulum.build.shelf.text":
     "Choose only what this practical needs. Some things on the shelf are not needed; pick one and the coach says why.",
@@ -102,7 +102,7 @@ export const enGBTours = {
     "Type a length or use the buttons and arrow keys; it snaps to the metre rule's least count. Keep the pull aside small.",
   "tour.simple-pendulum.measure.timing.title": "Time the swings",
   "tour.simple-pendulum.measure.timing.text":
-    "Start the stopwatch as the bob passes the mark, count each time it passes, and stop on the last swing. S starts and stops; Space counts a pass.",
+    "Start the stopwatch as the bob passes the mark, count each time it passes, and stop on the last swing. Press the bob or Space to count a pass; S starts and stops.",
   "tour.simple-pendulum.measure.readout.title": "The stopwatch",
   "tour.simple-pendulum.measure.readout.text":
     "It reads finer than your reaction time. Timing many swings makes your reaction time small beside the total.",

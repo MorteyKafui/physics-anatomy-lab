@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>New lab: design board</title>
+<meta name="claude:search" content="A working design board for a virtual physics lab. The reader steps through a simple pendulum experiment: introduction, building, timing swings, plotting a graph on a large sheet and reading notes on their work. Dark screen with a realistic isometric bench.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="figures.css">
+<link rel="stylesheet" href="base.css">
+<style>
+html,body{height:100%}
+body{overflow:hidden}
+#app{height:100dvh;display:grid;grid-template:56px minmax(0,1fr)/64px minmax(0,1fr) 372px;grid-template-areas:"rail top top" "rail stage panel";transition:grid-template-columns .45s var(--ease)}
+#app.wide{grid-template-columns:64px minmax(0,1fr) 0px}
+#app.intro{grid-template-columns:64px minmax(0,1fr) min(480px,38vw)}
+nav.rail{grid-area:rail;background:var(--ink0);border-right:1px solid var(--rule);display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0}
+nav.rail a,nav.rail button{width:44px;height:44px;display:grid;place-items:center;color:var(--dim);background:none;border:0;transition:background .15s,color .15s}
+nav.rail a:hover,nav.rail button:hover{background:var(--ink4);color:var(--text)}
+nav.rail .logo{color:var(--text);height:50px;margin-bottom:8px}
+nav.rail .on{background:var(--ink4);color:var(--text)}
+nav.rail .gap{flex:1}
+#cog svg{transition:transform .5s var(--ease)}
+#cog:hover svg,#cog[aria-expanded=true] svg{transform:rotate(60deg)}
+header.top{grid-area:top;display:flex;align-items:stretch;border-bottom:1px solid var(--rule);background:var(--ink2)}
+#steps{flex:1;display:flex;overflow-x:auto;scrollbar-width:none;margin:0;padding:0;list-style:none}
+#steps li{display:flex;flex:1 1 auto}
+#steps button{flex:1;border:0;background:none;color:var(--dim);padding:0 12px;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;position:relative;font-weight:500}
+#steps button:hover{color:var(--text);background:var(--ink3)}
+#steps button::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--red);transform:scaleX(0);transition:transform .4s var(--ease)}
+#steps .now{color:var(--text)}
+#steps .now::after{transform:none}
+#steps .done{color:var(--soft)}
+#steps .done svg{width:15px;height:15px;color:var(--good)}
+.tools{display:flex;border-left:1px solid var(--rule)}
+.tools button{width:52px;border:0;background:none;display:grid;place-items:center;color:var(--soft)}
+.tools button:hover{background:var(--ink4);color:var(--text)}
+#stage{grid-area:stage;position:relative;overflow:hidden;background:radial-gradient(ellipse 60% 55% at 50% 48%,#1c1b19,var(--ink) 75%)}
+.view:not(.on){pointer-events:none}
+.view{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+.view.on{opacity:1;visibility:visible}
+#fig{position:absolute;inset:12px 12px 12px;transition:transform .35s var(--ease);touch-action:none;cursor:grab}
+#fig.held{cursor:grabbing;transition:none}
+#other{position:absolute;inset:3% 3% 9%}
+.dock{position:absolute;right:16px;bottom:16px;display:flex;background:#161616e6;border:1px solid var(--rule2)}
+.dock button{height:42px;min-width:42px;border:0;border-right:1px solid var(--rule);background:none;display:grid;place-items:center;color:var(--soft);font:500 13px var(--num);padding:0 8px}
+.dock button:last-child{border:0}
+.dock button:hover{background:var(--ink4);color:var(--text)}
+.dock [aria-pressed=true],.dock [aria-pressed=true]:hover{background:var(--text);color:var(--ink)}
+#count{position:absolute;transform:translate(26px,-50%);display:grid;pointer-events:none;opacity:0;transition:opacity .3s}
+#count.on{opacity:1}
+#count b{font:500 clamp(56px,9vh,96px)/.9 var(--num);letter-spacing:-.05em}
+#count span{color:var(--soft);font-size:16px}
+#count.beat b{animation:beat .4s var(--ease)}
+@keyframes beat{from{transform:scale(1.18);color:var(--red2)}}
+#keys{position:absolute;left:16px;top:16px;background:#161616e6;border:1px solid var(--rule2);padding:12px 16px;display:none;font-size:14px;margin:0}
+#keys.on{display:block}
+#keys b{display:inline-block;width:22px;font-family:var(--num);font-weight:500}
+#panel{grid-area:panel;background:var(--ink2);border-left:1px solid var(--rule);overflow:auto;scrollbar-width:thin;scrollbar-color:#444 transparent}
+#panel>div{width:min(100vw,372px);padding:24px 22px 28px;display:grid;gap:18px;align-content:start;animation:in .45s var(--ease)}
+.intro #panel>div{width:auto;min-height:100%}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+#panel h1{font-size:26px}
+.intro #panel h1{font-size:36px}
+#panel p{color:var(--soft)}
+.now-do{background:#2b1712;border:1px solid #6b2a1b;padding:13px 15px;color:var(--text)!important;font-weight:500}
+.now-do.ok{background:#14230f;border-color:#3d6a32}
+.now-do.hm{background:#2b210c;border-color:#7a5c1c}
+.field{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+.field output,.num{font:500 20px var(--num)}
+.field input{grid-column:1/-1}
+.watch{display:flex;align-items:baseline;gap:8px;font:500 50px/1 var(--num);letter-spacing:-.05em}
+.watch small{font-size:18px;color:var(--dim);letter-spacing:0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row .btn{flex:1 1 auto}
+table{border-collapse:collapse;width:100%;font:15px var(--num);font-variant-numeric:tabular-nums}
+th{font:500 13px var(--sans);color:var(--dim);text-align:left}
+th,td{border-bottom:1px solid var(--rule);padding:8px 8px 8px 0}
+tr.cur td{color:var(--text);background:#2b1712}
+td.ok{color:var(--good)}
+.sample{font-size:13px;color:var(--dim)!important;border-top:1px dashed var(--rule2);padding-top:14px;display:grid;gap:10px}
+.beats{display:flex;gap:6px;margin-top:auto;padding-top:10px;align-items:center}
+.beats i{flex:1;height:3px;background:var(--rule2)}
+.beats i.on{background:var(--red)}
+.parts{display:flex;flex-wrap:wrap;gap:8px}
+.parts button{min-height:40px;border:1px solid var(--rule2);background:none;padding:0 13px}
+.parts button:hover{background:var(--ink4)}
+.parts button:disabled{cursor:default}
+.parts [aria-pressed=true],.parts [aria-pressed=true]:hover{background:var(--text);color:var(--ink);border-color:var(--text)}
+dl{margin:0;display:grid;gap:12px}
+dt{font-weight:600}
+dd{margin:2px 0 0;color:var(--soft)}
+ol.plan{list-style:none;margin:0;padding:0;display:grid}
+ol.plan li{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--rule)}
+ol.plan b{font-weight:600}
+ol.plan span{color:var(--soft)}
+.ticks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ticks li{display:grid;grid-template-columns:22px 1fr;gap:10px;color:var(--dim)}
+.ticks li svg{opacity:.25}
+.ticks .ok{color:var(--text)}
+.ticks .ok svg{opacity:1;color:var(--good)}
+#sheet{position:absolute;inset:14px;background:#fff;overflow:hidden;cursor:crosshair;touch-action:none}
+#sheet svg{display:block;width:100%;height:100%}
+#loupe{position:absolute;width:210px;height:210px;border:2px solid #141414;border-radius:50%;overflow:hidden;background:#fff;pointer-events:none;display:none;box-shadow:0 14px 34px #0005}
+#loupe svg{display:block;width:100%;height:100%}
+.paperview{overflow:auto;background:var(--paper);color:var(--onp)}
+.paperview>div{max-width:900px;margin:0 auto;padding:clamp(24px,5vh,56px) 24px;display:grid;gap:26px}
+.paperview h1{font-size:34px}
+.paperview table{font-size:18px}
+.paperview th{color:var(--onpm);font-size:15px}
+.paperview td,.paperview th{border-color:var(--prule);padding:12px 12px 12px 0}
+.paperview>div.wide{max-width:1240px}
+.tb-top,.tb-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.tb-bar{margin-top:-10px}
+.tb-seg,.tb-add{display:flex;flex-wrap:wrap}.tb-add{gap:6px}
+.tb-seg button,.tb-b,.tb-row{min-height:44px;padding:0 15px;border:1px solid #8a8678;background:none;color:var(--onp);font-weight:500}
+.tb-seg button+button{border-left:0}
+.tb-seg button:hover,.tb-b:hover:not(:disabled),.tb-row:hover{background:var(--paper2)}
+.tb-seg [aria-pressed=true],.tb-seg [aria-pressed=true]:hover{background:var(--onp);color:var(--paper);border-color:var(--onp)}
+.tb-b:disabled{opacity:.4;cursor:default}
+.tb-wrap{overflow-x:auto;border:1px solid #bdb9ab;background:#fff}
+.paperview .tb{font-size:19px;min-width:560px}
+.paperview .tb th,.paperview .tb td{padding:0;border:0;border-bottom:1px solid var(--prule);border-left:1px solid var(--prule);height:52px}
+.paperview .tb th:not(.n):not(.x){min-width:116px}
+.paperview .tb .n{width:40px;min-width:36px;text-align:center;border-left:0;color:#6b675b;font-size:14px}
+.paperview .tb .x{width:44px}
+.tb th button{min-width:max-content;width:100%;height:100%;min-height:66px;padding:9px 14px;border:0;background:none;text-align:left;display:grid;align-content:center;gap:2px;color:var(--onp)}
+.tb th button:hover{background:var(--paper2)}.tb th [aria-pressed=true]{background:#fdeae5;box-shadow:inset 0 -3px var(--red)}
+.tb th b{font:600 19px var(--num);letter-spacing:-.03em;white-space:nowrap}.tb th small{font:13px var(--sans);color:var(--onpm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:15em}
+.tb td input{width:100%;height:51px;border:0;background:none;padding:0 14px;font:19px var(--num);color:var(--onp);outline-offset:-2px}
+.tb td.note input{font:16px var(--sans);min-width:190px}
+.tb td:not(.worked):not(.n):not(.x):hover{background:#faf8ef}
+.tb .worked{background:#f4f1fb}.tb .bad{background:#fdf0d2}.tb td.bad input{box-shadow:inset 0 0 0 2px #b7791f}
+.tb .x button{width:43px;height:51px;border:0;background:none;color:#8a8678;display:grid;place-items:center}.tb .x button:hover{color:#b32c12;background:var(--paper2)}.tb .x svg{width:15px}
+.tb-row{margin-top:-27px;border:1px solid #bdb9ab;border-top:0;color:var(--onpm)}
+.tb-empty{border:1px dashed #8a8678;padding:clamp(26px,6vh,64px) 26px;display:grid;gap:12px;justify-items:start}.tb-empty h2{font-size:25px}.tb-empty p{color:var(--onpm);max-width:34em}.tb-empty div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tb-form{display:grid;gap:16px}.two2{display:grid;grid-template-columns:1fr 110px;gap:10px}
+.field2{display:grid;gap:6px;font-weight:500}
+.field2 input,.field2 select{height:44px;width:100%;border:1px solid #6b6861;background:var(--ink0);padding:0 12px;font-size:17px}.field2 .mono{font-family:var(--num);font-size:19px}.field2 select option{background:var(--ink3)}
+.tb-kind{display:grid;grid-template-columns:1fr 1fr}.tb-kind button{min-height:44px;border:1px solid var(--rule2);background:none}.tb-kind [aria-pressed=true]{background:var(--text);color:var(--ink)}
+.tb-keys{display:flex;flex-wrap:wrap;gap:5px;margin-top:-8px}.tb-keys button{min-width:42px;min-height:42px;padding:0 10px;border:1px solid var(--rule2);background:var(--ink3);font:500 17px var(--num)}.tb-keys .sym{border-color:#7a6fd0;color:#cfc6ff}.tb-keys button:hover{background:var(--ink4)}
+.btn.del{color:var(--red2)}
+#panel .tog{width:100%}
+td .rm{border:0;background:none;color:var(--dim);width:30px;height:30px;display:grid;place-items:center}td .rm:hover{color:var(--red2)}td .rm svg{width:13px}td.rmc{padding:0;width:30px}
+@media(max-width:760px){.tb-seg{width:100%;flex-wrap:nowrap}.tb-seg button{flex:1 1 auto;padding:0 6px;font-size:14px}.paperview .tb .x{width:38px}.tb td input,.tb th b{font-size:17px}}
+.note{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:8px 28px;border-top:1px solid var(--prule);padding-top:20px}
+.note h2{font-size:21px}
+.note p{color:var(--onpm);font-size:16px;margin-top:5px}
+.note .num{font-size:30px;letter-spacing:-.04em;text-align:right}
+.note small{display:block;font:14px var(--sans);letter-spacing:0;color:var(--onpm)}
+.note .btn{justify-self:start;background:none;border-color:#8a8678;color:var(--onp);margin-top:10px}
+.note .btn:hover{background:var(--paper2)}
+.big{font:500 clamp(24px,3vw,38px)/1.5 var(--num);letter-spacing:-.03em}
+#set{width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;margin:auto;margin-left:max(12px,min(84px,calc(100vw - 592px)));margin-bottom:max(12px,24px);transform-origin:-40px calc(100% - 60px)}
+#set[open]{animation:pop .42s var(--ease)}
+#set[open]::backdrop{animation:fade .3s}
+@keyframes pop{from{opacity:0;transform:scale(.72) translateX(-30px)}}
+@keyframes fade{from{opacity:0}}
+#set header{display:flex;align-items:center;justify-content:space-between;padding:18px 16px 14px 24px}
+#set h2{font-size:23px}
+#set section{padding:18px 24px;border-top:1px solid var(--rule);display:grid;gap:10px}
+#set h3{font:600 15px var(--sans);letter-spacing:0}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pick button{align-content:start;text-align:left;padding:12px;border:1px solid var(--rule2);background:none;font-size:13px;line-height:1.4;color:var(--dim);display:grid;gap:2px}
+.pick b{display:block;font-size:15px;color:var(--text);font-weight:600}
+.pick button:hover{background:var(--ink4)}
+.pick [aria-pressed=true]{border-color:var(--red);background:#2b1712}
+.tog{display:grid;grid-template-columns:1fr 48px;gap:14px;align-items:center;text-align:left;border:0;background:none;padding:6px 0}
+.tog span{color:var(--dim);display:block;font-size:14px}
+.tog i{width:48px;height:26px;border:1px solid var(--rule2);background:var(--ink);position:relative;transition:background .2s}
+.tog i::after{content:"";position:absolute;inset:3px auto 3px 3px;width:18px;background:var(--dim);transition:transform .3s var(--ease),background .2s}
+.tog[aria-checked=true] i{background:var(--red);border-color:var(--red)}
+.tog[aria-checked=true] i::after{transform:translateX(22px);background:var(--ink)}
+.tools .exam{display:flex;align-items:center;gap:8px;padding:0 16px;color:var(--text);text-decoration:none;font-weight:600;white-space:nowrap;border-right:1px solid var(--rule)}
+.tools .exam:hover{background:var(--red);color:var(--ink)}
+@media(max-width:760px){.tools .exam span{display:none}.tools .exam{padding:0 13px}}
+#load{position:absolute;inset:0;background:var(--ink);display:none;place-items:center;align-content:center;gap:18px;z-index:5}
+#load.on{display:grid}
+#load div{position:relative;width:min(380px,60vw);aspect-ratio:1.15}
+@media(max-width:1450px){#steps button{padding:0 8px;font-size:14px}#panel>div{padding:20px 20px 24px}}
+@media(max-width:1100px){#steps li{flex:none}}
+@media(max-width:760px){
+#app,#app.intro,#app.wide{grid-template:52px minmax(0,46dvh) minmax(0,1fr) 54px/minmax(0,1fr);grid-template-areas:"top" "stage" "panel" "rail"}
+#app.tabling{grid-template-rows:52px minmax(0,60dvh) minmax(0,1fr) 54px}#app.tabling.editing{grid-template-rows:52px minmax(0,34dvh) minmax(0,1fr) 54px}
+.tabling .paperview>div{padding:14px 14px 20px;gap:14px}.tabling .paperview h1{font-size:25px}.tabling .tb-bar{margin-top:-4px}.tabling .tb-row{margin-top:-15px}.tabling #stage>a{display:none}
+nav.rail{flex-direction:row;justify-content:space-around;border:0;border-top:1px solid var(--rule);padding:0}
+nav.rail .logo{margin:0;height:44px}nav.rail .gap{display:none}
+#wideb{display:none!important}
+#panel{border:0;border-top:1px solid var(--rule)}#panel>div,.intro #panel>div{width:auto;padding:18px 16px 22px;gap:14px}
+.intro #panel h1{font-size:27px}
+#set{margin:auto auto 12px}.pick{grid-template-columns:1fr}
+#loupe{width:140px;height:140px}#sheet{inset:6px}
+.note{grid-template-columns:1fr}.note .num{text-align:left}
+.dock{right:8px;bottom:8px}.dock .hide{display:none}
+}
+</style>
+</head>
+<body data-theme="lab">
+<div id="app">
+  <nav class="rail" aria-label="Main">
+    <a class="logo" href="home.html" data-tip="Home|Back to the Physics Anatomy homepage" aria-label="Physics Anatomy home"></a>
+    <button class="on" data-act="shelf" data-ic="flask" data-tip="Experiments|Choose another, and see how far you are in each" aria-label="Experiments"></button>
+    <a href="sims.html" data-ic="wave" data-tip="Simulations|Play with the physics, nothing to hand in" aria-label="Simulations"></a>
+    <button data-ic="book" data-tip="Notebook|Your saved readings, snapshots and reports" aria-label="Notebook"></button>
+    <button data-ic="whatif" data-tip="What if|Change gravity, length or mass and compare" aria-label="What if"></button>
+    <span class="gap"></span>
+    <button data-ic="help" data-tip="Help|A one-minute tour, and practice at finding mistakes" aria-label="Help"></button>
+    <button id="cog" data-act="set" data-ic="cog" aria-expanded="false" data-tip="Lab settings|Help level, sound and uncertainties" aria-label="Lab settings"></button>
+  </nav>
+  <header class="top">
+    <button id="switch" data-act="shelf" aria-expanded="false" data-tip="Change experiment|Opens the shelf. Your work here is saved"><span>Simple pendulum</span></button>
+    <ol id="steps" aria-label="Steps"></ol>
+    <div class="tools">
+      <a class="exam" href="exam.html" data-ic="clock" data-tip="Exam mode|One hour, no help, then a marked script. Your practice here is kept" aria-label="Exam mode"><span>Exam mode</span></a>
+      <button data-act="snap" data-ic="cam" data-tip="Snapshot|Puts this bench in your notebook as a figure" aria-label="Snapshot"></button>
+      <button id="wideb" data-act="wide" data-ic="panel" data-tip="Hide the guide|Gives the whole screen to the bench" aria-label="Hide the guide"></button>
+    </div>
+  </header>
+  <main id="stage">
+    <div class="view" id="vbench">
+      <div id="fig"></div>
+      <div id="count" aria-live="off"><b>0</b><span>of 20</span></div>
+      <p id="keys"></p>
+      <div class="dock">
+        <button id="hold" data-act="pause" data-tip="Pause|Freezes the swing and the stopwatch together|Space" aria-label="Pause" aria-pressed="false"></button>
+        <button id="lab" class="hide" data-act="keys" data-ic="tag" data-tip="Labels|Letters each part, as an exam diagram does|L" aria-label="Labels" aria-pressed="false"></button>
+        <button data-act="out" data-ic="minus" data-tip="Zoom out||−" aria-label="Zoom out"></button>
+        <button data-act="fit" id="pc" data-tip="Whole bench|Puts the zoom back to 100%|0">100%</button>
+        <button data-act="in" data-ic="plus" data-tip="Zoom in|Then drag the bench to move it|+" aria-label="Zoom in"></button>
+      </div>
+    </div>
+    <div class="view" id="vother"><div id="other"></div></div>
+    <div class="view" id="vgraph"><div id="sheet" tabindex="0" role="application" aria-label="Graph sheet. Arrow keys move the cross, Enter marks a point."><svg id="paper" xmlns="http://www.w3.org/2000/svg" viewBox="-17 -9 266 204" preserveAspectRatio="xMidYMid meet"><g id="ink"></g></svg></div><div id="loupe"><svg id="lsvg" viewBox="0 0 20 20"><use href="#ink"/><path d="M0 0" id="lx" stroke="#141414" stroke-width=".25" fill="none"/></svg></div></div>
+    <div class="view paperview" id="vpaper"><div></div></div>
+    <div id="load" role="status"><div></div><p></p></div>
+  </main>
+  <aside id="panel" aria-label="Guide"></aside>
+</div>
+<dialog id="set" aria-labelledby="seth">
+  <header><h2 id="seth">Lab settings</h2><button class="close" data-act="close" data-ic="x" aria-label="Close"></button></header>
+  <section><h3>How much help do you want?</h3><div class="pick" id="help">
+    <button aria-pressed="true"><b>Auto</b>One instruction at a time, and checks as you go</button>
+    <button aria-pressed="false"><b>Check my work</b>You work, then ask for a check</button>
+    <button aria-pressed="false"><b>On my own</b>Like the exam: no help until you finish</button></div></section>
+  <section>
+    <button class="tog" role="switch" aria-checked="true" id="snd"><b>Sound and counting<span>Counts each swing aloud, and shows the number beside the bob</span></b><i></i></button>
+    <button class="tog" role="switch" aria-checked="false"><b>Uncertainties<span>Adds ± to every reading and error bars to the graph</span></b><i></i></button>
+    <button class="tog" role="switch" aria-checked="false" id="lbl"><b>Labels<span>Letters each part, as an exam diagram does</span></b><i></i></button></section>
+</dialog>
+<dialog id="shelf" aria-labelledby="shh"><header><h2 id="shh">Choose an experiment</h2><button class="close" data-act="close" data-ic="x" aria-label="Close"></button></header><div class="grid"></div><div class="ex"><p><b>Ready to test yourself?</b> Sit any of these as an exam: one hour, no help, then a marked script.</p><a class="btn go" href="exam.html">Exam mode</a></div></dialog>
+<script src="figures.js"></script>
+<script src="art.js"></script>
+<script src="shared.js"></script>
+<script src="table.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>

@@ -5,7 +5,7 @@ import { WEB } from "../playwright.config";
 /**
  * The shared lab frame's controls in the five practicals overhauled after the pendulum (Phase 8:
  * "Snapshots, reset, step back, pause and speed in every practical"): the camera and the notebook
- * it fills, and pause and speed where the bench runs in time. The pendulum's own are in
+ * it fills, and pause where the bench runs in time. The pendulum's own are in
  * notebook.spec.ts and lab.spec.ts.
  */
 
@@ -17,17 +17,22 @@ const PRACTICALS = [
   { id: "method-of-mixtures-solid", title: "hot solid", clock: true },
 ] as const;
 
-/** From a fresh attempt's Question to Build, with any prediction. */
-async function toBuild(page: Page, id: string) {
+/** From a fresh attempt's Question to Predict, the first step with the bench on the stage. */
+async function toPredict(page: Page, id: string) {
   await page.goto(`${WEB}/lab/${id}`);
   await expect(page.getByText("Step 1 of 10 · Question")).toBeVisible();
   await page.getByRole("button", { name: "Continue to Predict" }).click();
   await expect(page.getByText("Step 2 of 10 · Predict")).toBeVisible();
+}
+
+/** On to Build, with any prediction. */
+async function toBuild(page: Page, id: string) {
+  await toPredict(page, id);
   // The first answer offered: a guess is enough here.
   const coach = page.getByRole("complementary", { name: "Coach" });
   await coach
     .getByRole("button")
-    .filter({ hasNotText: /Read aloud|Continue/ })
+    .filter({ hasNotText: /Read aloud|Continue|Take the tour|Not now|Show me/ })
     .first()
     .click();
   await page.getByRole("button", { name: "Continue to Build" }).click();
@@ -61,8 +66,7 @@ for (const p of PRACTICALS) {
     await expect(figure.locator(".iso, svg svg").first()).toBeAttached();
   });
 
-  test(`${p.id}: the rail's notebook is this practical's`, async ({ page }, info) => {
-    test.skip(info.project.name === "phone", "The rail is on a wide screen");
+  test(`${p.id}: the rail's notebook is this practical's`, async ({ page }) => {
     await page.goto(`${WEB}/lab/${p.id}`);
     await expect(page.getByRole("link", { name: "Notebook" })).toHaveAttribute(
       "href",
@@ -70,27 +74,20 @@ for (const p of PRACTICALS) {
     );
   });
 
-  test(`${p.id}: reset and step back${p.clock ? ", pause and speed, kept across a reload" : ""}`, async ({
-    page,
-  }, info) => {
-    test.skip(info.project.name === "phone", "The playback bar is on a wide screen");
-    await toBuild(page, p.id);
+  test(`${p.id}: reset${p.clock ? ", and pause, kept across a reload" : ""}`, async ({ page }) => {
+    await toPredict(page, p.id);
     const bar = page.getByRole("toolbar", { name: "Playback" });
     await expect(bar.getByRole("button", { name: "Reset the step" })).toBeVisible();
-    await expect(bar.getByRole("button", { name: "Step back" })).toBeEnabled();
     if (!p.clock) {
-      // Nothing on the lens bench runs in time: no pause or speed to mislead.
+      // Nothing on the lens bench runs in time: no pause to mislead.
       await expect(bar.getByRole("button", { name: "Pause" })).toHaveCount(0);
       return;
     }
     await bar.getByRole("button", { name: "Pause" }).click();
     await expect(bar.getByRole("button", { name: "Play", exact: true })).toBeVisible();
-    await bar.getByRole("button", { name: "Playback speed 1×" }).click();
-    await expect(bar.getByRole("button", { name: "Playback speed 2×" })).toBeVisible();
     await page.reload();
-    await expect(page.getByText("Step 3 of 10 · Build")).toBeVisible();
+    await expect(page.getByText("Step 2 of 10 · Predict")).toBeVisible();
     await expect(bar.getByRole("button", { name: "Play", exact: true })).toBeVisible();
-    await expect(bar.getByRole("button", { name: "Playback speed 2×" })).toBeVisible();
     await bar.getByRole("button", { name: "Play", exact: true }).click();
     await expect(bar.getByRole("button", { name: "Pause" })).toBeVisible();
   });

@@ -67,7 +67,7 @@ test("after one visit, the lab, the notebook, the report and the sheets open wit
   await expect(page.getByRole("status").filter({ hasText: "Offline." })).toHaveCount(0);
 });
 
-test("with no connection, Switch practical opens another lab from this device", async ({
+test("with no connection, the experiment shelf opens another lab from this device", async ({
   page,
   context,
 }) => {
@@ -79,8 +79,8 @@ test("with no connection, Switch practical opens another lab from this device", 
     .getByRole("button", { name: "Simple pendulum" })
     .click();
   await page
-    .getByRole("menu", { name: "Switch practical" })
-    .getByRole("menuitem", { name: /The method of mixtures/ })
+    .getByRole("dialog", { name: "Choose an experiment" })
+    .getByRole("link", { name: /The method of mixtures/ })
     .click();
   await expect(page).toHaveURL(`${WEB}/lab/method-of-mixtures`);
   await expect(

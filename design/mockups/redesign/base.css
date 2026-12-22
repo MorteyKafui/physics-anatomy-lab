@@ -1,0 +1,93 @@
+/* Shared by the design boards. Colours are the site's own tokens (packages/ui/src/tokens.css). */
+:root{color-scheme:dark;--ink0:#0a0a0a;--ink:#0d0d0d;--ink2:#111110;--ink3:#161616;--ink4:#1e1d1d;--rule:#2a2928;--rule2:#3a3936;--text:#f2f0ea;--soft:#c9c6bf;--dim:#a3a19b;--paper:#fbfbf6;--paper2:#f3f1e8;--prule:#dedbd0;--onp:#141414;--onpm:#4a4843;--red:#f0482a;--red2:#ff8a6e;--mech:#f5a524;--heat:#ff7a3d;--light:#8b7cf6;--waves:#2ec4b6;--elec:#3b82f6;--good:#8fd18a;--warn:#f5c46b;--ease:cubic-bezier(.16,1,.3,1);--sans:Geist,system-ui,sans-serif;--disp:"Bricolage Grotesque",Geist,sans-serif;--num:"Geist Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--ink);color:var(--text);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+::selection{background:var(--red);color:var(--ink)}
+button,input,select{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer}
+input[type=range]{accent-color:var(--red);width:100%;height:28px;margin:0}
+:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
+h1,h2,h3{font-family:var(--disp);font-weight:700;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0;text-wrap:pretty}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{min-height:42px;padding:0 16px;border:1px solid var(--rule2);background:var(--ink3);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:500;color:var(--text);text-decoration:none;transition:background .15s,border-color .15s,transform .2s var(--ease)}
+.btn:hover{background:#262524;border-color:#5a5853}
+.btn:active{transform:scale(.98)}
+.btn.go{background:var(--red);border-color:var(--red);color:var(--ink);font-weight:600}
+.btn.go:hover{background:#ff6144;border-color:#ff6144}
+.btn.lite{background:var(--text);border-color:var(--text);color:var(--ink);font-weight:600}
+.btn.lite:hover{background:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+#tip{position:fixed;z-index:99;max-width:250px;background:var(--text);color:var(--ink);padding:9px 12px;font-size:13px;line-height:1.4;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .14s,transform .2s var(--ease)}
+#tip.on{opacity:1;transform:none}
+#tip b{display:block;font-weight:600}
+#tip kbd{font:500 12px var(--num);border:1px solid #9b988f;padding:0 5px;margin-left:6px}
+.iso{background:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* a value set by typing, stepping or dragging */
+.nf{display:grid;gap:6px;--hue:var(--red)}
+.nl{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.nl label{font-weight:500}.nl span{font-size:13px;color:var(--dim);white-space:nowrap}
+.nb{display:flex;gap:4px}
+.nb button{flex:1 1 40px;min-height:44px;padding:0 2px;border:1px solid var(--rule2);background:var(--ink3);font:500 14px var(--num);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.nb button:hover:not(:disabled){background:var(--ink4);border-color:#6b6861}
+.nb button:active:not(:disabled){background:var(--text);color:var(--ink)}
+.nb button:disabled,.nf input:disabled{opacity:.45;cursor:default}
+.ni{flex:3 1 112px;display:flex;align-items:center;border:1px solid #6b6861;background:var(--ink0)}
+.ni:focus-within{outline:2px solid var(--hue);outline-offset:1px}
+.ni input{width:100%;height:42px;border:0;background:none;padding:0 2px 0 8px;font:500 21px var(--num);letter-spacing:-.03em;text-align:right;outline:none!important}
+.ni i{font:14px var(--sans);color:var(--dim);padding-right:9px;white-space:nowrap}
+.nf input[type=range]{accent-color:var(--hue)}
+.nf p{font-size:14px;color:var(--warn)!important}.nf p:empty{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 11px;border:1px solid var(--rule2);background:none;font:500 14px var(--num);display:flex;align-items:center;gap:5px}
+.chips button:hover{background:var(--ink4)}
+.chips [aria-pressed=true],.chips [aria-pressed=true]:hover{background:var(--text);color:var(--ink);border-color:var(--text)}
+.chips svg{width:14px;height:14px;color:var(--good)}
+.chips [aria-pressed=true] svg{color:inherit}
+
+/* the shelf: every experiment, or every simulation, in one place */
+#switch{border:0;border-right:1px solid var(--rule);background:none;padding:0 14px 0 16px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;white-space:nowrap}
+#switch::before{content:"";width:9px;height:9px;background:var(--c,var(--mech))}
+#switch:hover{background:var(--ink4)}
+#switch svg{transition:transform .3s var(--ease)}
+#switch[aria-expanded=true] svg{transform:rotate(180deg)}
+dialog{border:1px solid var(--rule2);background:var(--ink3);color:var(--text);padding:0;max-width:none}
+dialog::backdrop{background:#000a}
+.close{width:44px;height:44px;border:0;background:none;display:grid;place-items:center}
+.close:hover{background:var(--ink4)}
+#shelf{width:calc(100vw - 64px);margin:56px 0 0 64px;max-height:calc(100dvh - 56px);overflow:auto;border-width:0 0 1px}
+#shelf .more{padding:24px;color:var(--dim);display:grid;align-content:center;font-size:15px}
+#shelf .ex{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:16px 24px;border-top:1px solid var(--rule);background:#2a1510}
+#shelf .ex p{color:var(--soft)}
+#shelf .ex b{color:var(--text)}
+#shelf[open]{animation:drop .45s var(--ease)}
+@keyframes drop{from{opacity:0;transform:translateY(-24px)}}
+#shelf .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));border-top:1px solid var(--rule)}
+#shelf .grid button{border:0;border-right:1px solid var(--rule);background:none;padding:0 0 18px;text-align:left;display:grid;grid-template-rows:auto auto 1fr auto;gap:6px}
+#shelf .grid i{display:block;height:min(230px,28vh);padding:14px;background:color-mix(in oklab,var(--c) 9%,var(--ink2));transition:background .25s}
+#shelf .grid i svg{transition:transform .5s var(--ease)}
+#shelf .grid button:hover i{background:color-mix(in oklab,var(--c) 22%,var(--ink2))}
+#shelf .grid button:hover i svg{transform:scale(1.06)}
+#shelf .grid b,#shelf .grid span,#shelf .grid em{padding:0 16px}
+#shelf .grid b{padding-top:8px;font-weight:600;line-height:1.3}
+#shelf .grid span{color:var(--dim);font-size:14px}
+#shelf .grid em{font-style:normal;font-size:14px;color:var(--soft)}
+#shelf header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 16px 14px 24px;position:sticky;top:0;z-index:2;background:var(--ink3);border-bottom:1px solid var(--rule)}
+#shelf h2{font-size:23px;margin-right:auto}
+#shelf .find{display:flex;align-items:center;gap:8px;border:1px solid #6b6861;background:var(--ink0);padding:0 12px;height:44px;flex:0 1 270px}
+#shelf .find:focus-within{outline:2px solid var(--red2);outline-offset:1px}
+#shelf .find input{border:0;background:none;width:100%;height:42px;font-size:16px;outline:none!important}
+#shelf .find input::placeholder{color:var(--dim)}
+#shelf .find svg{color:var(--dim)}
+#shelf .topics{display:flex;flex-wrap:wrap;gap:4px}#shelf .topics:empty{display:none}
+#shelf .topics button{min-height:44px;padding:0 13px;border:1px solid var(--rule2);background:none;font-size:15px;display:flex;align-items:center;gap:8px}
+#shelf .topics button:hover{background:var(--ink4)}
+#shelf .topics i{width:8px;height:8px;background:var(--c)}
+#shelf .topics [aria-pressed=true],#shelf .topics [aria-pressed=true]:hover{background:var(--text);color:var(--ink);border-color:var(--text)}
+#shelf .grid{border-top:0}
+#shelf .grid button{border-bottom:1px solid var(--rule)}
+#shelf .none{padding:34px 24px;color:var(--soft)}
+#shelf [hidden]{display:none!important}
+@media(max-width:760px){#switch span{max-width:150px;overflow:hidden;text-overflow:ellipsis}#shelf{width:100vw;margin:52px 0 0;max-height:calc(100dvh - 52px)}#shelf .grid{grid-template-columns:repeat(2,1fr)}#shelf .grid i{height:140px;padding:8px}#shelf header{padding:10px 12px 10px 16px}#shelf .find{order:3;flex:1 1 100%}#shelf .topics{order:4;flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}#shelf .topics button{flex:none}}

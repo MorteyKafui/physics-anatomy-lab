@@ -10,9 +10,10 @@ import {
   type MixturesFigureProps,
 } from "@pa/apparatus/mixtures-figure";
 import { t } from "@pa/i18n";
+import { cn } from "@pa/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { BenchView, captionRoom, type BenchCamera } from "../bench-view";
+import { BENCH_FIT, BenchView, benchShape } from "../bench-view";
 
 export { ThermometerTrace };
 
@@ -24,17 +25,7 @@ const MIN_BENCH = 520;
  * The mixtures bench in a view that zooms and pans, in real colour (the line drawing a switch
  * away). Narrower than a readable bench it slides sideways, so nothing is cut off.
  */
-export function MixturesBenchStage({
-  figure,
-  camera,
-  reserve = 300,
-}: {
-  figure: MixturesFigureProps;
-  /** Height of the screen (px) the rest of the lab takes, so the bench and what is under it fit. */
-  /** The step camera: the step and the parts it frames (StepCamera board). */
-  camera?: BenchCamera;
-  reserve?: number;
-}) {
+export function MixturesBenchStage({ figure }: { figure: MixturesFigureProps }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [slide, setSlide] = useState({ max: 0, at: 0 });
   const measure = useCallback(() => {
@@ -51,13 +42,8 @@ export function MixturesBenchStage({
     return () => ro.disconnect();
   }, [measure]);
   return (
-    <div
-      className="flex w-full flex-col gap-1.5"
-      style={{
-        maxWidth: `min(1100px, max(320px, calc((100dvh - ${reserve + captionRoom(camera)}px) * ${V.width / V.height})))`,
-      }}
-    >
-      <BenchView camera={camera} className="w-full">
+    <div className="flex w-full flex-col gap-1.5 md:contents">
+      <BenchView>
         <div
           ref={scroller}
           data-workspace
@@ -69,18 +55,22 @@ export function MixturesBenchStage({
               }
             : {})}
           onScroll={measure}
-          className="w-full touch-pan-x touch-pan-y overflow-x-auto scroll-smooth overscroll-x-contain [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-ring"
+          className="w-full touch-pan-x touch-pan-y overflow-x-auto scroll-smooth overscroll-x-contain [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-ring md:flex md:h-full md:items-center md:justify-center-safe md:overflow-y-hidden"
         >
           <div
-            className="relative w-full"
-            style={{ minWidth: MIN_BENCH, aspectRatio: `${V.width} / ${V.height}` }}
+            className={cn("relative", BENCH_FIT)}
+            style={{
+              minWidth: MIN_BENCH,
+              aspectRatio: `${V.width} / ${V.height}`,
+              ...benchShape(V),
+            }}
           >
             <MixturesFigure {...figure} className="absolute inset-0 block size-full" />
           </div>
         </div>
       </BenchView>
       {slide.max > 0 && (
-        <label className="flex items-center gap-3 text-sm text-muted-foreground">
+        <label className="flex items-center gap-3 text-sm text-muted-foreground md:absolute md:bottom-4 md:left-4 md:z-10 md:w-64 md:bg-background/90 md:px-2">
           <span className="shrink-0">{t("experiments.mixtures.workspace.slide")}</span>
           <input
             type="range"

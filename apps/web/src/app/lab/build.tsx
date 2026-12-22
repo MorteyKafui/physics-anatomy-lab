@@ -106,11 +106,13 @@ export function toFigure(box: HTMLElement, x: number, y: number) {
   };
 }
 
-/** What the lab shows of the figure: the stand and the longest pendulum, not the bench legs. */
-// The whole bench down to the floor, legs and all: nothing fades out (Mortey, 10 December 2026).
+/** What the lab shows of the figure. */
+// All of it, from the top of the rod to the floor, legs and all: nothing fades out (Mortey, 10 December 2026).
 export const VIEW = {
-  ...PENDULUM_LAB_VIEWBOX,
-  height: Math.max(PENDULUM_LAB_VIEWBOX.height, BENCH_VIEWBOX.height - PENDULUM_LAB_VIEWBOX.y),
+  x: 0,
+  y: 0,
+  width: BENCH_VIEWBOX.width,
+  height: Math.max(PENDULUM_LAB_VIEWBOX.y + PENDULUM_LAB_VIEWBOX.height, BENCH_VIEWBOX.height),
 };
 /** Slots a part can go to now. */
 export const slotsFor = (a: Assembly, part: PendulumPart | undefined) =>

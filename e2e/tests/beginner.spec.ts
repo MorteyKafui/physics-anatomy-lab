@@ -2,9 +2,9 @@ import { benchPeriod } from "@pa/experiments";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { LAB, lengthBox } from "./walk";
-import { expectGoalsTicked } from "./lesson";
-import { expectBenchLabels, expectMeasureFramed } from "./step-camera";
+import { expectBenchLabels } from "./bench-labels";
 import { firstVisible } from "./first-visible";
+import { expectWholeBench } from "./room";
 
 /**
  * The bar for the lab (docs/planning/lab-overhaul-plan.md): someone who knows no physics finishes
@@ -168,8 +168,8 @@ test("a beginner on Auto goes from Question to Report using only the coach's gui
     .getByRole("button", { name: /^\d+ Measure( Done)?$/ })
     .first()
     .click();
-  // The view follows the step (StepCamera board): Measure opens framed on its parts.
-  await expectMeasureFramed(page, /^Step 5, Measure: the rule at the clamp and the bob’s mark$/);
+  // The whole bench fills the stage (LabRoom board).
+  await expectWholeBench(page);
   // Right and wrong on the bench, Tricky and the step times (GoodBadLabels board).
   await expectBenchLabels(page);
   const tiles = page.getByRole("region", { name: "Your readings" });
@@ -178,7 +178,4 @@ test("a beginner on Auto goes from Question to Report using only the coach's gui
   const changed = page.getByRole("region", { name: "What changed" });
   await expect(changed).toBeVisible();
   await expect(changed).not.toContainText("Your first reading");
-
-  // Lesson details (LessonDetails board): every goal ticked itself on the way.
-  await expectGoalsTicked(page, "simple-pendulum", 4);
 });

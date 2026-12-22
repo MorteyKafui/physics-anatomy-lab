@@ -46,6 +46,13 @@ apps is rebuilt from its mockup: same layout, copy, colours, spacing, states and
 | Right and wrong, Tricky steps      | `GoodBadLabels.dc.html`      | approved 2026-12-18    | every practical: labels at Measure, Tricky, step times      |
 | Revision sheet                     | `RevisionSheet.dc.html`      | approved 2026-12-18    | every practical: a fourth print sheet, PDF and offline pack |
 | Where the model breaks             | `ModelBreaks.dc.html`        | approved 2026-12-21    | every simulation: formula against full model, two lists     |
+| **The redesign**: the lab          | `redesign/lab.html`          | approved 2026-12-22    | every experiment (ADR 0055)                                 |
+| The redesign: simulations          | `redesign/sims.html`         | approved 2026-12-22    | every simulation                                            |
+| The redesign: exam mode            | `redesign/exam.html`         | approved 2026-12-22    | `/lab/<id>/exam` and the page that lists every exam         |
+| The redesign: homepage             | `redesign/home.html`         | approved 2026-12-22    | `apps/web` `/`                                              |
+
+The redesign boards are working pages: open them in a browser. Where they differ from an older board,
+they win (ADR 0055); what is built and what is next is in `docs/planning/redesign-plan.md`.
 
 The lab overhaul boards have desktop and phone screenshots in `screens/lab-overhaul/`. Their
 apparatus is drawn with the Anatomy kit, and their example readings come from the Ohm's law

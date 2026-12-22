@@ -4,6 +4,7 @@ import { WEB } from "../playwright.config";
 import { finish } from "./finish";
 import { pickApparatus, skipDrill } from "./mixtures-walk";
 import { serious } from "./ohms-walk";
+import { setHelp, setSwitch } from "./room";
 
 /*
  * The method of mixtures with a hot solid, steps 1 to 5: the approved board "The method of
@@ -134,7 +135,7 @@ test("at Auto the whole hot-solid lab runs: a run read every minute, θ against 
   test.skip(info.project.name === "phone", "The help level is set on desktop");
   test.setTimeout(120_000);
   await toBuild(page);
-  await page.getByLabel("Help level").selectOption("auto");
+  await setHelp(page, "Auto");
   await weighAll(page);
   await page.getByRole("button", { name: "Finish building" }).click();
   await page.getByRole("button", { name: "Continue to Measure" }).click();
@@ -203,9 +204,9 @@ test("with the uncertainty layer on, the table, the curve's error bars, c and th
   test.skip(info.project.name === "phone", "The help level is set on desktop");
   test.setTimeout(120_000);
   await page.goto(SOLID);
-  await page.getByRole("switch", { name: "Uncertainties" }).click();
+  await setSwitch(page, "Uncertainties");
   await toBuild(page);
-  await page.getByLabel("Help level").selectOption("auto");
+  await setHelp(page, "Auto");
   await weighAll(page);
   await page.getByRole("button", { name: "Finish building" }).click();
   await page.getByRole("button", { name: "Continue to Measure" }).click();

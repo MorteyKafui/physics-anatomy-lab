@@ -2,7 +2,7 @@
 
 import { t } from "@pa/i18n";
 import { Button } from "@pa/ui/components/button";
-import { useId, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 
 /** Round to a least count, without the float dust (0.30000000000000004). */
 export function snapTo(value: number, leastCount: number): number {
@@ -31,7 +31,8 @@ export function parseTyped(text: string): number | undefined {
 
 /**
  * A precise control (PreciseControl board): the value typed in, −1, −0.1, +0.1 and +1 buttons,
- * arrow keys (Shift for the larger step, Page Up and Page Down for ten of them), and every value
+ * arrow keys (Shift for the larger step, Page Up and Page Down for ten of them), a slider to sweep
+ * the range (LabRoom board), and every value
  * snapped to the instrument's least count, so a student can land exactly on 20.0 cm.
  */
 export function PreciseControl({
@@ -69,6 +70,22 @@ export function PreciseControl({
     const next = snapTo(Math.min(max, Math.max(min, v)), leastCount);
     if (next !== value) onChange(next);
   };
+  // The slider: what it shows follows the finger at once; the bench is told a few times a second,
+  // and at the end, so one sweep does not fill the attempt with events.
+  const [sliding, setSliding] = useState<number>();
+  const told = useRef(0);
+  const slide = (v: number) => {
+    setSliding(v);
+    const now = performance.now();
+    if (now - told.current < 120) return;
+    told.current = now;
+    go(v);
+  };
+  const settle = () => {
+    if (sliding === undefined) return;
+    go(sliding);
+    setSliding(undefined);
+  };
   const commit = () => {
     if (typed === undefined) return;
     const v = parseTyped(typed);
@@ -103,7 +120,7 @@ export function PreciseControl({
             key={by}
             variant="outline"
             size="sm"
-            className="min-w-11 font-mono aria-[current=step]:ring-2 aria-[current=step]:ring-primary"
+            className="h-9 min-w-10 px-1.5 font-mono aria-[current=step]:ring-2 aria-[current=step]:ring-primary"
             disabled={disabled || value <= min}
             aria-current={cue === by ? "step" : undefined}
             aria-label={t("lab.precise.by", { by: withUnit(fmt(by)) })}
@@ -117,11 +134,11 @@ export function PreciseControl({
           inputMode="decimal"
           aria-describedby={`${id}-hint`}
           disabled={disabled}
-          value={typed ?? value.toFixed(places)}
+          value={typed ?? (sliding ?? value).toFixed(places)}
           onChange={(e) => setTyped(e.target.value)}
           onBlur={commit}
           onKeyDown={onKey}
-          className="h-9 w-24 border border-input bg-background px-2 text-right font-mono focus-visible:outline-2 focus-visible:outline-ring"
+          className="h-9 w-16 min-w-0 flex-1 border border-input bg-background px-2 text-right font-mono focus-visible:outline-2 focus-visible:outline-ring"
           aria-label={label}
         />
         <span className="px-1 text-sm text-muted-foreground">{unit}</span>
@@ -130,7 +147,7 @@ export function PreciseControl({
             key={by}
             variant="outline"
             size="sm"
-            className="min-w-11 font-mono aria-[current=step]:ring-2 aria-[current=step]:ring-primary"
+            className="h-9 min-w-10 px-1.5 font-mono aria-[current=step]:ring-2 aria-[current=step]:ring-primary"
             disabled={disabled || value >= max}
             aria-current={cue === by ? "step" : undefined}
             aria-label={t("lab.precise.by", { by: withUnit(fmt(by)) })}
@@ -140,14 +157,22 @@ export function PreciseControl({
           </Button>
         ))}
       </div>
-      {/* On a wide screen the keys are shown while the control is in use, so the bench stays in
-          view. */}
-      <span
-        id={`${id}-hint`}
-        // Hidden until the control is focused, but always taking its space: when focus leaves, nothing
-        // below it moves, so a click that blurred the box lands where it was aimed.
-        className="max-w-xs text-xs text-muted-foreground md:invisible md:group-focus-within:visible"
-      >
+      <input
+        type="range"
+        aria-label={t("lab.precise.slider", { label })}
+        min={min}
+        max={max}
+        step={leastCount}
+        disabled={disabled}
+        value={sliding ?? value}
+        onChange={(e) => slide(Number(e.target.value))}
+        onPointerUp={settle}
+        onKeyUp={settle}
+        onBlur={settle}
+        className="h-6 w-full cursor-pointer accent-[var(--pa-accent)] focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-50"
+      />
+      {/* For a screen reader; everyone else sees the buttons and the slider. */}
+      <span id={`${id}-hint`} className="sr-only">
         {t("lab.precise.hint", {
           fine: withUnit(fine),
           coarse: withUnit(coarse),

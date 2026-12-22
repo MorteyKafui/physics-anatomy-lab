@@ -4,6 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { BUILD_ORDER, LAB, pastIntro, put } from "./walk";
+import { closeWindow, openSettings, settings } from "./room";
 
 test.describe.configure({ timeout: 90_000 });
 
@@ -44,15 +45,17 @@ test("the exam starts with the question and the guide's split of the hour, and r
   await expect(clock(page)).toContainText(/Time left\s*60:00/);
   await expect(clock(page)).toContainText("Reading the question");
   await expect(clock(page)).toContainText("Coach off");
-  // The coach is off: no help level to choose, and no tab with the working or the model
-  // precautions, which are marked.
-  await expect(page.getByLabel("Help level")).toHaveCount(0);
-  const coach = page.getByRole("complementary", { name: "Coach" });
-  await expect(coach.getByRole("tab")).toHaveText(["Instructions"]);
   // 18 min 48 s in, the guide expects performing, with 11 min 12 s of it left.
   await page.clock.fastForward((18 * 60 + 48) * 1000);
   await expect(clock(page)).toContainText(/Time left\s*41:12/);
   await expect(clock(page)).toContainText("Performing · 11:12 left in this part");
+  // The coach is off: no help level to choose, and no tab with the working or the model
+  // precautions, which are marked.
+  await openSettings(page);
+  await expect(settings(page).getByRole("radio")).toHaveCount(0);
+  await closeWindow(page);
+  const coach = page.getByRole("complementary", { name: "Coach" });
+  await expect(coach.getByRole("tab")).toHaveText(["Instructions"]);
 });
 
 test("handing in early asks first, then marks the script and offers follow-up questions", async ({

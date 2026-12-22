@@ -201,5 +201,5 @@ test("the lab header keeps the Snapshot button on one row at desktop width", asy
   await page.goto(LAB);
   const top = async (name: string) => (await page.getByRole("button", { name }).boundingBox())!.y;
   // A second row would push the bench and the graph sheet down.
-  expect(Math.abs((await top("Take a snapshot")) - (await top("Sound")))).toBeLessThan(4);
+  expect(Math.abs((await top("Take a snapshot")) - (await top("Hide the guide")))).toBeLessThan(4);
 });

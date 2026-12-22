@@ -4,6 +4,7 @@ import { WEB } from "../playwright.config";
 import { finish } from "./finish";
 import { pickApparatus, skipDrill } from "./mixtures-walk";
 import { serious } from "./ohms-walk";
+import { setHelp, setSwitch } from "./room";
 
 /*
  * The method of mixtures: the approved board "The method of mixtures: reading the
@@ -181,7 +182,7 @@ async function cylinderTo(page: Page, from: number, to: number) {
 /** Through Measure at Auto, with a careful reading at each volume, then the table filled in. */
 async function measureAll(page: Page, volumes: number[]) {
   await toBuild(page);
-  await page.getByLabel("Help level").selectOption("auto");
+  await setHelp(page, "Auto");
   await fill(page);
   await page.getByRole("button", { name: "Put the lid on" }).first().click();
   await page.getByRole("button", { name: "Finish building" }).click();
@@ -285,7 +286,7 @@ test("with the uncertainty layer on, the table, graph, W and the report carry un
   test.setTimeout(180_000);
   // The switch is remembered on the device, so it is turned on before the walk begins.
   await page.goto(MIXTURES);
-  await page.getByRole("switch", { name: "Uncertainties" }).click();
+  await setSwitch(page, "Uncertainties");
   await measureAll(page, [40, 50, 60, 70]);
 
   // V on the cylinder, ± half its 1 cm³; T the rise between two readings, ± 0.05 °C each.

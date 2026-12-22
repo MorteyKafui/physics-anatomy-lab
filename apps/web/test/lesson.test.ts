@@ -52,11 +52,9 @@ describe.each(inLab)("%s's lesson details", (practical) => {
     }
   });
 
-  test("its lab shows them, and records what is open as each step is finished", () => {
+  test("its lab records what is open as each step is finished", () => {
     const file = practical === "simple-pendulum" ? "lab-screen.tsx" : `${practical}/screen.tsx`;
     const screen = readFileSync(join(LAB, file), "utf8");
-    expect(screen).toMatch(/@pa\/experiments\/lesson-/);
-    expect(screen).toMatch(/lesson=\{\w+_LESSON\}/);
     expect(screen).toMatch(/dispatch\(\{ type: "complete-step" \}, \[\s*lessonStep\(/);
   });
 });

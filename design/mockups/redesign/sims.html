@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>New simulations: design board</title>
+<meta name="claude:search" content="A working design board for physics simulations of sound: a resonance tube with a magnified view inside, a sound meter and ruler to drag, a graph that fills as you play, plus a vibrating string and a singing flask. Dark screen, realistic apparatus.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="figures.css">
+<link rel="stylesheet" href="base.css">
+<style>
+html,body{height:100%}
+body{overflow:hidden}
+#app{height:100dvh;display:grid;grid-template:56px minmax(0,1fr) 210px/64px minmax(0,1fr) 340px;grid-template-areas:"rail top top" "rail stage side" "rail graph side"}
+nav.rail{grid-area:rail;background:var(--ink0);border-right:1px solid var(--rule);display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0}
+nav.rail a{width:44px;height:44px;display:grid;place-items:center;color:var(--dim)}
+nav.rail a:hover,nav.rail .on{background:var(--ink4);color:var(--text)}
+nav.rail .logo{height:50px;color:var(--text);margin-bottom:8px}
+header.top{grid-area:top;display:flex;border-bottom:1px solid var(--rule);background:var(--ink2);overflow-x:auto;scrollbar-width:none}
+header .sp{flex:1}
+header .t{display:grid;place-items:center;padding:0 16px;color:var(--soft)}
+#stage{grid-area:stage;position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);background:radial-gradient(ellipse at 30% 45%,#12302d,var(--ink) 72%);overflow:hidden}
+#stage.one{grid-template-columns:minmax(0,1fr)}
+#stage.one #inside{display:none}
+#bench{display:grid;place-items:center;padding:10px;min-height:0}
+
+#inside{position:relative;border-left:1px solid #1f3f3b;min-height:0}
+#inside canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:ns-resize}
+.tray{position:absolute;left:14px;bottom:14px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
+.tray button{min-height:42px;padding:0 13px;display:flex;gap:8px;align-items:center;border:1px solid var(--rule2);background:#111110e6;font-size:14px;font-weight:500}
+.tray button:hover{background:var(--ink4)}
+.tray [aria-pressed=true],.tray [aria-pressed=true]:hover{background:var(--waves);color:var(--ink);border-color:var(--waves)}
+#side{grid-area:side;background:var(--ink2);border-left:1px solid var(--rule);overflow:auto;padding:22px 20px;display:grid;gap:20px;align-content:start;scrollbar-width:thin;scrollbar-color:#444 transparent}
+#side h1{font-size:26px}
+#side p{color:var(--soft)}
+.big{font:500 46px/1 var(--num);letter-spacing:-.05em;color:var(--text)!important}
+.big small{font-size:16px;letter-spacing:0;color:var(--dim)}
+.f{display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.f output{font:500 18px var(--num)}
+.f input{grid-column:1/-1;accent-color:var(--waves)}
+#side .nf{--hue:var(--waves)}#side .chips{margin-top:-8px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.seg button{border:1px solid var(--rule2);margin-left:-1px;min-height:42px;background:none;font-size:14px;padding:0 4px}
+.seg button:hover{background:var(--ink4)}
+.seg [aria-pressed=true],.seg [aria-pressed=true]:hover{background:var(--text);color:var(--ink)}
+.try{border:1px solid #245450;background:#0b2320;padding:14px 16px;display:grid;gap:8px}
+.try b{font-weight:600}
+.try.done{border-color:#3d6a32;background:#14230f}
+#graph{grid-area:graph;border-top:1px solid var(--rule);background:var(--ink2);position:relative;min-height:0}
+#graph svg{width:100%;height:100%;display:block}
+#stage:not(.one) .tray{left:calc(46.5% + 14px)}
+@media(max-width:860px){
+body{overflow:auto}html,body{height:auto}
+#app{height:auto;grid-template:52px 62vh auto 190px 54px/minmax(0,1fr);grid-template-areas:"top" "stage" "side" "graph" "rail"}
+nav.rail{flex-direction:row;justify-content:space-around;border:0;padding:0}nav.rail .logo{margin:0;height:44px}
+#side{border:0}#stage{grid-template-columns:minmax(0,.48fr) minmax(0,1fr)}
+#stage .tray,#stage:not(.one) .tray{left:6px;right:6px;bottom:6px}.tray button{padding:0 9px;font-size:13px}.tray svg{display:none}
+header .t{display:none}
+}
+</style>
+</head>
+<body data-theme="lab">
+<div id="app">
+  <nav class="rail" aria-label="Main"><a class="logo" href="home.html" data-tip="Home|Back to the Physics Anatomy homepage" aria-label="Physics Anatomy home"></a><a href="lab.html" data-ic="flask" data-tip="Experiments|Go to the lab" aria-label="Experiments"></a><a class="on" href="sims.html" data-ic="wave" data-tip="Simulations|You are here" aria-label="Simulations"></a></nav>
+  <header class="top"><button id="switch" aria-expanded="false" data-tip="Change simulation|Opens the shelf of every simulation"><span></span></button><span class="sp"></span><span class="t">Nothing here is marked</span></header>
+  <main id="stage"><div id="bench"></div><div id="inside"><canvas tabindex="0" role="slider" aria-label="Sound meter: up and down arrows move it along the tube" aria-valuemin="0" aria-valuemax="100" aria-valuenow="5"></canvas></div><div class="tray" role="group" aria-label="Tools"></div></main>
+  <aside id="side"></aside>
+  <div id="graph"></div>
+</div>
+<dialog id="shelf" aria-labelledby="shh"><header><h2 id="shh">Choose a simulation</h2><button class="close" data-ic="x" aria-label="Close"></button></header><div class="grid"></div></dialog>
+<script src="figures.js"></script>
+<script src="art.js"></script>
+<script src="shared.js"></script>
+<script>
+{
+  $(".logo").innerHTML = LOGO;
+  const SU = FIG.S.SONOMETER_SETUP, FORKS = PHYS.TUNING_FORKS;
+  const S = { id: "tube", l: 0.13, fork: 512, temp: 28, load: 2.5, len: 0.39, hz: 150, water: 100, rate: 0.001, meter: true, ruler: false, two: false, probe: 0.05, r: [0.02, 0.14], keep: [], found: new Set(), t: 0 };
+  const tube = () => FIG.tubeAt(S.temp);
+  const wireV = (load) => PHYS.waveSpeed(PHYS.tensionFromLoad(load, SU.g, SU.pulleyLoss), LIVE.string.mu);
+  const f1 = (load = S.load, len = S.len) => PHYS.harmonicFrequency(1, len, wireV(load));
+  const loud = (l) => PHYS.loudness(tube(), l, S.fork);
+  const flask = (hz = S.hz) => FLASKMODEL.readingsOf({ water: S.water, frequency: hz, temperature: 28 });
+  let fig;
+  const SIM = {
+    tube: {
+      title: "Where does the tube boom?", why: "The fork sends sound down the tube, the water sends it back. At some lengths the two add up and the whole column rings.",
+      ctl: [{ k: "l", label: "Air above the water", unit: "cm", min: 8, max: 90, step: 0.1, fine: 0.1, coarse: 1, places: 1, by: 100 }, { k: "fork", label: "Note of the fork", unit: "Hz", min: 200, max: 600, step: 0.1, fine: 1, coarse: 10, places: 1, set: FORKS }, { k: "temp", label: "Temperature", unit: "°C", min: 10, max: 40, step: 1, fine: 1, coarse: 5 }],
+      // The drawing has the eight school forks: for any other note it shows the nearest one.
+      props: () => ({ airColumn: S.l, fork: FORKS.reduce((a, b) => (Math.abs(b - S.fork) < Math.abs(a - S.fork) ? b : a)), temperatureC: S.temp }),
+      read: () => [(loud(S.l) * 100).toFixed(0), "% of its loudest"],
+      tries: [["one", "Find the first boom", () => loud(S.l) > 0.97 && S.l < 0.25], ["two", "Find the second boom, further down", () => loud(S.l) > 0.97 && S.l > 0.4 && S.l < 0.6], ["three", "Now measure between the two with the ruler. That gap is half a wavelength", () => S.ruler && Math.abs(Math.abs(S.r[1] - S.r[0]) - PHYS.speedOfSound(S.temp) / S.fork / 2) < 0.012]],
+      graph: { x: [8, 90], xl: "Air above the water / cm", yl: "Loudness", f: (x) => loud(x / 100), now: () => S.l * 100 },
+    },
+    string: {
+      title: "What sets a string's note?", why: "Pull the wire tighter and its waves run faster, so it shakes more often. Make it shorter and they have less far to go.",
+      ctl: [{ k: "load", label: "Mass on the hanger", unit: "kg", min: 1, max: 5, step: 0.1, fine: 0.1, coarse: 1, places: 1 }, { k: "len", label: "Length between the bridges", unit: "cm", min: 20, max: 70, step: 0.1, fine: 0.1, coarse: 1, places: 1, by: 100 }],
+      props: () => ({ load: S.load, length: S.len }),
+      read: () => [f1().toFixed(0), "Hz"],
+      tries: [["s1", "Make the wire sound the same note as the 256 Hz fork", () => Math.abs(f1() - 256) < 4], ["s2", "Halve the length and watch the note double", () => S.len <= 0.21]],
+      graph: { x: [20, 70], xl: "Length / cm", yl: "Note / Hz", top: 420, f: (x) => f1(S.load, x / 100) / 420, now: () => S.len * 100 },
+    },
+    flask: {
+      title: "Why does a bottle hum?", why: "The plug of air in the neck bounces on the air inside, like a weight on a spring. At one note it bounces most.",
+      ctl: [{ k: "hz", label: "Note from the loudspeaker", unit: "Hz", min: 100, max: 300, step: 0.5, fine: 1, coarse: 10, places: 1 }, { k: "water", label: "Water in the flask", unit: "cm³", min: 0, max: 200, step: 5, fine: 5, coarse: 50 }],
+      props: () => ({ frequency: S.hz, water: S.water }),
+      read: () => [(flask().loudness * 100).toFixed(0), "% of its loudest"],
+      tries: [["f1", "Move the note until the flask sings", () => flask().side === 0], ["f2", "Fill it to 150 cm³ or more, then find the new note", () => flask().side === 0 && S.water >= 150]],
+      graph: { x: [100, 300], xl: "Note / Hz", yl: "Loudness", ticks: [100, 150, 200, 250, 300], f: (x) => flask(x).loudness, now: () => S.hz },
+    },
+  };
+  const shelf = makeShelf({ list: SIMS, word: "simulation", open: (id) => { location.hash = id; open(id); }, state: (id) => (id === S.id ? "You are here" : "") });
+  $("#switch").insertAdjacentHTML("beforeend", ic("down"));
+  $("#switch").onclick = () => shelf();
+  // The apparatus is always as big as its stage allows, and never cut off.
+  function fit() {
+    const st = $("#bench .iso-stage"), v = $("#bench svg")?.viewBox.baseVal;
+    if (!st || !v) return;
+    const W = $("#bench").clientWidth - 28, H = $("#bench").clientHeight - 24, w = Math.min(W, (H * v.width) / v.height);
+    st.style.cssText = `width:${w}px!important;height:${(w * v.height) / v.width}px;max-width:none;max-height:none`;
+  }
+  new ResizeObserver(fit).observe($("#bench"));
+  function open(id) {
+    S.id = id;
+    const host = document.createElement("div");
+    host.className = "iso"; host.style.cssText = "height:100%;width:100%;display:grid;place-items:center;min-height:0";
+    $("#bench").replaceChildren(host);
+    fig = FIG[id](host, { ...LIVE[id], ...SIM[id].props(), onAirColumn: (l) => { S.l = l; change(); }, onStrike: ring, onFrequency: (h) => { S.hz = h; change(); }, onWater: (w) => { S.water = w; change(); }, onLength: (l) => { S.len = l; change(); } });
+    $("#stage").classList.toggle("one", id !== "tube");
+    const me = SIMS.find((x) => x.id === id); $("#switch span").textContent = me.name; $("#switch").style.setProperty("--c", me.colour);
+    requestAnimationFrame(fit);
+    side(); tray(); graph();
+  }
+  function side() {
+    const m = SIM[S.id], [n, u] = m.read();
+    $("#side").innerHTML = `<h1>${m.title}</h1><p>${m.why}</p><p class="big"><span id="n">${n}</span><small> ${u}</small></p>
+      <button class="btn go" data-act="ring">${S.id === "string" ? "Pluck the wire" : S.id === "tube" ? "Strike the fork" : "Play the note"}</button>
+      ${m.ctl.map((o) => numHtml({ ...o, v: +(S[o.k] * (o.by ?? 1)).toFixed(o.places ?? 0) }) + (o.set ? `<div class="chips" role="group" aria-label="The school set of forks">${o.set.map((v) => `<button data-fork="${v}" aria-pressed="${v === S.fork}">${v}</button>`).join("")}</div>` : "")).join("")}
+      <div class="seg" role="group" aria-label="Speed of time">${[[1, "Real time"], [0.01, "100 × slower"], [0.001, "1000 × slower"]].map(([r, t]) => `<button data-rate="${r}" aria-pressed="${S.rate === r}">${t}</button>`).join("")}</div>
+      <div class="try"></div>`;
+    tries();
+  }
+  function tries() {
+    const m = SIM[S.id];
+    for (const [k, , ok] of m.tries) { if (S.found.has(k)) continue; if (ok()) S.found.add(k); break; }
+    const next = m.tries.find(([k]) => !S.found.has(k)), b = $(".try");
+    b.classList.toggle("done", !next);
+    b.innerHTML = next ? `<b>Try this</b><span>${next[1]}</span>` : `<b>You found them all</b><span>${S.id === "tube" ? `Half a wavelength times two times ${S.fork} gives the speed of sound: ${PHYS.speedOfSound(S.temp).toFixed(0)} m/s.` : "Change anything and see what else it does."}</span>`;
+  }
+  function change() {
+    const m = SIM[S.id];
+    fig.set(m.props()); $("#n").textContent = m.read()[0];
+    for (const o of m.ctl) setNum(o.k, +(S[o.k] * (o.by ?? 1)).toFixed(o.places ?? 0));
+    $$("[data-fork]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.fork === S.fork));
+    tries(); graph();
+  }
+  const TOOLS = [["meter", "meter", "Sound meter", "Drag it down the tube to hear where the air is squeezed most"], ["ruler", "ruler", "Ruler", "Drag either end to measure between two places"], ["two", "layers", "Two waves", "Shows the sound going down and coming back up, and what they add to"], ["keep", "table", "Record this", "Drops a point on the graph below"]];
+  function tray() { $(".tray").innerHTML = TOOLS.filter(([k]) => S.id === "tube" || (k === "keep" && SIM[S.id].graph)).map(([k, i, n, w]) => `<button data-tool="${k}" data-tip="${n}|${w}" ${k === "keep" ? "" : `aria-pressed="${S[k]}"`}>${ic(i)}${n}</button>`).join(""); }
+  // ---------- graph: always on screen ----------
+  function graph() {
+    const G = SIM[S.id].graph, el = $("#graph"), W = el.clientWidth, H = el.clientHeight;
+    const L = 64, R = 24, T = 18, B = 40, x = (v) => L + ((v - G.x[0]) / (G.x[1] - G.x[0])) * (W - L - R), y = (v) => H - B - v * (H - T - B);
+    let d = "";
+    for (let i = 0; i <= 260; i++) { const v = G.x[0] + ((G.x[1] - G.x[0]) * i) / 260; d += `${i ? "L" : "M"}${x(v).toFixed(1)} ${y(Math.min(1.05, G.f(v))).toFixed(1)}`; }
+    const ticks = G.ticks ?? [10, 20, 30, 40, 50, 60, 70, 80, 90].filter((v) => v >= G.x[0] && v <= G.x[1]);
+    el.innerHTML = `<svg role="img" aria-label="${G.yl} against ${G.xl}">${ticks.map((v) => `<path d="M${x(v)} ${T}V${H - B}" stroke="#2a2928"/><text x="${x(v)}" y="${H - B + 17}" fill="#a3a19b" font-size="13" text-anchor="middle">${v}</text>`).join("")}<path d="M${L} ${H - B}H${W - R}" stroke="#5a5853"/><path d="${d}" fill="none" stroke="#2ec4b6" stroke-width="2" opacity="${S.keep.filter((k) => k[0] === S.id).length ? 1 : 0.4}"/>
+      ${S.keep.filter((k) => k[0] === S.id).map(([, a, b]) => `<circle cx="${x(a)}" cy="${y(b)}" r="5" fill="#f2f0ea"/>`).join("")}<path d="M${x(G.now())} ${T}V${H - B}" stroke="#f0482a" stroke-width="1.5"/><circle cx="${x(G.now())}" cy="${y(G.f(G.now()))}" r="7" fill="#f0482a"/>
+      <text x="${W - R}" y="${H - 6}" fill="#c9c6bf" font-size="13" text-anchor="end">${G.xl}</text><text x="14" y="${T + 10}" fill="#c9c6bf" font-size="13">${G.yl.split(" / ")[0]}</text></svg>`;
+  }
+  new ResizeObserver(graph).observe($("#graph"));
+  // ---------- inside the tube ----------
+  const cv = $("canvas"), c = cv.getContext("2d"), DEPTH = 1;
+  let geo = {};
+  const dots = Array.from({ length: 1500 }, () => [Math.random(), Math.random()]);
+  function inside() {
+    const dpr = Math.min(2, devicePixelRatio), W = cv.clientWidth, H = cv.clientHeight;
+    if (!W) return;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const top = 62, bot = H - 74, s = (bot - top) / DEPTH, slim = W < 420, w = Math.min(190, W * 0.34), x0 = slim ? 58 : W * 0.42 - w / 2, y = (d) => top + d * s, t = tube();
+    geo = { top, s, x0 };
+    const e = PHYS.endCorrection(t), ph = 2 * Math.PI * S.fork * S.t, A = PHYS.airAt;
+    // glass
+    const gl = c.createLinearGradient(x0 - 9, 0, x0 + w + 9, 0);
+    gl.addColorStop(0, "#cfeeea"); gl.addColorStop(0.05, "#8fb8b34d"); gl.addColorStop(0.12, "#ffffff14"); gl.addColorStop(0.9, "#ffffff08"); gl.addColorStop(0.97, "#8fb8b34d"); gl.addColorStop(1, "#cfeeea");
+    c.fillStyle = "#0a1614"; c.fillRect(x0, top, w, bot - top);
+    // squeezed air glows: pressure at each depth, from the model
+    for (let d = 0; d < S.l; d += 0.01) { const p = A(t, S.l, S.fork, d, ph)?.pressure ?? 0; c.fillStyle = p > 0 ? `rgba(255,122,61,${(p * 0.5).toFixed(3)})` : `rgba(59,130,246,${(-p * 0.5).toFixed(3)})`; c.fillRect(x0, y(d), w, s * 0.01 + 1); }
+    c.fillStyle = "#e9fffb";
+    for (const [a, b] of dots) { const d = b * (S.l + e) - e; const m = A(t, S.l, S.fork, d, ph); if (!m) continue; const q = y(d) - m.displacement * 15; if (q < y(S.l) - 1) c.fillRect(x0 + 4 + a * (w - 8), q, 1.8, 1.8); }
+    // water
+    const wg = c.createLinearGradient(0, y(S.l), 0, bot); wg.addColorStop(0, "#5fb0dc"); wg.addColorStop(1, "#2a6a94");
+    c.fillStyle = wg; c.fillRect(x0, y(S.l), w, bot - y(S.l));
+    c.fillStyle = "#c4e9fb"; c.beginPath(); c.ellipse(x0 + w / 2, y(S.l), w / 2, 6, 0, 0, 7); c.fill();
+    c.fillStyle = gl; c.fillRect(x0 - 9, top, w + 18, bot - top);
+    c.font = "500 14px Geist,sans-serif"; c.fillStyle = "#f2f0ea"; c.fillText("Inside the tube, magnified", 18, 30);
+    // the two waves and their sum
+    if (S.two) {
+      const k = (2 * Math.PI) / PHYS.wavelength(t, S.fork), a = loud(S.l) * w * 0.22, mid = x0 + w / 2;
+      for (const [col, f, wd] of [["#ffd48a", (x) => Math.sin(k * x + ph), 2], ["#cfc6ff", (x) => Math.sin(k * x - ph), 2], ["#ffffff", (x) => 2 * Math.sin(k * x) * Math.cos(ph), 3.5]]) { c.strokeStyle = col; c.lineWidth = wd; c.beginPath(); for (let d = -e; d <= S.l; d += 0.004) c.lineTo(mid + f(S.l - d) * a, y(d)); c.stroke(); }
+      const kx = x0 + w + (slim ? 14 : 26); [["#ffd48a", slim ? "Down" : "Going down"], ["#cfc6ff", slim ? "Back" : "Coming back"], ["#ffffff", slim ? "Sum" : "Both together"]].forEach(([col, n], i) => { c.fillStyle = col; c.fillRect(kx, bot - 62 + i * 22, 16, 3); c.fillText(n, kx + 24, bot - 56 + i * 22); });
+    }
+    // sound meter: the size of the pressure swing where it stands
+    if (S.meter) {
+      const d = Math.min(S.probe, S.l - 0.005), v = Math.abs(A(t, S.l, S.fork, d, 0)?.pressure ?? 0), px = x0 + w * 0.62;
+      c.strokeStyle = "#d9d6cd"; c.lineWidth = 4; c.beginPath(); c.moveTo(px, y(d)); c.lineTo(px, top - 22); c.lineTo(x0 + w + 40, top - 22); c.lineTo(x0 + w + 40, top + 4); c.stroke();
+      c.fillStyle = "#111"; c.strokeStyle = "#f2f0ea"; c.lineWidth = 2; c.beginPath(); c.arc(px, y(d), 9, 0, 7); c.fill(); c.stroke();
+      const mx = x0 + w + (slim ? 14 : 22), mw = Math.min(132, W - mx - 8); c.fillStyle = "#1e1d1d"; c.strokeStyle = "#5a5853"; c.fillRect(mx, top + 4, mw, 84); c.strokeRect(mx, top + 4, mw, 84);
+      c.fillStyle = "#0a0a0a"; c.fillRect(mx + 10, top + 14, mw - 20, 40); c.fillStyle = "#8fd18a"; c.font = "500 27px 'Geist Mono',monospace"; c.fillText((v * 100).toFixed(0) + "%", mx + 18, top + 44);
+      c.font = "13px Geist,sans-serif"; c.fillStyle = "#c9c6bf"; c.fillText("squeeze, here", mx + 12, top + 75);
+    }
+    if (S.ruler) {
+      const [a, b] = S.r, rx = x0 - 46; c.fillStyle = "#e7c98a"; c.fillRect(rx, y(Math.min(a, b)), 26, Math.abs(b - a) * s); c.strokeStyle = "#3a2c12"; c.lineWidth = 1; c.beginPath();
+      for (let i = 0; i <= Math.abs(b - a) * 100; i++) { const q = y(Math.min(a, b) + i / 100); c.moveTo(rx + 26, q); c.lineTo(rx + (i % 10 ? 17 : 7), q); } c.stroke();
+      c.fillStyle = "#f0482a"; for (const v of S.r) c.fillRect(rx - 8, y(v) - 3, 42, 6);
+      c.fillStyle = "#f2f0ea"; c.font = `500 ${slim ? 12 : 18}px 'Geist Mono',monospace`; c.textAlign = slim ? "left" : "right"; c.fillText((Math.abs(b - a) * 100).toFixed(1) + " cm", slim ? 2 : rx - 14, slim ? y(Math.max(a, b)) + 20 : y((a + b) / 2) + 6); c.textAlign = "left";
+    }
+  }
+  let grab = null;
+  const depth = (ev) => Math.max(0, Math.min(1, (ev.clientY - cv.getBoundingClientRect().top - geo.top) / geo.s));
+  cv.onpointerdown = (ev) => { const d = depth(ev), left = ev.offsetX < geo.x0; grab = S.ruler && (left || !S.meter) ? (Math.abs(d - S.r[0]) < Math.abs(d - S.r[1]) ? 0 : 1) : "p"; cv.setPointerCapture(ev.pointerId); cv.onpointermove(ev); };
+  cv.onpointermove = (ev) => { if (grab === null) return; const d = depth(ev); if (grab === "p") S.probe = d; else { S.r[grab] = d; tries(); } };
+  cv.onpointerup = () => (grab = null);
+  cv.onkeydown = (ev) => { const d = { ArrowUp: -0.01, ArrowDown: 0.01 }[ev.key]; if (d) { S.probe = Math.max(0, Math.min(1, S.probe + d)); cv.setAttribute("aria-valuenow", Math.round(S.probe * 100)); ev.preventDefault(); } };
+  // ---------- sound, only when asked ----------
+  let ac;
+  function ring() {
+    fig.set(S.id === "string" ? { plucks: fig.props.plucks + 1 } : { strikes: (fig.props.strikes ?? 0) + 1 });
+    try {
+      ac ??= new AudioContext();
+      const o = ac.createOscillator(), g = ac.createGain(), hz = S.id === "tube" ? S.fork : S.id === "string" ? f1() : S.hz, v = S.id === "tube" ? 0.02 + 0.22 * loud(S.l) : 0.15;
+      o.type = S.id === "string" ? "triangle" : "sine"; o.frequency.value = hz; g.gain.setValueAtTime(v, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.0005, ac.currentTime + 3); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 3);
+    } catch { /* no sound here: the picture still answers */ }
+  }
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return; const d = b.dataset;
+    if (d.fork) { S.fork = +d.fork; change(); }
+    if (d.rate) { S.rate = +d.rate; fig.set({ rate: S.rate }); $$("[data-rate]").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
+    if (d.act) ring();
+    if (d.tool === "keep") { const G = SIM[S.id].graph; S.keep.push([S.id, G.now(), G.f(G.now())]); graph(); }
+    else if (d.tool) { S[d.tool] = !S[d.tool]; tray(); tries(); }
+  });
+  onNum($("#side"), (k, v) => { const o = SIM[S.id].ctl.find((c) => c.k === k); S[k] = +(v / (o.by ?? 1)).toFixed(6); change(); });
+  let last = performance.now();
+  const tick = (n) => { S.t += Math.min(0.1, (n - last) / 1000) * (calm ? 0 : Math.min(S.rate, 0.004)); last = n; if (S.id === "tube") inside(); requestAnimationFrame(tick); };
+  const h = location.hash.slice(1);
+  open(SIM[h] ? h : "tube");
+  if (h === "shelf") shelf();
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

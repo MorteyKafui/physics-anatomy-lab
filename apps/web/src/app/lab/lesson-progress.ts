@@ -7,7 +7,7 @@ import {
   type NewEvent,
   type Step,
 } from "@pa/engine";
-import { lessonDeviceKey, type Lesson, type LessonGoal } from "@pa/experiments/lesson";
+import type { Lesson, LessonGoal } from "@pa/experiments/lesson";
 
 import { coachHistory } from "./coach-history";
 
@@ -129,15 +129,3 @@ export function lessonProgress(
 }
 
 export const ticked = (s: GoalState) => s === "done" || s === "put-right";
-
-/** Keeps the steps whose goals ticked in this browser, for the experiment page. */
-export function saveDeviceTicks(experimentId: string, progress: readonly GoalProgress[]) {
-  try {
-    window.localStorage.setItem(
-      lessonDeviceKey(experimentId),
-      JSON.stringify(progress.filter((p) => ticked(p.state)).map((p) => p.goal.step)),
-    );
-  } catch {
-    // Private mode: the page shows the goals without ticks.
-  }
-}

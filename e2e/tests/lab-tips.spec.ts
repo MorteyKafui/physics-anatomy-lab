@@ -2,7 +2,6 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
 import { serious } from "./ohms-walk";
-import { pastIntro } from "./walk";
 
 /**
  * The lab's icon buttons say what they are and do (the redesign plan's tips), in every experiment:
@@ -20,8 +19,10 @@ const EXPERIMENTS = [
 
 const tip = (page: Page) => page.locator("[data-tip]");
 
+/** The lab with its bench on the stage: Predict is the first step that shows it. */
 async function openLab(page: Page, id: string) {
   await page.goto(`${WEB}/lab/${id}`);
+  await page.getByRole("button", { name: "Continue to Predict" }).click();
   await expect(page.getByRole("toolbar", { name: "Playback" })).toBeVisible();
 }
 
@@ -50,14 +51,17 @@ test.describe("tips", () => {
   });
 
   for (const id of EXPERIMENTS)
-    test(`${id}: every icon in the rail and the toolbar says what it does`, async ({ page }) => {
+    test(`${id}: every icon in the rail, the bar and the dock says what it does`, async ({
+      page,
+    }) => {
       await openLab(page, id);
       const buttons = page
         .getByRole("navigation", { name: "App" })
         .locator("a, button")
-        .or(page.getByRole("toolbar", { name: "Playback" }).locator("button:enabled"));
+        .or(page.getByRole("toolbar", { name: "Playback" }).locator("button"))
+        .or(page.locator('[data-tour="camera"], a[aria-label="Exam mode"]'));
       const n = await buttons.count();
-      expect(n).toBeGreaterThanOrEqual(6);
+      expect(n).toBeGreaterThanOrEqual(11);
       for (let i = 0; i < n; i++) {
         const button = buttons.nth(i);
         const name = (await button.getAttribute("aria-label"))!;
@@ -65,7 +69,7 @@ test.describe("tips", () => {
         // Its name first, then a line on what it does.
         await expect(tip(page)).toContainText(name);
         await expect(tip(page).locator("> span")).toHaveCount(2);
-        await page.mouse.move(700, 5);
+        await page.mouse.move(400, 700);
         await expect(tip(page)).toHaveCount(0);
       }
     });
@@ -100,18 +104,16 @@ test("the logo in the rail goes home, and stands in for the Home icon", async ({
   await expect(page).toHaveURL(`${WEB}/`);
 });
 
-test("Keys can be read while it is on and the pointer is over it", async ({ page }, info) => {
-  test.skip(info.project.name === "phone", "The keys are for a wide screen");
+test("a tool that is on can be read with the pointer over it", async ({ page }, info) => {
+  test.skip(info.project.name === "phone", "There is no pointer on a phone");
   await openLab(page, "simple-pendulum");
-  await pastIntro(page);
-  const keys = page.getByRole("button", { name: "Keys", exact: true });
-  await keys.click();
-  await expect(keys).toHaveAttribute("aria-expanded", "true");
-  // The keys open under the bench and move the button: point at it again where it is now.
-  await page.mouse.move(5, 5);
-  await expect(async () => {
-    await keys.hover();
-    expect(await keys.evaluate((el) => el.matches(":hover"))).toBe(true);
-  }).toPass();
-  expect(await contrast(keys)).toBeGreaterThanOrEqual(4.5);
+  const labels = page.getByRole("button", { name: "Labels", exact: true });
+  await labels.click();
+  await expect(labels).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("figure", { name: "Key" })).toContainText("Split cork");
+  await labels.hover();
+  // Once its colours have settled.
+  await expect.poll(() => contrast(labels), { intervals: [400, 200] }).toBeGreaterThanOrEqual(4.5);
+  await page.waitForTimeout(300);
+  expect(await contrast(labels)).toBeGreaterThanOrEqual(4.5);
 });

@@ -61,8 +61,6 @@ import {
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { WATER_LIVE } from "@pa/experiments/live-tiles-water";
-import { WATER_LESSON } from "@pa/experiments/lesson-water";
-import { WATER_FRAMES } from "@pa/experiments/step-frames-water";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The mixtures copy is kept apart from the shared messages.
 import "@pa/i18n/method-of-mixtures";
@@ -73,6 +71,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { LabelsButton } from "../bench-tools";
+import { Stage } from "../stage";
 import { graphColumnsFor, graphView, headingFor, useGraph } from "../graph-sheet";
 import { countTries, offersFix } from "../coach-tries";
 import {
@@ -251,7 +250,7 @@ export function MethodOfMixturesScreen() {
   }, [bench, poured, second]);
   const peak = useMemo(() => (bench && poured ? mixturesPeak(bench) : undefined), [bench, poured]);
 
-  const [labels, setLabels] = useState(true);
+  const [labels, setLabels] = useState(false);
   // Done or skipped once on this device, the drill is not offered again (as in the pendulum).
   const [drillDone, markDrillDone] = useDeviceFlag("drill:lab:method-of-mixtures");
   const [tries, setTries] = useState<Record<string, number>>({});
@@ -696,6 +695,7 @@ export function MethodOfMixturesScreen() {
     hot: poured ? 0 : Math.round(bench.hot ?? 0),
     reading: deg(shown),
   });
+  // What the bench shows now: the stage's name, and the line over the instruments.
   const figTitle = !poured
     ? `${P}.fig.setup`
     : bench.stirring
@@ -729,7 +729,7 @@ export function MethodOfMixturesScreen() {
   const cylinderCard = (
     <div
       data-tour="cylinder"
-      className="flex min-w-0 flex-[1_1_300px] flex-col gap-3 border border-border bg-surface p-3.5"
+      className="flex min-w-0 w-full flex-col gap-3 border border-border bg-surface p-3.5"
     >
       <span className="flex justify-between text-sm text-muted-foreground">
         {t(`${P}.cylinder.title`)}
@@ -780,7 +780,7 @@ export function MethodOfMixturesScreen() {
   );
 
   const thermometerCard = (
-    <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-2.5 border border-border bg-surface p-3.5">
+    <div className="flex min-w-0 w-full flex-col gap-2.5 border border-border bg-surface p-3.5">
       <div className="flex items-baseline justify-between">
         <span className="text-sm text-muted-foreground">{t(`${P}.measure.thermometer`)}</span>
         <span className="font-mono text-[28px] leading-none">{deg(shown)} °C</span>
@@ -1045,44 +1045,62 @@ export function MethodOfMixturesScreen() {
       />
     </section>
   ) : (
-    <section
-      aria-label={t("experiments.mixtures.figure")}
-      className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto px-4 pt-6 pb-10 md:px-6"
-    >
-      <div className="flex w-full max-w-[1100px] flex-col">
-        <span className="text-xs text-muted-foreground">{t(`${P}.fig.label`)}</span>
-        <span className="font-semibold">{t(figTitle)}</span>
-      </div>
-      <div className="flex w-full flex-col items-center gap-4 2xl:flex-row 2xl:items-start 2xl:justify-center">
-        <BenchStage
-          camera={{ experimentId: E.id, step: state.step, frame: WATER_FRAMES[state.step] }}
-          figure={{
-            parts: onBench,
-            water: {
-              calorimeter: (bench.cold ?? 0) + (poured ? (bench.hot ?? 0) : 0),
-              beaker: poured ? 0 : (bench.hot ?? 0),
-              cylinder: building || measuring ? Math.min(cylinder, E.cylinderCapacity) : 0,
-            },
-            layered: view.layered,
-            thermometer: view.thermometer,
-            covered: bench.covered,
-            stroke: bench.stirring && poured ? (Math.sin(benchNow / 160) + 1) / 2 : 0,
-            flame: times.heated === undefined && !poured && bench.hot !== null,
-            ...(labels ? { letters: LETTERS } : {}),
-            label: description,
-          }}
-          reserve={measuring ? 520 : 320}
-        />
-        {(building || measuring) && (
-          <div className="w-full max-w-[220px] 2xl:w-48">
+    <Stage
+      label={`${t("experiments.mixtures.figure")}: ${t(figTitle)}`}
+      status={status ?? ""}
+      parts={labels && onBench.map((p) => [LETTERS[p], partName(p)] as const)}
+      size="small"
+      closeUp={
+        (building || measuring) && (
+          <div className="w-full">
             <CloseUp
               reading={view.thermometer}
               seem={parallaxShift(MIXTURES_THERMOMETER.pointerHeight ?? 0, EYE[thermometerEye])}
               caption={t(`${P}.closeUp`)}
             />
           </div>
-        )}
-      </div>
+        )
+      }
+    >
+      <BenchStage
+        figure={{
+          parts: onBench,
+          water: {
+            calorimeter: (bench.cold ?? 0) + (poured ? (bench.hot ?? 0) : 0),
+            beaker: poured ? 0 : (bench.hot ?? 0),
+            cylinder: building || measuring ? Math.min(cylinder, E.cylinderCapacity) : 0,
+          },
+          layered: view.layered,
+          thermometer: view.thermometer,
+          covered: bench.covered,
+          stroke: bench.stirring && poured ? (Math.sin(benchNow / 160) + 1) / 2 : 0,
+          flame: times.heated === undefined && !poured && bench.hot !== null,
+          ...(labels ? { letters: LETTERS } : {}),
+          label: description,
+        }}
+      />
+    </Stage>
+  );
+
+  if (stepIndex >= STEPS.indexOf("build") && !later) return null;
+  // What leaving it unstirred costs, from the model. The coach's own note carries it while it is
+  // up, so the guide says it once.
+  const unstirred = poured &&
+    measureMarks &&
+    !bench.stirring &&
+    peak && {
+      key: `${P}.measure.unstirred`,
+      params: {
+        reading: deg(shown),
+        t: second,
+        minutes: Math.round(peak.at / 60),
+        celsius: deg(unstirredCost),
+      },
+    };
+  const stirNoted = benchAdvice.some((a) => a.finding.rule === "mixtures-not-stirred");
+  /** The coach on a wrong move, at the top of the guide, beside the bench. */
+  const benchNotes = (
+    <>
       {benchAdvice.length > 0 && (
         <div data-bench-coach ref={reveal} className="flex w-full max-w-xl flex-col gap-3">
           {benchAdvice.map((a) => (
@@ -1098,6 +1116,11 @@ export function MethodOfMixturesScreen() {
               <span className="text-foreground">
                 {msg(`${a.finding.key}.detail`, a.finding.params)}
               </span>
+              {unstirred && a.finding.rule === "mixtures-not-stirred" && (
+                <span className="text-soft">
+                  {msg(`${unstirred.key}.detail`, unstirred.params)}
+                </span>
+              )}
               {(a.level === "demonstrate" || show) &&
                 hasMessage(`${a.finding.key}.demonstrate`) && (
                   <span className="text-soft">
@@ -1121,44 +1144,6 @@ export function MethodOfMixturesScreen() {
           ))}
         </div>
       )}
-      <div className="flex w-full max-w-[1100px] flex-wrap items-stretch gap-4">
-        {poured ? (
-          <div
-            data-tour="trace"
-            className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 border border-border bg-surface p-3"
-          >
-            <span className="text-xs text-muted-foreground">{t(`${P}.measure.trace`)}</span>
-            <Trace
-              className="block h-auto w-full"
-              points={trace}
-              axes={{ time: t(`${P}.axes.time`), temperature: t(`${P}.axes.temperature`) }}
-              label={t(`${P}.measure.traceLabel`, { t: second, reading: deg(shown) })}
-            />
-          </div>
-        ) : (
-          (building || measuring) && cylinderCard
-        )}
-        {thermometerCard}
-      </div>
-      {labels && (
-        <figure
-          aria-label={t("experiments.mixtures.labels.key")}
-          className="w-full max-w-[920px] border border-border bg-surface px-3.5 py-3 text-sm"
-        >
-          <figcaption className="font-semibold">{t("experiments.mixtures.labels.key")}</figcaption>
-          <dl className="mt-1.5 grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-x-4 gap-y-1">
-            {onBench.map((p) => (
-              <div key={p} className="flex gap-2">
-                <dt className="font-mono">{LETTERS[p]}</dt>
-                <dd>{partName(p)}</dd>
-              </div>
-            ))}
-          </dl>
-        </figure>
-      )}
-      <div role="status" aria-live="polite" className="sr-only">
-        {status ?? ""}
-      </div>
       {refusal && (
         <p
           role="alert"
@@ -1167,14 +1152,38 @@ export function MethodOfMixturesScreen() {
           {refusal}
         </p>
       )}
-    </section>
+    </>
+  );
+  /** The instruments the student works, in the guide. */
+  const instruments = (
+    <div className="flex flex-wrap items-stretch gap-3">
+      <p className="m-0 w-full font-semibold">{t(figTitle)}</p>
+      {poured ? (
+        <div
+          data-tour="trace"
+          className="flex min-w-0 w-full flex-col gap-2 border border-border bg-surface p-3"
+        >
+          <span className="text-xs text-muted-foreground">{t(`${P}.measure.trace`)}</span>
+          <Trace
+            className="block h-auto w-full"
+            points={trace}
+            axes={{ time: t(`${P}.axes.time`), temperature: t(`${P}.axes.temperature`) }}
+            label={t(`${P}.measure.traceLabel`, { t: second, reading: deg(shown) })}
+          />
+        </div>
+      ) : (
+        (building || measuring) && cylinderCard
+      )}
+      {thermometerCard}
+    </div>
   );
 
-  if (stepIndex >= STEPS.indexOf("build") && !later) return null;
   return (
     <LabFrame
       benchLabels={loadBenchLabels}
-      lesson={WATER_LESSON}
+      topic={E.topic}
+      labels={labels}
+      setLabels={setLabels}
       live={liveReadings(WATER_LIVE, state.readings)}
       // V, the cold water in the calorimeter as the cylinder read it, recorded as a reading records
       // it. Not the cylinder's dial: between runs it is left at the hot water's volume.
@@ -1202,6 +1211,7 @@ export function MethodOfMixturesScreen() {
       main={main}
       instructions={
         <>
+          {benchNotes}
           {state.step === "question" && (
             <>
               <h2 className="font-display text-2xl leading-tight font-bold">
@@ -1279,6 +1289,7 @@ export function MethodOfMixturesScreen() {
                   {nextNote}
                 </p>
               )}
+              {!drilling && instruments}
               <div className="flex flex-col gap-1.5">
                 <CheckItem n={1} state={near(coldRead, FIRST_V) ? "done" : "current"}>
                   {t(`${P}.build.cold`)}
@@ -1352,6 +1363,7 @@ export function MethodOfMixturesScreen() {
                   {nextNote}
                 </p>
               )}
+              {!drilling && instruments}
               <p className="text-soft">
                 {!poured
                   ? t(`${P}.measure.why`, heated)
@@ -1441,19 +1453,7 @@ export function MethodOfMixturesScreen() {
                   </span>
                 </div>
               )}
-              {poured &&
-                measureMarks &&
-                !bench.stirring &&
-                peak &&
-                findingCard({
-                  key: `${P}.measure.unstirred`,
-                  params: {
-                    reading: deg(shown),
-                    t: second,
-                    minutes: Math.round(peak.at / 60),
-                    celsius: deg(unstirredCost),
-                  },
-                })}
+              {unstirred && !stirNoted && findingCard(unstirred)}
               {measureMarks && procedure.map((f) => findingCard(f))}
               {adviceCards}
               {(poured || filled) && (

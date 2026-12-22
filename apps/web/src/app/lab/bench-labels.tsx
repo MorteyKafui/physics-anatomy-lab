@@ -1,12 +1,12 @@
 "use client";
-// Right and wrong on the bench, Tricky steps and step times (design/mockups/GoodBadLabels.dc.html,
+// Right and wrong on the bench, and the Tricky steps (design/mockups/GoodBadLabels.dc.html,
 // approved by Mortey on 18 December 2026), the same in every practical: numbered pins on the parts
 // the step's precautions are about, and in the coach each precaution's right way beside its wrong
 // way, with the number each gives. It loads after the bench, with its words, so the lab's first
-// download carries neither. Each practical declares its own labels, Tricky steps and times
+// download carries neither. Each practical declares its own labels, Tricky steps
 // (@pa/experiments/bench-labels-<practical>); every number is worked out there from packages/physics.
 import type { Step } from "@pa/engine";
-import type { BenchLabel, BenchLabels } from "@pa/experiments/bench-labels";
+import type { BenchLabel } from "@pa/experiments/bench-labels";
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/bench-labels";
 import { cn } from "@pa/ui";
@@ -25,24 +25,6 @@ const words = (experiment: string, l: BenchLabel) => {
     why: w(`${k}.why`, l.bad),
   };
 };
-
-/** What the step strip shows of a practical's labels: its Tricky steps and each step's time. */
-export interface StepMarks {
-  readonly tricky: ReadonlySet<Step>;
-  readonly word: string;
-  readonly time: (step: Step) => string;
-  readonly total: string;
-}
-
-export function stepMarks(labels: BenchLabels, steps: readonly Step[]): StepMarks {
-  const total = steps.reduce((sum, s) => sum + labels.minutes[s], 0);
-  return {
-    tricky: new Set(labels.tricky),
-    word: t("lab.steps.tricky"),
-    time: (s) => t("lab.steps.minutes", { n: labels.minutes[s] }),
-    total: t("lab.steps.total", { n: total }),
-  };
-}
 
 type Spot = { x: number; y: number } | undefined;
 
@@ -70,8 +52,7 @@ function spotOf(box: HTMLElement, l: BenchLabel): Spot {
 
 /**
  * The numbered pins over the bench view, on the parts the step's labels are about. They follow
- * the parts as the student moves them and the view zooms, a few times a second, and hide while
- * the step camera is moving.
+ * the parts as the student moves them and the view zooms, a few times a second, all the time.
  */
 export function BenchPins({ labels }: { labels: readonly BenchLabel[] }) {
   const layer = useRef<HTMLDivElement>(null);
@@ -80,8 +61,7 @@ export function BenchPins({ labels }: { labels: readonly BenchLabel[] }) {
     const update = () => {
       const box = layer.current?.parentElement;
       if (!box) return;
-      const moving = box.closest("[data-camera]")?.getAttribute("data-camera") === "playing";
-      const next = labels.map((l) => (moving ? undefined : spotOf(box, l)));
+      const next = labels.map((l) => spotOf(box, l));
       setSpots((was) =>
         was.length === next.length &&
         was.every((s, i) => {

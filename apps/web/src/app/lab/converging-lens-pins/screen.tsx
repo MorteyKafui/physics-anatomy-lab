@@ -59,8 +59,6 @@ import {
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { PINS_LIVE } from "@pa/experiments/live-tiles-pins";
-import { PINS_LESSON } from "@pa/experiments/lesson-pins";
-import { PINS_FRAMES } from "@pa/experiments/step-frames-pins";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The lens copy, the two-pin lab's with it, is kept apart from the shared messages.
 import "@pa/i18n/converging-lens";
@@ -72,6 +70,7 @@ import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 
 import { LabelsButton } from "../bench-tools";
+import { Stage } from "../stage";
 import { countTries, offersFix } from "../coach-tries";
 import { graphColumnsFor, graphView, headingFor, useGraph } from "../graph-sheet";
 import {
@@ -183,7 +182,7 @@ export function ConvergingLensPinsScreen() {
   const [refusal, setRefusal] = useState<string>();
   const [advice, setAdvice] = useState<Advice[]>([]);
   const [checked, setChecked] = useState<string>();
-  const [labels, setLabels] = useState(true);
+  const [labels, setLabels] = useState(false);
   const [tries, setTries] = useState<Record<string, number>>({});
   const [show, setShow] = useState(false);
   const [status, setStatus] = useState<string>();
@@ -903,26 +902,13 @@ export function ConvergingLensPinsScreen() {
       />
     </section>
   ) : (
-    <section
-      aria-label={t(`${L}.figure`)}
-      className="relative flex min-w-0 flex-1 flex-col items-center justify-center-safe gap-4 bg-background p-4 md:overflow-y-auto md:p-6 md:pt-16"
-    >
-      <div className="absolute top-5 left-6 hidden flex-col gap-0.5 md:flex">
-        <span className="text-sm text-muted-foreground">{t(`${L}.figure`)}</span>
-        <span className="font-semibold">
-          {measuring ? t(`${P}.measure.title`) : building ? t(`${P}.build.title`) : t(`${P}.title`)}
-        </span>
-      </div>
-      <div className="flex w-full flex-col items-center gap-4 2xl:flex-row 2xl:items-start 2xl:justify-center">
-        <BenchStage
-          camera={{ experimentId: E.id, step: state.step, frame: PINS_FRAMES[state.step] }}
-          figure={figure}
-          movable={building || measuring ? ["lens", "pin-search"] : []}
-          cue={cueHolder}
-          onMove={(h, m) => act({ type: "move", part: h === "pin-search" ? "pin" : "lens", to: m })}
-          reserve={measuring ? 470 : 300}
-        />
-        {(building || measuring) && (
+    <Stage
+      label={t(`${L}.figure`)}
+      status={status ?? ""}
+      parts={labels && onBench.map((p) => [LETTERS[p], partName(p)] as const)}
+      size="wide"
+      closeUp={
+        (building || measuring) && (
           <EyeViews
             views={[0, 1, 2].map((i) =>
               eyeViews?.[i] ? { across: eyeViews[i]!.across, up: eyeViews[i]!.up } : undefined,
@@ -941,8 +927,21 @@ export function ConvergingLensPinsScreen() {
               ),
             }}
           />
-        )}
-      </div>
+        )
+      }
+    >
+      <BenchStage
+        figure={figure}
+        movable={building || measuring ? ["lens", "pin-search"] : []}
+        cue={cueHolder}
+        onMove={(h, m) => act({ type: "move", part: h === "pin-search" ? "pin" : "lens", to: m })}
+      />
+    </Stage>
+  );
+
+  /** The coach on a wrong move, at the top of the guide, beside the bench. */
+  const benchNotes = (
+    <>
       {benchAdvice.length > 0 && (
         <div data-bench-coach ref={reveal} className="flex w-full max-w-xl flex-col gap-3">
           {benchAdvice.map((a) => (
@@ -984,25 +983,6 @@ export function ConvergingLensPinsScreen() {
           ))}
         </div>
       )}
-      {labels && (
-        <figure
-          aria-label={t(`${L}.labels.key`)}
-          className="order-last w-full max-w-[920px] border border-border bg-surface px-3.5 py-3 text-sm"
-        >
-          <figcaption className="font-semibold">{t(`${L}.labels.key`)}</figcaption>
-          <dl className="mt-1.5 grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-x-4 gap-y-1">
-            {onBench.map((p) => (
-              <div key={p} className="flex gap-2">
-                <dt className="font-mono">{LETTERS[p]}</dt>
-                <dd>{partName(p)}</dd>
-              </div>
-            ))}
-          </dl>
-        </figure>
-      )}
-      <div role="status" aria-live="polite" className="sr-only">
-        {status ?? ""}
-      </div>
       {refusal && (
         <p
           role="alert"
@@ -1011,13 +991,15 @@ export function ConvergingLensPinsScreen() {
           {refusal}
         </p>
       )}
-    </section>
+    </>
   );
 
   return (
     <LabFrame
       benchLabels={loadBenchLabels}
-      lesson={PINS_LESSON}
+      topic={E.topic}
+      labels={labels}
+      setLabels={setLabels}
       live={liveReadings(PINS_LIVE, state.readings)}
       // x as the holders stand on the rule now, cm: amber in the first tile until it is measured.
       liveSetting={x * 100}
@@ -1035,6 +1017,7 @@ export function ConvergingLensPinsScreen() {
       main={main}
       instructions={
         <>
+          {benchNotes}
           {state.step === "question" && (
             <>
               <h2 className="font-display text-2xl leading-tight font-bold">

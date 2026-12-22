@@ -52,9 +52,12 @@ request that introduces it.
 - **Run.** What the student calls an attempt once they redo one: run 1, run 2. A redo is a new
   attempt with the same seed that keeps the earlier run's work before the step it was redone
   from; the earlier run is never changed. In code, `run.start` marks where a run came from.
-- **Goal.** One of the three or four things a practical says you’ll learn. It ticks itself when the
-  student finishes its step with no mistake for its skill left open; one made and put right first
-  still ticks. Kept on the device only.
+- **Goal.** One of the three or four things an experiment says you’ll learn, listed on its own page.
+- **The lab room.** The lab's one layout (ADR 0055): the **bar** along the top with the steps, the
+  **rail** down the side, the **stage**, which the bench fills, and the **guide** beside it, with the
+  step's instructions, the instruments the student works and the coach's notes.
+- **Shelf.** The window that lists every experiment, opened from its name in the bar or the rail. Not
+  the apparatus shelf at the start of Build, where the parts are picked.
 - **Review.** The page after Analyse listing every mistake in a run with what it did to the
   result, with Compare (two runs, or a run and the right way, side by side) and redo from any step.
 - **The right way.** The same bench with every step done correctly, worked out from the physics.
