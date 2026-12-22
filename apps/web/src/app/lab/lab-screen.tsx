@@ -81,12 +81,10 @@ import {
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { PENDULUM_LIVE } from "@pa/experiments/live-tiles-pendulum";
-import { PENDULUM_LESSON } from "@pa/experiments/lesson-pendulum";
-import { PENDULUM_FRAMES } from "@pa/experiments/step-frames-pendulum";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 import { ANTICIPATED_EVENT, DEFAULT_ENVIRONMENT } from "@pa/instruments";
 import { placeById } from "@pa/physics";
-import { cn, LogoLoader } from "@pa/ui";
+import { LogoLoader } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
 import { TooltipProvider } from "@pa/ui/components/tooltip";
 import { TriangleAlertIcon } from "@pa/ui/icons";
@@ -94,6 +92,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { LabelsButton, MagnifierButton } from "./bench-tools";
+import { Stage } from "./stage";
 import {
   benchDescription,
   DragGhost,
@@ -110,7 +109,7 @@ import { PreciseControl } from "./precise-control";
 import { shelfName, shelfState } from "./shelf-state";
 import { CheckItem, Rich } from "./parts";
 import { shownNeighbour } from "./lab-steps";
-import { FormulaBox, Sym } from "./formula";
+import { FormulaBox } from "./formula";
 import { graphColumnsFor, graphView, headingFor, useGraph } from "./graph-sheet";
 import {
   AnalysePanel,
@@ -165,8 +164,6 @@ const same = (a: number, b: number) => Math.abs(a - b) < 1e-6;
 const newRowId = () => `row-${globalThis.crypto.randomUUID().slice(0, 8)}`;
 
 /** What the coach says on arriving at a step, and what Read aloud reads. */
-/** The swings to time, for the lesson details' words. */
-const LESSON_PARAMS = { swings: E.swings };
 const stepLine = spokenStepFor("experiments.simple-pendulum", { swings: E.swings });
 const spokenStep = (s: Step) =>
   s === "conclude"
@@ -218,7 +215,7 @@ export function LabScreen() {
   const [advice, setAdvice] = useState<Advice[]>([]);
   // How many times the coach has raised each mistake in this attempt (rule id to count).
   const [tries, setTries] = useState<Record<string, number>>({});
-  const [labels, setLabels] = useState(true);
+  const [labels, setLabels] = useState(false);
   const [demoFrom, setDemoFrom] = useState<number | undefined>();
   // What if (ai-tutor-brief.md decision 6): open, and opened at least once (it then stays
   // mounted, so it can close smoothly and keep the student's scenario).
@@ -599,10 +596,10 @@ export function LabScreen() {
     ),
     [labels, lens],
   );
-  const { playing, setPlaying, speed, nextSpeed } = clock;
+  const { playing, setPlaying } = clock;
   const playback = useMemo(
-    () => ({ clock: { playing, setPlaying, speed, nextSpeed }, onReset, tools }),
-    [playing, setPlaying, speed, nextSpeed, onReset, tools],
+    () => ({ clock: { playing, setPlaying }, onReset, tools }),
+    [playing, setPlaying, onReset, tools],
   );
 
   if (!handle || !state) {
@@ -929,6 +926,8 @@ export function LabScreen() {
       }),
     );
 
+  // Before building, the bench shows the set-up the student will make.
+  const onStage = STEPS.indexOf(state.step) < STEPS.indexOf("build") ? CORRECT_ASSEMBLY : assembly;
   // The bob hangs still until there is something to time; before the bench is built, the
   // figure describes what is on it.
   const swinging = STEPS.indexOf(state.step) >= STEPS.indexOf("measure");
@@ -969,8 +968,8 @@ export function LabScreen() {
   ] as const;
   // The Labels switch: a letter on each part on the bench, keyed beside it (LabLabels board).
   const letters = Object.fromEntries(
-    [...PENDULUM_PARTS, ...(assembly.thread !== undefined ? (["rule"] as const) : [])]
-      .filter((p) => p === "rule" || assembly[p] !== undefined)
+    [...PENDULUM_PARTS, ...(onStage.thread !== undefined ? (["rule"] as const) : [])]
+      .filter((p) => p === "rule" || onStage[p] !== undefined)
       .map((p, i) => [p, String.fromCharCode(65 + i)]),
   ) as Partial<Record<PendulumPart | "rule", string>>;
 
@@ -1127,12 +1126,118 @@ export function LabScreen() {
     );
   });
 
+  /** The parts to put on the bench, in the guide while building. */
+  const tray = (
+    <PartsTray
+      assembly={assembly}
+      held={held}
+      lit={nextToTouch}
+      locked={false}
+      status={buildStatus}
+      whatParams={WHAT_PARAMS}
+      onPick={(part) => {
+        if (!dragging.takeSuppressedClick()) pick(part);
+      }}
+      onPointerDown={dragging.start}
+      onRemove={(part) => void takeOff(part)}
+      notice={
+        advice.length > 0 ? (
+          <div data-bench-coach className="flex flex-col gap-3">
+            {adviceCards}
+          </div>
+        ) : undefined
+      }
+    />
+  );
+  /** The stopwatch and what the student sets, in the guide while measuring. */
+  const stopwatch = (
+    <div
+      data-tour="readout"
+      className="flex flex-col gap-3 border border-border bg-background px-4 py-3"
+    >
+      <div className="flex items-end gap-6">
+        <div className="flex flex-col">
+          <span className="text-xs text-muted-foreground">
+            {t("lab.readout.stopwatch", { leastCount: E.stopwatch.resolution })}
+          </span>
+          <span className="font-mono text-[34px] leading-tight font-medium" aria-live="off">
+            <Clocked clock={clock}>{(time) => shownTimeAt(time).toFixed(2)}</Clocked>{" "}
+            <span className="text-base text-muted-foreground">s</span>
+          </span>
+        </div>
+        <div className="flex flex-col">
+          <span className="text-xs text-muted-foreground">{t("lab.readout.count")}</span>
+          <span className="font-mono text-[34px] leading-tight font-medium">
+            {timing?.counts.length ?? 0}{" "}
+            <span className="text-base text-muted-foreground">
+              {t("lab.readout.of", { target: E.swings })}
+            </span>
+          </span>
+        </div>
+      </div>
+      {state.step === "measure" && (
+        <div data-tour="length" className="flex flex-col gap-3">
+          <PreciseControl
+            label={t("lab.readout.lengthCm")}
+            value={Number((length * 100).toFixed(1))}
+            unit="cm"
+            min={LENGTHS.min * 100}
+            max={LENGTHS.max * 100}
+            leastCount={LENGTHS.leastCount * 100}
+            fine={LENGTHS.leastCount * 100}
+            coarse={1}
+            disabled={running}
+            onChange={(cm) => {
+              const e = setLength(length, cm / 100);
+              if (e) void handle.record([e]);
+            }}
+          />
+          {!scenario && (
+            <PreciseControl
+              label={t("lab.readout.pullAside")}
+              value={pulledDeg}
+              unit="°"
+              min={2}
+              max={30}
+              leastCount={1}
+              fine={1}
+              coarse={5}
+              disabled={running}
+              onChange={setPulledDeg}
+            />
+          )}
+        </div>
+      )}
+      {state.step === "measure" && (
+        <div data-tour="timing" className="flex flex-wrap gap-2">
+          <Button
+            className="h-11 flex-1 text-base"
+            onClick={() => void (running ? stop() : start())}
+          >
+            {running ? t("lab.readout.stop") : t("lab.readout.start")}
+          </Button>
+          {/* On a phone the bench is above the guide: counting stays under the thumb. */}
+          <Button
+            variant="outline"
+            className="h-11 flex-1 text-base md:hidden"
+            disabled={!running}
+            onClick={countPass}
+          >
+            {t("lab.readout.countPass")}
+          </Button>
+          <p className="m-0 hidden w-full text-sm text-soft md:block">{t("lab.readout.keys")}</p>
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <TooltipProvider>
       <LabFrame
         benchLabels={loadBenchLabels}
-        lesson={PENDULUM_LESSON}
-        lessonParams={LESSON_PARAMS}
+        topic={E.topic}
+        labels={labels}
+        setLabels={setLabels}
         live={liveReadings(PENDULUM_LIVE, state.readings)}
         liveSetting={length * 100}
         experimentId={E.id}
@@ -1152,13 +1257,6 @@ export function LabScreen() {
         countAlong
         overlay={
           <>
-            <CountAlong
-              clock={clock}
-              runningSince={runningSince}
-              period={period}
-              countAloud={countAloud}
-              playSound={playSound}
-            />
             {whatIf.used && (
               <PendulumWhatIf
                 open={whatIf.open}
@@ -1318,76 +1416,28 @@ export function LabScreen() {
               <MeetApparatus whatParams={WHAT_PARAMS} onDone={() => void finishStep()} />
             </section>
           ) : (
-            /* Bench */
-            <section
-              aria-label={t("experiments.simple-pendulum.figureTitle")}
-              className={cn(
-                "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-4 bg-background p-4 md:overflow-y-auto md:p-6",
-                // Building on a wide screen, the tray stands beside the figure, so the
-                // apparatus is drawn as tall as the screen allows.
-                building && "lg:flex-row lg:gap-8 lg:pt-16",
-              )}
+            <Stage
+              label={t("experiments.simple-pendulum.figureTitle")}
+              parts={
+                labels &&
+                Object.entries(letters).map(
+                  ([part, letter]) =>
+                    [
+                      letter,
+                      t(`experiments.simple-pendulum.parts.${part}.name` as MessageKey),
+                    ] as const,
+                )
+              }
             >
-              <div className="absolute top-5 left-6 hidden flex-col gap-0.5 md:flex">
-                <span className="text-sm text-muted-foreground">
-                  {t("experiments.simple-pendulum.figure")}
-                </span>
-                <span className="font-semibold">
-                  {t("experiments.simple-pendulum.figureTitle")}
-                </span>
-              </div>
-              {labels && Object.keys(letters).length > 0 && (
-                <figure
-                  aria-label={t("experiments.simple-pendulum.labels.key")}
-                  className={cn(
-                    "order-last flex flex-col gap-1.5 self-stretch border border-border bg-surface px-3.5 py-3 text-sm",
-                    // Beside the figure while measuring; in the flow while building, so it never
-                    // covers the parts tray.
-                    !building &&
-                      "md:absolute md:top-5 md:right-6 md:order-none md:max-w-60 md:self-auto",
-                  )}
-                >
-                  <figcaption className="font-semibold">
-                    {t("experiments.simple-pendulum.labels.key")}
-                  </figcaption>
-                  <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-                    {Object.entries(letters).map(([part, letter]) => (
-                      <div key={part} className="contents">
-                        <dt className="font-mono font-semibold">{letter}</dt>
-                        <dd>{t(`experiments.simple-pendulum.parts.${part}.name` as MessageKey)}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </figure>
-              )}
-              {/* The coach on the bench (LabCoach board): a wrong action is marked at once, with
-                  the reason beside the apparatus, not at the foot of the panel. */}
-              {advice.length > 0 && state.step === "measure" && (
-                <div
-                  data-bench-coach
-                  className="z-20 flex w-full flex-col gap-3 md:absolute md:right-6 md:bottom-24 md:max-w-sm"
-                >
-                  {adviceCards}
-                </div>
-              )}
               <Clocked clock={clock}>
                 {(time) => (
                   <BenchStage
-                    camera={{
-                      experimentId: E.id,
-                      step: state.step,
-                      frame: PENDULUM_FRAMES[state.step],
-                    }}
                     box={benchBox}
                     bench={{
                       angle: swinging ? bobAngle(time, period, amplitudeDeg) : 0,
                       stopwatchSeconds: shownTimeAt(time),
                       length,
-                      // Before building, the bench shows the set-up the student will make.
-                      assembly:
-                        STEPS.indexOf(state.step) < STEPS.indexOf("build")
-                          ? CORRECT_ASSEMBLY
-                          : assembly,
+                      assembly: onStage,
                       lit,
                       markLabel: markLabelAt(time),
                       wrong,
@@ -1402,7 +1452,18 @@ export function LabScreen() {
                     magnifier={lens}
                     onMagnifier={setLens}
                     target={building && !builtYet && coachIsOn(state)}
-                    reserve={230}
+                    onCount={running ? countPass : undefined}
+                    count={
+                      audio.settings.on && (
+                        <CountAlong
+                          clock={clock}
+                          runningSince={runningSince}
+                          period={period}
+                          countAloud={countAloud}
+                          playSound={playSound}
+                        />
+                      )
+                    }
                   />
                 )}
               </Clocked>
@@ -1411,113 +1472,8 @@ export function LabScreen() {
                   {t("lab.magnifier.on")}
                 </p>
               )}
-              {building ? (
-                <PartsTray
-                  assembly={assembly}
-                  held={held}
-                  lit={nextToTouch}
-                  locked={false}
-                  status={buildStatus}
-                  whatParams={WHAT_PARAMS}
-                  onPick={(part) => {
-                    if (!dragging.takeSuppressedClick()) pick(part);
-                  }}
-                  onPointerDown={dragging.start}
-                  onRemove={(part) => void takeOff(part)}
-                  notice={
-                    advice.length > 0 ? (
-                      <div data-bench-coach className="flex flex-col gap-3">
-                        {adviceCards}
-                      </div>
-                    ) : undefined
-                  }
-                />
-              ) : (
-                <div
-                  data-tour="readout"
-                  className="relative z-10 flex flex-col gap-3 self-stretch border border-border bg-surface px-4 py-3 md:absolute md:bottom-5 md:left-6 md:w-[400px] md:self-auto"
-                >
-                  <div className="flex items-end gap-6">
-                    <div className="flex flex-col">
-                      <span className="hidden text-xs text-muted-foreground md:block">
-                        {t("lab.readout.stopwatch", { leastCount: E.stopwatch.resolution })}
-                      </span>
-                      <span
-                        className="font-mono text-[34px] leading-tight font-medium"
-                        aria-live="off"
-                      >
-                        <Clocked clock={clock}>{(time) => shownTimeAt(time).toFixed(2)}</Clocked>{" "}
-                        <span className="text-base text-muted-foreground">s</span>
-                      </span>
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="hidden text-xs text-muted-foreground md:block">
-                        {t("lab.readout.count")}
-                      </span>
-                      <span className="font-mono text-[34px] leading-tight font-medium">
-                        {timing?.counts.length ?? 0}{" "}
-                        <span className="text-base text-muted-foreground">
-                          {t("lab.readout.of", { target: E.swings })}
-                        </span>
-                      </span>
-                    </div>
-                  </div>
-                  {state.step === "measure" && (
-                    <div data-tour="length" className="flex flex-col gap-3">
-                      <PreciseControl
-                        label={t("lab.readout.lengthCm")}
-                        value={Number((length * 100).toFixed(1))}
-                        unit="cm"
-                        min={LENGTHS.min * 100}
-                        max={LENGTHS.max * 100}
-                        leastCount={LENGTHS.leastCount * 100}
-                        fine={LENGTHS.leastCount * 100}
-                        coarse={1}
-                        disabled={running}
-                        onChange={(cm) => {
-                          const e = setLength(length, cm / 100);
-                          if (e) void handle.record([e]);
-                        }}
-                      />
-                      {!scenario && (
-                        <PreciseControl
-                          label={t("lab.readout.pullAside")}
-                          value={pulledDeg}
-                          unit="°"
-                          min={2}
-                          max={30}
-                          leastCount={1}
-                          fine={1}
-                          coarse={5}
-                          disabled={running}
-                          onChange={setPulledDeg}
-                        />
-                      )}
-                    </div>
-                  )}
-                  {state.step === "measure" && (
-                    <div data-tour="timing" className="flex flex-wrap gap-2">
-                      <Button onClick={() => void (running ? stop() : start())}>
-                        {running ? t("lab.readout.stop") : t("lab.readout.start")}
-                      </Button>
-                      <Button variant="outline" disabled={!running} onClick={countPass}>
-                        {t("lab.readout.countPass")}
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              )}
               <DragGhost drag={dragging.drag} />
-              <div
-                className={cn(
-                  "absolute right-6 bottom-5 hidden text-right font-mono text-sm text-soft md:block",
-                  building && "md:hidden",
-                )}
-              >
-                <Sym id="l" g={g} /> = {length.toFixed(3)} m · <Sym id="θ" g={g} /> ≈ {amplitudeDeg}
-                °
-              </div>
-            </section>
+            </Stage>
           )
         }
         instructions={
@@ -1590,6 +1546,7 @@ export function LabScreen() {
                   {t("experiments.simple-pendulum.build.title")}
                 </h2>
                 <p className="text-soft">{t("experiments.simple-pendulum.build.why")}</p>
+                {building && tray}
                 <div className="flex flex-col gap-2">
                   {PENDULUM_PARTS.map((part, i) => (
                     <CheckItem
@@ -1607,9 +1564,6 @@ export function LabScreen() {
                     </CheckItem>
                   ))}
                 </div>
-                {advice.length > 0 && (
-                  <p className="text-sm text-soft">{t("lab.coach.seeBench")}</p>
-                )}
                 {levelFor("apparatus") === "on-my-own" &&
                   coachIsOn(state) &&
                   assembled(assembly) && (
@@ -1935,20 +1889,11 @@ export function LabScreen() {
                   {t("experiments.simple-pendulum.measure.title", { swings: E.swings })}
                 </h2>
                 <p className="text-soft">{t("experiments.simple-pendulum.measure.why")}</p>
-                <div className="flex flex-col gap-2">
-                  <CheckItem n={1} state={subStep(1)}>
-                    {t("experiments.simple-pendulum.measure.pullAside")}
-                  </CheckItem>
-                  <CheckItem n={2} state={subStep(2)}>
-                    <Rich text={t("experiments.simple-pendulum.measure.start")} />
-                  </CheckItem>
-                  <CheckItem n={3} state={subStep(3)}>
-                    {t("experiments.simple-pendulum.measure.stop", { swings: E.swings })}
-                  </CheckItem>
-                  <CheckItem n={4} state={subStep(4)}>
-                    {t("experiments.simple-pendulum.measure.record")}
-                  </CheckItem>
-                </div>
+                {advice.length > 0 && (
+                  <div data-bench-coach className="flex flex-col gap-3">
+                    {adviceCards}
+                  </div>
+                )}
                 {guideOn && (
                   <div
                     role="status"
@@ -1979,6 +1924,22 @@ export function LabScreen() {
                     </span>
                   </div>
                 )}
+                {/* Once the drill is done or skipped: until then the bench is not on screen. */}
+                {!showDrill && stopwatch}
+                <div className="flex flex-col gap-2">
+                  <CheckItem n={1} state={subStep(1)}>
+                    {t("experiments.simple-pendulum.measure.pullAside")}
+                  </CheckItem>
+                  <CheckItem n={2} state={subStep(2)}>
+                    <Rich text={t("experiments.simple-pendulum.measure.start")} />
+                  </CheckItem>
+                  <CheckItem n={3} state={subStep(3)}>
+                    {t("experiments.simple-pendulum.measure.stop", { swings: E.swings })}
+                  </CheckItem>
+                  <CheckItem n={4} state={subStep(4)}>
+                    {t("experiments.simple-pendulum.measure.record")}
+                  </CheckItem>
+                </div>
                 {coachIsOn(state) && allAtOneLength(readings) && plan && (
                   <div
                     role="status"
@@ -1996,9 +1957,6 @@ export function LabScreen() {
                   <p className="text-sm text-soft">
                     {t("experiments.simple-pendulum.measure.lengths")}
                   </p>
-                )}
-                {advice.length > 0 && (
-                  <p className="text-sm text-soft">{t("lab.coach.seeBench")}</p>
                 )}
                 {levelFor("measurement") === "on-my-own" &&
                   coachIsOn(state) &&
@@ -2019,7 +1977,6 @@ export function LabScreen() {
                     <ReadingsTable readings={readings} timings={READING_PLAN.timings} />
                   </>
                 )}
-                <p className="text-xs text-muted-foreground">{t("lab.readout.keys")}</p>
                 {state.readings.length > 0 && !running && (
                   <Button className="self-start" onClick={() => void finishStep(openTimings)}>
                     {t("lab.steps.finishMeasuring")}
@@ -2110,7 +2067,7 @@ export function LabScreen() {
 
 /**
  * The count-along: a beat and the count at each pass in the counting direction, and the bob's
- * swish at every pass through the mark, while the stopwatch runs. It follows the bench clock
+ * swish at every pass through the mark, while the stopwatch runs. The number stands beside the bob. It follows the bench clock
  * itself, so the rest of the lab is not drawn again at every frame.
  */
 function CountAlong({
@@ -2127,14 +2084,16 @@ function CountAlong({
   playSound: (name: "swish") => void;
 }) {
   const time = useClockTime(clock);
+  // The passes so far in the counting direction: the number to call, and to show.
+  const first =
+    runningSince === undefined ? Infinity : passTimes(runningSince + period / 4, 1, period)[0]!;
+  const n = time >= first ? Math.floor((time - first) / period) + 1 : 0;
   const counted = useRef({ count: 0, half: 0 });
   useEffect(() => {
     counted.current = { count: 0, half: 0 };
   }, [runningSince]);
   useEffect(() => {
     if (runningSince === undefined) return;
-    const first = passTimes(runningSince + period / 4, 1, period)[0]!;
-    const n = time >= first ? Math.floor((time - first) / period) + 1 : 0;
     if (n > counted.current.count) {
       counted.current.count = n;
       countAloud(n === E.swings ? t("lab.audio.lastCount", { n }) : String(n));
@@ -2144,6 +2103,17 @@ function CountAlong({
       counted.current.half = half;
       playSound("swish");
     }
-  }, [time, runningSince, period, countAloud, playSound]);
-  return null;
+  }, [time, n, runningSince, period, countAloud, playSound]);
+  if (runningSince === undefined) return null;
+  return (
+    <span aria-hidden data-count-aloud className="flex flex-col leading-none">
+      <span
+        key={n}
+        className="animate-in font-mono text-[clamp(48px,9cqh,96px)] font-medium tracking-tighter text-foreground duration-300 zoom-in-110 motion-reduce:animate-none"
+      >
+        {n}
+      </span>
+      <span className="text-base text-soft">{t("lab.count.of", { n: E.swings })}</span>
+    </span>
+  );
 }

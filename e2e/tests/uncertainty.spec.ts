@@ -10,6 +10,7 @@ import {
   toMeasure,
   setLengthCm,
 } from "./walk";
+import { openSettings, setSwitch } from "./room";
 
 const serious = async (page: Page) => {
   const { violations } = await new AxeBuilder({ page })
@@ -39,11 +40,13 @@ test("the Uncertainties switch is off, and the lab is as it was until it is turn
   page,
 }) => {
   await page.goto(LAB);
+  await openSettings(page);
   await expect(toggle(page)).toHaveAttribute("aria-checked", "false");
   await toggle(page).click();
   await expect(toggle(page)).toHaveAttribute("aria-checked", "true");
   // Remembered on this device.
   await page.reload();
+  await openSettings(page);
   await expect(toggle(page)).toHaveAttribute("aria-checked", "true");
 });
 
@@ -52,7 +55,7 @@ test("with the layer on, the table, the graph and Analyse carry the uncertaintie
 }) => {
   test.setTimeout(120_000);
   await page.goto(LAB);
-  await toggle(page).click();
+  await setSwitch(page, "Uncertainties");
   await toPlot(page);
 
   // The graph: error bars, and the worst lines when asked for.

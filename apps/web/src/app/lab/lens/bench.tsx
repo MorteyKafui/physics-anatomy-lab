@@ -15,6 +15,7 @@ import {
 } from "@pa/apparatus/converging-lens-figure";
 import { EyeView } from "@pa/apparatus/optical-bench";
 import { t, type MessageKey } from "@pa/i18n";
+import { cn } from "@pa/ui";
 import {
   useCallback,
   useEffect,
@@ -24,7 +25,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
-import { BenchView, captionRoom, type BenchCamera } from "../bench-view";
+import { BENCH_FIT, BenchView, benchShape } from "../bench-view";
 
 const V = LENS_VIEWBOX;
 /**
@@ -46,8 +47,6 @@ export function LensBenchStage({
   movable = [],
   cue,
   onMove,
-  camera,
-  reserve = 260,
 }: {
   figure: LensFigureProps;
   /** The holders the student can move here, with their handles. */
@@ -55,10 +54,6 @@ export function LensBenchStage({
   /** The holder the coach points to next: marked as the current step. */
   cue?: LensHolder | undefined;
   onMove?: (holder: LensHolder, m: number) => void | Promise<unknown>;
-  /** Height of the screen (px) the rest of the lab takes, so the bench and what is under it fit. */
-  /** The step camera: the step and the parts it frames (StepCamera board). */
-  camera?: BenchCamera;
-  reserve?: number;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -124,6 +119,15 @@ export function LensBenchStage({
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", up);
   };
+  // On a phone the bench slides sideways: the holder the coach lights is slid into the middle, so
+  // the next thing to move is never out of sight.
+  useEffect(() => {
+    const strip = scroller.current;
+    if (!cue || !strip || strip.scrollWidth <= strip.clientWidth) return;
+    const handle = strip.querySelector<HTMLElement>(`[data-holder-handle="${cue}"]`);
+    if (handle) strip.scrollTo({ left: handle.offsetLeft - strip.clientWidth / 2 });
+  }, [cue]);
+
   const onKey = (h: LensHolder, e: KeyboardEvent<HTMLElement>) => {
     if (!onMove) return;
     const step = e.shiftKey ? 0.01 : 0.001;
@@ -139,13 +143,8 @@ export function LensBenchStage({
   };
 
   return (
-    <div
-      className="flex w-full flex-col gap-1.5"
-      style={{
-        maxWidth: `min(1100px, max(320px, calc((100dvh - ${reserve + captionRoom(camera)}px) * ${V.width / V.height})))`,
-      }}
-    >
-      <BenchView camera={camera} className="w-full">
+    <div className="flex w-full flex-col gap-1.5 md:contents">
+      <BenchView>
         <div
           ref={scroller}
           data-workspace
@@ -153,12 +152,16 @@ export function LensBenchStage({
             ? { tabIndex: 0, role: "region", "aria-label": t("experiments.lens.workspace.label") }
             : {})}
           onScroll={measure}
-          className="w-full touch-pan-x touch-pan-y overflow-x-auto scroll-smooth overscroll-x-contain [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-ring"
+          className="w-full touch-pan-x touch-pan-y overflow-x-auto scroll-smooth overscroll-x-contain [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-ring md:flex md:h-full md:items-center md:justify-center-safe md:overflow-y-hidden"
         >
           <div
             ref={box}
-            className="relative w-full"
-            style={{ minWidth: MIN_BENCH, aspectRatio: `${V.width} / ${V.height}` }}
+            className={cn("relative", BENCH_FIT)}
+            style={{
+              minWidth: MIN_BENCH,
+              aspectRatio: `${V.width} / ${V.height}`,
+              ...benchShape(V),
+            }}
           >
             <LensFigure {...figure} at={at} className="absolute inset-0 block size-full" />
             {movable.map((h) => {
@@ -198,7 +201,7 @@ export function LensBenchStage({
         </div>
       </BenchView>
       {slide.max > 0 && (
-        <label className="flex items-center gap-3 text-sm text-muted-foreground">
+        <label className="flex items-center gap-3 text-sm text-muted-foreground md:absolute md:bottom-4 md:left-4 md:z-10 md:w-64 md:bg-background/90 md:px-2">
           <span className="shrink-0">{t("experiments.lens.workspace.slide")}</span>
           <input
             type="range"
@@ -274,9 +277,12 @@ export function PinsEyeViews({
   return (
     <figure data-close-up="eye" className="flex flex-col gap-2 border border-border bg-surface p-3">
       <figcaption className="text-xs text-muted-foreground">{caption}</figcaption>
-      <div className="flex gap-2">
+      <div className="flex justify-between gap-2">
         {views.map((v, i) => (
-          <div key={i} className="flex flex-col items-center gap-1">
+          <div
+            key={i}
+            className="flex min-w-0 flex-1 flex-col items-center gap-1 [&>svg]:h-auto [&>svg]:w-full"
+          >
             <EyeView apart={v} label={labels[i]!} />
             <span className="text-xs text-muted-foreground">{sideNames[i]}</span>
           </div>

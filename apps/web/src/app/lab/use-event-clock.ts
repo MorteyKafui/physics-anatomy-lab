@@ -10,12 +10,12 @@ import {
   setClockPlaying,
   type LabEvent,
 } from "@pa/engine";
-import { useCallback, useMemo, type SetStateAction } from "react";
+import { useCallback, useEffect, useMemo, type SetStateAction } from "react";
 
 import type { AttemptHandle } from "./use-attempt";
 
 /**
- * Pause and speed for a practical whose bench runs on its events' own times (Ohm's law, the
+ * Pause for a practical whose bench runs on its events' own times (Ohm's law, the
  * method of mixtures): the clock is kept in the attempt (`@pa/engine` clock), so it carries on
  * across a reload as the bench itself does. `toBench` turns a wall time into bench time, and
  * `events` are the attempt's events on bench time, for the experiment's own projection.
@@ -38,14 +38,13 @@ export function useEventClock(handle: AttemptHandle | undefined) {
     },
     [handle, state],
   );
-  const nextSpeed = useCallback(() => {
-    if (handle) void handle.record([nextClockSpeed(state)]);
+  // The bench runs at normal speed (ADR 0055). A run left at another speed, when there was a
+  // choice, comes back to it; the time it has already kept stays as it was.
+  useEffect(() => {
+    if (handle && state.speed !== 1) void handle.record([nextClockSpeed(state)]);
   }, [handle, state]);
-  const { playing, speed } = state;
+  const { playing } = state;
   // The playback bar's part: the same object until the clock changes.
-  const controls = useMemo(
-    () => ({ playing, speed, setPlaying, nextSpeed }),
-    [playing, speed, setPlaying, nextSpeed],
-  );
+  const controls = useMemo(() => ({ playing, setPlaying }), [playing, setPlaying]);
   return { controls, playing, toBench, events };
 }

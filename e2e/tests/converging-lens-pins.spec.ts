@@ -11,6 +11,7 @@ import {
   type,
 } from "./lens-walk";
 import { serious } from "./ohms-walk";
+import { setHelp, setSwitch } from "./room";
 
 /*
  * The converging lens with two pins, steps 1 to 5: the approved board "The converging lens: two
@@ -78,7 +79,7 @@ test("the student levels the tips, the check passes, and the search pin finds no
 /** Through Measure at Auto, with a reading at each of the question's distances. */
 async function measureAll(page: Page, xs: number[]) {
   await toBuild(page);
-  await page.getByLabel("Help level").selectOption("auto");
+  await setHelp(page, "Auto");
   await levelTips(page);
   await page.getByRole("button", { name: "Finish building" }).click();
   await continueToMeasure(page);
@@ -243,7 +244,7 @@ test("with the uncertainty layer on, the table, graph, f and the report carry un
   test.setTimeout(180_000);
   // The switch is remembered on the device, so it is turned on before the walk begins.
   await page.goto(PINS);
-  await page.getByRole("switch", { name: "Uncertainties" }).click();
+  await setSwitch(page, "Uncertainties");
   await measureAll(page, [20, 30, 40, 50]);
   await page
     .getByRole("button", { name: /Tabulate/ })

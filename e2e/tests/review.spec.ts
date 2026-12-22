@@ -142,10 +142,9 @@ test("no sideways scrolling at phone width on the review", async ({ page }, info
   expect(sideways).toBe(0);
 });
 
-test("Review in the step strip stays locked until Analyse is finished", async ({ page }) => {
+test("Review joins the steps once Analyse is finished, not before", async ({ page }) => {
   await page.goto(LAB);
-  await expect(
-    page.getByRole("button", { name: /^Review\. Review opens when you finish Analyse/ }),
-  ).toBeVisible();
+  const bar = page.getByRole("navigation", { name: "Stages" });
+  await expect(bar.getByRole("button")).toHaveCount(10);
   await expect(page.getByRole("link", { name: "Review" })).toHaveCount(0);
 });

@@ -10,7 +10,6 @@ import {
 } from "react";
 
 import { cn } from "../lib/utils";
-import { setFigureColour, storedFigureColour, type FigureColour } from "../materials";
 import { Tip } from "./tip";
 
 export interface FigureViewportWords {
@@ -19,13 +18,6 @@ export interface FigureViewportWords {
   readonly zoomIn: string;
   readonly zoomOut: string;
   readonly fit: string;
-  /**
-   * The button's words name the view it switches to: "Line drawing" while the figure is in real
-   * colour, "Real colour" while the line drawing shows. The words carry the state, so the button
-   * is not also a pressed toggle (a pressed button keeps one name).
-   */
-  readonly lineDrawing: string;
-  readonly realColour: string;
 }
 
 export interface FigureViewportProps {
@@ -33,13 +25,14 @@ export interface FigureViewportProps {
   readonly words: FigureViewportWords;
   readonly className?: string;
   readonly style?: CSSProperties;
-  /**
-   * For a caller that moves the view itself (the step camera, step-camera.tsx): the view it holds,
-   * where each of the student's changes goes, and its own buttons for the controls row.
-   */
-  readonly view?: View;
-  readonly onView?: (v: View) => void;
+  /** The caller's own buttons, before the zoom's in the same row. */
   readonly controls?: ReactNode;
+  /**
+   * On a wide screen, fill the box the viewport is in and dock the controls in its bottom corner:
+   * the lab's bench takes the whole stage (LabRoom board). The figure inside sizes itself with
+   * container units (100cqw, 100cqh). On a phone it lies in the page, its controls under it.
+   */
+  readonly fill?: boolean;
   /**
    * Drawn over the view, not zoomed with it, so it stays sharp at every zoom: the pins of the
    * right and wrong labels (GoodBadLabels board). Clicks pass through it to the apparatus.
@@ -55,7 +48,7 @@ const STEP = 1.5;
 const WORKS_THE_APPARATUS = 'button, a, input, select, textarea, [role="slider"], [data-no-pan]';
 
 /** The zoom (1 to 4) and the pan, in pixels, of the figure in the view. */
-export interface View {
+interface View {
   s: number;
   x: number;
   y: number;
@@ -63,7 +56,7 @@ export interface View {
 
 /**
  * The apparatus in a view that zooms and pans (Mortey, 10 December 2026: "zoom in on stuff"),
- * with the switch between real colour and the line drawing. Zoom with the buttons, Ctrl or ⌘ and
+ * always whole until the student zooms. Zoom with the buttons, Ctrl or ⌘ and
  * the wheel, a trackpad or touch pinch, or + and − with the view focused; pan by dragging a part
  * of the view that is not a control (anywhere with Shift or the middle button, with two fingers,
  * or the arrow keys); Fit or 0 shows it
@@ -75,25 +68,20 @@ export function FigureViewport({
   words,
   className,
   style,
-  view: held,
-  onView,
   controls,
+  fill = false,
   overlay,
 }: FigureViewportProps) {
   const box = useRef<HTMLDivElement>(null);
-  const [own, setOwn] = useState<View>({ s: 1, x: 0, y: 0 });
-  const view = held ?? own;
+  const [view, setOwn] = useState<View>({ s: 1, x: 0, y: 0 });
   const now = useRef(view);
   now.current = view;
   const setView = (u: View | ((v: View) => View)) => {
     now.current = typeof u === "function" ? u(now.current) : u;
-    (onView ?? setOwn)(now.current);
+    setOwn(now.current);
   };
-  const [colour, setColour] = useState<FigureColour>("real");
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef<{ x: number; y: number; d: number; view: View } | null>(null);
-
-  useEffect(() => setColour(storedFigureColour()), []);
 
   /** Keeps the zoomed figure covering the view: no empty band can be dragged in. */
   const clamp = useCallback((v: View): View => {
@@ -207,17 +195,14 @@ export function FigureViewport({
     e.preventDefault();
   };
 
-  const toggleColour = () => {
-    const next: FigureColour = colour === "line" ? "real" : "line";
-    setFigureColour(next);
-    setColour(next);
-  };
-
   const button =
-    "flex h-8 min-w-8 items-center justify-center border border-border bg-background/90 px-2 text-sm text-foreground backdrop-blur-sm hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40";
+    "flex h-9 min-w-9 items-center justify-center border border-border bg-background/90 px-2 text-sm text-foreground backdrop-blur-sm hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:text-muted-foreground";
 
   return (
-    <div style={style} className={cn("flex flex-col gap-1.5", className)}>
+    <div
+      style={style}
+      className={cn("flex flex-col gap-1.5", fill && "w-full md:absolute md:inset-0", className)}
+    >
       <div
         ref={box}
         role="group"
@@ -225,7 +210,10 @@ export function FigureViewport({
         tabIndex={0}
         data-zoom={view.s.toFixed(2)}
         className={cn(
-          "relative overflow-hidden outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring",
+          "relative overflow-hidden focus-visible:outline-2 focus-visible:outline-ring",
+          fill
+            ? "-outline-offset-2 md:min-h-0 md:flex-1 md:[container-type:size]"
+            : "outline-offset-4",
           view.s > 1 ? "cursor-grab touch-none active:cursor-grabbing" : "touch-pan-y",
         )}
         onPointerDown={onPointerDown}
@@ -235,7 +223,10 @@ export function FigureViewport({
         onKeyDown={onKeyDown}
       >
         <div
-          className="origin-top-left transition-transform duration-200 ease-out motion-reduce:transition-none"
+          className={cn(
+            fill && "md:flex md:size-full md:items-center md:justify-center",
+            "origin-top-left transition-transform duration-200 ease-out motion-reduce:transition-none",
+          )}
           style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
         >
           {children}
@@ -244,7 +235,14 @@ export function FigureViewport({
       </div>
       {/* The controls sit in their own row under the view, never over the apparatus: a button
           there would cover a part, a slot or the lab's own controls. */}
-      <div data-viewport-controls className="flex flex-wrap justify-end gap-1">
+      <div
+        data-viewport-controls
+        className={cn(
+          "flex flex-wrap justify-end gap-1",
+          // The corner of the stage: the figure is drawn clear of it.
+          fill && "md:absolute md:right-4 md:bottom-4 md:z-10 md:flex-nowrap",
+        )}
+      >
         {controls}
         <Tip side="top" name={words.zoomOut} keys="−">
           <button
@@ -279,9 +277,6 @@ export function FigureViewport({
             +
           </button>
         </Tip>
-        <button type="button" className={button} data-figure-colour={colour} onClick={toggleColour}>
-          {colour === "line" ? words.realColour : words.lineDrawing}
-        </button>
       </div>
     </div>
   );

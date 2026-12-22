@@ -13,7 +13,6 @@ import { SiteFrame } from "../site-frame";
 import { LESSONS } from "../../lab/lessons";
 import { shownSteps } from "../../lab/lab-steps";
 import { CopyCitation } from "./copy-citation";
-import { LessonGoals } from "./lesson-goals";
 
 export const dynamicParams = false;
 
@@ -146,21 +145,16 @@ export default async function ExperimentPage({ params }: { params: Promise<{ id:
           <h2 id="learn" className={h2}>
             {t("lesson.title")}
           </h2>
-          <LessonGoals
-            experimentId={e.id}
-            labHref={links.open}
-            goals={lesson.goals.map((g) => ({
-              step: g.step,
-              name: t(`lab.steps.${g.step}`),
-              text: t(`lesson.${e.id}.${g.step}` as MessageKey, numbers),
-            }))}
-            words={{
-              how: t("lesson.how"),
-              device: t("lesson.device", { total: lesson.goals.length }),
-              carryOn: t("lesson.carryOn"),
-              done: t("lesson.state.done"),
-            }}
-          />
+          <ul className="m-0 grid list-none gap-x-6 gap-y-2.5 p-0 min-[900px]:grid-cols-2">
+            {lesson.goals.map((g) => (
+              <li key={g.step} data-goal={g.step}>
+                <span className="block font-mono text-xs text-[var(--pa-on-paper-muted)]">
+                  {t(`lab.steps.${g.step}` as MessageKey)}
+                </span>
+                {t(`lesson.${e.id}.${g.step}` as MessageKey, numbers)}
+              </li>
+            ))}
+          </ul>
         </section>
 
         <div className="grid gap-4 min-[900px]:grid-cols-2">

@@ -4,18 +4,17 @@ import { STEPS, type Step } from "@pa/engine";
 import { emphasis, t, type MessageKey } from "@pa/i18n";
 import { cn, Logo } from "@pa/ui";
 import { Tip } from "@pa/ui/components/tip";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@pa/ui/components/tooltip";
 import {
+  AudioWaveformIcon,
   BookOpenIcon,
   CheckIcon,
   FlaskConicalIcon,
   ListChecksIcon,
-  LockIcon,
+  SettingsIcon,
   SlidersHorizontalIcon,
 } from "@pa/ui/icons";
 import Link from "next/link";
-import { memo, type ReactNode } from "react";
-import type { StepMarks } from "./bench-labels";
+import { memo, useEffect, useRef, type ReactNode } from "react";
 
 /** A message with **emphasis** rendered as <b>. */
 export function Rich({ text }: { text: string }) {
@@ -28,59 +27,75 @@ export function Rich({ text }: { text: string }) {
   );
 }
 
-const railItem = "flex size-11 items-center justify-center text-muted-foreground";
+const railItem =
+  "flex size-11 items-center justify-center text-muted-foreground transition-colors hover:bg-raised hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring";
 
 /**
- * The app rail (desktop): logo, sections and help. Sections not built yet are left out.
- * It is drawn again only when its section changes, not at every tap in the lab.
+ * The lab's rail (LabRoom board): home, the experiment shelf, the simulations, the notebook and
+ * What if, then help and the settings. Down the side on a wide screen, along the top on a phone.
  */
 export const Rail = memo(function Rail({
-  current,
-  experimentId = "simple-pendulum",
+  experimentId,
   help,
+  onShelf,
+  shelfOpen,
+  onSettings,
+  settingsOpen,
   onWhatIf,
 }: {
-  current: "lab" | "notebook";
-  /** The practical whose notebook the rail opens. */
-  experimentId?: string;
-  /** The lab's help menu, where a lab has one. */
-  help?: ReactNode;
-  /** Opens the lab's What if panel, where a lab has one. On a phone it is in the header. */
+  /** The experiment whose notebook the rail opens. */
+  experimentId: string;
+  /** The help menu. */
+  help: ReactNode;
+  onShelf: () => void;
+  shelfOpen: boolean;
+  onSettings: () => void;
+  settingsOpen: boolean;
+  /** Opens the What if panel; not in an exam. */
   onWhatIf?: () => void;
 }) {
-  const here = (on: boolean) =>
-    cn(railItem, on && "border-l-2 border-primary bg-raised text-foreground");
   return (
     <nav
       aria-label={t("lab.rail.label")}
-      className="hidden w-16 shrink-0 flex-col items-center gap-1.5 border-r border-border bg-[var(--pa-ink-900)] py-3.5 md:flex"
+      className="flex h-13 shrink-0 items-center gap-0.5 border-b border-border bg-[var(--pa-ink-900)] px-1.5 md:h-auto md:w-16 md:flex-col md:gap-1.5 md:border-r md:border-b-0 md:px-0 md:py-1.5"
     >
       <Tip side="right" name={t("lab.rail.home")} does={t("lab.tip.home")}>
         <Link
           href="/"
           prefetch={false}
           aria-label={t("lab.rail.home")}
-          className={cn(railItem, "mb-2.5 text-foreground")}
+          className={cn(railItem, "text-foreground md:mb-2")}
         >
           <Logo size={30} />
         </Link>
       </Tip>
       <Tip side="right" name={t("lab.rail.experiments")} does={t("lab.tip.experiments")}>
-        <Link
-          href="/lab/simple-pendulum"
-          aria-current={current === "lab" ? "page" : undefined}
+        <button
+          type="button"
           aria-label={t("lab.rail.experiments")}
-          className={here(current === "lab")}
+          aria-haspopup="dialog"
+          aria-expanded={shelfOpen}
+          onClick={onShelf}
+          className={cn(railItem, "bg-raised text-foreground")}
         >
           <FlaskConicalIcon className="size-5" aria-hidden />
+        </button>
+      </Tip>
+      <Tip side="right" name={t("lab.rail.simulations")} does={t("lab.tip.simulations")}>
+        <Link
+          href="/simulations"
+          prefetch={false}
+          aria-label={t("lab.rail.simulations")}
+          className={railItem}
+        >
+          <AudioWaveformIcon className="size-5" aria-hidden />
         </Link>
       </Tip>
       <Tip side="right" name={t("lab.rail.notebook")} does={t("lab.tip.notebook")}>
         <Link
           href={`/lab/${experimentId}/notebook`}
-          aria-current={current === "notebook" ? "page" : undefined}
           aria-label={t("lab.rail.notebook")}
-          className={here(current === "notebook")}
+          className={railItem}
         >
           <BookOpenIcon className="size-5" aria-hidden />
         </Link>
@@ -91,7 +106,7 @@ export const Rail = memo(function Rail({
             type="button"
             aria-label={t("lab.whatIf.open")}
             onClick={onWhatIf}
-            className={cn(railItem, "hover:bg-raised hover:text-foreground")}
+            className={railItem}
           >
             <SlidersHorizontalIcon className="size-5" aria-hidden />
           </button>
@@ -99,39 +114,61 @@ export const Rail = memo(function Rail({
       )}
       <span className="flex-1" />
       {help}
+      <Tip side="right" name={t("lab.settings.title")} does={t("lab.tip.settings")}>
+        <button
+          type="button"
+          data-tour="settings"
+          aria-label={t("lab.settings.title")}
+          aria-haspopup="dialog"
+          aria-expanded={settingsOpen}
+          onClick={onSettings}
+          className={cn(railItem, "group/cog")}
+        >
+          <SettingsIcon
+            className="size-5 transition-transform duration-500 ease-out group-hover/cog:rotate-60 group-aria-expanded/cog:rotate-60 motion-reduce:transition-none"
+            aria-hidden
+          />
+        </button>
+      </Tip>
     </nav>
   );
 });
 
 /**
- * The step strip along the bottom: done, current, open or not yet open. It shows the steps the
- * practical's lab has built (lab-steps.ts), numbered in order. Given the same props, it is not
- * drawn again, so a screen that keeps them steady keeps a tap cheap.
+ * The steps, in the lab's one top bar (LabRoom board): the steps the lab has built
+ * (lab-steps.ts), in order; a tick when done, a line under the one that is open. Given the same
+ * props, it is not drawn again, so a screen that keeps them steady keeps a tap cheap.
  */
-export const StepStrip = memo(function StepStrip({
+export const StepBar = memo(function StepBar({
   steps = STEPS,
   current,
   completed,
   open,
   onGo,
   review,
-  marks,
 }: {
-  /** The steps to show: all ten unless the lab leaves some out. */
   steps?: readonly Step[];
   current: Step;
   completed: readonly Step[];
   open: (step: Step) => boolean;
   onGo: (step: Step) => void;
-  /** The review after the ten steps: where it is, and whether it has opened (after Analyse). */
+  /** The review after the steps: shown once it has opened (after Analyse). */
   review?: { href: string; open: boolean };
-  /** The practical's Tricky steps and each step's time (GoodBadLabels board), once loaded. */
-  marks?: StepMarks;
 }) {
+  const now = useRef<HTMLButtonElement>(null);
+  // On a narrow screen the bar slides: keep the open step in sight.
+  useEffect(() => {
+    const el = now.current;
+    const bar = el?.parentElement;
+    if (!el || !bar || bar.scrollWidth <= bar.clientWidth) return;
+    bar.scrollTo({ left: el.offsetLeft - (bar.clientWidth - el.offsetWidth) / 2 });
+  }, [current]);
+  const item =
+    "relative flex h-full flex-1 items-center justify-center gap-1.5 px-2 font-medium whitespace-nowrap transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-center after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring motion-reduce:after:transition-none 2xl:px-4";
   return (
     <nav
       aria-label={t("lab.steps.label")}
-      className="relative flex gap-2 overflow-x-auto border-t border-border bg-[var(--pa-ink-900)] px-5 py-2.5"
+      className="relative order-last flex h-11 w-full items-stretch overflow-x-auto border-t border-border text-sm [scrollbar-width:none] md:order-none md:h-auto md:w-auto md:min-w-0 md:flex-1 md:border-t-0"
     >
       {steps.map((step, i) => {
         const done = completed.includes(step);
@@ -140,107 +177,34 @@ export const StepStrip = memo(function StepStrip({
         return (
           <button
             key={step}
+            ref={isCurrent ? now : undefined}
             type="button"
             onClick={() => reachable && !isCurrent && onGo(step)}
             aria-current={isCurrent ? "step" : undefined}
             aria-disabled={!reachable || undefined}
-            // The time and the Tricky badge describe the step; its name stays "05 Measure".
-            aria-describedby={
-              marks
-                ? `step-time-${step}${marks.tricky.has(step) ? ` step-tricky-${step}` : ""}`
-                : undefined
-            }
             className={cn(
-              "flex shrink-0 items-center gap-2.5 border px-3.5 py-2 text-left pointer-coarse:min-h-11",
+              item,
               isCurrent
-                ? "border-primary bg-raised text-foreground"
-                : "border-border text-muted-foreground",
-              done && !isCurrent && "text-soft",
-              !reachable && "cursor-not-allowed",
+                ? "text-foreground after:scale-x-100"
+                : done
+                  ? "text-soft"
+                  : "text-muted-foreground",
+              reachable ? "hover:bg-raised hover:text-foreground" : "cursor-not-allowed",
             )}
           >
-            <span
-              aria-hidden
-              className={cn(
-                "flex size-5 items-center justify-center border-[1.5px] text-xs",
-                done
-                  ? "border-ok text-ok"
-                  : isCurrent
-                    ? "border-primary text-accent-text"
-                    : "border-input",
-              )}
-            >
-              {done ? (
-                <CheckIcon className="size-3" strokeWidth={3} />
-              ) : isCurrent ? (
-                <span className="size-2 rounded-full bg-primary" />
-              ) : null}
-            </span>
-            <span className="flex flex-col">
-              <span className="font-mono text-[11px] text-muted-foreground">
-                {String(i + 1).padStart(2, "0")}
-                {marks && (
-                  <span aria-hidden>
-                    {" · "}
-                    <span id={`step-time-${step}`} data-step-time>
-                      {marks.time(step)}
-                    </span>
-                  </span>
-                )}
-              </span>
-              <span className="flex items-center gap-1.5">
-                {t(`lab.steps.${step}` as MessageKey)}
-                {marks?.tricky.has(step) && (
-                  <span
-                    aria-hidden
-                    id={`step-tricky-${step}`}
-                    data-tricky-badge
-                    className="border border-warn bg-warn-wash px-1 text-[11px] leading-4 text-warn"
-                  >
-                    {marks.word}
-                  </span>
-                )}
-              </span>
-              <span className="sr-only">{done ? t("lab.coach.done") : ""}</span>
-            </span>
+            <span className="sr-only">{String(i + 1).padStart(2, "0")} </span>
+            {done && <CheckIcon className="size-3.5 text-ok" strokeWidth={3} aria-hidden />}
+            {t(`lab.steps.${step}` as MessageKey)}
+            {done && <span className="sr-only"> {t("lab.coach.done")}</span>}
           </button>
         );
       })}
-      {marks && (
-        <span
-          className="flex shrink-0 items-center px-1 text-xs text-muted-foreground"
-          data-step-total
-        >
-          {marks.total}
-        </span>
+      {review?.open && (
+        <Link href={review.href} className={cn(item, "text-soft hover:bg-raised")}>
+          <ListChecksIcon className="size-4" aria-hidden />
+          {t("lab.steps.review")}
+        </Link>
       )}
-      {review &&
-        (review.open ? (
-          <Link
-            href={review.href}
-            className="flex shrink-0 items-center gap-2.5 border border-border px-3.5 py-2 text-muted-foreground hover:text-foreground pointer-coarse:min-h-11"
-          >
-            <ListChecksIcon className="size-5" aria-hidden />
-            <span>{t("lab.steps.review")}</span>
-          </Link>
-        ) : (
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <button
-                  type="button"
-                  aria-disabled="true"
-                  aria-label={`${t("lab.steps.review")}. ${t("lab.steps.reviewLocked")}`}
-                  className="flex shrink-0 cursor-not-allowed items-center gap-2.5 border border-border px-3.5 py-2 text-muted-foreground pointer-coarse:min-h-11"
-                />
-              }
-            >
-              <LockIcon className="size-4" aria-hidden />
-              <span>{t("lab.steps.review")}</span>
-            </TooltipTrigger>
-            <TooltipContent side="top">{t("lab.steps.reviewLocked")}</TooltipContent>
-          </Tooltip>
-        ))}
     </nav>
   );
 });

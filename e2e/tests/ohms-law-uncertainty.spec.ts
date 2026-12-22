@@ -3,15 +3,16 @@ import { expect, test, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
 import { finish } from "./finish";
 import { continueToMeasure, DIAGRAM, serious, setPJ, wire } from "./ohms-walk";
+import { setHelp, setSwitch } from "./room";
 
 const OHMS = `${WEB}/lab/ohms-law`;
 
 /** Wired, then read off the wire and at each of the book's positions, up and back down. */
 async function toPlot(page: Page) {
   await page.goto(OHMS);
-  await page.getByRole("switch", { name: "Uncertainties" }).click();
+  await setSwitch(page, "Uncertainties");
   // At Auto the app plots the points and draws the line, so the graph has something to bar.
-  await page.getByLabel("Help level").selectOption("auto");
+  await setHelp(page, "Auto");
   await page.getByRole("button", { name: "Continue to Predict" }).click();
   await page.getByRole("button", { name: "It falls" }).click();
   await page.getByRole("button", { name: "Continue to Build" }).click();

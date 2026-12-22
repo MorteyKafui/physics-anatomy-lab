@@ -59,3 +59,4 @@ One record per lasting decision. They mirror the decision log kept during planni
 | [0052](./0052-offline-pack-budget-3-5-mb.md)               | The offline pack's budget is 3.5 MB                                  | 2026-12-17 |
 | [0053](./0053-lab-javascript-budget-200.md)                | The lab's JavaScript budget is 200 KB on top of the shell            | 2026-12-17 |
 | [0054](./0054-offline-pack-budget-4-mb.md)                 | The offline pack's budget is 4 MB                                    | 2026-12-22 |
+| [0055](./0055-the-lab-room.md)                             | The lab room: one bar, settings window, shelf and a full-size bench  | 2026-12-22 |

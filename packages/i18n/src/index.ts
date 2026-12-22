@@ -19,10 +19,10 @@ import type { enGBOhmsLawPages } from "./en-GB-ohms-law-pages";
 import type { enGBWhatIf } from "./en-GB-what-if";
 import type { enGBFix } from "./en-GB-fix";
 import type { enGBRevision } from "./en-GB-revision";
-import type { enGBCamera } from "./en-GB-camera";
-import type { enGBCameraKeys } from "./en-GB-camera-keys";
+import type { enGBLabKeys } from "./en-GB-lab-keys";
 import type { enGBBenchLabels } from "./en-GB-bench-labels";
 import type { enGBLesson } from "./en-GB-lesson";
+import type { enGBLabRoom } from "./en-GB-lab-room";
 import type { enGBLive } from "./en-GB-live";
 import type { enGBSimulations } from "./en-GB-simulations";
 import type { enGBTours } from "./en-GB-tours";
@@ -51,9 +51,9 @@ export type MessageKey =
   | keyof typeof enGBWhatIf
   | keyof typeof enGBFix
   | keyof typeof enGBRevision
+  | keyof typeof enGBLabRoom
   | keyof typeof enGBLive
-  | keyof typeof enGBCamera
-  | keyof typeof enGBCameraKeys
+  | keyof typeof enGBLabKeys
   | keyof typeof enGBBenchLabels
   | keyof typeof enGBLesson
   | keyof typeof enGBLanding

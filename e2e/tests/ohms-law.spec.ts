@@ -11,6 +11,7 @@ import {
   terminal,
   wire,
 } from "./ohms-walk";
+import { setHelp } from "./room";
 
 /*
  * The Ohm's law lab, steps 1 to 5 (Phase 2, PR 3): the approved board "Ohm's law: wiring and
@@ -145,7 +146,7 @@ test("at Auto the whole experiment runs: two sets of readings, the table, I agai
   test.skip(info.project.name === "phone", "The help level is set on desktop");
   test.setTimeout(120_000);
   await toBuild(page);
-  await page.getByLabel("Help level").selectOption("auto");
+  await setHelp(page, "Auto");
   await wire(page, DIAGRAM);
   await page.getByRole("button", { name: "Finish building" }).click();
   await continueToMeasure(page);

@@ -163,16 +163,12 @@ test("the layers and the legend pick out the hidden physics and the parts", asyn
   await expect(page.locator("svg.rt-svg[data-pick='reservoir']")).toHaveCount(1);
 });
 
-test("the parts are drawn in their real materials, and the line drawing is a switch away", async ({
-  page,
-}) => {
+test("the parts are drawn in their real materials", async ({ page }) => {
   const svg = page.locator("svg.rt-svg");
   for (const material of ["glass", "chrome", "cast-iron", "steel", "rule"])
     await expect(svg.locator(`[data-material="${material}"]`).first()).toBeAttached();
-  await page.getByRole("button", { name: "Line drawing" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-colour", "line");
-  await page.getByRole("button", { name: "Real colour" }).click();
-  await expect(page.locator("html")).not.toHaveAttribute("data-colour", "line");
+  // Real colour is the only way it is drawn (ADR 0055).
+  await expect(page.getByRole("button", { name: "Line drawing" })).toHaveCount(0);
 });
 
 test("a snapshot downloads a picture of the apparatus", async ({ page }, info) => {

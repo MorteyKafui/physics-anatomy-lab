@@ -1,24 +1,20 @@
-// The step camera's keys (StepCamera board), shown under the bench when Keys is pressed.
-import "@pa/i18n/camera-keys";
+// The keys that work in the lab, in the help menu.
+import "@pa/i18n/lab-keys";
 
 import { t } from "@pa/i18n";
 
 const KEYS = [
-  ["←", "lab.camera.keys.back"],
-  ["→", "lab.camera.keys.next"],
-  ["R", "lab.camera.keys.replay"],
-  ["Space", "lab.camera.keys.pause"],
-  ["0", "lab.camera.keys.fit"],
+  ["←", "lab.keys.back"],
+  ["→", "lab.keys.next"],
+  ["C", "lab.keys.snapshot"],
+  ["P", "lab.keys.pause"],
+  ["+ −", "lab.keys.zoom"],
+  ["0", "lab.keys.fit"],
 ] as const;
 
 export default function BenchKeys() {
   return (
-    <div
-      role="region"
-      aria-label={t("figure.view.keys")}
-      className="grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-1.5 border border-border bg-surface px-3.5 py-3 text-sm"
-    >
-      <span className="col-span-2 text-xs text-muted-foreground">{t("lab.camera.keys.title")}</span>
+    <div className="grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-1.5 px-3.5 pb-3.5 text-sm">
       {KEYS.map(([key, words]) => (
         <span key={key} className="contents">
           <kbd className="justify-self-start border border-border bg-background px-1.5 font-mono text-xs">
@@ -27,7 +23,7 @@ export default function BenchKeys() {
           <span>{t(words)}</span>
         </span>
       ))}
-      <span className="col-span-2 text-xs text-muted-foreground">{t("lab.camera.keys.pan")}</span>
+      <span className="col-span-2 text-xs text-muted-foreground">{t("lab.keys.pan")}</span>
     </div>
   );
 }

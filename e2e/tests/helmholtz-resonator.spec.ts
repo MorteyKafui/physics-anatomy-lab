@@ -151,19 +151,15 @@ test("the layers and the legend pick out the hidden physics and the parts", asyn
   await expect(page.locator("svg.hz-svg[data-pick='speaker']")).toHaveCount(1);
 });
 
-test("the parts are drawn in their real materials, and the line drawing is a switch away", async ({
-  page,
-}) => {
+test("the parts are drawn in their real materials", async ({ page }) => {
   const svg = page.locator("svg.hz-svg");
   for (const material of ["glass", "bench-wood", "cork", "chrome", "cast-iron", "red-plastic"])
     await expect(svg.locator(`[data-material="${material}"]`).first()).toBeAttached();
   // The water in the flask and in the measuring cylinder is drawn from the model.
   await expect(svg.locator("[data-water] .hz-water")).toHaveCount(1);
   await expect(svg.locator("[data-cylwater] .hz-water")).toHaveCount(1);
-  await page.getByRole("button", { name: "Line drawing" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-colour", "line");
-  await page.getByRole("button", { name: "Real colour" }).click();
-  await expect(page.locator("html")).not.toHaveAttribute("data-colour", "line");
+  // Real colour is the only way it is drawn (ADR 0055).
+  await expect(page.getByRole("button", { name: "Line drawing" })).toHaveCount(0);
 });
 
 test("the generator's display shows its frequency", async ({ page }) => {

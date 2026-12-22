@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
+import { setHelp } from "./room";
 
 /**
  * Walking the lab from Build, its first step, onwards, shared by the specs that need a run in a given state.
@@ -135,7 +136,7 @@ export const cell = (page: Page, row: number, head: string) =>
 /** The help level is chosen on the desktop header; the phone keeps the default (Auto). */
 export async function chooseHelp(page: Page, level: "Auto" | "Check my work" | "On my own") {
   test.skip(test.info().project.name === "phone", "The help level is set on desktop");
-  await page.getByRole("combobox", { name: "Help level" }).selectOption({ label: level });
+  await setHelp(page, level);
 }
 
 /** From Tabulate: the standard table filled with the readings, then on to Plot. */

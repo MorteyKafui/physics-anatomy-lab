@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { WEB } from "../playwright.config";
+import { openSettings, settings } from "./room";
 
 // The microinteractions taken from microinteractions.dev: the simulation's sliding tab line
 // (Tab indicator), the lab's value sliders (Edge-aware tooltip) and the headers' plucked
@@ -73,7 +74,8 @@ test("the lab's sound sliders show their value over the thumb, kept inside the p
 }, info) => {
   test.skip(info.project.name !== "desktop", "The sound settings are the same on a phone");
   await page.goto(`${WEB}/lab/simple-pendulum`);
-  await page.getByRole("button", { name: "Sound", exact: true }).click();
+  await openSettings(page);
+  await settings(page).getByRole("switch", { name: "Sound" }).click();
   const voice = page.getByRole("slider", { name: "Coach voice" });
   await expect(voice).toBeVisible();
   const field = page.locator(".pa-value-slider").filter({ has: voice });

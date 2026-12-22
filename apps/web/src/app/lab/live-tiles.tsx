@@ -1,7 +1,7 @@
 "use client";
 // Live number tiles and What changed (design/mockups/LiveTiles.dc.html, approved 17 December
-// 2026), the same in every practical: the student's own last reading above the bench, and in the
-// coach what changed from the reading before. Never the model's answer: a setting changed but not
+// 2026), the same in every practical: the student's own last reading in the guide,
+// and what changed from the reading before. Never the model's answer: a setting changed but not
 // yet measured shows only the setting, and "measure it" beside the rest.
 import { liveShown, type LiveReadings, type LiveTile } from "@pa/experiments/live-tiles";
 import { t, type MessageKey } from "@pa/i18n";
@@ -34,11 +34,7 @@ export function LiveTileRow({
 }) {
   const pending = pendingSetting(live, setting);
   return (
-    <section
-      aria-label={t("lab.live.label")}
-      aria-live="polite"
-      className="grid grid-cols-2 gap-2 border-b border-border px-5 py-3 sm:grid-cols-[repeat(auto-fit,minmax(140px,1fr))] md:px-6"
-    >
+    <section aria-label={t("lab.live.label")} aria-live="polite" className="grid grid-cols-2 gap-2">
       {live.tiles.map((tile, i) => {
         const before = live.previous?.[i];
         const shownTile = i === 0 && pending ? pending : tile;
@@ -56,7 +52,7 @@ export function LiveTileRow({
           <div
             key={tile.id}
             className={cn(
-              "flex flex-col gap-0.5 border border-border bg-surface px-3 py-2",
+              "flex flex-col gap-0.5 border border-border bg-background px-3 py-2",
               tone === "set" && "border-warn",
               tone === "new" && "border-ok",
             )}
@@ -77,7 +73,7 @@ export function LiveTileRow({
           </div>
         );
       })}
-      <div className="flex flex-col gap-0.5 border border-border bg-surface px-3 py-2">
+      <div className="flex flex-col gap-0.5 border border-border bg-background px-3 py-2">
         <span className="text-xs text-muted-foreground">{t("lab.live.readings")}</span>
         <span className="font-mono text-lg">
           {live.target

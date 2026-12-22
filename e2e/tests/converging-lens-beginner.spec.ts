@@ -2,9 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { LENS, PINS } from "./lens-walk";
 import { serious } from "./ohms-walk";
-import { expectGoalsTicked } from "./lesson";
-import { expectBenchLabels, expectMeasureFramed } from "./step-camera";
+import { expectBenchLabels } from "./bench-labels";
 import { firstVisible } from "./first-visible";
+import { expectWholeBench } from "./room";
 
 /**
  * The bar for the lab (docs/planning/lab-overhaul-plan.md), for both lens experiments: someone who
@@ -161,8 +161,8 @@ async function beginnerRun(
     .getByRole("button", { name: /^\d+ Measure( Done)?$/ })
     .first()
     .click();
-  // The view follows the step (StepCamera board): Measure opens framed on its parts.
-  await expectMeasureFramed(page, /^Step 5, Measure: the /);
+  // The whole bench fills the stage (LabRoom board).
+  await expectWholeBench(page);
   // Right and wrong on the bench, Tricky and the step times (GoodBadLabels board).
   await expectBenchLabels(page);
   const tiles = page.getByRole("region", { name: "Your readings" });
@@ -185,8 +185,6 @@ async function beginnerRun(
   await expect(page.locator("main .font-mono.text-xl").first()).not.toHaveText("–");
   expect(await serious(page)).toEqual([]);
 
-  // Lesson details (LessonDetails board): every goal ticked itself on the way.
-  await expectGoalsTicked(page, url.split("/").at(-1)!, url === PINS ? 3 : 4, "measure");
   expect(await serious(page)).toEqual([]);
 }
 

@@ -1,6 +1,6 @@
 /**
- * The real lab materials a figure can give its parts (materials.css has their tones). Real colour
- * is the default; `data-colour="line"` on <html> brings back the line drawing.
+ * The real lab materials a figure can give its parts (materials.css has their tones). Every figure
+ * is drawn in real colour (ADR 0055).
  */
 export const MATERIALS = [
   "cast-iron",
@@ -39,29 +39,3 @@ export const LINE_MATERIALS: readonly Material[] = [
 ];
 
 export type Material = (typeof MATERIALS)[number];
-
-/** How a figure is drawn: in real materials, or as the line drawing. */
-export type FigureColour = "real" | "line";
-
-/** Where the choice is kept on this device. */
-export const FIGURE_COLOUR_KEY = "pa.figure-colour";
-
-/** The choice kept on this device, read before the page paints (see the script in the layout). */
-export function storedFigureColour(): FigureColour {
-  try {
-    return localStorage.getItem(FIGURE_COLOUR_KEY) === "line" ? "line" : "real";
-  } catch {
-    return "real";
-  }
-}
-
-/** Draws every figure on the page in real colour or as the line drawing, and remembers it. */
-export function setFigureColour(colour: FigureColour) {
-  if (colour === "line") document.documentElement.dataset.colour = "line";
-  else delete document.documentElement.dataset.colour;
-  try {
-    localStorage.setItem(FIGURE_COLOUR_KEY, colour);
-  } catch {
-    // Storage refused (private mode): the choice lasts for this page only.
-  }
-}

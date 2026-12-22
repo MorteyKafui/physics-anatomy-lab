@@ -45,8 +45,6 @@ import {
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { OHMS_LAW_LIVE } from "@pa/experiments/live-tiles-ohms-law";
-import { OHMS_LAW_LESSON } from "@pa/experiments/lesson-ohms-law";
-import { OHMS_LAW_FRAMES } from "@pa/experiments/step-frames-ohms-law";
 import { createRng, METRE_RULE } from "@pa/instruments";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The Ohm's law copy is kept apart from the shared messages; this lab registers it.
@@ -58,6 +56,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { LabelsButton } from "../bench-tools";
+import { Stage } from "../stage";
 import { countTries, offersFix } from "../coach-tries";
 import { LabFrame, spokenStepFor } from "../lab-frame";
 import { lessonStep } from "../lesson-progress";
@@ -134,7 +133,7 @@ export function OhmsLawScreen() {
   const [from, setFrom] = useState<Terminal>();
   const [tries, setTries] = useState<Record<string, number>>({});
   const [demo, setDemo] = useState<Lead>();
-  const [labels, setLabels] = useState(true);
+  const [labels, setLabels] = useState(false);
   const [status, setStatus] = useState<string>();
   const [refusal, setRefusal] = useState<string>();
   const [advice, setAdvice] = useState<Advice[]>([]);
@@ -573,49 +572,14 @@ export function OhmsLawScreen() {
       />
     </section>
   ) : (
-    <section
-      aria-label={t(`${P}.figure`)}
-      className="relative flex min-w-0 flex-1 flex-col items-center justify-center-safe gap-4 bg-background p-4 md:overflow-y-auto md:p-6 md:pt-16"
-    >
-      <div className="absolute top-5 left-6 hidden flex-col gap-0.5 md:flex">
-        <span className="text-sm text-muted-foreground">{t(`${P}.figure`)}</span>
-        <span className="font-semibold">
-          {measuring ? t(`${P}.measure.title`) : building ? t(`${P}.build.title`) : t(`${P}.title`)}
-        </span>
-      </div>
-      {/* While measuring, the dials' close-ups stand beside the bench on a wide screen and under
-          it on a narrow one, so the readings are always in view with the apparatus. */}
-      <div className="flex w-full flex-col items-center gap-4 2xl:flex-row 2xl:items-start 2xl:justify-center">
-        <BenchStage
-          camera={{ experimentId: E.id, step: state.step, frame: OHMS_LAW_FRAMES[state.step] }}
-          figure={{
-            leads: bench.leads,
-            keyClosed,
-            jockey,
-            wireLength: world.wireLength,
-            ammeter: meters ? meters.ammeter.shown / world.ammeter.scale![1] : 0,
-            voltmeter: meters ? meters.voltmeter.shown / world.voltmeter.scale![1] : 0,
-            lit,
-            wrong: wrongNow.length ? [...new Set(wrongNow.flat())] : wrong,
-            wrongLeads: wrongNow,
-            ghostLeads:
-              shown && !from && !bench.leads.some((l) => sameLead(l, shown)) ? [shown] : [],
-            parts: onBench,
-            ...(labels ? { letters: Object.fromEntries(onBench.map((p) => [p, LETTERS[p]])) } : {}),
-            label: description,
-          }}
-          wiring={building}
-          // While measuring, the readings (and on a narrower screen the dials) sit under it.
-          reserve={measuring ? 470 : 250}
-          chosen={from}
-          cue={cueTerminal}
-          onChoose={choose}
-          onJoin={(a, b) => void join(a, b)}
-          onCancel={() => setFrom(undefined)}
-        />
-        {measuring && (
+    <Stage
+      label={t(`${P}.figure`)}
+      status={from ? t(`${P}.build.from`, { terminal: terminalName(from) }) : (status ?? "")}
+      parts={labels && onBench.map((p) => [LETTERS[p], partName(p)] as const)}
+      size="wide"
+      closeUp={
+        measuring && (
           <MeterDials
-            className="2xl:w-64 2xl:grid-cols-1"
             ammeter={meters ? meters.ammeter.shown / world.ammeter.scale![1] : 0}
             voltmeter={meters ? meters.voltmeter.shown / world.voltmeter.scale![1] : 0}
             captions={{
@@ -623,11 +587,38 @@ export function OhmsLawScreen() {
               voltmeter: t(`${P}.measure.dialVoltmeter`, { least: world.voltmeter.resolution }),
             }}
           />
-        )}
-      </div>
-      {/* The coach at the bench (LabCoach board): a wrong action is marked at once, with the
-          reason right under the apparatus, never over it: on top of the bench it would cover the
-          terminals the student must use next. It slides into view when it appears. */}
+        )
+      }
+    >
+      <BenchStage
+        figure={{
+          leads: bench.leads,
+          keyClosed,
+          jockey,
+          wireLength: world.wireLength,
+          ammeter: meters ? meters.ammeter.shown / world.ammeter.scale![1] : 0,
+          voltmeter: meters ? meters.voltmeter.shown / world.voltmeter.scale![1] : 0,
+          lit,
+          wrong: wrongNow.length ? [...new Set(wrongNow.flat())] : wrong,
+          wrongLeads: wrongNow,
+          ghostLeads: shown && !from && !bench.leads.some((l) => sameLead(l, shown)) ? [shown] : [],
+          parts: onBench,
+          ...(labels ? { letters: Object.fromEntries(onBench.map((p) => [p, LETTERS[p]])) } : {}),
+          label: description,
+        }}
+        wiring={building}
+        chosen={from}
+        cue={cueTerminal}
+        onChoose={choose}
+        onJoin={(a, b) => void join(a, b)}
+        onCancel={() => setFrom(undefined)}
+      />
+    </Stage>
+  );
+
+  /** The coach on a wrong move, at the top of the guide, beside the bench. */
+  const benchNotes = (
+    <>
       {(benchAdvice.length > 0 || backwards.length > 0) && (
         <div data-bench-coach ref={reveal} className="flex w-full max-w-xl flex-col gap-3">
           {benchAdvice.map((a) => (
@@ -713,26 +704,6 @@ export function OhmsLawScreen() {
           })}
         </div>
       )}
-      {labels && (
-        <figure
-          aria-label={t(`${P}.labels.key`)}
-          className="order-last w-full max-w-[920px] border border-border bg-surface px-3.5 py-3 text-sm"
-        >
-          <figcaption className="font-semibold">{t(`${P}.labels.key`)}</figcaption>
-          {/* As many columns as fit: a name never runs into the next. */}
-          <dl className="mt-1.5 grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-x-4 gap-y-1">
-            {onBench.map((p) => (
-              <div key={p} className="flex gap-2">
-                <dt className="font-mono">{LETTERS[p]}</dt>
-                <dd>{partName(p)}</dd>
-              </div>
-            ))}
-          </dl>
-        </figure>
-      )}
-      <div role="status" aria-live="polite" className="sr-only">
-        {from ? t(`${P}.build.from`, { terminal: terminalName(from) }) : (status ?? "")}
-      </div>
       {refusal && (
         <div
           role="alert"
@@ -741,52 +712,48 @@ export function OhmsLawScreen() {
           {refusal}
         </div>
       )}
-      {measuring && !refusal && meters && (
-        <div
-          data-tour="readout"
-          className="flex items-end gap-6 border border-border bg-surface px-4 py-3"
-        >
-          {(["ammeter", "voltmeter"] as const).map((m) => (
-            <div key={m} className="flex flex-col">
-              <span className="text-xs text-muted-foreground">
-                {t(`${P}.measure.${m}`, { least: world[m].resolution })}
-              </span>
-              <span className="font-mono text-[34px] leading-tight font-medium">
-                {(m === "ammeter" ? amps : volts).toFixed(2)}{" "}
-                <span className="text-base text-muted-foreground">
-                  {m === "ammeter" ? "A" : "V"}
-                </span>
-              </span>
-              {meters[m].pinned && (
-                <span className="text-xs text-warn">
-                  {t(
-                    meters[m].pinned === "low"
-                      ? `${P}.measure.pinnedLow`
-                      : `${P}.measure.pinnedHigh`,
-                  )}
-                </span>
-              )}
-            </div>
-          ))}
-          {keyClosed && (
-            <div className="flex flex-col">
-              <span className="text-xs text-muted-foreground">
-                {t(`${P}.measure.keyClosedFor`)}
-              </span>
-              <span className="font-mono text-[34px] leading-tight font-medium text-warn">
-                {keySeconds} <span className="text-base text-muted-foreground">s</span>
-              </span>
-            </div>
+    </>
+  );
+
+  /** The two meters, as numbers, in the guide. */
+  const readout = measuring && !refusal && meters && (
+    <div
+      data-tour="readout"
+      className="flex items-end gap-6 border border-border bg-background px-4 py-3"
+    >
+      {(["ammeter", "voltmeter"] as const).map((m) => (
+        <div key={m} className="flex flex-col">
+          <span className="text-xs text-muted-foreground">
+            {t(`${P}.measure.${m}`, { least: world[m].resolution })}
+          </span>
+          <span className="font-mono text-[30px] leading-tight font-medium">
+            {(m === "ammeter" ? amps : volts).toFixed(2)}{" "}
+            <span className="text-base text-muted-foreground">{m === "ammeter" ? "A" : "V"}</span>
+          </span>
+          {meters[m].pinned && (
+            <span className="text-xs text-warn">
+              {t(meters[m].pinned === "low" ? `${P}.measure.pinnedLow` : `${P}.measure.pinnedHigh`)}
+            </span>
           )}
         </div>
+      ))}
+      {keyClosed && (
+        <div className="flex flex-col">
+          <span className="text-xs text-muted-foreground">{t(`${P}.measure.keyClosedFor`)}</span>
+          <span className="font-mono text-[30px] leading-tight font-medium text-warn">
+            {keySeconds} <span className="text-base text-muted-foreground">s</span>
+          </span>
+        </div>
       )}
-    </section>
+    </div>
   );
 
   return (
     <LabFrame
       benchLabels={loadBenchLabels}
-      lesson={OHMS_LAW_LESSON}
+      topic={E.topic}
+      labels={labels}
+      setLabels={setLabels}
       live={liveReadings(OHMS_LAW_LIVE, state.readings)}
       {...(bench.jockey === undefined ? {} : { liveSetting: bench.jockey * 100 })}
       snapshot={snaps.snapshot}
@@ -803,6 +770,7 @@ export function OhmsLawScreen() {
       main={main}
       instructions={
         <>
+          {benchNotes}
           {state.step === "question" && (
             <>
               <h2 className="font-display text-2xl leading-tight font-bold">
@@ -973,6 +941,7 @@ export function OhmsLawScreen() {
                         })}
                 </p>
               )}
+              {!showDrill && readout}
               <div data-tour="jockey" className="flex flex-col gap-2">
                 <PreciseControl
                   label={t(`${P}.measure.position`)}

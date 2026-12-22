@@ -12,6 +12,7 @@ import {
 } from "@pa/apparatus/ohms-law-figure";
 import { TERMINALS, type Terminal } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
+import { cn } from "@pa/ui";
 import {
   useCallback,
   useEffect,
@@ -20,7 +21,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
-import { BenchView, captionRoom, type BenchCamera } from "../bench-view";
+import { BENCH_FIT, BenchView, benchShape } from "../bench-view";
 
 const V = OHMS_LAW_LAB_VIEWBOX;
 /**
@@ -44,8 +45,6 @@ export function OhmsLawBenchStage({
   onChoose,
   onJoin,
   onCancel,
-  camera,
-  reserve = 250,
 }: {
   figure: OhmsLawFigureProps;
   /** Show the terminals as buttons. */
@@ -57,10 +56,6 @@ export function OhmsLawBenchStage({
   onChoose: (t: Terminal) => void;
   onJoin: (a: Terminal, b: Terminal) => void;
   onCancel: () => void;
-  /** Height of the screen (px) the rest of the lab takes, so the bench and what is under it fit. */
-  /** The step camera: the step and the parts it frames (StepCamera board). */
-  camera?: BenchCamera;
-  reserve?: number;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -118,13 +113,8 @@ export function OhmsLawBenchStage({
   };
 
   return (
-    <div
-      className="flex w-full flex-col gap-1.5"
-      style={{
-        maxWidth: `min(960px, max(320px, calc((100dvh - ${reserve + captionRoom(camera)}px) * ${V.width / V.height})))`,
-      }}
-    >
-      <BenchView camera={camera} className="w-full">
+    <div className="flex w-full flex-col gap-1.5 md:contents">
+      <BenchView>
         {/* The workspace: never cropped. Narrower than a readable bench, it slides sideways
             (a swipe, the scroll bar or the slider below), so no part of the apparatus is cut off. */}
         <div
@@ -139,12 +129,16 @@ export function OhmsLawBenchStage({
               }
             : {})}
           onScroll={measure}
-          className="w-full touch-pan-x touch-pan-y overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring overscroll-x-contain scroll-smooth [scrollbar-width:thin]"
+          className="w-full touch-pan-x touch-pan-y overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring overscroll-x-contain scroll-smooth [scrollbar-width:thin] md:flex md:h-full md:items-center md:justify-center-safe md:overflow-y-hidden"
         >
           <div
             ref={box}
-            className="relative w-full"
-            style={{ minWidth: MIN_BENCH, aspectRatio: `${V.width} / ${V.height}` }}
+            className={cn("relative", BENCH_FIT)}
+            style={{
+              minWidth: MIN_BENCH,
+              aspectRatio: `${V.width} / ${V.height}`,
+              ...benchShape(V),
+            }}
           >
             <OhmsLawFigure
               {...figure}
@@ -188,7 +182,7 @@ export function OhmsLawBenchStage({
         </div>
       </BenchView>
       {slide.max > 0 && (
-        <label className="flex items-center gap-3 text-sm text-muted-foreground">
+        <label className="flex items-center gap-3 text-sm text-muted-foreground md:absolute md:bottom-4 md:left-4 md:z-10 md:w-64 md:bg-background/90 md:px-2">
           <span className="shrink-0">{t("experiments.ohms-law.workspace.slide")}</span>
           <input
             type="range"

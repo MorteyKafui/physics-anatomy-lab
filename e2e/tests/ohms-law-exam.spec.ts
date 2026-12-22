@@ -5,6 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
 import { DIAGRAM, serious, wire } from "./ohms-walk";
+import { closeWindow, openSettings, settings } from "./room";
 
 test.describe.configure({ timeout: 90_000 });
 
@@ -43,7 +44,9 @@ test("the Ohm's law lab offers its exam, which starts with the question and runs
   await expect(clock(page)).toContainText("Reading the question");
   await expect(clock(page)).toContainText("Coach off");
   // The coach is off: no help level to choose.
-  await expect(page.getByLabel("Help level")).toHaveCount(0);
+  await openSettings(page);
+  await expect(settings(page).getByRole("radio")).toHaveCount(0);
+  await closeWindow(page);
 });
 
 test("a circuit wired and handed in early is marked against the Ohm's law rubric, with part (b) and its answers", async ({
