@@ -14,7 +14,7 @@ const content = solidSheetContent();
 const figures: SheetFigures = {
   main: {
     size: SHEET_HOT_SOLID,
-    Figure: ({ ref }) => <SheetHotSolid sheet={content.model} ref={ref} />,
+    Figure: ({ ref, tone }) => <SheetHotSolid sheet={content.model} tone={tone} ref={ref} />,
   },
   steps: SOLID_STEPS.map((s) =>
     s.id === "plot"

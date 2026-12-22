@@ -4,6 +4,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { LAB, lengthBox } from "./walk";
 import { expectGoalsTicked } from "./lesson";
 import { expectMeasureFramed } from "./step-camera";
+import { firstVisible } from "./first-visible";
 
 /**
  * The bar for the lab (docs/planning/lab-overhaul-plan.md): someone who knows no physics finishes
@@ -43,21 +44,6 @@ const STEP_NAMES = [
 
 /** Pressed once in a step, they stay on screen: a beginner does not press them again. */
 const ONCE = new Set(["Standard", "Fill in my readings"]);
-
-/** The first of these that is on screen and can be pressed (and is not pressed already), or none. */
-async function firstVisible(candidates: Locator[]): Promise<Locator | undefined> {
-  for (const c of candidates) {
-    const b = c.first();
-    if (
-      (await c.count()) > 0 &&
-      (await b.isVisible()) &&
-      (await b.isEnabled()) &&
-      (await b.getAttribute("aria-pressed")) !== "true"
-    )
-      return b;
-  }
-  return undefined;
-}
 
 /** Time twenty oscillations as the coach's count-along calls the passes. */
 async function timeTwenty(page: Page) {

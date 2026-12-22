@@ -1,9 +1,10 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
 import { serious } from "./ohms-walk";
 import { expectGoalsTicked } from "./lesson";
 import { expectMeasureFramed } from "./step-camera";
+import { firstVisible } from "./first-visible";
 
 /**
  * The bar for the lab (docs/planning/lab-overhaul-plan.md), for both method of mixtures
@@ -44,20 +45,6 @@ const STEP_NAMES = [
   "Conclude",
   "Report",
 ];
-
-async function firstVisible(candidates: Locator[]): Promise<Locator | undefined> {
-  for (const c of candidates) {
-    const b = c.first();
-    if (
-      (await c.count()) > 0 &&
-      (await b.isVisible()) &&
-      (await b.isEnabled()) &&
-      (await b.getAttribute("aria-pressed")) !== "true"
-    )
-      return b;
-  }
-  return undefined;
-}
 
 async function beginnerRun(
   page: Page,

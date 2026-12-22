@@ -1,7 +1,9 @@
+import { PINS_REVISION } from "@pa/experiments/revision-pins";
 import { PINS_SHEET_NUMBER, pinsSheet, type PinsSheet } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/converging-lens-pages";
 
+import { revisionContent } from "../../sheets/revision";
 import type { SheetContent } from "../../sheets/content";
 import { PINS_STEPS } from "./figures";
 
@@ -40,6 +42,7 @@ export function pinsSheetContent(): PinsSheetContent {
   };
   return {
     name: t("experiments.converging-lens-pins.title"),
+    revision: revisionContent(PINS_REVISION),
     drawingTitle: t(`${S}.drawingTitle`),
     number: PINS_SHEET_NUMBER,
     kicker: t("sheet.kicker"),

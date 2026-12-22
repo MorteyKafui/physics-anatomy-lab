@@ -44,7 +44,7 @@ import {
   WhatChanged,
 } from "./lazy-panels";
 import { AssistMenu, HelpLevelSelect, SoundMenu } from "./lab-controls";
-import { inWhatIf, percentDone, shownNeighbour, shownSteps } from "./lab-steps";
+import { inWhatIf, percentDone, shownNeighbour, shownSteps, stepFromLink } from "./lab-steps";
 import { PracticalSwitch, ShareLink } from "./lab-switch";
 import { Rail, StepStrip } from "./parts";
 import type { LiveReadings } from "@pa/experiments/live-tiles";
@@ -380,6 +380,36 @@ export function LabFrame({
   // ← and → move between the steps the strip lets the student open (StepCamera board), anywhere
   // but a box they are typing in or a control that takes the arrows itself.
   const isOpen = stepOpen ?? defaultOpen;
+  // A link can ask for a step, "?step=measure" (the revision sheet's "See it"). The lab goes there
+  // if the student has reached it, and says so if not. It never moves an exam or a what-if run: in
+  // a what-if it says how to get back to practice. The frame is drawn only in the browser, once
+  // the attempt is open. Asked once: the address is then the lab's own.
+  const [asked] = useState(() =>
+    examMode || typeof window === "undefined"
+      ? undefined
+      : stepFromLink(experimentId, window.location.search),
+  );
+  const [linkNote, setLinkNote] = useState(() =>
+    asked && handle.attempt.mode === "what-if"
+      ? t("lab.steps.notInWhatIf", { step: t(`lab.steps.${asked}`), back: t("lab.whatIf.back") })
+      : asked && asked !== step && !isOpen(asked)
+        ? t("lab.steps.notOpen", { step: t(`lab.steps.${asked}`), here: t(`lab.steps.${step}`) })
+        : undefined,
+  );
+  const goToAsked = useRef(asked && asked !== step && !linkNote ? asked : undefined);
+  useEffect(() => {
+    if (!asked) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("step");
+    window.history.replaceState(window.history.state, "", url);
+    if (goToAsked.current) goToStep(goToAsked.current);
+    goToAsked.current = undefined;
+  }, [asked, goToStep]);
+  useEffect(() => {
+    if (!linkNote) return;
+    const id = setTimeout(() => setLinkNote(undefined), 8000);
+    return () => clearTimeout(id);
+  }, [linkNote]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const by = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
@@ -662,6 +692,11 @@ export function LabFrame({
                 <CameraIcon className="size-4" aria-hidden />
                 <span>{snapNote}</span>
               </div>
+            )}
+            {linkNote && !snapNote && (
+              <p className="m-0 max-w-[340px] bg-foreground px-3.5 py-3 text-sm text-background">
+                {linkNote}
+              </p>
             )}
           </div>
           {audio.settings.on && (

@@ -1,7 +1,9 @@
+import { SOLID_REVISION } from "@pa/experiments/revision-solid";
 import { SOLID_SHEET_NUMBER, solidSheet, type SolidSheet } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/method-of-mixtures-pages";
 
+import { revisionContent } from "../../sheets/revision";
 import type { SheetContent } from "../../sheets/content";
 import { SOLID_STEPS } from "./figures";
 
@@ -45,6 +47,7 @@ export function solidSheetContent(): SolidSheetContent {
   };
   return {
     name: t("experiments.method-of-mixtures-solid.title"),
+    revision: revisionContent(SOLID_REVISION),
     drawingTitle: msg(`${S}.drawingTitle`),
     number: SOLID_SHEET_NUMBER,
     kicker: t("sheet.kicker"),

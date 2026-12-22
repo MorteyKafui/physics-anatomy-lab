@@ -27,7 +27,14 @@
     "./lesson-lens": "./src/lesson-lens.ts",
     "./lesson-pins": "./src/lesson-pins.ts",
     "./lesson-water": "./src/lesson-water.ts",
-    "./lesson-solid": "./src/lesson-solid.ts"
+    "./lesson-solid": "./src/lesson-solid.ts",
+    "./revision-sheet": "./src/revision-sheet.ts",
+    "./revision-pendulum": "./src/revision-pendulum.ts",
+    "./revision-ohms-law": "./src/revision-ohms-law.ts",
+    "./revision-lens": "./src/revision-lens.ts",
+    "./revision-pins": "./src/revision-pins.ts",
+    "./revision-water": "./src/revision-water.ts",
+    "./revision-solid": "./src/revision-solid.ts"
   },
   "scripts": {
     "lint": "eslint .",

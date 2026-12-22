@@ -10,7 +10,7 @@ import { SheetsScreen, type SheetFigures } from "./screen";
 // Made once: the sheets are worked out for the room's g, and the screen redraws only on a change.
 const content = sheetContent();
 const figures: SheetFigures = {
-  main: { size: SHEET_BENCH, Figure: ({ ref }) => <SheetBench pins ref={ref} /> },
+  main: { size: SHEET_BENCH, Figure: ({ ref, tone }) => <SheetBench pins tone={tone} ref={ref} /> },
   steps: SHEET_STEPS.map((s) =>
     s.id === "plot"
       ? { size: SHEET_GRAPH, Figure: ({ ref }) => <SheetGraph sheet={content.model} ref={ref} /> }

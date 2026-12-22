@@ -1,7 +1,9 @@
+import { LENS_REVISION } from "@pa/experiments/revision-lens";
 import { LENS_SHEET_NUMBER, lensSheet, type LensSheet } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/converging-lens-pages";
 
+import { revisionContent } from "../../sheets/revision";
 import type { SheetContent } from "../../sheets/content";
 import { LENS_STEPS } from "./figures";
 
@@ -41,6 +43,7 @@ export function lensSheetContent(): LensSheetContent {
   };
   return {
     name: t("experiments.converging-lens.title"),
+    revision: revisionContent(LENS_REVISION),
     drawingTitle: t(`${S}.drawingTitle`),
     number: LENS_SHEET_NUMBER,
     kicker: t("sheet.kicker"),

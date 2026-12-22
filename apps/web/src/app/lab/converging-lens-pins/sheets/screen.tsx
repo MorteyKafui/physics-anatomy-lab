@@ -14,7 +14,7 @@ const content = pinsSheetContent();
 const figures: SheetFigures = {
   main: {
     size: SHEET_PINS,
-    Figure: ({ ref }) => <SheetPins sheet={content.model} ref={ref} />,
+    Figure: ({ ref, tone }) => <SheetPins sheet={content.model} tone={tone} ref={ref} />,
   },
   steps: PINS_STEPS.map((s) =>
     s.id === "plot"
