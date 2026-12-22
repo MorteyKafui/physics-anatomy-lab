@@ -100,6 +100,10 @@ test("a beginner on Auto wires, measures and reports Ohm's law using only the co
       stepNow = label;
       pressedOnce.clear();
     }
+    // A step's panel loads just after the step opens, while its Finish button is there already:
+    // pressed too soon, Tabulate ends with no table, and Review has no E to show. A beginner
+    // waits for the panel to come.
+    await expect(page.getByText("Opening this step…")).toHaveCount(0);
     const fix = page.getByRole("button", { name: "Fix it for me" });
     // What the coach lights: the next shelf tile, terminal or button (not the step strip).
     const lit = page.locator('button[aria-current="step"]:not(nav button)');
