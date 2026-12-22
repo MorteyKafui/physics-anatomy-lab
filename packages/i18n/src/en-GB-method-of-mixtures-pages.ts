@@ -87,7 +87,7 @@ export const enGBMethodOfMixturesPages = {
   "experiments.method-of-mixtures.report.source.loss":
     "Even with the lid on, heat goes to the room while the thermometer catches up: at {v} cm³ the highest is about {celsius} °C below the rise with no loss.",
   "experiments.method-of-mixtures.report.conclusion":
-    "The water equivalent of the calorimeter is {W}.",
+    "The water equivalent of the calorimeter is {W}: it takes in as much heat as that much water would. The more cold water there was, the smaller the rise.",
   "experiments.method-of-mixtures.sheet.drawingTitle": "The calorimeter, explained",
   "experiments.method-of-mixtures.sheet.style": "A copper calorimeter in its lagging",
   "experiments.method-of-mixtures.sheet.question": "How much water is a calorimeter worth?",
@@ -279,9 +279,9 @@ export const enGBMethodOfMixturesPages = {
   "experiments.method-of-mixtures-solid.report.source.minutes":
     "Read every minute, the highest reading can miss the true highest, which falls between two minutes, by about {celsius} °C.",
   "experiments.method-of-mixtures-solid.report.conclusion":
-    "The specific heat capacity of the solid S is {c}.",
+    "The specific heat capacity of the solid S is {c}. The solid’s temperature fell much more than the water’s rose.",
   "experiments.method-of-mixtures-solid.report.conclusionNamed":
-    "The specific heat capacity of the solid S is {c}. The solid is {metal}, whose specific heat capacity is {true} J kg⁻¹ K⁻¹.",
+    "The specific heat capacity of the solid S is {c}. The solid is {metal}, whose specific heat capacity is {true} J kg⁻¹ K⁻¹. Its temperature fell much more than the water’s rose.",
   "experiments.method-of-mixtures-solid.sheet.drawingTitle": "The hot solid, explained",
   "experiments.method-of-mixtures-solid.sheet.style":
     "A metal from boiling water into a lagged calorimeter",

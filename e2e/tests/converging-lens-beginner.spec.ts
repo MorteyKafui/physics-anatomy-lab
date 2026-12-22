@@ -31,6 +31,7 @@ const GO_ON = [
   "Fill in my readings",
   "Carry on as it is",
   /^Continue to /,
+  "Write the report",
   /^Finish (building|measuring|tabulating|plotting|analysing)$/,
 ];
 /** Pressed once in a step, they stay on screen: a beginner does not press them again. */
@@ -42,7 +43,7 @@ const STEP_NAMES = [
   "Tabulate",
   "Plot",
   "Analyse",
-  "Conclude",
+  "Your notes",
   "Report",
 ];
 

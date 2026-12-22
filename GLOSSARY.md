@@ -58,11 +58,13 @@ request that introduces it.
   step's instructions, the instruments the student works and the coach's notes.
 - **Shelf.** The window that lists every experiment, opened from its name in the bar or the rail. Not
   the apparatus shelf at the start of Build, where the parts are picked.
+- **Your notes.** The step after Analyse: a student's own readings read back to them, with what
+  helped, what cost accuracy, the reading worth taking again, and the conclusion they write.
 - **Review.** The page after Analyse listing every mistake in a run with what it did to the
   result, with Compare (two runs, or a run and the right way, side by side) and redo from any step.
 - **The right way.** The same bench with every step done correctly, worked out from the physics.
 - **Step (stage).** One of the eight steps of an attempt: Introduction, Build, Measure, Tabulate,
-  Plot, Analyse, Conclude, Report.
+  Plot, Analyse, Your notes, Report.
 - **Introduction.** The first step, in four short parts beside the bench: the question and why it
   matters, one thing to try, what is on the bench, and what the student will do.
 - **Bench.** The area where the apparatus is built and readings are taken.

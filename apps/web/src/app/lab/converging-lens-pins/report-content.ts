@@ -41,20 +41,25 @@ import {
   plotsXyAgainstXPlusY,
   slopeOf,
   type PinsReading,
+  PINS_PROCEDURE_RULES,
 } from "@pa/experiments";
 import { METRE_RULE } from "@pa/instruments";
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/converging-lens-pages";
 
 import { coachHistory } from "../coach-history";
+import { aboutLabsDrawing } from "../lesson-progress";
 import { graphColumnsFor, graphHelp, graphView, headingFor } from "../graph-sheet";
+import { sectionsOf, statusOf, type ReportContent, type ReportSection } from "../report/content";
 import {
-  REPORT_SECTIONS,
-  statusOf,
-  type ReportContent,
-  type ReportSection,
-} from "../report/content";
-import { answerText, figureAtTheEnd, levelOf } from "../report/shared";
+  answerText,
+  figureAtTheEnd,
+  levelOf,
+  latestReadings,
+  mistakesOf,
+  putRight,
+  type ReportFacts,
+} from "../report/shared";
 import { figureDate, type FigureScene } from "../snapshot-figure";
 
 /**
@@ -70,14 +75,10 @@ const P = "experiments.converging-lens-pins";
 const R = `${P}.report`;
 const lines = (...xs: (string | false | undefined)[]) => xs.filter(Boolean).join("\n");
 
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
-const SEVERE = new Set(["error", "warning"]);
 const EYE_OFF = "pins-eye-off-axis";
 const TIPS_OFF = "pins-tips-off-axis";
 const PARALLAX_LEFT = "pins-parallax-left";
 const FROM_EDGE = "pins-read-from-edge";
-/** Mistakes in how the readings were taken: they stay in the readings, so they are sources of error. */
-const PROCEDURE = new Set([EYE_OFF, TIPS_OFF, PARALLAX_LEFT, FROM_EDGE]);
 const cm = (m: number) => (m * 100).toFixed(1);
 
 /** The whole two-pin report for one run. Pure. */
@@ -193,7 +194,16 @@ export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): R
 
   // Mistakes: the coach's history, and what is still wrong in the work now.
   const history = coachHistory(attempt, events);
-  const raised = new Set(history.map((h) => h.rule));
+  // The readings the table uses: one taken again counts in place of the one before it.
+  const judged = latestReadings(
+    readings,
+    (r) => r.x,
+    table.columns.filter((c) => c.role === "measured" || c.role === "repeat").length,
+  );
+  // How each reading was taken is kept with it, so a mistake put right before the reading is not in
+  // the result, and one the coach never saw is.
+  const taken = runRules(PINS_PROCEDURE_RULES, { readings: judged });
+  const raised = new Set(taken.map((x) => x.rule));
   const tableFindings = shownTable.layout
     ? [
         ...runRules(TABLE_RULES, {
@@ -225,11 +235,7 @@ export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): R
     state.completed.includes("analyse") && levelOf(state, "analysis") !== "auto"
       ? runRules(PINS_ANALYSIS_RULES, { answers, expected })
       : [];
-  const stillIn = new Set(
-    [...tableFindings, ...graphFindings, ...analysisFindings]
-      .filter((f: Finding) => SEVERE.has(f.severity))
-      .map((f) => f.rule),
-  );
+  const open: Finding[] = [...taken, ...tableFindings, ...graphFindings, ...analysisFindings];
 
   const precautions = lines(
     !raised.has(TIPS_OFF) && t(`${R}.precaution.tips`),
@@ -290,19 +296,18 @@ export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): R
   // The university format's uncertainty working (docs/content/uncertainty-brief.md, decision 7).
   // The lab never reveals the lens's own focal length, so there is no accepted value to agree with.
   const university = report.format === "university";
-  const worked = university ? fillDerived(table) : undefined;
-  const points = worked && rightGraph ? pointsFor(worked, columns.x, columns.y) : [];
+  const worked = fillDerived(table);
+  const uncertainties = tableUncertainties(worked);
+  const points = rightGraph ? pointsFor(worked, columns.x, columns.y) : [];
   const fit =
     points.length >= 3 && new Set(points.map((p) => p.x)).size >= 2 ? fitLine(points) : undefined;
   const quote = (v: number, u: number) => {
     const q = quotedUncertainty(u);
     return `${v.toFixed(q.decimals)} ± ${q.value.toFixed(q.decimals)}`;
   };
-  const largest = worked
-    ? largestPercentUncertainty(worked, tableUncertainties(worked))
-    : undefined;
+  const largest = largestPercentUncertainty(worked, uncertainties);
   const uncertaintyWorking =
-    fit && fit.slope > 0
+    university && fit && fit.slope > 0
       ? lines(
           t("report.gen.uncertainty.rules"),
           t("report.gen.uncertainty.f", {
@@ -319,6 +324,33 @@ export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): R
           percent: largest.percent.toFixed(2),
         })
       : "";
+
+  const conclusion = rightGraph && fText ? t(`${R}.conclusion`, { f: fText }) : "";
+  const facts: ReportFacts = {
+    conclusion,
+    rightGraph,
+    results: fText
+      ? [
+          {
+            symbol: "f",
+            text: fText,
+            quoted:
+              fit && fit.slope > 0 ? `${quote(fit.slope, fit.slopeError)} ${slopeUnit}` : undefined,
+          },
+        ]
+      : [],
+    worked,
+    uncertainties,
+    columns,
+    sheet: view.sheet,
+    mistakes: mistakesOf(
+      history,
+      // What the lab drew for the student is not a mistake of theirs.
+      open.filter((f) => !aboutLabsDrawing(graphFindings, view.drawn).includes(f)),
+      new Set(),
+      table.rows,
+    ),
+  };
 
   const generated: Record<string, string> = {
     "date-title": `${date}. ${title}`,
@@ -337,12 +369,12 @@ export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): R
     // In an exam the precautions and sources of error are the candidate's own to write.
     precautions: attempt.mode === "exam" ? "" : precautions,
     sources: attempt.mode === "exam" ? "" : sources,
-    conclusion: rightGraph && fText ? t(`${R}.conclusion`, { f: fText }) : "",
+    conclusion,
     references: "",
     "part-b": "",
   };
 
-  const sections: ReportSection[] = REPORT_SECTIONS[report.format].map(({ id, figure }) => {
+  const sections: ReportSection[] = sectionsOf(report, state).map(({ id, figure }) => {
     const own = report.texts[id];
     const text = own ?? generated[id] ?? "";
     return {
@@ -355,14 +387,6 @@ export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): R
       status: statusOf(id, text),
     };
   });
-
-  const notes = [
-    ...new Map(
-      history
-        .filter((h) => !PROCEDURE.has(h.rule) && !stillIn.has(h.rule))
-        .map((h) => [h.rule, h] as const),
-    ).values(),
-  ].map((h) => t("report.note", { title: msg(`${h.key}.title`, h.params) }));
 
   return {
     format: report.format,
@@ -377,6 +401,7 @@ export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): R
     },
     bench: benchScene,
     graph: graphScene,
-    notes,
+    notes: putRight(facts.mistakes),
+    facts,
   };
 }

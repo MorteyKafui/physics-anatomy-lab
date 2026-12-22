@@ -133,3 +133,11 @@ export {
 } from "./uncertainty";
 export type { BarPoint, QuoteCheck, ReadingStyle } from "./uncertainty";
 export { largestPercentUncertainty, tableUncertainties } from "./table-uncertainty";
+export {
+  furthestPoint,
+  leastCertain,
+  slipInSlope,
+  squareOf,
+  type FurthestPoint,
+  type LeastCertain,
+} from "./notes";

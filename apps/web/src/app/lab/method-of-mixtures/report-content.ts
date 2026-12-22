@@ -40,20 +40,26 @@ import {
   plotsVAgainstInverseT,
   slopeOf,
   type MixturesReading,
+  MIXTURES_PROCEDURE_RULES,
+  mixturesReach,
 } from "@pa/experiments";
 import { MEASURING_CYLINDER } from "@pa/instruments";
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/method-of-mixtures-pages";
 
 import { coachHistory } from "../coach-history";
+import { aboutLabsDrawing } from "../lesson-progress";
 import { graphColumnsFor, graphHelp, graphView, headingFor } from "../graph-sheet";
+import { sectionsOf, statusOf, type ReportContent, type ReportSection } from "../report/content";
 import {
-  REPORT_SECTIONS,
-  statusOf,
-  type ReportContent,
-  type ReportSection,
-} from "../report/content";
-import { answerText, figureAtTheEnd, levelOf } from "../report/shared";
+  answerText,
+  figureAtTheEnd,
+  levelOf,
+  latestReadings,
+  mistakesOf,
+  putRight,
+  type ReportFacts,
+} from "../report/shared";
 import { figureDate, type FigureScene } from "../snapshot-figure";
 import { quoteWithUncertainty } from "../uncertainty-format";
 
@@ -70,16 +76,12 @@ const P = "experiments.method-of-mixtures";
 const R = `${P}.report`;
 const lines = (...xs: (string | false | undefined)[]) => xs.filter(Boolean).join("\n");
 
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
-const SEVERE = new Set(["error", "warning"]);
 const EARLY = "mixtures-read-before-peak";
 const UNSTIRRED = "mixtures-not-stirred";
 const UNCOVERED = "mixtures-not-covered";
 const SLOW = "mixtures-slow-pour";
 const THERMOMETER_ANGLE = "mixtures-thermometer-at-angle";
 const CYLINDER_ANGLE = "mixtures-cylinder-at-angle";
-/** Mistakes in how the readings were taken: they stay in the readings, so they are sources of error. */
-const PROCEDURE = new Set([EARLY, UNSTIRRED, UNCOVERED, SLOW, THERMOMETER_ANGLE, CYLINDER_ANGLE]);
 const deg = (c: number) => c.toFixed(1);
 
 /** The whole mixtures report for one run. Pure. */
@@ -208,7 +210,16 @@ export function mixturesReport(attempt: Attempt, events: readonly LabEvent[]): R
 
   // Mistakes: the coach's history, and what is still wrong in the work now.
   const history = coachHistory(attempt, events);
-  const raised = new Set(history.map((h) => h.rule));
+  // The readings the table uses: one taken again counts in place of the one before it.
+  const judged = latestReadings(
+    readings,
+    (r) => r.volume,
+    table.columns.filter((c) => c.role === "measured" || c.role === "repeat").length,
+  );
+  // How each reading was taken is kept with it, so a mistake put right before the reading is not in
+  // the result, and one the coach never saw is.
+  const taken = runRules(MIXTURES_PROCEDURE_RULES, { readings: judged });
+  const raised = new Set(taken.map((x) => x.rule));
   const tableFindings = shownTable.layout
     ? [
         ...runRules(TABLE_RULES, {
@@ -229,6 +240,7 @@ export function mixturesReport(attempt: Attempt, events: readonly LabEvent[]): R
             plotted: view.plotted,
             line: view.line,
             triangle: view.triangle,
+            reach: mixturesReach(view.line, columns),
           }),
           ...runRules(MIXTURES_GRAPH_RULES, {
             columns,
@@ -240,11 +252,7 @@ export function mixturesReport(attempt: Attempt, events: readonly LabEvent[]): R
     state.completed.includes("analyse") && levelOf(state, "analysis") !== "auto"
       ? runRules(MIXTURES_ANALYSIS_RULES, { answers, expected })
       : [];
-  const stillIn = new Set(
-    [...tableFindings, ...graphFindings, ...analysisFindings]
-      .filter((f: Finding) => SEVERE.has(f.severity))
-      .map((f) => f.rule),
-  );
+  const open: Finding[] = [...taken, ...tableFindings, ...graphFindings, ...analysisFindings];
 
   const any = readings.length > 0;
   const precautions = lines(
@@ -308,16 +316,19 @@ export function mixturesReport(attempt: Attempt, events: readonly LabEvent[]): R
   // the hot water's own reading on the cylinder added as the worst case. The calorimeter's W is
   // not known in advance, so there is no accepted value to agree with.
   const university = report.format === "university";
-  const worked = university ? fillDerived(table) : undefined;
-  const points = worked && rightGraph ? pointsFor(worked, columns.x, columns.y) : [];
+  const worked = fillDerived(table);
+  const uncertainties = tableUncertainties(worked);
+  const points = rightGraph ? pointsFor(worked, columns.x, columns.y) : [];
   const fit =
     points.length >= 3 && new Set(points.map((p) => p.x)).size >= 2 ? fitLine(points) : undefined;
   const quote = quoteWithUncertainty;
-  const uncertaintyWorking = fit
-    ? (() => {
-        const hot = readingUncertainty(MEASURING_CYLINDER.resolution, "scale");
-        const W = -fit.intercept - methodOfMixtures.hot.volume;
-        return lines(
+  const hot = readingUncertainty(MEASURING_CYLINDER.resolution, "scale");
+  const byLine =
+    fit && quote(-fit.intercept - methodOfMixtures.hot.volume, fit.interceptError + hot);
+  const wQuoted = byLine && `${byLine} cm³`;
+  const uncertaintyWorking =
+    university && fit && byLine
+      ? lines(
           t("report.gen.uncertainty.rules"),
           t("report.gen.uncertainty.slope", {
             slope: quote(fit.slope, fit.slopeError),
@@ -328,15 +339,12 @@ export function mixturesReport(attempt: Attempt, events: readonly LabEvent[]): R
             a: quote(fit.intercept, fit.interceptError),
           }),
           t("experiments.method-of-mixtures.report.uncertainty.W", {
-            W: quote(W, fit.interceptError + hot),
+            W: byLine,
             hot: hot.toFixed(1),
           }),
-        );
-      })()
-    : "";
-  const largest = worked
-    ? largestPercentUncertainty(worked, tableUncertainties(worked))
-    : undefined;
+        )
+      : "";
+  const largest = largestPercentUncertainty(worked, uncertainties);
   const discussion =
     university && largest
       ? t("report.gen.uncertainty.largest", {
@@ -344,6 +352,24 @@ export function mixturesReport(attempt: Attempt, events: readonly LabEvent[]): R
           percent: largest.percent.toFixed(2),
         })
       : "";
+
+  const conclusion = rightGraph && wText ? t(`${R}.conclusion`, { W: wText }) : "";
+  const facts: ReportFacts = {
+    conclusion,
+    rightGraph,
+    results: wText ? [{ symbol: "W", text: wText, quoted: wQuoted }] : [],
+    worked,
+    uncertainties,
+    columns,
+    sheet: view.sheet,
+    mistakes: mistakesOf(
+      history,
+      // What the lab drew for the student is not a mistake of theirs.
+      open.filter((f) => !aboutLabsDrawing(graphFindings, view.drawn).includes(f)),
+      new Set(),
+      table.rows,
+    ),
+  };
 
   const generated: Record<string, string> = {
     "date-title": `${date}. ${title}`,
@@ -362,12 +388,12 @@ export function mixturesReport(attempt: Attempt, events: readonly LabEvent[]): R
     // In an exam the precautions and sources of error are the candidate's own to write.
     precautions: attempt.mode === "exam" ? "" : precautions,
     sources: attempt.mode === "exam" ? "" : sources,
-    conclusion: rightGraph && wText ? t(`${R}.conclusion`, { W: wText }) : "",
+    conclusion,
     references: "",
     "part-b": "",
   };
 
-  const sections: ReportSection[] = REPORT_SECTIONS[report.format].map(({ id, figure }) => {
+  const sections: ReportSection[] = sectionsOf(report, state).map(({ id, figure }) => {
     const own = report.texts[id];
     const text = own ?? generated[id] ?? "";
     return {
@@ -380,14 +406,6 @@ export function mixturesReport(attempt: Attempt, events: readonly LabEvent[]): R
       status: statusOf(id, text),
     };
   });
-
-  const notes = [
-    ...new Map(
-      history
-        .filter((h) => !PROCEDURE.has(h.rule) && !stillIn.has(h.rule))
-        .map((h) => [h.rule, h] as const),
-    ).values(),
-  ].map((h) => t("report.note", { title: msg(`${h.key}.title`, h.params) }));
 
   return {
     format: report.format,
@@ -402,6 +420,7 @@ export function mixturesReport(attempt: Attempt, events: readonly LabEvent[]): R
     },
     bench: benchScene,
     graph: graphScene,
-    notes,
+    notes: putRight(facts.mistakes),
+    facts,
   };
 }

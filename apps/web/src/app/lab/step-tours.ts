@@ -30,7 +30,7 @@ const TOURS: Record<string, Stops> = {
     tabulate: [{ stop: "table", target: '[data-tour="table"]' }],
     plot: [{ stop: "graph", target: '[data-tour="graph"]' }],
     analyse: [{ stop: "analyse", target: '[data-tour="analyse"]' }],
-    conclude: [{ stop: "coach", target: '[data-tour="coach"]' }],
+    conclude: [{ stop: "coach", target: "[data-notes]" }],
     report: [{ stop: "report", target: '[data-tour="report"]' }],
   },
   "ohms-law": {
@@ -52,7 +52,7 @@ const TOURS: Record<string, Stops> = {
     tabulate: [{ stop: "table", target: '[data-tour="table"]' }],
     plot: [{ stop: "graph", target: '[data-tour="graph"]' }],
     analyse: [{ stop: "analyse", target: '[data-tour="analyse"]' }],
-    conclude: [{ stop: "coach", target: '[data-tour="coach"]' }],
+    conclude: [{ stop: "coach", target: "[data-notes]" }],
     report: [{ stop: "report", target: '[data-tour="report"]' }],
   },
   "converging-lens": {
@@ -76,7 +76,7 @@ const TOURS: Record<string, Stops> = {
     tabulate: [{ stop: "table", target: '[data-tour="table"]' }],
     plot: [{ stop: "graph", target: '[data-tour="graph"]' }],
     analyse: [{ stop: "analyse", target: '[data-tour="analyse"]' }],
-    conclude: [{ stop: "coach", target: '[data-tour="coach"]' }],
+    conclude: [{ stop: "coach", target: "[data-notes]" }],
     report: [{ stop: "report", target: '[data-tour="report"]' }],
   },
   "converging-lens-pins": {
@@ -100,7 +100,7 @@ const TOURS: Record<string, Stops> = {
     tabulate: [{ stop: "table", target: '[data-tour="table"]' }],
     plot: [{ stop: "graph", target: '[data-tour="graph"]' }],
     analyse: [{ stop: "analyse", target: '[data-tour="analyse"]' }],
-    conclude: [{ stop: "coach", target: '[data-tour="coach"]' }],
+    conclude: [{ stop: "coach", target: "[data-notes]" }],
     report: [{ stop: "report", target: '[data-tour="report"]' }],
   },
   "method-of-mixtures": {
@@ -120,7 +120,7 @@ const TOURS: Record<string, Stops> = {
     tabulate: [{ stop: "table", target: '[data-tour="table"]' }],
     plot: [{ stop: "graph", target: '[data-tour="graph"]' }],
     analyse: [{ stop: "analyse", target: '[data-tour="analyse"]' }],
-    conclude: [{ stop: "coach", target: '[data-tour="coach"]' }],
+    conclude: [{ stop: "coach", target: "[data-notes]" }],
     report: [{ stop: "report", target: '[data-tour="report"]' }],
   },
   "method-of-mixtures-solid": {
@@ -140,7 +140,7 @@ const TOURS: Record<string, Stops> = {
     tabulate: [{ stop: "table", target: '[data-tour="table"]' }],
     plot: [{ stop: "graph", target: '[data-tour="graph"]' }],
     analyse: [{ stop: "analyse", target: '[data-tour="analyse"]' }],
-    conclude: [{ stop: "coach", target: '[data-tour="coach"]' }],
+    conclude: [{ stop: "coach", target: "[data-notes]" }],
     report: [{ stop: "report", target: '[data-tour="report"]' }],
   },
 };

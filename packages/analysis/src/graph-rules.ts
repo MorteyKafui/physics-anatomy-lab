@@ -37,7 +37,7 @@ export interface GraphContext {
    * Values the graph must show besides its points, for the scale check: the origin and where the
    * line is read off an axis (Ohm's law: V = 0 to E, where I = 0).
    */
-  reach?: { x?: readonly number[]; y?: readonly number[] };
+  reach?: { x?: readonly number[]; y?: readonly number[] } | undefined;
 }
 
 export type GraphRule = Rule<GraphContext>;

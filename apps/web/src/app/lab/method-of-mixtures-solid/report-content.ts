@@ -40,20 +40,25 @@ import {
   solidSheet,
   tabulatedRun,
   type SolidReading,
+  typedQuantity,
+  SOLID_PROCEDURE_RULES,
 } from "@pa/experiments";
 import { BALANCE } from "@pa/instruments";
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/method-of-mixtures-pages";
 
 import { coachHistory } from "../coach-history";
+import { aboutLabsDrawing } from "../lesson-progress";
 import { graphColumnsFor, graphHelp, graphView, headingFor } from "../graph-sheet";
+import { sectionsOf, statusOf, type ReportContent, type ReportSection } from "../report/content";
 import {
-  REPORT_SECTIONS,
-  statusOf,
-  type ReportContent,
-  type ReportSection,
-} from "../report/content";
-import { answerText, figureAtTheEnd, levelOf } from "../report/shared";
+  answerText,
+  figureAtTheEnd,
+  levelOf,
+  mistakesOf,
+  putRight,
+  type ReportFacts,
+} from "../report/shared";
 import { figureDate, type FigureScene } from "../snapshot-figure";
 import { quoteWithUncertainty } from "../uncertainty-format";
 
@@ -70,8 +75,6 @@ const P = "experiments.method-of-mixtures-solid";
 const R = `${P}.report`;
 const lines = (...xs: (string | false | undefined)[]) => xs.filter(Boolean).join("\n");
 
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
-const SEVERE = new Set(["error", "warning"]);
 const EARLY = "solid-read-before-peak";
 const SLOW = "solid-slow-transfer";
 const CARRIED = "solid-water-carried";
@@ -79,8 +82,6 @@ const SPLASHED = "solid-splashed";
 const UNSTIRRED = "solid-not-stirred";
 const UNCOVERED = "solid-not-covered";
 const ANGLE = "solid-thermometer-at-angle";
-/** Mistakes in how the readings were taken: they stay in the readings, so they are sources of error. */
-const PROCEDURE = new Set([EARLY, SLOW, CARRIED, SPLASHED, UNSTIRRED, UNCOVERED, ANGLE]);
 const deg = (c: number) => c.toFixed(1);
 const g = (grams: number) => grams.toFixed(1);
 
@@ -182,6 +183,7 @@ export function solidReport(attempt: Attempt, events: readonly LabEvent[]): Repo
   // The result: what the student wrote, or what was worked out for them at Auto.
   const tText = answerText(answers.T, expected.T, "°C");
   const cText = answerText(answers.c, expected.c, "J kg⁻¹ K⁻¹");
+  const cValue = (expected.c && typedQuantity(answers.c, expected.c)?.value) ?? expected.c?.value;
   const calculation =
     rightGraph && run && tText
       ? lines(
@@ -210,7 +212,10 @@ export function solidReport(attempt: Attempt, events: readonly LabEvent[]): Repo
 
   // Mistakes: the coach's history, and what is still wrong in the work now.
   const history = coachHistory(attempt, events);
-  const raised = new Set(history.map((h) => h.rule));
+  // How each reading was taken is kept with it, so a mistake put right before the reading is not in
+  // the result, and one the coach never saw is.
+  const taken = runRules(SOLID_PROCEDURE_RULES, { readings: run ? [run] : [] });
+  const raised = new Set(taken.map((x) => x.rule));
   const tableFindings = shownTable.layout
     ? runRules(TABLE_RULES, { table: parseTable(toTableView(shownTable)) })
     : [];
@@ -235,11 +240,7 @@ export function solidReport(attempt: Attempt, events: readonly LabEvent[]): Repo
     state.completed.includes("analyse") && levelOf(state, "analysis") !== "auto"
       ? runRules(SOLID_ANALYSIS_RULES, { answers, expected })
       : [];
-  const stillIn = new Set(
-    [...tableFindings, ...graphFindings, ...analysisFindings]
-      .filter((f: Finding) => SEVERE.has(f.severity))
-      .map((f) => f.rule),
-  );
+  const open: Finding[] = [...taken, ...tableFindings, ...graphFindings, ...analysisFindings];
 
   const any = readings.length > 0;
   const precautions = lines(
@@ -305,25 +306,27 @@ export function solidReport(attempt: Attempt, events: readonly LabEvent[]): Repo
   // The university format's uncertainty working (docs/content/uncertainty-brief.md, decision 7):
   // c through the book's equation from each reading's own uncertainty, worst case.
   const university = report.format === "university";
-  const worked = university ? fillDerived(table) : undefined;
+  const worked = fillDerived(table);
+  const uncertainties = tableUncertainties(worked);
   const quote = quoteWithUncertainty;
   const highest = expected.T?.value;
+  const byReadings =
+    run && highest !== undefined && highest > run.start && highest < hotSolid.boiling
+      ? cWithUncertainty(run, highest)
+      : undefined;
+  const cPercent = byReadings && (100 * byReadings.uncertainty) / byReadings.value;
+  const cQuoted = byReadings && `${quote(byReadings.value, byReadings.uncertainty)} J kg⁻¹ K⁻¹`;
   const uncertaintyWorking =
-    university && run && highest !== undefined && highest > run.start && highest < hotSolid.boiling
-      ? (() => {
-          const c = cWithUncertainty(run, highest);
-          return lines(
-            t("report.gen.uncertainty.rules"),
-            t("experiments.method-of-mixtures.report.uncertainty.c", {
-              c: quote(c.value, c.uncertainty),
-              percent: ((100 * c.uncertainty) / c.value).toFixed(2),
-            }),
-          );
-        })()
+    university && byReadings && cPercent !== undefined
+      ? lines(
+          t("report.gen.uncertainty.rules"),
+          t("experiments.method-of-mixtures.report.uncertainty.c", {
+            c: quote(byReadings.value, byReadings.uncertainty),
+            percent: cPercent.toFixed(2),
+          }),
+        )
       : "";
-  const largest = worked
-    ? largestPercentUncertainty(worked, tableUncertainties(worked))
-    : undefined;
+  const largest = largestPercentUncertainty(worked, uncertainties);
   const discussion =
     university && largest
       ? t("report.gen.uncertainty.largest", {
@@ -331,6 +334,43 @@ export function solidReport(attempt: Attempt, events: readonly LabEvent[]): Repo
           percent: largest.percent.toFixed(2),
         })
       : "";
+
+  const conclusion =
+    rightGraph && cText
+      ? metal
+        ? t(`${R}.conclusionNamed`, {
+            c: cText,
+            metal: t(`${P}.metal.${metal.id}` as MessageKey),
+            true: metal.c,
+          })
+        : t(`${R}.conclusion`, { c: cText })
+      : "";
+  const facts: ReportFacts = {
+    conclusion,
+    rightGraph,
+    results: cText ? [{ symbol: "c", text: cText, quoted: cQuoted }] : [],
+    ...(metal && cValue !== undefined
+      ? {
+          accepted: {
+            text: `${metal.c} J kg⁻¹ K⁻¹`,
+            name: t(`${P}.metal.${metal.id}` as MessageKey),
+            off: Math.abs((cValue / metal.c - 1) * 100),
+            allowed: cPercent,
+          },
+        }
+      : {}),
+    worked,
+    uncertainties,
+    columns,
+    sheet: view.sheet,
+    mistakes: mistakesOf(
+      history,
+      // What the lab drew for the student is not a mistake of theirs.
+      open.filter((f) => !aboutLabsDrawing(graphFindings, view.drawn).includes(f)),
+      new Set(),
+      table.rows,
+    ),
+  };
 
   const generated: Record<string, string> = {
     "date-title": `${date}. ${title}`,
@@ -349,21 +389,12 @@ export function solidReport(attempt: Attempt, events: readonly LabEvent[]): Repo
     // In an exam the precautions and sources of error are the candidate's own to write.
     precautions: attempt.mode === "exam" ? "" : precautions,
     sources: attempt.mode === "exam" ? "" : sources,
-    conclusion:
-      rightGraph && cText
-        ? metal
-          ? t(`${R}.conclusionNamed`, {
-              c: cText,
-              metal: t(`${P}.metal.${metal.id}` as MessageKey),
-              true: metal.c,
-            })
-          : t(`${R}.conclusion`, { c: cText })
-        : "",
+    conclusion,
     references: "",
     "part-b": "",
   };
 
-  const sections: ReportSection[] = REPORT_SECTIONS[report.format].map(({ id, figure }) => {
+  const sections: ReportSection[] = sectionsOf(report, state).map(({ id, figure }) => {
     const own = report.texts[id];
     const text = own ?? generated[id] ?? "";
     return {
@@ -376,14 +407,6 @@ export function solidReport(attempt: Attempt, events: readonly LabEvent[]): Repo
       status: statusOf(id, text),
     };
   });
-
-  const notes = [
-    ...new Map(
-      history
-        .filter((h) => !PROCEDURE.has(h.rule) && !stillIn.has(h.rule))
-        .map((h) => [h.rule, h] as const),
-    ).values(),
-  ].map((h) => t("report.note", { title: msg(`${h.key}.title`, h.params) }));
 
   return {
     format: report.format,
@@ -398,6 +421,7 @@ export function solidReport(attempt: Attempt, events: readonly LabEvent[]): Repo
     },
     bench: benchScene,
     graph: graphScene,
-    notes,
+    notes: putRight(facts.mistakes),
+    facts,
   };
 }

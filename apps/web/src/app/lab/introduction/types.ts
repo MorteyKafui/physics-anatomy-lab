@@ -95,6 +95,12 @@ export interface IntroductionView {
   readonly line: string;
 }
 
+/** A step the frame draws itself, the same way for every experiment (this and Your notes). */
+export interface FrameStep extends IntroductionView {
+  /** Its code is still on the way: the stage has not got its size yet. */
+  readonly loading?: boolean;
+}
+
 /** The part of the bench a press landed on, if it is one the experiment uses. */
 export function partAt(e: MouseEvent, parts: readonly IntroPart[]): string | undefined {
   const id = (e.target as Element).closest?.("[data-part]")?.getAttribute("data-part");

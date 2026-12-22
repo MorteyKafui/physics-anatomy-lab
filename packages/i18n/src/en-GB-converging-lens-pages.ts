@@ -77,7 +77,7 @@ export const enGBConvergingLensPages = {
   "experiments.converging-lens.report.source.aberration":
     "A real lens bends the light through its edge a little more than through its centre, so the sharpest image is a little nearer the lens than the thin-lens formula gives.",
   "experiments.converging-lens.report.conclusion":
-    "The focal length of the lens was found to be {f}.",
+    "The focal length of the lens was found to be {f}. As the object moved away from the lens, the sharp image moved closer to it.",
   "experiments.converging-lens.sheet.drawingTitle": "The converging lens: how the graph gives f",
   "experiments.converging-lens.sheet.style": "Find f from two intercepts",
   "experiments.converging-lens.sheet.question":
@@ -254,7 +254,7 @@ export const enGBConvergingLensPages = {
   "experiments.converging-lens-pins.report.source.aberration":
     "A real lens bends the light through its edge a little more than through its centre, so as the head moves the image seems to shift a little, and the place of no parallax is a little nearer the lens than the thin-lens formula gives.",
   "experiments.converging-lens-pins.report.conclusion":
-    "The focal length of the lens was found to be {f}.",
+    "The focal length of the lens was found to be {f}. As the object pin moved away from the lens, the place of no parallax moved closer to it.",
   "experiments.converging-lens-pins.sheet.drawingTitle":
     "The converging lens with two pins: how no parallax finds the image",
   "experiments.converging-lens-pins.sheet.style": "Find f from one slope",

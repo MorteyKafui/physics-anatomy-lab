@@ -144,8 +144,12 @@ export async function tabulateToPlot(page: Page) {
   // The readings are saved before the table shows them: wait for them, as a student would.
   await expect(cell(page, 1, "t₁/s")).toHaveValue(/^\d+\.\d{2}$/);
   await page.getByRole("button", { name: "Finish tabulating" }).click();
-  await page.getByRole("button", { name: "Carry on as it is" }).click();
-  await expect(page.getByText("Step 5 of 8 · Plot")).toBeVisible();
+  // The coach may have advice on the table (too few lengths, say) or not.
+  const carryOn = page.getByRole("button", { name: "Carry on as it is" });
+  const plot = page.getByText("Step 5 of 8 · Plot");
+  await expect(carryOn.or(plot)).toBeVisible();
+  if (await carryOn.isVisible()) await carryOn.click();
+  await expect(plot).toBeVisible();
 }
 
 /**
@@ -162,9 +166,10 @@ export async function finishPlotting(page: Page) {
   await expect(analyse).toBeVisible();
 }
 
-/** From Plot, through Analyse at Auto, so the slope and g are worked out from the readings. */
+/** From Plot, through Analyse at Auto, so the slope and g are worked out from the readings, to Your notes. */
 export async function plotToConclude(page: Page) {
   await finishPlotting(page);
   await page.getByRole("button", { name: "Finish analysing" }).click();
-  await expect(page.getByText("Step 7 of 8 · Conclude")).toBeVisible();
+  await expect(page.getByText("Step 7 of 8 · Your notes")).toBeVisible();
+  await expect(page.locator('[data-note="result"]')).toBeVisible();
 }

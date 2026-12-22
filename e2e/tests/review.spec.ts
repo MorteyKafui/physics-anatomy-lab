@@ -57,10 +57,7 @@ test("the review lists the mistake with what it did to g, and Compare opens once
       .first(),
   ).toBeVisible();
 
-  // Locked until the feedback is read; the accepted value is hidden too.
-  await expect(compare(page).getByText("Locked")).toBeVisible();
-  await expect(review(page).getByText("The accepted value appears when")).toBeVisible();
-  await page.getByRole("button", { name: "I have read my feedback" }).click();
+  // Your notes was the feedback, and they have been through it: nothing is left locked.
   await expect(review(page).getByText("Accepted value here")).toBeVisible();
   await expect(review(page).getByText("9.81 m s⁻²")).toBeVisible();
 
@@ -123,9 +120,6 @@ test("the review has no serious accessibility issues, locked and open", async ({
   // axe waits on timers, so let the fake clock run again.
   await page.clock.resume();
   await page.goto(REVIEW);
-  await expect(compare(page).getByText("Locked")).toBeVisible();
-  expect(await serious()).toEqual([]);
-  await page.getByRole("button", { name: "I have read my feedback" }).click();
   await expect(compare(page).getByRole("table")).toBeVisible();
   expect(await serious()).toEqual([]);
 });
@@ -134,7 +128,6 @@ test("no sideways scrolling at phone width on the review", async ({ page }, info
   test.skip(info.project.name !== "phone", "Phone layout");
   await runWithCountFromOne(page);
   await page.goto(REVIEW);
-  await page.getByRole("button", { name: "I have read my feedback" }).click();
   await expect(compare(page).getByRole("table")).toBeVisible();
   const sideways = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

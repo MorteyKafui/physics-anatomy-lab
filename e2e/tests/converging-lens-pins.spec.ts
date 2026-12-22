@@ -122,10 +122,12 @@ test("at Auto the whole two-pin lab runs: four readings, the table, xy against (
   expect(f).toBeGreaterThan(14.0);
   expect(f).toBeLessThan(16.0);
   await expect(page.locator('[data-answer="f"]')).toContainText("cm");
-  await finish(page, "Finish analysing", "Step 7 of 8 · Conclude");
+  await finish(page, "Finish analysing", "Step 7 of 8 · Your notes");
 
-  await expect(page.getByText(`The focal length of the lens is ${f.toFixed(1)} cm.`)).toBeVisible();
-  await page.getByRole("button", { name: "Continue to Report" }).click();
+  await expect(page.getByRole("textbox", { name: "Your conclusion" })).toHaveValue(
+    new RegExp(`^The focal length of the lens was found to be ${f.toFixed(1)} cm\\.`),
+  );
+  await page.getByRole("button", { name: "Write the report" }).click();
   await expect(page.getByText("Step 8 of 8 · Report")).toBeVisible();
 
   // Step 10: the report, written from this run.

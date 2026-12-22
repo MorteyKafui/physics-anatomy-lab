@@ -96,8 +96,6 @@ export const enGBMethodOfMixturesSolid = {
     "c_s = (m_c c_c + m_w c_w)(T − T₀) ⁄ (m_s (100 − T)) = ({mc} × {cc} + {mw} × {cw})({t} − {t0}) ⁄ ({ms} × (100 − {t})) =",
   "experiments.method-of-mixtures-solid.analyse.otherGraph":
     "Your graph is {y} against {x}. The question reads T from θ against t. Go back to Plot to change the axes.",
-  "experiments.method-of-mixtures-solid.conclude.text":
-    "The specific heat capacity of the solid is {c}. The solid S is {metal}, whose specific heat capacity is {true} J kg⁻¹ K⁻¹. The solid's temperature fell much more than the water's rose.",
   "experiments.method-of-mixtures-solid.metal.copper": "copper",
   "experiments.method-of-mixtures-solid.metal.brass": "brass",
   "experiments.method-of-mixtures-solid.metal.iron": "iron",

@@ -113,7 +113,8 @@ export function lensReadingsIntoTable(
     const row = design.rows[i]?.id ?? newRowId();
     i += 1;
     out.push({ row, column: u.id, value: shown(at, u.unit) });
-    rs.slice(0, vCols.length).forEach((r, k) => {
+    // Taken more often than the table has room for: the latest readings, so one taken again counts.
+    rs.slice(-vCols.length).forEach((r, k) => {
       const col = vCols[k]!;
       out.push({ row, column: col.id, value: shown(r.v, col.unit) });
     });

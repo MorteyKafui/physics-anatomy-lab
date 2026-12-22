@@ -26,6 +26,7 @@ const GO_ON = [
   "Fill in my readings",
   "Carry on as it is",
   /^Continue to /,
+  "Write the report",
   /^Finish (building|measuring|tabulating|plotting|analysing)$/,
 ];
 
@@ -36,7 +37,7 @@ const STEP_NAMES = [
   "Tabulate",
   "Plot",
   "Analyse",
-  "Conclude",
+  "Your notes",
   "Report",
 ];
 

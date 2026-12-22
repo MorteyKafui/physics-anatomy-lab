@@ -4,7 +4,6 @@ import {
   fitLine,
   tableUncertainties,
   fillDerived,
-  formatQuantity,
   parseTable,
   pointsFor,
   runRules,
@@ -54,7 +53,6 @@ import {
   readPosition,
   recordedPosition,
   slopeOf,
-  typedQuantity,
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { PINS_LIVE } from "@pa/experiments/live-tiles-pins";
@@ -111,6 +109,7 @@ import { useUncertainties } from "../use-uncertainties";
 
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
 const loadIntroduction = () => import("../introduction/converging-lens-pins");
+const loadNotes = () => import("../notes/converging-lens-pins");
 const loadBenchLabels = () =>
   import("@pa/experiments/bench-labels-pins").then((m) => m.PINS_LABELS);
 
@@ -477,12 +476,6 @@ export function ConvergingLensPinsScreen() {
   const write = (id: string) => (a: { value: string; unit: string }) => {
     const e = writeAnswer(answers, id, a);
     if (e) void handle.record([e]);
-  };
-  const fText = () => {
-    const typed = answers.f;
-    if (typed?.value) return `${typed.value} ${typed.unit}`.trim();
-    const worked = expected.f ?? (slope && typedQuantity(answers.slope, slope.slope));
-    return worked ? formatQuantity(worked, 3, slopeUnit) : "f";
   };
 
   const finishPanelStep = async () => {
@@ -992,6 +985,7 @@ export function ConvergingLensPinsScreen() {
   return (
     <LabFrame
       introduction={loadIntroduction}
+      notes={loadNotes}
       benchLabels={loadBenchLabels}
       topic={E.topic}
       labels={labels}
@@ -1253,30 +1247,19 @@ export function ConvergingLensPinsScreen() {
               </Button>
             </>
           )}
-          {(state.step === "conclude" || state.step === "report") && (
+          {state.step === "report" && (
             <>
               <h2 className="font-display text-2xl leading-tight font-bold">
                 {stepName(state.step)}
               </h2>
-              <p className="text-soft">
-                {state.step === "conclude"
-                  ? t(`${P}.conclude.text`, { f: fText() })
-                  : t("report.openHint")}
-              </p>
-              {state.step === "report" && (
-                <Link
-                  data-tour="report"
-                  href={`/lab/${E.id}/report`}
-                  className="flex h-9 items-center self-start bg-primary px-3 text-sm font-semibold text-primary-foreground hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  {t("report.open")}
-                </Link>
-              )}
-              {state.step === "conclude" && next && (
-                <Button className="self-start" onClick={() => void finishStep()}>
-                  {t("lab.steps.continue", { step: stepName(next) })}
-                </Button>
-              )}
+              <p className="text-soft">{t("report.openHint")}</p>
+              <Link
+                data-tour="report"
+                href={`/lab/${E.id}/report`}
+                className="flex h-9 items-center self-start bg-primary px-3 text-sm font-semibold text-primary-foreground hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                {t("report.open")}
+              </Link>
             </>
           )}
         </>

@@ -32,6 +32,7 @@ import {
   type OhmsLawExamFacts,
   type OhmsLawReading,
   PROCEDURE_RULES,
+  ohmsLawReach,
 } from "@pa/experiments";
 
 import { graphColumnsFor, graphHelp, graphView } from "../../graph-sheet";
@@ -91,6 +92,7 @@ export function ohmsLawRun(attempt: Attempt, events: readonly LabEvent[]) {
           plotted: view.plotted,
           line: view.line,
           triangle: view.triangle,
+          reach: ohmsLawReach(view.line, columns),
         }).filter((f) => SEVERE.has(f.severity))
       : [];
 

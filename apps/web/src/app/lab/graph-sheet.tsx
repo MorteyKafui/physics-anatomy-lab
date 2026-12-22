@@ -7,6 +7,7 @@ import {
   lineToXAxis,
   lineToYAxis,
   onPaper,
+  plotMiss,
   readingDecimals,
   referenceLine,
   SHEET,
@@ -119,10 +120,17 @@ export const graphHelp = (state: CoachState): GraphHelp =>
 export const paperIsWide = () =>
   typeof window !== "undefined" && window.matchMedia("(min-width: 48rem)").matches;
 
+/**
+ * This reading's cross is on the paper, where the reading says now: one taken again, or a table put
+ * right, moves its point, and the old cross no longer stands for it.
+ */
+export const plottedRight = (view: Pick<GraphView, "plotted" | "sheet">, d: PlottedPoint) =>
+  view.plotted.some((p) => p.row === d.row && !plotMiss(view.sheet, p, d));
+
 /** Everything the graph needs is on the paper: each point and, unless it is a curve, the line. */
 export const graphReady = (view: GraphView, data: readonly PlottedPoint[]) =>
   data.length > 0 &&
-  data.every((d) => view.plotted.some((p) => p.row === d.row)) &&
+  data.every((d) => plottedRight(view, d)) &&
   (view.line !== undefined || view.worked.line === undefined);
 
 /**

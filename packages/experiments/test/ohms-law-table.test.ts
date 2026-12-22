@@ -62,6 +62,19 @@ describe("the Ohm's law table", () => {
       { row: "row-2", column: "V2", value: "2.05" },
     ]);
   });
+
+  test("a reading taken again counts: the table takes the latest it has room for", () => {
+    const cells = ohmsLawReadingsIntoTable(
+      { columns: [...OHMS_LAW_STANDARD_TABLE], rows: [] },
+      [
+        { id: "a", pj: 0.4, current: 0.9, voltage: 1.2 },
+        { id: "b", pj: 0.4, current: 0.6, voltage: 2.1 },
+        { id: "c", pj: 0.4, current: 0.62, voltage: 2.05 },
+      ],
+      () => "row-1",
+    );
+    expect(cells.map((c) => c.value)).toEqual(["40.0", "0.60", "2.10", "0.62", "2.05"]);
+  });
 });
 
 describe("the Ohm's law analysis", () => {

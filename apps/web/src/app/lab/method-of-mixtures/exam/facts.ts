@@ -27,6 +27,7 @@ import {
   type MixturesExamFacts,
   type MixturesReading,
   MIXTURES_PROCEDURE_RULES,
+  mixturesReach,
 } from "@pa/experiments";
 
 import { graphColumnsFor, graphHelp, graphView } from "../../graph-sheet";
@@ -83,6 +84,7 @@ export function mixturesRun(attempt: Attempt, events: readonly LabEvent[]) {
           plotted: view.plotted,
           line: view.line,
           triangle: view.triangle,
+          reach: mixturesReach(view.line, columns),
         }).filter((f) => SEVERE.has(f.severity))
       : [];
 

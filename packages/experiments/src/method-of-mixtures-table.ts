@@ -139,6 +139,19 @@ export function mixturesReadingsIntoTable(
 export const plotsVAgainstInverseT = (columns: { x: string; y: string }) =>
   columns.x === MIXTURES_PLOT.x && columns.y === MIXTURES_PLOT.y;
 
+/**
+ * What the graph must show besides its points, for the scale check: the line is carried back to the
+ * V axis, where 1/T = 0, and meets it below zero. Nothing more on any other graph.
+ */
+export function mixturesReach(
+  line: DrawnLine | undefined,
+  columns: { x: string; y: string },
+): { x: number[]; y: number[] } | undefined {
+  if (!plotsVAgainstInverseT(columns)) return undefined;
+  const v = line && yInterceptOf(line);
+  return { x: [0], y: v === undefined ? [] : [v] };
+}
+
 export interface MixturesGraphContext {
   /** The columns plotted, by id, and their symbols as headed. */
   columns: { x: string; y: string };

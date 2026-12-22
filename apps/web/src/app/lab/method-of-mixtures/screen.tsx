@@ -13,6 +13,7 @@ import {
   toTableView,
   type Finding,
   type Skill,
+  referenceLine,
 } from "@pa/analysis";
 import {
   answersProjection,
@@ -58,6 +59,7 @@ import {
   readThermometer,
   recordedTemperature,
   slopeOf,
+  mixturesReach,
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { WATER_LIVE } from "@pa/experiments/live-tiles-water";
@@ -114,6 +116,7 @@ import { useDeviceFlag } from "../drills/use-device-flag";
 
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
 const loadIntroduction = () => import("../introduction/method-of-mixtures");
+const loadNotes = () => import("../notes/method-of-mixtures");
 const loadBenchLabels = () =>
   import("@pa/experiments/bench-labels-water").then((m) => m.WATER_LABELS);
 
@@ -524,6 +527,8 @@ export function MethodOfMixturesScreen() {
           plotted: graphShown.plotted,
           line: graphShown.line,
           triangle: graphShown.triangle,
+          // The line is read where it meets the V axis: the student's, or the best fit before it.
+          reach: mixturesReach(graphShown.line ?? referenceLine(graphData)?.line, graphColumns),
         })
       : [];
   const mixturesGraphFindings = runRules(MIXTURES_GRAPH_RULES, { columns: graphColumns, symbols });
@@ -1174,6 +1179,7 @@ export function MethodOfMixturesScreen() {
   return (
     <LabFrame
       introduction={loadIntroduction}
+      notes={loadNotes}
       benchLabels={loadBenchLabels}
       topic={E.topic}
       labels={labels}
@@ -1454,29 +1460,19 @@ export function MethodOfMixturesScreen() {
               </Button>
             </>
           )}
-          {(state.step === "conclude" || state.step === "report") && (
+          {state.step === "report" && (
             <>
               <h2 className="font-display text-2xl leading-tight font-bold">
                 {stepName(state.step)}
               </h2>
-              <p className="text-soft">
-                {state.step === "conclude"
-                  ? t(`${P}.conclude.text`, { W: answerText("W") })
-                  : t("report.openHint")}
-              </p>
-              {state.step === "report" && (
-                <Link
-                  href={`/lab/${E.id}/report`}
-                  className="flex h-9 items-center self-start bg-primary px-3 text-sm font-semibold text-primary-foreground hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  {t("report.open")}
-                </Link>
-              )}
-              {state.step === "conclude" && next && (
-                <Button className="self-start" onClick={() => void finishStep()}>
-                  {t("lab.steps.continue", { step: stepName(next) })}
-                </Button>
-              )}
+              <p className="text-soft">{t("report.openHint")}</p>
+              <Link
+                data-tour="report"
+                href={`/lab/${E.id}/report`}
+                className="flex h-9 items-center self-start bg-primary px-3 text-sm font-semibold text-primary-foreground hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                {t("report.open")}
+              </Link>
             </>
           )}
         </>

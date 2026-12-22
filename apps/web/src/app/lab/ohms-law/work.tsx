@@ -1,13 +1,12 @@
 "use client";
 
-// Tabulate, Plot, Analyse and Conclude for Ohm's law: the table, the graph and the analysis, with
+// Tabulate, Plot and Analyse for Ohm's law: the table, the graph and the analysis, with
 // the coach's checks on each. Loaded the first time one of those steps shows, so the lab's first
 // screen does not download the graph and analysis code (the lab's JavaScript budget).
 
 import {
   fillDerived,
   fitLine,
-  formatQuantity,
   formulaUnitFindings,
   GRAPH_RULES,
   parseTable,
@@ -33,8 +32,8 @@ import {
   plotsIAgainstV,
   slopeOf,
   typedQuantity,
-  vInterceptOf,
   type OhmsLawReading,
+  ohmsLawReach,
 } from "@pa/experiments";
 import { t } from "@pa/i18n";
 import { Button } from "@pa/ui/components/button";
@@ -192,7 +191,6 @@ function useOhmsLawWork(props: OhmsLawWorkProps) {
   })();
   // Where the line meets the V axis: the student's line, or the best fit before they draw one.
   const reachLine = graphShown.line ?? referenceLine(graphData)?.line;
-  const intercept = reachLine && plotsIAgainstV(graphColumns) ? vInterceptOf(reachLine) : undefined;
   const graphFindings =
     graphData.length >= 2
       ? runRules(GRAPH_RULES, {
@@ -203,7 +201,7 @@ function useOhmsLawWork(props: OhmsLawWorkProps) {
           line: graphShown.line,
           triangle: graphShown.triangle,
           // Both axes start from zero, and the line runs on to meet the V axis at E.
-          reach: { x: [0, ...(intercept === undefined ? [] : [intercept])], y: [0] },
+          reach: ohmsLawReach(reachLine, graphColumns),
         })
       : [];
   const graphPart = (rule: string) =>
@@ -513,29 +511,6 @@ export function OhmsLawWorkFinish(props: OhmsLawWorkProps) {
             ? t("lab.steps.finishPlotting")
             : t("lab.steps.finishAnalysing")}
       </Button>
-    </>
-  );
-}
-
-/** The conclusion, with E and r as the student wrote them or, at Auto, as worked out. */
-export function OhmsLawConclusion(props: OhmsLawWorkProps) {
-  const { answers } = props;
-  const { expected, graphUnits } = useOhmsLawWork(props);
-  return (
-    <>
-      {t(`${P}.conclude.text`, {
-        // What the student wrote, or the worked-out value at Auto.
-        E: answers.E?.value
-          ? `${answers.E.value} ${answers.E.unit}`
-          : expected.E
-            ? formatQuantity(expected.E, 3, graphUnits.x)
-            : "E",
-        r: answers.r?.value
-          ? `${answers.r.value} ${answers.r.unit}`
-          : expected.r
-            ? formatQuantity(expected.r, 3, "Ω")
-            : "r",
-      })}
     </>
   );
 }

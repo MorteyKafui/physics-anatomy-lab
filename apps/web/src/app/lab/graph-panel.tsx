@@ -49,7 +49,15 @@ import {
   type ReactNode,
 } from "react";
 
-import { fmt, graphBox, GraphDrawing, read, svgY, type GraphView } from "./graph-sheet";
+import {
+  fmt,
+  graphBox,
+  GraphDrawing,
+  plottedRight,
+  read,
+  svgY,
+  type GraphView,
+} from "./graph-sheet";
 import { InGuide } from "./guide-slot";
 
 const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
@@ -203,7 +211,10 @@ export function GraphPanel({
     }
   };
 
-  const left = data.filter((d) => !view.plotted.some((p) => p.row === d.row));
+  // Led by the lab, a cross left behind by a reading taken again is asked for again.
+  const placed = (d: PlottedPoint) =>
+    assist ? plottedRight(view, d) : view.plotted.some((p) => p.row === d.row);
+  const left = data.filter((d) => !placed(d));
   const nextRow = left.find((d) => d.row === target) ?? left[0];
   // The tool follows the work: the points, then the line, then the triangle. A student who picks
   // one themselves keeps it until they have used it.
@@ -963,7 +974,7 @@ export function GraphPanel({
             </thead>
             <tbody className="font-mono tabular-nums">
               {data.map((d, i) => {
-                const done = view.plotted.some((p) => p.row === d.row);
+                const done = placed(d);
                 const now = tool === "plot" && nextRow?.row === d.row;
                 return (
                   <tr

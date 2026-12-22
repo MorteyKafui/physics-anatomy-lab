@@ -14,8 +14,10 @@ import {
   replay,
   reportProjection,
   type Attempt,
+  type CoachState,
   type LabEvent,
   type ReportFormat,
+  type ReportState,
   type Snapshot,
 } from "@pa/engine";
 import {
@@ -30,9 +32,11 @@ import {
 import { t, type MessageKey } from "@pa/i18n";
 import { ANTICIPATED_EVENT, DEFAULT_ENVIRONMENT, METRE_RULE } from "@pa/instruments";
 
+import { aboutLabsDrawing } from "../lesson-progress";
 import { reviewRun, type RunReview } from "../run-review";
 import { figureDate, figureScene, type FigureScene } from "../snapshot-figure";
 import { quoteWithUncertainty } from "../uncertainty-format";
+import { putRight, sayable, type ReportFacts } from "./shared";
 
 /**
  * The lab report's content (master plan, "Lab report"), generated from the attempt's events: the
@@ -78,6 +82,21 @@ export const REPORT_SECTIONS: Record<
   ],
 };
 
+/**
+ * A run's sections. WASSCE's format has no conclusion of its own; a student who has written one in
+ * Your notes gets it, before the questions. An exam script keeps to the format.
+ */
+export function sectionsOf(
+  report: ReportState,
+  state: Pick<CoachState, "completed" | "mode">,
+): readonly { id: string; figure?: ReportFigure }[] {
+  const sections = REPORT_SECTIONS[report.format];
+  const concluded = state.completed.includes("conclude") || report.texts.conclusion !== undefined;
+  if (state.mode === "exam" || !concluded || sections.some((s) => s.id === "conclusion"))
+    return sections;
+  return sections.flatMap((s) => (s.id === "part-b" ? [{ id: "conclusion" }, s] : [s]));
+}
+
 /** The precautions WASSCE examiners look for: three earn the marks. */
 export const PRECAUTIONS_NEEDED = 3;
 
@@ -107,6 +126,8 @@ export interface ReportContent {
   graph: FigureScene;
   /** What the coach pointed out and the student put right, for the "Coach's notes" option. */
   notes: string[];
+  /** What it was worked out from, for Your notes. */
+  facts: ReportFacts;
 }
 
 /** The pendulum's report, with the run's review (the exam marks the script from it). */
@@ -124,7 +145,6 @@ export interface ReportExperiment {
 
 const P = "experiments.simple-pendulum";
 const lines = (...xs: (string | false | undefined)[]) => xs.filter(Boolean).join("\n");
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
 
 /** A snapshot of the run as it stands, so the figures draw the final state. */
 function atTheEnd(
@@ -286,8 +306,9 @@ export function reportContent(
   // the least-squares uncertainty in the slope and so in g, the agreement with the accepted value
   // once it has been shown, and which reading's uncertainty is largest.
   const university = report.format === "university";
-  const worked = university ? fillDerived(table) : undefined;
-  const points = worked ? pointsFor(worked, columns.x, columns.y) : [];
+  const worked = fillDerived(table);
+  const uncertainties = tableUncertainties(worked, { timing: 2 * ANTICIPATED_EVENT.delaySd });
+  const points = pointsFor(worked, columns.x, columns.y);
   const fit =
     forG && points.length >= 3 && new Set(points.map((p) => p.x)).size >= 2
       ? fitLine(points)
@@ -301,14 +322,9 @@ export function reportContent(
         }
       : undefined;
   const quote = quoteWithUncertainty;
-  const largest = worked
-    ? largestPercentUncertainty(
-        worked,
-        tableUncertainties(worked, { timing: 2 * ANTICIPATED_EVENT.delaySd }),
-      )
-    : undefined;
+  const largest = largestPercentUncertainty(worked, uncertainties);
   const uncertaintyWorking =
-    fit && gU
+    university && fit && gU
       ? lines(
           t("report.gen.uncertainty.rules"),
           t("report.gen.uncertainty.slope", {
@@ -341,6 +357,40 @@ export function reportContent(
       )
     : "";
 
+  // What the readings themselves allow g to be out by: the least certain row's l and T² together.
+  const allowed = Math.max(
+    0,
+    ...worked.rows.map((r) => {
+      const percent = (id: string) =>
+        (100 * (uncertainties.get(r.id)?.[id] ?? 0)) / Math.abs(Number(r.cells[id]) || Infinity);
+      return percent(columns.x) + percent(columns.y);
+    }),
+  );
+  const facts: ReportFacts = {
+    conclusion,
+    rightGraph: forG,
+    results: gShown
+      ? [{ symbol: "g", text: gShown, quoted: gU && `${quote(gU.g, gU.u)} m s⁻²` }]
+      : [],
+    ...(review.g
+      ? {
+          accepted: {
+            text: `${g.toFixed(2)} m s⁻²`,
+            off: Math.abs((review.g.value / g - 1) * 100),
+            allowed: allowed || undefined,
+          },
+        }
+      : {}),
+    worked,
+    uncertainties,
+    columns,
+    sheet: view.sheet,
+    // What the lab drew for the student is not a mistake of theirs.
+    mistakes: sayable(review.mistakes).filter(
+      (m) => !aboutLabsDrawing([{ ...m, severity: "warning" }], view.drawn).length,
+    ),
+  };
+
   const generated: Record<string, string> = {
     "date-title": `${date}. ${title}`,
     aim: t("report.gen.aim"),
@@ -361,7 +411,7 @@ export function reportContent(
     "part-b": "",
   };
 
-  const sections = REPORT_SECTIONS[report.format].map(({ id, figure }) => {
+  const sections = sectionsOf(report, state).map(({ id, figure }) => {
     const own = report.texts[id];
     const text = own ?? generated[id] ?? "";
     return {
@@ -388,9 +438,8 @@ export function reportContent(
     },
     bench,
     graph,
-    notes: review.mistakes
-      .filter((m) => !m.stillIn)
-      .map((m) => t("report.note", { title: msg(`${m.key}.title`, m.params) })),
+    notes: putRight(facts.mistakes),
+    facts,
     review,
   };
 }

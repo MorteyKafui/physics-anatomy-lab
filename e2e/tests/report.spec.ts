@@ -59,7 +59,7 @@ test("the report is written from the run, in the WASSCE format, and opens from t
   page,
 }) => {
   await aRun(page);
-  await page.getByRole("button", { name: "Continue to Report" }).click();
+  await page.getByRole("button", { name: "Write the report" }).click();
   await page.getByRole("link", { name: "Open your report" }).click();
   await expect(page).toHaveURL(REPORT);
 

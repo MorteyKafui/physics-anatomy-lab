@@ -107,7 +107,8 @@ export function pinsReadingsIntoTable(
     const row = design.rows[i]?.id ?? newRowId();
     i += 1;
     out.push({ row, column: x.id, value: shown(at, x.unit) });
-    rs.slice(0, yCols.length).forEach((r, k) => {
+    // Taken more often than the table has room for: the latest readings, so one taken again counts.
+    rs.slice(-yCols.length).forEach((r, k) => {
       const col = yCols[k]!;
       out.push({ row, column: col.id, value: shown(r.y, col.unit) });
     });

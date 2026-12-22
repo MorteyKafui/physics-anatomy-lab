@@ -10,7 +10,7 @@ import type { AttemptHandle } from "../use-attempt";
 import { useBenchClock } from "../use-bench-clock";
 
 import type { IntroState } from "./introduction";
-import type { Introduction, IntroductionView } from "./types";
+import type { FrameStep, Introduction } from "./types";
 
 /** Loads an experiment's Introduction: () => import("../introduction/<id>"). */
 export type LoadIntroduction = () => Promise<{ introduction: Introduction }>;
@@ -34,7 +34,7 @@ function lastPart(handle: AttemptHandle): number {
 export function useIntroduction(
   handle: AttemptHandle,
   load: LoadIntroduction,
-): (IntroductionView & { playback: FramePlayback | undefined; loading?: boolean }) | undefined {
+): (FrameStep & { playback: FramePlayback | undefined }) | undefined {
   const on = handle.state.step === "introduction";
   const exam = handle.attempt.mode === "exam";
   const [loaded, setLoaded] = useState<{
