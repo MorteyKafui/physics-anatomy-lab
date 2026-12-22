@@ -16,11 +16,12 @@ import {
   solidThermometer,
   type Metal,
   type SolidReading,
+  labSolidWorld,
 } from "../src";
 
 /** A careful run read every minute for three minutes, each to 0.1 °C, the highest as T. */
 function minuteRun(metal: Metal = H.metals[0]): SolidReading {
-  const b = correctSolidBench({ metal });
+  const b = correctSolidBench(labSolidWorld(metal));
   const round = (c: number) => Math.round(c * 10) / 10;
   const series = [0, 60, 120, 180].map((t) => ({
     t,

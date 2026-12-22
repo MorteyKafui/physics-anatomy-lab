@@ -16,6 +16,7 @@ import {
   solidPeak,
   solidWorld,
   trueReadings,
+  labSolidWorld,
 } from "@pa/experiments";
 import { imageDistance } from "@pa/physics";
 
@@ -83,7 +84,7 @@ export function cardsData(): CardsData {
   });
 
   const solidRows = hotSolid.metals.map((metal): FeedRow => {
-    const peak = solidPeak(correctSolidBench({ metal })).temperature;
+    const peak = solidPeak(correctSolidBench(labSolidWorld(metal))).temperature;
     return [`${metal.id}`, `θ ${peak.toFixed(1)} °C`, `c ${metal.c} J/(kg K)`];
   });
   const cardMetal = solidWorld(CARD_SEED).metal;
@@ -122,7 +123,7 @@ export function cardsData(): CardsData {
     pins: { rows: pinsRows, badge: `f = ${(f * 100).toFixed(1)} cm` },
     solid: {
       rows: solidRows,
-      badge: `θ = ${solidPeak(correctSolidBench({ metal: cardMetal })).temperature.toFixed(1)} °C`,
+      badge: `θ = ${solidPeak(correctSolidBench(labSolidWorld(cardMetal))).temperature.toFixed(1)} °C`,
     },
   };
 }

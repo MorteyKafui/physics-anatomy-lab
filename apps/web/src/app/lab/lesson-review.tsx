@@ -41,8 +41,8 @@ export function LessonReview({
       ),
     [lesson, attempt, events],
   );
-  // An exam has no coach and no goals.
-  if (attempt.mode === "exam") return null;
+  // An exam has no coach, and a what-if run starts at Measure: neither has goals.
+  if (attempt.mode !== "guided") return null;
   return (
     <section
       aria-labelledby="lesson-review-h"

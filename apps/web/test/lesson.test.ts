@@ -176,7 +176,12 @@ describe("a goal's tick", () => {
   test("waits for a results table where the work starts from one", () => {
     const passed = [lessonStep("measure"), lessonStep("plot"), lessonStep("analyse")];
     const steps: Step[] = ["build", "measure", "tabulate", "plot", "analyse"];
-    expect(states([...toMeasure, ...passed], steps)).toEqual(["done", "done", "not-yet", "not-yet"]);
+    expect(states([...toMeasure, ...passed], steps)).toEqual([
+      "done",
+      "done",
+      "not-yet",
+      "not-yet",
+    ]);
     expect(states([...toMeasure, ...passed, table], steps)).toEqual([
       "done",
       "done",

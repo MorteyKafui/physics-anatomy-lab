@@ -57,8 +57,17 @@ export function lensWorld(seed: number): LensWorld {
     L.focalLength,
     convergingLens.tolerance.focalLength,
   );
+  return lensWorldFor(focalLength);
+}
+
+/** The lab's lens ground to a focal length, m: the seed's own, or a what-if run's choice. */
+export function lensWorldFor(focalLength: number): LensWorld {
+  const L = convergingLens.lens;
   return { focalLength, lens: lensForFocalLength(focalLength, L.index, L.aperture, L.edge) };
 }
+
+/** What a what-if run may change on either lens bench: the What if controls' ids (what-if.ts). */
+export const LENS_SCENARIO = ["u", "f"] as const;
 
 /** What is on the bench: each holder's centre mark on the rule, m, and the gauze's height off axis. */
 export interface LensBench {

@@ -21,6 +21,7 @@ import {
   WATER,
   type FlaskState,
 } from "./model";
+import { FLASK_WALK } from "./walk";
 
 const one = (v: number) => v.toFixed(1);
 const whole = (v: number) => v.toFixed(0);
@@ -218,6 +219,7 @@ export const HELMHOLTZ_RESONATOR: Simulation<FlaskState> = {
       point: [r.air * 1e6, r.f0],
     };
   },
+  walk: FLASK_WALK,
   prompts: [
     {
       id: "sing",

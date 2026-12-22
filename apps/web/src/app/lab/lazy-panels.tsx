@@ -63,6 +63,10 @@ export const PracticalWhatIf = lazyPanel(
   () => import("./what-if/practical-sheet").then((m) => m.PracticalWhatIf),
   false,
 );
+export const ScenarioBar = lazyPanel(
+  () => import("./what-if/scenario-bar").then((m) => m.ScenarioBar),
+  false,
+);
 
 // The steps before Build has begun: the part cards and the apparatus shelf, with their art.
 export const MeetApparatus = lazyPanel(() =>

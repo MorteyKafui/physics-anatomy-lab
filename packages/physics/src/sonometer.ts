@@ -442,3 +442,112 @@ export function sonometer(s: SonometerSetup): SonometerReadout | undefined {
   if (frequency === undefined || wavelength === undefined) return undefined;
   return { tension, speed, frequency, wavelength };
 }
+
+/**
+ * Where the simple string breaks (design/mockups/ModelBreaks.dc.html).
+ *
+ * fₙ = n v / 2l takes the tension as fixed and the wire as perfectly flexible. Two things the
+ * formula leaves out:
+ *
+ *   Stretching. A wire swinging with amplitude a in mode n is longer than the straight wire, so
+ *   its tension rises (Kirchhoff 1883, Carrier 1945). With one mode, y = q(t) sin(nπx / l), the
+ *   tension is T + E A (nπ q / l)² / 4 and q obeys the Duffing equation
+ *   q̈ + ωₙ² q (1 + κ q²) = 0, κ = E A (nπ / l)² / 4T. Its exact frequency is
+ *   f / fₙ = √(1 + κa²) · AGM(1, √(1 − m)), m = κa² / 2(1 + κa²),
+ *   which is 1 + 3κa²/8 for small swings: the note rises as the swing grows.
+ *
+ *   Stiffness. A wire resists bending too: μω²y = T k²y + E I k⁴y with I = π d⁴ / 64. For a wire
+ *   pinned at both bridges the modes stay sin(nπx / l), so exactly
+ *   fₙ = n v / 2l · √(1 + B n²), B = π² E I / T l².
+ */
+
+/** Young's modulus of plain carbon steel (piano wire), Pa. */
+export const STEEL_YOUNG_MODULUS = 200e9;
+
+/** Arithmetic–geometric mean of two positive numbers (as in the pendulum's exact period). */
+function agmOf(a: number, b: number): number {
+  let x = a;
+  let y = b;
+  for (let i = 0; i < 64; i++) {
+    const nx = (x + y) / 2;
+    const ny = Math.sqrt(x * y);
+    if (Math.abs(nx - ny) <= 1e-15 * nx) return nx;
+    x = nx;
+    y = ny;
+  }
+  return (x + y) / 2;
+}
+
+/** Cross-section of a round wire, π d² / 4, m². */
+const wireArea = (wire: SonometerWire) => (Math.PI * wire.diameter * wire.diameter) / 4;
+
+/**
+ * How far the tension rises at the top of a swing of amplitude a in mode n: E A (nπa / l)² / 4,
+ * in newtons.
+ */
+export function stretchTension(
+  wire: SonometerWire,
+  length: number,
+  amplitude: number,
+  n = 1,
+  youngModulus = STEEL_YOUNG_MODULUS,
+): number | undefined {
+  if (!positive(length) || !harmonic(n) || !positive(youngModulus)) return undefined;
+  if (!Number.isFinite(amplitude) || amplitude < 0) return undefined;
+  const k = (n * Math.PI) / length;
+  return (youngModulus * wireArea(wire) * (k * amplitude) ** 2) / 4;
+}
+
+/**
+ * The note of a wire that stretches as it swings, over the formula's fₙ: exact for one mode of
+ * the Kirchhoff–Carrier string. 1 for a vanishing swing; above 1 for any other.
+ */
+export function stretchFactor(
+  wire: SonometerWire,
+  tension: number,
+  length: number,
+  amplitude: number,
+  n = 1,
+  youngModulus = STEEL_YOUNG_MODULUS,
+): number | undefined {
+  if (!positive(tension)) return undefined;
+  const rise = stretchTension(wire, length, amplitude, n, youngModulus);
+  if (rise === undefined) return undefined;
+  const ka2 = rise / tension;
+  const m = ka2 / (2 * (1 + ka2));
+  return result(Math.sqrt(1 + ka2) * agmOf(1, Math.sqrt(1 - m)));
+}
+
+/** The wire's stiffness number B = π² E I / T l², with I = π d⁴ / 64. */
+export function stiffnessNumber(
+  wire: SonometerWire,
+  tension: number,
+  length: number,
+  youngModulus = STEEL_YOUNG_MODULUS,
+): number | undefined {
+  if (!positive(tension) || !positive(length) || !positive(youngModulus)) return undefined;
+  const inertia = (Math.PI * wire.diameter ** 4) / 64;
+  return result((Math.PI ** 2 * youngModulus * inertia) / (tension * length * length));
+}
+
+/** The note of a stiff wire over the formula's fₙ: √(1 + B n²), exact for pinned ends. */
+export function stiffnessFactor(
+  wire: SonometerWire,
+  tension: number,
+  length: number,
+  n = 1,
+  youngModulus = STEEL_YOUNG_MODULUS,
+): number | undefined {
+  if (!harmonic(n)) return undefined;
+  const b = stiffnessNumber(wire, tension, length, youngModulus);
+  return b === undefined ? undefined : Math.sqrt(1 + b * n * n);
+}
+
+/**
+ * Damping lowers a mode's free note a little: the damped frequency over the undamped one,
+ * √(1 − 1 / 4Q²).
+ */
+export function dampedFactor(q: number): number | undefined {
+  if (!positive(q) || q <= 0.5) return undefined;
+  return Math.sqrt(1 - 1 / (4 * q * q));
+}

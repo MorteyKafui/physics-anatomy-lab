@@ -60,6 +60,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { countTries, offersFix } from "../coach-tries";
 import { LabFrame, spokenStepFor } from "../lab-frame";
 import { lessonStep } from "../lesson-progress";
+import { nextStepOf } from "../lab-steps";
 import { CheckItem } from "../parts";
 import { lazyPanel } from "../lazy-panels";
 import { OhmsLawDiagram } from "./diagram";
@@ -203,8 +204,7 @@ export function OhmsLawScreen() {
   }
 
   const state = handle.state;
-  const stepIndex = STEPS.indexOf(state.step);
-  const next = STEPS[stepIndex + 1];
+  const next = nextStepOf(handle.attempt.mode, state.step);
   const world = bench.world;
 
   const act = async (command: BenchCommand) => {

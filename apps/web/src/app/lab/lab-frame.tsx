@@ -38,12 +38,13 @@ import {
   LessonTicked,
   LiveTileRow,
   PracticalWhatIf,
+  ScenarioBar,
   StartPicker,
   Tour,
   WhatChanged,
 } from "./lazy-panels";
 import { AssistMenu, HelpLevelSelect, SoundMenu } from "./lab-controls";
-import { percentDone, shownNeighbour, shownSteps } from "./lab-steps";
+import { inWhatIf, percentDone, shownNeighbour, shownSteps } from "./lab-steps";
 import { PracticalSwitch, ShareLink } from "./lab-switch";
 import { Rail, StepStrip } from "./parts";
 import type { LiveReadings } from "@pa/experiments/live-tiles";
@@ -209,27 +210,27 @@ export function LabFrame({
   const examNow = examMode ? exam : EMPTY_EXAM;
 
   // The lesson details (LessonDetails board): each goal ticks itself when its step is finished
-  // with no mistake for its skill left open, worked out from the attempt's own events. Never in an
-  // exam. The list is open at the start, and folds into its button once Build begins; the button
-  // opens it again.
-  const showLesson = lesson !== undefined && !examMode;
+  // with no mistake for its skill left open, worked out from the attempt's own events. Not in an exam
+  // or a what-if run. The list is open at the start, and folds into its button once Build begins;
+  // the button opens it again.
+  const guided = handle.attempt.mode === "guided";
+  const showLesson = lesson !== undefined && guided;
   const progress = useMemo(
     () =>
-      lesson && !examMode
+      lesson && guided
         ? lessonProgress(lesson, handle.attempt, handle.events, state.completed)
         : [],
-    [lesson, examMode, handle.attempt, handle.events, state.completed],
+    [lesson, guided, handle.attempt, handle.events, state.completed],
   );
   const tickedSteps = progress
     .filter((p) => ticked(p.state))
     .map((p) => p.goal.step)
     .join(" ");
-  const guided = handle.attempt.mode === "guided";
   useEffect(() => {
-    if (guided && progress.length) saveDeviceTicks(experimentId, progress);
+    if (progress.length) saveDeviceTicks(experimentId, progress);
     // Saved when the ticks change, not at every event.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [guided, experimentId, tickedSteps]);
+  }, [experimentId, tickedSteps]);
   // The goal that has just ticked: its tick draws in, and a note says so for a few seconds. It
   // waits until the next step is on screen, and the list does not open for it: the bench stays put.
   const [fresh, setFresh] = useState<string>();
@@ -367,8 +368,9 @@ export function LabFrame({
   );
   const steps = useMemo(() => shownSteps(experimentId), [experimentId]);
   const defaultOpen = useCallback(
-    (s: Step) => STEPS.indexOf(s) <= STEPS.indexOf(frontier(state)),
-    [state],
+    (s: Step) =>
+      STEPS.indexOf(s) <= STEPS.indexOf(frontier(state)) && inWhatIf(handle.attempt.mode, s),
+    [state, handle.attempt.mode],
   );
   const goToStep = useCallback(
     (s: Step) => void handle.dispatch({ type: "go-to-step", step: s }),
@@ -457,7 +459,10 @@ export function LabFrame({
               {...(justTicked ? { fresh: justTicked } : {})}
             />
           )}
-          {banner}
+          {banner ??
+            (handle.attempt.mode === "what-if" && (
+              <ScenarioBar experiment={experimentId} events={handle.events} />
+            ))}
           {/* On a phone the lab works, but the bench is small: say so once, and let them carry on. */}
           {smallSeen === false && (
             <div

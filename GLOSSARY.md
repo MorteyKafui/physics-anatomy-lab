@@ -40,6 +40,11 @@ request that introduces it.
   vibrating string on a sonometer: sliders, layers that show the hidden physics, live readouts and
   sound, but no steps, coach or report. Simulations are the app's second area, beside the practicals
   (ADR 0049). Not a scenario, which is a what-if variant of a practical.
+- **Walk.** What a simulation declares for **Where the model breaks**: a slider that takes one thing
+  on the bench (the string's swing, the tube's width) from where the simple formula holds to where
+  it fails, beside the full model. The formula holds while the gap is smaller than the smallest step
+  the apparatus shows. "Walk" is the word in code and planning; on screen it is "Where the model
+  breaks".
 - **Singing flask.** The name on screen for the Helmholtz resonator simulation: a round-bottom
   flask driven by a loudspeaker. In code and in routes it is `helmholtz-resonator`, and the model
   is `helmholtz` in `packages/physics`.
