@@ -603,7 +603,7 @@ export function LabScreen() {
   );
 
   if (!handle || !state) {
-    return <LogoLoader fullScreen label={t("lab.loading")} />;
+    return <LogoLoader of={E.id} fullScreen label={t("lab.loading")} />;
   }
 
   const readings = state.readings

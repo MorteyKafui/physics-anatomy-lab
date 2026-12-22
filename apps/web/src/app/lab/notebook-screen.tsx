@@ -120,7 +120,7 @@ export function NotebookScreen({
   }, [attempt, events, experiment]);
 
   if (!handle) {
-    return <LogoLoader fullScreen label={t("lab.loading")} />;
+    return <LogoLoader of={E.id} fullScreen label={t("lab.loading")} />;
   }
 
   const yours = list.filter((s) => !s.auto).length;

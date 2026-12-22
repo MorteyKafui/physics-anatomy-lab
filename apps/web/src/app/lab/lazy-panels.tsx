@@ -2,7 +2,9 @@
 
 import { t } from "@pa/i18n";
 import { LogoLoader } from "@pa/ui";
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useState, type ComponentType, useContext } from "react";
+
+import { LoaderOf } from "./loader-of";
 
 // The table, graph and analysis panels are needed only from step 6, so each lab loads them when
 // a step needs them, not with the lab: the lab stays inside its JavaScript budget (e2e
@@ -22,6 +24,7 @@ export function lazyPanel<P extends object>(
   const get = () => (loading ??= load().then((c) => (loaded = c)));
   return function LazyPanel(props: P) {
     const [Panel, setPanel] = useState(() => loaded);
+    const of = useContext(LoaderOf);
     useEffect(() => {
       if (Panel) return;
       let live = true;
@@ -33,7 +36,7 @@ export function lazyPanel<P extends object>(
     if (Panel) return <Panel {...props} />;
     return placeholder ? (
       <div className="flex justify-center p-6">
-        <LogoLoader size={72} label={t("lab.panelLoading")} />
+        <LogoLoader of={of} size={110} label={t("lab.panelLoading")} />
       </div>
     ) : null;
   };

@@ -17,6 +17,7 @@ import {
 } from "react";
 
 import { ChoiceField, LiveGraph, NumberField } from "./controls";
+import { LogoLoader } from "@pa/ui";
 import { FigureViewport } from "@pa/ui/components/figure-viewport";
 import { Tour, useFirstRun, type TourStop } from "@pa/ui/components/tour";
 
@@ -28,6 +29,7 @@ import { WalkPanel } from "./walk-panel";
 import "./screen.css";
 
 /** The zoom, pan and line-drawing controls over the apparatus (the shared figure viewport). */
+const never = () => () => {};
 const VIEW_WORDS = {
   label: t("figure.view.label"),
   zoomIn: t("figure.view.zoomIn"),
@@ -167,6 +169,12 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
   const crossed = useCallback((why: string) => setWalkFound((was) => was ?? why), []);
   const history = useRef<readonly S[]>([sim.initial]);
   const still = useMedia(STILLNESS);
+  // False on the server and in the first render, true in the browser after it.
+  const drawn = useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
   const small = useMedia("(max-width: 640px)");
   // The phone's tab bar: one line slides to the chosen tab (tab-line.ts); a key moves it at once.
   const tabList = useRef<HTMLDivElement>(null);
@@ -443,8 +451,14 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
               </button>
             </div>
           ) : null}
-          <div className="sim-plate" ref={plate} data-tour="apparatus">
+          <div className="sim-plate relative" ref={plate} data-tour="apparatus">
             <FigureViewport words={VIEW_WORDS}>{figure}</FigureViewport>
+            {/* The apparatus is drawn by the browser: until it is, its loader stands in. */}
+            {!drawn && (
+              <span className="absolute inset-0 flex items-center justify-center overflow-hidden">
+                <LogoLoader of={sim.id} size={260} label={t("sim.loading")} />
+              </span>
+            )}
             <div className="sim-plate-foot">
               <span>{sim.hint}</span>
               <span data-readout="">{sim.readout(shownState)}</span>

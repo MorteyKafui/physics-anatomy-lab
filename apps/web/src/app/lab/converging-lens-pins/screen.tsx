@@ -230,7 +230,7 @@ export function ConvergingLensPinsScreen() {
   );
 
   if (!handle || !bench || !view || waiting) {
-    return <LogoLoader fullScreen label={t("lab.loading")} />;
+    return <LogoLoader of={E.id} fullScreen label={t("lab.loading")} />;
   }
 
   const state = handle.state;

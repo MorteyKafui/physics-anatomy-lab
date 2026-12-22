@@ -108,7 +108,7 @@ export function ReviewScreen() {
 
   const current = useMemo(() => currentRunId(E.id), []);
   if (!runs) {
-    return <LogoLoader fullScreen label={t("lab.loading")} />;
+    return <LogoLoader of={E.id} fullScreen label={t("lab.loading")} />;
   }
 
   const run =

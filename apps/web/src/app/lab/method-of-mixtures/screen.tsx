@@ -290,7 +290,7 @@ export function MethodOfMixturesScreen() {
       void import("@pa/i18n/method-of-mixtures-later").then(() => setLater(true));
   }, [pastQuestion, later]);
   if (!handle || !bench || !view || waiting) {
-    return <LogoLoader fullScreen label={t("lab.loading")} />;
+    return <LogoLoader of={E.id} fullScreen label={t("lab.loading")} />;
   }
 
   const state = handle.state;
