@@ -24,7 +24,7 @@ export const enGBLesson = {
   "lesson.note.putRight":
     "Put right: the coach raised a mistake in {step}, and you put it right before finishing. Review shows what happened.",
   "lesson.note.notYet":
-    "Not yet: {step} finished with a mistake still open. Go back to {step}, put it right and finish the step, and it ticks.",
+    "Not yet: {step} finished with something still to put right. Go back, put it right and finish {step} again, and it ticks.",
   "lesson.ticked": "Ticked: {goal}. You finished {step} with no mistake left open.",
   "lesson.device": "On this device: {n} of {total} ticked in your last attempt.",
   "lesson.carryOn": "Carry on in the lab",
@@ -32,7 +32,7 @@ export const enGBLesson = {
   "lesson.review.from": "From this attempt’s own events. Nothing leaves this device.",
   "lesson.review.done": "{step} · ticked first time",
   "lesson.review.putRight": "{step} · put right",
-  "lesson.review.notYet": "{step} · not yet: a mistake is still open",
+  "lesson.review.notYet": "{step} · not yet: something is still to put right",
   "lesson.review.todo": "{step} · not reached yet",
   "lesson.review.coach": "The coach",
   "lesson.review.closed": "You put it right, and the goal ticked when you finished {step}.",

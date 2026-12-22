@@ -67,6 +67,9 @@ export function lessonStep(step: Step, open: readonly Raised[] = [], labs: reado
   } satisfies NewEvent;
 }
 
+/** The steps whose work starts from the results table. */
+const NEEDS_TABLE: ReadonlySet<Step> = new Set(["tabulate", "plot", "analyse"]);
+
 export type GoalState = "todo" | "done" | "put-right" | "not-yet";
 
 export interface GoalProgress {
@@ -88,7 +91,11 @@ export function lessonProgress(
   // reports it as open: it stays the lab's.
   const open = new Map<Step, { rule: string; skill: string }[]>();
   const labs = new Map<Step, Set<string>>();
+  // The table, the graph and the result all start from the results table. A step may be passed
+  // without one, but its goal waits for it: nothing was tabulated, plotted or worked out.
+  let tabulated = false;
   for (const e of events) {
+    if (e.kind === "table.start") tabulated = true;
     if (e.kind !== LESSON_STEP) continue;
     const d = (e.data ?? {}) as Record<string, Json>;
     if (typeof d.step !== "string" || !(STEPS as readonly string[]).includes(d.step)) continue;
@@ -112,7 +119,7 @@ export function lessonProgress(
     const finished = completed.includes(goal.step) || open.has(goal.step);
     const state: GoalState = !finished
       ? "todo"
-      : open.get(goal.step)?.some(theirs)
+      : open.get(goal.step)?.some(theirs) || (NEEDS_TABLE.has(goal.step) && !tabulated)
         ? "not-yet"
         : hints.length
           ? "put-right"

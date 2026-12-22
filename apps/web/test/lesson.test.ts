@@ -96,6 +96,7 @@ describe("a goal's tick", () => {
       level: "hint",
     },
   };
+  const table: NewEvent = { kind: "table.start", data: { layout: "standard", columns: [] } };
   const mistake = [
     { rule: "pendulum-count-from-one", skill: "measurement", severity: "error" } as const,
   ];
@@ -161,6 +162,7 @@ describe("a goal's tick", () => {
       go("tabulate"),
       ...at("tabulate"),
       go("plot"),
+      table,
       raised,
       lessonStep("plot", [small], [small]),
     ];
@@ -168,6 +170,18 @@ describe("a goal's tick", () => {
     // Finished again later, the drawing counts as the student's: the goal stays ticked.
     expect(states([...run, lessonStep("plot", [small])], ["plot"])[2]).toBe("done");
     // The same scale, chosen by the student, does hold it back.
-    expect(states([...toMeasure, lessonStep("plot", [small])], ["plot"])[2]).toBe("not-yet");
+    expect(states([...toMeasure, table, lessonStep("plot", [small])], ["plot"])[2]).toBe("not-yet");
+  });
+
+  test("waits for a results table where the work starts from one", () => {
+    const passed = [lessonStep("measure"), lessonStep("plot"), lessonStep("analyse")];
+    const steps: Step[] = ["build", "measure", "tabulate", "plot", "analyse"];
+    expect(states([...toMeasure, ...passed], steps)).toEqual(["done", "done", "not-yet", "not-yet"]);
+    expect(states([...toMeasure, ...passed, table], steps)).toEqual([
+      "done",
+      "done",
+      "done",
+      "done",
+    ]);
   });
 });
