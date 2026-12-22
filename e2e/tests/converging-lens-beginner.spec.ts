@@ -1,8 +1,9 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { LENS, PINS } from "./lens-walk";
 import { serious } from "./ohms-walk";
 import { expectMeasureFramed } from "./step-camera";
+import { firstVisible } from "./first-visible";
 
 /**
  * The bar for the lab (docs/planning/lab-overhaul-plan.md), for both lens experiments: someone who
@@ -45,21 +46,6 @@ const STEP_NAMES = [
   "Conclude",
   "Report",
 ];
-
-/** The first of these that is on screen and can be pressed (and is not pressed already), or none. */
-async function firstVisible(candidates: Locator[]): Promise<Locator | undefined> {
-  for (const c of candidates) {
-    const b = c.first();
-    if (
-      (await c.count()) > 0 &&
-      (await b.isVisible()) &&
-      (await b.isEnabled()) &&
-      (await b.getAttribute("aria-pressed")) !== "true"
-    )
-      return b;
-  }
-  return undefined;
-}
 
 /**
  * Walk the experiment on Auto, from Question to Report, pressing only what the coach lights; the
