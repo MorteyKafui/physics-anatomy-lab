@@ -30,6 +30,7 @@ const GO_ON = [
   "Done, take the readings",
   "Carry on as it is",
   /^Continue to /,
+  "Write the report",
   /^Finish (building|measuring|tabulating|plotting|analysing)$/,
 ];
 const ONCE = new Set(["Standard", "Fill in my readings"]);
