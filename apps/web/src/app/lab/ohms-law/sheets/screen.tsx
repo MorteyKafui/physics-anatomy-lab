@@ -14,7 +14,7 @@ const content = ohmsLawSheetContent();
 const figures: SheetFigures = {
   main: {
     size: SHEET_CIRCUIT,
-    Figure: ({ ref }) => <SheetCircuit sheet={content.model} ref={ref} />,
+    Figure: ({ ref, tone }) => <SheetCircuit sheet={content.model} tone={tone} ref={ref} />,
   },
   steps: CIRCUIT_STEPS.map((s) =>
     s.id === "plot"

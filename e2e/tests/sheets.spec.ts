@@ -4,11 +4,11 @@ import AxeBuilder from "@axe-core/playwright";
 import { pendulumSheet } from "@pa/experiments";
 import { expect, test, type Page } from "@playwright/test";
 
-import { LAB } from "./walk";
+import { LAB, toMeasure } from "./walk";
 
 const SHEETS = `${LAB}/sheets`;
 
-async function download(page: Page, name: string) {
+async function download(page: Page, name: string, made: string) {
   await page.getByRole("radio", { name: new RegExp(`^${name}`) }).check();
   const button = page.getByRole("button", { name: `Download ${name} (PDF)` });
   // The sheet is drawn on this device first; the button waits for it.
@@ -16,7 +16,13 @@ async function download(page: Page, name: string) {
   await expect(
     page.getByRole("region", { name: "Sheet preview" }).locator("object"),
   ).toHaveAttribute("title", `${name}, as it prints`);
-  const [file] = await Promise.all([page.waitForEvent("download"), button.click()]);
+  // The message shows for 6 s from the click, and saving the file can take longer on a busy machine
+  // (9.8 s, measured on 22 December 2026): look for it as the file downloads, not after.
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    expect(page.getByRole("status").filter({ hasText: made })).toBeVisible(),
+    button.click(),
+  ]);
   return {
     name: file.suggestedFilename(),
     raw: (await readFile((await file.path())!)).toString("latin1"),
@@ -45,26 +51,100 @@ test("the poster, the explained drawing and the explainer download as PDFs with 
   test.setTimeout(60_000);
   await page.goto(SHEETS);
 
-  const poster = await download(page, "Poster");
+  const poster = await download(page, "Poster", "Poster downloaded as PDF, 1 page.");
   expect(poster.name).toBe("simple-pendulum-poster-a4.pdf");
   expect(poster.raw.startsWith("%PDF-")).toBe(true);
   expect(poster.raw).toContain("/FontFile2");
   expect(poster.raw).toContain("/ToUnicode");
   expect(pages(poster.raw)).toBe(1);
-  await expect(
-    page.getByRole("status").filter({ hasText: "Poster downloaded as PDF, 1 page." }),
-  ).toBeVisible();
 
-  const drawing = await download(page, "Explained drawing");
+  const drawing = await download(
+    page,
+    "Explained drawing",
+    "Explained drawing downloaded as PDF, 1 page.",
+  );
   expect(drawing.name).toBe("simple-pendulum-drawing-a4.pdf");
   expect(pages(drawing.raw)).toBe(1);
 
   await page.getByLabel("Paper").selectOption("letter");
-  const explainer = await download(page, "Explainer");
+  const explainer = await download(page, "Explainer", "Explainer downloaded as PDF, 2 pages.");
   expect(explainer.name).toBe("simple-pendulum-explainer-letter.pdf");
   expect(pages(explainer.raw)).toBe(2);
   // US Letter is 612 × 792 points.
   expect(explainer.raw).toMatch(/\/MediaBox \[ ?0 0 612 792 ?\]/);
+});
+
+/** The practicals whose print sheets have a revision sheet: every one in the lab. */
+const PRACTICALS = [
+  "simple-pendulum",
+  "ohms-law",
+  "converging-lens",
+  "converging-lens-pins",
+  "method-of-mixtures",
+  "method-of-mixtures-solid",
+];
+
+for (const id of PRACTICALS)
+  test(`${id}: the revision sheet shows its table and prints as one page`, async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.goto(`${LAB.replace("simple-pendulum", id)}/sheets`);
+    await page.getByRole("radio", { name: /^Revision sheet/ }).check();
+    const sheet = page.getByRole("article", { name: /, revision sheet$/ });
+    for (const name of ["The formula", "What to plot", "Numbers to remember", "Sources of error"])
+      await expect(sheet.getByRole("heading", { name })).toBeVisible();
+    const links = sheet.getByRole("link", { name: /^See it/ });
+    const n = await links.count();
+    expect(n).toBeGreaterThanOrEqual(4);
+    for (const link of await links.all())
+      await expect(link).toHaveAttribute("href", new RegExp(`^/lab/${id}\\?step=[a-z]+$`));
+
+    const button = page.getByRole("button", { name: "Download Revision sheet (PDF)" });
+    await expect(button).toBeEnabled({ timeout: 30_000 });
+    const [file] = await Promise.all([page.waitForEvent("download"), button.click()]);
+    expect(file.suggestedFilename()).toBe(`${id}-revision-a4.pdf`);
+    const raw = (await readFile((await file.path())!)).toString("latin1");
+    expect(pages(raw)).toBe(1);
+    expect(raw.match(/\/Subtype \/Link\b/g) ?? []).toHaveLength(n);
+    expect(raw).toContain(`/lab/${id}?step=measure`);
+  });
+
+test("See it opens the lab, and says so when the step is not reached yet", async ({ page }) => {
+  await page.goto(SHEETS);
+  await page.getByRole("radio", { name: /^Revision sheet/ }).check();
+  await page
+    .getByRole("link", { name: /^See it.*Measure/ })
+    .first()
+    .click();
+  // A new student is on Question: Measure opens once they reach it, and the address is the lab's.
+  await expect(
+    page.getByRole("status").filter({ hasText: "Measure opens once you reach it." }),
+  ).toBeVisible({ timeout: 20_000 });
+  await expect(page).toHaveURL(LAB);
+});
+
+test("a link to a step the student has reached opens the lab there", async ({ page }) => {
+  await toMeasure(page);
+  await page.goto(`${LAB}?step=build`);
+  await expect(page.getByText("Step 3 of 10")).toBeVisible({ timeout: 20_000 });
+  await expect(page).toHaveURL(LAB);
+});
+
+test("the revision sheet has no serious accessibility issues", async ({ page }) => {
+  await page.goto(SHEETS);
+  await page.getByRole("radio", { name: /^Revision sheet/ }).check();
+  await expect(page.getByRole("article")).toBeVisible();
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(
+    violations
+      .filter((v) => v.impact === "serious" || v.impact === "critical")
+      .map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`),
+  ).toEqual([]);
+  const sideways = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(sideways).toBe(0);
 });
 
 test("the sheets' numbers are the physics package's", async () => {

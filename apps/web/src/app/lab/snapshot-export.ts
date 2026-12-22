@@ -69,7 +69,14 @@ export function svgText(svg: SVGSVGElement): string {
 }
 
 /** The figure drawn at a scale (2× by default, sharp on a phone and in print), as PNG bytes. */
-export async function pngBytes(svg: string, width: number, height: number, scale = 2) {
+export async function pngBytes(
+  svg: string,
+  width: number,
+  height: number,
+  scale = 2,
+  /** In greys, for a sheet that prints in black and white (D31). */
+  grey = false,
+) {
   const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
   try {
     const image = new Image();
@@ -87,6 +94,14 @@ export async function pngBytes(svg: string, width: number, height: number, scale
     if (!ctx) throw new Error("This browser cannot draw images.");
     ctx.scale(scale, scale);
     ctx.drawImage(image, 0, 0, width, height);
+    if (grey) {
+      // By hand, not ctx.filter, which Safari lacks. Luma weights as in Rec. 709.
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = pixels.data;
+      for (let i = 0; i < d.length; i += 4)
+        d[i] = d[i + 1] = d[i + 2] = 0.2126 * d[i]! + 0.7152 * d[i + 1]! + 0.0722 * d[i + 2]!;
+      ctx.putImageData(pixels, 0, 0);
+    }
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
     if (!blob) throw new Error("The figure could not be saved as PNG.");
     return new Uint8Array(await blob.arrayBuffer());

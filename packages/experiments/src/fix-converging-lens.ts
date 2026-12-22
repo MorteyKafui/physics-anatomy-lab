@@ -22,7 +22,7 @@ const EDGE = convergingLens.holderHalfWidth;
 const at = (u: number): LensNumbers => ({ u, v: imageDistance(u, F) });
 
 /** How far past no parallax the search pin was left in the question's story, m. */
-const PARALLAX_LEFT = 0.02;
+export const PARALLAX_LEFT = 0.02;
 
 /** Reading the rule from well to one side, °. */
 const STEEP_VIEW_DEG = 30;

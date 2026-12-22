@@ -1,10 +1,11 @@
 import fontkit from "@pdf-lib/fontkit";
 import { t } from "@pa/i18n";
-import { colour } from "@pa/ui";
-import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
+import { PDFDocument, type PDFImage } from "pdf-lib";
 
-import { hex, INK, MUTED, PAPER, wrap, type Fonts, type Paper } from "../report/pdf";
+import { MUTED, PAPER, type Fonts, type Paper } from "../report/pdf";
 import type { SheetContent, SheetKind } from "./content";
+import { footer, M, picture, rule, RULE, text, type Ctx, type Picture } from "./pdf-draw";
+import { revisionSheet } from "./revision-pdf";
 
 /**
  * The print sheets as PDFs, laid out as the Anatomy print pipeline lays them out (D7): the poster
@@ -14,84 +15,11 @@ import type { SheetContent, SheetKind } from "./content";
  * Real text in the embedded Noto Sans; hairline rules and black pins print well in black and white.
  */
 
-export interface Picture {
-  png: Uint8Array;
-  width: number;
-  height: number;
-}
-
 export interface SheetImages {
   /** The bench with numbered pins. */
   main: Picture;
   /** One still per step, the plot last. */
   steps: Picture[];
-}
-
-const RULE = hex(colour.paperLine);
-const M = 48;
-
-interface Ctx {
-  page: PDFPage;
-  W: number;
-  H: number;
-  regular: PDFFont;
-  bold: PDFFont;
-}
-
-/** Text from the top: `y` is the distance from the top of the page to the first line's top. */
-function text(
-  c: Ctx,
-  s: string,
-  x: number,
-  y: number,
-  o: {
-    size?: number;
-    bold?: boolean;
-    color?: ReturnType<typeof rgb>;
-    width?: number;
-    lead?: number;
-    align?: "left" | "right" | "center";
-  } = {},
-) {
-  const size = o.size ?? 9;
-  const font = o.bold ? c.bold : c.regular;
-  const lead = o.lead ?? size * 1.32;
-  const lines = o.width ? wrap(s, font, size, o.width) : [s];
-  lines.forEach((line, i) => {
-    const w = font.widthOfTextAtSize(line, size);
-    const dx = o.align === "right" ? -w : o.align === "center" ? -w / 2 : 0;
-    c.page.drawText(line, {
-      x: x + dx,
-      y: c.H - y - size - i * lead,
-      size,
-      font,
-      color: o.color ?? INK,
-    });
-  });
-  return y + lines.length * lead;
-}
-
-const rule = (c: Ctx, y: number, x0 = M, x1 = c.W - M, thick = 0.5, color = INK) =>
-  c.page.drawLine({
-    start: { x: x0, y: c.H - y },
-    end: { x: x1, y: c.H - y },
-    thickness: thick,
-    color,
-  });
-
-/** Draw a picture inside a box, as large as fits, centred. */
-function picture(c: Ctx, img: PDFImage, p: Picture, x: number, y: number, w: number, h: number) {
-  const k = Math.min(w / p.width, h / p.height);
-  const dw = p.width * k;
-  const dh = p.height * k;
-  c.page.drawImage(img, { x: x + (w - dw) / 2, y: c.H - y - (h + dh) / 2, width: dw, height: dh });
-}
-
-function footer(c: Ctx, middle: string, right: string) {
-  const y = c.H - M + 14;
-  text(c, "Physics Anatomy", M, y, { size: 7, color: MUTED });
-  text(c, middle, c.W / 2, y, { size: 7, color: MUTED, align: "center" });
-  text(c, right, c.W - M, y, { size: 7, color: MUTED, align: "right" });
 }
 
 /** Page one of the poster and the explainer: the name, the question, numbers, figure, parts. */
@@ -154,6 +82,8 @@ export async function sheetPdf(
   images: SheetImages,
   fonts: Fonts,
   paper: Paper,
+  /** The site's address, for the links in the revision sheet. */
+  origin: string,
 ): Promise<{ bytes: Uint8Array; pages: number }> {
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
@@ -247,6 +177,9 @@ export async function sheetPdf(
     spec(c, s, M, sy + 12, (W - 2 * M) / 2);
     footer(c, s.motto, t("sheet.pageOf", { paper: paperName, n: 2, total: 2 }));
   }
+
+  if (kind === "revision")
+    revisionSheet(newPage(), s, main, images.main, steps.at(-1)!, images.steps.at(-1)!, origin);
 
   return { bytes: await doc.save({ useObjectStreams: false }), pages: doc.getPageCount() };
 }

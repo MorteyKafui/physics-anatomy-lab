@@ -54,6 +54,12 @@ export function shownNeighbour(experimentId: string, step: Step, by: 1 | -1): St
   return [...shown].reverse().find((s) => STEPS.indexOf(s) < i);
 }
 
+/** The step a link asks for, "?step=measure" (the revision sheet's "See it"), if it is a step. */
+export function stepFromLink(experimentId: string, search: string): Step | undefined {
+  const asked = new URLSearchParams(search).get("step");
+  return shownSteps(experimentId).find((s) => s === asked);
+}
+
 /** Whether a run has a step: a what-if run stops at Analyse, with no conclusion or report. */
 export const inWhatIf = (mode: string, s: Step) =>
   mode !== "what-if" || (s !== "conclude" && s !== "report");
