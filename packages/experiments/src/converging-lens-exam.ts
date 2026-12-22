@@ -66,6 +66,7 @@ export function markLensScript(f: LensExamFacts): {
   got: number;
   of: number;
 } {
+  const read = f.distances > 0;
   const ruled = (...ids: string[]) => f.graph.filter((x) => ids.includes(x.rule));
   const reciprocals = f.table.filter(
     (x) => x.rule === "table-derived-arithmetic" && f.reciprocalColumns.includes(x.column ?? ""),
@@ -91,8 +92,9 @@ export function markLensScript(f: LensExamFacts): {
       of: 2,
       got: 0,
       items: [
-        all("coaxial", 1, f.coaxial, { key: "coaxial" }),
-        all("centreMarks", 1, f.centreMarks, { key: "centreMarks" }),
+        // With no reading taken there is nothing done to give a mark for.
+        all("coaxial", 1, read && f.coaxial, { key: read ? "coaxial" : "noReadings" }),
+        all("centreMarks", 1, read && f.centreMarks, { key: read ? "centreMarks" : "noReadings" }),
       ],
     },
     {
@@ -116,7 +118,9 @@ export function markLensScript(f: LensExamFacts): {
                   of: 2,
                   lost: { key: "distances", params: { n: f.distances } },
                 },
-            twoLess("sharp", f.blurred, "blurred"),
+            read
+              ? twoLess("sharp", f.blurred, "blurred")
+              : { id: "sharp", got: 0, of: 2, lost: { key: "noReadings" } },
             byFindings(
               "headings",
               f.table.filter((x) => x.rule === "table-heading-unit"),

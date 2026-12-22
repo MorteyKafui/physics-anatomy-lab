@@ -7,7 +7,7 @@ import { fixQuestionsFor, resultOf, shown, type FixQuestion, type FixTile } from
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/fix";
 import { cn } from "@pa/ui";
-import { Button } from "@pa/ui/components/button";
+import { Button, buttonVariants } from "@pa/ui/components/button";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -298,9 +298,9 @@ function Finished({ onAgain, back }: { onAgain: () => void; back: string }) {
       <h1 className="font-display text-2xl leading-tight font-bold">{t("fix.done.title")}</h1>
       <p className="text-soft">{t("fix.done.text")}</p>
       <div className="flex flex-wrap gap-2">
-        <Button className="font-semibold" render={<Link href={back} />}>
+        <Link href={back} className={cn(buttonVariants(), "font-semibold")}>
           {t("fix.back")}
-        </Button>
+        </Link>
         <Button variant="outline" onClick={onAgain}>
           {t("fix.done.again")}
         </Button>

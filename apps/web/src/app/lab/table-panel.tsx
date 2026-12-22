@@ -20,6 +20,7 @@ import { type TableCommand, type TableState } from "@pa/engine";
 import { t, type MessageKey } from "@pa/i18n";
 import { cn } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
+import { Tip } from "@pa/ui/components/tip";
 import { CheckIcon, PlusIcon, SigmaIcon, Trash2Icon, TriangleAlertIcon } from "@pa/ui/icons";
 import { useState, type ReactNode } from "react";
 
@@ -592,14 +593,20 @@ export function TableBuilder({
                     );
                   })}
                   <td className="border-b border-border p-0 text-center">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={t("lab.table.removeRow", { row: i + 1 })}
-                      onClick={() => void onRun([{ type: "remove-row", id: row.id }])}
+                    <Tip
+                      side="left"
+                      name={t("lab.table.removeRow", { row: i + 1 })}
+                      does={t("lab.tip.removeRow")}
                     >
-                      <Trash2Icon aria-hidden />
-                    </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t("lab.table.removeRow", { row: i + 1 })}
+                        onClick={() => void onRun([{ type: "remove-row", id: row.id }])}
+                      >
+                        <Trash2Icon aria-hidden />
+                      </Button>
+                    </Tip>
                   </td>
                 </tr>
               ))}

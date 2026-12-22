@@ -111,7 +111,10 @@ export function markMixturesScript(f: MixturesExamFacts): {
                   of: 2,
                   lost: { key: "volumes", params: { n: f.volumes } },
                 },
-            twoLess("highest", f.early, "early"),
+            // With no mixture made there is nothing done to give a mark for.
+            f.volumes > 0
+              ? twoLess("highest", f.early, "early")
+              : { id: "highest", got: 0, of: 2, lost: { key: "noReadings" } },
             byFindings(
               "headings",
               f.table.filter((x) => x.rule === "table-heading-unit"),

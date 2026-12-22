@@ -3,12 +3,12 @@
 import { STEPS, type Step } from "@pa/engine";
 import { emphasis, t, type MessageKey } from "@pa/i18n";
 import { cn, Logo } from "@pa/ui";
+import { Tip } from "@pa/ui/components/tip";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@pa/ui/components/tooltip";
 import {
   BookOpenIcon,
   CheckIcon,
   FlaskConicalIcon,
-  HouseIcon,
   ListChecksIcon,
   LockIcon,
   SlidersHorizontalIcon,
@@ -55,36 +55,47 @@ export const Rail = memo(function Rail({
       aria-label={t("lab.rail.label")}
       className="hidden w-16 shrink-0 flex-col items-center gap-1.5 border-r border-border bg-[var(--pa-ink-900)] py-3.5 md:flex"
     >
-      <Logo size={30} className="mb-3.5 text-foreground" />
-      <Link href="/" aria-label={t("lab.rail.home")} className={railItem}>
-        <HouseIcon className="size-5" aria-hidden />
-      </Link>
-      <Link
-        href="/lab/simple-pendulum"
-        aria-current={current === "lab" ? "page" : undefined}
-        aria-label={t("lab.rail.experiments")}
-        className={here(current === "lab")}
-      >
-        <FlaskConicalIcon className="size-5" aria-hidden />
-      </Link>
-      <Link
-        href={`/lab/${experimentId}/notebook`}
-        aria-current={current === "notebook" ? "page" : undefined}
-        aria-label={t("lab.rail.notebook")}
-        className={here(current === "notebook")}
-      >
-        <BookOpenIcon className="size-5" aria-hidden />
-      </Link>
-      {onWhatIf && (
-        <button
-          type="button"
-          aria-label={t("lab.whatIf.open")}
-          title={t("lab.whatIf.open")}
-          onClick={onWhatIf}
-          className={cn(railItem, "hover:bg-raised hover:text-foreground")}
+      <Tip side="right" name={t("lab.rail.home")} does={t("lab.tip.home")}>
+        <Link
+          href="/"
+          prefetch={false}
+          aria-label={t("lab.rail.home")}
+          className={cn(railItem, "mb-2.5 text-foreground")}
         >
-          <SlidersHorizontalIcon className="size-5" aria-hidden />
-        </button>
+          <Logo size={30} />
+        </Link>
+      </Tip>
+      <Tip side="right" name={t("lab.rail.experiments")} does={t("lab.tip.experiments")}>
+        <Link
+          href="/lab/simple-pendulum"
+          aria-current={current === "lab" ? "page" : undefined}
+          aria-label={t("lab.rail.experiments")}
+          className={here(current === "lab")}
+        >
+          <FlaskConicalIcon className="size-5" aria-hidden />
+        </Link>
+      </Tip>
+      <Tip side="right" name={t("lab.rail.notebook")} does={t("lab.tip.notebook")}>
+        <Link
+          href={`/lab/${experimentId}/notebook`}
+          aria-current={current === "notebook" ? "page" : undefined}
+          aria-label={t("lab.rail.notebook")}
+          className={here(current === "notebook")}
+        >
+          <BookOpenIcon className="size-5" aria-hidden />
+        </Link>
+      </Tip>
+      {onWhatIf && (
+        <Tip side="right" name={t("lab.whatIf.open")} does={t("lab.tip.whatIf")}>
+          <button
+            type="button"
+            aria-label={t("lab.whatIf.open")}
+            onClick={onWhatIf}
+            className={cn(railItem, "hover:bg-raised hover:text-foreground")}
+          >
+            <SlidersHorizontalIcon className="size-5" aria-hidden />
+          </button>
+        </Tip>
       )}
       <span className="flex-1" />
       {help}

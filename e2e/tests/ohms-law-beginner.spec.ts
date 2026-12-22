@@ -33,6 +33,8 @@ const GO_ON = [
   "Carry on as it is",
   /^Continue to /,
   /^Finish (building|measuring|tabulating|plotting|analysing)$/,
+  // Check found something: the coach sends the beginner back to put it right.
+  "Back to the bench",
 ];
 
 const STEP_NAMES = [

@@ -32,6 +32,10 @@ const GO_ON = [
   "Carry on as it is",
   /^Continue to /,
   /^Finish (building|measuring|tabulating|plotting|analysing)$/,
+  // Check found something: the coach sends the beginner back to put it right.
+  "Back to the bench",
+  // Check found something: the coach sends the beginner back to put it right.
+  "Back to the bench",
 ];
 /** Pressed once in a step, they stay on screen: a beginner does not press them again. */
 const ONCE = new Set(["Standard", "Fill in my readings"]);

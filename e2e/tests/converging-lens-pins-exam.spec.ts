@@ -63,8 +63,9 @@ test("a bench handed in early is marked against the two-pin rubric, with part (b
 
   await expect(page).toHaveURL(EXAM);
   const script = page.getByRole("region", { name: "Your marked script" });
-  // The eye's mark only: the object pin's tip is still 4 mm high, and there is nothing else yet.
-  await expect(script).toContainText(/Your mark\s*1\s*\/ 25/);
+  // No marks: the object pin's tip is still 4 mm high, and no reading was taken for the eye's mark.
+  await expect(script).toContainText(/Your mark\s*0\s*\/ 25/);
+  await expect(script).toContainText("No readings were taken.");
   await expect(script).toContainText("The pins' tips were not level with the lens's axis.");
   await expect(script).toContainText("The eye kept along the lens's axis");
   await expect(script).toContainText("No table of readings.");

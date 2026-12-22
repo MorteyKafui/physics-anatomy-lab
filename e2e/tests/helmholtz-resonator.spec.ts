@@ -31,7 +31,7 @@ async function type(page: Page, label: string, value: string) {
   await box.press("Enter");
 }
 const setWater = (page: Page, cm3: number) =>
-  type(page, "Water in the flask, V_w, in cubic centimetres", String(cm3));
+  type(page, "Water in the flask, in cubic centimetres", String(cm3));
 const setFrequency = (page: Page, hz: string) => type(page, "Signal generator, f, in hertz", hz);
 
 test.beforeEach(async ({ page }) => {

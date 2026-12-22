@@ -147,6 +147,27 @@ test("the revision sheet has no serious accessibility issues", async ({ page }) 
   expect(sideways).toBe(0);
 });
 
+test("the Download button is at full strength the moment it can be pressed", async ({ page }) => {
+  // It once faded up from its disabled look, too faint to read for part of a second.
+  await page.addInitScript(() => {
+    const seen: number[] = [];
+    (window as unknown as { seen: number[] }).seen = seen;
+    const look = () => {
+      for (const b of document.querySelectorAll<HTMLButtonElement>("main button"))
+        if (!b.disabled && b.textContent?.startsWith("Download"))
+          seen.push(Number(getComputedStyle(b).opacity));
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await page.goto(SHEETS);
+  await expect(page.getByRole("button", { name: /^Download/ })).toBeEnabled({ timeout: 30_000 });
+  await page.waitForTimeout(400);
+  const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
+  expect(seen.length).toBeGreaterThan(0);
+  expect(Math.min(...seen)).toBe(1);
+});
+
 test("the sheets' numbers are the physics package's", async () => {
   // The sheet prints these; they come from packages/experiments, never typed in (rule 1).
   const sheet = pendulumSheet(9.81);

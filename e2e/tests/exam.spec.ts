@@ -44,8 +44,11 @@ test("the exam starts with the question and the guide's split of the hour, and r
   await expect(clock(page)).toContainText(/Time left\s*60:00/);
   await expect(clock(page)).toContainText("Reading the question");
   await expect(clock(page)).toContainText("Coach off");
-  // The coach is off: no help level to choose.
+  // The coach is off: no help level to choose, and no tab with the working or the model
+  // precautions, which are marked.
   await expect(page.getByLabel("Help level")).toHaveCount(0);
+  const coach = page.getByRole("complementary", { name: "Coach" });
+  await expect(coach.getByRole("tab")).toHaveText(["Instructions"]);
   // 18 min 48 s in, the guide expects performing, with 11 min 12 s of it left.
   await page.clock.fastForward((18 * 60 + 48) * 1000);
   await expect(clock(page)).toContainText(/Time left\s*41:12/);
@@ -104,6 +107,34 @@ test("at the end of the hour the clock hands the script in itself", async ({ pag
   await expect(page.getByRole("region", { name: "Your marked script" })).toContainText("/ 24");
   await page.goto(LAB);
   await expect(page.getByText("Time is up. Your script was handed in for you.")).toBeVisible();
+});
+
+test("the exam's page counts the hour down too, hands in at the end, and the exam can be sat again", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await startExam(page);
+  await page.goto(EXAM);
+  const left = page.getByText(/^Your exam is running: \d+:\d\d left\.$/);
+  await expect(left).toBeVisible();
+  const before = await left.textContent();
+  await page.clock.fastForward(10_000);
+  await expect(left).not.toHaveText(before!);
+
+  // The hour ends with this page open, not the lab: the script is handed in all the same.
+  await page.clock.fastForward(60 * 60_000);
+  const script = page.getByRole("region", { name: "Your marked script" });
+  await expect(script).toContainText(/Your mark\s*0\s*\/ 24/);
+
+  // Sit it again shows the question first, and the script is still there to go back to.
+  await page.getByRole("button", { name: "Sit it again" }).click();
+  await expect(page.getByRole("button", { name: "Start the clock" })).toBeVisible();
+  await page.getByRole("button", { name: "Back to your marked script" }).click();
+  await expect(script).toBeVisible();
+  await page.getByRole("button", { name: "Sit it again" }).click();
+  await page.getByRole("button", { name: "Start the clock" }).click();
+  await expect(page).toHaveURL(LAB);
+  await expect(clock(page)).toContainText(/Time left\s*(60:00|59:5\d)/);
 });
 
 test("the exam's start screen and marked script have no serious accessibility issues", async ({

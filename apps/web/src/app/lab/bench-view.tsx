@@ -25,6 +25,8 @@ const CAMERA_WORDS = {
   pause: t("figure.view.pause"),
   carryOn: t("figure.view.carryOn"),
   keys: t("figure.view.keys"),
+  replayDoes: t("figure.view.replayDoes"),
+  keysDoes: t("figure.view.keysDoes"),
 };
 
 /** The camera's caption above the bench (about 28 px): a bench sized to fit the screen leaves room for it. */

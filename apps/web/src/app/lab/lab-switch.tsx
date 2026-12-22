@@ -5,6 +5,7 @@ import { t, type MessageKey } from "@pa/i18n";
 import { cn } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
 import { Menu, MenuContent, MenuLinkItem, MenuTrigger } from "@pa/ui/components/menu";
+import { Tip } from "@pa/ui/components/tip";
 import { CheckIcon, ChevronDownIcon, LinkIcon } from "@pa/ui/icons";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -141,16 +142,18 @@ export function ShareLink({ experimentId }: { experimentId: string }) {
   // keeps to one row.
   return (
     <div className="relative">
-      <Button
-        variant="outline"
-        className="h-9 gap-2 px-2.5 min-[1600px]:px-3"
-        onClick={() => void share()}
-      >
-        {copied ? <CheckIcon aria-hidden /> : <LinkIcon aria-hidden />}
-        <span className="sr-only min-[1600px]:not-sr-only">
-          {copied ? t("lab.share.copied") : t("lab.share.label")}
-        </span>
-      </Button>
+      <Tip name={t("lab.share.label")} does={t("lab.tip.share")}>
+        <Button
+          variant="outline"
+          className="h-9 gap-2 px-2.5 min-[1600px]:px-3"
+          onClick={() => void share()}
+        >
+          {copied ? <CheckIcon aria-hidden /> : <LinkIcon aria-hidden />}
+          <span className="sr-only min-[1600px]:not-sr-only">
+            {copied ? t("lab.share.copied") : t("lab.share.label")}
+          </span>
+        </Button>
+      </Tip>
       {copied && (
         <span
           aria-hidden
