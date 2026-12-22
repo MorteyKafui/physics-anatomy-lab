@@ -44,7 +44,9 @@ describe("every practical in the lab", () => {
       });
 
       test("puts the largest effect first and the mistakes that change nothing last", () => {
-        const size = rows.filter((r) => r.changes).map((r) => Math.max(...r.effects.map((e) => Math.abs(e.fraction))));
+        const size = rows
+          .filter((r) => r.changes)
+          .map((r) => Math.max(...r.effects.map((e) => Math.abs(e.fraction))));
         expect(size).toEqual([...size].sort((a, b) => b - a));
         const firstNil = rows.findIndex((r) => !r.changes);
         if (firstNil >= 0) expect(rows.slice(firstNil).every((r) => !r.changes)).toBe(true);
