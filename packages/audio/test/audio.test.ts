@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import {
   chooseVoice,
@@ -98,14 +98,14 @@ describe("voices and settings", () => {
     expect(chooseVoice([])).toBeUndefined();
   });
 
-  test("settings read back from storage are checked, whatever was stored", () => {
+  test("settings read back from storage are checked, whatever was stored", async () => {
     expect(parseAudioSettings(null)).toEqual(DEFAULT_AUDIO);
     expect(parseAudioSettings({ on: true, rate: 1.5, voiceVolume: 7 })).toMatchObject({
       on: true,
       rate: 1.5,
       voiceVolume: 1,
     });
-    fc.assert(
+    await fc.assert(
       fc.property(fc.anything(), (raw) => {
         const s = parseAudioSettings(raw);
         return [s.voiceVolume, s.countVolume, s.soundsVolume].every((v) => v >= 0 && v <= 1);

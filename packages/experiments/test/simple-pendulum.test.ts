@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { runRules } from "@pa/analysis";
 import { gFromPeriod, periodExact, recordedPeriod } from "@pa/physics";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import {
   benchPeriod,
@@ -27,8 +27,8 @@ describe("the bench pendulum", () => {
     expect(bobAngle(T / 2, T)).toBeCloseTo((8 * Math.PI) / 180, 12);
   });
 
-  test("passes the mark moving right once a period", () => {
-    fc.assert(
+  test("passes the mark moving right once a period", async () => {
+    await fc.assert(
       fc.property(fc.double({ min: 0, max: 100, noNaN: true }), (from) => {
         const [first, second] = passTimes(from, 2, T);
         return (

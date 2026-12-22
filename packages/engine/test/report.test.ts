@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import {
   decideReport,
@@ -69,8 +69,8 @@ describe("the report", () => {
     expect(decideReport(EMPTY_REPORT, { type: "reset", section: "aim" }).ok).toBe(false);
   });
 
-  test("a damaged event list never leaves the report outside its rules", () => {
-    fc.assert(
+  test("a damaged event list never leaves the report outside its rules", async () => {
+    await fc.assert(
       fc.property(
         fc.array(
           fc.record({

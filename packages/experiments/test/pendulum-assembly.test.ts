@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { runRules } from "@pa/analysis";
 import type { Attempt, LabEvent, NewEvent } from "@pa/engine";
 import { replay } from "@pa/engine";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import {
   ASSEMBLY_RULES,
@@ -99,7 +99,7 @@ describe("building the pendulum", () => {
     expect(nextPart(after)).toBe("rod");
   });
 
-  test("a damaged event list never floats a part in mid-air", () => {
+  test("a damaged event list never floats a part in mid-air", async () => {
     const anyEvent = fc.oneof(
       fc.record({
         kind: fc.constant("part.place"),
@@ -114,7 +114,7 @@ describe("building the pendulum", () => {
       }),
       fc.record({ kind: fc.constant("step.go-to"), data: fc.constant({ step: "measure" }) }),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(anyEvent, { maxLength: 40 }), (news) => {
         const a = replay(assemblyProjection, attempt, asEvents(news as NewEvent[]));
         // Every placed part sits in one of its own slots, each slot holds one part, and the

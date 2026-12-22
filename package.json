@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Physics from first principles: a virtual physics lab with a coach, for SHS to university.",
-  "packageManager": "bun@1.4.2",
+  "packageManager": "bun@1.5.0",
   "workspaces": [
     "apps/*",
     "packages/*",
@@ -22,17 +22,17 @@
     "e2e": "bun run --cwd e2e e2e"
   },
   "overrides": {
-    "js-yaml": "4.3.2",
+    "js-yaml": "4.3.3",
     "zod": "4.6.7",
-    "cross-spawn": "7.1.1"
+    "cross-spawn": "7.1.2"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.3",
-    "eslint": "^9",
-    "fast-check": "^4",
-    "prettier": "^3",
-    "turbo": "^2",
-    "typescript": "^5",
-    "typescript-eslint": "^8.74.0"
+    "@types/bun": "^1.5.0",
+    "eslint": "^9.39.5",
+    "fast-check": "^5.0.1",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.17",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0"
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import outlierFixtures from "../../../validation/fixtures/outliers.json";
 import tFixtures from "../../../validation/fixtures/student_t.json";
@@ -32,8 +32,8 @@ describe("Student's t agrees with scipy.stats.t (validation/fixtures/student_t.j
     for (const c of tFixtures.cdf)
       expect({ ...c, ok: close(studentTCdf(c.t, c.df), c.p, 1e-12) }).toMatchObject({ ok: true });
   });
-  test("the quantile undoes the CDF", () => {
-    fc.assert(
+  test("the quantile undoes the CDF", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 0.001, max: 0.999, noNaN: true }),
         fc.integer({ min: 1, max: 60 }),

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import fixture from "../../../validation/fixtures/resonance-tube.json";
 import {
@@ -28,8 +28,8 @@ describe("speed of sound", () => {
     expect(speedOfSound(20)!).toBeCloseTo(343.2, 1);
   });
 
-  test("goes as the square root of the absolute temperature", () => {
-    fc.assert(
+  test("goes as the square root of the absolute temperature", async () => {
+    await fc.assert(
       fc.property(fc.double({ min: -40, max: 60, noNaN: true }), (t) => {
         const ratio = speedOfSound(t)! / speedOfSound(0)!;
         expect(ratio).toBeCloseTo(Math.sqrt((t + 273.15) / 273.15), 12);
@@ -125,8 +125,8 @@ describe("loudness", () => {
     expect(edge).toBeCloseTo(Math.SQRT1_2, 1);
   });
 
-  test("lies between 0 and the oscillator's peak, 1/√(1 − 1/4Q²)", () => {
-    fc.assert(
+  test("lies between 0 and the oscillator's peak, 1/√(1 − 1/4Q²)", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 0.02, max: 1, noNaN: true }),
         fc.constantFrom(...TUNING_FORKS),

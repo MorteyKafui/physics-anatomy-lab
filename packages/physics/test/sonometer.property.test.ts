@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import {
   drivenResponse,
   harmonicFrequency,
@@ -17,8 +17,8 @@ const n = fc.integer({ min: 1, max: 8 });
 const q = fc.double({ min: 5, max: 500, noNaN: true });
 const anything = fc.double();
 
-test("quadrupling the load doubles the frequency", () => {
-  fc.assert(
+test("quadrupling the load doubles the frequency", async () => {
+  await fc.assert(
     fc.property(mu, load, length, n, (m, M, l, h) => {
       const a = sonometer({ mu: m, load: M, length: l, harmonic: h })!;
       const b = sonometer({ mu: m, load: 4 * M, length: l, harmonic: h })!;
@@ -27,8 +27,8 @@ test("quadrupling the load doubles the frequency", () => {
   );
 });
 
-test("frequency times length is fixed for one wire and load (fₙ ∝ 1/l)", () => {
-  fc.assert(
+test("frequency times length is fixed for one wire and load (fₙ ∝ 1/l)", async () => {
+  await fc.assert(
     fc.property(mu, load, length, length, n, (m, M, l1, l2, h) => {
       const a = sonometer({ mu: m, load: M, length: l1, harmonic: h })!;
       const b = sonometer({ mu: m, load: M, length: l2, harmonic: h })!;
@@ -37,8 +37,8 @@ test("frequency times length is fixed for one wire and load (fₙ ∝ 1/l)", () 
   );
 });
 
-test("v = fₙ λₙ for every harmonic", () => {
-  fc.assert(
+test("v = fₙ λₙ for every harmonic", async () => {
+  await fc.assert(
     fc.property(mu, load, length, n, (m, M, l, h) => {
       const r = sonometer({ mu: m, load: M, length: l, harmonic: h })!;
       return Math.abs((r.frequency * r.wavelength) / r.speed - 1) < 1e-12;
@@ -46,8 +46,8 @@ test("v = fₙ λₙ for every harmonic", () => {
   );
 });
 
-test("the standing wave never exceeds its amplitude", () => {
-  fc.assert(
+test("the standing wave never exceeds its amplitude", async () => {
+  await fc.assert(
     fc.property(
       n,
       length,
@@ -61,8 +61,8 @@ test("the standing wave never exceeds its amplitude", () => {
   );
 });
 
-test("the driven response is largest at resonance", () => {
-  fc.assert(
+test("the driven response is largest at resonance", async () => {
+  await fc.assert(
     fc.property(q, fc.double({ min: 0.5, max: 2, noNaN: true }), (Q, r) => {
       // The true peak sits at r = √(1 − 1/2Q²); away from it the response is smaller.
       const peak = drivenResponse(Math.sqrt(1 - 1 / (2 * Q * Q)) * 256, 256, Q)!;
@@ -71,8 +71,8 @@ test("the driven response is largest at resonance", () => {
   );
 });
 
-test("every length inside the resonance band throws a centred rider", () => {
-  fc.assert(
+test("every length inside the resonance band throws a centred rider", async () => {
+  await fc.assert(
     fc.property(
       fc.double({ min: 100, max: 600, noNaN: true }),
       fc.double({ min: 100, max: 300, noNaN: true }),
@@ -86,8 +86,8 @@ test("every length inside the resonance band throws a centred rider", () => {
   );
 });
 
-test("resonant length and harmonic frequency are inverses", () => {
-  fc.assert(
+test("resonant length and harmonic frequency are inverses", async () => {
+  await fc.assert(
     fc.property(
       fc.double({ min: 50, max: 2000, noNaN: true }),
       fc.double({ min: 50, max: 500, noNaN: true }),
@@ -100,8 +100,8 @@ test("resonant length and harmonic frequency are inverses", () => {
   );
 });
 
-test("no input ever gives NaN: a number or no result", () => {
-  fc.assert(
+test("no input ever gives NaN: a number or no result", async () => {
+  await fc.assert(
     fc.property(anything, anything, anything, fc.integer({ min: -2, max: 10 }), (m, M, l, h) => {
       const r = sonometer({ mu: m, load: M, length: l, harmonic: h });
       if (r === undefined) return true;

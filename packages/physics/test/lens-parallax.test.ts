@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import fixture from "../../../validation/fixtures/lens-parallax.json";
 import {
@@ -41,8 +41,8 @@ describe("the parallax between the search pin and the image (Experiment 96)", ()
     expect(parallaxAngle(lens, u, v, eye, 0)).toBe(0);
   });
 
-  test("with the head hardly moving, no parallax is at the paraxial image (the thin lens's limit)", () => {
-    fc.assert(
+  test("with the head hardly moving, no parallax is at the paraxial image (the thin lens's limit)", async () => {
+    await fc.assert(
       fc.property(fc.double({ min: 18, max: 80, noNaN: true }), (u) => {
         const r = noParallax(lens, u, { eyeBehind: 25, head: 0.01, acuity: ARCMIN });
         return Math.abs(r.at - paraxialImageDistance(lens, u)) < 2e-3 * r.at && r.residual < 1e-6;

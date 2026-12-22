@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import fixture from "../../../validation/fixtures/calorimetry.json";
 import {
@@ -67,8 +67,8 @@ describe("the lumped heat model of the method of mixtures (Experiment 62)", () =
     expect(thermometerPeak(c)).toBeNull();
   });
 
-  test("the mixture's mean cools by Newton's law, whatever the stirring and the thermometer", () => {
-    fc.assert(
+  test("the mixture's mean cools by Newton's law, whatever the stirring and the thermometer", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 20, max: 200, noNaN: true }),
         fc.double({ min: 0.5, max: 300, noNaN: true }),
@@ -164,8 +164,8 @@ describe("a hot solid into water (Experiment 64)", () => {
       ...change,
     });
 
-  test("several hot bodies at one temperature are one body with their heat capacities added", () => {
-    fc.assert(
+  test("several hot bodies at one temperature are one body with their heat capacities added", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 0.01, max: 0.5, noNaN: true }),
         fc.double({ min: 0.0001, max: 0.01, noNaN: true }),
