@@ -238,15 +238,16 @@ export function LabFrame({
   if (tickedSteps !== seenTicks) {
     const before = new Set(seenTicks.split(" "));
     const added = tickedSteps.split(" ").find((s) => s && !before.has(s));
-    setSeenTicks(tickedSteps);
-    if (added) setFresh(added);
+    if (added !== state.step) {
+      setSeenTicks(tickedSteps);
+      if (added) setFresh(added);
+    }
   }
   useEffect(() => {
     if (!fresh) return;
     const id = setTimeout(() => setFresh(undefined), 6000);
     return () => clearTimeout(id);
   }, [fresh]);
-  const justTicked = fresh !== state.step ? fresh : undefined;
   const [lessonPick, setLessonPick] = useState<boolean>();
   const beforeBuild = STEPS.indexOf(state.step) < STEPS.indexOf("build");
   const lessonOpen = lessonPick ?? beforeBuild;
@@ -456,7 +457,7 @@ export function LabFrame({
               lesson={lesson}
               progress={progress}
               {...(lessonParams ? { params: lessonParams } : {})}
-              {...(justTicked ? { fresh: justTicked } : {})}
+              {...(fresh ? { fresh } : {})}
             />
           )}
           {banner ??
@@ -646,12 +647,13 @@ export function LabFrame({
               never gets in the way of the bench or the graph sheet. */}
           <div
             role="status"
+            data-frame-notes
             className="pointer-events-none fixed right-4 bottom-24 z-40 flex max-w-[calc(100vw-2rem)] flex-col items-end gap-2 md:right-7"
           >
-            {justTicked && (
+            {fresh && (
               <LessonTicked
                 experimentId={experimentId}
-                step={justTicked}
+                step={fresh}
                 {...(lessonParams ? { params: lessonParams } : {})}
               />
             )}

@@ -57,7 +57,7 @@ describe.each(inLab)("%s's lesson details", (practical) => {
     const screen = readFileSync(join(LAB, file), "utf8");
     expect(screen).toMatch(/@pa\/experiments\/lesson-/);
     expect(screen).toMatch(/lesson=\{\w+_LESSON\}/);
-    expect(screen).toContain("handle.record([lessonStep(");
+    expect(screen).toMatch(/dispatch\(\{ type: "complete-step" \}, \[\s*lessonStep\(/);
   });
 });
 

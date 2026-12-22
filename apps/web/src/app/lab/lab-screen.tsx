@@ -729,12 +729,11 @@ export function LabScreen() {
     open: Parameters<typeof lessonStep>[1] = [],
     labs: Parameters<typeof lessonStep>[2] = [],
   ) => {
-    // What the lesson details tick from: the step, and any mistake still open as it is finished.
-    await handle.record([lessonStep(state.step, open, labs)]);
     // The first time a step is finished, its snapshot goes in the notebook.
     const auto = autoCaption(state.step);
     if (auto && !state.completed.includes(state.step)) await takeSnapshot(auto);
-    await handle.dispatch({ type: "complete-step" });
+    // What the lesson details tick from: the step, and any mistake still open as it is finished.
+    await handle.dispatch({ type: "complete-step" }, [lessonStep(state.step, open, labs)]);
     if (next) await goOn();
     setAdvice([]);
     setHeld(undefined);
