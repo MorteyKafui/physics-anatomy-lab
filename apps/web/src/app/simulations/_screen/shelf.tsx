@@ -4,6 +4,7 @@
 // simulation is on it without a change here. It loads the first time it is opened.
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/simulations";
+import { ApparatusAtWork } from "@pa/ui";
 
 import { SIMULATIONS, simulationHref } from "../../_landing/simulations";
 import { ShelfDialog } from "../../_shelf/shelf-dialog";
@@ -29,18 +30,7 @@ export function SimulationShelf({
         aim: t(`page.card.${s.id}.text` as MessageKey),
         topic: s.topic,
         href: simulationHref(s.id),
-        // The page's own picture: a still of the figure, drawn from the model.
-        picture: (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={`/simulations/${s.id}.svg`}
-            alt=""
-            width={400}
-            height={300}
-            decoding="async"
-            className="w-auto bg-[var(--pa-paper)] object-contain"
-          />
-        ),
+        picture: <ApparatusAtWork of={s.id} height={160} />,
         foot: s.id === current ? t("sim.shelf.here") : "",
       }))}
       words={{

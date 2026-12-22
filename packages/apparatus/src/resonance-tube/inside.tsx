@@ -86,7 +86,7 @@ export interface TubeInsideProps {
 
 const DEPTH = RESONANCE_TUBE_SETUP.length;
 /** How many places down the column the profile is worked out at. */
-const PLACES = 160;
+const PLACES = 120;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const cm = (m: number) => (m * 100).toFixed(1);
 
@@ -119,7 +119,7 @@ interface Place {
 }
 
 function placeOf(w: number, h: number): Place {
-  const slim = w < 420;
+  const slim = w < 480;
   const top = slim ? 66 : 74;
   const bottom = Math.max(top + 60, h - (slim ? 66 : 74));
   const wide = Math.min(190, w * (slim ? 0.32 : 0.34));
@@ -130,7 +130,8 @@ function placeOf(w: number, h: number): Place {
     top,
     bottom,
     wide,
-    x: slim ? 56 : w * 0.42 - wide / 2,
+    // Room at its left for the ruler and what it reads.
+    x: slim ? 56 : Math.max(172, w * 0.42 - wide / 2),
     s: (bottom - top) / DEPTH,
   };
 }
@@ -244,7 +245,10 @@ export function TubeInside(props: TubeInsideProps) {
       c.fillStyle = ink.air;
       const far = blur ? 0 : swing * (g.slim ? 9 : 15);
       // As many as the column has room for, so a short column is not a solid block of them.
-      for (const [across, down] of AIR.slice(0, Math.round(200 + 1200 * l))) {
+      for (const [across, down] of AIR.slice(
+        0,
+        Math.round((200 + 1200 * l) * (g.slim ? 0.5 : 1)),
+      )) {
         const m = profile[Math.round(down * PLACES)]?.displacement ?? 0;
         const q = y(down * (l + e) - e) - m * far;
         if (q < y(l) - 1) c.fillRect(x + 4 + across * (wide - 8), q, 1.8, 1.8);

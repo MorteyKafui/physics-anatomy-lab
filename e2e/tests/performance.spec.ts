@@ -329,6 +329,8 @@ for (const [name, id, control] of [
   test(`the ${name} answers a press within 200 ms on the benchmark phone (INP)`, async ({
     page,
   }, info) => {
+    // Five rounds with the processor at a sixth of its speed take most of a minute.
+    test.setTimeout(90_000);
     await page.goto(`${WEB}/simulations/${id}`, { waitUntil: "load" });
     await expect(page.locator(".sim-bench .iso-stage svg").first()).toBeAttached();
     const cdp = await page.context().newCDPSession(page);

@@ -223,10 +223,12 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
     overlay.setAttribute("class", "rt-overlay");
     overlay.setAttribute("aria-hidden", "true");
     svg.appendChild(overlay);
+    const [moving, marked] = [0, 1].map(() => wave?.appendChild(document.createElementNS(ns, "g")));
     const S = live.current;
     const drawn = {
       water: "",
       wave: "",
+      marks: "",
       sound: "",
       overlay: "",
       tip: Number.NaN,
@@ -336,27 +338,30 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
           const z = clamp(z0 + moved, zWater + 0.6, L.zMouth - 0.4);
           for (const w of [-3.9, -1.95, 0, 1.95, 3.9]) {
             const [x, y] = inPlane(w, z);
-            dots += `<circle cx="${f1(x)}" cy="${f1(y)}" r="0.55"/>`;
+            dots += `M${f1(x)} ${f1(y)}h0`;
           }
         }
-        html += `<g class="rt-air">${dots}</g>`;
+        // One path of round dots, not a circle each: a frame then changes one part, not hundreds.
+        html += `<path class="rt-air" d="${dots}"/>`;
       }
+      // What stays put while the air moves, kept apart so a frame does not draw it again.
+      let marks = "";
       if (sw && p.layers.nodes) {
         // Nodes and antinodes for this fork's wavelength, measured up from the water.
         for (const d of sw.nodes) {
           const [x, y] = inPlane(0, L.zMouth - d * 100 * L.U);
-          html += `<circle class="rt-node" cx="${f1(x)}" cy="${f1(y)}" r="1.6"/>`;
+          marks += `<circle class="rt-node" cx="${f1(x)}" cy="${f1(y)}" r="1.6"/>`;
         }
         for (const d of sw.antinodes) {
           const [x, y] = inPlane(0, L.zMouth - d * 100 * L.U);
-          html += `<circle class="rt-antinode" cx="${f1(x)}" cy="${f1(y)}" r="2.4"/>`;
+          marks += `<circle class="rt-antinode" cx="${f1(x)}" cy="${f1(y)}" r="2.4"/>`;
         }
         const [nx, ny] = inPlane(-L.rIn - 2, zWater);
-        html += `<text class="rt-tag" data-side="left" x="${f1(nx)}" y="${f1(ny + 3)}">N</text>`;
+        marks += `<text class="rt-tag" data-side="left" x="${f1(nx)}" y="${f1(ny + 3)}">N</text>`;
         const top = sw.antinodes[0];
         if (top !== undefined) {
           const [ax, ay] = inPlane(-L.rIn - 2, L.zMouth - top * 100 * L.U);
-          html += `<text class="rt-tag" data-side="left" x="${f1(ax)}" y="${f1(ay + 3)}">A</text>`;
+          marks += `<text class="rt-tag" data-side="left" x="${f1(ax)}" y="${f1(ay + 3)}">A</text>`;
         }
       }
       if (p.layers.endCorrection) {
@@ -366,13 +371,14 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
         const b = inPlane(-L.rIn - 9, zA);
         const tick = (pt: Flat) => `M${f1(pt[0] - 2)} ${f1(pt[1])}L${f1(pt[0] + 2)} ${f1(pt[1])}`;
         const [mx, my] = inPlane(0, zA);
-        html +=
+        marks +=
           `<path class="iso-line rt-dim" data-tone="hi" d="${pathOf([a, b])}${tick(a)}${tick(b)}"/>` +
           `<path class="iso-line rt-dim" data-tone="hi" data-dotted="" d="${pathOf([inPlane(-L.rIn - 9, zA), inPlane(L.rIn + 1, zA)])}"/>` +
           `<circle class="rt-antinode" cx="${f1(mx)}" cy="${f1(my)}" r="2.4"/>` +
           `<text class="rt-tag" data-side="left" x="${f1(a[0] - 4)}" y="${f1((a[1] + b[1]) / 2 + 3)}">e = ${(e * 100).toFixed(1)} cm</text>`;
       }
-      if (html !== drawn.wave && wave) wave.innerHTML = drawn.wave = html;
+      if (html !== drawn.wave && moving) moving.innerHTML = drawn.wave = html;
+      if (marks !== drawn.marks && marked) marked.innerHTML = drawn.marks = marks;
       // The prongs: they swing at the fork's frequency, seen only when time is slowed.
       const swing =
         blur || p.still
@@ -481,6 +487,8 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
       cancelAnimationFrame(S.frame);
       S.frame = 0;
       overlay.remove();
+      moving?.remove();
+      marked?.remove();
     };
   }, []);
 

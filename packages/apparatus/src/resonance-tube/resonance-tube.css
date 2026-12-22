@@ -112,8 +112,11 @@
   stroke-width: 1.1;
   fill: none;
 }
-.rt-air circle {
-  fill: var(--anatomy-strong);
+.rt-air {
+  fill: none;
+  stroke: var(--anatomy-strong);
+  stroke-width: 1.1;
+  stroke-linecap: round;
 }
 .rt-node {
   fill: var(--rt-void);

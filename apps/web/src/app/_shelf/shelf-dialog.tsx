@@ -135,7 +135,7 @@ export function ShelfDialog({
                 >
                   <span
                     aria-hidden
-                    className="flex h-40 items-center justify-center overflow-hidden *:h-full *:max-w-full *:overflow-visible *:transition-transform *:duration-500 *:ease-out group-hover:*:scale-[1.04] motion-reduce:*:transition-none"
+                    className="flex h-40 items-center justify-center overflow-hidden [&>svg]:h-full *:max-w-full [&>svg]:overflow-visible *:transition-transform *:duration-500 *:ease-out group-hover:*:scale-[1.04] motion-reduce:*:transition-none"
                   >
                     {e.picture}
                   </span>
