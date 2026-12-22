@@ -39,12 +39,6 @@ export async function shownTarget(page: Page) {
  * then move the end of the line it names, the way it says, until it says the line is balanced.
  */
 export async function plotAsTold(page: Page) {
-  if (process.env.KEEP)
-    await page
-      .context()
-      .storageState({
-        path: `${process.env.KEEP}/${page.url().split("/lab/")[1]!.split("?")[0]}-plot.json`,
-        indexedDB: true,
   await expect(paper(page)).toBeVisible();
   for (let point = 0; point < 20; point += 1) {
     const show = page.getByRole("button", { name: "Show me where" });
