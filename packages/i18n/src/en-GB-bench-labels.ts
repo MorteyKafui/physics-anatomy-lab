@@ -68,7 +68,7 @@ export const enGBBenchLabels = {
   "lab.labels.method-of-mixtures.stir.badValue": "Highest {theta} °C, {min} min after",
   "lab.labels.method-of-mixtures.stir.why": "Heat leaks out while the water mixes by itself.",
 
-  "lab.labels.method-of-mixtures-solid.shake.title": "Moving the solid across",
+  "lab.labels.method-of-mixtures-solid.shake.title": "Shaking the solid dry",
   "lab.labels.method-of-mixtures-solid.shake.good": "Shake it, then lower it in at once",
   "lab.labels.method-of-mixtures-solid.shake.goodValue": "c = {c} J kg⁻¹ K⁻¹",
   "lab.labels.method-of-mixtures-solid.shake.bad": "Put it in without shaking it",

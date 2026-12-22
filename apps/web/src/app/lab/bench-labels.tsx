@@ -142,7 +142,7 @@ export function LabelCards({
       </div>
       {on && (
         <>
-          <ol className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-2">
             {labels.map((l, i) => {
               const x = words(experiment, l);
               return (
@@ -165,7 +165,7 @@ export function LabelCards({
                 </li>
               );
             })}
-          </ol>
+          </ul>
           <span className="text-xs text-muted-foreground">{t("lab.labels.hint")}</span>
         </>
       )}
