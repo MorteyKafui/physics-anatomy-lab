@@ -53,3 +53,44 @@ for (const c of CASES) {
     await expect(panel).toBeHidden();
   });
 }
+
+/** What each bar says once the changed scenario is on the bench. */
+const BAR: Record<string, string> = {
+  "ohms-law": "3.0 Ω",
+  "converging-lens": "20.0 cm",
+  "converging-lens-pins": "f = 10 cm",
+  "method-of-mixtures": "100 cm³",
+  "method-of-mixtures-solid": "Aluminium",
+};
+
+for (const c of CASES) {
+  test(`${c.id}: the scenario opens on the bench, not marked, and practice comes back`, async ({
+    page,
+  }) => {
+    await page.goto(`${WEB}/lab/${c.id}`);
+    await expect(page.getByText("Step 1 of 10 · Question")).toBeVisible();
+    await page.getByRole("button", { name: "What if" }).filter({ visible: true }).click();
+    const panel = page.getByRole("dialog", { name: "What if" });
+    if ("slider" in c.change)
+      await panel.getByRole("slider", { name: c.change.slider }).fill(String(c.change.value));
+    else await panel.getByRole("radio", { name: c.change.radio }).click();
+    await panel.getByRole("button", { name: "Open on the bench" }).click();
+
+    // Built already, at Measure, under a bar that says what changed.
+    await expect(page.getByText("Step 5 of 10 · Measure").first()).toBeVisible();
+    const bar = page.getByRole("status").filter({ hasText: "not marked" });
+    await expect(bar).toContainText(BAR[c.id]!);
+    // No conclusion and no report in a what-if run.
+    for (const name of [/^\d+ Conclude/, /^\d+ Report/])
+      await expect(page.getByRole("button", { name }).first()).toBeDisabled();
+    expect(
+      (await new AxeBuilder({ page }).analyze()).violations.filter(
+        (v) => v.impact === "serious" || v.impact === "critical",
+      ),
+    ).toEqual([]);
+
+    await bar.getByRole("button", { name: "Back to my practice" }).click();
+    await expect(page.getByText("Step 1 of 10 · Question")).toBeVisible();
+    await expect(bar).toBeHidden();
+  });
+}

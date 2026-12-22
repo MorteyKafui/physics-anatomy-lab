@@ -12,6 +12,10 @@ import {
   type Unsafe,
 } from "./ohms-law";
 import { TERMINALS, type Lead, type Terminal } from "./ohms-law-wiring";
+import { scenarioFor } from "./what-if-scenario";
+
+/** What a what-if run may change on this bench: the What if controls' ids (what-if.ts). */
+export const OHMS_LAW_SCENARIO = ["emf", "r", "R"] as const;
 
 /**
  * The Ohm's law bench as the student works it, rebuilt from the attempt's events: the leads they
@@ -166,6 +170,18 @@ function commandOf(e: LabEvent): BenchCommand | undefined {
 export const benchProjection: Projection<CircuitBench> = {
   initial: initialBench,
   apply(b, e) {
+    // A what-if run (what-if-scenario.ts): the cells and the resistor its scenario chose.
+    const scenario = scenarioFor(e, ohmsLaw.id, OHMS_LAW_SCENARIO);
+    if (scenario)
+      return {
+        ...b,
+        world: {
+          ...b.world,
+          emf: scenario.emf!,
+          internalResistance: scenario.r!,
+          resistor: scenario.R!,
+        },
+      };
     const command = commandOf(e);
     if (!command || !decideBench(b, command).ok) return b;
     // Carry the cell's polarisation up to this moment, with the bench as it was.

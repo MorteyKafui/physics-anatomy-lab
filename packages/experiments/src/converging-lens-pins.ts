@@ -2,7 +2,15 @@ import type { Finding, Rule } from "@pa/analysis";
 import type { Attempt, Json, LabEvent, NewEvent, Projection } from "@pa/engine";
 import { paraxialImageDistance, parallaxAngle } from "@pa/physics";
 
-import { convergingLens, lensWorld, type LensWorld, type ReadFrom } from "./converging-lens";
+import {
+  convergingLens,
+  LENS_SCENARIO,
+  lensWorld,
+  lensWorldFor,
+  type LensWorld,
+  type ReadFrom,
+} from "./converging-lens";
+import { scenarioFor } from "./what-if-scenario";
 
 /**
  * The converging lens with two optical pins (Experiment 96), as approved in
@@ -231,6 +239,14 @@ function commandOf(e: LabEvent): PinsBenchCommand | undefined {
 export const pinsBenchProjection: Projection<PinsBenchState> = {
   initial: initialPinsBench,
   apply(b, e) {
+    // A what-if run (what-if-scenario.ts): the lens its scenario chose, at its object distance.
+    const scenario = scenarioFor(e, lensPins.id, LENS_SCENARIO);
+    if (scenario)
+      return {
+        ...b,
+        world: lensWorldFor(scenario.f! / 100),
+        lens: b.object + scenario.u! / 100,
+      };
     const command = commandOf(e);
     if (!command || !decidePinsBench(b, command).ok) return b;
     if (command.type === "move") return { ...b, [command.part]: command.to };
