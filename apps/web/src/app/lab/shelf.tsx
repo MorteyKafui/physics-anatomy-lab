@@ -25,7 +25,7 @@ async function placeOf(id: string): Promise<Place> {
   const run = runs.find((r) => r.attempt.id === currentRunId(id)) ?? runs.at(-1);
   if (!run || run.events.length === 0) return undefined;
   const s = replay(coachProjection, run.attempt, run.events);
-  return { step: s.step, done: percentDone(id, s.completed) };
+  return { step: s.step, done: percentDone(s.completed, s.mode) };
 }
 
 export function ExperimentShelf({
@@ -62,7 +62,7 @@ export function ExperimentShelf({
     if (!p) return t("lab.shelf.new");
     if (p.done === 100) return t("lab.shelf.done");
     return t("lab.shelf.at", {
-      ...stepPlace(id, p.step),
+      ...stepPlace(p.step),
       step: t(`lab.steps.${p.step}` as MessageKey),
     });
   };

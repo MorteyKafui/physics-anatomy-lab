@@ -4,6 +4,7 @@ import { EXAM_PARTS, examClock } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
 import { cn } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
+import { FileTextIcon } from "@pa/ui/icons";
 import {
   Dialog,
   DialogContent,
@@ -20,16 +21,21 @@ export const mmss = (ms: number) => {
 };
 
 /**
- * The exam clock in the lab (approved board Exam.dc.html): time left, the part of the hour the
- * guide expects now and the time left in it, the parts as a track, and Hand in. At five minutes
- * left it turns amber; at the end it hands the script in itself.
+ * The exam's bar in the lab (redesign board, ADR 0060): the clock, the hour's parts as a track with
+ * the one the guide expects now lit, the question, and Hand in. At five minutes left the clock
+ * turns amber; at the end it hands the script in itself.
  */
 export function ExamBar({
   startedAt,
   onHandIn,
+  question,
+  onQuestion,
 }: {
   startedAt: number;
   onHandIn: (auto: boolean) => void;
+  /** Whether the question is showing beside the bench, and the button that puts it away. */
+  question: boolean;
+  onQuestion: () => void;
 }) {
   const [now, setNow] = useState(() => Date.now());
   const [confirm, setConfirm] = useState(false);
@@ -54,47 +60,38 @@ export function ExamBar({
   const part = EXAM_PARTS[clock.part]!;
 
   return (
-    <div className="flex shrink-0 flex-col border-b border-border">
+    <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-surface px-4 py-2 md:h-[60px] md:flex-nowrap md:py-0">
       <div
         role="timer"
         aria-label={t("exam.clock")}
-        className="flex flex-wrap items-center gap-x-5 gap-y-2.5 bg-surface px-5 py-3"
+        className="flex min-w-0 items-center gap-x-4 max-md:flex-1 xl:min-w-[21rem]"
       >
-        <span className="flex flex-col">
-          <span className="text-xs text-muted-foreground">{t("exam.left")}</span>
-          <span className={cn("font-mono text-[26px] font-medium", ending && "text-warn")}>
-            {mmss(clock.left)}
-          </span>
-        </span>
-        <span className="flex flex-col gap-0.5">
-          <span className="text-xs text-muted-foreground">{t("exam.now")}</span>
-          <span>
-            {t(`exam.part.${part.id}` as MessageKey)}{" "}
-            <span className="text-muted-foreground">
-              · {t("exam.partLeft", { left: mmss(clock.partLeft) })}
-            </span>
-          </span>
-        </span>
-        <span className="flex-1" />
-        <span className="border border-input px-2 py-0.5 text-xs text-soft">
-          {t("exam.coachOff")}
-        </span>
-        <Button
-          className="h-[38px] bg-foreground font-semibold text-background hover:bg-soft"
-          onClick={() => setConfirm(true)}
+        <span className="sr-only">{t("exam.left")} </span>
+        <span
+          className={cn(
+            "font-mono text-[32px] leading-none font-medium tracking-[-0.05em] tabular-nums",
+            ending && "text-warn",
+          )}
         >
-          {t("exam.handIn")}
-        </Button>
+          {mmss(clock.left)}
+        </span>
+        <span className="flex min-w-0 flex-col text-sm leading-snug">
+          <span className="truncate">{t(`exam.part.${part.id}` as MessageKey)}</span>
+          <span className="truncate text-muted-foreground">
+            {t("exam.partLeft", { left: mmss(clock.partLeft) })}
+          </span>
+        </span>
+        <span className="sr-only">{t("exam.coachOff")}</span>
       </div>
-      <div aria-hidden className="flex gap-[3px] overflow-hidden bg-[var(--pa-ink-900)] px-5 py-2">
+      <div aria-hidden className="hidden min-w-0 flex-1 gap-[3px] xl:flex">
         {EXAM_PARTS.map((p, i) => (
           <span
             key={p.id}
             style={{ flex: `${p.minutes} 1 0` }}
             className={cn(
-              "min-w-0 truncate border-t-[3px] px-1.5 py-1 text-[11px]",
+              "min-w-0 truncate border-t-4 pt-1 text-[13px]",
               i < clock.part && "border-ok text-muted-foreground",
-              i === clock.part && "border-primary bg-surface text-foreground",
+              i === clock.part && "border-primary text-foreground",
               i > clock.part && "border-input text-muted-foreground",
             )}
           >
@@ -102,6 +99,23 @@ export function ExamBar({
           </span>
         ))}
       </div>
+      <span className="hidden flex-1 md:block xl:hidden" />
+      <Button
+        variant="outline"
+        className="min-h-11"
+        aria-expanded={question}
+        aria-controls="exam-question"
+        onClick={onQuestion}
+      >
+        <FileTextIcon aria-hidden />
+        {t("lab.exam.question")}
+      </Button>
+      <Button
+        className="min-h-11 bg-foreground px-4 font-semibold text-background hover:bg-soft"
+        onClick={() => setConfirm(true)}
+      >
+        {t("exam.handIn")}
+      </Button>
       <p role="status" className="sr-only">
         {said}
       </p>

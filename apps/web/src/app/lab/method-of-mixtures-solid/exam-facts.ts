@@ -33,8 +33,8 @@ import {
   SOLID_PROCEDURE_RULES,
 } from "@pa/experiments";
 
-import { graphColumnsFor, graphHelp, graphView } from "../../graph-sheet";
-import { solidReport } from "../report-content";
+import { graphColumnsFor, graphHelp, graphView } from "../graph-sheet";
+import { solidReport } from "./report-content";
 
 const SEVERE = new Set(["error", "warning"]);
 

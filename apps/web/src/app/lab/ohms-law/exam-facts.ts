@@ -35,8 +35,8 @@ import {
   ohmsLawReach,
 } from "@pa/experiments";
 
-import { graphColumnsFor, graphHelp, graphView } from "../../graph-sheet";
-import { ohmsLawReport } from "../report-content";
+import { graphColumnsFor, graphHelp, graphView } from "../graph-sheet";
+import { ohmsLawReport } from "./report-content";
 
 const SEVERE = new Set(["error", "warning"]);
 

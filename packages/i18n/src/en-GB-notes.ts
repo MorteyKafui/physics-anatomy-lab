@@ -93,8 +93,4 @@ export const enGBNotes = {
   "notes.own.empty": "What did you find, and how sure of it are you?",
   "notes.own.reset": "Use the lab’s sentence",
   "notes.own.saved": "Saved in your report.",
-
-  "notes.exam.title": "Nothing is said about your work yet",
-  "notes.exam.text":
-    "Hand in when you are ready. Your script is then marked, with what each mark was for.",
 } as const;

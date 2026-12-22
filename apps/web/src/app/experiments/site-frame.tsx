@@ -21,7 +21,7 @@ export function SiteFrame({
   /** "page" on /experiments itself; an experiment's page is inside the practicals. */
   current?: "page" | "true";
   /** The area the page is in (ADR 0049): its header link is marked current. */
-  area?: "practicals" | "simulations";
+  area?: "practicals" | "simulations" | "exam";
 }) {
   return (
     <div className="bg-[var(--pa-paper)] text-[var(--pa-on-paper)]">

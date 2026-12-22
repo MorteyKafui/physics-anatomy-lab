@@ -221,6 +221,7 @@ export const enGB = {
     "This is a What if run, so the link left it as it was. Choose “{back}”, then open {step}.",
   "lab.steps.notOpen": "{step} opens once you reach it. Carry on from {here}.",
   "exam.title": "Exam",
+  "lab.exam.question": "Question",
   "exam.coachOff": "Coach off",
   "exam.try": "Try it as an exam",
   "exam.question.meta": "Question 1 · Simple pendulum · {minutes} minutes",

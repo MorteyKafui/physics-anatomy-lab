@@ -150,7 +150,10 @@ export const StepBar = memo(function StepBar({
   open,
   onGo,
   review,
+  name = (step) => t(`lab.steps.${step}` as MessageKey),
 }: {
+  /** What a step is called in this run: an exam's last is where part (b) is answered. */
+  name?: (step: Step) => string;
   steps?: readonly Step[];
   current: Step;
   completed: readonly Step[];
@@ -198,7 +201,7 @@ export const StepBar = memo(function StepBar({
           >
             <span className="sr-only">{String(i + 1).padStart(2, "0")} </span>
             {done && <CheckIcon className="size-3.5 text-ok" strokeWidth={3} aria-hidden />}
-            {t(`lab.steps.${step}` as MessageKey)}
+            {name(step)}
             {done && <span className="sr-only"> {t("lab.coach.done")}</span>}
           </button>
         );

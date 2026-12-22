@@ -1,6 +1,7 @@
 import fontkit from "@pdf-lib/fontkit";
 import type { MarkedSection } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
+import "@pa/i18n/exam";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 
 import { INK, MUTED, PAPER, wrap, type Fonts, type Paper } from "../report/pdf";
@@ -19,7 +20,8 @@ export interface ScriptPdf {
   /** Each criterion's words, and why marks were lost, already in the student's language. */
   itemText: (id: string) => string;
   lostText: (m: MarkedSection["items"][number]) => string | undefined;
-  followUps: { q: string; a: string }[];
+  /** Part (b): what was asked, what they wrote, the model answer, and their own mark. */
+  followUps: { q: string; a: string; wrote: string; had: boolean | undefined }[];
 }
 
 export async function scriptPdf(s: ScriptPdf, fonts: Fonts, paper: Paper) {
@@ -109,11 +111,14 @@ export async function scriptPdf(s: ScriptPdf, fonts: Fonts, paper: Paper) {
   }
 
   need(40);
-  text(t("exam.followUps"), { size: 12, font: bold });
+  text(t("exam.partB.title"), { size: 12, font: bold });
   y += 4;
   for (const f of s.followUps) {
     text(f.q, { font: bold, size: 10 });
-    text(f.a, { size: 9.5, color: MUTED });
+    text(f.wrote ? `${t("exam.partB.wrote")}: ${f.wrote}` : t("exam.partB.blank"), { size: 10 });
+    text(`${t("exam.partB.model")}: ${f.a}`, { size: 9.5, color: MUTED });
+    if (f.had !== undefined)
+      text(t(f.had ? "exam.partB.had" : "exam.partB.missed"), { size: 9.5, font: bold });
     y += 6;
   }
 

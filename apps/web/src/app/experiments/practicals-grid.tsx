@@ -25,7 +25,19 @@ const focus =
  * they are coming soon. All shows every one. Without JavaScript every card shows.
  * /experiments?topic=heat (the header's "All heat practicals") opens on that topic's chip.
  */
-export function PracticalsGrid({ cards, intro }: { cards: Card[]; intro: ReactNode }) {
+export function PracticalsGrid({
+  cards,
+  intro,
+  label = t("practicals.label"),
+  withNoneYet = true,
+}: {
+  cards: Card[];
+  intro: ReactNode;
+  /** What the list is of: every experiment, or every exam. */
+  label?: string;
+  /** Whether a topic with nothing in it yet has a chip too, saying it is coming. */
+  withNoneYet?: boolean;
+}) {
   const [topic, setTopic] = useState<Topic | "all">("all");
   const chips = [
     { id: "all" as const, name: t("practicals.all"), count: cards.length },
@@ -34,7 +46,7 @@ export function PracticalsGrid({ cards, intro }: { cards: Card[]; intro: ReactNo
       name: t(`catalogue.topic.${tp}` as MessageKey),
       count: cards.filter((c) => c.topic === tp).length,
     })),
-  ];
+  ].filter((c) => withNoneYet || c.count > 0);
 
   const pick = (id: Topic | "all") => {
     setTopic(id);
@@ -82,7 +94,7 @@ export function PracticalsGrid({ cards, intro }: { cards: Card[]; intro: ReactNo
       </div>
       <div className="bg-[linear-gradient(100deg,color-mix(in_srgb,var(--pa-topic-mechanics)_45%,transparent),color-mix(in_srgb,var(--pa-topic-electricity)_40%,transparent)_35%,color-mix(in_srgb,var(--pa-topic-light)_42%,transparent)_65%,color-mix(in_srgb,var(--pa-topic-heat)_45%,transparent))] p-2.5">
         <ul
-          aria-label={t("practicals.label")}
+          aria-label={label}
           className="m-0 grid list-none grid-cols-3 gap-2.5 p-0 max-[1100px]:grid-cols-2 max-[700px]:grid-cols-1"
         >
           {cards.map((c) => (

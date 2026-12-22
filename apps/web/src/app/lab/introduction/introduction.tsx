@@ -47,12 +47,10 @@ type Shared = {
   state: IntroState;
   set: (change: Partial<IntroState>) => void;
   clock: BenchClock;
-  /** Sitting the exam: the question alone, with nothing explained. */
-  exam: boolean;
 };
 
-const chosen = ({ intro, state, exam }: Pick<Shared, "intro" | "state" | "exam">) =>
-  !exam && BEATS[state.beat] === "parts"
+const chosen = ({ intro, state }: Pick<Shared, "intro" | "state">) =>
+  BEATS[state.beat] === "parts"
     ? (intro.parts.find((p) => p.id === state.part) ?? intro.parts[0])
     : undefined;
 
@@ -72,9 +70,7 @@ export function IntroStage(props: Shared) {
   const ran = ranFor(props, time);
   const label = part
     ? t("intro.parts.benchAlt", { part: part.name })
-    : props.exam
-      ? t("intro.stage")
-      : own(intro, "bench", intro.read(state.values, ran).params);
+    : own(intro, "bench", intro.read(state.values, ran).params);
   return (
     <div
       className="contents"
@@ -89,7 +85,7 @@ export function IntroStage(props: Shared) {
         time={time}
         ran={ran}
         part={part}
-        quiet={part !== undefined || props.exam}
+        quiet={part !== undefined}
         label={label}
       />
     </div>
@@ -333,27 +329,15 @@ function Plan({ intro }: Shared) {
   );
 }
 
-/** In an exam the question is all there is: no explanation, no numbers to try. */
-function Question({ intro }: Shared) {
-  const P = `experiments.${intro.id}.question`;
-  return (
-    <>
-      <Title>{t(`${P}.title` as MessageKey)}</Title>
-      <p className="text-base text-soft">{t(`${P}.text` as MessageKey, intro.numbers)}</p>
-      <p className="text-sm text-soft">{t("intro.exam.text")}</p>
-    </>
-  );
-}
-
 const SHOWN = { ask: Ask, try: Try, parts: Parts, plan: Plan };
 
 /** The Introduction in the guide: one part at a time, with Back and Next. */
 export function IntroGuide({ onDone, ...props }: Shared & { onDone: () => void }) {
-  const { state, set, exam } = props;
+  const { state, set } = props;
   const box = useRef<HTMLDivElement>(null);
-  const beat = exam ? 0 : state.beat;
-  const Shown = exam ? Question : SHOWN[BEATS[beat]!];
-  const last = exam || beat === BEATS.length - 1;
+  const beat = state.beat;
+  const Shown = SHOWN[BEATS[beat]!];
+  const last = beat === BEATS.length - 1;
   // Moving on takes the reader to the new part's heading, and brings it back to the top.
   const was = useRef(beat);
   useEffect(() => {
@@ -364,11 +348,7 @@ export function IntroGuide({ onDone, ...props }: Shared & { onDone: () => void }
     title?.scrollIntoView({ block: "nearest" });
   }, [beat]);
   return (
-    <div
-      ref={box}
-      data-introduction={exam ? "exam" : BEATS[beat]}
-      className="flex flex-col gap-3.5"
-    >
+    <div ref={box} data-introduction={BEATS[beat]} className="flex flex-col gap-3.5">
       <Shown {...props} />
       <div data-tour="intro" className="flex items-center justify-between gap-3 pt-1">
         {beat > 0 && (
@@ -379,18 +359,16 @@ export function IntroGuide({ onDone, ...props }: Shared & { onDone: () => void }
             {t("intro.back")}
           </Button>
         )}
-        {!exam && (
-          <span className="flex flex-1 justify-center gap-1.5">
-            <span className="sr-only">{t("intro.part", { n: beat + 1, of: BEATS.length })}</span>
-            {BEATS.map((b, i) => (
-              <i
-                key={b}
-                aria-hidden
-                className={cn("h-1 w-5", i <= beat ? "bg-primary" : "bg-raised")}
-              />
-            ))}
-          </span>
-        )}
+        <span className="flex flex-1 justify-center gap-1.5">
+          <span className="sr-only">{t("intro.part", { n: beat + 1, of: BEATS.length })}</span>
+          {BEATS.map((b, i) => (
+            <i
+              key={b}
+              aria-hidden
+              className={cn("h-1 w-5", i <= beat ? "bg-primary" : "bg-raised")}
+            />
+          ))}
+        </span>
         <Button
           onClick={() => (last ? onDone() : set({ beat: beat + 1, ranAt: undefined, over: false }))}
         >
@@ -402,8 +380,7 @@ export function IntroGuide({ onDone, ...props }: Shared & { onDone: () => void }
 }
 
 /** What Read aloud and the spoken coach say at each part. */
-export function lineOf(intro: Introduction, beat: number, exam: boolean): string {
-  if (exam) return t(`experiments.${intro.id}.question.text` as MessageKey, intro.numbers);
+export function lineOf(intro: Introduction, beat: number): string {
   switch (BEATS[beat]) {
     case "ask":
       return `${own(intro, "ask.title")} ${own(intro, "ask.text")} ${own(intro, "ask.do")}`;

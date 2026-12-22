@@ -101,7 +101,7 @@ export default async function ExperimentPage({ params }: { params: Promise<{ id:
                 {t(`lesson.difficulty.${lesson.difficulty}`)}
               </li>
               <li className={fact}>{t("lesson.minutes.long", { minutes: lesson.minutes })}</li>
-              <li className={fact}>{t("lesson.steps", { n: shownSteps(e.id).length })}</li>
+              <li className={fact}>{t("lesson.steps", { n: shownSteps().length })}</li>
             </ul>
             <div className="flex flex-wrap gap-2.5">
               <Link

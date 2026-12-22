@@ -163,6 +163,7 @@ export const enGBCatalogue = {
   "practicals.nav.main": "Main",
   "practicals.nav.practicals": "Experiments",
   "practicals.nav.simulations": "Simulations",
+  "practicals.nav.exam": "Exam mode",
   "practicals.nav.about": "About",
   "practicals.footer.made": "© {year} Physics Anatomy.",
 } as const;

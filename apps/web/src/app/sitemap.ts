@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: absolute("/") },
     { url: absolute("/experiments") },
+    { url: absolute("/exam") },
     ...CATALOGUE.map((e) => ({ url: absolute(page(e.id)) })),
     ...["/about", "/partners", "/contribute", "/donate"].map((p) => ({ url: absolute(p) })),
     { url: absolute("/terms") },

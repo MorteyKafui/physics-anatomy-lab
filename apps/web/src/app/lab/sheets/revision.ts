@@ -102,7 +102,7 @@ export function revisionContent(p: RevisionPractical<unknown>): RevisionContent 
       note: msg(`${R}.number.${n.id}.note`, n.params),
     })),
     rows: revisionRows(p).map((r) => {
-      const place = stepPlace(p.experiment, r.step);
+      const place = stepPlace(r.step);
       const moved = r.effects.filter((e) => !e.none);
       return {
         // What moved first; a result that did not move is said only when another did.

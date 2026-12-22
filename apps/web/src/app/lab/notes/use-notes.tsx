@@ -21,7 +21,6 @@ export type LoadNotes = () => Promise<{ notes: ExperimentNotes }>;
 export function useNotes(handle: AttemptHandle, load: LoadNotes): FrameStep | undefined {
   const { state } = handle;
   const on = state.step === "conclude";
-  const exam = handle.attempt.mode === "exam";
   const [loaded, setLoaded] = useState<{ notes: ExperimentNotes; ui: typeof import("./notes") }>();
   useEffect(() => {
     if (!on || loaded) return;
@@ -36,7 +35,7 @@ export function useNotes(handle: AttemptHandle, load: LoadNotes): FrameStep | un
 
   // Reading these notes is reading the feedback, which is what the accepted value waits for.
   const asked = useRef(false);
-  const unread = on && !exam && !!loaded && !state.acceptedValueShown;
+  const unread = on && !!loaded && !state.acceptedValueShown;
   useEffect(() => {
     if (!unread || asked.current) return;
     asked.current = true;
@@ -74,7 +73,7 @@ export function useNotes(handle: AttemptHandle, load: LoadNotes): FrameStep | un
   const { notes, ui } = loaded;
   return {
     main: <ui.NotesStage experiment={notes} handle={handle} onGo={onGo} />,
-    guide: <ui.NotesGuide exam={exam} onDone={onDone} />,
-    line: ui.spoken(exam),
+    guide: <ui.NotesGuide onDone={onDone} />,
+    line: ui.spoken(),
   };
 }

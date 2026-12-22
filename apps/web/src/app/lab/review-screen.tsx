@@ -36,7 +36,7 @@ import { WatchBoth } from "./watch-both";
 
 const E = simplePendulum;
 /** The steps the pendulum's lab shows (lab-steps.ts); the review leaves the others out too. */
-const SHOWN = shownSteps(E.id);
+const SHOWN = shownSteps();
 const G = DEFAULT_ENVIRONMENT.g;
 const stepName = (s: Step) => t(`lab.steps.${s}` as MessageKey);
 const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
@@ -368,7 +368,7 @@ export function ReviewScreen() {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="border border-input px-[7px] py-px text-xs text-soft">
-                      {t("review.step", { n: stepPlace(E.id, m.step).n, step: stepName(m.step) })}
+                      {t("review.step", { n: stepPlace(m.step).n, step: stepName(m.step) })}
                     </span>
                     <span
                       className={cn(

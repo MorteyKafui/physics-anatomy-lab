@@ -709,7 +709,7 @@ export function LabScreen() {
 
   // The next step the lab shows. Going on asks for the very next step: the attempt is carried on
   // past any step the lab leaves out (use-attempt.ts).
-  const after = shownNeighbour(E.id, state.step, 1);
+  const after = shownNeighbour(state.step, 1, state.mode);
   const goOn = () => handle.dispatch({ type: "go-to-step", step: STEPS[stepIndex + 1]! });
   // A what-if stops after Analyse: there is no conclusion or report to write.
   const next = whatIfRun && (after === "conclude" || after === "report") ? undefined : after;

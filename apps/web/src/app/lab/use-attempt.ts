@@ -71,7 +71,7 @@ function store(): EventStore {
 /** The events that carry an attempt one move on past a step its lab leaves out (lab-steps.ts). */
 function pastHiddenEvents(attempt: Attempt, events: readonly LabEvent[]) {
   const state = replay(coachProjection, attempt, events);
-  const command = pastHidden(attempt.experimentId, state);
+  const command = pastHidden(state);
   if (!command) return undefined;
   const decision = decide(state, command);
   return decision.ok ? decision.events : undefined;

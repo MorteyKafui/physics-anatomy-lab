@@ -33,6 +33,7 @@ export const enGBLanding = {
 
   "landing.nav.practicals": "Experiments",
   "landing.nav.simulations": "Simulations",
+  "landing.nav.exam": "Exam mode",
   "landing.nav.about": "About",
   "landing.nav.topics": "Experiments by topic",
   "landing.nav.allTopic": "All {topic} experiments",

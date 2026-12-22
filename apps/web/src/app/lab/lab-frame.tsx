@@ -57,6 +57,8 @@ import { HelpMenu } from "./help-menu";
 import { LoaderOf } from "./loader-of";
 import { hasStepTour, loadStepTour } from "./step-tours";
 import { useIntroduction, type LoadIntroduction } from "./introduction/use-introduction";
+import { useExamPaper } from "./exam/use-paper";
+import type { FrameStep } from "./introduction/types";
 import { useNotes, type LoadNotes } from "./notes/use-notes";
 import type { useAudio } from "./use-audio";
 import { backToPractice, type AttemptHandle } from "./use-attempt";
@@ -207,7 +209,34 @@ export function LabFrame({
   // At the Introduction and at Your notes the frame draws the stage and the guide itself.
   const intro = useIntroduction(handle, introduction);
   const ownNotes = useNotes(handle, notes);
-  const framed = intro ?? ownNotes;
+  // In an exam the question stands beside the bench, and the last step is the answer sheet: open
+  // at any time, whatever step the bench is at (ADR 0060).
+  const sitting = useExamPaper(experimentId, examMode);
+  const [questionOpen, setQuestionOpen] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(min-width: 80rem)").matches,
+  );
+  const [answering, setAnswering] = useState(false);
+  const atAnswers = examMode && (answering || state.step === "report");
+  const scriptIn = useMemo(
+    () =>
+      examMode && replay(examProjection, handle.attempt, handle.events).handedInAt !== undefined,
+    [examMode, handle.attempt, handle.events],
+  );
+  const answers: FrameStep | undefined = !atAnswers
+    ? undefined
+    : sitting
+      ? {
+          main: <sitting.ui.ExamAnswers paper={sitting.paper} handle={handle} closed={scriptIn} />,
+          guide: <sitting.ui.AnswersGuide closed={scriptIn} />,
+          line: "",
+        }
+      : {
+          main: <div className="min-h-[60vw] flex-1 bg-background md:min-h-0" />,
+          guide: null,
+          line: "",
+          loading: true,
+        };
+  const framed = answers ?? intro ?? ownNotes;
   const playback = framed ? intro?.playback : benchPlayback;
   // What if (FixExperiment board): a practical may give its own, as the pendulum does; every other
   // practical has the shared panel, which loads the first time it opens.
@@ -365,7 +394,13 @@ export function LabFrame({
     ),
     [showHint, examMode, openTour, stepTourOn, openStepTour, state.step, experimentId],
   );
-  const steps = useMemo(() => shownSteps(experimentId), [experimentId]);
+  const steps = useMemo(() => shownSteps(handle.attempt.mode), [handle.attempt.mode]);
+  const stepName = useCallback(
+    (s: Step) => (examMode && s === "report" ? t("exam.part.part-b") : t(`lab.steps.${s}`)),
+    [examMode],
+  );
+  // The step the strip marks: in an exam the answer sheet is one, whatever the bench is at.
+  const shownStep = atAnswers ? "report" : step;
   // Where the graph and the table write their part of the guide (guide-slot.tsx).
   const [guideAt, setGuideAt] = useState<HTMLElement | null>(null);
   const guidePlace = useMemo(() => ({ at: guideAt, hold: setGuideAt }), [guideAt]);
@@ -454,20 +489,26 @@ export function LabFrame({
     [state, handle.attempt.mode],
   );
   const goToStep = useCallback(
-    (s: Step) => void handle.dispatch({ type: "go-to-step", step: s }),
-    [handle],
+    (s: Step) => {
+      if (examMode && s === "report") return setAnswering(true);
+      setAnswering(false);
+      void handle.dispatch({ type: "go-to-step", step: s });
+    },
+    [handle, examMode],
   );
   // ← and → move between the steps the strip lets the student open (StepCamera board), anywhere
   // but a box they are typing in or a control that takes the arrows itself.
-  const isOpen = stepOpen ?? defaultOpen;
+  const stepsOpen = stepOpen ?? defaultOpen;
+  const isOpen = useCallback(
+    (s: Step) => (examMode && s === "report") || stepsOpen(s),
+    [examMode, stepsOpen],
+  );
   // A link can ask for a step, "?step=measure" (the revision sheet's "See it"). The lab goes there
   // if the student has reached it, and says so if not. It never moves an exam or a what-if run: in
   // a what-if it says how to get back to practice. The frame is drawn only in the browser, once
   // the attempt is open. Asked once: the address is then the lab's own.
   const [asked] = useState(() =>
-    examMode || typeof window === "undefined"
-      ? undefined
-      : stepFromLink(experimentId, window.location.search),
+    examMode || typeof window === "undefined" ? undefined : stepFromLink(window.location.search),
   );
   const [linkNote, setLinkNote] = useState(() =>
     asked && handle.attempt.mode === "what-if"
@@ -510,14 +551,14 @@ export function LabFrame({
         )
       )
         return;
-      const to = shownNeighbour(experimentId, step, by);
+      const to = shownNeighbour(shownStep, by, handle.attempt.mode);
       if (!to || !isOpen(to)) return;
       e.preventDefault();
       goToStep(to);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [experimentId, step, isOpen, goToStep]);
+  }, [shownStep, isOpen, goToStep, handle.attempt.mode]);
 
   return (
     <LoaderOf.Provider value={experimentId}>
@@ -568,13 +609,16 @@ export function LabFrame({
                   <ExperimentName
                     current={experimentId}
                     topic={topic}
-                    step={state.step}
+                    step={shownStep}
+                    stepName={stepName(shownStep)}
+                    mode={handle.attempt.mode}
                     open={shelfOpen}
                     onOpen={openShelf}
                   />
                   <StepBar
                     steps={steps}
-                    current={state.step}
+                    current={shownStep}
+                    name={stepName}
                     completed={state.completed}
                     open={isOpen}
                     onGo={goToStep}
@@ -631,7 +675,12 @@ export function LabFrame({
                 {examMode &&
                   examNow.startedAt !== undefined &&
                   examNow.handedInAt === undefined && (
-                    <ExamBar startedAt={examNow.startedAt} onHandIn={(auto) => void handIn(auto)} />
+                    <ExamBar
+                      startedAt={examNow.startedAt}
+                      onHandIn={(auto) => void handIn(auto)}
+                      question={questionOpen}
+                      onQuestion={() => setQuestionOpen((q) => !q)}
+                    />
                   )}
                 {examMode && examNow.handedInAt !== undefined && (
                   <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-border bg-surface px-5 py-3 text-sm">
@@ -654,6 +703,16 @@ export function LabFrame({
                   </div>
                 )}
                 <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+                  {examMode && questionOpen && !scriptIn && (
+                    <section
+                      id="exam-question"
+                      data-theme="site"
+                      aria-label={t("lab.exam.question")}
+                      className="flex shrink-0 flex-col gap-4 border-border bg-surface px-5 py-5 text-foreground max-md:border-b md:w-[320px] md:overflow-y-auto 2xl:w-[380px] 2xl:px-6"
+                    >
+                      {sitting && <sitting.ui.Question paper={sitting.paper} />}
+                    </section>
+                  )}
                   <div
                     data-tour="bench"
                     className="@container relative flex min-w-0 flex-col md:min-h-0 md:flex-1 md:flex-row"
