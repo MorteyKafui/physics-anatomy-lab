@@ -14,7 +14,9 @@ import {
   SlidersHorizontalIcon,
 } from "@pa/ui/icons";
 import Link from "next/link";
-import { memo, useEffect, useRef, type ReactNode } from "react";
+import { memo, useContext, useEffect, useRef, type ReactNode } from "react";
+
+import { SittingNow } from "./exam/sitting-now";
 
 /** A step's panel on the stage: one that scrolls, and one that has all of it (graph, table). */
 export const DESK = "flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6";
@@ -150,7 +152,10 @@ export const StepBar = memo(function StepBar({
   open,
   onGo,
   review,
+  name = (step) => t(`lab.steps.${step}` as MessageKey),
 }: {
+  /** What a step is called in this run: an exam's last is where part (b) is answered. */
+  name?: (step: Step) => string;
   steps?: readonly Step[];
   current: Step;
   completed: readonly Step[];
@@ -198,7 +203,7 @@ export const StepBar = memo(function StepBar({
           >
             <span className="sr-only">{String(i + 1).padStart(2, "0")} </span>
             {done && <CheckIcon className="size-3.5 text-ok" strokeWidth={3} aria-hidden />}
-            {t(`lab.steps.${step}` as MessageKey)}
+            {name(step)}
             {done && <span className="sr-only"> {t("lab.coach.done")}</span>}
           </button>
         );
@@ -223,8 +228,10 @@ export function CheckItem({
   state: "done" | "current" | "todo";
   children: ReactNode;
 }) {
+  if (useContext(SittingNow)) return null;
   return (
     <div
+      data-check={state}
       className={cn(
         "flex items-center gap-2.5 px-2.5 py-2",
         state === "done" && "text-muted-foreground",

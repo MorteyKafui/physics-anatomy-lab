@@ -89,8 +89,8 @@ describe("every practical's revision sheet", () => {
 
 describe("a link to a step", () => {
   test("names a step of the lab, or nothing", () => {
-    expect(stepFromLink("simple-pendulum", "?step=measure")).toBe("measure");
-    expect(stepFromLink("simple-pendulum", "?step=review")).toBeUndefined();
-    expect(stepFromLink("simple-pendulum", "")).toBeUndefined();
+    expect(stepFromLink("?step=measure")).toBe("measure");
+    expect(stepFromLink("?step=review")).toBeUndefined();
+    expect(stepFromLink("")).toBeUndefined();
   });
 });

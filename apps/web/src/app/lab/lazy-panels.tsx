@@ -95,7 +95,6 @@ export const BenchStage = lazyPanel(() => import("./bench-stage").then((m) => m.
 export const PartsTray = lazyPanel(() => import("./bench-stage").then((m) => m.PartsTray), false);
 
 // The exam's clock bar and its hand-in dialog, only in exam mode.
-export const ExamBar = lazyPanel(() => import("./exam/bar").then((m) => m.ExamBar), false);
 
 // The settings window and the experiment shelf (LabRoom board) load when they are first opened.
 export const LabSettings = lazyPanel(() => import("./settings").then((m) => m.LabSettings), false);

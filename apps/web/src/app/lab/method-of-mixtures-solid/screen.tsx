@@ -109,6 +109,7 @@ import { useDeviceFlag } from "../drills/use-device-flag";
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
 const loadIntroduction = () => import("../introduction/method-of-mixtures-solid");
 const loadNotes = () => import("../notes/method-of-mixtures-solid");
+const loadPaper = () => import("../exam/papers/method-of-mixtures-solid");
 const loadBenchLabels = () =>
   import("@pa/experiments/bench-labels-solid").then((m) => m.SOLID_LABELS);
 
@@ -1135,6 +1136,7 @@ export function MethodOfMixturesSolidScreen() {
     <LabFrame
       introduction={loadIntroduction}
       notes={loadNotes}
+      examPaper={loadPaper}
       benchLabels={loadBenchLabels}
       topic={H.topic}
       labels={labels}

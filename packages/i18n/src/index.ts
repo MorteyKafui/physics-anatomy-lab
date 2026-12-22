@@ -18,6 +18,7 @@ import type { enGBOhmsLaw } from "./en-GB-ohms-law";
 import type { enGBOhmsLawPages } from "./en-GB-ohms-law-pages";
 import type { enGBWhatIf } from "./en-GB-what-if";
 import type { enGBDesk } from "./en-GB-desk";
+import type { enGBExam } from "./en-GB-exam";
 import type { enGBNotes } from "./en-GB-notes";
 import type { enGBFix } from "./en-GB-fix";
 import type { enGBRevision } from "./en-GB-revision";
@@ -64,6 +65,7 @@ export type MessageKey =
   | keyof typeof enGBMethodOfMixturesSolidLater
   | keyof typeof enGBWhatIf
   | keyof typeof enGBDesk
+  | keyof typeof enGBExam
   | keyof typeof enGBNotes
   | keyof typeof enGBFix
   | keyof typeof enGBRevision

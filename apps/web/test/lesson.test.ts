@@ -45,7 +45,7 @@ describe.each(inLab)("%s's lesson details", (practical) => {
   test("each goal is said in words, on its own step, in the order of the steps", () => {
     const { lesson, params } = LESSONS[practical]!;
     const steps = lesson.goals.map((g) => g.step);
-    expect(steps).toEqual(shownSteps(practical).filter((s) => steps.includes(s)));
+    expect(steps).toEqual(shownSteps().filter((s) => steps.includes(s)));
     for (const s of steps) {
       expect(hasMessage(`lesson.${practical}.${s}`)).toBe(true);
       expect(t(`lesson.${practical}.${s}` as MessageKey, params)).not.toContain("{");

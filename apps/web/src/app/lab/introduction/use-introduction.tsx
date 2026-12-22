@@ -36,7 +36,6 @@ export function useIntroduction(
   load: LoadIntroduction,
 ): (FrameStep & { playback: FramePlayback | undefined }) | undefined {
   const on = handle.state.step === "introduction";
-  const exam = handle.attempt.mode === "exam";
   const [loaded, setLoaded] = useState<{
     intro: Introduction;
     ui: typeof import("./introduction");
@@ -63,7 +62,6 @@ export function useIntroduction(
   // stands still is drawn once, not sixty times a second.
   const moving =
     on &&
-    !exam &&
     !!loaded &&
     !!state &&
     loaded.ui.BEATS[state.beat] !== "parts" &&
@@ -102,9 +100,8 @@ export function useIntroduction(
     [loaded],
   );
   const playback = useMemo<FramePlayback | undefined>(
-    () =>
-      exam ? undefined : { ...(moving ? { clock: { playing, setPlaying } } : {}), onReset: again },
-    [exam, moving, playing, setPlaying, again],
+    () => ({ ...(moving ? { clock: { playing, setPlaying } } : {}), onReset: again }),
+    [moving, playing, setPlaying, again],
   );
 
   if (!on) return undefined;
@@ -121,11 +118,11 @@ export function useIntroduction(
       loading: true,
     };
   const { intro, ui } = loaded;
-  const shared = { intro, state, set, clock, exam };
+  const shared = { intro, state, set, clock };
   return {
     main: <ui.IntroStage {...shared} />,
     guide: <ui.IntroGuide {...shared} onDone={onDone} />,
-    line: ui.lineOf(intro, state.beat, exam),
+    line: ui.lineOf(intro, state.beat),
     playback,
   };
 }

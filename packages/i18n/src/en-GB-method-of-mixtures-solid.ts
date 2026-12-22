@@ -5,10 +5,6 @@
  */
 export const enGBMethodOfMixturesSolid = {
   "experiments.method-of-mixtures-solid.title": "The method of mixtures: a hot solid",
-  "experiments.method-of-mixtures-solid.question.title":
-    "The specific heat capacity of a solid, by the method of mixtures",
-  "experiments.method-of-mixtures-solid.question.text":
-    "Weigh the solid, then the calorimeter with its stirrer, empty and again about half full of water at room temperature, and read the water's temperature. Heat the solid in boiling water until it has been steady for some time. Move it quickly but gently into the lagged calorimeter, cover it, stir, and read the temperature every minute until it is steady. The highest reading is the final temperature. Find the solid's specific heat capacity, given those of the calorimeter and of water.",
   "experiments.method-of-mixtures-solid.build.title": "Weigh everything first",
   "experiments.method-of-mixtures-solid.build.why":
     "Weigh the solid, then the calorimeter with its stirrer while it is empty. Fill it about half full of water from the tap and weigh it again: the difference is the water. Put the lid on, so the mixture keeps its heat.",

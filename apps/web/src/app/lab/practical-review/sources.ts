@@ -13,11 +13,11 @@ import {
   typedQuantity,
 } from "@pa/experiments";
 
-import { lensRun } from "../converging-lens/exam/facts";
-import { pinsRun } from "../converging-lens-pins/exam/facts";
-import { mixturesRun } from "../method-of-mixtures/exam/facts";
-import { solidRun } from "../method-of-mixtures-solid/exam/facts";
-import { ohmsLawRun } from "../ohms-law/exam/facts";
+import { lensRun } from "../converging-lens/exam-facts";
+import { pinsRun } from "../converging-lens-pins/exam-facts";
+import { mixturesRun } from "../method-of-mixtures/exam-facts";
+import { solidRun } from "../method-of-mixtures-solid/exam-facts";
+import { ohmsLawRun } from "../ohms-law/exam-facts";
 import { answerText } from "../report/shared";
 
 /** One result of a run: the student's, and the apparatus's own value where it is marked. */

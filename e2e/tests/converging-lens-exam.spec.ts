@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
 import { serious } from "./ohms-walk";
-import { closeWindow, openSettings, settings, throughIntroduction } from "./room";
+import { closeWindow, openSettings, settings } from "./room";
 
 test.describe.configure({ timeout: 90_000 });
 
@@ -16,9 +16,7 @@ const clock = (page: Page) => page.getByRole("timer", { name: "Exam clock" });
 /** From the start screen into the lab with the clock running. */
 async function startExam(page: Page) {
   await page.goto(EXAM);
-  await expect(page.getByRole("complementary", { name: "How the hour is split" })).toContainText(
-    "60 min",
-  );
+  await expect(page.getByRole("group", { name: "How the hour is split" })).toContainText("60 min");
   await page.getByRole("button", { name: "Start the clock" }).click();
   await expect(page).toHaveURL(LENS);
   await expect(clock(page)).toBeVisible();
@@ -40,7 +38,7 @@ test("the lens lab offers its exam, which starts with the question and runs the 
 
   await page.getByRole("button", { name: "Start the clock" }).click();
   await expect(page).toHaveURL(LENS);
-  await expect(clock(page)).toContainText("Reading the question");
+  await expect(clock(page)).toContainText("Read");
   await expect(clock(page)).toContainText("Coach off");
   // The coach is off: no help level to choose.
   await openSettings(page);
@@ -52,8 +50,6 @@ test("a bench set up and handed in early is marked against the lens rubric, with
   page,
 }) => {
   await startExam(page);
-  await throughIntroduction(page);
-
   await page.getByRole("button", { name: "Hand in" }).click();
   await page
     .getByRole("dialog", { name: "Hand in now?" })
@@ -72,11 +68,10 @@ test("a bench set up and handed in early is marked against the lens rubric, with
 
   // Part (b): the answers' numbers are the approved lens's.
   const one = lensFollowUps()[0].params;
-  const followUps = page.getByRole("complementary", { name: "Likely follow-up questions" });
+  const followUps = page.getByRole("region", { name: "Part (b), beside a model answer" });
   await expect(followUps).toContainText(
     `a sharp image ${one.v} cm from the lens with the object ${one.u} cm from it`,
   );
-  await followUps.getByRole("button", { name: "Show the answer" }).first().click();
   await expect(followUps).toContainText(
     `1/f = 1/u + 1/v = 1/${one.u} + 1/${one.v}, so f = ${one.f} cm.`,
   );

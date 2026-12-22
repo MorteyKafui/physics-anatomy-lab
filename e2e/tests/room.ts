@@ -60,17 +60,15 @@ export async function expectWholeBench(page: Page) {
 }
 
 /**
- * Through the Introduction to Build, as a student goes: its four parts, one after another. An exam
- * shows the question alone, so it has one.
+ * Through the Introduction to Build, as a student goes: its four parts, one after another.
  */
 export async function throughIntroduction(page: Page) {
   const guide = page.locator("[data-introduction]");
   await expect(guide).toBeVisible();
-  if ((await guide.getAttribute("data-introduction")) !== "exam")
-    for (const part of ["try", "parts", "plan"]) {
-      await page.getByRole("button", { name: "Next", exact: true }).click();
-      await expect(guide).toHaveAttribute("data-introduction", part);
-    }
+  for (const part of ["try", "parts", "plan"]) {
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(guide).toHaveAttribute("data-introduction", part);
+  }
   await page.getByRole("button", { name: "Start building" }).click();
   await expect(page.getByText("Step 2 of 8 · Build")).toBeVisible();
 }

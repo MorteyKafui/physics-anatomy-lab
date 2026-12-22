@@ -44,7 +44,7 @@ test("after one visit, the lab, the notebook, the report and the sheets open wit
     ["review", "Review"],
     ["report", "Report"],
     ["sheets", "Print sheets"],
-    ["exam", "Exam"],
+    ["exam", "Simple pendulum"],
   ] as const) {
     await page.goto(`${LAB}/${path}`);
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
@@ -65,6 +65,32 @@ test("after one visit, the lab, the notebook, the report and the sheets open wit
   await page.goto(LAB);
   await expect(page.getByText("Step 3 of 8 · Measure")).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "Offline." })).toHaveCount(0);
+});
+
+test("with no connection, an exam is found, sat, handed in and marked", async ({
+  page,
+  context,
+}) => {
+  await installed(page);
+  await context.setOffline(true);
+  await page.goto(`${WEB}/exam`);
+  await page.getByRole("link", { name: "The converging lens", exact: true }).click();
+  await page.getByRole("button", { name: "Start the clock" }).click();
+  await expect(page.getByRole("timer", { name: "Exam clock" })).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "Stages" })
+    .getByRole("button", { name: /Part \(b\)$/ })
+    .click();
+  await page.getByRole("textbox", { name: "Precaution 1" }).fill("I read each mark square on.");
+  await page.getByRole("textbox", { name: "Precaution 1" }).blur();
+  await page.getByRole("button", { name: "Hand in" }).click();
+  await page
+    .getByRole("dialog", { name: "Hand in now?" })
+    .getByRole("button", { name: "Hand in" })
+    .click();
+  await expect(page.getByRole("region", { name: "Your marked script" })).toContainText(
+    /Your mark\s*1\s*\/ 25/,
+  );
 });
 
 test("with no connection, the experiment shelf opens another lab from this device", async ({

@@ -1,24 +1,33 @@
-import { simplePendulum } from "@pa/experiments";
-import { t } from "@pa/i18n";
+import { t, type MessageKey } from "@pa/i18n";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { PendulumExamScreen } from "../../exam/pendulum";
+import { CATALOGUE } from "../../../experiments/catalogue";
+import { ExamScreen } from "../../exam/screen";
 
-const BUILT = [simplePendulum.id] as const;
+// Every experiment's exam, from the catalogue: a new one gives only its paper (exam/papers).
 
 export function generateStaticParams() {
-  return BUILT.map((experiment) => ({ experiment }));
+  return CATALOGUE.map(({ id }) => ({ experiment: id }));
 }
 
 export const dynamicParams = false;
 
-export const metadata: Metadata = {
-  title: `${t("exam.title")} · ${t("experiments.simple-pendulum.title")} · Physics Anatomy`,
-};
+type Params = { params: Promise<{ experiment: string }> };
 
-export default async function ExamPage({ params }: { params: Promise<{ experiment: string }> }) {
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { experiment } = await params;
-  if (!(BUILT as readonly string[]).includes(experiment)) notFound();
-  return <PendulumExamScreen />;
+  const title = CATALOGUE.find((e) => e.id === experiment)?.title;
+  return { title: `${t("exam.title")} · ${title} · Physics Anatomy` };
+}
+
+export default async function ExamPage({ params }: Params) {
+  const { experiment } = await params;
+  if (!CATALOGUE.some((e) => e.id === experiment)) notFound();
+  const exams = CATALOGUE.map((e) => ({
+    id: e.id,
+    name: t(`lab.switch.name.${e.id}` as MessageKey),
+    topic: e.topic,
+  }));
+  return <ExamScreen id={experiment} exams={exams} />;
 }

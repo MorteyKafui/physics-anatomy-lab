@@ -13,7 +13,7 @@ apps is rebuilt from its mockup: same layout, copy, colours, spacing, states and
 | Report and labelled export         | `Report.dc.html`             | `screens/Report.jpg`   | `apps/web` step 10                                          |
 | Snapshot notebook                  | `Notebook.dc.html`           | `screens/Notebook.jpg` | `apps/web` notebook                                         |
 | Review, retry and compare          | `Review.dc.html`             | on the canvas only     | `apps/web` review                                           |
-| Exam mode                          | `Exam.dc.html`               | on the canvas only     | `apps/web` exam                                             |
+| Exam mode                          | `redesign/exam.html`         | the whole board        | `apps/web` exam, ADR 0060                                   |
 | Ohm's law: wiring, measuring       | `Ohms.dc.html`               | on the canvas only     | `apps/web` `/lab/ohms-law`                                  |
 | Converging lens: the image         | `Lens.dc.html`               | on the canvas only     | `apps/web` lens lab                                         |
 | Converging lens: two pins          | `Pins.dc.html`               | on the canvas only     | `apps/web` lens lab, pins                                   |

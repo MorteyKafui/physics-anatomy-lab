@@ -113,6 +113,7 @@ import { useUncertainties } from "../use-uncertainties";
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
 const loadIntroduction = () => import("../introduction/converging-lens");
 const loadNotes = () => import("../notes/converging-lens");
+const loadPaper = () => import("../exam/papers/converging-lens");
 const loadBenchLabels = () =>
   import("@pa/experiments/bench-labels-lens").then((m) => m.LENS_LABELS);
 
@@ -673,7 +674,8 @@ export function ConvergingLensScreen() {
     ...(labels ? { letters: LETTERS } : {}),
     label: description,
   };
-  const closeUpCaption = t(`${P}.measure.closeUp.${imageState}` as MessageKey);
+  // In an exam the candidate judges the image: the close-up shows it and says nothing about it.
+  const closeUpCaption = t(`${P}.measure.closeUp.${coachOn ? imageState : "plain"}` as MessageKey);
 
   // The header's reset: the lens and the screen back where the bench started.
   const playback = {
@@ -968,6 +970,7 @@ export function ConvergingLensScreen() {
     <LabFrame
       introduction={loadIntroduction}
       notes={loadNotes}
+      examPaper={loadPaper}
       benchLabels={loadBenchLabels}
       topic={E.topic}
       labels={labels}
@@ -1177,7 +1180,6 @@ export function ConvergingLensScreen() {
               >
                 {t(`${P}.measure.take`)}
               </Button>
-              {!coachOn && procedure.map((f) => findingCard(f))}
               {adviceCards}
               {readings.length ? (
                 <table className="w-full border-collapse font-mono text-sm" data-readings-table>

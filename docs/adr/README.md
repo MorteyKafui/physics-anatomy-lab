@@ -64,3 +64,4 @@ One record per lasting decision. They mirror the decision log kept during planni
 | [0057](./0057-an-introduction-and-eight-steps.md)          | Every experiment opens with an Introduction, and has eight steps     | 2026-12-22 |
 | [0058](./0058-the-student-draws-graph-and-table.md)        | The student draws the graph and the table                            | 2026-12-22 |
 | [0059](./0059-your-notes.md)                               | Your notes in place of Conclude                                      | 2026-12-22 |
+| [0060](./0060-exam-mode.md)                                | Exam mode, and an exam for every experiment                          | 2026-12-22 |

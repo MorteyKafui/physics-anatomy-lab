@@ -5,9 +5,6 @@
  */
 export const enGBConvergingLens = {
   "experiments.converging-lens.title": "The converging lens",
-  "experiments.converging-lens.question.title": "The focal length of a converging lens",
-  "experiments.converging-lens.question.text":
-    "Set the illuminated ray box at a distance u = 20.0 cm from the lens. Move the screen until a sharp image of the wire gauze is formed on it, and read its distance v from the lens. Repeat for u = 25.0, 30.0, 35.0 and 40.0 cm. Plot 1/v against 1/u, and find f from the two intercepts.",
   "experiments.converging-lens.build.title": "Set up the bench",
   "experiments.converging-lens.build.why":
     "Put the lens 20.0 cm from the ray box, and set the gauze at the height of the lens's centre, so its image falls in the middle of the screen.",
@@ -123,10 +120,6 @@ export const enGBConvergingLens = {
     "Your graph is {y} against {x}. v against u is a curve. 1/v against 1/u is a straight line of slope −1 that meets both axes at 1/f, which is how the question finds f.",
   "findings.lens.wrongGraph.demonstrate": "Choose u⁻¹ for the x axis and v⁻¹ for the y axis.",
   "experiments.converging-lens-pins.title": "The converging lens: two pins",
-  "experiments.converging-lens-pins.question.title":
-    "The focal length of a converging lens, with two pins",
-  "experiments.converging-lens-pins.question.text":
-    "Set the object pin P₁ at a distance x = 20.0 cm from the lens. Look through the lens from the other side, and move the search pin P₂ until it and the image of P₁ show no parallax. Read the distance y of P₂ from the lens. Repeat for x = 30.0, 40.0 and 50.0 cm. Plot xy against (x + y), and find f from the slope.",
   "experiments.converging-lens-pins.build.title": "Set up the bench",
   "experiments.converging-lens-pins.build.why":
     "Put the lens 20.0 cm from the object pin, and set both pins' tips level with the centre of the lens, so the tip of the image can meet the tip of the search pin.",
@@ -340,6 +333,7 @@ export const enGBConvergingLens = {
   "experiments.converging-lens.measure.closeUp.sharp": "The screen close up: the image is sharp.",
   "experiments.converging-lens.measure.closeUp.blurred":
     "The screen close up: the image is blurred. Move the screen until the wires look thinnest.",
+  "experiments.converging-lens.measure.closeUp.plain": "The screen close up.",
   "experiments.converging-lens.measure.closeUp.none":
     "The screen close up: no image, only a faint glow.",
   "experiments.converging-lens.measure.table.caption": "Your readings, one row each",

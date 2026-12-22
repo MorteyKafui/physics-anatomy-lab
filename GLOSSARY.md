@@ -136,4 +136,9 @@ request that introduces it.
 - **Lyra.** The shadcn style we build on: square corners everywhere.
 - **Pendulum P.** The logo: a letter P whose bowl holds a pendulum; the bob is the only
   red-orange part.
+- **Exam paper.** What one experiment gives to exam mode: its question, its marking scheme and its
+  part (b).
+- **Sitting.** One go at an exam, from starting the clock to handing in. Each is kept with its mark.
+- **Part (b).** The questions that follow the experiment in an exam. The candidate marks their own
+  answers beside a model answer, and they never count in the mark.
 - **Example data.** Numbers shown in a dashboard mockup or demo, always under a visible label.

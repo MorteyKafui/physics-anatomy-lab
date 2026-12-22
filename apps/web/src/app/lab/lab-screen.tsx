@@ -154,6 +154,7 @@ const LENS_START = { x: PENDULUM_ART.anchors.cork![0], y: PENDULUM_ART.anchors.c
 /** Numbers the parts' descriptions quote, all from the packages (AGENTS.md rule 1). */
 const loadIntroduction = () => import("./introduction/simple-pendulum");
 const loadNotes = () => import("./notes/simple-pendulum");
+const loadPaper = () => import("./exam/papers/simple-pendulum");
 
 const WHAT_PARAMS = {
   leastCount: E.stopwatch.resolution,
@@ -709,7 +710,7 @@ export function LabScreen() {
 
   // The next step the lab shows. Going on asks for the very next step: the attempt is carried on
   // past any step the lab leaves out (use-attempt.ts).
-  const after = shownNeighbour(E.id, state.step, 1);
+  const after = shownNeighbour(state.step, 1, state.mode);
   const goOn = () => handle.dispatch({ type: "go-to-step", step: STEPS[stepIndex + 1]! });
   // A what-if stops after Analyse: there is no conclusion or report to write.
   const next = whatIfRun && (after === "conclude" || after === "report") ? undefined : after;
@@ -1226,6 +1227,7 @@ export function LabScreen() {
       <LabFrame
         introduction={loadIntroduction}
         notes={loadNotes}
+        examPaper={loadPaper}
         benchLabels={loadBenchLabels}
         topic={E.topic}
         labels={labels}

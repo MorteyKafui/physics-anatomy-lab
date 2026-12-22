@@ -29,7 +29,7 @@ describe("the exam clock", () => {
       ev("exam.hand-in", 3000, { auto: false }),
       ev("exam.hand-in", 4000, { auto: true }),
     ]);
-    expect(state).toEqual({ startedAt: 1000, handedInAt: 3000, auto: false });
+    expect(state).toEqual({ startedAt: 1000, handedInAt: 3000, auto: false, partB: {} });
   });
 
   test("a hand-in before the start is ignored", () => {
@@ -49,5 +49,33 @@ describe("the exam clock", () => {
     expect(
       decideExam("exam", { ...started, handedInAt: 9 }, { type: "hand-in", auto: false }).ok,
     ).toBe(false);
+  });
+});
+
+describe("part (b), marked by the candidate", () => {
+  const handedIn = { ...EMPTY_EXAM, startedAt: 5, handedInAt: 9 };
+  const mark = (question: string, had: boolean) =>
+    ({ type: "mark-part-b", question, had }) as const;
+
+  test("waits for the hand-in, when the model answers are shown", () => {
+    expect(decideExam("exam", { ...EMPTY_EXAM, startedAt: 5 }, mark("mass", true)).ok).toBe(false);
+    expect(decideExam("exam", handedIn, mark("mass", true))).toEqual({
+      ok: true,
+      events: [{ kind: "exam.mark-part-b", data: { question: "mass", had: true } }],
+    });
+    expect(decideExam("exam", handedIn, mark("not a question", true)).ok).toBe(false);
+  });
+
+  test("can be changed, and one written before the hand-in is ignored", () => {
+    const state = replay(examProjection, exam, [
+      ev("exam.start", 1000),
+      ev("exam.mark-part-b", 1500, { question: "mass", had: true }),
+      ev("exam.hand-in", 3000, { auto: false }),
+      ev("exam.mark-part-b", 4000, { question: "seconds", had: true }),
+      ev("exam.mark-part-b", 5000, { question: "seconds", had: false }),
+      ev("exam.mark-part-b", 6000, { question: 7, had: true }),
+    ]);
+    expect(state.partB).toEqual({ seconds: false });
+    expect(state.handedInAt).toBe(3000);
   });
 });

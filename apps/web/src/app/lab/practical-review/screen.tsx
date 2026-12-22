@@ -160,7 +160,7 @@ export function PracticalReviewScreen({
     );
   }
 
-  const shown = shownSteps(experiment);
+  const shown = shownSteps();
   const redoable = redoableSteps(run.events).filter((s) => shown.includes(s));
 
   const markRead = async () => {
@@ -235,7 +235,7 @@ export function PracticalReviewScreen({
         ) : (
           <ol className="flex flex-col gap-2">
             {run.mistakes.map((m) => {
-              const place = stepPlace(experiment, m.step);
+              const place = stepPlace(m.step);
               const from = redoable.includes(m.step) ? m.step : undefined;
               return (
                 <li

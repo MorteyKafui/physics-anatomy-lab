@@ -69,7 +69,7 @@ export function SiteHeader({
 }: {
   current: "page" | "true";
   topics: MenuTopic[];
-  area?: "practicals" | "simulations";
+  area?: "practicals" | "simulations" | "exam";
 }) {
   const [open, setOpen] = useState(false);
   const menu = useId();
@@ -83,6 +83,11 @@ export function SiteHeader({
       href: SIMULATIONS_HREF,
       label: t("practicals.nav.simulations"),
       current: area === "simulations" ? current : undefined,
+    },
+    {
+      href: "/exam",
+      label: t("practicals.nav.exam"),
+      current: area === "exam" ? current : undefined,
     },
     { href: "/about", label: t("practicals.nav.about") },
   ];

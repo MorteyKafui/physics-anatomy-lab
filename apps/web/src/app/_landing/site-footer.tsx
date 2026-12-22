@@ -21,6 +21,7 @@ export function SiteFooter() {
       links: [
         { href: "/experiments", label: t("landing.nav.practicals") },
         { href: SIMULATIONS_HREF, label: t("landing.nav.simulations") },
+        { href: "/exam", label: t("landing.nav.exam") },
       ],
     },
     {

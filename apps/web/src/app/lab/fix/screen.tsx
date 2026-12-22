@@ -284,7 +284,7 @@ function Tiles({
 }
 
 function SeeIt({ experiment, step }: { experiment: string; step: Step }) {
-  const place = stepPlace(experiment, step);
+  const place = stepPlace(step);
   return (
     <Link href={`/lab/${experiment}`} className="text-xs text-accent-text underline">
       {t("fix.seeIt", { n: place.n, step: msg(`lab.steps.${step}`) })}

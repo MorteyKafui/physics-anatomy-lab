@@ -13,12 +13,12 @@ import { hasMessage } from "@pa/i18n";
 import { DEFAULT_ENVIRONMENT } from "@pa/instruments";
 import { describe, expect, test } from "bun:test";
 
-import { lensExamFacts } from "../src/app/lab/converging-lens/exam/facts";
-import { pinsExamFacts } from "../src/app/lab/converging-lens-pins/exam/facts";
+import { lensExamFacts } from "../src/app/lab/converging-lens/exam-facts";
+import { pinsExamFacts } from "../src/app/lab/converging-lens-pins/exam-facts";
 import { examFacts } from "../src/app/lab/exam/facts";
-import { mixturesExamFacts } from "../src/app/lab/method-of-mixtures/exam/facts";
-import { solidExamFacts } from "../src/app/lab/method-of-mixtures-solid/exam/facts";
-import { ohmsLawExamFacts } from "../src/app/lab/ohms-law/exam/facts";
+import { mixturesExamFacts } from "../src/app/lab/method-of-mixtures/exam-facts";
+import { solidExamFacts } from "../src/app/lab/method-of-mixtures-solid/exam-facts";
+import { ohmsLawExamFacts } from "../src/app/lab/ohms-law/exam-facts";
 import { reportContent } from "../src/app/lab/report/content";
 
 type Marked = { sections: MarkedSection[]; got: number; of: number };

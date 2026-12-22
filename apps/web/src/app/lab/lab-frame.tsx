@@ -33,7 +33,6 @@ import type { TourStop } from "@pa/ui/components/tour";
 
 import { useDeviceFlag } from "./drills/use-device-flag";
 import {
-  ExamBar,
   ExperimentShelf,
   LabSettings,
   LiveTileRow,
@@ -57,6 +56,9 @@ import { HelpMenu } from "./help-menu";
 import { LoaderOf } from "./loader-of";
 import { hasStepTour, loadStepTour } from "./step-tours";
 import { useIntroduction, type LoadIntroduction } from "./introduction/use-introduction";
+import { SittingNow } from "./exam/sitting-now";
+import { useExamPaper, type LoadPaper } from "./exam/use-paper";
+import type { FrameStep } from "./introduction/types";
 import { useNotes, type LoadNotes } from "./notes/use-notes";
 import type { useAudio } from "./use-audio";
 import { backToPractice, type AttemptHandle } from "./use-attempt";
@@ -132,6 +134,7 @@ export function LabFrame({
   review,
   introduction,
   notes,
+  examPaper,
   countAlong = false,
   live,
   liveSetting,
@@ -183,6 +186,8 @@ export function LabFrame({
   introduction: LoadIntroduction;
   /** Loads the experiment's own part of Your notes (notes/types.ts), drawn by the frame too. */
   notes: LoadNotes;
+  /** Loads the experiment's exam paper (exam/paper.ts), shown and answered while an exam is sat. */
+  examPaper: LoadPaper;
   /** Whether the sound menu offers the count-along. */
   countAlong?: boolean;
   /** The student's own readings for the live tiles and What changed (LiveTiles board). */
@@ -207,7 +212,34 @@ export function LabFrame({
   // At the Introduction and at Your notes the frame draws the stage and the guide itself.
   const intro = useIntroduction(handle, introduction);
   const ownNotes = useNotes(handle, notes);
-  const framed = intro ?? ownNotes;
+  // In an exam the question stands beside the bench, and the last step is the answer sheet: open
+  // at any time, whatever step the bench is at (ADR 0060).
+  const sitting = useExamPaper(examPaper, examMode);
+  const [questionOpen, setQuestionOpen] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(min-width: 80rem)").matches,
+  );
+  const [answering, setAnswering] = useState(false);
+  const atAnswers = examMode && (answering || state.step === "report");
+  const scriptIn = useMemo(
+    () =>
+      examMode && replay(examProjection, handle.attempt, handle.events).handedInAt !== undefined,
+    [examMode, handle.attempt, handle.events],
+  );
+  const answers: FrameStep | undefined = !atAnswers
+    ? undefined
+    : sitting
+      ? {
+          main: <sitting.ui.ExamAnswers paper={sitting.paper} handle={handle} closed={scriptIn} />,
+          guide: <sitting.ui.AnswersGuide closed={scriptIn} />,
+          line: "",
+        }
+      : {
+          main: <div className="min-h-[60vw] flex-1 bg-background md:min-h-0" />,
+          guide: null,
+          line: "",
+          loading: true,
+        };
+  const framed = answers ?? intro ?? ownNotes;
   const playback = framed ? intro?.playback : benchPlayback;
   // What if (FixExperiment board): a practical may give its own, as the pendulum does; every other
   // practical has the shared panel, which loads the first time it opens.
@@ -365,7 +397,13 @@ export function LabFrame({
     ),
     [showHint, examMode, openTour, stepTourOn, openStepTour, state.step, experimentId],
   );
-  const steps = useMemo(() => shownSteps(experimentId), [experimentId]);
+  const steps = useMemo(() => shownSteps(handle.attempt.mode), [handle.attempt.mode]);
+  const stepName = useCallback(
+    (s: Step) => (examMode && s === "report" ? t("exam.part.part-b") : t(`lab.steps.${s}`)),
+    [examMode],
+  );
+  // The step the strip marks: in an exam the answer sheet is one, whatever the bench is at.
+  const shownStep = atAnswers ? "report" : step;
   // Where the graph and the table write their part of the guide (guide-slot.tsx).
   const [guideAt, setGuideAt] = useState<HTMLElement | null>(null);
   const guidePlace = useMemo(() => ({ at: guideAt, hold: setGuideAt }), [guideAt]);
@@ -454,20 +492,26 @@ export function LabFrame({
     [state, handle.attempt.mode],
   );
   const goToStep = useCallback(
-    (s: Step) => void handle.dispatch({ type: "go-to-step", step: s }),
-    [handle],
+    (s: Step) => {
+      if (examMode && s === "report") return setAnswering(true);
+      setAnswering(false);
+      void handle.dispatch({ type: "go-to-step", step: s });
+    },
+    [handle, examMode],
   );
   // ← and → move between the steps the strip lets the student open (StepCamera board), anywhere
   // but a box they are typing in or a control that takes the arrows itself.
-  const isOpen = stepOpen ?? defaultOpen;
+  const stepsOpen = stepOpen ?? defaultOpen;
+  const isOpen = useCallback(
+    (s: Step) => (examMode && s === "report") || stepsOpen(s),
+    [examMode, stepsOpen],
+  );
   // A link can ask for a step, "?step=measure" (the revision sheet's "See it"). The lab goes there
   // if the student has reached it, and says so if not. It never moves an exam or a what-if run: in
   // a what-if it says how to get back to practice. The frame is drawn only in the browser, once
   // the attempt is open. Asked once: the address is then the lab's own.
   const [asked] = useState(() =>
-    examMode || typeof window === "undefined"
-      ? undefined
-      : stepFromLink(experimentId, window.location.search),
+    examMode || typeof window === "undefined" ? undefined : stepFromLink(window.location.search),
   );
   const [linkNote, setLinkNote] = useState(() =>
     asked && handle.attempt.mode === "what-if"
@@ -510,322 +554,347 @@ export function LabFrame({
         )
       )
         return;
-      const to = shownNeighbour(experimentId, step, by);
+      const to = shownNeighbour(shownStep, by, handle.attempt.mode);
       if (!to || !isOpen(to)) return;
       e.preventDefault();
       goToStep(to);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [experimentId, step, isOpen, goToStep]);
+  }, [shownStep, isOpen, goToStep, handle.attempt.mode]);
 
   return (
     <LoaderOf.Provider value={experimentId}>
       <BenchTools.Provider value={dock}>
         <BenchOverlay.Provider value={pins}>
           <GuidePlace.Provider value={guidePlace}>
-            {overlay}
-            {whatIf.used && (
-              <PracticalWhatIf
-                experiment={experimentId}
-                open={whatIf.open}
-                onOpenChange={(open) => setWhatIf((w) => ({ ...w, open }))}
-              />
-            )}
-            {settingsUsed && (
-              <LabSettings
-                open={settingsOpen}
-                onOpenChange={setSettingsOpen}
-                experimentId={experimentId}
-                handle={handle}
-                audio={audio}
-                countAlong={countAlong}
-                uncertain={uncertain}
-                setUncertain={setUncertain}
-                labels={labels}
-                setLabels={setLabels}
-              />
-            )}
-            {shelfUsed && (
-              <ExperimentShelf
-                current={experimentId}
-                open={shelfOpen}
-                onOpenChange={setShelfOpen}
-              />
-            )}
-            <div className="flex min-h-dvh flex-col bg-background text-foreground md:h-dvh md:flex-row">
-              <Rail
-                experimentId={experimentId}
-                help={railHelp}
-                onShelf={openShelf}
-                shelfOpen={shelfOpen}
-                onSettings={openSettings}
-                settingsOpen={settingsOpen}
-                {...(examMode || !whatIfOpen ? {} : { onWhatIf: whatIfOpen })}
-              />
-              <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-                <header className="flex flex-wrap items-stretch border-b border-border bg-[var(--pa-ink-900)] md:h-14 md:flex-nowrap">
-                  <ExperimentName
-                    current={experimentId}
-                    topic={topic}
-                    step={state.step}
-                    open={shelfOpen}
-                    onOpen={openShelf}
-                  />
-                  <StepBar
-                    steps={steps}
-                    current={state.step}
-                    completed={state.completed}
-                    open={isOpen}
-                    onGo={goToStep}
-                    review={reviewLink}
-                  />
-                  <BarTools
-                    experimentId={experimentId}
-                    exam={examMode}
-                    onSnapshot={takeSnapshot}
-                    guide={guide}
-                    onGuide={toggleGuide}
-                  />
-                </header>
-                {banner ??
-                  (handle.attempt.mode === "what-if" && (
-                    <ScenarioBar experiment={experimentId} events={handle.events} />
-                  ))}
-                {/* On a phone the lab works, but the bench is small: say so once, and let them carry on. */}
-                {smallSeen === false && (
-                  <div
-                    role="note"
-                    className="flex items-start gap-3 border-b border-border bg-surface px-5 py-2.5 text-sm md:hidden"
-                  >
-                    <span className="flex-1">{t("lab.smallScreen.text")}</span>
-                    <Button size="sm" variant="ghost" onClick={markSmallSeen}>
-                      {t("lab.smallScreen.ok")}
-                    </Button>
-                  </div>
-                )}
-                {touring && (
-                  <Tour
-                    stops={touring === "step" ? shownStops : tourStops}
-                    words={{
-                      label:
-                        touring === "step"
-                          ? t("lab.tour.stepLabel", { step: t(`lab.steps.${state.step}`) })
-                          : t("lab.tour.label"),
-                      stop: (n, count) => t("lab.tour.stop", { n, count }),
-                      skip: t("lab.tour.skip"),
-                      back: t("lab.tour.back"),
-                      next: t("lab.tour.next"),
-                      finish: t("lab.tour.finish"),
-                    }}
-                    onClose={(finished) => {
-                      const was = touring;
-                      setTouring(null);
-                      if (was === "step") return markStepSeen();
-                      markTourSeen();
-                      if (finished) setPicking(true);
-                    }}
-                  />
-                )}
-                {picking && <StartPicker onClose={() => setPicking(false)} />}
-                {examMode &&
-                  examNow.startedAt !== undefined &&
-                  examNow.handedInAt === undefined && (
-                    <ExamBar startedAt={examNow.startedAt} onHandIn={(auto) => void handIn(auto)} />
+            <SittingNow.Provider value={examMode}>
+              {overlay}
+              {whatIf.used && (
+                <PracticalWhatIf
+                  experiment={experimentId}
+                  open={whatIf.open}
+                  onOpenChange={(open) => setWhatIf((w) => ({ ...w, open }))}
+                />
+              )}
+              {settingsUsed && (
+                <LabSettings
+                  open={settingsOpen}
+                  onOpenChange={setSettingsOpen}
+                  experimentId={experimentId}
+                  handle={handle}
+                  audio={audio}
+                  countAlong={countAlong}
+                  uncertain={uncertain}
+                  setUncertain={setUncertain}
+                  labels={labels}
+                  setLabels={setLabels}
+                />
+              )}
+              {shelfUsed && (
+                <ExperimentShelf
+                  current={experimentId}
+                  open={shelfOpen}
+                  onOpenChange={setShelfOpen}
+                />
+              )}
+              <div className="flex min-h-dvh flex-col bg-background text-foreground md:h-dvh md:flex-row">
+                <Rail
+                  experimentId={experimentId}
+                  help={railHelp}
+                  onShelf={openShelf}
+                  shelfOpen={shelfOpen}
+                  onSettings={openSettings}
+                  settingsOpen={settingsOpen}
+                  {...(examMode || !whatIfOpen ? {} : { onWhatIf: whatIfOpen })}
+                />
+                <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                  <header className="flex flex-wrap items-stretch border-b border-border bg-[var(--pa-ink-900)] md:h-14 md:flex-nowrap">
+                    <ExperimentName
+                      current={experimentId}
+                      topic={topic}
+                      step={shownStep}
+                      stepName={stepName(shownStep)}
+                      mode={handle.attempt.mode}
+                      open={shelfOpen}
+                      onOpen={openShelf}
+                    />
+                    <StepBar
+                      steps={steps}
+                      current={shownStep}
+                      name={stepName}
+                      completed={state.completed}
+                      open={isOpen}
+                      onGo={goToStep}
+                      review={reviewLink}
+                    />
+                    <BarTools
+                      experimentId={experimentId}
+                      exam={examMode}
+                      onSnapshot={takeSnapshot}
+                      guide={guide}
+                      onGuide={toggleGuide}
+                    />
+                  </header>
+                  {banner ??
+                    (handle.attempt.mode === "what-if" && (
+                      <ScenarioBar experiment={experimentId} events={handle.events} />
+                    ))}
+                  {/* On a phone the lab works, but the bench is small: say so once, and let them carry on. */}
+                  {smallSeen === false && (
+                    <div
+                      role="note"
+                      className="flex items-start gap-3 border-b border-border bg-surface px-5 py-2.5 text-sm md:hidden"
+                    >
+                      <span className="flex-1">{t("lab.smallScreen.text")}</span>
+                      <Button size="sm" variant="ghost" onClick={markSmallSeen}>
+                        {t("lab.smallScreen.ok")}
+                      </Button>
+                    </div>
                   )}
-                {examMode && examNow.handedInAt !== undefined && (
-                  <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-border bg-surface px-5 py-3 text-sm">
-                    <span>{examNow.auto ? t("exam.timeUp") : t("exam.handedIn")}</span>
-                    <Link
-                      href={`/lab/${experimentId}/exam`}
-                      className="font-semibold underline underline-offset-2"
-                    >
-                      {t("exam.seeScript")}
-                    </Link>
-                    <button
-                      type="button"
-                      className="underline underline-offset-2"
-                      onClick={() =>
-                        void backToPractice(experimentId).then(() => window.location.reload())
-                      }
-                    >
-                      {t("exam.backToPractice")}
-                    </button>
-                  </div>
-                )}
-                <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-                  <div
-                    data-tour="bench"
-                    className="@container relative flex min-w-0 flex-col md:min-h-0 md:flex-1 md:flex-row"
-                  >
-                    {framed ? framed.main : main}
-                    {audio.settings.on && audio.caption && (
-                      // What the coach is saying, for anyone who cannot hear it: on the stage, at its
-                      // foot, and only while sound is on.
-                      <p
-                        role="status"
-                        aria-label={t("lab.audio.caption")}
-                        className="m-0 border border-border bg-background/90 px-4 py-2.5 text-sm md:pointer-events-none md:absolute md:bottom-4 md:left-4 md:z-10 md:max-w-[min(520px,calc(100%-24rem))]"
+                  {touring && (
+                    <Tour
+                      stops={touring === "step" ? shownStops : tourStops}
+                      words={{
+                        label:
+                          touring === "step"
+                            ? t("lab.tour.stepLabel", { step: t(`lab.steps.${state.step}`) })
+                            : t("lab.tour.label"),
+                        stop: (n, count) => t("lab.tour.stop", { n, count }),
+                        skip: t("lab.tour.skip"),
+                        back: t("lab.tour.back"),
+                        next: t("lab.tour.next"),
+                        finish: t("lab.tour.finish"),
+                      }}
+                      onClose={(finished) => {
+                        const was = touring;
+                        setTouring(null);
+                        if (was === "step") return markStepSeen();
+                        markTourSeen();
+                        if (finished) setPicking(true);
+                      }}
+                    />
+                  )}
+                  {picking && <StartPicker onClose={() => setPicking(false)} />}
+                  {examMode &&
+                    examNow.startedAt !== undefined &&
+                    examNow.handedInAt === undefined &&
+                    (sitting ? (
+                      <sitting.ui.ExamBar
+                        startedAt={examNow.startedAt}
+                        onHandIn={(auto) => void handIn(auto)}
+                        question={questionOpen}
+                        onQuestion={() => setQuestionOpen((q) => !q)}
+                      />
+                    ) : (
+                      <div className="h-[60px] shrink-0 border-b border-border bg-surface" />
+                    ))}
+                  {examMode && examNow.handedInAt !== undefined && (
+                    <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-border bg-surface px-5 py-3 text-sm">
+                      <span>{examNow.auto ? t("exam.timeUp") : t("exam.handedIn")}</span>
+                      <Link
+                        href={`/lab/${experimentId}/exam`}
+                        className="font-semibold underline underline-offset-2"
                       >
-                        {audio.caption}
+                        {t("exam.seeScript")}
+                      </Link>
+                      <button
+                        type="button"
+                        className="underline underline-offset-2"
+                        onClick={() =>
+                          void backToPractice(experimentId).then(() => window.location.reload())
+                        }
+                      >
+                        {t("exam.backToPractice")}
+                      </button>
+                    </div>
+                  )}
+                  <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+                    {examMode && questionOpen && !scriptIn && (
+                      <section
+                        id="exam-question"
+                        // It scrolls on a short screen, so the keyboard can reach it too.
+                        tabIndex={0}
+                        data-theme="site"
+                        aria-label={t("lab.exam.question")}
+                        className="flex shrink-0 flex-col gap-4 border-border bg-surface px-5 py-5 text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring max-md:border-b md:w-[320px] md:overflow-y-auto 2xl:w-[380px] 2xl:px-6"
+                      >
+                        {sitting && <sitting.ui.Question paper={sitting.paper} />}
+                      </section>
+                    )}
+                    <div
+                      data-tour="bench"
+                      className="@container relative flex min-w-0 flex-col md:min-h-0 md:flex-1 md:flex-row"
+                    >
+                      {framed ? framed.main : main}
+                      {audio.settings.on && audio.caption && (
+                        // What the coach is saying, for anyone who cannot hear it: on the stage, at its
+                        // foot, and only while sound is on.
+                        <p
+                          role="status"
+                          aria-label={t("lab.audio.caption")}
+                          className="m-0 border border-border bg-background/90 px-4 py-2.5 text-sm md:pointer-events-none md:absolute md:bottom-4 md:left-4 md:z-10 md:max-w-[min(520px,calc(100%-24rem))]"
+                        >
+                          {audio.caption}
+                        </p>
+                      )}
+                    </div>
+                    <aside
+                      data-tour="coach"
+                      aria-label={t("lab.coach.label")}
+                      hidden={!guide}
+                      className={cn(
+                        "min-w-0 border-border bg-surface md:w-[380px] md:shrink-0 md:overflow-y-auto md:border-l",
+                        // On a phone the guide is under the stage: shown before the stage has its size,
+                        // it would jump down the page as someone pressed it.
+                        framed?.loading && "max-md:hidden",
+                      )}
+                    >
+                      {!examMode && tourSeen === false && !touring && (
+                        <div
+                          role="region"
+                          aria-label={t("lab.tour.offerLabel")}
+                          className="flex flex-wrap items-center gap-3 border-b border-border bg-accent-wash px-5 py-3 text-sm"
+                        >
+                          <span className="w-full">{t("lab.tour.offer")}</span>
+                          <Button size="sm" onClick={openTour}>
+                            {t("lab.tour.take")}
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={markTourSeen}>
+                            {t("lab.tour.notNow")}
+                          </Button>
+                        </div>
+                      )}
+                      {stepTourOn && tourSeen === true && stepSeen === false && !touring && (
+                        <div
+                          role="region"
+                          aria-label={t("lab.tour.stepOfferLabel")}
+                          className="flex flex-wrap items-center gap-3 border-b border-border bg-accent-wash px-5 py-3 text-sm"
+                        >
+                          <span className="w-full">
+                            {t("lab.tour.stepOffer", { step: t(`lab.steps.${state.step}`) })}
+                          </span>
+                          <Button size="sm" onClick={openStepTour}>
+                            {t("lab.tour.showMe")}
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={markStepSeen}>
+                            {t("lab.tour.notNow")}
+                          </Button>
+                        </div>
+                      )}
+                      <Tabs value={tab} onValueChange={(v) => setTab(String(v))}>
+                        <TabsList
+                          variant="line"
+                          className="h-auto! w-full justify-start gap-5 border-b border-border px-5 py-0"
+                        >
+                          {(examMode ? COACH_TABS.slice(0, 1) : COACH_TABS).map((v) => (
+                            <TabsTrigger
+                              key={v}
+                              value={v}
+                              className="flex-none px-0 py-3.5 text-sm after:bg-primary"
+                            >
+                              {t(`lab.coach.${v}`)}
+                            </TabsTrigger>
+                          ))}
+                        </TabsList>
+
+                        <TabsContent value="instructions" className="flex flex-col gap-3.5 p-5">
+                          {/* Read aloud: for a student who learns by listening, whether or not the
+                      coach's voice is on. */}
+                          {!examMode && line && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="-ml-2 self-start text-muted-foreground"
+                              onClick={() => read(line)}
+                            >
+                              <Volume2Icon aria-hidden />
+                              {t("lab.audio.readAloud")}
+                            </Button>
+                          )}
+                          {framed ? framed.guide : instructions}
+                          {showLive && (
+                            <LiveTileRow
+                              experiment={experimentId}
+                              live={live}
+                              {...(liveSetting === undefined ? {} : { setting: liveSetting })}
+                            />
+                          )}
+                          {labelled && stepLabels && (
+                            <labelled.ui.LabelCards
+                              experiment={experimentId}
+                              labels={stepLabels}
+                              on={labelsOn}
+                              onToggle={toggleLabels}
+                            />
+                          )}
+                          {labelled && !examMode && labelled.data.tricky.includes(state.step) && (
+                            <labelled.ui.TrickyCard
+                              experiment={experimentId}
+                              step={state.step}
+                              labelled={stepLabels !== undefined}
+                            />
+                          )}
+                          {showLive && (
+                            <WhatChanged
+                              experiment={experimentId}
+                              live={live}
+                              {...(soundOn ? { say: sayLive } : {})}
+                              {...(liveSetting === undefined ? {} : { setting: liveSetting })}
+                            />
+                          )}
+                          {/* Fix the experiment (FixExperiment board): offered at the end of Analyse in
+                      every practical, never in an exam. */}
+                          {!examMode && state.step === "analyse" && (
+                            <div className="flex flex-col gap-2 border border-border bg-background p-3.5">
+                              <span className="font-semibold">{t("lab.fix.title")}</span>
+                              <span className="text-sm text-soft">{t("lab.fix.text")}</span>
+                              <Link
+                                prefetch={false}
+                                href={`/lab/${experimentId}/fix`}
+                                className={cn(buttonVariants({ variant: "outline" }), "self-start")}
+                              >
+                                {t("lab.fix.start")}
+                              </Link>
+                            </div>
+                          )}
+                        </TabsContent>
+                        {!examMode && (
+                          <>
+                            <TabsContent value="explanation" className="flex flex-col gap-3.5 p-5">
+                              {explanation}
+                            </TabsContent>
+                            <TabsContent value="tips" className="flex flex-col gap-3 p-5">
+                              {tips}
+                            </TabsContent>
+                          </>
+                        )}
+                      </Tabs>
+                    </aside>
+                  </div>
+
+                  {/* "Fig. n taken", for a few seconds after a snapshot. Clicks pass through it, so it
+              never gets in the way of the bench or the graph sheet. */}
+                  <div
+                    role="status"
+                    data-frame-notes
+                    className="pointer-events-none fixed right-4 bottom-4 z-40 flex max-w-[calc(100vw-2rem)] flex-col items-end gap-2 md:right-7"
+                  >
+                    {snapNote && (
+                      <div className="flex items-center gap-3 bg-foreground px-3.5 py-3 text-sm text-background">
+                        <CameraIcon className="size-4" aria-hidden />
+                        <span>{snapNote}</span>
+                      </div>
+                    )}
+                    {linkNote && !snapNote && (
+                      <p className="m-0 max-w-[340px] bg-foreground px-3.5 py-3 text-sm text-background">
+                        {linkNote}
                       </p>
                     )}
                   </div>
-                  <aside
-                    data-tour="coach"
-                    aria-label={t("lab.coach.label")}
-                    hidden={!guide}
-                    className={cn(
-                      "min-w-0 border-border bg-surface md:w-[380px] md:shrink-0 md:overflow-y-auto md:border-l",
-                      // On a phone the guide is under the stage: shown before the stage has its size,
-                      // it would jump down the page as someone pressed it.
-                      framed?.loading && "max-md:hidden",
-                    )}
-                  >
-                    {!examMode && tourSeen === false && !touring && (
-                      <div
-                        role="region"
-                        aria-label={t("lab.tour.offerLabel")}
-                        className="flex flex-wrap items-center gap-3 border-b border-border bg-accent-wash px-5 py-3 text-sm"
-                      >
-                        <span className="w-full">{t("lab.tour.offer")}</span>
-                        <Button size="sm" onClick={openTour}>
-                          {t("lab.tour.take")}
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={markTourSeen}>
-                          {t("lab.tour.notNow")}
-                        </Button>
-                      </div>
-                    )}
-                    {stepTourOn && tourSeen === true && stepSeen === false && !touring && (
-                      <div
-                        role="region"
-                        aria-label={t("lab.tour.stepOfferLabel")}
-                        className="flex flex-wrap items-center gap-3 border-b border-border bg-accent-wash px-5 py-3 text-sm"
-                      >
-                        <span className="w-full">
-                          {t("lab.tour.stepOffer", { step: t(`lab.steps.${state.step}`) })}
-                        </span>
-                        <Button size="sm" onClick={openStepTour}>
-                          {t("lab.tour.showMe")}
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={markStepSeen}>
-                          {t("lab.tour.notNow")}
-                        </Button>
-                      </div>
-                    )}
-                    <Tabs value={tab} onValueChange={(v) => setTab(String(v))}>
-                      <TabsList
-                        variant="line"
-                        className="h-auto! w-full justify-start gap-5 border-b border-border px-5 py-0"
-                      >
-                        {(examMode ? COACH_TABS.slice(0, 1) : COACH_TABS).map((v) => (
-                          <TabsTrigger
-                            key={v}
-                            value={v}
-                            className="flex-none px-0 py-3.5 text-sm after:bg-primary"
-                          >
-                            {t(`lab.coach.${v}`)}
-                          </TabsTrigger>
-                        ))}
-                      </TabsList>
-
-                      <TabsContent value="instructions" className="flex flex-col gap-3.5 p-5">
-                        {/* Read aloud: for a student who learns by listening, whether or not the
-                      coach's voice is on. */}
-                        {!examMode && line && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="-ml-2 self-start text-muted-foreground"
-                            onClick={() => read(line)}
-                          >
-                            <Volume2Icon aria-hidden />
-                            {t("lab.audio.readAloud")}
-                          </Button>
-                        )}
-                        {framed ? framed.guide : instructions}
-                        {showLive && (
-                          <LiveTileRow
-                            experiment={experimentId}
-                            live={live}
-                            {...(liveSetting === undefined ? {} : { setting: liveSetting })}
-                          />
-                        )}
-                        {labelled && stepLabels && (
-                          <labelled.ui.LabelCards
-                            experiment={experimentId}
-                            labels={stepLabels}
-                            on={labelsOn}
-                            onToggle={toggleLabels}
-                          />
-                        )}
-                        {labelled && !examMode && labelled.data.tricky.includes(state.step) && (
-                          <labelled.ui.TrickyCard
-                            experiment={experimentId}
-                            step={state.step}
-                            labelled={stepLabels !== undefined}
-                          />
-                        )}
-                        {showLive && (
-                          <WhatChanged
-                            experiment={experimentId}
-                            live={live}
-                            {...(soundOn ? { say: sayLive } : {})}
-                            {...(liveSetting === undefined ? {} : { setting: liveSetting })}
-                          />
-                        )}
-                        {/* Fix the experiment (FixExperiment board): offered at the end of Analyse in
-                      every practical, never in an exam. */}
-                        {!examMode && state.step === "analyse" && (
-                          <div className="flex flex-col gap-2 border border-border bg-background p-3.5">
-                            <span className="font-semibold">{t("lab.fix.title")}</span>
-                            <span className="text-sm text-soft">{t("lab.fix.text")}</span>
-                            <Link
-                              prefetch={false}
-                              href={`/lab/${experimentId}/fix`}
-                              className={cn(buttonVariants({ variant: "outline" }), "self-start")}
-                            >
-                              {t("lab.fix.start")}
-                            </Link>
-                          </div>
-                        )}
-                      </TabsContent>
-                      {!examMode && (
-                        <>
-                          <TabsContent value="explanation" className="flex flex-col gap-3.5 p-5">
-                            {explanation}
-                          </TabsContent>
-                          <TabsContent value="tips" className="flex flex-col gap-3 p-5">
-                            {tips}
-                          </TabsContent>
-                        </>
-                      )}
-                    </Tabs>
-                  </aside>
-                </div>
-
-                {/* "Fig. n taken", for a few seconds after a snapshot. Clicks pass through it, so it
-              never gets in the way of the bench or the graph sheet. */}
-                <div
-                  role="status"
-                  data-frame-notes
-                  className="pointer-events-none fixed right-4 bottom-4 z-40 flex max-w-[calc(100vw-2rem)] flex-col items-end gap-2 md:right-7"
-                >
-                  {snapNote && (
-                    <div className="flex items-center gap-3 bg-foreground px-3.5 py-3 text-sm text-background">
-                      <CameraIcon className="size-4" aria-hidden />
-                      <span>{snapNote}</span>
-                    </div>
-                  )}
-                  {linkNote && !snapNote && (
-                    <p className="m-0 max-w-[340px] bg-foreground px-3.5 py-3 text-sm text-background">
-                      {linkNote}
-                    </p>
-                  )}
                 </div>
               </div>
-            </div>
+            </SittingNow.Provider>
           </GuidePlace.Provider>
         </BenchOverlay.Provider>
       </BenchTools.Provider>

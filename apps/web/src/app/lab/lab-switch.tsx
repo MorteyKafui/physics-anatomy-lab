@@ -16,12 +16,17 @@ export function ExperimentName({
   current,
   topic,
   step,
+  stepName,
+  mode,
   open,
   onOpen,
 }: {
   current: string;
   topic: string;
   step: Step;
+  /** The step's name in this run, and how the run is counted: an exam has its own. */
+  stepName: string;
+  mode: string;
   open: boolean;
   onOpen: () => void;
 }) {
@@ -48,8 +53,8 @@ export function ExperimentName({
       </h1>
       <span className="sr-only">
         {t("lab.header.stepOf", {
-          ...stepPlace(current, step),
-          step: t(`lab.steps.${step}` as MessageKey),
+          ...stepPlace(step, mode),
+          step: stepName,
         })}
       </span>
     </div>

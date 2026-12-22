@@ -32,8 +32,8 @@ import {
   PINS_PROCEDURE_RULES,
 } from "@pa/experiments";
 
-import { graphColumnsFor, graphHelp, graphView } from "../../graph-sheet";
-import { lensPinsReport } from "../report-content";
+import { graphColumnsFor, graphHelp, graphView } from "../graph-sheet";
+import { lensPinsReport } from "./report-content";
 
 const SEVERE = new Set(["error", "warning"]);
 
