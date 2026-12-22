@@ -49,13 +49,13 @@ export const SOLID_LABELS: BenchLabels = {
   minutes: {
     question: 1,
     predict: 2,
-    build: 6,
+    build: 5,
     check: 2,
-    measure: 15,
+    measure: 13,
     tabulate: 4,
-    plot: 6,
-    analyse: 8,
+    plot: 5,
+    analyse: 7,
     conclude: 2,
-    report: 5,
+    report: 4,
   },
 };

@@ -33,7 +33,7 @@ export interface BenchLabels {
    * its reasons as the message lab.tricky.<practical>.<step>.
    */
   readonly tricky: readonly Step[];
-  /** Roughly how long each step takes, in minutes. */
+  /** Roughly how long each step takes, in minutes; they add up to the lesson's time (lesson.ts). */
   readonly minutes: Readonly<Record<Step, number>>;
 }
 
