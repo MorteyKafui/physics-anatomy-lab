@@ -26,7 +26,22 @@ export interface Axis {
 export interface Sheet {
   x: Axis;
   y: Axis;
+  /**
+   * The same paper turned on its side: 24 cm across and 20 cm up. Absent on a sheet used upright, as
+   * every sheet was before it could be turned.
+   */
+  landscape?: boolean;
 }
+
+/** The paper's size as it lies, mm. */
+export const sheetSize = (sheet: Pick<Sheet, "landscape">) =>
+  sheet.landscape
+    ? { widthMm: SHEET.heightMm, heightMm: SHEET.widthMm }
+    : { widthMm: SHEET.widthMm, heightMm: SHEET.heightMm };
+
+/** How many 2 cm divisions each axis has, as the paper lies. */
+export const divisionsOf = (sheet: Pick<Sheet, "landscape">) =>
+  sheet.landscape ? { x: DIVISIONS.y, y: DIVISIONS.x } : DIVISIONS;
 
 /** A point the student plotted for a table row, read in the columns' units. */
 export interface PlottedPoint extends Point {
@@ -187,6 +202,26 @@ export function suggestTriangle(
     b: onLineAt(line, pick(hi - 0.1 * spread, -1)),
   };
 }
+
+/**
+ * How far a cross is from where its point belongs, counted in small squares as a student counts
+ * them: positive is too far right, and too high. To the nearest half square, the precision of a
+ * sharp pencil. Undefined when it is close enough to be right.
+ */
+export function plotMiss(
+  sheet: Sheet,
+  cross: Point,
+  belongs: Point,
+): { right: number; up: number } | undefined {
+  if (mmBetween(sheet, cross, belongs) <= PLOT_TOLERANCE_MM + 1e-6) return undefined;
+  const a = onPaper(sheet, cross);
+  const b = onPaper(sheet, belongs);
+  const halves = (mm: number) => snapMm(mm) / SHEET.squareMm || 0;
+  return { right: halves(a.x - b.x), up: halves(a.y - b.y) };
+}
+
+/** A point plotted further than this (mm, half a small square) from its place is misplotted. */
+export const PLOT_TOLERANCE_MM = 1;
 
 /** Distance on the paper (mm) between two points. */
 export function mmBetween(sheet: Sheet, p: Point, q: Point): number {

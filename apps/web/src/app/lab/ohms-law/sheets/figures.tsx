@@ -5,7 +5,7 @@ import { EMPTY_GRAPH } from "@pa/engine";
 import { CORRECT_LEADS, type OhmsLawSheet } from "@pa/experiments";
 import type { Ref } from "react";
 
-import { GRAPH_VIEWBOX, GraphDrawing, graphView } from "../../graph-sheet";
+import { GraphDrawing, graphView, graphViewBox } from "../../graph-sheet";
 import { type SheetTone, SHEET_GRAPH } from "../../sheets/figures";
 
 /**
@@ -103,12 +103,12 @@ export function SheetCircuit({
 /** I against V at the five positions, the line carried to the V axis, in black and white. */
 export function SheetIvGraph({ sheet, ref }: { sheet: OhmsLawSheet; ref?: Ref<SVGSVGElement> }) {
   const data = sheet.points.map((p, i) => ({ row: `r${i}`, x: p.x, y: p.y }));
-  const view = graphView(EMPTY_GRAPH, data, { x: "V", y: "I" }, true, true);
+  const view = graphView(EMPTY_GRAPH, data, { x: "V", y: "I" }, "draws", true);
   return (
     <svg
       ref={ref}
       xmlns="http://www.w3.org/2000/svg"
-      viewBox={GRAPH_VIEWBOX}
+      viewBox={graphViewBox(view.sheet)}
       width={SHEET_GRAPH.width}
       height={SHEET_GRAPH.height}
       fontFamily="var(--font-mono, ui-monospace, monospace)"

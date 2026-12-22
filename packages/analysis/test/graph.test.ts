@@ -5,15 +5,20 @@ import {
   acceptedScale,
   axisEnd,
   DIVISIONS,
+  divisionsOf,
   GRAPH_RULES,
+  lineLean,
+  lineSlope,
   lineToXAxis,
   lineToYAxis,
   mmBetween,
   mmFromLine,
   ON_POINT_MM,
+  plotMiss,
   referenceLine,
   runRules,
   scalesAround,
+  sheetSize,
   suggestAxis,
   suggestTriangle,
   toMm,
@@ -265,5 +270,119 @@ describe("lineToXAxis", () => {
   test("leaves a line parallel to the axis as it is", () => {
     const flat = { from: { x: 0, y: 1 }, to: { x: 2, y: 1 } };
     expect(lineToXAxis(flat)).toBe(flat);
+  });
+});
+
+describe("the paper turned on its side", () => {
+  const turned: Sheet = { ...sheet, landscape: true };
+
+  test("is the same paper: 12 divisions across and 10 up", () => {
+    expect(sheetSize(sheet)).toEqual({ widthMm: 200, heightMm: 240 });
+    expect(sheetSize(turned)).toEqual({ widthMm: 240, heightMm: 200 });
+    expect(divisionsOf(sheet)).toEqual({ x: 10, y: 12 });
+    expect(divisionsOf(turned)).toEqual({ x: 12, y: 10 });
+  });
+
+  test("is judged by its own size: a point can fit upright and fall off when turned", () => {
+    // 11 divisions up: on the upright sheet, over the top of the turned one.
+    const y = sheet.y.start + 11 * sheet.y.per2cm;
+    const high = [...data.slice(0, 4), { row: "r5", x: 1, y }];
+    expect(fired({ ...good, data: high, plotted: high })).not.toContain("graph-off-sheet");
+    expect(fired({ ...good, sheet: turned, data: high, plotted: high })).toContain(
+      "graph-off-sheet",
+    );
+  });
+});
+
+describe("how far out a cross is", () => {
+  const at = (right: number, up: number) => ({
+    x: data[0]!.x + (right * 2 * sheet.x.per2cm) / 20,
+    y: data[0]!.y + (up * 2 * sheet.y.per2cm) / 20,
+  });
+
+  test("is counted in small squares, right and up", () => {
+    expect(plotMiss(sheet, at(0, 0), data[0]!)).toBeUndefined();
+    expect(plotMiss(sheet, at(2, 0), data[0]!)).toEqual({ right: 2, up: 0 });
+    expect(plotMiss(sheet, at(-1, 3), data[0]!)).toEqual({ right: -1, up: 3 });
+    expect(plotMiss(sheet, at(0, -1.5), data[0]!)).toEqual({ right: 0, up: -1.5 });
+  });
+
+  test("agrees with the marking: said to be out exactly when it is marked misplotted", () => {
+    fc.assert(
+      fc.property(fc.double({ min: -3, max: 3 }), fc.double({ min: -3, max: 3 }), (r, u) => {
+        fc.pre(Number.isFinite(r) && Number.isFinite(u));
+        const cross = { row: "r1", ...at(r, u) };
+        const marked = fired({ ...good, plotted: [cross, ...data.slice(1)] });
+        const miss = plotMiss(sheet, cross, data[0]!);
+        expect(marked.includes("graph-misplotted")).toBe(miss !== undefined);
+        // Out by enough to be marked, it is out by something the student can count.
+        if (miss) expect(Math.abs(miss.right) + Math.abs(miss.up)).toBeGreaterThan(0);
+      }),
+    );
+  });
+
+  test("the nearest half square to a point is always right", () => {
+    fc.assert(
+      fc.property(fc.double({ min: 0, max: 1, noNaN: true }), (f) => {
+        const p = { x: 0.6 + 0.4 * f, y: 2.4 + 1.6 * f };
+        const half = (v: number, axis: "x" | "y") => {
+          const mm = Math.round(toMm(sheet[axis], v));
+          return sheet[axis].start + (mm / 20) * sheet[axis].per2cm;
+        };
+        expect(plotMiss(sheet, { x: half(p.x, "x"), y: half(p.y, "y") }, p)).toBeUndefined();
+      }),
+    );
+  });
+});
+
+describe("which way a line leans", () => {
+  const best = ref.line;
+  const moved = (left: number, right: number) => ({
+    from: { x: best.from.x, y: best.from.y + left },
+    to: { x: best.to.x, y: best.to.y + right },
+  });
+
+  test("the best line needs no moving, and is balanced whatever the count", () => {
+    expect(lineLean(sheet, data, best)).toBeUndefined();
+    // Four just above the best line and one well below it: still the best line.
+    const lopsided = [0, 1, 2, 3, 4].map((i) => ({
+      row: `r${i}`,
+      x: 0.6 + 0.1 * i,
+      y: 2.4 + 0.4 * i + (i === 2 ? -0.08 : 0.02),
+    }));
+    const fit = referenceLine(lopsided)!.line;
+    expect(fired({ ...good, data: lopsided, plotted: lopsided, line: fit })).not.toContain(
+      "graph-line-unbalanced",
+    );
+    expect(lineLean(sheet, lopsided, fit)).toBeUndefined();
+  });
+
+  test("names the end that is further out, and which way", () => {
+    expect(lineLean(sheet, data, moved(0.4, 0))).toMatchObject({ end: "left", too: "high" });
+    expect(lineLean(sheet, data, moved(-0.4, 0))).toMatchObject({ end: "left", too: "low" });
+    expect(lineLean(sheet, data, moved(0, 0.4))).toMatchObject({ end: "right", too: "high" });
+    expect(lineLean(sheet, data, moved(0.1, -0.4))).toMatchObject({ end: "right", too: "low" });
+  });
+
+  test("doing what it says always gets there", () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: -60, max: 60 }),
+        fc.integer({ min: -60, max: 60 }),
+        (left, right) => {
+          const perMm = sheet.y.per2cm / 20;
+          let ends = [left, right];
+          let turns = 0;
+          for (; turns < 200; turns += 1) {
+            const lean = lineLean(sheet, data, moved(ends[0]! * perMm, ends[1]! * perMm));
+            if (!lean) break;
+            const by = lean.too === "high" ? -1 : 1;
+            ends = lean.end === "left" ? [ends[0]! + by, ends[1]!] : [ends[0]!, ends[1]! + by];
+          }
+          expect(turns).toBeLessThan(200);
+        },
+      ),
+    );
+    expect(lineSlope(best)).toBeGreaterThan(0);
   });
 });

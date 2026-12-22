@@ -47,7 +47,7 @@ import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/ohms-law-pages";
 
 import { coachHistory } from "../coach-history";
-import { graphColumnsFor, graphView, headingFor } from "../graph-sheet";
+import { graphColumnsFor, graphHelp, graphView, headingFor } from "../graph-sheet";
 import {
   REPORT_SECTIONS,
   statusOf,
@@ -117,7 +117,7 @@ export function ohmsLawReport(attempt: Attempt, events: readonly LabEvent[]): Re
   const symbol = (id: string) => column(id)?.symbol ?? id;
   const units = { x: column(columns.x)?.unit ?? "", y: column(columns.y)?.unit ?? "" };
   const data = pointsFor(shownTable, columns.x, columns.y);
-  const view = graphView(graph, data, columns, levelOf(state, "graph") === "auto", true);
+  const view = graphView(graph, data, columns, graphHelp(state), true);
   const answers = replay(answersProjection, attempt, events);
   const expected = ohmsLawExpected(view.triangle, view.line, columns, units, answers);
   const iAgainstV = plotsIAgainstV(columns);

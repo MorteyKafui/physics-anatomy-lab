@@ -2,7 +2,7 @@
 
 import {
   decimalsForResolution,
-  DIVISIONS,
+  divisionsOf,
   heading,
   lineToXAxis,
   lineToYAxis,
@@ -10,6 +10,7 @@ import {
   readingDecimals,
   referenceLine,
   SHEET,
+  sheetSize,
   suggestAxis,
   suggestTriangle,
   type Axis,
@@ -21,15 +22,18 @@ import {
   type SlopeTriangle,
 } from "@pa/analysis";
 import {
+  coachIsOn,
   decideGraph,
   EMPTY_GRAPH,
   graphProjection,
+  helpLevelFor,
   replay,
+  type CoachState,
   type GraphCommand,
   type GraphState,
 } from "@pa/engine";
 import { t } from "@pa/i18n";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { AttemptHandle } from "./use-attempt";
 
@@ -87,9 +91,39 @@ export interface GraphView {
   plotted: PlottedPoint[];
   line: DrawnLine | undefined;
   triangle: SlopeTriangle | undefined;
-  /** Which parts the app drew (Auto) rather than the student. */
+  /** Which parts the lab drew rather than the student. */
   drawn: { sheet: boolean; plotted: boolean; line: boolean; triangle: boolean };
+  /**
+   * The line and the triangle the lab would draw, for "Draw it for me". No line: the graph is a curve.
+   * No triangle: the graph is read at its axes, not by its slope.
+   */
+  worked: { line: DrawnLine | undefined; triangle: SlopeTriangle | undefined };
 }
+
+/**
+ * How much of the graph the lab gives (ADR 0058). The student always plots it. At Auto the lab
+ * chooses the scales; "draws" is for a run whose Plot step is finished, where a part the student
+ * never drew (as in runs from before they plotted at Auto) is filled in, so its later steps still
+ * have a graph to read.
+ */
+export type GraphHelp = "draws" | "scales" | "none";
+
+export const graphHelp = (state: CoachState): GraphHelp =>
+  !coachIsOn(state) || helpLevelFor(state, "graph") !== "auto"
+    ? "none"
+    : state.completed.includes("plot")
+      ? "draws"
+      : "scales";
+
+/** Whether the paper lies on its side: on a screen wider than it is tall, its squares are larger. */
+export const paperIsWide = () =>
+  typeof window !== "undefined" && window.matchMedia("(min-width: 48rem)").matches;
+
+/** Everything the graph needs is on the paper: each point and, unless it is a curve, the line. */
+export const graphReady = (view: GraphView, data: readonly PlottedPoint[]) =>
+  data.length > 0 &&
+  data.every((d) => view.plotted.some((p) => p.row === d.row)) &&
+  (view.line !== undefined || view.worked.line === undefined);
 
 /**
  * The columns the graph plots: the ones the student set the axes to, else the experiment's own
@@ -117,19 +151,24 @@ export const headingFor = (columns: readonly DesignColumn[], id: string) => {
 export function startingSheet(
   data: readonly Point[],
   columns: { x: string; y: string },
-  assist: boolean,
+  careful: boolean,
+  landscape = false,
 ): Sheet {
+  const n = divisionsOf({ landscape });
+  const turned = landscape ? { landscape } : {};
   const xs = data.map((p) => p.x);
   const ys = data.map((p) => p.y);
   const pad = (v: number[]) => (v.length ? v : [0, 1]);
-  return assist
+  return careful
     ? {
-        x: suggestAxis(columns.x, pad(xs), DIVISIONS.x),
-        y: suggestAxis(columns.y, pad(ys), DIVISIONS.y),
+        ...turned,
+        x: suggestAxis(columns.x, pad(xs), n.x),
+        y: suggestAxis(columns.y, pad(ys), n.y),
       }
     : {
-        x: suggestAxis(columns.x, [0, ...pad(xs)], DIVISIONS.x),
-        y: suggestAxis(columns.y, [0, ...pad(ys)], DIVISIONS.y),
+        ...turned,
+        x: suggestAxis(columns.x, [0, ...pad(xs)], n.x),
+        y: suggestAxis(columns.y, [0, ...pad(ys)], n.y),
       };
 }
 
@@ -148,7 +187,7 @@ export function graphView(
   state: GraphState,
   data: readonly PlottedPoint[],
   columns: { x: string; y: string },
-  assist: boolean,
+  help: GraphHelp,
   /**
    * The graph is read where its line meets an axis (Ohm's law: E where I = 0), so even the worked
    * sheet at Auto starts both axes from zero, as the question asks. "both-axes": it is read where
@@ -160,41 +199,54 @@ export function graphView(
    * solid, θ against t), so the worked sheet fits the points and no line or triangle is drawn.
    */
   fromOrigin: boolean | "both-axes" | "y-axis" | "points" = false,
+  /** A sheet not yet marked starts on its side. */
+  landscape = false,
 ): GraphView {
+  const given = help !== "none";
   const fitted = referenceLine(data)?.line;
   const across = fromOrigin === "both-axes" && fitted ? lineAcrossAxes(fitted) : undefined;
   const back = fromOrigin === "y-axis" && fitted ? lineToYAxis(fitted) : undefined;
   const sheet =
     state.sheet ??
     startingSheet(
-      across && assist
+      across && given
         ? [...data, across.from, across.to]
-        : back && assist
+        : back && given
           ? [...data, back.from, back.to]
           : data,
       columns,
-      assist && (!fromOrigin || fromOrigin === "points"),
+      given && (!fromOrigin || fromOrigin === "points"),
+      landscape && help !== "draws",
     );
-  if (!assist)
+  // Read where it meets the V axis: the worked line is carried on to the axis, as on paper.
+  const best =
+    fromOrigin === "points"
+      ? undefined
+      : (across ?? back ?? (fitted && fromOrigin ? lineToXAxis(fitted) : fitted));
+  // Read at both axes, the graph's slope is not asked for, so no triangle is drawn for it.
+  const triangleOn = (line: DrawnLine | undefined) =>
+    line && data.length >= 2 && fromOrigin !== "both-axes" && fromOrigin !== "points"
+      ? suggestTriangle(sheet, line, data)
+      : undefined;
+  const worked = { line: best, triangle: triangleOn(state.line ?? best) };
+  const asked = {
+    sheet: given && !state.sheet,
+    plotted: state.byLab.plotted.length > 0,
+    line: state.byLab.line,
+    triangle: state.byLab.triangle,
+  };
+  if (help !== "draws")
     return {
       sheet,
       plotted: state.plotted,
       line: state.line,
       triangle: state.triangle,
-      drawn: { sheet: false, plotted: false, line: false, triangle: false },
+      drawn: asked,
+      worked,
     };
   const plotted = state.plotted.length ? state.plotted : [...data];
-  // Read where it meets the V axis: the worked line is carried on to the axis, as on paper.
-  const line =
-    fromOrigin === "points"
-      ? state.line
-      : (state.line ?? across ?? back ?? (fitted && fromOrigin ? lineToXAxis(fitted) : fitted));
-  // Read at both axes, the graph's slope is not asked for, so no triangle is drawn for it.
-  const triangle =
-    state.triangle ??
-    (line && data.length >= 2 && fromOrigin !== "both-axes" && fromOrigin !== "points"
-      ? suggestTriangle(sheet, line, data)
-      : undefined);
+  const line = state.line ?? best;
+  const triangle = state.triangle ?? triangleOn(line);
   return {
     sheet,
     plotted,
@@ -202,30 +254,73 @@ export function graphView(
     triangle,
     drawn: {
       sheet: !state.sheet,
-      plotted: !state.plotted.length && data.length > 0,
-      line: !state.line && line !== undefined,
-      triangle: !state.triangle && triangle !== undefined,
+      plotted: asked.plotted || (!state.plotted.length && data.length > 0),
+      line: asked.line || (!state.line && line !== undefined),
+      triangle: asked.triangle || (!state.triangle && triangle !== undefined),
     },
+    worked,
   };
 }
 
-export const VIEW = { x: -26, y: -10, w: 234, h: 276 };
-export const svgY = (mm: number) => SHEET.heightMm - mm;
+/** The drawing's margins round the paper, mm: room for the scales and the headings. */
+const MARGIN = { left: 26, top: 10, right: 8, bottom: 26 };
+/** The whole drawing in its own units, mm: the paper as it lies, with its margins. */
+export function graphBox(sheet: Pick<Sheet, "landscape">, margin = MARGIN) {
+  const { widthMm, heightMm } = sheetSize(sheet);
+  return {
+    x: -margin.left,
+    y: -margin.top,
+    w: widthMm + margin.left + margin.right,
+    h: heightMm + margin.top + margin.bottom,
+  };
+}
+/** A height up the paper, as the drawing measures it: down from the top. */
+export const svgY = (sheet: Pick<Sheet, "landscape">, mm: number) => sheetSize(sheet).heightMm - mm;
 export const fmt = (axis: Axis, v: number) => v.toFixed(decimalsForResolution(axis.per2cm));
 /** A value read off the sheet, to a small square: as the working in Analyse shows it. */
 export const read = (axis: Axis, v: number) => v.toFixed(readingDecimals(axis));
 
-function gridPath(step: number, skip: number | undefined) {
+function gridPath(size: { widthMm: number; heightMm: number }, step: number, skip?: number) {
   let d = "";
-  for (let x = 0; x <= SHEET.widthMm + 1e-9; x += step)
-    if (!skip || Math.round(x) % skip !== 0) d += `M${x} 0V${SHEET.heightMm}`;
-  for (let y = 0; y <= SHEET.heightMm + 1e-9; y += step)
-    if (!skip || Math.round(y) % skip !== 0) d += `M0 ${y}H${SHEET.widthMm}`;
+  for (let x = 0; x <= size.widthMm + 1e-9; x += step)
+    if (!skip || Math.round(x) % skip !== 0) d += `M${x} 0V${size.heightMm}`;
+  for (let y = 0; y <= size.heightMm + 1e-9; y += step)
+    if (!skip || Math.round(y) % skip !== 0) d += `M0 ${y}H${size.widthMm}`;
   return d;
 }
-const MINOR = gridPath(SHEET.squareMm, 10);
-const MEDIUM = gridPath(10, SHEET.divisionMm);
-const MAJOR = gridPath(SHEET.divisionMm, undefined);
+const ruling = (landscape: boolean) => {
+  const size = sheetSize({ landscape });
+  return {
+    minor: gridPath(size, SHEET.squareMm, 10),
+    medium: gridPath(size, 10, SHEET.divisionMm),
+    major: gridPath(size, SHEET.divisionMm),
+  };
+};
+const RULINGS = { upright: ruling(false), landscape: ruling(true) };
+
+/** The paper and its ruling: drawn again only when it is turned or changes colour. */
+const Ruling = memo(function Ruling({ landscape, mono }: { landscape: boolean; mono: boolean }) {
+  const { widthMm, heightMm } = sheetSize({ landscape });
+  const { minor, medium, major } = RULINGS[landscape ? "landscape" : "upright"];
+  const tone = (part: string) => `var(--pa-graph-${mono ? "mono-" : ""}${part})`;
+  return (
+    <>
+      <rect x={0} y={0} width={widthMm} height={heightMm} fill={tone("paper")} />
+      <path d={minor} stroke={tone("grid-minor")} strokeWidth={0.15} fill="none" />
+      <path d={medium} stroke={tone("grid-major")} strokeWidth={0.3} fill="none" />
+      <path d={major} stroke={tone("grid-major")} strokeWidth={0.55} fill="none" />
+      <rect
+        x={0}
+        y={0}
+        width={widthMm}
+        height={heightMm}
+        fill="none"
+        stroke={tone("frame")}
+        strokeWidth={0.6}
+      />
+    </>
+  );
+});
 
 /**
  * The sheet itself: ruling, scales, labels, the points, the line and the slope triangle. The Plot
@@ -260,51 +355,35 @@ export function GraphDrawing({
   const { sheet } = view;
   const tone = (part: string) => `var(--pa-graph-${mono ? "mono-" : ""}${part})`;
   const triangleC = view.triangle && { x: view.triangle.b.x, y: view.triangle.a.y };
+  const { widthMm, heightMm } = sheetSize(sheet);
+  const divisions = divisionsOf(sheet);
   const paperOf = (p: Point) => {
     const q = onPaper(sheet, p);
-    return { x: q.x, y: svgY(q.y) };
+    return { x: q.x, y: svgY(sheet, q.y) };
   };
   return (
     <>
-      <rect x={0} y={0} width={SHEET.widthMm} height={SHEET.heightMm} fill={tone("paper")} />
-      <path d={MINOR} stroke={tone("grid-minor")} strokeWidth={0.15} fill="none" />
-      <path d={MEDIUM} stroke={tone("grid-major")} strokeWidth={0.3} fill="none" />
-      <path d={MAJOR} stroke={tone("grid-major")} strokeWidth={0.55} fill="none" />
-      <rect
-        x={0}
-        y={0}
-        width={SHEET.widthMm}
-        height={SHEET.heightMm}
-        fill="none"
-        stroke={tone("frame")}
-        strokeWidth={0.6}
-      />
+      <Ruling landscape={sheet.landscape === true} mono={mono} />
 
       <g fontFamily="var(--font-mono)" fontSize={4.2} fill={tone("label")}>
-        {Array.from({ length: DIVISIONS.x + 1 }, (_, k) => (
-          <text key={`x${k}`} x={k * SHEET.divisionMm} y={SHEET.heightMm + 6} textAnchor="middle">
+        {Array.from({ length: divisions.x + 1 }, (_, k) => (
+          <text key={`x${k}`} x={k * SHEET.divisionMm} y={heightMm + 6} textAnchor="middle">
             {fmt(sheet.x, sheet.x.start + k * sheet.x.per2cm)}
           </text>
         ))}
-        {Array.from({ length: DIVISIONS.y + 1 }, (_, k) => (
-          <text key={`y${k}`} x={-2} y={svgY(k * SHEET.divisionMm) + 1.5} textAnchor="end">
+        {Array.from({ length: divisions.y + 1 }, (_, k) => (
+          <text key={`y${k}`} x={-2} y={svgY(sheet, k * SHEET.divisionMm) + 1.5} textAnchor="end">
             {fmt(sheet.y, sheet.y.start + k * sheet.y.per2cm)}
           </text>
         ))}
-        <text x={SHEET.widthMm / 2} y={SHEET.heightMm + 13} textAnchor="middle" fontSize={5}>
+        <text x={widthMm / 2} y={heightMm + 13} textAnchor="middle" fontSize={5}>
           {headings.x}
         </text>
         <text x={-24} y={-4} fontSize={5}>
           {headings.y}
         </text>
         {mark && (
-          <text
-            x={SHEET.widthMm}
-            y={SHEET.heightMm + 13}
-            textAnchor="end"
-            fontSize={3.6}
-            fill={tone("mark")}
-          >
+          <text x={widthMm} y={heightMm + 13} textAnchor="end" fontSize={3.6} fill={tone("mark")}>
             {t("lab.graph.mark")}
           </text>
         )}
@@ -423,5 +502,8 @@ export function GraphDrawing({
   );
 }
 
-/** The sheet's drawing area in its own units, mm with margins for the scales. */
-export const GRAPH_VIEWBOX = `${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`;
+/** The drawing's viewBox for a sheet as it lies. */
+export const graphViewBox = (sheet: Pick<Sheet, "landscape">, margin?: typeof MARGIN) => {
+  const v = graphBox(sheet, margin);
+  return `${v.x} ${v.y} ${v.w} ${v.h}`;
+};

@@ -1,31 +1,52 @@
 "use client";
 
 import {
-  DIVISIONS,
+  divisionsOf,
   fromMm,
   heading,
+  lineLean,
   mmFromLine,
   onLineAt,
   onPaper,
+  plotMiss,
   scalesAround,
   SHEET,
+  sheetSize,
   snapMm,
   suggestAxis,
+  suggestTriangle,
   worstLines,
   type Axis,
   type DesignColumn,
+  type DrawnLine,
   type Finding,
   type PlottedPoint,
   type Point,
 } from "@pa/analysis";
 import { type GraphCommand, type GraphState } from "@pa/engine";
 import { t, type MessageKey } from "@pa/i18n";
+import "@pa/i18n/desk";
 import { cn } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
-import { CheckIcon, EraserIcon, TriangleAlertIcon } from "@pa/ui/icons";
-import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import {
+  CheckIcon,
+  EraserIcon,
+  RotateCwSquareIcon,
+  SearchIcon,
+  TriangleAlertIcon,
+} from "@pa/ui/icons";
+import {
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react";
 
-import { fmt, GraphDrawing, read, svgY, VIEW, type GraphView } from "./graph-sheet";
+import { fmt, graphBox, GraphDrawing, read, svgY, type GraphView } from "./graph-sheet";
+import { InGuide } from "./guide-slot";
 
 const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
 /**
@@ -38,7 +59,49 @@ const unitOf = (h: string) => (splitAt(h) > 0 ? h.slice(splitAt(h) + 1) : "");
 
 type Tool = "plot" | "line" | "triangle";
 
-/** Step 7: the WAEC graph sheet, its scales, and the tools to plot, draw the line and the triangle. */
+/** Tighter round the paper than a printed graph, so its squares are as large as the stage allows. */
+const STAGE_MARGIN = { left: 24, top: 8, right: 6, bottom: 16 };
+/** The magnifier shows this much of the paper across, mm: one of its 2 cm squares. */
+const LOUPE_MM = 20;
+
+/** "2 small squares", as a student counts them. */
+const squares = (n: number) =>
+  n === 0.5 ? t("graph.miss.half") : n === 1 ? t("graph.miss.one") : t("graph.miss.many", { n });
+
+/** How far out a cross is: "2 small squares too far right and 1 small square too low". */
+function missInWords({ right, up }: { right: number; up: number }): string {
+  const across =
+    right && msg(`graph.miss.${right > 0 ? "right" : "left"}`, { n: squares(Math.abs(right)) });
+  const along = up && msg(`graph.miss.${up > 0 ? "high" : "low"}`, { n: squares(Math.abs(up)) });
+  return across && along ? t("graph.miss.and", { a: across, b: along }) : across || along || "";
+}
+
+/** How far an arrow key moves on the paper, mm: half a small square, or 1 cm with Shift. */
+function arrow(e: ReactKeyboardEvent): readonly [number, number] | undefined {
+  const step = e.shiftKey ? 10 : SHEET.squareMm / 2;
+  const moves: Record<string, readonly [number, number]> = {
+    ArrowLeft: [-step, 0],
+    ArrowRight: [step, 0],
+    ArrowUp: [0, step],
+    ArrowDown: [0, -step],
+  };
+  return moves[e.key];
+}
+
+const segment = (on: boolean) =>
+  cn(
+    "h-9 flex-1 px-2.5 text-sm font-medium",
+    on ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+  );
+const field = "h-9 border border-input bg-background px-2 text-sm text-foreground";
+
+/**
+ * Step 5, Plot (redesign board, ADR 0058): the WAEC graph sheet fills the stage and its tools are in
+ * the guide. The student always plots, whatever the help level. At Auto the lab takes them point by
+ * point, says how far out a cross is and which end of a line to move, and does not take a cross in
+ * the wrong place; at Check my work a cross stays where it was put, and is checked. "Draw it for me"
+ * is there for whoever is stuck, except in an exam.
+ */
 export function GraphPanel({
   state,
   view,
@@ -47,7 +110,9 @@ export function GraphPanel({
   numericColumns,
   flaggedRows,
   partFindings,
+  assist,
   showChecks,
+  canAsk,
   onRun,
   latest,
   below,
@@ -62,10 +127,16 @@ export function GraphPanel({
   flaggedRows: ReadonlySet<string>;
   /** The findings for each part of the graph, shown at Check my work. */
   partFindings: Record<"scale" | "points" | "line" | "triangle", Finding[]>;
+  /** Auto: the lab leads the student through the graph. */
+  assist: boolean;
+  /** Check my work: each part is checked once it is drawn. */
   showChecks: boolean;
+  /** Whether the lab may show where a point goes, or draw it (never in an exam). */
+  canAsk: boolean;
   onRun: (commands: GraphCommand[]) => Promise<void>;
   /** The graph including changes still being saved, so quick changes build on each other. */
   latest: () => GraphState;
+  /** The coach's cards, at the top of the guide's part. */
   below: ReactNode;
   /** The uncertainty layer's error bars by row, in the axes' units, drawn at true size. */
   bars?: ReadonlyMap<string, { dx: number; dy: number }> | undefined;
@@ -73,11 +144,18 @@ export function GraphPanel({
   worstLinesOffered?: boolean;
 }) {
   const [showWorst, setShowWorst] = useState(false);
-  const [tool, setTool] = useState<Tool>("plot");
+  const [chosen, setChosen] = useState<Tool>();
   const [target, setTarget] = useState<string>();
   const [pending, setPending] = useState<Point>();
-  const [cursor, setCursor] = useState({ x: 100, y: 120 });
+  const [cursor, setCursor] = useState({ x: 100, y: 100 });
   const [showCursor, setShowCursor] = useState(false);
+  const [magnify, setMagnify] = useState(true);
+  const [guided, setGuided] = useState(false);
+  const [said, setSaid] = useState<{ text: string; kind: "ok" | "no" }>();
+  /** Tries at the point being plotted: at the second miss the guide lines come by themselves. */
+  const [misses, setMisses] = useState(0);
+  /** The line as an end of it is dragged, before it is let go. */
+  const [dragged, setDragged] = useState<DrawnLine>();
   const [mono, setMono] = useState(() => {
     try {
       return window.localStorage.getItem("pa:graph-colours") === "mono";
@@ -85,9 +163,17 @@ export function GraphPanel({
       return false;
     }
   });
+  const ink = useId();
+  const stage = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
+  const [loupeAt, setLoupeAt] = useState<{ left: number; top: number }>();
   const { sheet } = view;
+  const { widthMm, heightMm } = sheetSize(sheet);
+  const box = graphBox(sheet, STAGE_MARGIN);
+  const curve = view.worked.line === undefined && data.length >= 2;
+  const needsTriangle = view.worked.triangle !== undefined;
   const tone = (part: string) => `var(--pa-graph-${mono ? "mono-" : ""}${part})`;
+  const checks = assist || showChecks;
 
   const chooseMono = (next: boolean) => {
     setMono(next);
@@ -98,82 +184,259 @@ export function GraphPanel({
     }
   };
 
-  const nextRow =
-    data.find((d) => d.row === target && !state.plotted.some((p) => p.row === d.row)) ??
-    data.find((d) => !state.plotted.some((p) => p.row === d.row));
+  const left = data.filter((d) => !view.plotted.some((p) => p.row === d.row));
+  const nextRow = left.find((d) => d.row === target) ?? left[0];
+  // The tool follows the work: the points, then the line, then the triangle. A student who picks
+  // one themselves keeps it until they have used it.
+  const tool: Tool =
+    chosen ??
+    (nextRow || curve
+      ? "plot"
+      : !view.line || assist || !needsTriangle || view.triangle
+        ? "line"
+        : "triangle");
+  const line = dragged ?? view.line;
+  const lean = view.line && checks && !nextRow ? lineLean(sheet, data, view.line) : undefined;
+
   const value = (mm: Point): Point => ({
     x: Number(fromMm(sheet.x, mm.x).toPrecision(6)),
     y: Number(fromMm(sheet.y, mm.y).toPrecision(6)),
   });
   // The student's own axes are saved the first time they mark the sheet.
   const withAxes = (commands: GraphCommand[]): GraphCommand[] =>
-    state.sheet ? commands : [{ type: "set-axes", sheet }, ...commands];
+    latest().sheet ? commands : [{ type: "set-axes", sheet }, ...commands];
+  /** A level line through the middle of the crosses: where to start turning it from. */
+  const firstLine = (): DrawnLine => {
+    const mm = data.map((d) => onPaper(sheet, d));
+    const y = snapMm(mm.reduce((sum, p) => sum + p.y, 0) / mm.length);
+    const xs = mm.map((p) => p.x);
+    const clamp = (x: number) => Math.min(widthMm, Math.max(0, snapMm(x)));
+    return {
+      from: value({ x: clamp(Math.min(...xs) - 5), y }),
+      to: value({ x: clamp(Math.max(...xs) + 5), y }),
+    };
+  };
+  /** Draw a line, and at Auto the triangle on it once it is the right one. */
+  const drawLine = (next: DrawnLine): GraphCommand[] => [
+    { type: "draw-line", line: next },
+    ...(latest().triangle ? [{ type: "erase-triangle" } as const] : []),
+    ...(assist && needsTriangle && !lineLean(sheet, data, next)
+      ? [
+          {
+            type: "draw-triangle",
+            triangle: suggestTriangle(sheet, next, data),
+            byLab: true,
+          } as const,
+        ]
+      : []),
+  ];
 
+  const settled = () => {
+    setTarget(undefined);
+    setMisses(0);
+    setGuided(false);
+    setChosen(undefined);
+  };
   const pick = (mm: Point) => {
     const at = value(mm);
     if (tool === "plot") {
       if (!nextRow) return;
-      void onRun(withAxes([{ type: "plot", point: { row: nextRow.row, ...at } }]));
-      setTarget(undefined);
+      const miss = checks ? plotMiss(sheet, at, nextRow) : undefined;
+      if (miss) setSaid({ text: t("graph.miss", { how: missInWords(miss) }), kind: "no" });
+      if (miss && assist) {
+        setMisses(misses + 1);
+        if (misses >= 1) setGuided(true);
+        return;
+      }
+      const last = left.length === 1;
+      if (!miss)
+        setSaid(
+          checks
+            ? {
+                text: last ? t("graph.allRight", { n: data.length }) : t("graph.right"),
+                kind: "ok",
+              }
+            : undefined,
+        );
+      void onRun(
+        withAxes([
+          { type: "plot", point: { row: nextRow.row, ...at } },
+          // Led by the lab, the line is laid across the crosses, level: the student turns it.
+          ...(last && assist && !curve && !latest().line ? drawLine(firstLine()) : []),
+        ]),
+      );
+      settled();
     } else if (tool === "line") {
       if (!pending) setPending(at);
       else if (at.x !== pending.x) {
-        void onRun(withAxes([{ type: "draw-line", line: { from: pending, to: at } }]));
+        void onRun(withAxes(drawLine({ from: pending, to: at })));
         setPending(undefined);
+        setChosen(undefined);
+        setSaid(undefined);
       }
     } else {
       // A corner picked close to the line goes on it, as a student's pencil would.
-      const line = view.line;
-      const onIt = line && mmFromLine(sheet, at, line) <= 2 ? onLineAt(line, at.x) : at;
+      const onIt =
+        view.line && mmFromLine(sheet, at, view.line) <= 2 ? onLineAt(view.line, at.x) : at;
       if (!pending) setPending(onIt);
       else if (onIt.x !== pending.x) {
         void onRun(withAxes([{ type: "draw-triangle", triangle: { a: pending, b: onIt } }]));
         setPending(undefined);
+        setChosen(undefined);
       }
     }
   };
+  // Led by the lab, the line is turned by its ends, not drawn again by two presses.
+  const picks = tool === "plot" ? nextRow !== undefined : !(assist && view.line);
 
-  const toMmPoint = (clientX: number, clientY: number): Point | undefined => {
-    const box = svg.current?.getBoundingClientRect();
-    if (!box) return undefined;
-    const x = VIEW.x + ((clientX - box.left) / box.width) * VIEW.w;
-    const y = SHEET.heightMm - (VIEW.y + ((clientY - box.top) / box.height) * VIEW.h);
-    // A click just over the edge (a point on the axis itself) still counts, at the edge.
+  const toMm = (clientX: number, clientY: number): Point | undefined => {
+    const r = svg.current?.getBoundingClientRect();
+    if (!r?.width) return undefined;
+    const x = box.x + ((clientX - r.left) / r.width) * box.w;
+    const y = heightMm - (box.y + ((clientY - r.top) / r.height) * box.h);
+    // A press just over the edge (a point on the axis itself) still counts, at the edge.
     const edge = 2;
-    if (x < -edge || x > SHEET.widthMm + edge || y < -edge || y > SHEET.heightMm + edge)
-      return undefined;
+    if (x < -edge || x > widthMm + edge || y < -edge || y > heightMm + edge) return undefined;
     const clamp = (v: number, max: number) => Math.min(max, Math.max(0, snapMm(v)));
-    return { x: clamp(x, SHEET.widthMm), y: clamp(y, SHEET.heightMm) };
+    return { x: clamp(x, widthMm), y: clamp(y, heightMm) };
+  };
+  /** Put the cross somewhere, with the magnifier beside it and never over it. */
+  const aim = (mm: Point) => {
+    setCursor(mm);
+    setShowCursor(true);
+    const r = svg.current?.getBoundingClientRect();
+    const s = stage.current?.getBoundingClientRect();
+    if (!r?.width || !s) return;
+    const size = s.width < 640 ? 140 : 210;
+    const x = r.left - s.left + ((mm.x - box.x) / box.w) * r.width;
+    const y = r.top - s.top + ((heightMm - mm.y - box.y) / box.h) * r.height;
+    setLoupeAt({
+      left: x + 24 + size > s.width ? Math.max(4, x - size - 24) : x + 24,
+      top: Math.max(4, y - size - 16),
+    });
+  };
+
+  // A mouse puts the cross down where it is pressed. A finger covers the paper, so on a touch screen
+  // it goes down when the finger lifts, and the magnifier shows where that is.
+  const pressed = useRef(false);
+  const onDown = (e: ReactPointerEvent<SVGSVGElement>) => {
+    if (e.button !== 0) return;
+    const mm = toMm(e.clientX, e.clientY);
+    if (!mm) return;
+    pressed.current = true;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    if (picks) aim(mm);
+  };
+  const onUp = (e: ReactPointerEvent<SVGSVGElement>) => {
+    if (!pressed.current) return;
+    pressed.current = false;
+    const mm = toMm(e.clientX, e.clientY);
+    if (e.pointerType !== "mouse") setShowCursor(false);
+    if (mm && picks) pick(mm);
+  };
+
+  /** Move one end of the line while it is held, then keep it when it is let go. */
+  const holdEnd = (which: "from" | "to") => (e: ReactPointerEvent<SVGGElement>) => {
+    if (!line || e.button !== 0) return;
+    e.stopPropagation();
+    const grip = e.currentTarget;
+    grip.setPointerCapture(e.pointerId);
+    let next = line;
+    const move = (ev: PointerEvent) => {
+      const mm = toMm(ev.clientX, ev.clientY);
+      if (!mm) return;
+      const at = value(mm);
+      if (at.x === line[which === "from" ? "to" : "from"].x) return;
+      next = { ...line, [which]: at };
+      setDragged(next);
+      aim(mm);
+    };
+    const up = () => {
+      grip.removeEventListener("pointermove", move);
+      grip.removeEventListener("pointerup", up);
+      grip.removeEventListener("pointercancel", up);
+      setShowCursor(false);
+      setDragged(undefined);
+      if (next !== line) void onRun(withAxes(drawLine(next)));
+      setSaid(undefined);
+    };
+    grip.addEventListener("pointermove", move);
+    grip.addEventListener("pointerup", up);
+    grip.addEventListener("pointercancel", up);
+  };
+  const nudge = (which: "from" | "to") => (e: ReactKeyboardEvent) => {
+    const by = arrow(e);
+    const now = latest().line ?? view.line;
+    if (!by || !now) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const mm = onPaper(sheet, now[which]);
+    const at = value({
+      x: Math.min(widthMm, Math.max(0, snapMm(mm.x + by[0]))),
+      y: Math.min(heightMm, Math.max(0, snapMm(mm.y + by[1]))),
+    });
+    if (at.x === now[which === "from" ? "to" : "from"].x) return;
+    setSaid(undefined);
+    void onRun(withAxes(drawLine({ ...now, [which]: at })));
   };
 
   const onKey = (e: ReactKeyboardEvent) => {
-    const step = e.shiftKey ? 10 : SHEET.squareMm / 2;
-    const move = {
-      ArrowLeft: [-step, 0],
-      ArrowRight: [step, 0],
-      ArrowUp: [0, step],
-      ArrowDown: [0, -step],
-    }[e.key];
-    if (move) {
+    const by = arrow(e);
+    if (by) {
       e.preventDefault();
-      setShowCursor(true);
-      setCursor((c) => ({
-        x: Math.min(SHEET.widthMm, Math.max(0, c.x + move[0]!)),
-        y: Math.min(SHEET.heightMm, Math.max(0, c.y + move[1]!)),
-      }));
+      aim({
+        x: Math.min(widthMm, Math.max(0, cursor.x + by[0])),
+        y: Math.min(heightMm, Math.max(0, cursor.y + by[1])),
+      });
     } else if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      pick(cursor);
+      if (picks) pick(cursor);
     } else if (e.key === "Escape") setPending(undefined);
   };
 
   const rubOut = () => {
     setPending(undefined);
-    if (tool === "plot") {
-      const last = target ?? state.plotted.at(-1)?.row;
-      if (last) void onRun([{ type: "unplot", row: last }]);
-    } else if (tool === "line") void onRun([{ type: "erase-line" }]);
-    else void onRun([{ type: "erase-triangle" }]);
+    setSaid(undefined);
+    // What was drawn last goes first: the triangle, the line, then the crosses one by one. A tool
+    // the student picked rubs out its own marks.
+    const what: Tool =
+      chosen ?? (view.triangle && !assist ? "triangle" : view.line ? "line" : "plot");
+    if (what === "triangle" && state.triangle) void onRun([{ type: "erase-triangle" }]);
+    else if (what === "line" && state.line) void onRun([{ type: "erase-line" }]);
+    else {
+      const row = state.plotted.some((p) => p.row === target) ? target : state.plotted.at(-1)?.row;
+      if (row) void onRun([{ type: "unplot", row }]);
+    }
+    setTarget(undefined);
+  };
+
+  /** Finish what is left, correctly, and mark it as the lab's. */
+  const forMe = () => {
+    const points = data.filter((d) => {
+      const p = view.plotted.find((x) => x.row === d.row);
+      return !p || plotMiss(sheet, p, d) !== undefined;
+    });
+    const best = view.worked.line;
+    const redraw = best && (!view.line || lineLean(sheet, data, view.line) !== undefined);
+    const on = redraw ? best : view.line;
+    void onRun(
+      withAxes([
+        ...points.map((point) => ({ type: "plot", point, byLab: true }) as const),
+        ...(redraw ? [{ type: "draw-line", line: best, byLab: true } as const] : []),
+        ...(on && needsTriangle && (redraw || !view.triangle)
+          ? [
+              {
+                type: "draw-triangle",
+                triangle: suggestTriangle(sheet, on, data),
+                byLab: true,
+              } as const,
+            ]
+          : []),
+      ]),
+    );
+    setPending(undefined);
+    setSaid(undefined);
+    settled();
   };
 
   const setAxis = (which: "x" | "y", change: (prev: Axis) => Axis) => {
@@ -193,39 +456,72 @@ export function GraphPanel({
       { type: "set-axes", sheet: next },
     ]);
   };
+  /** Turned, the paper has other numbers of divisions, so each axis takes the scale that fits. */
+  const turn = () => {
+    const landscape = !sheet.landscape;
+    const n = divisionsOf({ landscape });
+    const fit = (which: "x" | "y") => {
+      const ends = view.worked.line
+        ? [view.worked.line.from[which], view.worked.line.to[which]]
+        : [];
+      const zero = sheet[which].start <= 0 ? [0] : [];
+      return suggestAxis(
+        sheet[which].column,
+        [...data.map((p) => p[which]), ...ends, ...zero],
+        n[which],
+      );
+    };
+    void onRun([
+      {
+        type: "set-axes",
+        sheet: { x: fit("x"), y: fit("y"), ...(landscape ? { landscape } : {}) },
+      },
+    ]);
+  };
 
-  const status =
-    tool === "plot"
-      ? nextRow
-        ? t("lab.graph.next", {
-            row: data.findIndex((d) => d.row === nextRow.row) + 1,
-            x: read(sheet.x, nextRow.x),
-            y: read(sheet.y, nextRow.y),
-          })
-        : data.length
-          ? t("lab.graph.allPlotted")
-          : t("lab.graph.noPoints")
-      : tool === "line"
-        ? pending
-          ? t("lab.graph.lineStarted")
-          : t("lab.graph.lineHow")
-        : pending
-          ? t("lab.graph.triangleStarted")
-          : t("lab.graph.triangleHow");
+  const quantity = (axis: "x" | "y", v: number) =>
+    `${symbolOf(headings[axis])} = ${read(sheet[axis], v)} ${unitOf(headings[axis])}`.trim();
+  const square = (axis: "x" | "y") =>
+    `${Number((sheet[axis].per2cm / 10).toPrecision(6))} ${unitOf(headings[axis])}`.trim();
 
+  // The one thing to do now.
+  const task = !data.length
+    ? t("lab.graph.noPoints")
+    : tool === "plot" && nextRow
+      ? t("graph.task.point", {
+          n: data.findIndex((d) => d.row === nextRow.row) + 1,
+          of: data.length,
+          x: quantity("x", nextRow.x),
+          y: quantity("y", nextRow.y),
+        })
+      : curve
+        ? t("graph.task.curve")
+        : tool === "triangle"
+          ? t(pending ? "lab.graph.triangleStarted" : "lab.graph.triangleHow")
+          : !view.line || pending
+            ? t(pending ? "lab.graph.lineStarted" : "lab.graph.lineHow")
+            : checks && !lean
+              ? `${t("graph.task.good")} ${view.triangle ? t("graph.task.triangle") : ""}`.trim()
+              : t("graph.task.line");
+  const good =
+    checks && !nextRow && data.length > 0 && !pending && (curve || (!!view.line && !lean));
+  // What the lab says about the last cross, then which end of the line to move.
+  const notes = [
+    ...(said ? [said] : []),
+    ...(lean && !dragged && tool === "line" && !pending
+      ? [{ text: msg(`graph.lean.${lean.end}.${lean.too}`), kind: "no" as const }]
+      : []),
+  ];
   const cursorValue = value(cursor);
-  const segment = (on: boolean) =>
-    cn(
-      "h-9 px-3 text-sm font-medium",
-      on ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
-    );
-  const field = "h-9 border border-input bg-background px-2 text-sm text-foreground";
 
   const axisForm = (which: "x" | "y") => {
     const axis = sheet[which];
     const values = data.map((p) => p[which]);
     const lo = values.length ? Math.min(...values) : 0;
-    const scales = scalesAround((Math.max(...values, lo + 1) - lo) / DIVISIONS[which] || 1, 9);
+    const scales = scalesAround(
+      (Math.max(...values, lo + 1) - lo) / divisionsOf(sheet)[which] || 1,
+      9,
+    );
     const base = Math.floor(lo / axis.per2cm + 1e-9);
     // Round before removing repeats: (base - k) × 0.2 can land a hair away from 0.6, and two
     // options with the same value would share a React key.
@@ -253,7 +549,7 @@ export function GraphPanel({
             onChange={(e) => {
               const column = e.target.value;
               const pts = data.length ? data.map((p) => p[which]) : [0, 1];
-              setAxis(which, () => suggestAxis(column, [0, ...pts], DIVISIONS[which]));
+              setAxis(which, () => suggestAxis(column, [0, ...pts], divisionsOf(sheet)[which]));
             }}
           >
             {numericColumns.map((c) => (
@@ -319,230 +615,326 @@ export function GraphPanel({
       ? worstLines(barred)
       : undefined;
 
-  const triangleC = view.triangle && { x: view.triangle.b.x, y: view.triangle.a.y };
   const paperOf = (p: Point) => {
     const q = onPaper(sheet, p);
-    return { x: q.x, y: svgY(q.y) };
+    return { x: q.x, y: svgY(sheet, q.y) };
   };
+  const guideTo = guided && canAsk && tool === "plot" && nextRow ? paperOf(nextRow) : undefined;
+  const shownView = dragged ? { ...view, line: dragged, triangle: undefined } : view;
+  // The line carried on past its ends, faintly, across the whole sheet: where it meets the axes.
+  const across = line && {
+    a: paperOf(onLineAt(line, fromMm(sheet.x, 0))),
+    b: paperOf(onLineAt(line, fromMm(sheet.x, widthMm))),
+  };
+  const grips = tool === "line" && line && !pending;
+  const loupe = magnify && showCursor && (picks || dragged) ? loupeAt : undefined;
+  const cross = { x: cursor.x, y: svgY(sheet, cursor.y) };
 
   return (
-    <section aria-label={t("lab.graph.label")} className="flex w-full min-w-0 flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2 border border-border bg-surface p-3">
-        <div
-          role="group"
-          aria-label={t("lab.graph.tools")}
-          className="inline-flex border border-border"
+    <section
+      aria-label={t("lab.graph.label")}
+      data-graph-stage={sheet.landscape ? "landscape" : "upright"}
+      className="flex min-h-0 w-full min-w-0 flex-1 flex-col"
+    >
+      <div
+        ref={stage}
+        className="relative flex min-h-0 flex-1 items-center justify-center md:[container-type:size]"
+        style={{ background: tone("paper"), color: tone("label") }}
+      >
+        <svg
+          ref={svg}
+          viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`}
+          role="application"
+          tabIndex={0}
+          aria-label={t("lab.graph.sheetLabel", {
+            plotted: view.plotted.length,
+            total: data.length,
+          })}
+          aria-describedby="graph-status"
+          className={cn(
+            "block h-auto w-full touch-none select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring md:w-[min(100cqw,calc(100cqh*var(--paper-shape)))]",
+            picks ? "cursor-crosshair" : "cursor-default",
+          )}
+          style={{ "--paper-shape": box.w / box.h } as CSSProperties}
+          onKeyDown={onKey}
+          onFocus={(e) => e.target === svg.current && picks && aim(cursor)}
+          onBlur={() => setShowCursor(false)}
+          onPointerDown={onDown}
+          onPointerUp={onUp}
+          onPointerCancel={() => (pressed.current = false)}
+          onPointerMove={(e) => {
+            const mm = dragged ? undefined : toMm(e.clientX, e.clientY);
+            if (mm && picks && (e.pointerType === "mouse" || pressed.current)) aim(mm);
+          }}
+          onPointerLeave={() => {
+            if (!pressed.current) setShowCursor(document.activeElement === svg.current && picks);
+          }}
         >
-          {(["plot", "line", "triangle"] as const).map((k, i) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={tool === k}
-              className={cn(segment(tool === k), i > 0 && "border-l border-border")}
-              onClick={() => {
-                setTool(k);
-                setPending(undefined);
-              }}
-            >
-              {msg(`lab.graph.tool.${k}`)}
-            </button>
-          ))}
-        </div>
-        <Button variant="outline" onClick={rubOut}>
-          <EraserIcon aria-hidden />
-          {t("lab.graph.rubOut")}
-        </Button>
-        <span className="flex-1" />
-        <span className="text-sm text-muted-foreground">{t("lab.graph.colours")}</span>
-        <div
-          role="group"
-          aria-label={t("lab.graph.colours")}
-          className="inline-flex border border-border"
-        >
-          <button
-            type="button"
-            aria-pressed={!mono}
-            className={segment(!mono)}
-            onClick={() => chooseMono(false)}
-          >
-            {t("lab.graph.colour")}
-          </button>
-          <button
-            type="button"
-            aria-pressed={mono}
-            className={cn(segment(mono), "border-l border-border")}
-            onClick={() => chooseMono(true)}
-          >
-            {t("lab.graph.mono")}
-          </button>
-        </div>
-      </div>
-      {bars && worstLinesOffered && (
-        <label className="flex items-center gap-2 text-sm text-soft">
-          <input
-            type="checkbox"
-            className="size-4"
-            checked={showWorst}
-            onChange={(e) => setShowWorst(e.target.checked)}
-          />
-          {t("lab.graph.worstLines")}
-        </label>
-      )}
-
-      <div className="flex flex-wrap items-start gap-4">
-        <figure
-          className="flex w-full max-w-[min(520px,calc((100dvh-330px)*0.85))] min-w-72 flex-col gap-2 p-4 pb-3"
-          style={{ background: tone("paper"), color: tone("label") }}
-        >
-          <figcaption className="flex flex-wrap justify-between gap-2 text-[13px]">
-            <span className="font-semibold">
-              {t("lab.graph.title", { x: symbolOf(headings.x), y: symbolOf(headings.y) })}
-            </span>
-            <span className="font-mono">
-              {t("lab.graph.scale", {
-                x: `${sheet.x.per2cm} ${unitOf(headings.x)}`.trim(),
-                xs: symbolOf(headings.x),
-                y: `${sheet.y.per2cm} ${unitOf(headings.y)}`.trim(),
-                ys: symbolOf(headings.y),
-              })}
-            </span>
-          </figcaption>
-          <svg
-            ref={svg}
-            viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
-            role="application"
-            tabIndex={0}
-            aria-label={t("lab.graph.sheetLabel", {
-              plotted: view.plotted.length,
-              total: data.length,
-            })}
-            aria-describedby="graph-status"
-            className="block h-auto w-full cursor-crosshair touch-none focus-visible:outline-2 focus-visible:outline-ring"
-            onKeyDown={onKey}
-            onFocus={() => setShowCursor(true)}
-            onBlur={() => setShowCursor(false)}
-            onPointerMove={(e) => {
-              const mm = toMmPoint(e.clientX, e.clientY);
-              if (mm) {
-                setCursor(mm);
-                setShowCursor(true);
-              }
-            }}
-            onPointerLeave={() => setShowCursor(document.activeElement === svg.current)}
-            onClick={(e) => {
-              const mm = toMmPoint(e.clientX, e.clientY);
-              if (mm) {
-                setCursor(mm);
-                pick(mm);
-              }
-            }}
-          >
+          <clipPath id={`${ink}-paper`}>
+            <rect x={0} y={0} width={widthMm} height={heightMm} />
+          </clipPath>
+          <g id={ink}>
             <GraphDrawing
-              view={view}
+              view={shownView}
               headings={headings}
               mono={mono}
               flaggedRows={flaggedRows}
               {...(bars ? { bars } : {})}
               {...(worst ? { worst } : {})}
             />
-            {pending && (
-              <circle
-                {...(() => {
-                  const q = paperOf(pending);
-                  return { cx: q.x, cy: q.y };
-                })()}
-                r={1.2}
-                fill={tone("fit")}
+            {across && (
+              <line
+                x1={across.a.x}
+                y1={across.a.y}
+                x2={across.b.x}
+                y2={across.b.y}
+                clipPath={`url(#${ink}-paper)`}
+                stroke={tone("fit")}
+                strokeWidth={0.4}
+                strokeOpacity={0.45}
+                data-graph="carried-on"
               />
             )}
-            {showCursor && (
-              <g stroke={tone("frame")} strokeWidth={0.25} pointerEvents="none" data-graph="cursor">
-                <line x1={cursor.x} y1={0} x2={cursor.x} y2={SHEET.heightMm} />
-                <line x1={0} y1={svgY(cursor.y)} x2={SHEET.widthMm} y2={svgY(cursor.y)} />
+            {pending && (
+              <circle cx={paperOf(pending).x} cy={paperOf(pending).y} r={1.2} fill={tone("fit")} />
+            )}
+            {guideTo && (
+              <g data-graph="guide" fill="none" stroke={tone("triangle")} strokeWidth={0.7}>
+                <path d={`M${guideTo.x} ${heightMm}V${guideTo.y}H0`} strokeDasharray="2.5 1.8" />
+                <circle data-graph="target" cx={guideTo.x} cy={guideTo.y} r={3} />
               </g>
             )}
+          </g>
+          {showCursor && picks && (
+            <g stroke={tone("frame")} strokeWidth={0.25} pointerEvents="none" data-graph="cursor">
+              <line x1={cross.x} y1={0} x2={cross.x} y2={heightMm} />
+              <line x1={0} y1={cross.y} x2={widthMm} y2={cross.y} />
+            </g>
+          )}
+          {grips &&
+            (["from", "to"] as const).map((which) => {
+              const end = line[which];
+              const q = paperOf(end);
+              const isLeft = end.x <= line[which === "from" ? "to" : "from"].x;
+              return (
+                <g
+                  key={which}
+                  role="slider"
+                  tabIndex={0}
+                  data-line-end={isLeft ? "left" : "right"}
+                  aria-label={t(isLeft ? "graph.end.left" : "graph.end.right")}
+                  aria-orientation="vertical"
+                  aria-valuenow={Number(end.y.toPrecision(6))}
+                  aria-valuetext={t("graph.end.at", {
+                    x: quantity("x", end.x),
+                    y: quantity("y", end.y),
+                  })}
+                  className="cursor-move focus-visible:outline-2 focus-visible:outline-ring"
+                  onPointerDown={holdEnd(which)}
+                  onKeyDown={nudge(which)}
+                >
+                  <circle cx={q.x} cy={q.y} r={7} fill="transparent" />
+                  <circle
+                    cx={q.x}
+                    cy={q.y}
+                    r={3.4}
+                    fill={tone("fit")}
+                    fillOpacity={0.25}
+                    stroke={tone("fit")}
+                    strokeWidth={0.7}
+                  />
+                </g>
+              );
+            })}
+        </svg>
+        {loupe && (
+          // The paper round the cross, enlarged: the same drawing, so it can never differ.
+          <svg
+            aria-hidden
+            data-loupe
+            viewBox={`${cross.x - LOUPE_MM / 2} ${cross.y - LOUPE_MM / 2} ${LOUPE_MM} ${LOUPE_MM}`}
+            className="pointer-events-none absolute z-10 size-[140px] overflow-hidden rounded-full border-2 shadow-xl md:size-[210px]"
+            style={{ ...loupe, background: tone("paper"), borderColor: tone("label") }}
+          >
+            <use href={`#${ink}`} />
+            <path
+              d={`M${cross.x - LOUPE_MM / 2} ${cross.y}h${LOUPE_MM}M${cross.x} ${cross.y - LOUPE_MM / 2}v${LOUPE_MM}`}
+              stroke={tone("fit")}
+              strokeWidth={0.12}
+            />
           </svg>
-        </figure>
+        )}
+      </div>
 
-        <div className="flex min-w-64 flex-1 flex-col gap-4 border border-border bg-surface p-4">
-          <p id="graph-status" role="status" className="text-sm">
-            {status}
-          </p>
-          <p className="sr-only" aria-live="polite">
-            {showCursor
-              ? t("lab.graph.cross", {
-                  x: `${symbolOf(headings.x)} = ${fmt(sheet.x, cursorValue.x)}`,
-                  y: `${symbolOf(headings.y)} = ${fmt(sheet.y, cursorValue.y)}`,
-                })
-              : ""}
-          </p>
-          <div className="flex flex-col gap-3">
-            <h3 className="text-sm font-semibold">{t("lab.graph.axes")}</h3>
-            {axisForm("x")}
-            {axisForm("y")}
-            {view.drawn.sheet && (
-              <span className="text-xs text-muted-foreground">{t("lab.graph.drawnForYou")}</span>
-            )}
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <h3 className="text-sm font-semibold">{t("lab.graph.points")}</h3>
-            {data.length === 0 && <p className="text-sm text-soft">{t("lab.graph.noPoints")}</p>}
-            <ul className="flex flex-col gap-1 font-mono text-sm">
+      <InGuide>
+        {below}
+        <p
+          id="graph-status"
+          role="status"
+          data-graph-task={good ? "done" : tool}
+          className={cn(
+            "m-0 border px-3.5 py-2.5 text-sm",
+            good
+              ? "border-ok"
+              : assist
+                ? "border-primary bg-accent-wash"
+                : "border-border bg-background",
+          )}
+        >
+          {notes.map(({ text, kind }) => (
+            <span
+              key={text}
+              data-graph-note={kind}
+              className={cn("mb-1 block font-semibold", kind === "ok" ? "text-ok" : "text-warn")}
+            >
+              {text}
+            </span>
+          ))}
+          {task}
+        </p>
+        <p className="sr-only" aria-live="polite">
+          {showCursor
+            ? t("lab.graph.cross", {
+                x: `${symbolOf(headings.x)} = ${fmt(sheet.x, cursorValue.x)}`,
+                y: `${symbolOf(headings.y)} = ${fmt(sheet.y, cursorValue.y)}`,
+              })
+            : ""}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {canAsk && nextRow && tool === "plot" && (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setGuided(!guided);
+                // On a phone the paper is above the guide, and may be out of sight.
+                if (!guided) stage.current?.scrollIntoView({ block: "nearest" });
+              }}
+            >
+              {t(guided ? "graph.hide" : "graph.show")}
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            disabled={!state.plotted.length && !state.line && !state.triangle}
+            onClick={rubOut}
+          >
+            <EraserIcon aria-hidden />
+            {t("lab.graph.rubOut")}
+          </Button>
+          {canAsk && data.length > 0 && !good && (
+            <Button variant="outline" onClick={forMe}>
+              {t("graph.forMe")}
+            </Button>
+          )}
+        </div>
+        {(view.drawn.plotted || view.drawn.line) && (
+          <p className="text-sm text-soft">{t("graph.byLab")}</p>
+        )}
+
+        {data.length > 0 && (
+          <table aria-label={t("lab.graph.points")} className="w-full border-collapse text-sm">
+            <thead>
+              <tr className="text-left font-mono text-muted-foreground">
+                <th scope="col" className="border-b border-border py-1.5 pl-2 font-medium">
+                  {headings.x}
+                </th>
+                <th scope="col" className="border-b border-border py-1.5 font-medium">
+                  {headings.y}
+                </th>
+                <th scope="col" className="border-b border-border">
+                  <span className="sr-only">{t("lab.graph.plotted")}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="font-mono tabular-nums">
               {data.map((d, i) => {
-                const done = state.plotted.some((p) => p.row === d.row) || view.drawn.plotted;
+                const done = view.plotted.some((p) => p.row === d.row);
+                const now = tool === "plot" && nextRow?.row === d.row;
                 return (
-                  <li key={d.row}>
-                    <button
-                      type="button"
-                      aria-pressed={nextRow?.row === d.row && tool === "plot"}
-                      className={cn(
-                        "flex min-h-9 w-full items-center gap-2 px-2 text-left hover:bg-raised",
-                        nextRow?.row === d.row && tool === "plot" && "bg-raised",
+                  <tr
+                    key={d.row}
+                    data-point={i + 1}
+                    className={cn("border-b border-border", now && "bg-raised")}
+                  >
+                    <td className="p-0">
+                      <button
+                        type="button"
+                        aria-pressed={now}
+                        disabled={done}
+                        aria-label={t("lab.graph.point", {
+                          row: i + 1,
+                          x: read(sheet.x, d.x),
+                          y: read(sheet.y, d.y),
+                        })}
+                        className="flex min-h-9 w-full items-center pl-2 text-left focus-visible:outline-2 focus-visible:outline-ring"
+                        onClick={() => {
+                          setChosen("plot");
+                          setTarget(d.row);
+                          setMisses(0);
+                          setSaid(undefined);
+                        }}
+                      >
+                        {read(sheet.x, d.x)}
+                      </button>
+                    </td>
+                    <td>{read(sheet.y, d.y)}</td>
+                    <td className="pr-2 text-right font-sans text-xs">
+                      {flaggedRows.has(d.row) ? (
+                        <TriangleAlertIcon className="ml-auto size-3.5 text-warn" aria-hidden />
+                      ) : (
+                        done && <span className="text-ok">{t("lab.graph.plotted")}</span>
                       )}
-                      onClick={() => {
-                        setTool("plot");
-                        setTarget(d.row);
-                      }}
-                    >
-                      {t("lab.graph.point", {
-                        row: i + 1,
-                        x: read(sheet.x, d.x),
-                        y: read(sheet.y, d.y),
-                      })}
-                      {done && (
-                        <CheckIcon
-                          className="size-3.5 text-ok"
-                          aria-label={t("lab.graph.plotted")}
-                        />
-                      )}
-                      {flaggedRows.has(d.row) && (
-                        <TriangleAlertIcon className="size-3.5 text-warn" aria-hidden />
-                      )}
-                    </button>
-                  </li>
+                    </td>
+                  </tr>
                 );
               })}
-            </ul>
-          </div>
-          {view.triangle && triangleC && (
-            <div className="flex flex-col gap-1 font-mono text-sm">
-              {(
-                [
-                  ["A", view.triangle.a],
-                  ["B", view.triangle.b],
-                  ["C", triangleC],
-                ] as const
-              ).map(([name, p]) => (
-                <span key={name}>
-                  {t("lab.graph.corner", { name, x: read(sheet.x, p.x), y: read(sheet.y, p.y) })}
-                </span>
+            </tbody>
+          </table>
+        )}
+
+        {!assist && !curve && (
+          <div role="group" aria-label={t("lab.graph.tools")} className="flex border border-border">
+            {(["plot", "line", "triangle"] as const)
+              .filter((k) => k !== "triangle" || needsTriangle || view.triangle)
+              .map((k, i) => (
+                <button
+                  key={k}
+                  type="button"
+                  aria-pressed={tool === k}
+                  className={cn(segment(tool === k), i > 0 && "border-l border-border")}
+                  onClick={() => {
+                    setChosen(k);
+                    setPending(undefined);
+                    setSaid(undefined);
+                  }}
+                >
+                  {msg(`lab.graph.tool.${k}`)}
+                </button>
               ))}
-            </div>
-          )}
-          {showChecks && (
-            <div className="flex flex-col gap-1.5">
-              <h3 className="text-sm font-semibold">{t("lab.graph.checks")}</h3>
-              {(["scale", "points", "line", "triangle"] as const).map((part) => {
+          </div>
+        )}
+        {view.triangle && !dragged && (
+          <div className="flex flex-col gap-1 font-mono text-sm">
+            {(
+              [
+                ["A", view.triangle.a],
+                ["B", view.triangle.b],
+                ["C", { x: view.triangle.b.x, y: view.triangle.a.y }],
+              ] as const
+            ).map(([name, p]) => (
+              <span key={name}>
+                {t("lab.graph.corner", { name, x: read(sheet.x, p.x), y: read(sheet.y, p.y) })}
+              </span>
+            ))}
+          </div>
+        )}
+        {showChecks && (
+          <div className="flex flex-col gap-1.5">
+            <h3 className="text-sm font-semibold">{t("lab.graph.checks")}</h3>
+            {(["scale", "points", "line", "triangle"] as const)
+              .filter((part) => part !== "triangle" || needsTriangle || view.triangle)
+              .filter((part) => part !== "line" || !curve)
+              .map((part) => {
                 const found = partFindings[part];
                 const drawnYet =
                   part === "scale" ||
@@ -574,12 +966,72 @@ export function GraphPanel({
                   </div>
                 );
               })}
-            </div>
-          )}
-          <p className="text-xs text-muted-foreground">{t("lab.graph.keys")}</p>
+          </div>
+        )}
+        {bars && worstLinesOffered && (
+          <label className="flex items-center gap-2 text-sm text-soft">
+            <input
+              type="checkbox"
+              className="size-4"
+              checked={showWorst}
+              onChange={(e) => setShowWorst(e.target.checked)}
+            />
+            {t("lab.graph.worstLines")}
+          </label>
+        )}
+        <details open={!assist} className="border border-border bg-background">
+          <summary className="flex min-h-11 cursor-pointer items-center px-3.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring">
+            {t("lab.graph.axes")}
+          </summary>
+          <div className="flex flex-col gap-3 px-3.5 pb-3.5">
+            {axisForm("x")}
+            {axisForm("y")}
+            {view.drawn.sheet && (
+              <span className="text-xs text-muted-foreground">{t("lab.graph.drawnForYou")}</span>
+            )}
+          </div>
+        </details>
+        <div role="group" aria-label={t("graph.paper")} className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={turn}>
+            <RotateCwSquareIcon aria-hidden />
+            {t("graph.turn")}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            aria-pressed={magnify}
+            onClick={() => setMagnify((on) => !on)}
+          >
+            <SearchIcon aria-hidden />
+            {t("graph.magnifier")}
+          </Button>
+          <div
+            role="group"
+            aria-label={t("lab.graph.colours")}
+            className="flex flex-1 border border-border"
+          >
+            <button
+              type="button"
+              aria-pressed={!mono}
+              className={segment(!mono)}
+              onClick={() => chooseMono(false)}
+            >
+              {t("lab.graph.colour")}
+            </button>
+            <button
+              type="button"
+              aria-pressed={mono}
+              className={cn(segment(mono), "border-l border-border whitespace-nowrap")}
+              onClick={() => chooseMono(true)}
+            >
+              {t("lab.graph.mono")}
+            </button>
+          </div>
         </div>
-      </div>
-      {below}
+        <p className="text-xs text-muted-foreground">
+          {t("graph.square", { x: square("x"), y: square("y") })} {t("graph.keys")}
+        </p>
+      </InGuide>
     </section>
   );
 }

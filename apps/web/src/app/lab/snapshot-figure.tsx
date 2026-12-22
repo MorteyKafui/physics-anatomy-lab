@@ -36,9 +36,11 @@ import { logo } from "@pa/ui";
 import type { Ref } from "react";
 
 import {
-  GRAPH_VIEWBOX,
+  graphBox,
+  graphViewBox,
   GraphDrawing,
   graphColumnsFor,
+  graphHelp,
   graphView,
   headingFor,
   type GraphView,
@@ -248,7 +250,7 @@ export function figureScene(
   const graph = replay(graphProjection, attempt, before);
   const columns = graphColumnsFor(graph, table.columns, PENDULUM_PLOT);
   const data = pointsFor(shownTable, columns.x, columns.y);
-  const view = graphView(graph, data, columns, levelOf(state, "graph") === "auto");
+  const view = graphView(graph, data, columns, graphHelp(state));
   const headings = {
     x: headingFor(table.columns, columns.x),
     y: headingFor(table.columns, columns.y),
@@ -271,6 +273,14 @@ export function figureScene(
 const W = 720;
 const PAD = 24;
 const TOP = 56;
+
+/** Where a graph sits in its box: as large as fits, the right way up for its paper. */
+function graphPlace(view: GraphView, boxW: number) {
+  const box = graphBox(view.sheet);
+  const height = Math.min(420, ((boxW - 20) * box.h) / box.w);
+  const width = (height * box.w) / box.h;
+  return { x: PAD + (boxW - width) / 2, y: TOP + 10 + (420 - height) / 2, width, height };
+}
 
 /** Split a caption into lines that fit the sheet (about 84 characters at 14 px). */
 function wrap(text: string, width = 84): string[] {
@@ -453,13 +463,7 @@ export function SnapshotSheet({
         />
       )}
       {d.kind === "graph" && (
-        <svg
-          x={PAD + (boxW - (420 * 234) / 276) / 2}
-          y={TOP + 10}
-          width={(420 * 234) / 276}
-          height={420}
-          viewBox={GRAPH_VIEWBOX}
-        >
+        <svg {...graphPlace(d.view, boxW)} viewBox={graphViewBox(d.view.sheet)}>
           <GraphDrawing view={d.view} headings={d.headings} mono={mono} mark={false} />
         </svg>
       )}

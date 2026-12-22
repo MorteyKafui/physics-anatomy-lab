@@ -1,6 +1,6 @@
 import {
   axisEnd,
-  DIVISIONS,
+  divisionsOf,
   fillDerived,
   formulaUnitFindings,
   GRAPH_RULES,
@@ -33,8 +33,7 @@ import {
   LENS_PROCEDURE_RULES,
 } from "@pa/experiments";
 
-import { graphColumnsFor, graphView, lineAcrossAxes } from "../../graph-sheet";
-import { levelOf } from "../../report/shared";
+import { graphColumnsFor, graphHelp, graphView, lineAcrossAxes } from "../../graph-sheet";
 import { convergingLensReport } from "../report-content";
 
 const SEVERE = new Set(["error", "warning"]);
@@ -75,7 +74,7 @@ export function lensRun(attempt: Attempt, events: readonly LabEvent[]) {
     columns,
     // In an exam the coach is off, so this is the candidate's own graph; Review also reads runs
     // done at Auto, where the lab drew the line for the student.
-    levelOf(state, "graph") === "auto",
+    graphHelp(state),
     "both-axes",
   );
   const rightGraph = plotsInverseVAgainstInverseU(columns);
@@ -100,7 +99,7 @@ export function lensRun(attempt: Attempt, events: readonly LabEvent[]) {
       : [];
   // Each intercept can be read only if it falls on the sheet as the candidate scaled it.
   const onAxis = (v: number, axis: "x" | "y") =>
-    v >= view.sheet[axis].start && v <= axisEnd(view.sheet[axis], DIVISIONS[axis]);
+    v >= view.sheet[axis].start && v <= axisEnd(view.sheet[axis], divisionsOf(view.sheet)[axis]);
   const intercepts = across
     ? Number(onAxis(across.from.y, "y")) + Number(onAxis(across.to.x, "x"))
     : 0;

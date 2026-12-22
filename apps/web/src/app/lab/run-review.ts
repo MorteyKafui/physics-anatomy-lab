@@ -52,7 +52,7 @@ import {
 } from "@pa/experiments";
 
 import { coachHistory } from "./coach-history";
-import { graphColumnsFor, graphView, type GraphView } from "./graph-sheet";
+import { graphColumnsFor, graphHelp, graphView, type GraphView } from "./graph-sheet";
 import { levelOf } from "./report/shared";
 
 /**
@@ -148,7 +148,7 @@ export function reviewRun(attempt: Attempt, events: readonly LabEvent[], g: numb
   const columns = graphColumnsFor(graph, table.columns, PENDULUM_PLOT);
   const column = (id: string) => table.columns.find((c) => c.id === id);
   const data = pointsFor(shownTable, columns.x, columns.y);
-  const view = graphView(graph, data, columns, levelOf(state, "graph") === "auto");
+  const view = graphView(graph, data, columns, graphHelp(state));
   // Every graph and analysis finding as things stand; the review counts them only once the step is
   // finished, but an exam script is marked as it was handed in.
   const allGraphFindings =

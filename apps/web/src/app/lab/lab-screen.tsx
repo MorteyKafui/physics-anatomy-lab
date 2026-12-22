@@ -106,10 +106,19 @@ import { countTries, offersFix } from "./coach-tries";
 import { useDeviceFlag } from "./drills/use-device-flag";
 import { PreciseControl } from "./precise-control";
 import { shelfName, shelfState } from "./shelf-state";
-import { CheckItem, Rich, SetUpChecks } from "./parts";
+import { GuideSlot } from "./guide-slot";
+import { CheckItem, ON_STAGE, Rich, SetUpChecks } from "./parts";
 import { shownNeighbour } from "./lab-steps";
 import { FormulaBox } from "./formula";
-import { graphColumnsFor, graphView, headingFor, useGraph } from "./graph-sheet";
+import {
+  graphColumnsFor,
+  graphHelp,
+  graphReady,
+  graphView,
+  paperIsWide,
+  headingFor,
+  useGraph,
+} from "./graph-sheet";
 import {
   AnalysePanel,
   ApparatusShelf,
@@ -772,7 +781,14 @@ export function LabScreen() {
     return undefined;
   }
   const graphData = pointsFor(shownTable, graphColumns.x, graphColumns.y);
-  const graphShown = graphView(plot.graph, graphData, graphColumns, graphAssist);
+  const graphShown = graphView(
+    plot.graph,
+    graphData,
+    graphColumns,
+    graphHelp(state),
+    false,
+    paperIsWide(),
+  );
 
   // The uncertainty layer (docs/content/uncertainty-brief.md): every cell's uncertainty, worked
   // from the table with its values filled in, so a worked column follows from its inputs whether
@@ -869,25 +885,8 @@ export function LabScreen() {
       setAdvice(out.advice);
       if (out.advice.length) return;
     }
-    // At Auto the graph was drawn for the student; finishing makes it theirs, so the later
-    // steps (and a change of help level) keep it.
-    if (graphAssist) await keepDrawnGraph();
     await finishStep(graphFindings, aboutLabsDrawing(graphFindings, graphShown.drawn));
   };
-
-  const keepDrawnGraph = () =>
-    plot.run([
-      ...(graphShown.drawn.sheet ? [{ type: "set-axes" as const, sheet: graphShown.sheet }] : []),
-      ...(graphShown.drawn.plotted
-        ? graphShown.plotted.map((point) => ({ type: "plot" as const, point }))
-        : []),
-      ...(graphShown.drawn.line && graphShown.line
-        ? [{ type: "draw-line" as const, line: graphShown.line }]
-        : []),
-      ...(graphShown.drawn.triangle && graphShown.triangle
-        ? [{ type: "draw-triangle" as const, triangle: graphShown.triangle }]
-        : []),
-    ]);
 
   const finishTabulating = async () => {
     const signature = JSON.stringify(shownTable.rows) + JSON.stringify(table.columns);
@@ -1320,10 +1319,7 @@ export function LabScreen() {
               />
             </section>
           ) : state.step === "plot" ? (
-            <section
-              data-tour="graph"
-              className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6"
-            >
+            <section data-tour="graph" className={ON_STAGE}>
               <GraphPanel
                 state={plot.graph}
                 view={graphShown}
@@ -1335,7 +1331,9 @@ export function LabScreen() {
                 numericColumns={numericColumns}
                 flaggedRows={graphFlagged}
                 partFindings={partFindings}
+                assist={graphAssist}
                 showChecks={graphMarks && !graphAssist}
+                canAsk={coachIsOn(state)}
                 onRun={plot.run}
                 latest={plot.now}
                 bars={bars}
@@ -1347,10 +1345,7 @@ export function LabScreen() {
               />
             </section>
           ) : state.step === "tabulate" ? (
-            <section
-              data-tour="table"
-              className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6"
-            >
+            <section data-tour="table" className={ON_STAGE}>
               <TableBuilder
                 table={table}
                 shown={shownTable}
@@ -1643,34 +1638,7 @@ export function LabScreen() {
                   {t("experiments.simple-pendulum.plot.title")}
                 </h2>
                 <p className="text-soft">{t("experiments.simple-pendulum.plot.why")}</p>
-                <div className="flex flex-col gap-2">
-                  {(
-                    [
-                      ["scale", partFindings.scale.length === 0 && graphData.length >= 2],
-                      [
-                        "points",
-                        graphShown.plotted.length >= graphData.length &&
-                          graphData.length > 0 &&
-                          partFindings.points.length === 0,
-                      ],
-                      ["line", graphShown.line !== undefined && partFindings.line.length === 0],
-                      [
-                        "triangle",
-                        graphShown.triangle !== undefined && partFindings.triangle.length === 0,
-                      ],
-                    ] as const
-                  ).map(([key, done], i, all) => (
-                    <CheckItem
-                      key={key}
-                      n={i + 1}
-                      state={
-                        done ? "done" : all.findIndex(([, d]) => !d) === i ? "current" : "todo"
-                      }
-                    >
-                      {t(`experiments.simple-pendulum.plot.${key}` as MessageKey)}
-                    </CheckItem>
-                  ))}
-                </div>
+                <GuideSlot />
                 {levelFor("graph") !== "auto" && coachIsOn(state) && (
                   <Button
                     variant="link"
@@ -1684,6 +1652,7 @@ export function LabScreen() {
                   <Button
                     data-finish-plotting
                     className="self-start"
+                    disabled={graphAssist && !graphReady(graphShown, graphData)}
                     onClick={() => void finishPlotting()}
                   >
                     {checkedGraph === graphSignature && advice.length
@@ -1703,6 +1672,7 @@ export function LabScreen() {
                   {t("experiments.simple-pendulum.tabulate.title")}
                 </h2>
                 <p className="text-soft">{t("experiments.simple-pendulum.tabulate.why")}</p>
+                <GuideSlot />
                 <div className="flex flex-col gap-2">
                   {(
                     [

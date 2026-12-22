@@ -46,7 +46,7 @@ import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/method-of-mixtures-pages";
 
 import { coachHistory } from "../coach-history";
-import { graphColumnsFor, graphView, headingFor } from "../graph-sheet";
+import { graphColumnsFor, graphHelp, graphView, headingFor } from "../graph-sheet";
 import {
   REPORT_SECTIONS,
   statusOf,
@@ -120,7 +120,7 @@ export function mixturesReport(attempt: Attempt, events: readonly LabEvent[]): R
   const rightGraph = plotsVAgainstInverseT(columns);
   const slopeUnit = rightGraph ? "cm³ °C" : `${units.y} ${units.x}⁻¹`.trim();
   const data = pointsFor(shownTable, columns.x, columns.y);
-  const view = graphView(graph, data, columns, levelOf(state, "graph") === "auto", "y-axis");
+  const view = graphView(graph, data, columns, graphHelp(state), "y-axis");
   const answers = replay(answersProjection, attempt, events);
   const expected = mixturesExpected(view.triangle, view.line, columns, units, answers);
 

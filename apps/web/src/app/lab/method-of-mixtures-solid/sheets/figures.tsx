@@ -4,7 +4,7 @@ import { EMPTY_GRAPH } from "@pa/engine";
 import type { SolidSheet } from "@pa/experiments";
 import type { Ref } from "react";
 
-import { GRAPH_VIEWBOX, GraphDrawing, graphView } from "../../graph-sheet";
+import { GraphDrawing, graphView, graphViewBox } from "../../graph-sheet";
 import { type SheetTone, SHEET_GRAPH } from "../../sheets/figures";
 import { MIXTURES_DRAWING, MixturesSheetDrawing, SHEET_PART } from "../../mixtures/drawing";
 
@@ -86,12 +86,12 @@ export function SheetHotSolid({
 /** θ against t for copper, read every minute, in black and white. */
 export function SheetSolidGraph({ sheet, ref }: { sheet: SolidSheet; ref?: Ref<SVGSVGElement> }) {
   const data = sheet.metals[0]!.minutes.map((y, i) => ({ row: `r${i}`, x: i, y }));
-  const view = graphView(EMPTY_GRAPH, data, { x: "t", y: "theta" }, true, "points");
+  const view = graphView(EMPTY_GRAPH, data, { x: "t", y: "theta" }, "draws", "points");
   return (
     <svg
       ref={ref}
       xmlns="http://www.w3.org/2000/svg"
-      viewBox={GRAPH_VIEWBOX}
+      viewBox={graphViewBox(view.sheet)}
       width={SHEET_GRAPH.width}
       height={SHEET_GRAPH.height}
       fontFamily="var(--font-mono, ui-monospace, monospace)"

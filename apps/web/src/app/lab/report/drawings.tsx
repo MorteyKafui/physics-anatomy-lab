@@ -9,7 +9,7 @@ import {
 } from "@pa/apparatus";
 import type { Ref } from "react";
 
-import { GRAPH_VIEWBOX, GraphDrawing } from "../graph-sheet";
+import { graphBox, GraphDrawing, graphViewBox, type GraphView } from "../graph-sheet";
 import { LENS_DRAWING, LensDrawing } from "../lens/drawing";
 import { MIXTURES_DRAWING, MixturesDrawing } from "../mixtures/drawing";
 import type { FigureScene } from "../snapshot-figure";
@@ -42,7 +42,12 @@ export const MIXTURES_SIZE = {
   width: 440,
   height: (440 * MIXTURES_DRAWING.height) / MIXTURES_DRAWING.width,
 };
-export const GRAPH_SIZE = { width: 400, height: (400 * 276) / 234 };
+/** The graph as the report prints it: about as large whichever way up its paper was. */
+const graphSize = (view: GraphView) => {
+  const box = graphBox(view.sheet);
+  const width = view.sheet.landscape ? 440 : 400;
+  return { width, height: (width * box.h) / box.w };
+};
 
 export function BenchDrawing({
   scene,
@@ -133,9 +138,8 @@ export function GraphFigure({
     <svg
       ref={ref}
       xmlns="http://www.w3.org/2000/svg"
-      viewBox={GRAPH_VIEWBOX}
-      width={GRAPH_SIZE.width}
-      height={GRAPH_SIZE.height}
+      viewBox={graphViewBox(d.view.sheet)}
+      {...graphSize(d.view)}
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}

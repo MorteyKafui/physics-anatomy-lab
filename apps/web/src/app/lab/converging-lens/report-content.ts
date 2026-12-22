@@ -45,7 +45,7 @@ import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/converging-lens-pages";
 
 import { coachHistory } from "../coach-history";
-import { graphColumnsFor, graphView, headingFor, lineAcrossAxes } from "../graph-sheet";
+import { graphColumnsFor, graphHelp, graphView, headingFor, lineAcrossAxes } from "../graph-sheet";
 import {
   REPORT_SECTIONS,
   statusOf,
@@ -113,7 +113,7 @@ export function convergingLensReport(attempt: Attempt, events: readonly LabEvent
   const units = { x: column(columns.x)?.unit ?? "", y: column(columns.y)?.unit ?? "" };
   const fUnit = units.x.replace("⁻¹", "") || "cm";
   const data = pointsFor(shownTable, columns.x, columns.y);
-  const view = graphView(graph, data, columns, levelOf(state, "graph") === "auto", "both-axes");
+  const view = graphView(graph, data, columns, graphHelp(state), "both-axes");
   const answers = replay(answersProjection, attempt, events);
   const expected = lensExpected(view.line, columns, units, answers);
   const rightGraph = plotsInverseVAgainstInverseU(columns);

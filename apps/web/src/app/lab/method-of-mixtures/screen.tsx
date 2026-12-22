@@ -72,7 +72,15 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { LabelsButton } from "../bench-tools";
 import { Stage } from "../stage";
-import { graphColumnsFor, graphView, headingFor, useGraph } from "../graph-sheet";
+import {
+  graphColumnsFor,
+  graphHelp,
+  graphReady,
+  graphView,
+  paperIsWide,
+  headingFor,
+  useGraph,
+} from "../graph-sheet";
 import { countTries, offersFix } from "../coach-tries";
 import {
   AnswerLine,
@@ -94,7 +102,8 @@ import { useUncertainties } from "../use-uncertainties";
 import { LabFrame, spokenStepFor } from "../lab-frame";
 import { aboutLabsDrawing, lessonStep } from "../lesson-progress";
 import { nextStepOf } from "../lab-steps";
-import { CheckItem } from "../parts";
+import { GuideSlot } from "../guide-slot";
+import { CheckItem, DESK, ON_STAGE } from "../parts";
 import { flagsFor, hasEntries, useTable } from "../table-builder";
 import { useEventClock } from "../use-event-clock";
 import { useMarkingRules } from "../use-marking-rules";
@@ -472,7 +481,14 @@ export function MethodOfMixturesScreen() {
     y: columnFor(graphColumns.y)?.symbol ?? graphColumns.y,
   };
   const graphData = pointsFor(shownTable, graphColumns.x, graphColumns.y);
-  const graphShown = graphView(plot.graph, graphData, graphColumns, graphAssist, "y-axis");
+  const graphShown = graphView(
+    plot.graph,
+    graphData,
+    graphColumns,
+    graphHelp(state),
+    "y-axis",
+    paperIsWide(),
+  );
   const rightGraph = plotsVAgainstInverseT(graphColumns);
   // The uncertainty layer (docs/content/uncertainty-brief.md): each cell's uncertainty and the
   // graph's error bars.
@@ -840,7 +856,7 @@ export function MethodOfMixturesScreen() {
   const main = panel ? (
     <section
       data-tour={state.step === "tabulate" ? "table" : state.step === "plot" ? "graph" : "analyse"}
-      className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6"
+      className={state.step === "analyse" ? DESK : ON_STAGE}
     >
       {state.step === "tabulate" && (
         <TableBuilder
@@ -881,7 +897,9 @@ export function MethodOfMixturesScreen() {
           numericColumns={numericColumns}
           flaggedRows={graphFlagged}
           partFindings={partFindings}
+          assist={graphAssist}
           showChecks={graphMarks && !graphAssist}
+          canAsk={coachIsOn(state)}
           onRun={plot.run}
           latest={plot.now}
           bars={bars}
@@ -1413,13 +1431,18 @@ export function MethodOfMixturesScreen() {
                 {t(`${P}.${state.step}.title` as MessageKey)}
               </h2>
               <p className="text-soft">{t(`${P}.${state.step}.why` as MessageKey, heated)}</p>
+              <GuideSlot />
               {state.step === "tabulate" && !hasEntries(table) && (
                 <span className="text-sm text-soft">{t("lab.table.needed")}</span>
               )}
               {/* Off until the table has a reading in it, as Finish measuring is until one is taken: the
                   table loads a moment after the step, and finishing without it left no graph. */}
               <Button
-                disabled={state.step === "tabulate" && !hasEntries(table)}
+                disabled={
+                  state.step === "tabulate"
+                    ? !hasEntries(table)
+                    : state.step === "plot" && graphAssist && !graphReady(graphShown, graphData)
+                }
                 onClick={() => void finishPanelStep()}
               >
                 {state.step === "tabulate"
