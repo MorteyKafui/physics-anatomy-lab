@@ -77,6 +77,7 @@ import type { OhmsLawWorkProps } from "./work";
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
 const loadIntroduction = () => import("../introduction/ohms-law");
 const loadNotes = () => import("../notes/ohms-law");
+const loadPaper = () => import("../exam/papers/ohms-law");
 const loadBenchLabels = () =>
   import("@pa/experiments/bench-labels-ohms-law").then((m) => m.OHMS_LAW_LABELS);
 
@@ -362,7 +363,7 @@ export function OhmsLawScreen() {
   // A meter joined backwards: its needle kicks against the stop below zero. Safe, and the coach
   // says why and how to put it right.
   const backwards = (["ammeter", "voltmeter"] as const).filter(
-    (m) => keyClosed && meters?.[m].pinned === "low",
+    (m) => coachIsOn(state) && keyClosed && meters?.[m].pinned === "low",
   );
 
   const finishBuilding = async () => {
@@ -729,6 +730,7 @@ export function OhmsLawScreen() {
     <LabFrame
       introduction={loadIntroduction}
       notes={loadNotes}
+      examPaper={loadPaper}
       benchLabels={loadBenchLabels}
       topic={E.topic}
       labels={labels}
@@ -789,12 +791,14 @@ export function OhmsLawScreen() {
               </h2>
               <p className="text-soft">{t(`${P}.build.why`)}</p>
               <OhmsLawDiagram />
-              <p className="font-mono text-xs text-muted-foreground">
-                {t(`${P}.build.joined`, {
-                  count: CORRECT_LEADS.filter(done).length,
-                  total: CORRECT_LEADS.length,
-                })}
-              </p>
+              {coachIsOn(state) && (
+                <p className="font-mono text-xs text-muted-foreground">
+                  {t(`${P}.build.joined`, {
+                    count: CORRECT_LEADS.filter(done).length,
+                    total: CORRECT_LEADS.length,
+                  })}
+                </p>
+              )}
               <div data-tour="leads" className="flex flex-col gap-1.5">
                 {CORRECT_LEADS.map((l, i) => (
                   <CheckItem key={leadKey(l)} n={i + 1} state={done(l) ? "done" : "todo"}>
@@ -832,7 +836,7 @@ export function OhmsLawScreen() {
                   {t(`${P}.build.cancel`)}
                 </Button>
               )}
-              {wiringFindings.length === 0 && (
+              {coachIsOn(state) && wiringFindings.length === 0 && (
                 <p role="status" className="text-sm text-ok">
                   {t(`${P}.check.right`)}
                 </p>

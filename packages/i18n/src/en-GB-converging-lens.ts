@@ -333,6 +333,7 @@ export const enGBConvergingLens = {
   "experiments.converging-lens.measure.closeUp.sharp": "The screen close up: the image is sharp.",
   "experiments.converging-lens.measure.closeUp.blurred":
     "The screen close up: the image is blurred. Move the screen until the wires look thinnest.",
+  "experiments.converging-lens.measure.closeUp.plain": "The screen close up.",
   "experiments.converging-lens.measure.closeUp.none":
     "The screen close up: no image, only a faint glow.",
   "experiments.converging-lens.measure.table.caption": "Your readings, one row each",

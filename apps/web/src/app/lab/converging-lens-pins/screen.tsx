@@ -110,6 +110,7 @@ import { useUncertainties } from "../use-uncertainties";
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
 const loadIntroduction = () => import("../introduction/converging-lens-pins");
 const loadNotes = () => import("../notes/converging-lens-pins");
+const loadPaper = () => import("../exam/papers/converging-lens-pins");
 const loadBenchLabels = () =>
   import("@pa/experiments/bench-labels-pins").then((m) => m.PINS_LABELS);
 
@@ -904,16 +905,21 @@ export function ConvergingLensPinsScreen() {
             labels={[0, 1, 2].map(viewLabel)}
             sideNames={sides.map((s) => t(`${P}.eye.${s}`))}
             caption={t(`${P}.measure.through`)}
-            verdict={{
-              clear,
-              text: t(
-                view.kind !== "image"
-                  ? `${P}.measure.noImage`
-                  : clear
-                    ? `${P}.measure.clear`
-                    : `${P}.measure.parallax`,
-              ),
-            }}
+            // In an exam the candidate judges the parallax for themselves.
+            {...(coachOn
+              ? {
+                  verdict: {
+                    clear,
+                    text: t(
+                      view.kind !== "image"
+                        ? `${P}.measure.noImage`
+                        : clear
+                          ? `${P}.measure.clear`
+                          : `${P}.measure.parallax`,
+                    ),
+                  },
+                }
+              : {})}
           />
         )
       }
@@ -986,6 +992,7 @@ export function ConvergingLensPinsScreen() {
     <LabFrame
       introduction={loadIntroduction}
       notes={loadNotes}
+      examPaper={loadPaper}
       benchLabels={loadBenchLabels}
       topic={E.topic}
       labels={labels}
@@ -1178,7 +1185,6 @@ export function ConvergingLensPinsScreen() {
               >
                 {t(`${P}.measure.take`)}
               </Button>
-              {!coachOn && procedure.map((f) => findingCard(f))}
               {adviceCards}
               {readings.length ? (
                 <table className="w-full border-collapse font-mono text-sm" data-readings-table>

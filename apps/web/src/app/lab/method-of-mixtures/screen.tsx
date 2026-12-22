@@ -117,6 +117,7 @@ import { useDeviceFlag } from "../drills/use-device-flag";
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
 const loadIntroduction = () => import("../introduction/method-of-mixtures");
 const loadNotes = () => import("../notes/method-of-mixtures");
+const loadPaper = () => import("../exam/papers/method-of-mixtures");
 const loadBenchLabels = () =>
   import("@pa/experiments/bench-labels-water").then((m) => m.WATER_LABELS);
 
@@ -850,13 +851,14 @@ export function MethodOfMixturesScreen() {
         temperature: guide.peak ? deg(guide.peak.temperature) : "",
         seconds: guide.peak ? Math.round(guide.peak.at) : "",
       });
-  const measureTitle = !poured
-    ? `${P}.measure.title`
-    : !bench.stirring
-      ? `${P}.measure.stirTitle`
-      : rising
-        ? `${P}.measure.watch`
-        : `${P}.measure.title`;
+  const measureTitle =
+    !poured || !coachOn
+      ? `${P}.measure.title`
+      : !bench.stirring
+        ? `${P}.measure.stirTitle`
+        : rising
+          ? `${P}.measure.watch`
+          : `${P}.measure.title`;
 
   const main = panel ? (
     <section
@@ -1180,6 +1182,7 @@ export function MethodOfMixturesScreen() {
     <LabFrame
       introduction={loadIntroduction}
       notes={loadNotes}
+      examPaper={loadPaper}
       benchLabels={loadBenchLabels}
       topic={E.topic}
       labels={labels}
@@ -1307,7 +1310,7 @@ export function MethodOfMixturesScreen() {
               <p className="text-soft">
                 {!poured
                   ? t(`${P}.measure.why`, heated)
-                  : bench.stirring && !rising
+                  : coachOn && bench.stirring && !rising
                     ? t(`${P}.measure.atHighest`, { reading: deg(shown), t: second })
                     : t(`${P}.measure.watchText`)}
               </p>
@@ -1368,7 +1371,7 @@ export function MethodOfMixturesScreen() {
                   </Button>
                 </>
               )}
-              {poured && bench.stirring && !rising && (
+              {coachOn && poured && bench.stirring && !rising && (
                 <p className="text-soft">
                   {t(`${P}.measure.rise`, {
                     highest: deg(shown),

@@ -2,6 +2,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
+import { pickApparatus as pickLens } from "./lens-walk";
+import { pickApparatus as pickMixtures } from "./mixtures-walk";
+import { DIAGRAM, pickApparatus as pickCircuit, wire } from "./ohms-walk";
 
 // Exam mode's own screens (ADR 0060): every exam in one place, the question beside the bench, the
 // sheet for the precautions and part (b), and the script a candidate marks part (b) on.
@@ -204,4 +207,62 @@ test("each sitting is kept with its mark, and an earlier script can be opened ag
   await page.goto(`${OHMS}/exam`);
   await expect(page.getByRole("button", { name: "Start the clock" })).toBeVisible();
   await expect(sittings(page).locator("[data-sitting]")).toHaveCount(2);
+});
+
+// "Tips, formulas and checks are off until you hand in": what is right or wrong is what is marked.
+test.describe("an exam gives nothing away", () => {
+  const sit = async (page: Page, id: string) => {
+    await page.goto(`${WEB}/lab/${id}/exam`);
+    await page.getByRole("button", { name: "Start the clock" }).click();
+    await expect(page.getByRole("timer", { name: "Exam clock" })).toBeVisible();
+  };
+  const nothingTicked = async (page: Page) => {
+    await expect(page.locator("[data-check]")).toHaveCount(0);
+    await expect(page.locator("[data-next-step], [data-next-reading]")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Fix it for me" })).toHaveCount(0);
+  };
+
+  test("a circuit wired as the diagram shows is not said to be right", async ({ page }) => {
+    await sit(page, "ohms-law");
+    await pickCircuit(page);
+    await wire(page, DIAGRAM);
+    await nothingTicked(page);
+    await expect(page.getByText(/leads joined|matches the diagram/)).toHaveCount(0);
+  });
+
+  test("a blurred image, off the axis, is read without a word", async ({ page }) => {
+    await sit(page, "converging-lens");
+    await pickLens(page, "screen");
+    await nothingTicked(page);
+    await page.getByRole("button", { name: "Finish building" }).click();
+    await page.getByRole("button", { name: "Take this reading" }).click();
+    await expect(page.locator("[data-readings-table] tbody tr")).toHaveCount(1);
+    await nothingTicked(page);
+    await expect(page.getByText(/image is (blurred|sharp)|taken as sharp|on one axis/)).toHaveCount(
+      0,
+    );
+  });
+
+  test("pins with parallax left are read without a word", async ({ page }) => {
+    await sit(page, "converging-lens-pins");
+    await pickLens(page, "pins");
+    await nothingTicked(page);
+    await expect(page.locator("[data-parallax]")).toHaveCount(0);
+    await page.getByRole("button", { name: "Finish building" }).click();
+    await page.getByRole("button", { name: "Take this reading" }).click();
+    await expect(page.locator("[data-readings-table] tbody tr")).toHaveCount(1);
+    await expect(page.locator("[data-parallax]")).toHaveCount(0);
+    await expect(page.getByText(/There is still parallax|The tips are not level/)).toHaveCount(0);
+  });
+
+  for (const [id, method] of [
+    ["method-of-mixtures", "water"],
+    ["method-of-mixtures-solid", "solid"],
+  ] as const)
+    test(`the calorimeter is not checked for ${id}`, async ({ page }) => {
+      await sit(page, id);
+      await pickMixtures(page, method);
+      await nothingTicked(page);
+      await expect(page.getByText(/and the lid is on/)).toHaveCount(0);
+    });
 });

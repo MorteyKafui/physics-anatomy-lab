@@ -154,6 +154,7 @@ const LENS_START = { x: PENDULUM_ART.anchors.cork![0], y: PENDULUM_ART.anchors.c
 /** Numbers the parts' descriptions quote, all from the packages (AGENTS.md rule 1). */
 const loadIntroduction = () => import("./introduction/simple-pendulum");
 const loadNotes = () => import("./notes/simple-pendulum");
+const loadPaper = () => import("./exam/papers/simple-pendulum");
 
 const WHAT_PARAMS = {
   leastCount: E.stopwatch.resolution,
@@ -1226,6 +1227,7 @@ export function LabScreen() {
       <LabFrame
         introduction={loadIntroduction}
         notes={loadNotes}
+        examPaper={loadPaper}
         benchLabels={loadBenchLabels}
         topic={E.topic}
         labels={labels}

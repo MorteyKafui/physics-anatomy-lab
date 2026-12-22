@@ -272,7 +272,8 @@ export function PinsEyeViews({
   labels: readonly string[];
   sideNames: readonly string[];
   caption: string;
-  verdict: { text: string; clear: boolean };
+  /** Whether there is parallax: left out in an exam, where that is the candidate's to judge. */
+  verdict?: { text: string; clear: boolean };
 }) {
   return (
     <figure data-close-up="eye" className="flex flex-col gap-2 border border-border bg-surface p-3">
@@ -288,16 +289,18 @@ export function PinsEyeViews({
           </div>
         ))}
       </div>
-      <span
-        data-parallax={verdict.clear ? "none" : "seen"}
-        className={
-          verdict.clear
-            ? "self-start border border-ok px-2 py-0.5 text-xs text-ok"
-            : "self-start border border-warn px-2 py-0.5 text-xs text-warn"
-        }
-      >
-        {verdict.text}
-      </span>
+      {verdict && (
+        <span
+          data-parallax={verdict.clear ? "none" : "seen"}
+          className={
+            verdict.clear
+              ? "self-start border border-ok px-2 py-0.5 text-xs text-ok"
+              : "self-start border border-warn px-2 py-0.5 text-xs text-warn"
+          }
+        >
+          {verdict.text}
+        </span>
+      )}
     </figure>
   );
 }

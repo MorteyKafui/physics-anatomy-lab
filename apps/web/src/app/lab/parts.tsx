@@ -14,7 +14,9 @@ import {
   SlidersHorizontalIcon,
 } from "@pa/ui/icons";
 import Link from "next/link";
-import { memo, useEffect, useRef, type ReactNode } from "react";
+import { memo, useContext, useEffect, useRef, type ReactNode } from "react";
+
+import { SittingNow } from "./exam/sitting-now";
 
 /** A step's panel on the stage: one that scrolls, and one that has all of it (graph, table). */
 export const DESK = "flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6";
@@ -226,8 +228,10 @@ export function CheckItem({
   state: "done" | "current" | "todo";
   children: ReactNode;
 }) {
+  if (useContext(SittingNow)) return null;
   return (
     <div
+      data-check={state}
       className={cn(
         "flex items-center gap-2.5 px-2.5 py-2",
         state === "done" && "text-muted-foreground",

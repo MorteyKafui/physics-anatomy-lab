@@ -25,6 +25,9 @@ two precautions, which are marked, had to be written on the report's page.
   work until it is handed in.
 - **Part (b) is a sheet, open at any time**, with the two precautions and the questions that follow
   the experiment. The precautions are marked with the script.
+- **An exam gives nothing away.** No checklist ticks itself, no message says the set-up is right or
+  wrong, and nothing says when an image is sharp, parallax is gone or a thermometer has reached its
+  highest. Those are what is marked. The bench still shows them, for the candidate to judge.
 - **The candidate marks part (b)** after the hand-in, beside a model answer. No rule here can mark
   a sentence fairly, and there is no server to ask one (ADR 0050). It never counts in the mark.
 - **The script** says what lost most marks and goes to practise that step.
