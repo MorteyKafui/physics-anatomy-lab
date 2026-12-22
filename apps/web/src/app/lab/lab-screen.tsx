@@ -133,6 +133,10 @@ import { Clocked, useBenchClock, useClockTime, type BenchClock } from "./use-ben
 import { newSnapshotId, snapshotKindFor, useSnapshots } from "./use-snapshots";
 import { useUncertainties } from "./use-uncertainties";
 
+/** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
+const loadBenchLabels = () =>
+  import("@pa/experiments/bench-labels-pendulum").then((m) => m.PENDULUM_LABELS);
+
 const E = simplePendulum;
 const msg = (key: string, params?: Record<string, string | number>) =>
   hasMessage(key) ? t(key, params) : key;
@@ -1139,6 +1143,7 @@ export function LabScreen() {
   return (
     <TooltipProvider>
       <LabFrame
+        benchLabels={loadBenchLabels}
         lesson={PENDULUM_LESSON}
         lessonParams={LESSON_PARAMS}
         live={liveReadings(PENDULUM_LIVE, state.readings)}

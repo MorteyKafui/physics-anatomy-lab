@@ -54,6 +54,21 @@ function findHole(box: HTMLElement, layer: HTMLElement, v: View, parts: readonly
   return { x: x0 - pad, y: y0 - pad, w: x1 - x0 + 2 * pad, h: y1 - y0 + 2 * pad };
 }
 
+/**
+ * On a phone a wide bench sits in a strip that slides (data-workspace), so the parts to frame may
+ * be out of sight: slide them to the middle of it first.
+ */
+function slideTo(layer: HTMLElement, v: View, parts: readonly string[]) {
+  const strip = layer.querySelector<HTMLElement>("[data-workspace]");
+  if (!strip || strip.scrollWidth <= strip.clientWidth) return;
+  const f = findHole(strip, layer, { s: v.s, x: 0, y: 0 }, parts);
+  if (!f) return;
+  strip.scrollTo({
+    left: strip.scrollLeft + f.x + f.w / 2 - strip.clientWidth / 2,
+    behavior: "instant",
+  });
+}
+
 /** The view that shows the frame as large as it fits (zoom 1 to 4), never past the figure's edge. */
 function viewOf(box: HTMLElement, f: Hole): View {
   const w = box.clientWidth;
@@ -75,6 +90,7 @@ export function StepCameraViewport({
   className,
   style,
   words: viewWords,
+  overlay,
 }: Omit<FigureViewportProps, "view" | "onView" | "controls"> & { camera: FigureCamera }) {
   const root = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>(HOME);
@@ -112,6 +128,7 @@ export function StepCameraViewport({
       const el = root.current?.querySelector<HTMLElement>("[data-zoom]");
       const lay = el?.firstElementChild as HTMLElement | null | undefined;
       if (!el || !lay) return;
+      if (frame.length) slideTo(lay, now.current.view, frame);
       const f = frame.length ? findHole(el, lay, now.current.view, frame) : undefined;
       setHole(f);
       const [from, d0] = again ? [HOME, 0] : [now.current.view, now.current.dim];
@@ -130,7 +147,8 @@ export function StepCameraViewport({
       if (still || matchMedia("(prefers-reduced-motion: reduce)").matches) return show(1);
       const m: Move = { t: 0, last: performance.now(), paused: false, raf: 0 };
       const tick = (at: number) => {
-        if (!m.paused) m.t = Math.min(1, m.t + (at - m.last) / EASE_MS);
+        // A frame's time can be a little before the move began: never step backwards.
+        if (!m.paused) m.t = Math.min(1, m.t + Math.max(0, at - m.last) / EASE_MS);
         m.last = at;
         show(m.t);
         if (m.t < 1) m.raf = requestAnimationFrame(tick);
@@ -203,6 +221,7 @@ export function StepCameraViewport({
         words={viewWords}
         view={view}
         onView={onView}
+        overlay={overlay}
         controls={
           <>
             <button

@@ -23,6 +23,7 @@
     "./camera": "./src/camera.ts",
     "./lesson": "./src/lesson.ts",
     "./camera-keys": "./src/camera-keys.ts",
+    "./bench-labels": "./src/bench-labels.ts",
     "./landing": "./src/landing.ts",
     "./catalogue": "./src/catalogue.ts",
     "./people": "./src/people.ts",
