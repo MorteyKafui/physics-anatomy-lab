@@ -42,6 +42,7 @@ apps is rebuilt from its mockup: same layout, copy, colours, spacing, states and
 | Fix the experiment                 | `FixExperiment.dc.html`      | approved 2026-12-17    | every practical: Fix the experiment, Review, What if        |
 | Live tiles and What changed        | `LiveTiles.dc.html`          | approved 2026-12-17    | every practical: reading tiles, What changed in the coach   |
 | The view follows the step          | `StepCamera.dc.html`         | approved 2026-12-17    | every practical: framed bench per step, Replay, keys        |
+| Lesson details and the loader      | `LessonDetails.dc.html`      | approved 2026-12-18    | every practical and `/experiments/<id>`; `LogoLoader`       |
 | Right and wrong, Tricky steps      | `GoodBadLabels.dc.html`      | approved 2026-12-18    | every practical: labels at Measure, Tricky, step times      |
 | Revision sheet                     | `RevisionSheet.dc.html`      | approved 2026-12-18    | every practical: a fourth print sheet, PDF and offline pack |
 | Where the model breaks             | `ModelBreaks.dc.html`        | approved 2026-12-21    | every simulation: formula against full model, two lists     |
