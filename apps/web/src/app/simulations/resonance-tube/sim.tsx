@@ -9,6 +9,7 @@ import {
 import { forkPartials, type Ringing } from "@pa/audio";
 import { t } from "@pa/i18n";
 import "@pa/i18n/simulations";
+import "@pa/i18n/simulations/resonance-tube";
 import { useEffect, useRef } from "react";
 
 import { snap } from "../_screen/logic";

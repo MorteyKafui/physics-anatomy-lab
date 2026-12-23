@@ -4,6 +4,7 @@ import { HelmholtzFigure } from "@pa/apparatus/helmholtz";
 import type { HeldTone } from "@pa/audio";
 import { t } from "@pa/i18n";
 import "@pa/i18n/simulations";
+import "@pa/i18n/simulations/helmholtz-resonator";
 import { useEffect, useRef } from "react";
 
 import { snap } from "../_screen/logic";

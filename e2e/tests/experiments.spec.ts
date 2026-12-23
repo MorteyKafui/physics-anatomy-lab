@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
+import { SIMS } from "./sims";
 
 // The experiment pages (docs/content/experiment-pages-brief.md; ExperimentPage.dc.html).
 const IDS = [
@@ -106,11 +107,7 @@ test("Waves and sound lists the simulations, each linked (ADR 0049)", async ({
   const topics = page.getByRole("navigation", { name: "Experiments by topic" });
   await topics.getByRole("button", { name: "Waves and sound" }).click();
   await expect(topics.getByText("Simulations").filter({ visible: true })).toHaveCount(1);
-  for (const [name, id] of [
-    ["Vibrating string", "vibrating-string"],
-    ["Resonance tube", "resonance-tube"],
-    ["Singing flask", "helmholtz-resonator"],
-  ] as const)
+  for (const { name, id } of SIMS.filter((s) => s.topic === "waves"))
     await expect(topics.getByRole("link", { name })).toHaveAttribute("href", `/simulations/${id}`);
   await expect(topics.getByText("Coming next").filter({ visible: true })).toHaveCount(0);
   await expect(topics.getByText("Coming soon").filter({ visible: true })).toHaveCount(0);

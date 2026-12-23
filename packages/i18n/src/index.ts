@@ -39,6 +39,11 @@ type IntroductionWords =
   | typeof import("./introduction/converging-lens-pins").words
   | typeof import("./introduction/method-of-mixtures").words
   | typeof import("./introduction/method-of-mixtures-solid").words;
+/** Each simulation's own words (simulations/). A new simulation adds its line. */
+type SimulationWords =
+  | typeof import("./simulations/vibrating-string").words
+  | typeof import("./simulations/resonance-tube").words
+  | typeof import("./simulations/helmholtz-resonator").words;
 /** Every key of a union of word lists. */
 type KeysOf<T> = T extends unknown ? keyof T : never;
 
@@ -79,7 +84,8 @@ export type MessageKey =
   | keyof typeof enGBPeople
   | keyof typeof enGBSimulations
   | keyof typeof enGBTours
-  | KeysOf<IntroductionWords>;
+  | KeysOf<IntroductionWords>
+  | KeysOf<SimulationWords>;
 
 const messages: Record<string, string> = { ...enGB };
 

@@ -68,7 +68,7 @@ export function KeepOffline({ topic }: { topic: Topic | "all" }) {
         {failed
           ? t("page.keep.failed")
           : needed
-            ? t("page.keep.needs", { name: t(`page.card.${needed.id}.name` as MessageKey) })
+            ? t("page.keep.needs", { name: t(`sim.name.${needed.id}` as MessageKey) })
             : t("page.keep.about")}
       </p>
     </div>

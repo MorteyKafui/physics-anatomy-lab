@@ -4,6 +4,7 @@ import { gzipSync } from "node:zlib";
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
 
+import { SIMS } from "./sims";
 import { LAB, toMeasure } from "./walk";
 
 // Each budget is measured alone, one test after another: a page measured beside another test's
@@ -167,9 +168,9 @@ test.describe("the benchmark phone, emulated", () => {
     const water = await firstVisit(`${WEB}/lab/method-of-mixtures`);
     const solid = await firstVisit(`${WEB}/lab/method-of-mixtures-solid`);
     // Simulations (ADR 0049) share the lab's budget.
-    const string = await firstVisit(`${WEB}/simulations/vibrating-string`);
-    const tube = await firstVisit(`${WEB}/simulations/resonance-tube`);
-    const flask = await firstVisit(`${WEB}/simulations/helmholtz-resonator`);
+    const sims: { name: string; bytes: number }[] = [];
+    for (const { id, name } of SIMS)
+      sims.push({ name, bytes: await firstVisit(`${WEB}/simulations/${id}`) });
     info.annotations.push(
       { type: "shell JS", description: `${(shell / KB).toFixed(1)} KB compressed` },
       { type: "lab JS", description: `${(total / KB).toFixed(1)} KB compressed` },
@@ -178,9 +179,10 @@ test.describe("the benchmark phone, emulated", () => {
       { type: "two-pin lab JS", description: `${(pins / KB).toFixed(1)} KB compressed` },
       { type: "mixtures lab JS", description: `${(water / KB).toFixed(1)} KB compressed` },
       { type: "hot-solid lab JS", description: `${(solid / KB).toFixed(1)} KB compressed` },
-      { type: "vibrating string JS", description: `${(string / KB).toFixed(1)} KB compressed` },
-      { type: "resonance tube JS", description: `${(tube / KB).toFixed(1)} KB compressed` },
-      { type: "singing flask JS", description: `${(flask / KB).toFixed(1)} KB compressed` },
+      ...sims.map(({ name, bytes }) => ({
+        type: `${name} JS`,
+        description: `${(bytes / KB).toFixed(1)} KB compressed`,
+      })),
     );
     // The shell 200 KB or less; each lab is the shell plus its practical, 200 KB more at most
     // (ADR 0053, up from 160 KB in ADR 0044).
@@ -191,9 +193,7 @@ test.describe("the benchmark phone, emulated", () => {
     expect(pins).toBeLessThanOrEqual((200 + 200) * KB);
     expect(water).toBeLessThanOrEqual((200 + 200) * KB);
     expect(solid).toBeLessThanOrEqual((200 + 200) * KB);
-    expect(string).toBeLessThanOrEqual((200 + 200) * KB);
-    expect(tube).toBeLessThanOrEqual((200 + 200) * KB);
-    expect(flask).toBeLessThanOrEqual((200 + 200) * KB);
+    for (const { name, bytes } of sims) expect(bytes, name).toBeLessThanOrEqual((200 + 200) * KB);
   });
 
   test("the offline pack, everything the service worker keeps, is 4 MB or less compressed", async ({
@@ -319,11 +319,7 @@ test.describe("the benchmark phone, emulated", () => {
   });
 });
 
-for (const [name, id] of [
-  ["vibrating string", "vibrating-string"],
-  ["resonance tube", "resonance-tube"],
-  ["singing flask", "helmholtz-resonator"],
-] as const) {
+for (const { name, id } of SIMS) {
   test(`the ${name}'s LCP over slow 4G is within budget`, async ({ page, browserName }, info) => {
     // Simulations (ADR 0049) share the lab's budget: the apparatus paints in 2.5 s on slow 4G.
     test.skip(browserName !== "chromium", "Network throttling needs the Chrome DevTools Protocol");

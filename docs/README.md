@@ -4,7 +4,7 @@ Organised by what you need (the technical-writing standard from the master plan)
 
 - **Tutorials:** learn by doing. _(Phase 1: "Build your first experiment".)_
 - **How-to guides:** [local setup on Windows](how-to/local-setup-windows.md),
-  [contribute a change](how-to/contribute.md).
+  [contribute a change](how-to/contribute.md), [add a simulation](how-to/add-a-simulation.md).
 - **Reference:** [decision records](adr/), [glossary](../GLOSSARY.md),
   [design rules and mockups](../design/README.md), [services](ops/services.md).
 - **Explanation:** [architecture](explanation/architecture.md): everything runs in the browser,

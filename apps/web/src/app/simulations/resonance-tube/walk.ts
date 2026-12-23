@@ -2,6 +2,7 @@
 import { tubeAt } from "@pa/apparatus/resonance-tube";
 import { t } from "@pa/i18n";
 import "@pa/i18n/simulations";
+import "@pa/i18n/simulations/resonance-tube";
 import {
   crossModeFrequency,
   resonanceLength,

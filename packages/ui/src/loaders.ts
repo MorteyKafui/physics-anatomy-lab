@@ -2,12 +2,12 @@
 
 /** The experiments and simulations with a loader of their own, besides the pendulum. */
 export const LOADERS: readonly string[] = [
-  "ohms-law",
   "converging-lens",
   "converging-lens-pins",
+  "helmholtz-resonator",
   "method-of-mixtures",
   "method-of-mixtures-solid",
-  "vibrating-string",
+  "ohms-law",
   "resonance-tube",
-  "helmholtz-resonator",
+  "vibrating-string",
 ];

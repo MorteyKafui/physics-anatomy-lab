@@ -1,0 +1,33 @@
+/**
+ * What the lists of simulations say about each one: the menus, the Simulations page and the shelf.
+ * A new simulation adds its name here, and its line and its picture's description below.
+ */
+export const names = {
+  "sim.name.vibrating-string": "Vibrating string",
+  "sim.name.resonance-tube": "Resonance tube",
+  "sim.name.helmholtz-resonator": "Singing flask",
+} as const;
+
+export const cards = {
+  // The topics the simulations are in, and those the next ones add (docs/planning/simulations-roadmap.md).
+  "page.topic.mechanics": "Mechanics",
+  "page.topic.heat": "Heat",
+  "page.topic.light": "Light",
+  "page.topic.waves": "Waves and sound",
+  "page.topic.electricity": "Electricity",
+
+  "page.card.vibrating-string.text":
+    "Pull a wire tighter and its note rises. Find out by how much, and see the standing wave that makes the sound.",
+  "page.card.vibrating-string.figure":
+    "The Anatomy figure of a sonometer: a hollow sounding box with two sound holes and a metre scale, a hitch pin, fixed and wedge bridges, the steel wire with a paper rider, a pulley with a hanger of slotted masses, and a tuning fork",
+
+  "page.card.resonance-tube.text":
+    "Lower the water under a ringing fork until the tube booms. Watch the air inside move, and measure the speed of sound.",
+  "page.card.resonance-tube.figure":
+    "The Anatomy figure of a resonance tube: a 1 m glass tube clamped to a retort stand beside a metre rule, a reservoir on a ring joined by rubber tubing, a tuning fork over the mouth and a thermometer",
+
+  "page.card.helmholtz-resonator.text":
+    "Blow across a bottle and it hums. Add water and the note climbs. See the plug of air bouncing on the spring of air below it.",
+  "page.card.helmholtz-resonator.figure":
+    "The Anatomy figure of a Helmholtz resonator: a round-bottom flask with water on a cork ring, held at the neck by a clamp, a loudspeaker above the mouth, a sound-level meter, a signal generator and a measuring cylinder",
+} as const;

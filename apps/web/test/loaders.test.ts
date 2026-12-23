@@ -9,7 +9,7 @@ import { CATALOGUE } from "../src/app/experiments/catalogue";
 // A loader shows what is opening: every experiment and simulation has its own, new ones too
 // (packages/apparatus/scripts/loaders.ts). The pendulum's is drawn by loader-art.ts.
 const UI = join(import.meta.dir, "../../../packages/ui/src");
-const css = readFileSync(join(UI, "loaders.css"), "utf8");
+const listed = readFileSync(join(UI, "loaders.css"), "utf8");
 const all = [...CATALOGUE, ...SIMULATIONS]
   .map((e) => e.id)
   .filter((id) => id !== "simple-pendulum");
@@ -20,10 +20,10 @@ describe("loaders", () => {
   });
   for (const id of LOADERS)
     test(`${id}: its pictures are there, it moves, and it is light`, () => {
-      const rules = css.split(`[data-loader="${id}"]`).slice(1).join("");
-      const pictures = [...rules.matchAll(/url\("\.\/(loaders\/[^"]+)"\)/g)]
-        .map((m) => m[1]!)
-        .filter((p) => p.startsWith(`loaders/${id}-`));
+      expect(listed).toContain(`@import "./loaders/${id}.css";`);
+      const rules = readFileSync(join(UI, `loaders/${id}.css`), "utf8");
+      const pictures = [...rules.matchAll(/url\("\.\/([^"]+)"\)/g)].map((m) => `loaders/${m[1]}`);
+      for (const p of pictures) expect(p.startsWith(`loaders/${id}-`), p).toBe(true);
       expect(pictures.length).toBeGreaterThanOrEqual(2);
       const bytes = pictures.map((p) => {
         expect(existsSync(join(UI, p))).toBe(true);

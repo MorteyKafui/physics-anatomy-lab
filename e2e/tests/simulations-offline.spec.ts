@@ -1,16 +1,10 @@
 import { expect, test } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
-import { more, onDevice, openSim } from "./sims";
+import { more, onDevice, openSim, SIMS } from "./sims";
 
 // Simulations are kept on a device once opened, or a topic at a time (ADR 0066).
 test.describe.configure({ timeout: 120_000 });
-
-const SIMS = [
-  ["vibrating-string", "Vibrating string"],
-  ["resonance-tube", "Resonance tube"],
-  ["helmholtz-resonator", "Singing flask"],
-] as const;
 
 test("one opened once works with no connection; one never opened says what it needs", async ({
   page,
@@ -48,7 +42,7 @@ test("a topic kept from the Simulations page opens with no connection", async ({
     timeout: 60_000,
   });
   await context.setOffline(true);
-  for (const [id, name] of SIMS) {
+  for (const { id, name } of SIMS.filter((s) => s.topic === "waves")) {
     await openSim(page, id);
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   }

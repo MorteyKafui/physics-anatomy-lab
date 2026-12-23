@@ -6,109 +6,76 @@
  *   <id>-back.webp    what stands still, behind what moves
  *   <id>-move.webp    what moves: one picture that slides, or a strip of frames
  *   <id>-front.webp   what stands still in front of it, where anything does
+ *   <id>.css          puts them together and moves them
  *
- * and packages/ui/src/loaders.css puts them together and moves them, so a loader needs no script:
- * it is on screen before the page's own code arrives. The pendulum's is drawn by loader-art.ts.
+ * so a loader needs no script: it is on screen before the page's own code arrives. loaders.css and
+ * loaders.ts in packages/ui/src list them all. The pendulum's is drawn by loader-art.ts.
  *
- * Run it again after an apparatus or its materials change, or for a new experiment or simulation
- * (add its figure to loader-figures.tsx and its view here):
+ * Run it again after an apparatus or its materials change, or for a new experiment or simulation,
+ * once its file is in ./loaders. Naming one or more leaves the others' files as they are:
  *
- *   bun packages/apparatus/scripts/loaders.ts
+ *   bun packages/apparatus/scripts/loaders.ts [id ...]
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 
-type Slide = {
-  /** The parts that move, by the figure's data-part names. */
-  part: string;
-  /** How far, in drawing units, there and back. */
-  by: [number, number];
-  seconds: number;
-};
-type Frames = {
-  frames: number;
-  /** The setting that changes from the first frame to the last. */
-  sweep?: [prop: string, from: number, to: number];
-  /** Or the frequency, Hz, of what is filmed over one whole swing, slowed a thousandfold. */
-  hertz?: number;
-  /** What sets it going. */
-  start?: Record<string, unknown>;
-  seconds: number;
-  /** Plays there and back; otherwise round and round. */
-  back: boolean;
-};
-type Loader = {
-  id: string;
-  view: [x: number, y: number, width: number];
-  /** Pixels to a CSS pixel: 2 unless the pictures would be too heavy for a slow phone. */
-  scale?: number;
-} & (Slide | Frames);
+import type { Loader } from "./loaders/loader";
 
 /** Every picture is this shape, in CSS pixels at the size of a whole screen's loader, twice over. */
 const W = 420;
 const H = 300;
-const LOADERS: Loader[] = [
-  { id: "ohms-law", view: [270, 122, 270], part: "jockey", by: [120, -25], seconds: 1.8 },
-  { id: "converging-lens", view: [366, -8, 250], part: "screen", by: [-60, 14.6], seconds: 1.8 },
-  {
-    id: "converging-lens-pins",
-    view: [366, 4, 250],
-    part: "pin-search",
-    by: [-60, 14.6],
-    seconds: 1.8,
-  },
-  { id: "method-of-mixtures", view: [182, 30, 250], part: "stirrer", by: [0, 13], seconds: 0.9 },
-  {
-    id: "method-of-mixtures-solid",
-    view: [60, 14, 220],
-    part: "block",
-    by: [0, -46],
-    seconds: 1.6,
-  },
-  {
-    id: "vibrating-string",
-    view: [168, 14, 236],
-    scale: 1.25,
-    frames: 12,
-    // The wire's own note: half the length, and the speed of a wave on it.
-    hertz: Math.sqrt((2.5 * 9.78) / 0.000605) / (2 * 0.39),
-    start: { plucks: 1 },
-    seconds: 0.9,
-    back: false,
-  },
-  {
-    id: "resonance-tube",
-    view: [240, 20, 290],
-    scale: 1.5,
-    frames: 14,
-    sweep: ["airColumn", 0.12, 0.22],
-    seconds: 1.8,
-    back: true,
-  },
-  {
-    id: "helmholtz-resonator",
-    view: [280, 140, 320],
-    scale: 1,
-    frames: 8,
-    hertz: 178,
-    seconds: 0.8,
-    back: false,
-  },
-];
-
 const HERE = import.meta.dir;
 const APPARATUS = join(HERE, "..");
 const UI = join(HERE, "../../ui/src");
 const OUT = join(UI, "loaders");
-rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 
+/** Every loader there is, by the files in ./loaders. */
+const ids = readdirSync(join(HERE, "loaders"))
+  .filter((f) => f.endsWith(".tsx"))
+  .map((f) => f.slice(0, -4))
+  .sort();
+const asked = process.argv.slice(2);
+for (const id of asked) if (!ids.includes(id)) throw new Error(`no scripts/loaders/${id}.tsx`);
+const wanted = asked.length ? asked : ids;
+const LOADERS = await Promise.all(
+  wanted.map(async (id) => {
+    const own = (await import(`./loaders/${id}.tsx`)) as { loader: Loader; css?: string };
+    return { id, own: own.css, ...own.loader };
+  }),
+);
+
+// The page that is photographed: each figure mounted in a real browser, because the simulations'
+// are drawn by it. mountFigure returns what draws the figure again with some settings changed.
+const PAGE = join(HERE, "loaders", "page.generated.ts");
+writeFileSync(
+  PAGE,
+  `import { createElement } from "react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
+${wanted.map((id, i) => `import { figure as f${i} } from "./${id}";`).join("\n")}
+const FIGURES = { ${wanted.map((id, i) => `"${id}": f${i}`).join(", ")} };
+Object.assign(globalThis, {
+  mountFigure(id, el) {
+    const [figure, first] = FIGURES[id];
+    const root = createRoot(el);
+    let props = first;
+    const draw = () => flushSync(() => root.render(createElement(figure, props)));
+    draw();
+    return (next) => {
+      props = { ...props, ...next };
+      draw();
+    };
+  },
+});
+`,
+);
 const built = await Bun.build({
-  entrypoints: [join(HERE, "loader-figures.tsx")],
+  entrypoints: [PAGE],
   target: "browser",
   define: { "process.env.NODE_ENV": '"production"' },
-});
+}).finally(() => rmSync(PAGE));
 if (!built.success) throw new Error(built.logs.join("\n"));
 // In a function of its own: a name such as `closed` would otherwise meet the page's window.closed.
 const script = `(() => {${await built.outputs[0]!.text()}})();`;
@@ -118,9 +85,7 @@ const css = [
   `${UI}/themes.css`,
   `${APPARATUS}/src/figure.css`,
   `${UI}/materials.css`,
-  `${APPARATUS}/src/sonometer/sonometer.css`,
-  `${APPARATUS}/src/resonance-tube/resonance-tube.css`,
-  `${APPARATUS}/src/helmholtz/helmholtz.css`,
+  ...LOADERS.flatMap((l) => (l.own ? [`${APPARATUS}/src/${l.own}`] : [])),
 ]
   .map((file) => readFileSync(file, "utf8").replace(/@import[^;]+;/g, ""))
   .join("\n");
@@ -131,9 +96,12 @@ const browser = await chromium.launch();
 const clip = { x: 0, y: 0, width: W, height: H };
 const kb = (n: number) => `${(n / 1024).toFixed(1)} KB`;
 let total = 0;
-let rules = "";
+const GENERATED =
+  "Generated by packages/apparatus/scripts/loaders.ts. Do not edit: run the script again.";
 
 for (const l of LOADERS) {
+  for (const f of readdirSync(OUT))
+    if (new RegExp(`^${l.id}(-(back|move|front)\\.webp|\\.css)$`).test(f)) rmSync(join(OUT, f));
   const page = await browser.newPage({
     viewport: { width: W, height: H },
     deviceScaleFactor: l.scale ?? 2,
@@ -311,9 +279,8 @@ for (const l of LOADERS) {
     console.log(`${l.id}-${name}.webp ${kb(bytes.length)}`);
   }
   const at = `.pa-loader[data-loader="${l.id}"]`;
-  const url = (n: string) => `background-image: url("./loaders/${l.id}-${n}.webp");`;
-  rules += `
-${at} > :nth-child(1) {
+  const url = (n: string) => `background-image: url("./${l.id}-${n}.webp");`;
+  const rules = `${at} > :nth-child(1) {
   ${pictures.back ? url("back") : ""}
 }
 ${at} > :nth-child(2) {
@@ -321,13 +288,16 @@ ${at} > :nth-child(2) {
   ${move}
 }
 ${pictures.front ? `${at} > :nth-child(3) {\n  ${url("front")}\n}\n` : ""}`;
+  writeFileSync(join(OUT, `${l.id}.css`), `/* ${GENERATED} */\n${rules}`);
   await page.close();
 }
 await browser.close();
 
 writeFileSync(
   join(UI, "loaders.css"),
-  `/* Generated by packages/apparatus/scripts/loaders.ts. Do not edit: run the script again. */
+  `/* ${GENERATED} */
+${ids.map((id) => `@import "./loaders/${id}.css";`).join("\n")}
+
 /* A loader: the apparatus in three layers, one shape at every size, fading out at its edge. */
 .pa-loader {
   position: relative;
@@ -351,7 +321,7 @@ writeFileSync(
     background-position: 0 var(--pa-loader-end);
   }
 }
-${rules.trimStart()}
+
 @media (prefers-reduced-motion: reduce) {
   .pa-loader > i {
     animation: none !important;
@@ -364,11 +334,7 @@ writeFileSync(
   `// Generated by packages/apparatus/scripts/loaders.ts. Do not edit: run the script again.
 
 /** The experiments and simulations with a loader of their own, besides the pendulum. */
-export const LOADERS: readonly string[] = ${JSON.stringify(
-    LOADERS.map((l) => l.id),
-    null,
-    2,
-  ).replace(/\n\]$/, ",\n]")};
+export const LOADERS: readonly string[] = ${JSON.stringify(ids, null, 2).replace(/\n\]$/, ",\n]")};
 `,
 );
 console.log(`total ${kb(total)}`);

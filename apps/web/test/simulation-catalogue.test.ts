@@ -1,30 +1,33 @@
 import { describe, expect, test } from "bun:test";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/simulations";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { SIMULATIONS } from "../src/app/_landing/simulations";
 import { snap } from "../src/app/simulations/_screen/logic";
 import type { Simulation } from "../src/app/simulations/_screen/types";
-import { HELMHOLTZ_RESONATOR } from "../src/app/simulations/helmholtz-resonator/sim";
-import { RESONANCE_TUBE } from "../src/app/simulations/resonance-tube/sim";
-import { VIBRATING_STRING } from "../src/app/simulations/vibrating-string/sim";
 
 // Every simulation, now and later (ADR 0061): what the shared screen needs from each, so a new
-// one cannot be added with a part missing. Add its definition here when it goes live.
-const DEFINED: readonly Simulation<never>[] = [
-  VIBRATING_STRING,
-  RESONANCE_TUBE,
-  HELMHOLTZ_RESONATOR,
-] as unknown as readonly Simulation<never>[];
+// one cannot be added with a part missing. Each is read from its own folder, by the site's list.
+const DEFINED = await Promise.all(
+  SIMULATIONS.filter((s) => s.live).map(async ({ id }) => {
+    const own = (await import(`../src/app/simulations/${id}/sim`)) as Record<string, unknown>;
+    const sim = Object.values(own).find((v) => (v as { id?: string }).id === id);
+    if (!sim) throw new Error(`simulations/${id}/sim.tsx exports no simulation with that id`);
+    return sim as Simulation<never>;
+  }),
+);
 
-test("every live simulation is defined, and is on the shelf with a name, a line and a picture", () => {
+test("every folder of a simulation is on the list, and every live one is on the shelf with a name, a line and a picture", () => {
   const live = SIMULATIONS.filter((s) => s.live).map((s) => s.id);
-  expect(DEFINED.map((s) => s.id).sort()).toEqual([...live].sort());
+  const folders = readdirSync(join(import.meta.dir, "../src/app/simulations"))
+    .filter((f) => existsSync(join(import.meta.dir, "../src/app/simulations", f, "sim.tsx")))
+    .sort();
+  expect(folders).toEqual(SIMULATIONS.map((s) => s.id).sort() as string[]);
   for (const id of live) {
-    for (const key of ["name", "text", "figure"])
-      expect(hasMessage(`page.card.${id}.${key}`), `${id} ${key}`).toBe(true);
+    for (const key of [`sim.name.${id}`, `page.card.${id}.text`, `page.card.${id}.figure`])
+      expect(hasMessage(key), key).toBe(true);
     for (const kind of ["svg", "webp"])
       expect(existsSync(join(import.meta.dir, `../public/simulations/${id}.${kind}`))).toBe(true);
   }
@@ -39,7 +42,7 @@ for (const sim of DEFINED)
     test("asks a question in plain words, and has a name that matches its card", () => {
       expect(sim.question.endsWith("?")).toBe(true);
       expect(sim.lead.length).toBeGreaterThan(40);
-      expect(sim.name).toBe(t(`page.card.${sim.id}.name` as MessageKey));
+      expect(sim.name).toBe(t(`sim.name.${sim.id}` as MessageKey));
     });
 
     test("has at least three things to find, and none is found when it opens", () => {
