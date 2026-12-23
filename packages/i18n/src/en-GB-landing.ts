@@ -209,8 +209,7 @@ export const enGBLanding = {
   "landing.footer.privacy": "Privacy",
 
   "landing.footer.label": "Site",
-  "landing.footer.about":
-    "Physics from first principles. Free, with no account. Your work stays on your device.",
+  "landing.footer.about": "Physics from first principles",
   "landing.footer.explore": "Explore",
   "landing.footer.topics": "Topics",
   "landing.footer.us": "Physics Anatomy",
