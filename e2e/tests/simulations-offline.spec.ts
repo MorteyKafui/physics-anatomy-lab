@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
-import { more, onDevice, openSim, SIMS } from "./sims";
+import { more, onDevice, openSim } from "./sims";
 
-// Simulations are kept on a device once opened, or a topic at a time (ADR 0066).
+// Simulations are kept on a device once opened (ADR 0066, ADR 0068).
 test.describe.configure({ timeout: 120_000 });
 
 test("one opened once works with no connection; one never opened says what it needs", async ({
@@ -24,35 +24,13 @@ test("one opened once works with no connection; one never opened says what it ne
   await page.goto(`${WEB}/simulations/helmholtz-resonator`);
   await expect(page.getByRole("heading", { level: 1, name: "Simulations" })).toBeVisible();
   await expect(page.getByText("Singing flask is not on this device yet.")).toBeVisible();
-  await page.getByRole("button", { name: "Keep every simulation offline" }).click();
-  await expect(page.getByText("They could not be kept.")).toBeVisible();
 });
 
-test("a topic kept from the Simulations page opens with no connection", async ({
+test("the Simulations page says nothing about offline until a visitor needs it", async ({
   page,
-  context,
 }) => {
   await page.goto(`${WEB}/simulations`);
-  await page
-    .getByRole("group", { name: "Filter by topic" })
-    .getByRole("button", { name: /Waves and sound/ })
-    .click();
-  await page.getByRole("button", { name: "Keep this topic offline" }).click();
-  await expect(page.getByRole("button", { name: "On this device", exact: true })).toBeVisible({
-    timeout: 60_000,
-  });
-  await context.setOffline(true);
-  for (const { id, name } of SIMS.filter((s) => s.topic === "waves")) {
-    await openSim(page, id);
-    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-  }
-});
-
-test("a browser that cannot keep them says so at once", async ({ browser }) => {
-  const context = await browser.newContext({ serviceWorkers: "block" });
-  const page = await context.newPage();
-  await page.goto(`${WEB}/simulations`);
-  await page.getByRole("button", { name: "Keep every simulation offline" }).click();
-  await expect(page.getByText("They could not be kept.")).toBeVisible();
-  await context.close();
+  await expect(page.getByRole("heading", { level: 1, name: "Simulations" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /offline/ })).toHaveCount(0);
+  await expect(page.getByText(/on this device/)).toHaveCount(0);
 });

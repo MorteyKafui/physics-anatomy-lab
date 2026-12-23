@@ -23,12 +23,6 @@ export async function keepSimulations(ids: readonly string[]): Promise<boolean> 
   return Promise.race([asked, late]);
 }
 
-/** Whether this browser runs the worker that keeps things: some private windows do not. */
-export async function canKeep(): Promise<boolean> {
-  if (!("serviceWorker" in navigator)) return false;
-  return !!(await navigator.serviceWorker.getRegistration());
-}
-
 /** The simulations that are whole on this device. */
 export async function keptSimulations(): Promise<ReadonlySet<string>> {
   if (!("caches" in window)) return new Set();

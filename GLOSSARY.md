@@ -50,7 +50,7 @@ request that introduces it.
   the apparatus shows. "Walk" is the word in code and planning; on screen it is "Where the model
   breaks".
 - **Kept.** A simulation whose page and files are all on the device, so it opens with no connection
-  (ADR 0066). Opening one keeps it; the Simulations page can keep a topic.
+  (ADR 0066). Opening one keeps it.
 - **Singing flask.** The name on screen for the Helmholtz resonator simulation: a round-bottom
   flask driven by a loudspeaker. In code and in routes it is `helmholtz-resonator`, and the model
   is `helmholtz` in `packages/physics`.

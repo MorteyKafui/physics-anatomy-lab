@@ -3,6 +3,8 @@
 - Status: proposed (Mortey approved keeping simulations offline by topic in chat, 2026-12-23; accepted
   when the pull request that adds this record is merged)
 - Date: 2026-12-23
+- Changed by: [0069](./0069-no-keep-offline-button.md), which removes the button that kept a topic or
+  every simulation
 - Changes: what [0054](./0054-offline-pack-budget-4-mb.md)'s 4 MB holds, not the figure; "offline" in
   [0049](./0049-simulations-beside-practicals.md)
 
