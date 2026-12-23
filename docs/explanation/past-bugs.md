@@ -56,6 +56,7 @@ Their tests are in the pull requests that fix them.
 | A mixture poured a day ago drew 86,400 points                                                                                                      | [#250](https://github.com/MorteyKafui/physics-anatomy-lab/pull/250) | A trace has at most 257 points, first and last among them, however long it runs | `apps/web/test/mixtures-trace.test.ts`               |
 | A file with a huge seq lost the order of new events; negative step times; an exam handed in before it began; Undo refused; the outlier check threw | [#252](https://github.com/MorteyKafui/physics-anatomy-lab/pull/252) | See `invariants.md` there                                                       | `packages/engine/test/invariants.test.ts` and others |
 | A half-drawn line was kept when the student went back to plotting                                                                                  | [#252](https://github.com/MorteyKafui/physics-anatomy-lab/pull/252) | A line half drawn is let go                                                     | `e2e/tests/lab.spec.ts`                              |
+| The coach's cards in both mixtures labs said "Row {row}" instead of the row's number                                                               | [#264](https://github.com/MorteyKafui/physics-anatomy-lab/pull/264) | A card about a row names it, from the one card every lab shares                 | `e2e/tests/method-of-mixtures.spec.ts`               |
 
 ## Bugs with no test
 
