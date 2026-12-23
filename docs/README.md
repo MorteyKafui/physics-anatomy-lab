@@ -10,7 +10,7 @@ Organised by what you need (the technical-writing standard from the master plan)
 - **Explanation:** [architecture](explanation/architecture.md): everything runs in the browser,
   with no backend (ADR 0050).
 - **Content:** [corrections to the source book](content/corrections.md).
-- **Planning:** the [decision log](planning/00-decisions.md) and the [harvest review](planning/harvest-review.md) of Physics Bench and Wavelab. Discovery notes, skills selection and the cost summary are in the Claude project "Physics Anatomy Simulations Laboratory".
+- **Planning:** the [decision log](planning/00-decisions.md), the [harvest review](planning/harvest-review.md) of Physics Bench and Wavelab, and the draft [simulations roadmap](planning/simulations-roadmap.md). Discovery notes, skills selection and the cost summary are in the Claude project "Physics Anatomy Simulations Laboratory".
 
 The master plan and legal pack are Claude Docs:
 
