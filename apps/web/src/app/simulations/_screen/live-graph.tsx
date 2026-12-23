@@ -55,7 +55,7 @@ function Panel<S>({
   const frame = { left: w < 500 ? 44 : 58, right: w - 20, top: 12, bottom: h - 40 };
   const sx = (x: number) => frame.left + ((x - xMin) / (xMax - xMin)) * (frame.right - frame.left);
   const sy = (y: number) => frame.bottom - (y / yMax) * (frame.bottom - frame.top);
-  const xs = niceTicks(xMax, w < 500 ? 5 : 9, xMin);
+  const xs = niceTicks(xMax, g.xTicks ?? (w < 500 ? 5 : 9), xMin);
   const ys = niceTicks(yMax, 3);
   const clip = useId().replace(/:/g, "");
   const line = g

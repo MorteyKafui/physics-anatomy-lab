@@ -1,0 +1,144 @@
+/* Lamps in series and parallel, live in the app (live.tsx, inside.tsx). Real colours come from
+   packages/ui materials.css; what is here is the figure's own: its wires, its filaments, its view. */
+.lp-stage {
+  position: relative;
+  outline: none;
+  cursor: pointer;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lp-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.lp-wire,
+.lp-shine {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lp-wire {
+  stroke: #1c1d21;
+  stroke-width: 4.4;
+}
+.lp-wire[data-red] {
+  stroke: #b3261e;
+}
+.lp-wire[data-thin] {
+  stroke-width: 3;
+}
+.lp-shine {
+  stroke: rgb(255 255 255 / 0.28);
+  stroke-width: 1;
+}
+.lp-join {
+  fill: #c9a24a;
+  stroke: #1c1d21;
+  stroke-width: 1;
+}
+.lp-hole {
+  fill: #17130a;
+  stroke: #6f5418;
+  stroke-width: 1;
+}
+.lp-legs,
+.lp-coil {
+  fill: none;
+  stroke: #6d7075;
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+.lp-coil {
+  stroke-width: 1.7;
+}
+.lp-svg[data-pick] .lp-part:not([data-picked]) {
+  opacity: 0.35;
+}
+.lp-letter-box {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.6;
+}
+.lp-letter {
+  fill: var(--anatomy-hi);
+  font: 600 8.5px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+
+/* ---------- voltage as height (inside.tsx) ---------- */
+.lp-in {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lp-in svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lp-in text {
+  font-family: var(--pa-font-sans);
+  font-size: 12.5px;
+  fill: var(--pa-text-soft);
+}
+.lp-in .lp-in-title,
+.lp-in .lp-in-strong {
+  font-size: 14px;
+  font-weight: 500;
+  fill: var(--pa-text);
+}
+.lp-ground {
+  stroke: var(--pa-line-strong);
+}
+.lp-track {
+  fill: none;
+  stroke: var(--pa-text-soft);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+.lp-cell {
+  fill: #2d5fa8;
+  stroke: #7ea6e0;
+}
+.lp-charge {
+  fill: none;
+  stroke: #ffd257;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.lp-charge[data-moving] {
+  animation: lp-go 1s linear infinite;
+}
+.lp-in[data-paused] .lp-charge {
+  animation-play-state: paused;
+}
+.lp-in[data-still] .lp-charge {
+  animation: none;
+}
+@keyframes lp-go {
+  from {
+    stroke-dashoffset: calc(var(--lp-from) * 1px);
+  }
+  to {
+    stroke-dashoffset: calc(var(--lp-to) * 1px);
+  }
+}
+.lp-lamp {
+  fill: var(--pa-ink-1000);
+  stroke: var(--pa-text);
+  stroke-width: 1.6;
+}
+.lp-lamp[data-gone] {
+  stroke-dasharray: 3 3;
+}
+.lp-cross {
+  stroke: var(--pa-text);
+  stroke-width: 1.4;
+  opacity: 0.7;
+}

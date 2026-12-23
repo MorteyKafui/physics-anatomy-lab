@@ -22,6 +22,8 @@
     "./planets-and-orbits.css": "./src/planets-and-orbits/planets-and-orbits.css",
     "./lenses": "./src/lenses/index.ts",
     "./lenses.css": "./src/lenses/lenses.css",
+    "./lamps": "./src/lamps/index.ts",
+    "./lamps.css": "./src/lamps/lamps.css",
     "./exam-desk": "./src/exam-desk/index.ts",
     "./exam-desk.css": "./src/exam-desk/exam-desk.css",
     "./figure.css": "./src/figure.css",

@@ -1,0 +1,193 @@
+{
+  "model": "tungsten filament warmed to rest; circuit by root-finding; Planck by quadrature",
+  "units": {
+    "volts": "V",
+    "current": "A",
+    "temperature": "K"
+  },
+  "lamp": {
+    "volts": 6.0,
+    "amps": 0.06,
+    "temperature": 2300.0
+  },
+  "alone": [
+    {
+      "volts": 0.1,
+      "temperature": 489.0177160402964
+    },
+    {
+      "volts": 0.5,
+      "temperature": 886.4191409184857
+    },
+    {
+      "volts": 1.5,
+      "temperature": 1349.9877644021458
+    },
+    {
+      "volts": 3.0,
+      "temperature": 1761.9312727462604
+    },
+    {
+      "volts": 4.5,
+      "temperature": 2059.1440144037288
+    },
+    {
+      "volts": 6.0,
+      "temperature": 2300.0
+    },
+    {
+      "volts": 7.0,
+      "temperature": 2440.461478457029
+    }
+  ],
+  "circuits": [
+    {
+      "cells": 1,
+      "lamps": 1,
+      "parallel": false,
+      "volts": 1.4929107644165824,
+      "main": 0.028356942333669675
+    },
+    {
+      "cells": 1,
+      "lamps": 1,
+      "parallel": true,
+      "volts": 1.4929107644165824,
+      "main": 0.028356942333669675
+    },
+    {
+      "cells": 1,
+      "lamps": 2,
+      "parallel": false,
+      "volts": 0.7475599587884892,
+      "main": 0.019520329692086322
+    },
+    {
+      "cells": 1,
+      "lamps": 2,
+      "parallel": true,
+      "volts": 1.4858576901657854,
+      "main": 0.05656923933685946
+    },
+    {
+      "cells": 1,
+      "lamps": 3,
+      "parallel": false,
+      "volts": 0.49869359280383585,
+      "main": 0.015676886353969213
+    },
+    {
+      "cells": 1,
+      "lamps": 3,
+      "parallel": true,
+      "volts": 1.4788406187996723,
+      "main": 0.08463752480130247
+    },
+    {
+      "cells": 2,
+      "lamps": 1,
+      "parallel": false,
+      "volts": 2.9794236833885273,
+      "main": 0.04115263322294481
+    },
+    {
+      "cells": 2,
+      "lamps": 1,
+      "parallel": true,
+      "volts": 2.9794236833885273,
+      "main": 0.04115263322294481
+    },
+    {
+      "cells": 2,
+      "lamps": 2,
+      "parallel": false,
+      "volts": 1.4929107644165824,
+      "main": 0.028356942333669675
+    },
+    {
+      "cells": 2,
+      "lamps": 2,
+      "parallel": true,
+      "volts": 2.958999587483465,
+      "main": 0.08200082503306942
+    },
+    {
+      "cells": 2,
+      "lamps": 3,
+      "parallel": false,
+      "volts": 0.9962006085790014,
+      "main": 0.022796348525991727
+    },
+    {
+      "cells": 2,
+      "lamps": 3,
+      "parallel": true,
+      "volts": 2.9387267426502923,
+      "main": 0.12254651469941605
+    },
+    {
+      "cells": 4,
+      "lamps": 1,
+      "parallel": false,
+      "volts": 5.940322139711581,
+      "main": 0.05967786028842047
+    },
+    {
+      "cells": 4,
+      "lamps": 1,
+      "parallel": true,
+      "volts": 5.940322139711581,
+      "main": 0.05967786028842047
+    },
+    {
+      "cells": 4,
+      "lamps": 2,
+      "parallel": false,
+      "volts": 2.9794236833885273,
+      "main": 0.04115263322294481
+    },
+    {
+      "cells": 4,
+      "lamps": 2,
+      "parallel": true,
+      "volts": 5.881284593343274,
+      "main": 0.11871540665672571
+    },
+    {
+      "cells": 4,
+      "lamps": 3,
+      "parallel": false,
+      "volts": 1.9889666592364383,
+      "main": 0.033100022290684955
+    },
+    {
+      "cells": 4,
+      "lamps": 3,
+      "parallel": true,
+      "volts": 5.822881430364706,
+      "main": 0.1771185696352937
+    }
+  ],
+  "light": [
+    {
+      "temperature": 1000.0,
+      "share": 1.1008490221794997e-06
+    },
+    {
+      "temperature": 1500.0,
+      "share": 0.0032478225014480654
+    },
+    {
+      "temperature": 1800.0,
+      "share": 0.049612564713623644
+    },
+    {
+      "temperature": 2200.0,
+      "share": 0.6098810778568441
+    },
+    {
+      "temperature": 2300.0,
+      "share": 1.0
+    }
+  ]
+}
