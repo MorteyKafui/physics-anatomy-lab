@@ -82,7 +82,7 @@ export default async function ExperimentPage({ params }: { params: Promise<{ id:
               <span className="size-2.5" style={{ background: topicHue[e.topic] }} />
               {topic} · {t("catalogue.version", { version: e.version })}
             </span>
-            <h1 className="m-0 font-display text-[clamp(44px,6vw,72px)] font-extrabold leading-[0.95] tracking-[-0.03em]">
+            <h1 className="m-0 font-display text-[clamp(44px,6vw,72px)] max-[359px]:text-[40px] font-extrabold leading-[0.95] tracking-[-0.03em]">
               {e.title}
             </h1>
             <p className="m-0 text-xl">{e.aim}</p>
