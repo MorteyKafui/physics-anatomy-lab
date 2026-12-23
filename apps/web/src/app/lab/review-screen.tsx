@@ -33,13 +33,13 @@ import { Rich } from "./parts";
 import { redoableSteps, reviewRun, type ReviewMistake, type RunReview } from "./run-review";
 import { appendTo, currentRunId, listRuns, startRun } from "./use-attempt";
 import { WatchBoth } from "./watch-both";
+import { msg } from "./message";
 
 const E = simplePendulum;
 /** The steps the pendulum's lab shows (lab-steps.ts); the review leaves the others out too. */
 const SHOWN = shownSteps();
 const G = DEFAULT_ENVIRONMENT.g;
 const stepName = (s: Step) => t(`lab.steps.${s}` as MessageKey);
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
 
 interface Run {
   attempt: Attempt;

@@ -20,7 +20,7 @@ import {
   type TableDesign,
 } from "@pa/analysis";
 import { type TableCommand, type TableLayout, type TableState } from "@pa/engine";
-import { hasMessage, t, type MessageKey } from "@pa/i18n";
+import { hasMessage, t } from "@pa/i18n";
 import "@pa/i18n/desk";
 import { cn } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
@@ -39,8 +39,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { InGuide } from "./guide-slot";
 import { hasEntries, newRowId, startTable, type Flags, type TableSpec } from "./table-builder";
 import { showUncertainty } from "./uncertainty-format";
-
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
+import { msg } from "./message";
 
 function roleNote(design: TableDesign, c: DesignColumn): string {
   if (c.note) return c.note;

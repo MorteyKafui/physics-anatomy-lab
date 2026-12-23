@@ -10,13 +10,12 @@ import {
   type MixturesReading,
   type SolidReading,
 } from "@pa/experiments";
-import { t, type MessageKey } from "@pa/i18n";
 import type { ComponentProps, ReactElement } from "react";
 
 import { MIXTURES_APPARATUS } from "../mixtures/shelf-state";
 import type { WatchFor } from "./watch";
+import { msg } from "../message";
 
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
 const num = (v: string | number | undefined) => Number(v ?? 0);
 type Figure = Partial<ComponentProps<typeof MixturesFigure>>;
 

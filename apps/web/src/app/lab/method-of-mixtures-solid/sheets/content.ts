@@ -6,6 +6,7 @@ import "@pa/i18n/method-of-mixtures-pages";
 import { revisionContent } from "../../sheets/revision";
 import type { SheetContent } from "../../sheets/content";
 import { SOLID_STEPS } from "./figures";
+import { msg } from "../../message";
 
 /**
  * The words and numbers on the hot-solid print sheets. The words are the lab's own (packages/i18n);
@@ -17,7 +18,6 @@ export interface SolidSheetContent extends SheetContent {
 }
 
 const S = "experiments.method-of-mixtures-solid.sheet";
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
 
 export function solidSheetContent(): SolidSheetContent {
   const m = solidSheet();

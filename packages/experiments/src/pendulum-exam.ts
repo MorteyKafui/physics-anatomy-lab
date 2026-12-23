@@ -1,6 +1,8 @@
 import type { Finding } from "@pa/analysis";
 import { gFromPeriod } from "@pa/physics";
 
+import { all, byFindings, graphMarks, precautionsMark, rows, totalled } from "./exam-marks";
+
 /**
  * Exam mode for the simple pendulum (master plan, "Exam mode"): the WASSCE hour with the guide's
  * time split, a marking rubric, and likely follow-up questions.
@@ -79,19 +81,6 @@ export interface MarkedSection {
   items: Mark[];
 }
 
-const all = (id: string, of: number, ok: boolean, lost?: Mark["lost"]): Mark =>
-  ok ? { id, got: of, of } : { id, got: 0, of, ...(lost ? { lost } : {}) };
-
-/** Two marks, one off for each finding, none left after two. */
-const byFindings = (id: string, findings: readonly Finding[], lost: string): Mark => {
-  const got = Math.max(0, 2 - findings.length);
-  return got === 2
-    ? { id, got, of: 2 }
-    : { id, got, of: 2, lost: { key: lost, params: { n: findings.length } } };
-};
-
-const rows = (fs: readonly Finding[]) => new Set(fs.flatMap((f) => f.rows ?? [f.rule])).size;
-
 /** Mark a handed-in script against the draft rubric. Pure. 24 marks in all. */
 export function markScript(f: ExamFacts): { sections: MarkedSection[]; got: number; of: number } {
   const on = (symbol: string) => {
@@ -107,7 +96,6 @@ export function markScript(f: ExamFacts): { sections: MarkedSection[]; got: numb
       ? { id, got, of: 2 }
       : { id, got, of: 2, lost: { key: "rows", params: { n } } };
   };
-  const ruled = (...ids: string[]) => f.graph.filter((x) => ids.includes(x.rule));
 
   const sections: MarkedSection[] = [
     {
@@ -163,37 +151,7 @@ export function markScript(f: ExamFacts): { sections: MarkedSection[]; got: numb
       id: "graph",
       of: 8,
       got: 0,
-      items: !f.plotted
-        ? [
-            { id: "axes", got: 0, of: 1, lost: { key: "noGraph" } },
-            { id: "scale", got: 0, of: 2, lost: { key: "noGraph" } },
-            { id: "points", got: 0, of: 2, lost: { key: "noGraph" } },
-            { id: "line", got: 0, of: 1, lost: { key: "noGraph" } },
-            { id: "triangle", got: 0, of: 2, lost: { key: "noGraph" } },
-          ]
-        : [
-            all("axes", 1, f.tSquaredAgainstL, { key: "axes" }),
-            byFindings("scale", ruled("graph-scale-small", "graph-off-sheet"), "scale"),
-            byFindings("points", ruled("graph-misplotted", "graph-points-missing"), "points"),
-            all(
-              "line",
-              1,
-              f.line &&
-                ruled("graph-line-slope", "graph-line-unbalanced", "graph-line-mean").length === 0,
-              { key: f.line ? "lineFit" : "noLine" },
-            ),
-            f.triangle
-              ? byFindings(
-                  "triangle",
-                  ruled(
-                    "graph-triangle-small",
-                    "graph-triangle-off-line",
-                    "graph-triangle-on-point",
-                  ),
-                  "triangle",
-                )
-              : { id: "triangle", got: 0, of: 2, lost: { key: "noTriangle" } },
-          ],
+      items: graphMarks(f, f.tSquaredAgainstL, "axes"),
     },
     {
       id: "calculations",
@@ -206,23 +164,11 @@ export function markScript(f: ExamFacts): { sections: MarkedSection[]; got: numb
         all("g", 1, f.g && !f.analysis.some((x) => x.column === "g"), {
           key: f.g ? "answer" : "noAnswer",
         }),
-        f.precautions >= 2
-          ? { id: "precautions", got: 2, of: 2 }
-          : {
-              id: "precautions",
-              got: f.precautions,
-              of: 2,
-              lost: { key: "precautions", params: { n: f.precautions } },
-            },
+        precautionsMark(f.precautions),
       ],
     },
   ];
-  for (const s of sections) s.got = s.items.reduce((n, i) => n + i.got, 0);
-  return {
-    sections,
-    got: sections.reduce((n, s) => n + s.got, 0),
-    of: sections.reduce((n, s) => n + s.of, 0),
-  };
+  return totalled(sections);
 }
 
 /** Follow-up questions, with answers worked out from the physics where they need numbers. */

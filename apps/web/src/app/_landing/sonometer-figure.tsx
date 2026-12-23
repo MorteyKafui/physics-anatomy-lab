@@ -3,7 +3,9 @@
 import { t } from "@pa/i18n";
 import "@pa/i18n/landing";
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState, type ComponentProps } from "react";
+import type { ComponentProps } from "react";
+
+import { useNear } from "./use-near";
 
 const Still = () => (
   // eslint-disable-next-line @next/next/no-img-element -- the figure's still, until the live one loads
@@ -26,22 +28,6 @@ const Live = dynamic(() => import("./sonometer-live"), { ssr: false, loading: St
  * never competes with the hero.
  */
 export function SonometerFigure(props: ComponentProps<typeof Live>) {
-  const box = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const seen = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setNear(true);
-          seen.disconnect();
-        }
-      },
-      { rootMargin: "100% 0px" },
-    );
-    seen.observe(el);
-    return () => seen.disconnect();
-  }, []);
+  const { box, near } = useNear();
   return <div ref={box}>{near ? <Live {...props} /> : <Still />}</div>;
 }

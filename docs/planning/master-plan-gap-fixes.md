@@ -1,6 +1,6 @@
 # Gap fixes
 
-Each gap from the final review now has a spec: what will be built, the rule it follows, and how we will know it works. Three items are done; the rest are specified for their phase.
+Each gap from the final review now has a spec: what will be built, the rule it follows, and how we will know it works. First-run onboarding is built; the rest are specified for when the master plan says.
 
 | Gap | Status |
 | --- | --- |
@@ -9,7 +9,7 @@ Each gap from the final review now has a spec: what will be built, the rule it f
 | Running costs and funding | **To redo for the static site: the first model assumed a server and AI** |
 | All others | **Specified below**, built in the phase shown on the master plan |
 
-## Experiment versioning for saved work (Phase 1)
+## Experiment versioning for saved work (before launch)
 
 - Every experiment has a version (major.minor.patch). Every attempt stores the experiment's id and version, the model version and the seed.
 - **Patch and minor** changes (wording, a new hint, a bug fix that does not change results) open old attempts in the new version through a small, tested upgrade function.
@@ -17,21 +17,21 @@ Each gap from the final review now has a spec: what will be built, the rule it f
 - Reports, exports and research data name the version they came from.
 - **Proof:** CI keeps a saved attempt from every released version and fails if any stops loading.
 
-## First-run onboarding (Phase 1)
+## First-run onboarding (built)
 
 A 60-second tour with five stops: the bench, the coach panel, the step strip, the camera (snapshots) and Help. It is skippable, can be replayed from Help, and is spoken aloud if voice is on. It ends at the level-and-goal picker that recommends a first experiment. **Proof:** built for every practical and simulation in Phases 8 and 9, and covered by their end-to-end tests.
 
-## Lite mode (Phase 1)
+## Lite mode (before launch)
 
 - Offered automatically when the device reports 2 GB of memory or less, the connection is slow, or the first five seconds run below 30 frames per second. Always available in Settings.
 - It turns off 3D, shaders and decorative motion; draws apparatus with less fine detail; and stops prefetching.
 - **Proof:** the benchmark phone completes the pendulum in lite mode within the performance budgets.
 
-## Print stylesheets (Phase 1)
+## Print stylesheets (before launch)
 
 Reports, tables, graph sheets and worksheets print on A4 or Letter, in black and white, with no table split across pages, and with the branded header and footer and page numbers. **Proof:** a print test in CI compares PDF output with approved samples.
 
-## Search (Phase 2)
+## Search (after launch)
 
 Ctrl+K (or the search button) finds experiments, symbols, formulas, glossary terms, help articles and settings. The index is built with the app, so search works offline, and it is built per language.
 
@@ -42,7 +42,7 @@ Ctrl+K (or the search button) finds experiments, symbols, formulas, glossary ter
 - An assets register lists every font, icon set (Lucide: ISC), sound, voice and drawing kit (Anatomy: MIT) with its licence and source.
 - A notices page in the app is generated from the bill of materials and the assets register.
 
-## Real-device testing (Phases 1 and 6)
+## Real-device testing (Phase 6)
 
 | Device | Why |
 | --- | --- |
@@ -75,4 +75,4 @@ A web search on 6 November 2026 found no app, course or product called "Physics 
 
 ## Running costs and funding (Phase 0)
 
-The first cost model (6 November 2026) assumed an API, a database, live classes and AI, all removed by ADR 0050. The site is now static pages and the lab in the browser, so the running costs are Cloudflare hosting, Sentry and an uptime monitor, plus the neural voice for scripted coach lines, generated once at build time. A new estimate at 1,000, 10,000 and 100,000 students is a Phase 0 item.
+The first cost model (6 November 2026) assumed an API, a database, live classes and AI, all removed by ADR 0050. The site is now static pages and the lab in the browser, so the running costs are Cloudflare hosting, an error tracker and an uptime monitor, plus a neural voice for scripted coach lines if one is chosen, generated once at build time. A new estimate at 1,000, 10,000 and 100,000 students is a Phase 0 item.

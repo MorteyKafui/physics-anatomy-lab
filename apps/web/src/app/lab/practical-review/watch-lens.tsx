@@ -11,14 +11,13 @@ import {
   type LensReading,
   type PinsReading,
 } from "@pa/experiments";
-import { t, type MessageKey } from "@pa/i18n";
 import type { ComponentProps } from "react";
 
 import type { WatchFor } from "./watch";
+import { msg } from "../message";
 
 /** Where the object's holder stands on the bench's rule, m, as the lab sets it. */
 const OBJECT_AT = 0.1;
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
 const num = (v: string | number | undefined) => Number(v ?? 0);
 const worst = <R,>(rs: readonly R[], by: (r: R) => number) =>
   rs.reduce<R | undefined>((a, r) => (a === undefined || by(r) > by(a) ? r : a), undefined);

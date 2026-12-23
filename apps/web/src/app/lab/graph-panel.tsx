@@ -24,7 +24,7 @@ import {
   type Point,
 } from "@pa/analysis";
 import { type GraphCommand, type GraphState } from "@pa/engine";
-import { t, type MessageKey } from "@pa/i18n";
+import { t } from "@pa/i18n";
 import "@pa/i18n/desk";
 import { cn } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
@@ -59,8 +59,8 @@ import {
   type GraphView,
 } from "./graph-sheet";
 import { InGuide } from "./guide-slot";
+import { msg } from "./message";
 
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
 /**
  * An axis heading "symbol/unit" split at its last slash, so a symbol with a slash in it keeps it:
  * "1/T/°C⁻¹" is 1/T in °C⁻¹. A heading with no slash is a symbol with no unit.

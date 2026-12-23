@@ -138,8 +138,6 @@ export const enGBCatalogue = {
   "practicals.all": "All",
   "practicals.label": "Every experiment",
   "practicals.soon": "Experiments for {topic} are coming soon.",
-  "practicals.apparatus": "Apparatus:",
-  "practicals.open": "Open the lab",
   "practicals.readMore": "Read more",
   "practicals.readMoreLabel": "Read more about {title}: its aim, apparatus, print sheets and exam",
   "practicals.badge.simple-pendulum": "T = {value} s",
@@ -165,5 +163,4 @@ export const enGBCatalogue = {
   "practicals.nav.simulations": "Simulations",
   "practicals.nav.exam": "Exam mode",
   "practicals.nav.about": "About",
-  "practicals.footer.made": "© {year} Physics Anatomy.",
 } as const;

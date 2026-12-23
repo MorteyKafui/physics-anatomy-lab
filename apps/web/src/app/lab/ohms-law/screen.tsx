@@ -74,6 +74,7 @@ import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
 import { useDeviceFlag } from "../drills/use-device-flag";
 import type { OhmsLawWorkProps } from "./work";
+import { msgOrKey as msg } from "../message";
 
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
 const loadIntroduction = () => import("../introduction/ohms-law");
@@ -114,8 +115,6 @@ const swapEnds =
         ? (`${meter}+` as Terminal)
         : t;
 const P = "experiments.ohms-law";
-const msg = (key: string, params?: Record<string, string | number>) =>
-  hasMessage(key) ? t(key, params) : key;
 const stepName = (s: Step) => t(`lab.steps.${s}` as MessageKey);
 const terminalName = (x: Terminal) => t(`${P}.terminals.${x}` as MessageKey);
 const leadKey = (l: Lead) => `${l[0]}~${l[1]}`;

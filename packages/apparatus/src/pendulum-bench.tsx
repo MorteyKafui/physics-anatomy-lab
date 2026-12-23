@@ -101,21 +101,6 @@ const { y: ALONG, z: UP } = PENDULUM_ART.perMetre;
 const BOB_R = PENDULUM_ART.bobRadius;
 
 /**
- * The stand and the pendulum at 0.800 m, without the bench's legs: the crop a practical card or
- * the experiment page shows.
- */
-export const PENDULUM_CARD_VIEWBOX = (() => {
-  const bob = PIVOT.y + 0.8 * Math.hypot(...UP) + BOB_R;
-  const top = Math.min(...Object.values(A).map(([, y]) => y)) - 40;
-  return {
-    x: 0,
-    y: Math.max(0, top),
-    width: PENDULUM_ART.width,
-    height: bob + 24 - Math.max(0, top),
-  };
-})();
-
-/**
  * The lab's view: the whole stand and the pendulum at its longest length (packages/experiments,
  * LENGTHS), without the bench's legs, so the apparatus is drawn as large as the screen allows.
  */

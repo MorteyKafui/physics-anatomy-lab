@@ -1,11 +1,12 @@
 import { OHMS_LAW_REVISION } from "@pa/experiments/revision-ohms-law";
 import { OHMS_LAW_SHEET_NUMBER, ohmsLawSheet, type OhmsLawSheet } from "@pa/experiments";
-import { t, type MessageKey } from "@pa/i18n";
+import { t } from "@pa/i18n";
 import "@pa/i18n/ohms-law-pages";
 
 import { revisionContent } from "../../sheets/revision";
 import type { SheetContent } from "../../sheets/content";
 import { CIRCUIT_STEPS } from "./figures";
+import { msg } from "../../message";
 
 /**
  * The words and numbers on the Ohm's law print sheets. The words are the lab's own
@@ -17,7 +18,6 @@ export interface OhmsLawSheetContent extends SheetContent {
 }
 
 const S = "experiments.ohms-law.sheet";
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
 /** A number as a sheet prints it, with the minus sign. */
 const num = (v: number, digits: number, how: "fixed" | "sf" = "fixed") =>
   (how === "fixed" ? v.toFixed(digits) : v.toPrecision(digits)).replace(/^-/, "−");

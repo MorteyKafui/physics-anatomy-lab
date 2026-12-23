@@ -2,7 +2,7 @@
 
 import { parseFormula, type Expr } from "@pa/analysis";
 import { symbolFacts, type FormulaCard, type PendulumSymbol } from "@pa/experiments";
-import { t, type MessageKey } from "@pa/i18n";
+import { t } from "@pa/i18n";
 import { cn } from "@pa/ui";
 import {
   Popover,
@@ -12,8 +12,7 @@ import {
   PopoverTrigger,
 } from "@pa/ui/components/popover";
 import type { ReactNode } from "react";
-
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
+import { msg } from "./message";
 
 /*
  * Formulas are typeset with MathML, which browsers draw natively and offline (rule 5), from the

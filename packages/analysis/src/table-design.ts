@@ -1,7 +1,7 @@
 import { evaluate, parseFormula, renameSymbol, type FormulaProblem } from "./expression";
 import type { Finding } from "./findings";
 import { formatDims, parseUnit, sameDimension, unitsOf, type Quantity } from "./quantity";
-import { decimalsForResolution, formatSigFigs, parseFigure } from "./sigfigs";
+import { formatSigFigs, parseFigure } from "./sigfigs";
 import { repeatsForMean, type TableColumn, type TableView } from "./table";
 import { findUnit, fromSI, toSI, UNITS, type QuantityKind } from "./units";
 
@@ -183,15 +183,6 @@ export function fillDerived<D extends TableDesign>(design: D): D {
     return { ...row, cells };
   });
   return { ...design, rows };
-}
-
-/** Decimal places a reading column should carry, from its instrument's least count. */
-export function expectedDecimals(column: DesignColumn): number | undefined {
-  if (!column.leastCount) return undefined;
-  const from = findUnit(column.kind, column.leastCount.unit);
-  const to = findUnit(column.kind, column.unit);
-  if (!from || !to) return undefined;
-  return decimalsForResolution((column.leastCount.value * from.toSI) / to.toSI);
 }
 
 /** A fresh column id that is not in the design yet. */

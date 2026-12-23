@@ -8,7 +8,6 @@ import {
   tableUncertainties,
   formulaUnitFindings,
   GRAPH_RULES,
-  heading,
   parseTable,
   pointsFor,
   readingDecimals,
@@ -44,20 +43,19 @@ import {
   PINS_PROCEDURE_RULES,
 } from "@pa/experiments";
 import { METRE_RULE } from "@pa/instruments";
-import { t, type MessageKey } from "@pa/i18n";
+import { t } from "@pa/i18n";
 import "@pa/i18n/converging-lens-pages";
 
 import { coachHistory } from "../coach-history";
 import { aboutLabsDrawing } from "../lesson-progress";
-import { graphColumnsFor, graphHelp, graphView, headingFor } from "../graph-sheet";
-import { sectionsOf, statusOf, type ReportContent, type ReportSection } from "../report/content";
+import { graphColumnsFor, graphHelp, graphView } from "../graph-sheet";
+import { assembleReport, graphFigure, type ReportContent } from "../report/content";
 import {
   answerText,
   figureAtTheEnd,
   levelOf,
   latestReadings,
   mistakesOf,
-  putRight,
   type ReportFacts,
 } from "../report/shared";
 import { figureDate, type FigureScene } from "../snapshot-figure";
@@ -148,31 +146,15 @@ export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): R
       image: look.kind === "image" ? { at: look.at, magnification: look.magnification } : undefined,
     },
   };
-  const graphScene: FigureScene = {
+  const graphScene = graphFigure({
     snapshot: graphSnapshot,
-    fig: 2,
-    title: t("figure.title.graph", { experiment }),
-    alt: t("figure.alt.graph", {
-      caption: graphCaption,
-      y: symbol(columns.y),
-      x: symbol(columns.x),
-    }),
-    legend: [],
-    values: [
-      view.plotted.length === 1
-        ? t("figure.values.plotted.one")
-        : t("figure.values.plotted", { count: view.plotted.length }),
-    ],
+    experiment,
+    caption: graphCaption,
+    table,
+    columns,
+    view,
     footer: footer(graphSnapshot.takenAt),
-    drawing: {
-      kind: "graph",
-      view,
-      headings: {
-        x: headingFor(table.columns, columns.x),
-        y: headingFor(table.columns, columns.y),
-      },
-    },
-  };
+  });
 
   // The result: what the student wrote, or what was worked out for them at Auto.
   const s = view.triangle && slopeOf(view.triangle, units);
@@ -374,34 +356,15 @@ export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): R
     "part-b": "",
   };
 
-  const sections: ReportSection[] = sectionsOf(report, state).map(({ id, figure }) => {
-    const own = report.texts[id];
-    const text = own ?? generated[id] ?? "";
-    return {
-      id,
-      title: t(`report.section.${id}` as MessageKey),
-      figure,
-      generated: generated[id] ?? "",
-      text,
-      edited: own !== undefined,
-      status: statusOf(id, text),
-    };
-  });
-
-  return {
-    format: report.format,
+  return assembleReport({
+    report,
+    state,
+    generated,
     title,
     date,
-    sections,
-    table: {
-      headings: shownTable.columns.map((c) => heading(c)),
-      rows: shownTable.rows
-        .map((r) => shownTable.columns.map((c) => r.cells[c.id] ?? ""))
-        .filter((cells) => cells.some((c) => c.trim() !== "")),
-    },
+    table: shownTable,
     bench: benchScene,
     graph: graphScene,
-    notes: putRight(facts.mistakes),
     facts,
-  };
+  });
 }

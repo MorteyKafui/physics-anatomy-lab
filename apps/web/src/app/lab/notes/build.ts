@@ -8,14 +8,14 @@ import {
 } from "@pa/analysis";
 import { STEPS, type Attempt, type LabEvent, type Step } from "@pa/engine";
 import { STEP_FOR_SKILL } from "@pa/experiments";
-import { t, type MessageKey } from "@pa/i18n";
+import { t } from "@pa/i18n";
 import "@pa/i18n/notes";
 
 import type { ReportFacts, ReportMistake } from "../report/shared";
 
 import type { ExperimentNotes, Note } from "./types";
+import { msg } from "../message";
 
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
 const stepName = (s: Step) => t(`lab.steps.${s}`);
 const back = (step: Step) => ({ step, label: t("notes.back", { step: stepName(step) }) });
 

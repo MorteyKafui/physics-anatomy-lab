@@ -15,7 +15,7 @@ import { BALANCE } from "@pa/instruments";
 
 import { MIXTURES_THERMOMETER } from "./method-of-mixtures";
 import { cFromReadings, hotSolid, type SolidReading } from "./method-of-mixtures-solid";
-import { typedAnswerFindings } from "./ohms-law-table";
+import { typedAnswerFindings } from "./typed-answers";
 import { typedQuantity, type TypedAnswer } from "./pendulum-analysis";
 
 /**

@@ -140,14 +140,13 @@ import { PART_SOUNDS } from "./bench-sounds";
 import { Clocked, useBenchClock, useClockTime, type BenchClock } from "./use-bench-clock";
 import { newSnapshotId, snapshotKindFor, useSnapshots } from "./use-snapshots";
 import { useUncertainties } from "./use-uncertainties";
+import { msgOrKey as msg } from "./message";
 
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
 const loadBenchLabels = () =>
   import("@pa/experiments/bench-labels-pendulum").then((m) => m.PENDULUM_LABELS);
 
 const E = simplePendulum;
-const msg = (key: string, params?: Record<string, string | number>) =>
-  hasMessage(key) ? t(key, params) : key;
 const stepName = (s: Step) => t(`lab.steps.${s}` as MessageKey);
 const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 /** Where the magnifier starts: over the split cork, the part the mockup's callout points at. */

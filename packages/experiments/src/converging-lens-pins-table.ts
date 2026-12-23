@@ -10,7 +10,7 @@ import {
 import { METRE_RULE } from "@pa/instruments";
 
 import { lensPins, type PinsReading } from "./converging-lens-pins";
-import { typedAnswerFindings } from "./ohms-law-table";
+import { typedAnswerFindings } from "./typed-answers";
 import { slopeOf, typedQuantity, type TypedAnswer } from "./pendulum-analysis";
 
 /**

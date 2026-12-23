@@ -206,7 +206,6 @@ export const enGB = {
   "lab.help.hint": "Give me a hint",
   "lab.help.hintNote": "From the coach. Works offline.",
 
-  "lab.snapshot.take": "Snapshot",
   "lab.snapshot.label": "Take a snapshot",
   "lab.snapshot.taken": "Fig. {n} taken. It is in your notebook.",
   "lab.snapshot.yours.bench": "Your snapshot of the bench",
@@ -553,7 +552,6 @@ export const enGB = {
   "review.any.effect.writing": "Does not change your result; it changes how your report reads",
   "review.any.opened": "The marked value is shown.",
   "review.any.practise": "Practise spotting mistakes: Fix the experiment",
-  "review.any.started": "Run {n} starts from {step}.",
   "review.any.watch": "Watch both",
   "review.any.watchYours": "Your run",
   "review.any.watchRight": "The right way",
@@ -704,7 +702,6 @@ export const enGB = {
   "lab.readout.countPass": "Count a pass",
   "lab.readout.keys": "Press the bob, or Space, to count a pass. S starts and stops.",
   "lab.readout.readings": "Readings: {list}",
-  "lab.readout.length": "Length l",
   "lab.readout.atLength": "{length} m: {list}",
 
   "lab.table.label": "Results table",
@@ -909,7 +906,6 @@ export const enGB = {
     "Below about 10°, sin θ is close to θ in radians, so the period does not depend on the angle.",
   "symbols.θ.typical": "{angle}° on this bench",
 
-  "lab.audio.label": "Sound",
   "lab.audio.noSpeech": "This browser cannot speak, so the coach's lines show as captions only.",
   "lab.audio.voiceVolume": "Coach voice",
   "lab.audio.verbosity": "How much it talks",

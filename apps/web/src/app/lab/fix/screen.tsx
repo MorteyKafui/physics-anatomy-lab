@@ -4,7 +4,7 @@
 // packages/experiments; this screen only lays them out. Nothing is saved or sent: it is practice.
 import type { Step } from "@pa/engine";
 import { fixQuestionsFor, resultOf, shown, type FixQuestion, type FixTile } from "@pa/experiments";
-import { t, type MessageKey } from "@pa/i18n";
+import { t } from "@pa/i18n";
 import "@pa/i18n/fix";
 import { cn } from "@pa/ui";
 import { Button, buttonVariants } from "@pa/ui/components/button";
@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { stepPlace } from "../lab-steps";
+import { msg } from "../message";
 // The bench is drawn in the browser, not in the page's HTML: the service worker keeps every page
 // for offline use, and six pages each carrying a whole Anatomy bench would push the offline pack
 // past its budget (ADR 0051).
@@ -31,7 +32,6 @@ const CAUSE_GROUP: Record<string, string> = {
   "method-of-mixtures-solid": "solid",
 };
 
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
 const withUnit = (tile: FixTile) => `${shown(tile)} ${tile.unit}`;
 
 export function FixScreen({ experiment, practical }: { experiment: string; practical: string }) {

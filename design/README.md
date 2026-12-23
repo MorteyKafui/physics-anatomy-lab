@@ -10,7 +10,7 @@ apps is rebuilt from its mockup: same layout, copy, colours, spacing, states and
 | Lab, desktop                       | `Lab.dc.html`                | `screens/Lab.jpg`      | `apps/web` lab                                              |
 | Lab, phone                         | `LabPhone.dc.html`           | `screens/LabPhone.jpg` | `apps/web` lab at phone width                               |
 | Table builder and graph sheet      | `redesign/lab.html`          | its steps 4 and 5      | `apps/web` steps 4 and 5, ADR 0058                          |
-| Report and labelled export         | `Report.dc.html`             | `screens/Report.jpg`   | `apps/web` step 10                                          |
+| Report and labelled export         | `Report.dc.html`             | `screens/Report.jpg`   | `apps/web` step 8                                           |
 | Snapshot notebook                  | `Notebook.dc.html`           | `screens/Notebook.jpg` | `apps/web` notebook                                         |
 | Review, retry and compare          | `Review.dc.html`             | on the canvas only     | `apps/web` review                                           |
 | Exam mode                          | `redesign/exam.html`         | the whole board        | `apps/web` exam, ADR 0060                                   |
@@ -33,15 +33,15 @@ apps is rebuilt from its mockup: same layout, copy, colours, spacing, states and
 | Simulations page                   | `Simulations.dc.html`        | approved 2026-11-27    | `apps/web` `/simulations`                                   |
 | Simulation screen                  | `Simulation.dc.html`         | replaced (ADR 0061)    | see `redesign/sims.html`                                    |
 | Landing page, simulations          | `LandingSimulations.dc.html` | approved 2026-11-27    | `apps/web` `/`, header, footer, topic menus                 |
-| Lab overhaul: bench with labels    | `LabLabels.dc.html`          | draft for approval     | `packages/apparatus`, lab "Labels" switch                   |
-| Lab overhaul: part card            | `PartCard.dc.html`           | draft for approval     | lab part cards, "Meet the apparatus"                        |
-| Lab overhaul: apparatus shelf      | `ApparatusShelf.dc.html`     | draft for approval     | lab Build step, picking apparatus                           |
-| Lab overhaul: coach on the bench   | `LabCoach.dc.html`           | draft for approval     | lab coach (wiring, Show me, Fix it for me)                  |
-| Lab overhaul: skill drills         | `SkillDrill.dc.html`         | draft for approval     | lab, before an instrument is first used                     |
-| Lab overhaul: precise control      | `PreciseControl.dc.html`     | draft for approval     | lab position controls                                       |
+| Lab overhaul: bench with labels    | `LabLabels.dc.html`          | approved (PR 155)      | `packages/apparatus`, lab "Labels" switch                   |
+| Lab overhaul: part card            | `PartCard.dc.html`           | approved (PR 155)      | lab part cards, "Meet the apparatus"                        |
+| Lab overhaul: apparatus shelf      | `ApparatusShelf.dc.html`     | approved (PR 155)      | lab Build step, picking apparatus                           |
+| Lab overhaul: coach on the bench   | `LabCoach.dc.html`           | approved (PR 155)      | lab coach (wiring, Show me, Fix it for me)                  |
+| Lab overhaul: skill drills         | `SkillDrill.dc.html`         | approved (PR 155)      | lab, before an instrument is first used                     |
+| Lab overhaul: precise control      | `PreciseControl.dc.html`     | approved (PR 155)      | lab position controls                                       |
 | Fix the experiment                 | `FixExperiment.dc.html`      | approved 2026-12-17    | every practical: Fix the experiment, Review, What if        |
 | Live tiles and What changed        | `LiveTiles.dc.html`          | approved 2026-12-17    | every practical: reading tiles, What changed in the coach   |
-| The view follows the step          | `StepCamera.dc.html`         | approved 2026-12-17    | every practical: framed bench per step, Replay, keys        |
+| The view follows the step          | `StepCamera.dc.html`         | replaced (ADR 0055)    | every practical: framed bench per step, Replay, keys        |
 | Lesson details and the loader      | `LessonDetails.dc.html`      | approved 2026-12-18    | every practical and `/experiments/<id>`; `LogoLoader`       |
 | Right and wrong, Tricky steps      | `GoodBadLabels.dc.html`      | approved 2026-12-18    | every practical: labels at Measure, Tricky, step times      |
 | Revision sheet                     | `RevisionSheet.dc.html`      | approved 2026-12-18    | every practical: a fourth print sheet, PDF and offline pack |

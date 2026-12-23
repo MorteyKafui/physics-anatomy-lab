@@ -413,27 +413,6 @@ export function ScreenCard({
 }
 
 /**
- * The screen's card close up, with the screen at `m` metres: the card and its frame, as a student
- * leans in to judge the image, as a viewBox string.
- */
-export function screenFaceViewBox(m: number, pad = 0.012): string {
-  const f = ART.screenFace;
-  const o = along("screen", m);
-  const c = { x: f.centre[0] + o.x, y: f.centre[1] + o.y };
-  const pts = [-1, 1].flatMap((a) =>
-    [-1, 1].map((b) => ({
-      x: c.x + a * (f.wide + pad) * f.across[0] + b * (f.half + pad) * f.up[0],
-      y: c.y + a * (f.wide + pad) * f.across[1] + b * (f.half + pad) * f.up[1],
-    })),
-  );
-  const x0 = Math.min(...pts.map((p) => p.x));
-  const y0 = Math.min(...pts.map((p) => p.y));
-  const x1 = Math.max(...pts.map((p) => p.x));
-  const y1 = Math.max(...pts.map((p) => p.y));
-  return `${x0.toFixed(1)} ${y0.toFixed(1)} ${(x1 - x0).toFixed(1)} ${(y1 - y0).toFixed(1)}`;
-}
-
-/**
  * One part on its own, as a part card or the shelf shows it: as it is, or taken apart, its pieces
  * moved the way the part really comes apart.
  */

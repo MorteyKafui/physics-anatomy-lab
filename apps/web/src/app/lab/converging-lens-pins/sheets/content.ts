@@ -1,11 +1,12 @@
 import { PINS_REVISION } from "@pa/experiments/revision-pins";
 import { PINS_SHEET_NUMBER, pinsSheet, type PinsSheet } from "@pa/experiments";
-import { t, type MessageKey } from "@pa/i18n";
+import { t } from "@pa/i18n";
 import "@pa/i18n/converging-lens-pages";
 
 import { revisionContent } from "../../sheets/revision";
 import type { SheetContent } from "../../sheets/content";
 import { PINS_STEPS } from "./figures";
+import { msg } from "../../message";
 
 /**
  * The words and numbers on the two-pin print sheets. The words are the lab's own
@@ -17,7 +18,6 @@ export interface PinsSheetContent extends SheetContent {
 }
 
 const S = "experiments.converging-lens-pins.sheet";
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
 const cm = (m: number, digits = 1) => (m * 100).toFixed(digits);
 
 export function pinsSheetContent(): PinsSheetContent {

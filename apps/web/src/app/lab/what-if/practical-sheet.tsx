@@ -4,7 +4,7 @@
 // prediction come from the practical's model in packages/experiments. Offline, not marked.
 // Loaded the first time it opens.
 import { whatIfModelFor, type WhatIfQuantity, type WhatIfSet } from "@pa/experiments";
-import { t, type MessageKey } from "@pa/i18n";
+import { t } from "@pa/i18n";
 import "@pa/i18n/what-if";
 import { cn } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
@@ -14,8 +14,8 @@ import { useState } from "react";
 import { startWhatIf } from "../use-attempt";
 import { controlText, whatIfGroup } from "./control-text";
 import { practicalWhatIfStart } from "./starts";
+import { msg } from "../message";
 
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
 const shown = (q: WhatIfQuantity) =>
   q.value === undefined ? "–" : `${q.value.toFixed(q.digits)}${q.unit ? ` ${q.unit}` : ""}`;
 

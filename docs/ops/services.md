@@ -8,7 +8,6 @@ live in the provider's secret store, never in this repository.
 | ---------------------- | ---------------------------------- | ------ | --------- | --------------------------------------- |
 | GitHub                 | Code, pull requests, Actions       | Mortey | to choose | No deploys; the live site keeps running |
 | Cloudflare             | DNS, Workers (web), WAF            | Mortey | to choose | Site down                               |
-| Sentry                 | Errors and performance             | Mortey | to choose | We stop seeing errors                   |
-| PostHog                | Product analytics with consent     | Mortey | to choose | No analytics                            |
+| Error tracker          | Browser errors (not chosen yet)    | Mortey | to choose | We stop seeing errors                   |
 | Uptime and status page | Alerts and the public status light | Mortey | to choose | The footer status light cannot update   |
 | Renovate               | Dependency updates                 | Mortey | free      | Updates pause                           |

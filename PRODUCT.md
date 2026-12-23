@@ -35,7 +35,7 @@ Anatomy makes you do the practical.
 ## Operating Context
 
 - Open to anyone: no sign-in, sign-up or class code (ADR 0050). Work stays on the device.
-- Anonymous usage counts only (ADR 0048).
+- Nothing is counted or collected (ADR 0050).
 - The lab is a darkened practical room; the site around it is light, warm paper (ADR 0003).
 - Presented locally before going live, often on a projector.
 
@@ -45,7 +45,7 @@ Anatomy makes you do the practical.
 - Design system: shadcn on Base UI, Lyra style: square corners everywhere; only things round in
   reality (status dots, the bob, progress rings, the stopwatch) are round (ADR 0006).
 - Tokens only from `packages/ui`; type is Geist, Geist Mono and Bricolage Grotesque (ADR 0034).
-- Offline first; lab JavaScript budget 160 KB on top of the shell (ADR 0044); landing page has
+- Offline first; lab JavaScript budget 200 KB on top of the shell (ADR 0053); landing page has
   no animation library (ADR 0045).
 - Copy: plain, active, sentence case, British spelling. No all-caps, no monospace eyebrows.
 

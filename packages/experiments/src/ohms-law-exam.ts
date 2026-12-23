@@ -1,5 +1,6 @@
 import type { Finding } from "@pa/analysis";
 
+import { all, byFindings, graphMarks, precautionsMark, rows, totalled } from "./exam-marks";
 import { ohmsLawSheet } from "./ohms-law-sheets";
 import type { Mark, MarkedSection } from "./pendulum-exam";
 
@@ -42,19 +43,6 @@ export interface OhmsLawExamFacts {
   precautions: number;
 }
 
-const all = (id: string, of: number, ok: boolean, lost?: Mark["lost"]): Mark =>
-  ok ? { id, got: of, of } : { id, got: 0, of, ...(lost ? { lost } : {}) };
-
-/** Two marks, one off for each finding, none left after two. */
-const byFindings = (id: string, findings: readonly Finding[], lost: string): Mark => {
-  const got = Math.max(0, 2 - findings.length);
-  return got === 2
-    ? { id, got, of: 2 }
-    : { id, got, of: 2, lost: { key: lost, params: { n: findings.length } } };
-};
-
-const rows = (fs: readonly Finding[]) => new Set(fs.flatMap((f) => f.rows ?? [f.rule])).size;
-
 /** Mark a handed-in Ohm's law script against the draft rubric. Pure. 25 marks in all. */
 export function markOhmsLawScript(f: OhmsLawExamFacts): {
   sections: MarkedSection[];
@@ -62,7 +50,6 @@ export function markOhmsLawScript(f: OhmsLawExamFacts): {
   of: number;
 } {
   const read = f.positions > 0 || f.noContact;
-  const ruled = (...ids: string[]) => f.graph.filter((x) => ids.includes(x.rule));
   const means = f.table.filter(
     (x) =>
       ["table-derived-arithmetic", "table-mean-decimals"].includes(x.rule) &&
@@ -147,63 +134,16 @@ export function markOhmsLawScript(f: OhmsLawExamFacts): {
       id: "graph",
       of: 8,
       got: 0,
-      items: !f.plotted
-        ? [
-            { id: "axes", got: 0, of: 1, lost: { key: "noGraph" } },
-            { id: "scale", got: 0, of: 2, lost: { key: "noGraph" } },
-            { id: "points", got: 0, of: 2, lost: { key: "noGraph" } },
-            { id: "line", got: 0, of: 1, lost: { key: "noGraph" } },
-            { id: "triangle", got: 0, of: 2, lost: { key: "noGraph" } },
-          ]
-        : [
-            all("axes", 1, f.iAgainstV, { key: "axesIV" }),
-            byFindings("scale", ruled("graph-scale-small", "graph-off-sheet"), "scale"),
-            byFindings("points", ruled("graph-misplotted", "graph-points-missing"), "points"),
-            all(
-              "line",
-              1,
-              f.line &&
-                ruled("graph-line-slope", "graph-line-unbalanced", "graph-line-mean").length === 0,
-              { key: f.line ? "lineFit" : "noLine" },
-            ),
-            f.triangle
-              ? byFindings(
-                  "triangle",
-                  ruled(
-                    "graph-triangle-small",
-                    "graph-triangle-off-line",
-                    "graph-triangle-on-point",
-                  ),
-                  "triangle",
-                )
-              : { id: "triangle", got: 0, of: 2, lost: { key: "noTriangle" } },
-          ],
+      items: graphMarks(f, f.iAgainstV, "axesIV"),
     },
     {
       id: "calculations",
       of: 5,
       got: 0,
-      items: [
-        answered("slope"),
-        answered("E"),
-        answered("r"),
-        f.precautions >= 2
-          ? { id: "precautions", got: 2, of: 2 }
-          : {
-              id: "precautions",
-              got: f.precautions,
-              of: 2,
-              lost: { key: "precautions", params: { n: f.precautions } },
-            },
-      ],
+      items: [answered("slope"), answered("E"), answered("r"), precautionsMark(f.precautions)],
     },
   ];
-  for (const s of sections) s.got = s.items.reduce((n, i) => n + i.got, 0);
-  return {
-    sections,
-    got: sections.reduce((n, s) => n + s.got, 0),
-    of: sections.reduce((n, s) => n + s.of, 0),
-  };
+  return totalled(sections);
 }
 
 /**
