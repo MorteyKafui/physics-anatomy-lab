@@ -4,8 +4,8 @@ import { bobAngle, simplePendulum } from "@pa/experiments";
 import { t } from "@pa/i18n";
 import "@pa/i18n/landing";
 import { gFromPeriod, periodExact, recordedPeriod } from "@pa/physics";
-import { colour } from "@pa/ui";
-import { useEffect, useRef, useState } from "react";
+import { LogoLoader } from "@pa/ui";
+import { lazy, memo, Suspense, useEffect, useRef, useState, type RefObject } from "react";
 
 import { stillPage } from "./use-lite";
 
@@ -15,14 +15,30 @@ const L = simplePendulum.length;
 const SWINGS = simplePendulum.swings;
 /** The first precaution in the lab: keep the swing below about 10°. */
 const SMALL_SWING_DEG = 10;
-/** Furthest the bob can be pulled, radians (60°). */
-const MAX_PULL = 1.05;
+const DEG = Math.PI / 180;
+/** Furthest the bob can be pulled: any wider and it leaves the drawing. */
+const MAX_PULL = 32 * DEG;
 /** Arrow keys move the bob by this much, radians (1°). */
-const KEY_STEP = Math.PI / 180;
+const KEY_STEP = DEG;
 
-const CANVAS_HEIGHT = 300;
-const PIVOT_Y = 28;
-const THREAD_PX = 220;
+/** The part of the lab's bench that is shown, in the drawing's own units. */
+const VIEW = { x: 12, y: 52, w: 664, h: 700 } as const;
+const VIEW_BOX = `${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`;
+/** Where the thread leaves the cork, and how far the bob goes sideways per metre, in the drawing. */
+const PIVOT_X = 430.71;
+const ALONG = 478.49;
+
+// The lab's own bench. Its drawing is large, so it is fetched only as the section comes near: never
+// part of the first visit's download (the shell's 200 KB budget).
+const PendulumBench = lazy(() =>
+  import("@pa/apparatus").then((m) => ({ default: m.PendulumBench })),
+);
+/** The stand, the bench and the stopwatch: drawn once, however long the bob swings. */
+const Bench = memo(function Bench() {
+  return (
+    <PendulumBench layer="still" angle={0} stopwatchSeconds={0} length={L} viewBox={VIEW_BOX} />
+  );
+});
 
 export interface Reading {
   /** Largest angle of the swing, whole degrees. */
@@ -63,245 +79,213 @@ export function coachLine(r: Reading, countFrom: 0 | 1): { text: string; good: b
   return { text: t("landing.timeIt.coach.good", { percent: off.toFixed(1) }), good: true };
 }
 
-/**
- * "Time it yourself" (Main.dc.html): a pendulum the visitor pulls aside and lets go, by pointer or
- * by keyboard. It swings with the exact period from packages/physics and the lab's own motion
- * (bobAngle). Off screen it stops; in Lite mode or with reduced motion it hangs still until the
- * visitor lets it go.
- */
-export function TimeIt() {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [amplitude, setAmplitude] = useState((simplePendulum.amplitudeDeg * Math.PI) / 180);
-  const [countFrom, setCountFrom] = useState<0 | 1>(0);
-  const wake = useRef<() => void>(() => {});
-  const state = useRef({
-    angle: (simplePendulum.amplitudeDeg * Math.PI) / 180,
-    amplitude: (simplePendulum.amplitudeDeg * Math.PI) / 180,
-    /** +1 when let go on the right, -1 on the left. */
-    side: 1,
-    /** The exact period of the current swing, s, worked out once when the bob is let go. */
-    period: periodExact({
-      length: L,
-      g: G,
-      amplitude: (simplePendulum.amplitudeDeg * Math.PI) / 180,
-    }),
-    amplitudeDeg: simplePendulum.amplitudeDeg as number,
-    releasedAt: 0,
-    held: false,
-    swinging: false,
-  });
+/** Drawn 30 times a second, as the lab's bench is on a low-cost phone: it keeps the time for taps. */
+const FRAME_MS = 1000 / 30 - 2;
 
+/** The bob's motion, kept out of React's state so a frame redraws the thread and the bob only. */
+interface Swing {
+  /** Where the visitor holds it, radians, or null once it is let go. */
+  held: number | null;
+  /** +1 when let go on the right, -1 on the left. */
+  side: 1 | -1;
+  amplitudeDeg: number;
+  /** The exact period of this swing, s, worked out once when the bob is let go. */
+  period: number;
+  releasedAt: number;
+  swinging: boolean;
+}
+const FIRST_DEG = simplePendulum.amplitudeDeg;
+const periodOf = (deg: number) => periodExact({ length: L, g: G, amplitude: deg * DEG });
+
+/** The thread and the bob: they follow the swing while they are on screen. */
+function Bob({ swing }: { swing: RefObject<Swing> }) {
+  const [angle, setAngle] = useState(FIRST_DEG * DEG);
+  const at = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    const el = canvas.current;
-    const g = el?.getContext("2d");
-    if (!el || !g) return;
-    const s = state.current;
     let raf = 0;
-    let visible = false;
-    let w = 0;
-
-    const draw = () => {
-      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
-      if (el.clientWidth !== w) {
-        w = el.clientWidth;
-        el.width = Math.round(w * dpr);
-        el.height = Math.round(CANVAS_HEIGHT * dpr);
-      }
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // The ruled background is CSS on the canvas, so a frame draws only the stand and the bob.
-      g.clearRect(0, 0, w, CANVAS_HEIGHT);
-      const px = w / 2;
-      const bx = px + THREAD_PX * Math.sin(s.angle);
-      const by = PIVOT_Y + THREAD_PX * Math.cos(s.angle);
-      g.fillStyle = colour.lineStrong;
-      g.fillRect(px - 40, PIVOT_Y - 8, 80, 8);
-      g.strokeStyle = colour.textSoft;
-      g.lineWidth = 1.4;
-      g.beginPath();
-      g.moveTo(px, PIVOT_Y);
-      g.lineTo(bx, by);
-      g.stroke();
-      g.fillStyle = colour.accent;
-      g.beginPath();
-      g.arc(bx, by, 14, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = colour.accentSoft;
-      g.beginPath();
-      g.arc(bx - 4, by - 4, 4, 0, Math.PI * 2);
-      g.fill();
-    };
-
+    let last = 0;
     const frame = (now: number) => {
-      if (s.swinging && !s.held) {
+      raf = requestAnimationFrame(frame);
+      if (now - last < FRAME_MS) return;
+      last = now;
+      const s = swing.current;
+      if (s.held !== null) setAngle(s.held);
+      else if (s.swinging)
         // bobAngle starts at the far left; a bob let go on the right starts mirrored.
-        s.angle = -s.side * bobAngle((now - s.releasedAt) / 1000, s.period, s.amplitudeDeg);
-      }
-      draw();
-      // Only a swinging bob needs the next frame; a held or still one is drawn when it moves.
-      raf = visible && s.swinging && !s.held ? requestAnimationFrame(frame) : 0;
+        setAngle(-s.side * bobAngle((now - s.releasedAt) / 1000, s.period, s.amplitudeDeg));
     };
-
-    const kick = () => {
-      if (visible && !raf) raf = requestAnimationFrame(frame);
-    };
-    wake.current = kick;
-
-    s.swinging = !stillPage();
-    s.releasedAt = performance.now();
-    draw();
-    // Tells tests the demo has hydrated and answers taps.
-    el.closest("figure")?.setAttribute("data-ready", "true");
     const seen = new IntersectionObserver(([entry]) => {
-      visible = entry?.isIntersecting ?? false;
-      if (visible) kick();
+      cancelAnimationFrame(raf);
+      if (entry?.isIntersecting) raf = requestAnimationFrame(frame);
     });
-    seen.observe(el);
+    const box = at.current?.parentElement;
+    if (box) {
+      seen.observe(box);
+      // Tells tests the bench is drawn and answers.
+      box.closest("figure")?.setAttribute("data-ready", "true");
+    }
     return () => {
       seen.disconnect();
       cancelAnimationFrame(raf);
     };
+  }, [swing]);
+  return (
+    <>
+      <span ref={at} hidden />
+      <PendulumBench
+        layer="moving"
+        angle={angle}
+        stopwatchSeconds={0}
+        length={L}
+        viewBox={VIEW_BOX}
+      />
+    </>
+  );
+}
+
+/**
+ * "Time it yourself" (design/mockups/redesign/home.html): the lab's own pendulum, which the visitor
+ * pulls aside and lets go, by pointer or by keyboard. It swings with the exact period from
+ * packages/physics and the lab's own motion (bobAngle). Off screen it stops; in Lite mode or with
+ * reduced motion it hangs still until the visitor lets it go.
+ */
+export function TimeIt() {
+  const box = useRef<HTMLDivElement>(null);
+  const [amplitude, setAmplitude] = useState(FIRST_DEG * DEG);
+  const [countFrom, setCountFrom] = useState<0 | 1>(0);
+  const [near, setNear] = useState(false);
+  const swing = useRef<Swing>({
+    held: null,
+    side: 1,
+    amplitudeDeg: FIRST_DEG,
+    period: periodOf(FIRST_DEG),
+    releasedAt: 0,
+    swinging: false,
+  });
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    swing.current.swinging = !stillPage();
+    swing.current.releasedAt = performance.now();
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setNear(true);
+        seen.disconnect();
+      },
+      { rootMargin: "10% 0px" },
+    );
+    seen.observe(el);
+    return () => seen.disconnect();
   }, []);
 
-  const kick = () => wake.current();
-
   const hold = (angle: number) => {
-    const s = state.current;
-    s.held = true;
-    s.angle = Math.max(-MAX_PULL, Math.min(MAX_PULL, angle));
-    kick();
+    swing.current.held = Math.max(-MAX_PULL, Math.min(MAX_PULL, angle));
   };
   const letGo = () => {
-    const s = state.current;
-    if (!s.held) return;
-    s.held = false;
-    s.amplitude = Math.max(Math.abs(s.angle), 1e-3);
-    s.amplitudeDeg = (s.amplitude * 180) / Math.PI;
-    s.period = periodExact({ length: L, g: G, amplitude: s.amplitude });
-    s.side = s.angle >= 0 ? 1 : -1;
+    const s = swing.current;
+    if (s.held === null) return;
+    const wide = Math.max(Math.abs(s.held), 0.01);
+    s.side = s.held >= 0 ? 1 : -1;
+    s.amplitudeDeg = wide / DEG;
+    s.period = periodOf(s.amplitudeDeg);
     s.releasedAt = performance.now();
+    s.held = null;
     s.swinging = true;
-    setAmplitude(s.amplitude);
-    kick();
+    setAmplitude(wide);
   };
-  const angleAt = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    return Math.atan2(e.clientX - r.left - r.width / 2, e.clientY - r.top - PIVOT_Y);
+  /** The angle that puts the bob under the pointer: the drawing is centred in its box. */
+  const angleAt = (e: React.PointerEvent) => {
+    const r = box.current!.getBoundingClientRect();
+    const scale = Math.min(r.width / VIEW.w, r.height / VIEW.h);
+    const x = VIEW.x + VIEW.w / 2 + (e.clientX - r.left - r.width / 2) / scale;
+    return Math.asin(Math.max(-0.9, Math.min(0.9, (x - PIVOT_X) / (ALONG * L))));
   };
 
   const r = reading(amplitude, countFrom);
   const coach = coachLine(r, countFrom);
-  const pill = (on: boolean) =>
-    `px-3.5 py-1.5 text-sm font-medium ${on ? "bg-[var(--pa-text)] text-[var(--pa-ink-950)]" : "bg-transparent text-[var(--pa-text-soft)]"} focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--pa-accent)]`;
-
   return (
-    <figure className="m-0 flex min-w-0 max-w-[460px] flex-[1_1_380px] flex-col overflow-hidden border border-[var(--pa-dash-chip-grey-line)] bg-[var(--pa-ink-850)]">
-      <div className="flex items-center justify-between border-b border-[var(--pa-line)] px-4 py-3 text-[13px] text-[var(--pa-text-muted)]">
+    <figure className="pa-time">
+      <div className="cap">
         <span>{t("landing.timeIt.figure")}</span>
         <span className="font-mono">l = {L.toFixed(3)} m</span>
       </div>
-      <canvas
-        ref={canvas}
+      <div
+        ref={box}
+        className="fig"
         tabIndex={0}
         role="slider"
         aria-label={t("landing.timeIt.canvas")}
-        aria-valuemin={-60}
-        aria-valuemax={60}
+        aria-valuemin={Math.round(-MAX_PULL / DEG)}
+        aria-valuemax={Math.round(MAX_PULL / DEG)}
         aria-valuenow={r.swingDeg}
         aria-valuetext={t("landing.timeIt.valueText", { deg: r.swingDeg })}
-        width={460}
-        height={CANVAS_HEIGHT}
-        className="block h-[300px] w-full cursor-grab touch-none bg-[linear-gradient(90deg,var(--pa-ink-800)_1px,transparent_1px)] bg-[length:20px_100%] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--pa-accent)]"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           hold(angleAt(e));
         }}
-        onPointerMove={(e) => state.current.held && hold(angleAt(e))}
+        onPointerMove={(e) => swing.current.held !== null && hold(angleAt(e))}
         onPointerUp={letGo}
         onPointerCancel={letGo}
         onKeyDown={(e) => {
-          const s = state.current;
+          const s = swing.current;
           if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
             e.preventDefault();
-            const from = s.held ? s.angle : s.side * s.amplitude;
+            const from = s.held ?? s.side * s.amplitudeDeg * DEG;
             hold(from + (e.key === "ArrowRight" ? KEY_STEP : -KEY_STEP));
           } else if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             letGo();
           }
         }}
-      />
-      <div className="grid grid-cols-3 border-t border-[var(--pa-line)]">
-        <Readout label={t("landing.timeIt.swing")} value={`${r.swingDeg}°`} />
-        <Readout label={t("landing.timeIt.period")} value={`${r.period.toFixed(3)} s`} border />
-        <Readout
-          label={t("landing.timeIt.g")}
-          value={r.g.toFixed(2)}
-          border
-          tone={coach.good ? "var(--pa-dash-chip-green-fg)" : "var(--pa-dash-chip-amber-fg)"}
-        />
+      >
+        {near && (
+          <Suspense
+            fallback={
+              <span className="wait">
+                <LogoLoader of="simple-pendulum" size={260} label={t("landing.timeIt.loading")} />
+              </span>
+            }
+          >
+            <Bench />
+            <Bob swing={swing} />
+          </Suspense>
+        )}
       </div>
-      <div className="flex flex-wrap items-center gap-2.5 border-t border-[var(--pa-line)] px-4 py-3 text-sm">
-        <span id="count-from" className="text-[var(--pa-text-muted)]">
-          {t("landing.timeIt.countFrom")}
-        </span>
-        <div
-          role="group"
-          aria-labelledby="count-from"
-          className="inline-flex overflow-hidden border border-[var(--pa-line-strong)]"
-        >
-          <button
-            type="button"
-            aria-pressed={countFrom === 0}
-            onClick={() => setCountFrom(0)}
-            className={pill(countFrom === 0)}
-          >
-            {t("landing.timeIt.zero")}
-          </button>
-          <button
-            type="button"
-            aria-pressed={countFrom === 1}
-            onClick={() => setCountFrom(1)}
-            className={pill(countFrom === 1)}
-          >
-            {t("landing.timeIt.one")}
-          </button>
+      <div className="read">
+        <div>
+          <span>{t("landing.timeIt.swing")}</span>
+          <b>{r.swingDeg}°</b>
+        </div>
+        <div>
+          <span>{t("landing.timeIt.period")}</span>
+          <b>{r.period.toFixed(3)} s</b>
+        </div>
+        <div>
+          <span>{t("landing.timeIt.g")}</span>
+          <b data-good={coach.good}>{r.g.toFixed(2)}</b>
         </div>
       </div>
-      <p
-        role="status"
-        data-coach={coach.good ? "good" : "warn"}
-        className={`m-0 border-t border-[var(--pa-line)] px-4 py-3.5 text-sm leading-[1.45] ${
-          coach.good
-            ? "bg-[var(--pa-dash-chip-green-bg)] text-[var(--pa-dash-chip-green-fg)]"
-            : "bg-[var(--pa-dash-chip-amber-bg)] text-[var(--pa-dash-chip-amber-fg)]"
-        }`}
-      >
-        <b className="font-semibold">{t("landing.timeIt.coach")} </b>
+      <div className="from">
+        <span id="count-from">{t("landing.timeIt.countFrom")}</span>
+        <div role="group" aria-labelledby="count-from">
+          {([0, 1] as const).map((n) => (
+            <button
+              key={n}
+              type="button"
+              aria-pressed={countFrom === n}
+              onClick={() => setCountFrom(n)}
+            >
+              {t(n ? "landing.timeIt.one" : "landing.timeIt.zero")}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p role="status" data-good={coach.good}>
+        <b>{t("landing.timeIt.coach")} </b>
         {coach.text}
       </p>
     </figure>
-  );
-}
-
-function Readout({
-  label,
-  value,
-  border,
-  tone,
-}: {
-  label: string;
-  value: string;
-  border?: boolean;
-  tone?: string;
-}) {
-  return (
-    <div
-      className={`flex flex-col px-3.5 py-2.5 ${border ? "border-l border-[var(--pa-line)]" : ""}`}
-    >
-      <span className="text-xs text-[var(--pa-text-muted)]">{label}</span>
-      <span className="font-mono text-xl" style={tone ? { color: tone } : undefined}>
-        {value}
-      </span>
-    </div>
   );
 }

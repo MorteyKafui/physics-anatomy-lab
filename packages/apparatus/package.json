@@ -12,6 +12,8 @@
     "./resonance-tube.css": "./src/resonance-tube/resonance-tube.css",
     "./helmholtz": "./src/helmholtz/index.ts",
     "./helmholtz.css": "./src/helmholtz/helmholtz.css",
+    "./exam-desk": "./src/exam-desk/index.ts",
+    "./exam-desk.css": "./src/exam-desk/exam-desk.css",
     "./figure.css": "./src/figure.css",
     "./shelf-art": "./src/shelf-art.ts",
     "./pendulum-bench": "./src/pendulum-bench.tsx",

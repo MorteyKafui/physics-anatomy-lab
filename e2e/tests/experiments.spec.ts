@@ -125,7 +125,12 @@ test("Simulations is in the main navigation on every page, and in the footer", a
     );
   }
   await page.goto(WEB);
-  await expect(page.locator('footer a[href="/simulations"]')).toHaveText("Simulations");
+  await expect(
+    page
+      .getByRole("contentinfo", { name: "Site" })
+      .getByRole("navigation", { name: "Explore" })
+      .getByRole("link", { name: "Simulations" }),
+  ).toHaveAttribute("href", "/simulations");
 });
 
 test("the header has no account links, and Experiments is the current page", async ({ page }) => {

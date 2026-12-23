@@ -5,8 +5,8 @@ import "@pa/i18n/landing";
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 
 import "./bento.css";
+import { FixTile, WhatIfTile } from "./bento-tries";
 import type { BentoData } from "./cards-data";
-import { stillPage } from "./use-lite";
 
 const pictures = () => import("./bento-pictures");
 const ResultsPicture = lazy(() => pictures().then((m) => ({ default: m.ResultsPicture })));
@@ -43,12 +43,14 @@ function Near({ ratio, children }: { ratio: string; children: ReactNode }) {
 //   Results       2 × 1  Component   the T² against l sheet, from the model  points land, the line draws, g rolls
 //   Offline       1 × 1  Statement   the real connection, in a status chip  changes when the connection does
 //   Voice         1 × 1  Component   one coach line and its level meter     the meter fills as the line is said
+//   What if       2 × 1  Diagram     move the object, the rays and the image follow       the visitor's slider
+//   Fix           1 × 1  Component   pick a cause, the lab's own verdict answers          the visitor's choice
 //   Snapshots     1 × 1  Object      a stack of exported figures            the newest drops onto the stack
-//   Exam          1 × 1  Stat        the paper's countdown                  ticks while on screen
+//   Sheet         1 × 1  Object      three lines of a revision sheet, on paper            nothing
 //
 // No window chrome anywhere (the coach demo above has the one window). Each picture is its own
-// Stage; the copy is page text. Every number is the physics' (the graph) or the lab's own
-// settings (the exam's time).
+// Stage; the copy is page text. Every number is the physics' (the graph, the image), and the
+// question and the sheet are the lab's own.
 
 function Copy({ title, about }: { title: string; about: string }) {
   return (
@@ -63,7 +65,7 @@ const tile =
   "flex min-w-0 flex-col gap-5 overflow-hidden border border-[var(--pa-line)] bg-[var(--pa-ink-850)] p-7";
 
 /**
- * "Everything you need for the practical, in one tab" (Main.dc.html, the features grid), as
+ * "Everything you need for the experiment, in one tab" (Main.dc.html, the features grid), as
  * stageshow product shots of the lab's own pieces.
  */
 export function Bento({ data }: { data: BentoData }) {
@@ -136,6 +138,16 @@ export function Bento({ data }: { data: BentoData }) {
         </div>
       </section>
 
+      <section id="what-if" className={`${tile} min-[901px]:col-span-2`}>
+        <Copy title={t("landing.whatIf.title")} about={t("landing.whatIf.about")} />
+        <WhatIfTile />
+      </section>
+
+      <section className={tile}>
+        <Copy title={t("landing.fix.title")} about={t("landing.fix.about")} />
+        <FixTile question={data.fix} />
+      </section>
+
       <section className={`${tile} pb-0`}>
         <Copy title={t("landing.bento.snapshots")} about={t("landing.bento.snapshots.about")} />
         <div className="-mx-7 mt-auto" aria-hidden="true">
@@ -145,9 +157,16 @@ export function Bento({ data }: { data: BentoData }) {
         </div>
       </section>
 
-      <section className={tile}>
-        <Copy title={t("landing.bento.exam")} about={t("landing.bento.exam.about")} />
-        <Countdown minutes={data.examMinutes} />
+      <section className={`${tile} pb-0`}>
+        <Copy title={t("landing.bento.sheet")} about={t("landing.bento.sheet.about")} />
+        <dl className="pa-sheet">
+          {data.sheet.map((line) => (
+            <div key={line.title}>
+              <dt>{line.title}</dt>
+              <dd>{line.text}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
     </div>
   );
@@ -180,38 +199,5 @@ function Connection() {
         {t(online ? "landing.bento.online" : "landing.bento.offlineNow")}
       </span>
     </p>
-  );
-}
-
-/** The paper's own time, counting down while the tile is on screen (never in Lite mode). */
-function Countdown({ minutes }: { minutes: number }) {
-  const box = useRef<HTMLDivElement>(null);
-  const [left, setLeft] = useState(minutes * 60);
-  useEffect(() => {
-    const el = box.current;
-    if (!el || stillPage()) return;
-    let timer: ReturnType<typeof setInterval> | undefined;
-    const seen = new IntersectionObserver(([entry]) => {
-      clearInterval(timer);
-      if (entry?.isIntersecting)
-        timer = setInterval(() => setLeft((s) => (s > 0 ? s - 1 : minutes * 60)), 1000);
-    });
-    seen.observe(el);
-    return () => {
-      seen.disconnect();
-      clearInterval(timer);
-    };
-  }, [minutes]);
-  const mm = String(Math.floor(left / 60)).padStart(2, "0");
-  const ss = String(left % 60).padStart(2, "0");
-  return (
-    <div ref={box} className="mt-auto flex flex-col gap-2">
-      <span className="font-mono text-[64px] leading-none tabular-nums" aria-hidden="true">
-        {mm}:{ss}
-      </span>
-      <span className="text-[13px] text-[var(--pa-text-muted)]">
-        {t("landing.bento.exam.time", { minutes })}
-      </span>
-    </div>
   );
 }

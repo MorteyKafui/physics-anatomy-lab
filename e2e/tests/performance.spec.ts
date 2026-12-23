@@ -68,6 +68,8 @@ test("the landing page answers a tap within 200 ms on the benchmark phone (INP)"
   // Landing page brief, decision 9: the slowest of the page's own interactions, at 6× CPU, once
   // the demos have hydrated (as the lab's own test measures the lab once it is ready).
   await page.goto(WEB, { waitUntil: "load" });
+  // The bench is fetched as its section comes near, so go there first.
+  await page.getByRole("figure").filter({ hasText: "Drag the bob" }).scrollIntoViewIfNeeded();
   await expect(page.locator("figure[data-ready]")).toHaveCount(1);
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });

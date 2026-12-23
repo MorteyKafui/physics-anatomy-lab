@@ -2,22 +2,33 @@ import { t } from "@pa/i18n";
 import "@pa/i18n/catalogue";
 import "@pa/i18n/landing";
 import "@pa/i18n/people";
+import { Logo, topicHue } from "@pa/ui";
 import Link from "next/link";
 
+import { topicMenu } from "../experiments/catalogue";
 import { GlowWord } from "./glow-word";
 import { SIMULATIONS_HREF } from "./simulations";
 
+interface Place {
+  readonly href: string;
+  readonly label: string;
+  /** A topic's colour, shown beside its name. */
+  readonly hue?: string;
+}
+
 /**
- * The one footer on every public page (the landing page, the practicals, the simulations, about
- * and the legal pages): the copyright, the legal links and the giant wordmark, whose glow swings
- * like a pendulum and follows the pointer.
+ * The one footer on every public page (design/mockups/redesign/home.html, ADR 0062): who we are,
+ * every place on the site in clear groups, the legal links, and the giant wordmark, whose glow
+ * swings like a pendulum and follows the pointer. The topics come from the catalogue, so a new one
+ * appears here with its first experiment or simulation.
  */
 export function SiteFooter() {
-  // Three short groups in one row: the site, the people behind it, and the legal pages. Every page
-  // the site has is reachable from here.
-  const groups = [
+  const topics = topicMenu().filter(
+    (m) => m.practicals.length > 0 || m.simulations?.items.some((s) => s.href),
+  );
+  const groups: readonly { readonly title: string; readonly links: readonly Place[] }[] = [
     {
-      label: t("landing.footer.product"),
+      title: t("landing.footer.explore"),
       links: [
         { href: "/experiments", label: t("landing.nav.practicals") },
         { href: SIMULATIONS_HREF, label: t("landing.nav.simulations") },
@@ -25,45 +36,64 @@ export function SiteFooter() {
       ],
     },
     {
-      label: t("people.footer.about"),
+      title: t("landing.footer.topics"),
+      links: topics.map((m) => ({
+        href: m.all?.href ?? SIMULATIONS_HREF,
+        label: m.name,
+        hue: topicHue[m.topic],
+      })),
+    },
+    {
+      title: t("landing.footer.us"),
       links: [
         { href: "/about", label: t("people.footer.team") },
         { href: "/partners", label: t("people.footer.partners") },
+      ],
+    },
+    {
+      title: t("landing.footer.part"),
+      links: [
         { href: "/contribute", label: t("people.footer.contribute") },
         { href: "/donate", label: t("people.footer.donate") },
       ],
     },
-    {
-      label: t("landing.footer.legal"),
-      links: [
-        { href: "/terms", label: t("landing.footer.terms") },
-        { href: "/privacy", label: t("landing.footer.privacy") },
-      ],
-    },
   ];
   return (
-    <footer
-      aria-label={t("landing.footer.label")}
-      className="overflow-hidden bg-[var(--pa-ink-950)] text-[var(--pa-text-soft)]"
-    >
-      <div className="mx-auto flex max-w-[1280px] flex-wrap justify-between gap-4 px-8 pt-12 text-sm max-[520px]:px-4">
-        <span>{t("practicals.footer.made", { year: new Date().getFullYear() })}</span>
-        <div className="flex flex-wrap gap-x-8 gap-y-2">
-          {groups.map((g) => (
-            <nav key={g.label} aria-label={g.label} className="flex flex-wrap gap-x-5 gap-y-2">
-              {g.links.map((l) => (
-                <Link
-                  key={l.href}
-                  prefetch={false}
-                  href={l.href}
-                  className="text-[var(--pa-text-soft)] hover:text-[var(--pa-text)]"
-                >
-                  {l.label}
-                </Link>
-              ))}
-            </nav>
-          ))}
+    <footer aria-label={t("landing.footer.label")} className="pa-foot">
+      <div className="in">
+        <div className="who">
+          <Link prefetch={false} href="/">
+            <Logo size={30} />
+            Physics Anatomy
+          </Link>
+          <p>{t("landing.footer.about")}</p>
         </div>
+        {groups.map((g) => (
+          <nav key={g.title} aria-label={g.title}>
+            <h2>{g.title}</h2>
+            <ul>
+              {g.links.map((l) => (
+                <li key={l.label}>
+                  <Link prefetch={false} href={l.href}>
+                    {l.hue && <i aria-hidden="true" style={{ background: l.hue }} />}
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+      </div>
+      <div className="end">
+        <span>{t("landing.footer.copyright", { year: new Date().getFullYear() })}</span>
+        <Link prefetch={false} href="/terms">
+          {t("landing.footer.terms")}
+        </Link>
+        <Link prefetch={false} href="/privacy">
+          {t("landing.footer.privacy")}
+        </Link>
+        {/* "#top" goes to the top of any page, with or without a part of that name. */}
+        <a href="#top">{t("landing.footer.top")}</a>
       </div>
       <GlowWord word="Physics Anatomy" />
     </footer>
