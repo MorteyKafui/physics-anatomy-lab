@@ -2,6 +2,7 @@
 import { SONOMETER_SETUP } from "@pa/apparatus/sonometer";
 import { t } from "@pa/i18n";
 import "@pa/i18n/simulations";
+import "@pa/i18n/simulations/vibrating-string";
 import {
   dampedFactor,
   sonometerWireById,

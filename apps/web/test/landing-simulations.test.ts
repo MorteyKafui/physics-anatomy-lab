@@ -8,7 +8,6 @@ import {
   SONOMETER_START,
   sonometerAt,
 } from "../src/app/_landing/simulation-setups";
-import { SIMULATIONS } from "../src/app/_landing/simulations";
 
 // The numbers the approved board (design/mockups/LandingSimulations.dc.html) prints, which the
 // page must compute from @pa/physics rather than type in.
@@ -30,14 +29,6 @@ describe("the landing page's simulations", () => {
 
   test("the resonance tube first booms 15.8 cm below the mouth for a 512 Hz fork at 28 °C", () => {
     expect((firstTubeResonance()! * 100).toFixed(1)).toBe("15.8");
-  });
-
-  test("all three simulations are built", () => {
-    expect(SIMULATIONS.filter((s) => s.live).map((s) => s.id)).toEqual([
-      "vibrating-string",
-      "resonance-tube",
-      "helmholtz-resonator",
-    ]);
   });
 
   test("the landing's set-up is the live figure's: reach and pulley loss", () => {

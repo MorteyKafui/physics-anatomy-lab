@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
+import { SIMS } from "./sims";
 import { plotToConclude, tabulateToPlot, toTabulate } from "./walk";
 
 // On a computer a lab, an exam and a simulation fill the screen, and only their panels scroll. A
@@ -52,7 +53,7 @@ for (const id of EXPERIMENTS)
     await onlyPanelsScroll(page);
   });
 
-for (const id of ["vibrating-string", "resonance-tube", "helmholtz-resonator"])
+for (const { id } of SIMS)
   test(`${id}: the page has no scrollbar of its own`, async ({ page }) => {
     await page.goto(`${WEB}/simulations/${id}`);
     await expect(page.getByText("Try this", { exact: true })).toBeVisible();

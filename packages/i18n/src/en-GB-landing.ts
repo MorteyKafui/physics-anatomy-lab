@@ -4,7 +4,11 @@
  * download them; the landing page registers them by importing "@pa/i18n/landing". Copy follows
  * AGENTS.md rule 6.
  */
+import { names } from "./simulations/cards";
+
 export const enGBLanding = {
+  // The simulations, by name, in the menus on every page.
+  ...names,
   "landing.skip": "Skip to the content",
   "landing.home": "Physics Anatomy, home",
   "landing.menu": "Menu",
@@ -37,9 +41,6 @@ export const enGBLanding = {
   "landing.nav.comingSoon": "Coming soon",
   "landing.nav.simulationsHeading": "Simulations",
   "landing.nav.comingNext": "Coming next",
-  "landing.sim.vibrating-string.title": "Vibrating string",
-  "landing.sim.resonance-tube.title": "Resonance tube",
-  "landing.sim.helmholtz-resonator.title": "Singing flask",
   "landing.sim.vibrating-string.alt":
     "The Anatomy figure of a sonometer: a hollow sounding box with two sound holes and a metre scale, a hitch pin, fixed and wedge bridges, the steel wire with a paper rider, a pulley with a hanger of slotted masses, and a tuning fork",
 

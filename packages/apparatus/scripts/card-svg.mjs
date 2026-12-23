@@ -1,7 +1,7 @@
 // The Simulations page's card pictures: each figure's light page, opened in Chromium with reduced
 // motion so its live layer draws its still frame, saved as one standalone SVG with the styles it
 // uses. Run from the repository root after the figures are built with --light:
-//   node packages/apparatus/scripts/card-svg.mjs [--only=vibrating-string]
+//   bun packages/apparatus/scripts/card-svg.mjs [--only=vibrating-string]
 // Writes apps/web/public/simulations/<id>.svg. The numbers in the drawing are the model's, as on
 // the figure's own page. Figures whose parts carry real materials (data-material, the sonometer)
 // are captured in real colour (packages/ui materials.css), as the site draws them. The sonometer's
@@ -16,11 +16,13 @@ const ROOT = join(HERE, "..", "..", "..");
 const require = createRequire(join(ROOT, "e2e", "package.json"));
 const { chromium } = require("@playwright/test");
 
-const FIGURES = [
-  { id: "vibrating-string", page: "sonometer/sonometer-light.html" },
-  { id: "resonance-tube", page: "resonance-tube/resonance-tube-light.html" },
-  { id: "helmholtz-resonator", page: "helmholtz/helmholtz-light.html" },
-];
+/** The figures not named after their simulation; every other one is figures/<id>. */
+const FIGURE = { "vibrating-string": "sonometer", "helmholtz-resonator": "helmholtz" };
+const { SIMULATIONS } = await import("../../../apps/web/src/app/_landing/simulations.ts");
+const FIGURES = SIMULATIONS.map(({ id }) => {
+  const figure = FIGURE[id] ?? id;
+  return { id, page: `${figure}/${figure}-light.html` };
+});
 const OUT = join(ROOT, "apps", "web", "public", "simulations");
 /** `--only=<id>` captures one figure (its pages must be built); otherwise every one. */
 const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7);

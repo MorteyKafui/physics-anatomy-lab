@@ -1,0 +1,50 @@
+# Add a simulation
+
+A simulation is its own files and a few lines in shared ones, so several can be built at once. What it
+must be is in ADRs [0049](../adr/0049-simulations-beside-practicals.md),
+[0061](../adr/0061-simulation-screen.md) and [0065](../adr/0065-seven-simulations-before-launch.md);
+which come next is in the [roadmap](../planning/simulations-roadmap.md). The vibrating string is the
+one to copy from. Below, `<id>` is its address, such as `laser-and-slits`.
+
+## Its own files
+
+| What                                                 | Where                                                             |
+| ---------------------------------------------------- | ----------------------------------------------------------------- |
+| Model, with tests against the analytic result        | `packages/physics/src`, `packages/physics/test`                   |
+| Independent Python model and its fixtures            | `validation/pa_validation`, `validation/scripts/make_fixtures.py` |
+| Figure: the Anatomy kit's build, and its live layer  | `packages/apparatus/figures/<id>`, `packages/apparatus/src/<id>`  |
+| Loader: what of the figure is seen, and what moves   | `packages/apparatus/scripts/loaders/<id>.tsx`                     |
+| Words: its tour and all its screen says              | `packages/i18n/src/simulations/<id>.ts`                           |
+| Screen: `model.ts`, `walk.ts`, `sim.tsx`, `page.tsx` | `apps/web/src/app/simulations/<id>`                               |
+| Its own end-to-end test                              | `e2e/tests/<id>.spec.ts`                                          |
+
+## The lines in shared files
+
+1. `apps/web/src/app/_landing/simulations.ts`: its id, topic and whether it is live. Keep `live: false`
+   until it is finished.
+2. `packages/i18n/src/simulations/cards.ts`: its name, its line and its picture's description.
+3. `packages/i18n/src/index.ts`: its words, in `SimulationWords`.
+4. `packages/apparatus/package.json`: its figure and stylesheet, in `exports`.
+5. `packages/physics/src/index.ts`: its model.
+6. `e2e/tests/simulation-walk.spec.ts`: where its formula breaks, as a visitor sees it.
+
+The menus, the Simulations page, the shelf, the offline pack, the size and speed limits, and the
+accessibility, loader, scrolling and offline tests all read the list in step 1.
+
+## Its pictures
+
+```powershell
+bun packages/apparatus/scripts/loaders.ts <id>
+bun packages/apparatus/scripts/card-svg.mjs --only=<id>
+```
+
+The first leaves every other loader as it is. Two branches that both add a loader will clash in
+`packages/ui/src/loaders.css` and `loaders.ts`: keep both lines, or run it again.
+
+## Before the pull request
+
+```powershell
+bun run check
+bun run build
+bun run --cwd e2e e2e <id> simulation loaders accessibility --workers=2
+```

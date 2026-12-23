@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
+import { SIMS } from "./sims";
 
 /**
  * The loaders (packages/apparatus/scripts/loaders.ts): opening an experiment or a simulation shows
@@ -17,9 +18,7 @@ const PAGES = [
   ["/lab/ohms-law/exam", "ohms-law"],
   ["/lab/converging-lens/notebook", "converging-lens"],
   ["/lab/method-of-mixtures/review", "method-of-mixtures"],
-  ["/simulations/vibrating-string", "vibrating-string"],
-  ["/simulations/resonance-tube", "resonance-tube"],
-  ["/simulations/helmholtz-resonator", "helmholtz-resonator"],
+  ...SIMS.map((s) => [`/simulations/${s.id}`, s.id] as const),
 ] as const;
 
 test.use({ javaScriptEnabled: false });

@@ -26,7 +26,7 @@ export function SimulationShelf({
       onOpenChange={onOpenChange}
       items={SIMULATIONS.filter((s) => s.live).map((s) => ({
         id: s.id,
-        name: t(`page.card.${s.id}.name` as MessageKey),
+        name: t(`sim.name.${s.id}` as MessageKey),
         aim: t(`page.card.${s.id}.text` as MessageKey),
         topic: s.topic,
         href: simulationHref(s.id),

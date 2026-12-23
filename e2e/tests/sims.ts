@@ -1,9 +1,18 @@
 import { expect, type Page } from "@playwright/test";
 
+import { SIMULATIONS } from "../../apps/web/src/app/_landing/simulations";
+import { names } from "../../packages/i18n/src/simulations/cards";
 import { WEB } from "../playwright.config";
 
 // Helpers for the simulation screen (design/mockups/redesign/sims.html, ADR 0061), the same for
 // every simulation: the panel is in the page on a phone too, so nothing here asks the screen size.
+
+/** Every simulation that is built, by the site's own list, with its name on screen. */
+export const SIMS = SIMULATIONS.filter((s) => s.live).map(({ id, topic }) => ({
+  id,
+  topic,
+  name: names[`sim.name.${id}`],
+}));
 
 /** Opens a simulation with its first-run tour put away (simulation-tour.spec.ts tests the tour). */
 export async function openSim(page: Page, id: string, query = "") {

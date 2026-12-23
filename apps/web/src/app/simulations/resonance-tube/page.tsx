@@ -1,5 +1,6 @@
 import { t } from "@pa/i18n";
 import "@pa/i18n/simulations";
+import "@pa/i18n/simulations/resonance-tube";
 import "@pa/apparatus/iso.css";
 import "@pa/apparatus/resonance-tube.css";
 import type { Metadata } from "next";

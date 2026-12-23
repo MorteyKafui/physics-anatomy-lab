@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { openSim } from "./sims";
+import { openSim, SIMS } from "./sims";
 import { lengthBox, toMeasure } from "./walk";
 
 // Bugs that only show in a browser, each as the rule it broke, over everything the rule covers
@@ -10,7 +10,7 @@ test.beforeEach(({}, info) => {
   test.skip(info.project.name !== "desktop", "The same code runs at every size");
 });
 
-for (const id of ["vibrating-string", "resonance-tube", "helmholtz-resonator"])
+for (const { id } of SIMS)
   test(`${id}: leaving and coming back throws nothing, and the apparatus is whole`, async ({
     page,
   }) => {

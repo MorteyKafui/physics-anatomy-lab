@@ -472,7 +472,7 @@ export function topicMenu(): MenuTopic[] {
               heading: t("landing.nav.simulationsHeading"),
               items: sims.map((s) => ({
                 id: s.id,
-                title: t(`landing.sim.${s.id}.title` as MessageKey),
+                title: t(`sim.name.${s.id}` as MessageKey),
                 href: s.live ? simulationHref(s.id) : undefined,
                 soon: s.live ? undefined : t("landing.nav.comingNext"),
               })),

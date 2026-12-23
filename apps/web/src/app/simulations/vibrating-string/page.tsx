@@ -1,5 +1,6 @@
 import { t } from "@pa/i18n";
 import "@pa/i18n/simulations";
+import "@pa/i18n/simulations/vibrating-string";
 import "@pa/apparatus/iso.css";
 import "@pa/apparatus/sonometer.css";
 import type { Metadata } from "next";

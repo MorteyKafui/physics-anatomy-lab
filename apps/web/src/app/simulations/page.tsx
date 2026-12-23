@@ -36,7 +36,7 @@ function SimulationCard({ card }: { card: Card }) {
       >
         <span className="absolute left-3.5 top-3 flex items-center gap-[7px] text-[13px] text-[var(--pa-on-paper)]">
           <span className="size-[9px]" style={{ background: `var(--pa-topic-${card.topic})` }} />
-          {t("page.topic.waves")}
+          {t(`page.topic.${card.topic}` as MessageKey)}
         </span>
         {!card.href && (
           <span className="absolute right-3 top-2.5 border border-[var(--pa-paper-line)] bg-white px-2 py-[3px] text-xs font-medium text-[var(--pa-on-paper-muted)]">
@@ -67,10 +67,10 @@ function SimulationCard({ card }: { card: Card }) {
               href={card.href}
               className={`text-[var(--pa-on-paper)] no-underline after:absolute after:inset-0 bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-[position:0_100%] bg-no-repeat pb-0.5 transition-[background-size] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:bg-[length:100%_2px] group-focus-within:bg-[length:100%_2px] motion-reduce:transition-none ${focus}`}
             >
-              {t(`landing.sim.${card.id}.title` as MessageKey)}
+              {t(`sim.name.${card.id}` as MessageKey)}
             </WarmLink>
           ) : (
-            t(`landing.sim.${card.id}.title` as MessageKey)
+            t(`sim.name.${card.id}` as MessageKey)
           )}
         </h2>
         <p className="m-0 text-[15px] leading-normal text-[var(--pa-on-paper-muted)]">

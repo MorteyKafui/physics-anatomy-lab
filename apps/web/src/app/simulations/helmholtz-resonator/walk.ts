@@ -1,6 +1,7 @@
 /** The singing flask's walk: how wide its neck is, with the water and the air on the bench. */
 import { t } from "@pa/i18n";
 import "@pa/i18n/simulations";
+import "@pa/i18n/simulations/helmholtz-resonator";
 import { dampedFactor, helmholtz } from "@pa/physics";
 
 import type { Walk } from "../_screen/walk";

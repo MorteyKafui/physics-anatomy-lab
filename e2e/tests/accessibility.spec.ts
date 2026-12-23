@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { WEB } from "../playwright.config";
+import { SIMS } from "./sims";
 
 // Every page we ship. Add each new route here when it is built.
 const pages = [
@@ -14,9 +15,7 @@ const pages = [
   { name: "contribute", url: `${WEB}/contribute` },
   { name: "donate", url: `${WEB}/donate` },
   { name: "simulations", url: `${WEB}/simulations` },
-  { name: "the vibrating string simulation", url: `${WEB}/simulations/vibrating-string` },
-  { name: "the resonance tube simulation", url: `${WEB}/simulations/resonance-tube` },
-  { name: "the singing flask simulation", url: `${WEB}/simulations/helmholtz-resonator` },
+  ...SIMS.map((s) => ({ name: `the ${s.name} simulation`, url: `${WEB}/simulations/${s.id}` })),
 ];
 
 for (const { name, url } of pages) {

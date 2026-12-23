@@ -4,6 +4,7 @@ import { SONOMETER_SETUP, SonometerFigure } from "@pa/apparatus/sonometer";
 import { forkPartials, pluckPartials, type Ringing } from "@pa/audio";
 import { t } from "@pa/i18n";
 import "@pa/i18n/simulations";
+import "@pa/i18n/simulations/vibrating-string";
 import { sonometerWireById } from "@pa/physics";
 import { useEffect, useRef } from "react";
 

@@ -1,5 +1,6 @@
 import { t } from "@pa/i18n";
 import "@pa/i18n/simulations";
+import "@pa/i18n/simulations/helmholtz-resonator";
 import "@pa/apparatus/iso.css";
 import "@pa/apparatus/helmholtz.css";
 import type { Metadata } from "next";
