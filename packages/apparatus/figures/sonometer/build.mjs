@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import * as k from "../../kit/iso-kit.mjs";
 import * as G from "../../kit/lathe.mjs";
 import * as A from "../../kit/audit.mjs";
+import { benchWith } from "../bench.mjs";
 import { kitScript } from "../../kit/scripts/inline-kit.mjs";
 import { compactSvg } from "../compact-svg.mjs";
 
@@ -101,6 +102,7 @@ const H = (() => {
   return Math.ceil(Math.max(...ys) - Math.min(...ys) + 2 * CAMERA.pad);
 })();
 const P = k.fitProjection(FIT, W, H, CAMERA);
+const B = benchWith(P);
 const V = G.viewOf(P);
 const at = (p) => k.iso(p, P);
 const S = (paths, style) => k.solidSvg(paths, style);
@@ -213,7 +215,8 @@ function wirePiece(name, points, { g = "wire", tone = "hi", svg } = {}) {
 const back = [];
 back.push(`<path class="iso-halo" d="${k.haloOf(BENCH, -BENCH_H, BENCH_H, P)}"/>`);
 {
-  const plankLines = [-24, 30]
+  const seams = [-24, 30];
+  const plankLines = seams
     .map((y) => k.lineOnTop([BENCH.x, y], [BENCH.x + BENCH.w, y], 0, P))
     .join("");
   const edge = k.sideSeam(BENCH, -4, P, 3);
@@ -229,7 +232,13 @@ back.push(`<path class="iso-halo" d="${k.haloOf(BENCH, -BENCH_H, BENCH_H, P)}"/>
       bevel: 0.8,
       ground: true,
       inner: Ln(edge, { tone: "faint" }),
-      extra: Ln(plankLines, { tone: "faint" }),
+      extra:
+        B.side(BENCH, -BENCH_H, 0, { along: "x", seed: 61 }) +
+        B.wood(BENCH, 0, { along: "x", seams, seed: 41, gap: 4.6 }) +
+        Ln(plankLines, { tone: "faint" }) +
+        B.shade("box", BOX, 0, 46, BENCH, { touch: 0 }) +
+        FEET.map(([x, y]) => B.shadeRound("box", x, y, 5, 0, BOX_Z, BENCH)).join("") +
+        B.shade("pad", PAD, 0, 8, BENCH),
     },
   );
 }
@@ -237,9 +246,6 @@ back.push(`<path class="iso-halo" d="${k.haloOf(BENCH, -BENCH_H, BENCH_H, P)}"/>
 // ---------- the sounding box ----------
 for (const [x, y] of FEET)
   cyl("box.foot", x, y, 5, 0, BOX_Z, { tone: "lo" }, { g: "box", steps: 24 });
-back.push(
-  `<path class="iso-halo" d="${k.haloOf(k.insetPlan(BOX, 4), BOX_Z - 3, 0.1, P)}" style="filter:blur(5px)"/>`,
-);
 {
   const face = BOX.y + BOX.d;
   const grain = [11, 16.5, 33.5, 38.5]
@@ -330,7 +336,10 @@ back.push(
       steps: 3,
       bevel: 0.6,
       inner: Ln(lidSeam, { tone: "faint" }),
-      extra: Ln(screwRings, { tone: "lo" }) + Ln(screwSlots, { tone: "lo" }),
+      extra:
+        B.wood(LIDP, LID, { along: "x", seed: 67, gap: 4.6, knots: 0 }) +
+        Ln(screwRings, { tone: "lo" }) +
+        Ln(screwSlots, { tone: "lo" }),
     },
   );
 }

@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import * as k from "../../kit/iso-kit.mjs";
 import * as G from "../../kit/lathe.mjs";
 import * as A from "../../kit/audit.mjs";
+import { benchWith } from "../bench.mjs";
 // The meters' scales come from the instruments the practical uses (AGENTS.md rule 1).
 import { AMMETER, VOLTMETER } from "../../../instruments/src/catalogue.ts";
 
@@ -68,6 +69,7 @@ const HEIGHT = (() => {
   return Math.ceil(Math.max(...ys) - Math.min(...ys) + 2 * CAMERA.pad);
 })();
 const P = k.fitProjection(FIT, WIDTH, HEIGHT, CAMERA);
+const B = benchWith(P);
 const at = (p) => k.iso(p, P);
 const S = (paths, style) => k.solidSvg(paths, style);
 const Ln = (d, style) => k.lineSvg(d, style);
@@ -81,8 +83,6 @@ const cross = (a, b) => [
   a[0] * b[1] - a[1] * b[0],
 ];
 const round = (v) => Math.round(v * 100) / 100;
-const shadow = (p, z, blur = 0) =>
-  `<path class="iso-halo" d="${k.haloOf(p, z, 0.1, P)}"${blur ? ` style="filter:blur(${blur}px)"` : ""}/>`;
 /** A transform that lays text on a plane: `right` along the baseline, `down` down the letters. */
 function planeMatrix(o, right, down) {
   const O = at(o);
@@ -187,7 +187,9 @@ const terminals = {};
 
 // ---------- the bench ----------
 {
-  const grain = [-60, 60].map((x) => k.lineOnTop([x, TOP.y], [x, TOP.y + TOP.d], 0, P)).join("");
+  const seams = [-60, 60];
+  const planks = seams.map((x) => k.lineOnTop([x, TOP.y], [x, TOP.y + TOP.d], 0, P)).join("");
+  const box = (o) => plan(o.u0, o.u1, o.x0, o.x1);
   slab(
     "bench",
     "stand.top",
@@ -200,18 +202,25 @@ const terminals = {};
       ground: true,
       inner: Ln(k.sideSeam(TOP, -4, P, 3), { tone: "faint" }),
       extra:
-        Ln(grain, { tone: "faint" }) +
-        // The soft shadows of everything that stands on the worktop.
-        shadow(k.insetPlan(plan(BOARD.u0, BOARD.u1, BOARD.x0, BOARD.x1), -4), 0, 5) +
-        shadow(k.insetPlan(plan(CELLS.u0, CELLS.u1, CELLS.x0, CELLS.x1), -3), 0, 4) +
-        shadow(k.insetPlan(plan(KEY.u0, KEY.u1, KEY.x0, KEY.x1), -3), 0, 4) +
-        shadow(k.insetPlan(plan(RES.u0, RES.u1, RES.x0, RES.x1), -3), 0, 4) +
-        [VOLT, AMM]
-          .map((m) =>
-            shadow(
-              k.insetPlan(plan(m.u - METER.w / 2, m.u + METER.w / 2, m.x0, m.x0 + METER.d), -3),
+        B.side(TOP, -TOP_H, 0, { along: "y", seed: 29 }) +
+        B.wood(TOP, 0, { along: "y", seams, seed: 23, gap: 6 }) +
+        Ln(planks, { tone: "faint" }) +
+        // The shadows of everything that stands on the worktop.
+        B.shade("wire", box(BOARD), 0, BOARD.h, TOP) +
+        B.shade("cells", box(CELLS), 0, 26, TOP) +
+        B.shade("key", box(KEY), 0, 14, TOP) +
+        B.shade("resistor", box(RES), 0, 18, TOP) +
+        [
+          ["voltmeter", VOLT],
+          ["ammeter", AMM],
+        ]
+          .map(([part, m]) =>
+            B.shade(
+              part,
+              plan(m.u - METER.w / 2, m.u + METER.w / 2, m.x0, m.x0 + METER.d),
               0,
-              5,
+              METER.high,
+              TOP,
             ),
           )
           .join(""),
@@ -233,10 +242,12 @@ const terminals = {};
       steps: 3,
       bevel: 0.8,
       inner: Ln(k.sideSeam(b, BOARD.h / 2, P, 3), { tone: "faint" }),
-      extra: Dots(
-        k.corners(b, 7).map(([x, y]) => at([x, y, BOARD.h])),
-        { size: 0.45, tone: "lo" },
-      ),
+      extra:
+        B.wood(b, BOARD.h, { along: "y", seed: 31, gap: 4.4, knots: 0 }) +
+        Dots(
+          k.corners(b, 7).map(([x, y]) => at([x, y, BOARD.h])),
+          { size: 0.45, tone: "lo" },
+        ),
     },
   );
   // The metre rule let into the board: centimetre ticks, a longer one every 5 cm, numbers every 10.
@@ -492,7 +503,10 @@ const PLUG = (() => {
       "key",
       `key.block-${n}`,
       W((u0 + u1) / 2, cx, 7 + 5),
-      `<g data-material="brass">` + S(k.slabOf(p, 7, 10, P, 3, 0.5), { tone: "mid" }) + `</g>`,
+      `<g data-material="brass">` +
+        S(k.slabOf(p, 7, 10, P, 3, 0.5), { tone: "mid" }) +
+        B.brushed(p, 17, { along: "y", seed: 40 + n }) +
+        `</g>`,
       [A.slab(p, 7, 10, { name: `key.block-${n}` }, 3)],
     );
     terminals[`key.${n}`] = terminal(

@@ -14,6 +14,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import * as A from "../../kit/audit.mjs";
+import { benchWith } from "../bench.mjs";
 import * as k from "../../kit/iso-kit.mjs";
 import * as G from "../../kit/lathe.mjs";
 import { tubePieces, tubeSvg } from "../../kit/tube.mjs";
@@ -106,6 +107,7 @@ const P = k.fitProjection(
   H,
   { pad: 30, azimuth: AZIMUTH, elevation: ELEVATION },
 );
+const B = benchWith(P);
 const V = G.viewOf(P);
 const KS = G.scaleOf(P);
 const at = (point) => k.iso(point, P);
@@ -141,12 +143,19 @@ function bench() {
   return (
     `<path class="iso-halo" d="${k.haloOf(BENCH, z0, BENCH_H, P)}"/>` +
     S(top, { tone: "lo", inner: Ln(k.sideSeam(BENCH, z0 + 10, P, 3), { tone: "faint" }) }) +
-    Ln(seams, { tone: "faint" })
+    B.side(BENCH, z0, z0 + BENCH_H, { along: "y", seed: 73 }) +
+    B.wood(BENCH, -BASE_H - FOOT_H, { along: "y", seams: [-60, 0, 60], seed: 59, gap: 5 }) +
+    Ln(seams, { tone: "faint" }) +
+    B.shade("stand", BASE, -BASE_H - FOOT_H, BASE_H + 26, BENCH, { touch: 0 }) +
+    k
+      .corners(BASE, 12)
+      .map(([x, y]) => B.shadeRound("stand", x, y, 6, -BASE_H - FOOT_H, FOOT_H, BENCH))
+      .join("")
   );
 }
 
 function base() {
-  const back = [`<path class="iso-halo" d="${k.haloOf(BASE, -BASE_H - FOOT_H, BASE_H, P)}"/>`];
+  const back = [];
   const feet = k
     .corners(BASE, 12)
     .sort((a, b) => k.depthOf([...a, 0], P) - k.depthOf([...b, 0], P));

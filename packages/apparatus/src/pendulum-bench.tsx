@@ -1,3 +1,4 @@
+import { shadowsOf } from "./shadows";
 import {
   CORRECT_ASSEMBLY,
   LENGTHS,
@@ -228,7 +229,12 @@ const Static = memo(function Static({
             data-part={item.part}
             data-material={MATERIAL[item.part]}
             data-lit={highlight === item.part ? "" : undefined}
-            dangerouslySetInnerHTML={{ __html: item.svg }}
+            dangerouslySetInnerHTML={{
+              __html:
+                item.part === "bench"
+                  ? shadowsOf(item.svg, (p) => parts.has(p as PendulumArtItem["part"]))
+                  : item.svg,
+            }}
           />
         ) : null,
       )}
@@ -366,7 +372,12 @@ export function PendulumBench({
                 data-part={item.part}
                 data-material={MATERIAL[item.part]}
                 transform={shift(o)}
-                dangerouslySetInnerHTML={{ __html: item.svg }}
+                dangerouslySetInnerHTML={{
+                  __html:
+                    item.part === "bench"
+                      ? shadowsOf(item.svg, (p) => shown.split(" ").includes(p), true)
+                      : item.svg,
+                }}
               />
             ),
           )

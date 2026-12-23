@@ -19,6 +19,7 @@ import { fileURLToPath } from "node:url";
 import * as k from "../../kit/iso-kit.mjs";
 import * as G from "../../kit/lathe.mjs";
 import * as A from "../../kit/audit.mjs";
+import { benchWith } from "../bench.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const THEME = process.argv.includes("--light") ? "light" : "dark";
@@ -67,6 +68,7 @@ const HEIGHT = (() => {
   return Math.ceil(Math.max(...ys) - Math.min(...ys) + 2 * CAMERA.pad);
 })();
 const P = k.fitProjection(FIT, WIDTH, HEIGHT, CAMERA);
+const B = benchWith(P);
 const at = (p) => k.iso(p, P);
 const S = (paths, style) => k.solidSvg(paths, style);
 const Ln = (d, style) => k.lineSvg(d, style);
@@ -74,8 +76,6 @@ const Dots = (points, style) => k.dotsSvg(points, style);
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
 const round = (v) => Math.round(v * 100) / 100;
-const shadow = (p, z, blur = 0) =>
-  `<path class="iso-halo" d="${k.haloOf(p, z, 0.1, P)}"${blur ? ` style="filter:blur(${blur}px)"` : ""}/>`;
 function planeMatrix(o, right, down) {
   const O = at(o);
   const R = at(add(o, right));
@@ -164,7 +164,8 @@ function cyl(
 
 // ---------- the worktop ----------
 {
-  const grain = [-30, 40].map((x) => k.lineOnTop([x, TOP.y], [x, TOP.y + TOP.d], 0, P)).join("");
+  const seams = [-30, 40];
+  const planks = seams.map((x) => k.lineOnTop([x, TOP.y], [x, TOP.y + TOP.d], 0, P)).join("");
   slab(
     "bench",
     "bench.top",
@@ -177,17 +178,22 @@ function cyl(
       ground: true,
       inner: Ln(k.sideSeam(TOP, -4, P, 3), { tone: "faint" }),
       extra:
-        Ln(grain, { tone: "faint" }) +
+        B.side(TOP, -TOP_H, 0, { along: "y", seed: 43 }) +
+        B.wood(TOP, 0, { along: "y", seams, seed: 37, gap: 4.6 }) +
+        Ln(planks, { tone: "faint" }) +
+        // The bed is long and heavy: it stands on two feet, clear of the bench between them.
+        B.shade("rule", plan(BED.u0, BED.u1, BED.x0, BED.x1), 0, 34, TOP, { touch: 0 }) +
         [-1, 1]
           .map((s) =>
-            shadow(
-              k.insetPlan(plan(s * 282 - FOOT.w / 2, s * 282 + FOOT.w / 2, FOOT.x0, FOOT.x1), -3),
+            B.shade(
+              "rule",
+              plan(s * 282 - FOOT.w / 2, s * 282 + FOOT.w / 2, FOOT.x0, FOOT.x1),
               0,
-              4,
+              FOOT.h,
+              TOP,
             ),
           )
-          .join("") +
-        shadow(k.insetPlan(plan(BED.u0, BED.u1, BED.x0, BED.x1), -2), 0, 6),
+          .join(""),
     },
   );
 }
@@ -242,10 +248,17 @@ function cyl(
     {
       bevel: 0.6,
       inner: Ln(k.sideSeam(bed, BED.z0 + 3, P, 3), { tone: "faint" }),
-      extra: Ln(
-        k.lineOnTop(W(BED.u0 + 2, -4, 0).slice(0, 2), W(BED.u1 - 2, -4, 0).slice(0, 2), BED.z1, P),
-        { tone: "lo" },
-      ),
+      extra:
+        B.brushed(bed, BED.z1, { along: "y", seed: 47, gap: 2.8 }) +
+        Ln(
+          k.lineOnTop(
+            W(BED.u0 + 2, -4, 0).slice(0, 2),
+            W(BED.u1 - 2, -4, 0).slice(0, 2),
+            BED.z1,
+            P,
+          ),
+          { tone: "lo" },
+        ),
     },
   );
   // The boxwood scale: millimetre ticks would be finer than the drawing; centimetre ticks, a
@@ -319,7 +332,7 @@ function saddle(part, slotPart, u) {
     {
       bevel: 0.6,
       material: "aluminium",
-      under: shadow(k.insetPlan(p, -2), SAD_Z, 2.5),
+      under: B.shade(part, p, SAD_Z, SAD.h + 6, plan(BED.u0, BED.u1, BED.x0, BED.x1)),
       inner: Ln(k.sideSeam(p, SAD_Z + 2.4, P, 3), { tone: "faint" }),
       ...extra,
     },

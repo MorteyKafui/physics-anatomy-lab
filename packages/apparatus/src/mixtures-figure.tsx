@@ -1,3 +1,4 @@
+import { shadowsOf } from "./shadows";
 import { useId, type ReactNode } from "react";
 
 import { MIXTURES_ART, type MixturesArtItem, type MixturesVessel } from "./mixtures-art";
@@ -184,9 +185,7 @@ export function MixturesFigure({
         __html:
           item.part === "bench"
             ? // The worktop carries each part's shadow; a part not on the bench takes its own away.
-              item.svg.replace(/<path class="iso-halo" data-shadow="(\w+)"[^>]*\/>/g, (s, of) =>
-                has(of) ? s : "",
-              )
+              shadowsOf(item.svg, (of) => has(of as MixturesPart), apart > 0)
             : item.svg,
       }}
     />
