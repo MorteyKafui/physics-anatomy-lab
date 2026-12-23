@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { SIMULATIONS } from "../../apps/web/src/app/_landing/simulations";
-import { names } from "../../packages/i18n/src/simulations/cards";
+import { names } from "../../packages/i18n/src/simulations/names";
 import { WEB } from "../playwright.config";
 
 // Helpers for the simulation screen (design/mockups/redesign/sims.html, ADR 0061), the same for

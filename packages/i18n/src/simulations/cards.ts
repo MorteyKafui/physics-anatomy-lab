@@ -1,22 +1,7 @@
 /**
- * What the lists of simulations say about each one: the menus, the Simulations page and the shelf.
- * A new simulation adds its name here, and below its line, its picture's description, and the words it
- * is searched for by that are not on its card.
+ * What the Simulations page says about each simulation: a line, its picture's description, and the
+ * words it is searched for by that are not on its card. Its name is in names.ts.
  */
-export const names = {
-  "sim.name.vibrating-string": "Vibrating string",
-  "sim.name.resonance-tube": "Resonance tube",
-  "sim.name.helmholtz-resonator": "Singing flask",
-  "sim.name.laser-and-slits": "Laser and slits",
-  "sim.name.mass-on-a-spring": "Mass on a spring",
-  "sim.name.projectile-launcher": "Projectile launcher",
-  "sim.name.planets-and-orbits": "Planets and orbits",
-  "sim.name.lenses": "Lenses",
-  "sim.name.glass-and-prism": "Glass block and prism",
-  "sim.name.lamps": "Lamps in series and parallel",
-  "sim.name.gas-syringe": "Gas in a syringe",
-} as const;
-
 export const cards = {
   // The topics the simulations are in, and those the next ones add (docs/planning/simulations-roadmap.md).
   "page.topic.mechanics": "Mechanics",

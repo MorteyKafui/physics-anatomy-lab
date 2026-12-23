@@ -1,0 +1,19 @@
+// Each simulation's name, on its own: every page's menus have the names, and none of them needs the
+// rest of a card's words (cards.ts), which the homepage would otherwise download for each one.
+import { addMessages } from "../index";
+
+export const names = {
+  "sim.name.vibrating-string": "Vibrating string",
+  "sim.name.resonance-tube": "Resonance tube",
+  "sim.name.helmholtz-resonator": "Singing flask",
+  "sim.name.laser-and-slits": "Laser and slits",
+  "sim.name.mass-on-a-spring": "Mass on a spring",
+  "sim.name.projectile-launcher": "Projectile launcher",
+  "sim.name.planets-and-orbits": "Planets and orbits",
+  "sim.name.lenses": "Lenses",
+  "sim.name.glass-and-prism": "Glass block and prism",
+  "sim.name.lamps": "Lamps in series and parallel",
+  "sim.name.gas-syringe": "Gas in a syringe",
+} as const;
+
+addMessages(names);

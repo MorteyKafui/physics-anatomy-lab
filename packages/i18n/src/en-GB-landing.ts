@@ -4,11 +4,7 @@
  * download them; the landing page registers them by importing "@pa/i18n/landing". Copy follows
  * AGENTS.md rule 6.
  */
-import { names } from "./simulations/cards";
-
 export const enGBLanding = {
-  // The simulations, by name, in the menus on every page.
-  ...names,
   "landing.skip": "Skip to the content",
   "landing.home": "Physics Anatomy, home",
   "landing.menu": "Menu",

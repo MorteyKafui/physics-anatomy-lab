@@ -30,6 +30,7 @@ import {
 } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/catalogue";
+import "@pa/i18n/simulations/names";
 import "@pa/i18n/landing";
 import "@pa/i18n/converging-lens-pages";
 import "@pa/i18n/method-of-mixtures-pages";
