@@ -153,12 +153,6 @@ export const enGBSimulations = {
   "page.filter": "Filter by topic",
   "page.all": "All",
   "page.next": "Coming next",
-  "page.keep.about": "A simulation stays on this device once you have opened it.",
-  "page.keep.all": "Keep every simulation offline",
-  "page.keep.topic": "Keep this topic offline",
-  "page.keep.asking": "Keeping them on this device",
-  "page.keep.done": "On this device",
-  "page.keep.failed": "They could not be kept. Check your connection and try again.",
-  "page.keep.needs":
+  "page.needs":
     "{name} is not on this device yet. Open it once with a connection and it will stay.",
 } as const;
