@@ -170,8 +170,8 @@ async function cylinderTo(page: Page, from: number, to: number) {
       .click();
 }
 
-/** Through Measure at Auto, with a careful reading at each volume, then the table filled in. */
-async function measureAll(page: Page, volumes: number[]) {
+/** Through Measure at Auto, with a careful reading at each volume, to an empty table. */
+async function toTabulate(page: Page, volumes: number[]) {
   await toBuild(page);
   await setHelp(page, "Auto");
   await fill(page);
@@ -196,6 +196,11 @@ async function measureAll(page: Page, volumes: number[]) {
     await expect(page.locator("aside ol li").last()).toContainText(`V = ${v} cm³`);
   }
   await finish(page, "Finish measuring", "Step 4 of 8 · Tabulate");
+}
+
+/** The same, then the table filled in and finished. */
+async function measureAll(page: Page, volumes: number[]) {
+  await toTabulate(page, volumes);
   // With nothing in the table yet there is nothing to finish: it would leave no graph.
   await expect(page.getByRole("button", { name: "Finish tabulating" })).toBeDisabled();
   await expect(page.getByText("Put your readings in the table first")).toBeVisible();
@@ -250,6 +255,25 @@ test("at Auto the whole mixtures lab runs: four mixtures, the table, V against 1
   await expect(paper.getByText(/^W = −\(intercept\) − 50 cm³ = /)).toBeVisible();
   await expect(paper.getByText(/^I kept the lid on the lagged calorimeter/)).toBeVisible();
   await expect(paper.getByText(/^Even with the lid on, heat goes to the room/)).toBeVisible();
+});
+
+test("the coach names the row a slip in the table is in", async ({ page }, info) => {
+  test.skip(info.project.name === "phone", "The help level is set on desktop");
+  await toTabulate(page, [40]);
+  await page.getByRole("button", { name: "Standard" }).click();
+  // The thermometer reads to 0.1 °C, so two decimal places claim more than it shows.
+  const rises = ["21.55", "19.62", "18.03", "16.61", "15.42"];
+  for (const [i, rise] of rises.entries()) {
+    const cell = (heading: string) =>
+      page.getByRole("textbox", { name: `Row ${i + 1}, ${heading}`, exact: true });
+    await cell("V/cm³").fill(String(40 + 10 * i));
+    await cell("T/°C").fill(rise);
+    await cell("T/°C").press("Enter");
+  }
+  await page.getByRole("button", { name: "Finish tabulating" }).click();
+  // Both mixtures labs once left the number out of the coach's card: "Row {row}, T: more decimal".
+  const card = page.getByRole("status").filter({ hasText: "Your instrument reads T to 1 decimal" });
+  await expect(card).toContainText("Row 1, T: more decimal places");
 });
 
 test("plotting V against T is caught, and the analysis asks for V against 1/T", async ({

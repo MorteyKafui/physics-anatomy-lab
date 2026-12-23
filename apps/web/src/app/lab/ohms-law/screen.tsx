@@ -1,17 +1,7 @@
 "use client";
 
-import { runRules, type Finding, type Skill } from "@pa/analysis";
-import {
-  answersProjection,
-  coach,
-  coachIsOn,
-  helpLevelFor,
-  replay,
-  STEPS,
-  type Advice,
-  type HelpLevel,
-  type Step,
-} from "@pa/engine";
+import { runRules } from "@pa/analysis";
+import { coachIsOn, replay, STEPS } from "@pa/engine";
 import {
   asOhmsLawReading,
   type BenchCommand,
@@ -51,30 +41,32 @@ import { hasMessage, t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/ohms-law";
 import { cn, LogoLoader } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
-import { TriangleAlertIcon } from "@pa/ui/icons";
-import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { benchSound } from "../bench-sounds";
-import { LabelsButton } from "../bench-tools";
 import { Stage } from "../stage";
-import { countTries, offersFix } from "../coach-tries";
+import {
+  BenchNote,
+  BenchNotes,
+  Explanation,
+  GuideTitle,
+  KeepsPlace,
+  NextNote,
+  OpenDesk,
+  ReadingsSoFar,
+  ReportGuide,
+  ShelfGuide,
+  Tips,
+  WarnCard,
+} from "../guide-parts";
 import { LabFrame, spokenStepFor } from "../lab-frame";
-import { lessonStep } from "../lesson-progress";
-import { benchOnScreen, nextStepOf } from "../lab-steps";
+import { benchOnScreen } from "../lab-steps";
 import { CheckItem } from "../parts";
 import { lazyPanel } from "../lazy-panels";
 import { OhmsLawDiagram } from "./diagram";
 import { LETTERS, OHMS_LAW_APPARATUS, ohmsShelfState, partName } from "./shelf-state";
-import { useUncertainties } from "../use-uncertainties";
-import { useTable } from "../table-builder";
+import { levelsOf, useLab } from "../use-lab";
 import { useEventClock } from "../use-event-clock";
-import { useLabSnapshots } from "../use-lab-snapshots";
-import { useAttempt } from "../use-attempt";
-import { useAudio } from "../use-audio";
-import { useDeviceFlag } from "../drills/use-device-flag";
 import type { OhmsLawWorkProps } from "./work";
-import { msgOrKey as msg } from "../message";
 import { introductionOf } from "../introduction/use-introduction";
 
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
@@ -101,9 +93,6 @@ const PreciseControl = lazyPanel(
 );
 
 const E = ohmsLaw;
-/** Brings an element that has just appeared into view (one function, so React calls it on mount only). */
-const reveal = (el: HTMLElement | null) =>
-  el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 const sameLead = (l: Lead, m: Lead) =>
   (l[0] === m[0] && l[1] === m[1]) || (l[0] === m[1] && l[1] === m[0]);
 /** Each meter's two leads swapped over: the fix for a meter joined backwards. */
@@ -116,7 +105,6 @@ const swapEnds =
         ? (`${meter}+` as Terminal)
         : t;
 const P = "experiments.ohms-law";
-const stepName = (s: Step) => t(`lab.steps.${s}` as MessageKey);
 const terminalName = (x: Terminal) => t(`${P}.terminals.${x}` as MessageKey);
 const leadKey = (l: Lead) => `${l[0]}~${l[1]}`;
 
@@ -127,35 +115,18 @@ const leadKey = (l: Lead) => `${l[0]}~${l[1]}`;
  * print sheets and exam come in the next pull request.
  */
 export function OhmsLawScreen() {
-  const handle = useAttempt(E.id);
-  // Snapshots: the camera and C, and one for the notebook as each step is first finished.
-  const snaps = useLabSnapshots(handle, OHMS_LAW_PLOT);
-  const [uncertain, setUncertain] = useUncertainties();
-  const audio = useAudio();
+  const lab = useLab(E.id, OHMS_LAW_PLOT, ["ohms-law-wrong-lead"]);
+  const { handle, refusal, setAdvice, setStatus, consult, finishStep } = lab;
   const [from, setFrom] = useState<Terminal>();
-  const [tries, setTries] = useState<Record<string, number>>({});
   const [demo, setDemo] = useState<Lead>();
-  const [labels, setLabels] = useState(false);
-  const [status, setStatus] = useState<string>();
-  const [refusal, setRefusal] = useState<string>();
-  const [advice, setAdvice] = useState<Advice[]>([]);
-  const [checked, setChecked] = useState<string>();
   const [over, setOver] = useState(40);
   const [now, setNow] = useState(() => Date.now());
   // Pause and speed: the cell polarises and the needles move on the bench clock, kept in the attempt.
   const clock = useEventClock(handle);
-  // Done or skipped once on this device, the drill is not offered again (as in the pendulum).
-  const [drillDone, markDrillDone] = useDeviceFlag(`drill:lab:${E.id}`);
 
   const bench = useMemo(
     () => (handle ? replay(benchProjection, handle.attempt, clock.events) : undefined),
     [handle, clock.events],
-  );
-
-  const results = useTable(handle);
-  const answers = useMemo(
-    () => (handle ? replay(answersProjection, handle.attempt, handle.events) : {}),
-    [handle],
   );
 
   // While the key is closed the bench changes with time: the cell polarises and the timer runs.
@@ -169,68 +140,25 @@ export function OhmsLawScreen() {
     return () => clearInterval(id);
   }, [ticking, handle]);
 
-  const tools = useMemo(
-    () => <LabelsButton on={labels} onToggle={() => setLabels((v) => !v)} />,
-    [labels],
-  );
-  const consult = useCallback(
-    async (findings: Finding[]) => {
-      if (!handle) return;
-      // A mistake on the bench is marked at once, with its reason (liveFloor "hint").
-      const out = coach(handle.state, findings, "live", { liveFloor: "hint" });
-      await handle.record(out.events);
-      if (out.advice.length) {
-        setAdvice(out.advice);
-        setTries((now) =>
-          countTries(
-            now,
-            out.advice.map((a) => a.finding.rule),
-          ),
-        );
-      }
-    },
-    [handle],
-  );
-
   if (!handle || !bench) {
     return <LogoLoader of={E.id} fullScreen label={t("lab.loading")} />;
   }
 
   const state = handle.state;
-  const next = nextStepOf(handle.attempt.mode, state.step);
   const world = bench.world;
 
-  const act = async (command: BenchCommand) => {
-    const d = decideBench(bench, command);
-    if (!d.ok) {
-      setRefusal(
-        hasMessage(`lab.ohmsLaw.unsafe.${d.reason}`)
-          ? t(`lab.ohmsLaw.unsafe.${d.reason}` as MessageKey)
-          : t(`lab.ohmsLaw.refused.${d.reason}` as MessageKey),
-      );
-      return false;
-    }
-    setRefusal(undefined);
-    audio.sound(benchSound("ohms-law", command));
-    await handle.record(d.events);
-    return true;
-  };
+  const act = (command: BenchCommand) =>
+    lab.act(command, decideBench(bench, command), (reason) =>
+      hasMessage(`lab.ohmsLaw.unsafe.${reason}`)
+        ? t(`lab.ohmsLaw.unsafe.${reason}` as MessageKey)
+        : t(`lab.ohmsLaw.refused.${reason}` as MessageKey),
+    );
   /** Several actions as one (the coach's fixes, reset): each decided after the ones before it. */
-  const actAll = async (commands: BenchCommand[]) => {
-    const { events } = decideSequence(bench, commands, clock.toBench(Date.now()));
-    setRefusal(undefined);
-    if (events.length) audio.sound(commands.some((c) => c.type.endsWith("key")) ? "plug" : "screw");
-    if (events.length) await handle.record(events);
-  };
-  const finishStep = async (open: readonly Finding[] = [], labs: readonly Finding[] = []) => {
-    const snapshotThisStep = snaps.finishing();
-    // What the lesson details tick from: the step, and any mistake still open as it is finished.
-    await handle.dispatch({ type: "complete-step" }, [lessonStep(handle.state.step, open, labs)]);
-    if (next) await handle.dispatch({ type: "go-to-step", step: next });
-    setAdvice([]);
-    setRefusal(undefined);
-    await snapshotThisStep();
-  };
+  const actAll = (commands: BenchCommand[]) =>
+    lab.actAll(
+      decideSequence(bench, commands, clock.toBench(Date.now())).events,
+      commands.some((c) => c.type.endsWith("key")) ? "plug" : "screw",
+    );
 
   // Wiring: choose a terminal, then another; or drag from one to another. Each lead is judged the
   // moment it is joined: a wrong one is marked on the bench at once, with its reason.
@@ -314,14 +242,15 @@ export function OhmsLawScreen() {
   const done = (l: Lead) => net(l[0]) === net(l[1]);
   // The set-up as the student last tried to finish it: what is wrong with it is marked.
   const wrong =
-    checked === JSON.stringify(bench.leads) && state.step === "build"
+    lab.checked === JSON.stringify(bench.leads) && state.step === "build"
       ? wrongTerminals(bench.leads)
       : [];
   // The shelf comes first at Build: the parts the student picked are the ones on the bench.
   const shelf = ohmsShelfState(handle.events);
   const shelfDone =
     shelf.done || bench.leads.length > 0 || STEPS.indexOf(state.step) > STEPS.indexOf("build");
-  const apparatusAuto = coachIsOn(state) && helpLevelFor(state, "apparatus") === "auto";
+  const levels = levelsOf(state);
+  const { apparatusAuto } = levels;
   const shelfLit = apparatusAuto ? OHMS_LAW_APPARATUS.find((p) => !shelf.picked.has(p)) : undefined;
   const onBench =
     state.step === "build" && !shelf.done && bench.leads.length === 0
@@ -361,38 +290,12 @@ export function OhmsLawScreen() {
     (m) => coachIsOn(state) && keyClosed && meters?.[m].pinned === "low",
   );
 
-  const finishBuilding = async () => {
-    const signature = JSON.stringify(bench.leads);
-    if (wiringFindings.length && checked !== signature) {
-      setChecked(signature);
-      const out = coach(handle.state, wiringFindings, "step-exit");
-      await handle.record(out.events);
-      setAdvice(out.advice);
-      if (out.advice.length) return;
-    }
-    await finishStep(wiringFindings);
-  };
-
-  // Help levels per skill, as in the pendulum lab (master plan, "Assist levels").
-  const levelFor = (skill: Skill): HelpLevel =>
-    coachIsOn(state) ? helpLevelFor(state, skill) : "on-my-own";
-  const tableAssist = levelFor("tabulation") === "auto";
-  const tableMarks = levelFor("tabulation") !== "on-my-own";
-  const graphAssist = levelFor("graph") === "auto";
-  const graphMarks = levelFor("graph") !== "on-my-own";
-  const analysisAssist = levelFor("analysis") === "auto";
-  const analysisMarks = levelFor("analysis") !== "on-my-own";
+  const finishBuilding = () => lab.finishChecked(wiringFindings, JSON.stringify(bench.leads));
 
   const readings = state.readings
     .map(asOhmsLawReading)
     .filter((r): r is OhmsLawReading => r !== undefined);
-  // The meter-reading drill comes before the first reading, unless done or skipped already, or
-  // in an exam.
-  const showDrill =
-    state.mode !== "exam" &&
-    readings.length === 0 &&
-    drillDone === false &&
-    !handle.events.some((e) => e.kind === "ohms-law.drill");
+  const showDrill = lab.drillDue(readings);
   // Guided measuring: the coach names the next reading, and the button for the next action is lit.
   const place = nextOhmsLawPlace(readings.map((r) => r.pj));
   const plan = place === undefined ? undefined : OHMS_LAW_READING_PLAN[place];
@@ -418,7 +321,7 @@ export function OhmsLawScreen() {
             : target !== undefined && Math.abs(over / 100 - target) > 0.0005
               ? "goto"
               : "press";
-  const guide = measuring && coachIsOn(state) && helpLevelFor(state, "measurement") === "auto";
+  const guide = measuring && levels.measureAuto;
   const cue = (a: typeof nextAction) =>
     guide && nextAction === a
       ? { "aria-current": "step" as const, className: "ring-2 ring-primary" }
@@ -430,19 +333,11 @@ export function OhmsLawScreen() {
       voltage: r.voltage.toFixed(2),
     });
 
-  const takeReading = async () => {
-    // Recorded at Measure with a fresh id, so the step machine has no reason to refuse it.
-    await handle.dispatch({
-      type: "record-reading",
-      id: `reading-${globalThis.crypto.randomUUID().slice(0, 8)}`,
-      data: readingData(bench.jockey, amps, volts),
-    });
-  };
   const panel = state.step === "tabulate" || state.step === "plot" || state.step === "analyse";
 
   // The header's reset: in Build, take every lead off; later, open the key and lift the jockey.
   const playback = {
-    tools,
+    tools: lab.tools,
     clock: clock.controls,
     onReset: () =>
       void (async () => {
@@ -469,86 +364,28 @@ export function OhmsLawScreen() {
     voltage: volts.toFixed(2),
   });
 
-  // A finding about a row says which one, by its number in the table as the student sees it.
-  const rowOf = (f: { rows?: readonly string[] }) => {
-    const i = results.table.rows.findIndex((r) => r.id === f.rows?.[0]);
-    return i >= 0 ? i + 1 : "";
-  };
-  const findingCard = (
-    f: { key: string; params?: Record<string, string | number>; rows?: readonly string[] },
-    demonstrate = true,
-  ) => (
-    <div
-      key={f.key}
-      role="status"
-      className="flex flex-col gap-2.5 border border-warn bg-warn-wash p-3.5"
-    >
-      <span className="flex items-center gap-2 font-semibold text-warn">
-        <TriangleAlertIcon className="size-4" aria-hidden />
-        {msg(`${f.key}.title`, { ...f.params, row: rowOf(f) })}
-      </span>
-      <span className="text-soft">{msg(`${f.key}.detail`, { ...f.params, row: rowOf(f) })}</span>
-      {demonstrate && hasMessage(`${f.key}.demonstrate`) && (
-        <span className="text-muted-foreground">{msg(`${f.key}.demonstrate`)}</span>
-      )}
-    </div>
-  );
-
-  // After findingCard, which it calls.
-  const adviceCards = advice.map((a) => findingCard(a.finding, a.level === "demonstrate"));
-  // The wiring coach speaks on the bench, beside the leads; the rest of the advice in the panel.
-  const benchAdvice = building
-    ? advice.filter((a) => a.finding.rule === "ohms-law-wrong-lead")
-    : [];
-
-  const work: OhmsLawWorkProps = {
-    handle,
-    results,
-    answers,
-    uncertain,
-    advice,
-    adviceCards,
-    readings,
-    readingText,
-    levels: { tableAssist, tableMarks, graphAssist, graphMarks, analysisAssist, analysisMarks },
-    checked,
-    setChecked,
-    setAdvice,
-    finishStep,
-  };
+  const work: OhmsLawWorkProps = { lab, handle, levels, readings, readingText };
 
   const main = panel ? (
     <Work {...work} />
-  ) : measuring && showDrill ? (
-    <section
-      data-tour="drill"
-      className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6"
-    >
-      <Drill
-        world={world}
-        onDone={() => {
-          markDrillDone();
-          void handle.record([{ kind: "ohms-law.drill", data: { done: true } }]);
-        }}
-      />
-    </section>
+  ) : showDrill ? (
+    <OpenDesk tour="drill">
+      <Drill world={world} onDone={lab.finishDrill} />
+    </OpenDesk>
   ) : building && !shelfDone ? (
-    <section
-      data-tour="shelf"
-      className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6"
-    >
+    <OpenDesk tour="shelf">
       <Shelf
         picked={shelf.picked}
         wrong={shelf.wrong}
         lit={shelfLit}
         onPick={(item) => void handle.record([{ kind: "ohms-law.shelf", data: { pick: item } }])}
       />
-    </section>
+    </OpenDesk>
   ) : (
     <Stage
       label={t(`${P}.figure`)}
-      status={from ? t(`${P}.build.from`, { terminal: terminalName(from) }) : (status ?? "")}
-      parts={labels && onBench.map((p) => [LETTERS[p], partName(p)] as const)}
+      status={from ? t(`${P}.build.from`, { terminal: terminalName(from) }) : (lab.status ?? "")}
+      parts={lab.labels && onBench.map((p) => [LETTERS[p], partName(p)] as const)}
       size="wide"
       closeUp={
         measuring && (
@@ -576,7 +413,9 @@ export function OhmsLawScreen() {
           wrongLeads: wrongNow,
           ghostLeads: shown && !from && !bench.leads.some((l) => sameLead(l, shown)) ? [shown] : [],
           parts: onBench,
-          ...(labels ? { letters: Object.fromEntries(onBench.map((p) => [p, LETTERS[p]])) } : {}),
+          ...(lab.labels
+            ? { letters: Object.fromEntries(onBench.map((p) => [p, LETTERS[p]])) }
+            : {}),
           label: description,
         }}
         wiring={building}
@@ -589,59 +428,44 @@ export function OhmsLawScreen() {
     </Stage>
   );
 
+  // The wiring coach speaks on the bench, beside the leads; the rest of the advice in the panel.
+  const benchAdvice = building ? lab.benchAdvice : [];
   /** The coach on a wrong move, at the top of the guide, beside the bench. */
   const benchNotes = (
     <>
       {(benchAdvice.length > 0 || backwards.length > 0) && (
-        <div data-bench-coach ref={reveal} className="flex w-full max-w-xl flex-col gap-3">
+        <BenchNotes>
           {benchAdvice.map((a) => (
-            <div
+            <BenchNote
               key={a.finding.rule}
-              role="status"
-              className="flex flex-col gap-2.5 border border-warn bg-warn-wash p-3.5"
-            >
-              <span className="flex items-center gap-2 font-semibold text-warn">
-                <TriangleAlertIcon className="size-4" aria-hidden />
-                {msg(`${a.finding.key}.title`)}
-              </span>
-              <span className="text-foreground">{msg(`${a.finding.key}.detail`)}</span>
-              {(a.level === "demonstrate" || demo) &&
-                hasMessage(`${a.finding.key}.demonstrate`) && (
-                  <span className="text-soft">{msg(`${a.finding.key}.demonstrate`)}</span>
-                )}
-              {demo && (
-                <span className="text-soft">
-                  {t(`${P}.coach.next`, {
-                    from: terminalName(demo[0]),
-                    to: terminalName(demo[1]),
-                  })}
-                </span>
-              )}
-              {offersFix(tries, a.finding.rule, true) && (
-                <span className="text-sm text-danger">{t("lab.coach.secondTry")}</span>
-              )}
-              <div className="flex flex-wrap gap-2">
+              advice={a}
+              tries={lab.tries}
+              shown={demo !== undefined}
+              onShow={() =>
+                setDemo(
+                  wrongNow[0] ? rightLeadFor(wrongNow[0], bench.leads) : nextLead(bench.leads),
+                )
+              }
+              onFix={() => void fixWiring()}
+              after={
+                demo && (
+                  <span className="text-soft">
+                    {t(`${P}.coach.next`, {
+                      from: terminalName(demo[0]),
+                      to: terminalName(demo[1]),
+                    })}
+                  </span>
+                )
+              }
+              first={
                 <Button
                   className="bg-foreground text-background hover:bg-soft"
                   onClick={() => void takeOffWrong()}
                 >
                   {t(`${P}.coach.takeOff`)}
                 </Button>
-                <Button
-                  variant="outline"
-                  onClick={() =>
-                    setDemo(
-                      wrongNow[0] ? rightLeadFor(wrongNow[0], bench.leads) : nextLead(bench.leads),
-                    )
-                  }
-                >
-                  {t("lab.coach.showMe")}
-                </Button>
-                {offersFix(tries, a.finding.rule, true) && (
-                  <Button onClick={() => void fixWiring()}>{t("lab.coach.fixForMe")}</Button>
-                )}
-              </div>
-            </div>
+              }
+            />
           ))}
           {backwards.map((m) => {
             const key =
@@ -649,16 +473,7 @@ export function OhmsLawScreen() {
                 ? "findings.ohmsLaw.ammeterReversed"
                 : "findings.ohmsLaw.voltmeterReversed";
             return (
-              <div
-                key={m}
-                role="status"
-                data-backwards={m}
-                className="flex flex-col gap-2.5 border border-warn bg-warn-wash p-3.5"
-              >
-                <span className="flex items-center gap-2 font-semibold text-warn">
-                  <TriangleAlertIcon className="size-4" aria-hidden />
-                  {t(`${key}.title` as MessageKey)}
-                </span>
+              <WarnCard key={m} data-backwards={m} title={t(`${key}.title` as MessageKey)}>
                 <span className="text-foreground">{t(`${key}.detail` as MessageKey)}</span>
                 <span className="text-soft">{t(`${key}.demonstrate` as MessageKey)}</span>
                 <div className="flex flex-wrap gap-2">
@@ -672,10 +487,10 @@ export function OhmsLawScreen() {
                     {t("lab.coach.fixForMe")}
                   </Button>
                 </div>
-              </div>
+              </WarnCard>
             );
           })}
-        </div>
+        </BenchNotes>
       )}
       {refusal && (
         <div
@@ -730,24 +545,15 @@ export function OhmsLawScreen() {
 
   return (
     <LabFrame
+      {...lab.frame}
       introduction={loadIntroduction}
       notes={loadNotes}
       examPaper={loadPaper}
       benchLabels={loadBenchLabels}
       topic={E.topic}
-      labels={labels}
-      setLabels={setLabels}
       live={liveReadings(OHMS_LAW_LIVE, state.readings)}
       {...(bench.jockey === undefined ? {} : { liveSetting: bench.jockey * 100 })}
-      snapshot={snaps.snapshot}
-      snapshotsTaken={snaps.taken}
-      experimentId={E.id}
       handle={handle}
-      audio={audio}
-      uncertain={uncertain}
-      setUncertain={setUncertain}
-      advice={advice}
-      rowOf={rowOf}
       spokenStep={spokenStepFor(P)}
       playback={playback}
       main={main}
@@ -755,42 +561,18 @@ export function OhmsLawScreen() {
         <>
           {!measuring && benchNotes}
           {building && !shelfDone && (
-            <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {t(`${P}.shelf.bench`)}
-              </h2>
-              <span className="font-mono text-sm text-muted-foreground">
-                {t(`${P}.shelf.count`, {
-                  n: shelf.picked.size,
-                  total: OHMS_LAW_APPARATUS.length,
-                })}
-              </span>
-              <div className="h-1 bg-border" aria-hidden>
-                <div
-                  className="h-full bg-primary"
-                  style={{ width: `${(100 * shelf.picked.size) / OHMS_LAW_APPARATUS.length}%` }}
-                />
-              </div>
-              <ul className="flex flex-col gap-1 text-sm">
-                {OHMS_LAW_APPARATUS.filter((p) => shelf.picked.has(p)).map((p) => (
-                  <li key={p}>{partName(p)}</li>
-                ))}
-              </ul>
-              <Button
-                disabled={!shelf.all}
-                onClick={() =>
-                  void handle.record([{ kind: "ohms-law.shelf", data: { done: true } }])
-                }
-              >
-                {t(`${P}.shelf.start`)}
-              </Button>
-            </>
+            <ShelfGuide
+              words={P}
+              picked={OHMS_LAW_APPARATUS.filter((p) => shelf.picked.has(p)).map(partName)}
+              total={OHMS_LAW_APPARATUS.length}
+              all={shelf.all}
+              bar
+              onDone={() => void handle.record([{ kind: "ohms-law.shelf", data: { done: true } }])}
+            />
           )}
           {building && shelfDone && (
             <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {t(`${P}.build.title`)}
-              </h2>
+              <GuideTitle>{t(`${P}.build.title`)}</GuideTitle>
               <p className="text-soft">{t(`${P}.build.why`)}</p>
               <OhmsLawDiagram />
               {coachIsOn(state) && (
@@ -843,22 +625,15 @@ export function OhmsLawScreen() {
                   {t(`${P}.check.right`)}
                 </p>
               )}
-              {advice
-                .filter((a) => a.finding.rule !== "ohms-law-wrong-lead")
-                .map((a) => findingCard(a.finding, a.level === "demonstrate"))}
+              {lab.adviceCards}
             </>
           )}
           {measuring && (
             <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {t(`${P}.measure.title`)}
-              </h2>
+              <GuideTitle>{t(`${P}.measure.title`)}</GuideTitle>
               <p className="text-soft">{t(`${P}.measure.why`)}</p>
               {coachIsOn(state) && (
-                <p
-                  data-next-reading
-                  className="min-h-[82px] border border-primary bg-accent-wash px-3.5 py-2.5 text-sm"
-                >
+                <NextNote of="reading">
                   {plan === undefined
                     ? t(`${P}.measure.next.done`)
                     : plan === "none"
@@ -866,7 +641,7 @@ export function OhmsLawScreen() {
                       : t(`${P}.measure.next.${secondSet ? "again" : "at"}`, {
                           pj: (plan * 100).toFixed(1),
                         })}
-                </p>
+                </NextNote>
               )}
               {!showDrill && readout}
               <div data-tour="jockey" className="flex flex-col gap-2">
@@ -889,14 +664,7 @@ export function OhmsLawScreen() {
                     else setOver(cm);
                   }}
                 />
-                {/* It keeps its place when there is nowhere to go, so the buttons under it stay put. */}
-                <div
-                  className={
-                    target !== undefined && bench.jockey === undefined
-                      ? "contents"
-                      : "invisible flex flex-col"
-                  }
-                >
+                <KeepsPlace shown={target !== undefined && bench.jockey === undefined}>
                   <Button
                     variant="outline"
                     {...cue("goto")}
@@ -904,7 +672,7 @@ export function OhmsLawScreen() {
                   >
                     {t(`${P}.measure.goTo`, { pj: ((target ?? 0) * 100).toFixed(1) })}
                   </Button>
-                </div>
+                </KeepsPlace>
                 <Button
                   variant="outline"
                   {...(bench.jockey !== undefined ? cue("lift") : cue("press"))}
@@ -931,46 +699,25 @@ export function OhmsLawScreen() {
                 data-tour="take"
                 disabled={!keyClosed}
                 {...cue("take")}
-                onClick={() => void takeReading()}
+                onClick={() => void lab.recordReading(readingData(bench.jockey, amps, volts))}
               >
                 {t(`${P}.measure.take`)}
               </Button>
               {/* Under the controls, not over them: a correction must not move the button being pressed. */}
               {benchNotes}
-              {procedure.map((f) => findingCard(f))}
-              {readings.length ? (
-                <table className="w-full border-collapse font-mono text-sm" data-readings-table>
-                  <caption className="pb-1.5 text-left font-sans text-xs text-muted-foreground">
-                    {t(`${P}.measure.table.caption`)}
-                  </caption>
-                  <thead>
-                    <tr className="text-left text-muted-foreground">
-                      {(["pj", "i", "v"] as const).map((c) => (
-                        <th
-                          key={c}
-                          scope="col"
-                          className="border border-border px-2 py-1 font-normal"
-                        >
-                          {t(`${P}.measure.table.${c}`)}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {readings.map((r) => (
-                      <tr key={r.id}>
-                        <td className="border border-border px-2 py-1">
-                          {r.pj === 0 ? t(`${P}.measure.noContact`) : (r.pj * 100).toFixed(1)}
-                        </td>
-                        <td className="border border-border px-2 py-1">{r.current.toFixed(2)}</td>
-                        <td className="border border-border px-2 py-1">{r.voltage.toFixed(2)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                <span className="text-sm text-soft">{t(`${P}.measure.none`)}</span>
-              )}
+              {procedure.map((f) => lab.card(f))}
+              <ReadingsSoFar
+                words={P}
+                columns={["pj", "i", "v"]}
+                rows={readings.map((r) => ({
+                  id: r.id,
+                  cells: [
+                    r.pj === 0 ? t(`${P}.measure.noContact`) : (r.pj * 100).toFixed(1),
+                    r.current.toFixed(2),
+                    r.voltage.toFixed(2),
+                  ],
+                }))}
+              />
               <Button disabled={!readings.length} onClick={() => void finishStep(procedure)}>
                 {t("lab.steps.finishMeasuring")}
               </Button>
@@ -978,28 +725,12 @@ export function OhmsLawScreen() {
           )}
           {panel && (
             <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {t(`${P}.${state.step}.title` as MessageKey)}
-              </h2>
+              <GuideTitle>{t(`${P}.${state.step}.title` as MessageKey)}</GuideTitle>
               <p className="text-soft">{t(`${P}.${state.step}.why` as MessageKey)}</p>
               <WorkFinish {...work} />
             </>
           )}
-          {state.step === "report" && (
-            <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {stepName(state.step)}
-              </h2>
-              <p className="text-soft">{t("report.openHint")}</p>
-              <Link
-                data-tour="report"
-                href={`/lab/${E.id}/report`}
-                className="flex h-9 items-center self-start bg-primary px-3 text-sm font-semibold text-primary-foreground hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                {t("report.open")}
-              </Link>
-            </>
-          )}
+          {state.step === "report" && <ReportGuide id={E.id} />}
 
           {building && shelfDone && (
             <Button onClick={() => void finishBuilding()}>{t("lab.steps.finishBuilding")}</Button>
@@ -1007,55 +738,15 @@ export function OhmsLawScreen() {
         </>
       }
       explanation={
-        <>
-          <h2 className="font-display text-2xl leading-tight font-bold">
-            {t(`${P}.explain.title`)}
-          </h2>
-          <p className="text-soft">{t(`${P}.explain.text`)}</p>
-          <div className="flex flex-col gap-2.5 border border-border bg-background p-4">
-            <span className="text-center font-mono text-[22px]">V = E − I r</span>
-            <div className="grid grid-cols-[32px_minmax(0,1fr)] gap-x-2.5 gap-y-1 text-sm text-soft">
-              {(["V", "E", "I", "r"] as const).map((s) => (
-                <span key={s} className="contents">
-                  <span className="font-mono text-foreground">{s}</span>
-                  <span>{t(`${P}.explain.${s}`)}</span>
-                </span>
-              ))}
-            </div>
-          </div>
-          <p className="text-soft">{t(`${P}.explain.graph`)}</p>
-          <Link
-            href={`/lab/${E.id}/sheets`}
-            className="self-start text-sm text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            {t("sheets.link")}
-          </Link>
-          <Link
-            href={`/lab/${E.id}/check`}
-            className="self-start text-sm text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            {t("labData.check.link")}
-          </Link>
-          {handle.attempt.mode !== "exam" && (
-            <Link
-              href={`/lab/${E.id}/exam`}
-              className="self-start text-sm text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              {t("exam.try")}
-            </Link>
-          )}
-        </>
+        <Explanation
+          words={P}
+          id={E.id}
+          mode={handle.attempt.mode}
+          equation="V = E − I r"
+          symbols={["V", "E", "I", "r"]}
+        />
       }
-      tips={
-        <>
-          <h2 className="font-display text-2xl leading-tight font-bold">{t(`${P}.tips.title`)}</h2>
-          <ul className="flex list-disc flex-col gap-2 pl-4.5">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <li key={n}>{t(`${P}.tips.${n}` as MessageKey)}</li>
-            ))}
-          </ul>
-        </>
-      }
+      tips={<Tips words={P} />}
     />
   );
 }

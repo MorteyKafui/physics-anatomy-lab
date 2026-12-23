@@ -1,32 +1,8 @@
 "use client";
 
 import { LogoLoader } from "@pa/ui";
-import {
-  fillDerived,
-  fitLine,
-  readingUncertainty,
-  tableUncertainties,
-  formatQuantity,
-  parseTable,
-  pointsFor,
-  runRules,
-  toTableView,
-  type Finding,
-  type Skill,
-  referenceLine,
-} from "@pa/analysis";
-import {
-  answersProjection,
-  coach,
-  coachIsOn,
-  helpLevelFor,
-  replay,
-  STEPS,
-  writeAnswer,
-  type Advice,
-  type HelpLevel,
-  type Step,
-} from "@pa/engine";
+import { formatQuantity, readingUncertainty, runRules, type Finding } from "@pa/analysis";
+import { coachIsOn, replay, STEPS } from "@pa/engine";
 import {
   asMixturesReading,
   envOf,
@@ -63,36 +39,27 @@ import {
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { WATER_LIVE } from "@pa/experiments/live-tiles-water";
-import { hasMessage, t, type MessageKey } from "@pa/i18n";
-// The mixtures copy is kept apart from the shared messages.
+import { t, type MessageKey } from "@pa/i18n";
+// The mixtures copy is kept apart from the shared messages; this lab registers it.
 import "@pa/i18n/method-of-mixtures";
 import { createRng, MEASURING_CYLINDER, parallaxShift } from "@pa/instruments";
 import { Button } from "@pa/ui/components/button";
-import { TriangleAlertIcon } from "@pa/ui/icons";
-import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
-import { benchSound } from "../bench-sounds";
-import { LabelsButton } from "../bench-tools";
 import { Stage } from "../stage";
+import { useGraph } from "../graph-sheet";
 import {
-  graphColumnsFor,
-  graphHelp,
-  graphReady,
-  graphView,
-  paperIsWide,
-  headingFor,
-  useGraph,
-} from "../graph-sheet";
-import { countTries, offersFix } from "../coach-tries";
-import {
-  AnswerLine,
-  Calculator,
-  GraphPanel,
-  lazyPanel,
-  QuoteLine,
-  TableBuilder,
-} from "../lazy-panels";
+  Explanation,
+  GuideTitle,
+  NextNote,
+  OpenDesk,
+  ReportGuide,
+  ShelfGuide,
+  Tips,
+} from "../guide-parts";
+import { labWork, LineUncertainty, WorkDesk, WorkGuide } from "../lab-work";
+import { lazyPanel } from "../lazy-panels";
+import { EYE, EyeChoice, Toggle, type Eye } from "../mixtures/controls";
 import { traceSeconds } from "../mixtures/trace";
 import {
   lettersFor,
@@ -101,21 +68,12 @@ import {
   partName,
   SHELF_EVENT,
 } from "../mixtures/shelf-state";
-import { showUncertainty } from "../uncertainty-format";
-import { useUncertainties } from "../use-uncertainties";
 import { LabFrame, spokenStepFor } from "../lab-frame";
-import { aboutLabsDrawing, lessonStep } from "../lesson-progress";
-import { benchOnScreen, nextStepOf } from "../lab-steps";
-import { GuideSlot } from "../guide-slot";
-import { CheckItem, DESK, ON_STAGE } from "../parts";
-import { flagsFor, hasEntries, useTable, workOut } from "../table-builder";
+import { benchOnScreen } from "../lab-steps";
+import { CheckItem } from "../parts";
 import { useEventClock } from "../use-event-clock";
+import { levelsOf, useLab, useLaterWords, useNow } from "../use-lab";
 import { useMarkingRules } from "../use-marking-rules";
-import { useLabSnapshots } from "../use-lab-snapshots";
-import { useAttempt } from "../use-attempt";
-import { useAudio } from "../use-audio";
-import { useDeviceFlag } from "../drills/use-device-flag";
-import { msgOrKey as msg } from "../message";
 import { introductionOf } from "../introduction/use-introduction";
 
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
@@ -125,6 +83,7 @@ const loadIntroduction = introductionOf(
 );
 const loadNotes = () => import("../notes/method-of-mixtures");
 const loadPaper = () => import("../exam/papers/method-of-mixtures");
+const loadLater = () => import("@pa/i18n/method-of-mixtures-later");
 const loadBenchLabels = () =>
   import("@pa/experiments/bench-labels-water").then((m) => m.WATER_LABELS);
 
@@ -142,6 +101,7 @@ const CloseUp = lazyPanel(
 const Shelf = lazyPanel(() => import("../mixtures/shelf").then((m) => m.MixturesShelf));
 // The thermometer-reading drill, before the first reading only.
 const Drill = lazyPanel(() => import("../mixtures/drill").then((m) => m.MixturesThermometerDrill));
+
 const PreciseControl = lazyPanel(
   () => import("../precise-control").then((m) => m.PreciseControl),
   false,
@@ -151,9 +111,6 @@ const E = methodOfMixtures;
 const METHOD = "water";
 const APPARATUS = MIXTURES_APPARATUS[METHOD];
 const LETTERS = lettersFor(METHOD);
-/** Brings an element that has just appeared into view. */
-const reveal = (el: HTMLElement | null) =>
-  el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 /** A live mistake, raised the moment it is made (the coach's rule id and its words). */
 type LiveRule =
   | "mixtures-read-before-peak"
@@ -175,19 +132,9 @@ const live = (rule: LiveRule, params: Record<string, string | number> = {}): Fin
 });
 const P = "experiments.method-of-mixtures";
 const HEATED = "method-of-mixtures.heated";
-const stepName = (s: Step) => t(`lab.steps.${s}` as MessageKey);
 const deg = (c: number) => c.toFixed(1);
 /** The first run's cold volume, cm³, as the question sets it. */
 const FIRST_V = E.volumes[0];
-/** Where the eye is when reading a scale: above it looks down, below it looks up, degrees. */
-const EYE = { above: 20, level: 0, below: -20 } as const;
-type Eye = keyof typeof EYE;
-const EYES = Object.keys(EYE) as Eye[];
-/** A toggle pressed in is drawn light, as on the board. */
-const pressed = (on: boolean) =>
-  on
-    ? "flex-1 border-foreground bg-foreground text-background hover:bg-foreground/90 hover:text-background dark:border-foreground dark:bg-foreground dark:hover:bg-foreground/90"
-    : "flex-1";
 /** The thermometer has no noise: one generator serves every reading. */
 const rng = createRng(1);
 
@@ -200,34 +147,21 @@ const rng = createRng(1);
  * off, against the clock.
  */
 export function MethodOfMixturesScreen() {
-  const handle = useAttempt(E.id);
-  // Snapshots: the camera and C, and one for the notebook as each step is first finished.
-  const snaps = useLabSnapshots(handle, MIXTURES_PLOT);
+  const lab = useLab(E.id, MIXTURES_PLOT, Object.keys(LIVE_KEY));
+  const { handle, setRefusal, setAdvice, setStatus, consult, hush, finishChecked } = lab;
+  const plot = useGraph(handle);
   // The table and graph marking rules, loaded from Build on.
   const { rules, waiting } = useMarkingRules(handle?.state.step);
-  const [uncertain, setUncertain] = useUncertainties();
-  const audio = useAudio();
-  const [refusal, setRefusal] = useState<string>();
-  const [advice, setAdvice] = useState<Advice[]>([]);
-  const [checked, setChecked] = useState<string>();
   // The measuring cylinder as the student fills it: what it reads, and where their eye is.
   const [cylinder, setCylinder] = useState<number>(FIRST_V);
   const [cylinderEye, setCylinderEye] = useState<Eye>("level");
   const [thermometerEye, setThermometerEye] = useState<Eye>("level");
-  const [now, setNow] = useState(() => Date.now());
   // Pause and speed: the mixture settles and the mercury rises on the bench clock, kept in the
   // attempt, so a pause or a faster bench carries on across a reload.
   const clock = useEventClock(handle);
-  const benchNow = clock.toBench(now);
 
   const bench = useMemo(
     () => (handle ? replay(mixturesProjection, handle.attempt, handle.events) : undefined),
-    [handle],
-  );
-  const results = useTable(handle);
-  const plot = useGraph(handle);
-  const answers = useMemo(
-    () => (handle ? replay(answersProjection, handle.attempt, handle.events) : {}),
     [handle],
   );
   // When this mixture's hot water reached 65 °C, and when it was poured, from the events: the
@@ -246,17 +180,7 @@ export function MethodOfMixturesScreen() {
   // Only while the bench is on screen: the table and the graph do not show its time, and drawing the
   // whole lab again four times a second there slowed the student's typing for nothing.
   const ticking = benchOnScreen(handle?.state.step) && (poured || times.heated !== undefined);
-  useEffect(() => {
-    if (!ticking) return;
-    const tick = () => setNow(Date.now());
-    // At once on coming back to the bench, then four times a second.
-    const first = setTimeout(tick, 0);
-    const id = setInterval(tick, 250);
-    return () => {
-      clearTimeout(first);
-      clearInterval(id);
-    };
-  }, [ticking]);
+  const benchNow = clock.toBench(useNow(ticking));
 
   const t0 =
     poured && times.poured !== undefined ? Math.max(0, (benchNow - times.poured) / 1000) : 0;
@@ -269,93 +193,25 @@ export function MethodOfMixturesScreen() {
   }, [bench, poured, second]);
   const peak = useMemo(() => (bench && poured ? mixturesPeak(bench) : undefined), [bench, poured]);
 
-  const [labels, setLabels] = useState(false);
-  // Done or skipped once on this device, the drill is not offered again (as in the pendulum).
-  const [drillDone, markDrillDone] = useDeviceFlag("drill:lab:method-of-mixtures");
-  const [tries, setTries] = useState<Record<string, number>>({});
-  const [show, setShow] = useState(false);
-  const [status, setStatus] = useState<string>();
-  const tools = useMemo(
-    () => <LabelsButton on={labels} onToggle={() => setLabels((v) => !v)} />,
-    [labels],
+  const later = useLaterWords(
+    handle?.state.step,
+    "experiments.method-of-mixtures.measure.title",
+    loadLater,
   );
-  const consult = useCallback(
-    async (findings: Finding[]) => {
-      if (!handle) return;
-      // A mistake on the bench is marked at once, with its reason (liveFloor "hint").
-      const out = coach(handle.state, findings, "live", { liveFloor: "hint" });
-      await handle.record(out.events);
-      if (out.advice.length) {
-        setAdvice(out.advice);
-        setTries((now) =>
-          countTries(
-            now,
-            out.advice.map((a) => a.finding.rule),
-          ),
-        );
-      }
-    },
-    [handle],
-  );
-
-  // The words for Build on (measuring, the coach's findings) load at Predict, not on the first
-  // visit (the lab's JavaScript budget); from Build on the lab waits for them, so no key shows.
-  const [later, setLater] = useState(() =>
-    hasMessage("experiments.method-of-mixtures.measure.title"),
-  );
-  const pastIntroduction = !!handle && handle.state.step !== "introduction";
-  useEffect(() => {
-    if (pastIntroduction && !later)
-      void import("@pa/i18n/method-of-mixtures-later").then(() => setLater(true));
-  }, [pastIntroduction, later]);
   if (!handle || !bench || !view || waiting) {
     return <LogoLoader of={E.id} fullScreen label={t("lab.loading")} />;
   }
 
   const state = handle.state;
   const stepIndex = STEPS.indexOf(state.step);
-  const next = nextStepOf(handle.attempt.mode, state.step);
+  const coachOn = coachIsOn(state);
   /** The hot water's temperature in this run, for the copy that names it: a what-if's may differ. */
   const heated = { hotAt: envOf(bench).hot };
 
-  const act = async (command: MixturesCommand) => {
-    const d = decideMixtures(bench, command);
-    if (!d.ok) {
-      setRefusal(t(`${P}.refused.${d.reason}` as MessageKey));
-      return false;
-    }
-    setRefusal(undefined);
-    audio.sound(benchSound("method-of-mixtures", command));
-    await handle.record(d.events);
-    return true;
-  };
-  const coachOn = coachIsOn(state);
-  const finishStep = async (open: readonly Finding[] = [], labs: readonly Finding[] = []) => {
-    const snapshotThisStep = snaps.finishing();
-    // What the lesson details tick from: the step, and any mistake still open as it is finished.
-    await handle.dispatch({ type: "complete-step" }, [lessonStep(handle.state.step, open, labs)]);
-    if (next) await handle.dispatch({ type: "go-to-step", step: next });
-    setAdvice([]);
-    setRefusal(undefined);
-    setShow(false);
-    await snapshotThisStep();
-  };
-  /** Finish a step, first letting the coach act once on what the step's checks found. */
-  const finishChecked = async (
-    findings: readonly Finding[],
-    signature: string,
-    labs: readonly Finding[] = [],
-  ) => {
-    const real = findings.filter((f) => f.severity !== "good");
-    if (real.length && checked !== signature) {
-      setChecked(signature);
-      const out = coach(handle.state, real, "step-exit");
-      await handle.record(out.events);
-      setAdvice(out.advice);
-      if (out.advice.length) return;
-    }
-    await finishStep(real, labs);
-  };
+  const act = (command: MixturesCommand) =>
+    lab.act(command, decideMixtures(bench, command), (reason) =>
+      t(`${P}.refused.${reason}` as MessageKey),
+    );
 
   const building = state.step === "build";
   const measuring = state.step === "measure";
@@ -391,18 +247,8 @@ export function MethodOfMixturesScreen() {
     ? runRules([cylinderAtAngle], { readings: [benchReading(bench)] })
     : [];
 
-  // Help levels, as in the other labs (master plan, "Assist levels").
-  const levelFor = (skill: Skill): HelpLevel =>
-    coachIsOn(state) ? helpLevelFor(state, skill) : "on-my-own";
-  const measureMarks = levelFor("measurement") !== "on-my-own";
-  const tableAssist = levelFor("tabulation") === "auto";
-  const tableMarks = levelFor("tabulation") !== "on-my-own";
-  const graphAssist = levelFor("graph") === "auto";
-  const graphMarks = levelFor("graph") !== "on-my-own";
-  const analysisAssist = levelFor("analysis") === "auto";
-  const analysisMarks = levelFor("analysis") !== "on-my-own";
-  const apparatusAuto = levelFor("apparatus") === "auto";
-  const measureAuto = levelFor("measurement") === "auto";
+  const levels = levelsOf(state);
+  const { measureMarks, apparatusAuto, measureAuto } = levels;
   // The shelf comes first at Build: the parts the student picked are the ones on the bench.
   const shelf = mixturesShelfState(METHOD, handle.events);
   const shelfDone = shelf.done || stepIndex > STEPS.indexOf("build");
@@ -417,12 +263,7 @@ export function MethodOfMixturesScreen() {
     { heated: times.heated !== undefined, t: t0, taken },
   );
   // The thermometer drill, before the first reading: nothing on the bench is lit meanwhile.
-  const drilling =
-    measuring &&
-    state.mode !== "exam" &&
-    readings.length === 0 &&
-    drillDone === false &&
-    !handle.events.some((e) => e.kind === "method-of-mixtures.drill");
+  const drilling = lab.drillDue(readings);
   const auto = ((building && apparatusAuto) || (measuring && measureAuto)) && !drilling;
   // Once the set-up is right the coach says to finish building: what comes next is Measure's.
   const coachNext = state.step === "build" && setUpRight ? undefined : guide.next;
@@ -440,88 +281,28 @@ export function MethodOfMixturesScreen() {
       rise: deg(r.highest - r.start),
     });
 
-  // The table (step 6): V and T as measured, 1/T worked out.
-  const table = results.table;
-  const shownTable = tableAssist ? fillDerived(table) : table;
-  const tableFindings = table.layout
-    ? [
-        ...runRules(rules?.TABLE_RULES ?? [], {
-          table: parseTable(toTableView(shownTable)),
-          plot: MIXTURES_PLOT,
-          // The range the student chooses is V's, which the question sets; T follows from it.
-          spread: "V",
-        }),
-        ...(rules?.formulaUnitFindings(table) ?? []),
-      ]
-    : [];
-  const tableFlags = flagsFor(
-    tableMarks
-      ? tableFindings.filter((f) => f.severity !== "good")
-      : advice.map((a) => a.finding).filter((f) => f.skill === "tabulation"),
-  );
-  const fillReadings = () => {
-    const current = results.now();
-    const newRowId = () => `row-${globalThis.crypto.randomUUID().slice(0, 8)}`;
-    const cells = mixturesReadingsIntoTable(current, readings, newRowId);
-    const newRows = [...new Set(cells.map((c) => c.row))].filter(
-      (id) => !current.rows.some((r) => r.id === id),
-    );
-    void results.run([
-      ...newRows.map((id) => ({ type: "add-row" as const, id })),
-      ...cells.map((c) => ({ type: "set-cell" as const, ...c })),
-    ]);
-  };
-  const keepWorkedCells = () =>
-    results.run(
-      shownTable.rows.flatMap((row) => {
-        const typed = table.rows.find((r) => r.id === row.id)?.cells ?? {};
-        return table.columns
-          .filter((c) => c.role === "mean" || c.role === "derived")
-          .filter((c) => (row.cells[c.id] ?? "") !== (typed[c.id] ?? ""))
-          .map((c) => ({
-            type: "set-cell" as const,
-            row: row.id,
-            column: c.id,
-            value: row.cells[c.id] ?? "",
-          }));
-      }),
-    );
-
-  // The graph (step 7): V against 1/T by default, carried back to the V axis.
-  const numericColumns = table.columns.filter((c) => c.role !== "notes");
-  const graphColumns = graphColumnsFor(plot.graph, table.columns, MIXTURES_PLOT);
-  const columnFor = (id: string) => table.columns.find((c) => c.id === id);
-  const symbols = {
-    x: columnFor(graphColumns.x)?.symbol ?? graphColumns.x,
-    y: columnFor(graphColumns.y)?.symbol ?? graphColumns.y,
-  };
-  const graphData = pointsFor(shownTable, graphColumns.x, graphColumns.y);
-  const graphShown = graphView(
-    plot.graph,
-    graphData,
-    graphColumns,
-    graphHelp(state),
-    "y-axis",
-    paperIsWide(),
-  );
-  const rightGraph = plotsVAgainstInverseT(graphColumns);
-  // The uncertainty layer (docs/content/uncertainty-brief.md): each cell's uncertainty and the
-  // graph's error bars.
-  const uncertainties = uncertain ? tableUncertainties(fillDerived(table)) : undefined;
-  const bars = uncertainties
-    ? new Map(
-        [...uncertainties].map(([row, u]) => [
-          row,
-          { dx: u[graphColumns.x] ?? 0, dy: u[graphColumns.y] ?? 0 },
-        ]),
-      )
-    : undefined;
+  // The table: V and T as measured, 1/T worked out. The graph: V against 1/T, carried back to the
+  // V axis. The analysis: the slope from the triangle, V where the line meets the V axis, and W.
+  const work = labWork(lab, handle, plot, rules, levels, {
+    plot: MIXTURES_PLOT,
+    // The range the student chooses is V's, which the question sets; T follows from it.
+    spread: "V",
+    fill: (table, newRowId) => mixturesReadingsIntoTable(table, readings, newRowId),
+    readAt: "y-axis",
+    graphRules: MIXTURES_GRAPH_RULES,
+    // The line is read where it meets the V axis.
+    reach: mixturesReach,
+    expected: (view, columns, units) =>
+      mixturesExpected(view.triangle, view.line, columns, units, lab.answers),
+    analysisRules: MIXTURES_ANALYSIS_RULES,
+  });
+  const { units, expected, answerLine, view: graph } = work;
+  const rightGraph = plotsVAgainstInverseT(work.columns);
   // W = −(where the line meets the V axis) − V₀: the intercept's least-squares uncertainty, and
   // the hot water's own reading on the cylinder, added as the worst case.
   const lineUncertainty = (() => {
-    if (!uncertain || !rightGraph || graphData.length < 3) return undefined;
-    if (new Set(graphData.map((p) => p.x)).size < 2) return undefined;
-    const fit = fitLine(graphData);
+    const { fit } = work;
+    if (!fit || !rightGraph) return undefined;
     const hot = readingUncertainty(MEASURING_CYLINDER.resolution, "scale");
     const W = -fit.intercept - methodOfMixtures.hot.volume;
     const worked = fit.interceptError + hot;
@@ -530,84 +311,16 @@ export function MethodOfMixturesScreen() {
       W: { worked, percent: W !== 0 ? (100 * worked) / Math.abs(W) : Infinity },
     };
   })();
-  const graphFindings =
-    graphData.length >= 2
-      ? runRules(rules?.GRAPH_RULES ?? [], {
-          sheet: graphShown.sheet,
-          symbols,
-          data: graphData,
-          plotted: graphShown.plotted,
-          line: graphShown.line,
-          triangle: graphShown.triangle,
-          // The line is read where it meets the V axis: the student's, or the best fit before it.
-          reach: mixturesReach(graphShown.line ?? referenceLine(graphData)?.line, graphColumns),
-        })
-      : [];
-  const mixturesGraphFindings = runRules(MIXTURES_GRAPH_RULES, { columns: graphColumns, symbols });
-  const graphPart = (rule: string) =>
-    rule === "graph-scale-small" || rule === "graph-off-sheet"
-      ? "scale"
-      : rule.startsWith("graph-line")
-        ? "line"
-        : rule.startsWith("graph-triangle")
-          ? "triangle"
-          : "points";
-  const partFindings = { scale: [], points: [], line: [], triangle: [] } as Record<
-    "scale" | "points" | "line" | "triangle",
-    Finding[]
-  >;
-  for (const f of graphFindings) partFindings[graphPart(f.rule)].push(f);
-  const graphFlagged = new Set(
-    (graphMarks ? graphFindings : advice.map((a) => a.finding).filter((f) => f.skill === "graph"))
-      .filter((f) => f.rule === "graph-misplotted" || f.rule === "graph-off-sheet")
-      .flatMap((f) => f.rows ?? []),
-  );
-
-  // The analysis (step 8): the slope from the triangle, V where the line meets the V axis, and W.
-  const graphUnits = {
-    x: columnFor(graphColumns.x)?.unit ?? "",
-    y: columnFor(graphColumns.y)?.unit ?? "",
-  };
   // V over 1/T: cm³ over °C⁻¹ is cm³ °C.
-  const slopeUnit = rightGraph ? "cm³ °C" : `${graphUnits.y} ${graphUnits.x}⁻¹`.trim();
-  const expected = mixturesExpected(
-    graphShown.triangle,
-    graphShown.line,
-    graphColumns,
-    graphUnits,
-    answers,
-  );
-  const analysisFindings = runRules(MIXTURES_ANALYSIS_RULES, { answers, expected });
-  const slope = graphShown.triangle && slopeOf(graphShown.triangle, graphUnits);
-  const analysisFlags = (id: string) =>
-    analysisMarks ? analysisFindings.filter((f) => f.column === id) : [];
-  const write = (id: string) => (a: { value: string; unit: string }) => {
-    const e = writeAnswer(answers, id, a);
-    if (e) void handle.record([e]);
-  };
-  /** An answer as the student wrote it, or as worked out from their graph. */
-  const answerText = (id: "intercept" | "W") => {
-    const typed = answers[id];
+  const slopeUnit = rightGraph ? "cm³ °C" : `${units.y} ${units.x}⁻¹`.trim();
+  const slope = graph.triangle && slopeOf(graph.triangle, units);
+  /** The V intercept as the student wrote it, or as worked out from their graph. */
+  const interceptText = (() => {
+    const typed = lab.answers.intercept;
     if (typed?.value) return `${typed.value} ${typed.unit}`.trim();
-    const worked = id === "intercept" ? expected.intercept : expected.W;
-    return worked ? formatQuantity(worked, 3, "cm³") : id;
-  };
+    return expected.intercept ? formatQuantity(expected.intercept, 3, "cm³") : "intercept";
+  })();
 
-  const finishPanelStep = async () => {
-    if (state.step === "tabulate") {
-      // At Auto the worked-out cells were filled in for the student; finishing writes them in.
-      if (tableAssist) await keepWorkedCells();
-      await finishChecked(tableFindings, `table:${JSON.stringify(shownTable)}`);
-    } else if (state.step === "plot") {
-      await finishChecked(
-        [...mixturesGraphFindings, ...graphFindings],
-        `graph:${JSON.stringify(plot.graph)}`,
-        aboutLabsDrawing(graphFindings, graphShown.drawn),
-      );
-    } else {
-      await finishChecked(analysisFindings, `analysis:${JSON.stringify(answers)}`);
-    }
-  };
   const panel = state.step === "tabulate" || state.step === "plot" || state.step === "analyse";
 
   // What the thermometer shows the student, read from where their eye is, to 0.1 °C.
@@ -640,8 +353,7 @@ export function MethodOfMixturesScreen() {
       await consult([live("mixtures-thermometer-at-angle", { celsius: deg(Math.abs(off)) })]);
       return;
     }
-    setAdvice([]);
-    setShow(false);
+    hush();
     const data = mixturesReadingData(bench, {
       volume: Math.round(coldRead ?? 0),
       start,
@@ -654,11 +366,7 @@ export function MethodOfMixturesScreen() {
       return;
     }
     setRefusal(undefined);
-    await handle.dispatch({
-      type: "record-reading",
-      id: `reading-${globalThis.crypto.randomUUID().slice(0, 8)}`,
-      data,
-    });
+    await lab.recordReading(data);
   };
 
   /**
@@ -676,8 +384,7 @@ export function MethodOfMixturesScreen() {
   };
   /** "Fix it for me": the coach puts right what the student is stuck on. */
   const fix = async (rule: string) => {
-    setShow(false);
-    setAdvice([]);
+    hush();
     if (rule === "mixtures-thermometer-at-angle") {
       setThermometerEye("level");
       setStatus(t(`${P}.coach.fixed.eye`));
@@ -689,30 +396,6 @@ export function MethodOfMixturesScreen() {
       setStatus(t(`${P}.coach.fixed.lid`));
     } else setStatus(t(`${P}.coach.fixed.wait`));
   };
-  const findingCard = (
-    f: { key: string; params?: Record<string, string | number> },
-    demonstrate = true,
-  ) => (
-    <div
-      key={f.key}
-      role="status"
-      className="flex flex-col gap-2.5 border border-warn bg-warn-wash p-3.5"
-    >
-      <span className="flex items-center gap-2 font-semibold text-warn">
-        <TriangleAlertIcon className="size-4" aria-hidden />
-        {msg(`${f.key}.title`, f.params)}
-      </span>
-      <span className="text-soft">{msg(`${f.key}.detail`, f.params)}</span>
-      {demonstrate && hasMessage(`${f.key}.demonstrate`) && (
-        <span className="text-muted-foreground">{msg(`${f.key}.demonstrate`, f.params)}</span>
-      )}
-    </div>
-  );
-  const liveRules = Object.keys(LIVE_KEY);
-  const benchAdvice = advice.filter((a) => liveRules.includes(a.finding.rule));
-  const adviceCards = advice
-    .filter((a) => !liveRules.includes(a.finding.rule))
-    .map((a) => findingCard(a.finding, a.level === "demonstrate"));
 
   const description = t(`${P}.bench`, {
     lid: t(bench.covered ? `${P}.bench.covered` : `${P}.bench.uncovered`),
@@ -726,30 +409,6 @@ export function MethodOfMixturesScreen() {
     : bench.stirring
       ? `${P}.fig.mixing`
       : `${P}.fig.unstirred`;
-
-  const eyeChoice = (value: Eye, set: (e: Eye) => void, name: string) => (
-    <div
-      role="group"
-      aria-label={name}
-      className="flex gap-0.5 border border-border bg-surface p-0.5"
-    >
-      {EYES.map((e) => (
-        <button
-          key={e}
-          type="button"
-          aria-pressed={value === e}
-          onClick={() => set(e)}
-          className={
-            value === e
-              ? "h-8 flex-1 bg-foreground px-3 text-sm font-medium text-background"
-              : "h-8 flex-1 px-3 text-sm font-medium text-soft"
-          }
-        >
-          {t(`${P}.eye.${e}`)}
-        </button>
-      ))}
-    </div>
-  );
 
   const cylinderCard = (
     <div
@@ -778,7 +437,12 @@ export function MethodOfMixturesScreen() {
         onChange={setCylinder}
       />
       <span className="text-xs text-muted-foreground">{t(`${P}.cylinder.eye`)}</span>
-      {eyeChoice(cylinderEye, setCylinderEye, t(`${P}.cylinder.eye`))}
+      <EyeChoice
+        words={P}
+        label={t(`${P}.cylinder.eye`)}
+        eye={cylinderEye}
+        onChoose={setCylinderEye}
+      />
       <div className="flex flex-wrap gap-2">
         <Button
           variant="outline"
@@ -828,28 +492,29 @@ export function MethodOfMixturesScreen() {
         </span>
       )}
       <div className="flex gap-2">
-        <Button
-          variant="outline"
-          className={pressed(bench.stirring)}
-          aria-pressed={bench.stirring}
-          aria-current={auto && coachNext === "stir" ? "step" : undefined}
+        <Toggle
+          on={bench.stirring}
+          next={auto && coachNext === "stir"}
           disabled={poured}
-          onClick={() => void act({ type: "stir", on: !bench.stirring })}
+          onPress={() => void act({ type: "stir", on: !bench.stirring })}
         >
           {t(bench.stirring ? `${P}.measure.stirring` : `${P}.measure.stir`)}
-        </Button>
-        <Button
-          variant="outline"
-          className={pressed(bench.covered)}
-          aria-pressed={bench.covered}
-          aria-current={auto && coachNext === "lid" ? "step" : undefined}
+        </Toggle>
+        <Toggle
+          on={bench.covered}
+          next={auto && coachNext === "lid"}
           disabled={poured}
-          onClick={() => void act({ type: "cover", on: !bench.covered })}
+          onPress={() => void act({ type: "cover", on: !bench.covered })}
         >
           {t(bench.covered ? `${P}.lid.on` : `${P}.lid.off`)}
-        </Button>
+        </Toggle>
       </div>
-      {eyeChoice(thermometerEye, setThermometerEye, t(`${P}.cylinder.eye`))}
+      <EyeChoice
+        words={P}
+        label={t(`${P}.cylinder.eye`)}
+        eye={thermometerEye}
+        onChoose={setThermometerEye}
+      />
       <span className="text-xs text-muted-foreground">{t(`${P}.measure.eyeLevel`)}</span>
     </div>
   );
@@ -872,181 +537,60 @@ export function MethodOfMixturesScreen() {
           : `${P}.measure.title`;
 
   const main = panel ? (
-    <section
-      data-tour={state.step === "tabulate" ? "table" : state.step === "plot" ? "graph" : "analyse"}
-      className={state.step === "analyse" ? DESK : ON_STAGE}
+    <WorkDesk
+      lab={lab}
+      work={work}
+      spec={{
+        standard: MIXTURES_STANDARD_TABLE,
+        templates: MIXTURES_TEMPLATES,
+        defaultTemplate: "single",
+        instruments: MIXTURES_INSTRUMENTS,
+        defaultKind: "temperature-difference",
+        rowsNeeded: Math.max(MIXTURES_ROWS, new Set(readings.map((r) => r.volume)).size),
+        readingsSummary: readings.length ? readings.map(readingText).join(" · ") : undefined,
+      }}
+      notReady={slope ? undefined : t("lab.analyse.needTriangle")}
     >
-      {state.step === "tabulate" && (
-        <TableBuilder
-          table={table}
-          shown={shownTable}
-          assist={tableAssist}
-          marks={tableMarks}
-          flags={tableFlags}
-          spec={{
-            standard: MIXTURES_STANDARD_TABLE,
-            templates: MIXTURES_TEMPLATES,
-            defaultTemplate: "single",
-            instruments: MIXTURES_INSTRUMENTS,
-            defaultKind: "temperature-difference",
-            rowsNeeded: Math.max(MIXTURES_ROWS, new Set(readings.map((r) => r.volume)).size),
-            readingsSummary: readings.length ? readings.map(readingText).join(" · ") : undefined,
-          }}
-          onRun={results.run}
-          onFillReadings={coachIsOn(state) ? fillReadings : undefined}
-          onWorkOut={workOut(handle)}
-          onCommit={() => undefined}
-          uncertainties={uncertainties}
-          below={
-            advice.length > 0 ? (
-              <div className="flex flex-col gap-3 px-3 pb-3">{adviceCards}</div>
-            ) : null
-          }
-        />
+      {slope &&
+        answerLine(
+          "slope",
+          slopeUnit,
+          t(`${P}.analyse.slopeLead`, {
+            rise: slope.rise.toFixed(1),
+            run: slope.run.toFixed(4),
+            yu: units.y,
+            xu: units.x,
+          }),
+        )}
+      {!rightGraph ? (
+        <p className="font-sans text-sm text-soft">{t(`${P}.analyse.otherGraph`, work.symbols)}</p>
+      ) : !graph.line ? (
+        <p className="font-sans text-sm text-soft">{t(`${P}.analyse.needLine`)}</p>
+      ) : (
+        <>
+          {answerLine("intercept", "cm³", t(`${P}.analyse.interceptLead`))}
+          {answerLine("W", "cm³", t(`${P}.analyse.wLead`, { intercept: interceptText }))}
+          {lineUncertainty && (
+            <LineUncertainty
+              slope={lineUncertainty.slope}
+              quotes={[{ symbol: "W", unit: "cm³", ...lineUncertainty.W }]}
+            />
+          )}
+        </>
       )}
-      {state.step === "plot" && (
-        <GraphPanel
-          state={plot.graph}
-          view={graphShown}
-          data={graphData}
-          headings={{
-            x: headingFor(table.columns, graphColumns.x),
-            y: headingFor(table.columns, graphColumns.y),
-          }}
-          numericColumns={numericColumns}
-          flaggedRows={graphFlagged}
-          partFindings={partFindings}
-          assist={graphAssist}
-          showChecks={graphMarks && !graphAssist}
-          canAsk={coachIsOn(state)}
-          onRun={plot.run}
-          latest={plot.now}
-          bars={bars}
-          below={
-            advice.length > 0 || (graphMarks && mixturesGraphFindings.length > 0) ? (
-              <div className="flex flex-col gap-3">
-                {advice.length > 0 ? adviceCards : mixturesGraphFindings.map((f) => findingCard(f))}
-              </div>
-            ) : null
-          }
-        />
-      )}
-      {state.step === "analyse" && (
-        <section aria-label={t("lab.analyse.label")} className="flex w-full min-w-0 flex-col gap-4">
-          <div className="flex flex-col gap-3 border border-border bg-surface p-4">
-            <h2 className="text-sm text-muted-foreground">{t("lab.analyse.label")}</h2>
-            {!graphShown.triangle || !slope ? (
-              <div className="flex flex-col items-start gap-3">
-                <p className="text-soft">{t("lab.analyse.needTriangle")}</p>
-                <Button
-                  variant="outline"
-                  onClick={() => void handle.dispatch({ type: "go-to-step", step: "plot" })}
-                >
-                  {t("lab.analyse.backToPlot")}
-                </Button>
-              </div>
-            ) : (
-              <div className="flex flex-col gap-2.5 font-mono text-[15px]">
-                <AnswerLine
-                  id="slope"
-                  unit={slopeUnit}
-                  lead={t(`${P}.analyse.slopeLead`, {
-                    rise: slope.rise.toFixed(1),
-                    run: slope.run.toFixed(4),
-                    yu: graphUnits.y,
-                    xu: graphUnits.x,
-                  })}
-                  written={answers.slope}
-                  expected={expected.slope}
-                  assist={analysisAssist}
-                  marks={analysisMarks && !analysisAssist}
-                  flagged={analysisFlags("slope")}
-                  onWrite={write("slope")}
-                />
-                {!rightGraph ? (
-                  <p className="font-sans text-sm text-soft">
-                    {t(`${P}.analyse.otherGraph`, symbols)}
-                  </p>
-                ) : !graphShown.line ? (
-                  <p className="font-sans text-sm text-soft">{t(`${P}.analyse.needLine`)}</p>
-                ) : (
-                  <>
-                    <AnswerLine
-                      id="intercept"
-                      unit="cm³"
-                      lead={t(`${P}.analyse.interceptLead`)}
-                      written={answers.intercept}
-                      expected={expected.intercept}
-                      assist={analysisAssist}
-                      marks={analysisMarks && !analysisAssist}
-                      flagged={analysisFlags("intercept")}
-                      onWrite={write("intercept")}
-                    />
-                    <AnswerLine
-                      id="W"
-                      unit="cm³"
-                      lead={t(`${P}.analyse.wLead`, { intercept: answerText("intercept") })}
-                      written={answers.W}
-                      expected={expected.W}
-                      assist={analysisAssist}
-                      marks={analysisMarks && !analysisAssist}
-                      flagged={analysisFlags("W")}
-                      onWrite={write("W")}
-                    />
-                    {lineUncertainty && (
-                      <div className="flex flex-col gap-2">
-                        <span className="font-mono text-sm text-soft">
-                          {t("lab.analyse.uncertainty.slope", {
-                            u: showUncertainty(lineUncertainty.slope),
-                          })}
-                        </span>
-                        <QuoteLine
-                          symbol="W"
-                          unit="cm³"
-                          worked={lineUncertainty.W.worked}
-                          percent={lineUncertainty.W.percent}
-                        />
-                      </div>
-                    )}
-                  </>
-                )}
-                {analysisAssist && (
-                  <span className="font-sans text-xs text-muted-foreground">
-                    {t("lab.analyse.workedOut")}
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-          <div className="flex flex-col gap-2 border border-border bg-surface p-4">
-            <h2 className="text-sm text-muted-foreground">{t("lab.analyse.calculator")}</h2>
-            <Calculator />
-          </div>
-          {advice.length > 0 && <div className="flex flex-col gap-3">{adviceCards}</div>}
-        </section>
-      )}
-    </section>
+    </WorkDesk>
   ) : drilling ? (
-    <section
-      data-tour="drill"
-      className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6"
-    >
+    <OpenDesk tour="drill">
       <Drill
         readings={[
           E.room,
           ...E.volumes.map((v) => mixturesPeak(correctMixturesBench(v)).temperature),
         ].map((c) => Number(c.toFixed(1)))}
-        onDone={() => {
-          markDrillDone();
-          void handle.record([{ kind: "method-of-mixtures.drill", data: { done: true } }]);
-        }}
+        onDone={lab.finishDrill}
       />
-    </section>
+    </OpenDesk>
   ) : building && !shelfDone ? (
-    <section
-      data-tour="shelf"
-      className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6"
-    >
+    <OpenDesk tour="shelf">
       <Shelf
         method={METHOD}
         picked={shelf.picked}
@@ -1054,12 +598,12 @@ export function MethodOfMixturesScreen() {
         lit={shelfLit}
         onPick={(item) => void handle.record([{ kind: SHELF_EVENT[METHOD], data: { pick: item } }])}
       />
-    </section>
+    </OpenDesk>
   ) : (
     <Stage
       label={`${t("experiments.mixtures.figure")}: ${t(figTitle)}`}
-      status={status ?? ""}
-      parts={labels && onBench.map((p) => [LETTERS[p], partName(p)] as const)}
+      status={lab.status ?? ""}
+      parts={lab.labels && onBench.map((p) => [LETTERS[p], partName(p)] as const)}
       size="small"
       closeUp={
         (building || measuring) && (
@@ -1086,7 +630,7 @@ export function MethodOfMixturesScreen() {
           covered: bench.covered,
           stroke: bench.stirring && poured ? (Math.sin(benchNow / 160) + 1) / 2 : 0,
           flame: times.heated === undefined && !poured && bench.hot !== null,
-          ...(labels ? { letters: LETTERS } : {}),
+          ...(lab.labels ? { letters: LETTERS } : {}),
           label: description,
         }}
       />
@@ -1108,63 +652,15 @@ export function MethodOfMixturesScreen() {
         celsius: deg(unstirredCost),
       },
     };
-  const stirNoted = benchAdvice.some((a) => a.finding.rule === "mixtures-not-stirred");
+  const stirNoted = lab.benchAdvice.some((a) => a.finding.rule === "mixtures-not-stirred");
   /** The coach on a wrong move, at the top of the guide, beside the bench. */
-  const benchNotes = (
-    <>
-      {benchAdvice.length > 0 && (
-        <div data-bench-coach ref={reveal} className="flex w-full max-w-xl flex-col gap-3">
-          {benchAdvice.map((a) => (
-            <div
-              key={a.finding.rule}
-              role="status"
-              className="flex flex-col gap-2.5 border border-warn bg-warn-wash p-3.5"
-            >
-              <span className="flex items-center gap-2 font-semibold text-warn">
-                <TriangleAlertIcon className="size-4" aria-hidden />
-                {msg(`${a.finding.key}.title`, a.finding.params)}
-              </span>
-              <span className="text-foreground">
-                {msg(`${a.finding.key}.detail`, a.finding.params)}
-              </span>
-              {unstirred && a.finding.rule === "mixtures-not-stirred" && (
-                <span className="text-soft">
-                  {msg(`${unstirred.key}.detail`, unstirred.params)}
-                </span>
-              )}
-              {(a.level === "demonstrate" || show) &&
-                hasMessage(`${a.finding.key}.demonstrate`) && (
-                  <span className="text-soft">
-                    {msg(`${a.finding.key}.demonstrate`, a.finding.params)}
-                  </span>
-                )}
-              {offersFix(tries, a.finding.rule, true) && (
-                <span className="text-sm text-danger">{t("lab.coach.secondTry")}</span>
-              )}
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" onClick={() => setShow(true)}>
-                  {t("lab.coach.showMe")}
-                </Button>
-                {offersFix(tries, a.finding.rule, true) && (
-                  <Button onClick={() => void fix(a.finding.rule)}>
-                    {t("lab.coach.fixForMe")}
-                  </Button>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-      {refusal && (
-        <p
-          role="alert"
-          className="w-full max-w-[760px] border border-warn bg-warn-wash p-3 text-sm"
-        >
-          {refusal}
-        </p>
-      )}
-    </>
-  );
+  const benchNotes = lab.benchNotes(fix, (rule) => ({
+    before: unstirred && rule === "mixtures-not-stirred" && (
+      <span className="text-soft">
+        {t(`${unstirred.key}.detail` as MessageKey, unstirred.params)}
+      </span>
+    ),
+  }));
   /** The instruments the student works, in the guide. */
   const instruments = (
     <div className="flex flex-wrap items-stretch gap-3">
@@ -1191,81 +687,47 @@ export function MethodOfMixturesScreen() {
 
   return (
     <LabFrame
+      {...lab.frame}
       introduction={loadIntroduction}
       notes={loadNotes}
       examPaper={loadPaper}
       benchLabels={loadBenchLabels}
       topic={E.topic}
-      labels={labels}
-      setLabels={setLabels}
       live={liveReadings(WATER_LIVE, state.readings)}
       // V, the cold water in the calorimeter as the cylinder read it, recorded as a reading records
       // it. Not the cylinder's dial: between runs it is left at the hot water's volume.
       {...(coldRead === null ? {} : { liveSetting: Math.round(coldRead) })}
-      snapshot={snaps.snapshot}
-      snapshotsTaken={snaps.taken}
-      experimentId={E.id}
       handle={handle}
-      audio={audio}
-      uncertain={uncertain}
-      setUncertain={setUncertain}
-      advice={advice}
       spokenStep={spokenStepFor(P, heated)}
       playback={{
-        tools,
+        tools: lab.tools,
         clock: clock.controls,
         // The header's reset: empty the calorimeter and start the run again.
-        onReset: () =>
-          void (async () => {
-            setAdvice([]);
-            setShow(false);
-            await act({ type: "empty" });
-          })(),
+        onReset: () => {
+          hush();
+          void act({ type: "empty" });
+        },
       }}
       main={main}
       instructions={
         <>
           {!measuring && benchNotes}
           {building && !shelfDone && (
-            <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {t("experiments.mixtures.shelf.bench")}
-              </h2>
-              <span className="font-mono text-sm text-muted-foreground">
-                {t("experiments.mixtures.shelf.count", {
-                  n: shelf.picked.size,
-                  total: APPARATUS.length,
-                })}
-              </span>
-              <ul className="flex flex-col gap-1 text-sm">
-                {APPARATUS.filter((p) => shelf.picked.has(p)).map((p) => (
-                  <li key={p}>{partName(p)}</li>
-                ))}
-              </ul>
-              <Button
-                disabled={!shelf.all}
-                onClick={() =>
-                  void handle.record([{ kind: SHELF_EVENT[METHOD], data: { done: true } }])
-                }
-              >
-                {t("experiments.mixtures.shelf.start")}
-              </Button>
-            </>
+            <ShelfGuide
+              words="experiments.mixtures"
+              picked={APPARATUS.filter((p) => shelf.picked.has(p)).map(partName)}
+              total={APPARATUS.length}
+              all={shelf.all}
+              onDone={() =>
+                void handle.record([{ kind: SHELF_EVENT[METHOD], data: { done: true } }])
+              }
+            />
           )}
           {building && shelfDone && (
             <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {t(`${P}.build.title`)}
-              </h2>
+              <GuideTitle>{t(`${P}.build.title`)}</GuideTitle>
               <p className="text-soft">{t(`${P}.build.why`)}</p>
-              {coachOn && (
-                <p
-                  data-next-step
-                  className="border border-primary bg-accent-wash px-3.5 py-2.5 text-sm"
-                >
-                  {nextNote}
-                </p>
-              )}
+              {coachOn && <NextNote of="step">{nextNote}</NextNote>}
               {!drilling && instruments}
               <div className="flex flex-col gap-1.5">
                 <CheckItem n={1} state={near(coldRead, FIRST_V) ? "done" : "current"}>
@@ -1292,7 +754,7 @@ export function MethodOfMixturesScreen() {
                   {t(`${P}.check.right`)}
                 </p>
               )}
-              {adviceCards}
+              {lab.adviceCards}
               <Button
                 disabled={!setUpRight}
                 onClick={() =>
@@ -1308,15 +770,8 @@ export function MethodOfMixturesScreen() {
           )}
           {measuring && (
             <>
-              <h2 className="font-display text-2xl leading-tight font-bold">{t(measureTitle)}</h2>
-              {coachOn && (
-                <p
-                  data-next-reading
-                  className="min-h-[82px] border border-primary bg-accent-wash px-3.5 py-2.5 text-sm"
-                >
-                  {nextNote}
-                </p>
-              )}
+              <GuideTitle>{t(measureTitle)}</GuideTitle>
+              {coachOn && <NextNote of="reading">{nextNote}</NextNote>}
               {!drilling && instruments}
               <p className="text-soft">
                 {!poured
@@ -1409,9 +864,9 @@ export function MethodOfMixturesScreen() {
                   </span>
                 </div>
               )}
-              {unstirred && !stirNoted && findingCard(unstirred)}
-              {measureMarks && procedure.map((f) => findingCard(f))}
-              {adviceCards}
+              {unstirred && !stirNoted && lab.card(unstirred)}
+              {measureMarks && procedure.map((f) => lab.card(f))}
+              {lab.adviceCards}
               {(poured || filled) && (
                 <Button
                   variant="outline"
@@ -1426,14 +881,7 @@ export function MethodOfMixturesScreen() {
                 {readings.length ? (
                   <ol className="flex flex-col gap-0.5 font-mono text-sm">
                     {readings.map((r) => (
-                      <li key={r.id}>
-                        {t(`${P}.measure.reading`, {
-                          v: r.volume,
-                          start: deg(r.start),
-                          highest: deg(r.highest),
-                          rise: deg(r.highest - r.start),
-                        })}
-                      </li>
+                      <li key={r.id}>{readingText(r)}</li>
                     ))}
                   </ol>
                 ) : (
@@ -1448,103 +896,21 @@ export function MethodOfMixturesScreen() {
               </Button>
             </>
           )}
-          {panel && (
-            <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {t(`${P}.${state.step}.title` as MessageKey)}
-              </h2>
-              <p className="text-soft">{t(`${P}.${state.step}.why` as MessageKey, heated)}</p>
-              <GuideSlot />
-              {state.step === "tabulate" && !hasEntries(table) && (
-                <span className="text-sm text-soft">{t("lab.table.needed")}</span>
-              )}
-              {/* Off until the table has a reading in it, as Finish measuring is until one is taken: the
-                  table loads a moment after the step, and finishing without it left no graph. */}
-              <Button
-                disabled={
-                  state.step === "tabulate"
-                    ? !hasEntries(table)
-                    : state.step === "plot" && graphAssist && !graphReady(graphShown, graphData)
-                }
-                onClick={() => void finishPanelStep()}
-              >
-                {state.step === "tabulate"
-                  ? t("lab.steps.finishTabulating")
-                  : state.step === "plot"
-                    ? t("lab.steps.finishPlotting")
-                    : t("lab.steps.finishAnalysing")}
-              </Button>
-            </>
-          )}
-          {state.step === "report" && (
-            <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {stepName(state.step)}
-              </h2>
-              <p className="text-soft">{t("report.openHint")}</p>
-              <Link
-                data-tour="report"
-                href={`/lab/${E.id}/report`}
-                className="flex h-9 items-center self-start bg-primary px-3 text-sm font-semibold text-primary-foreground hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                {t("report.open")}
-              </Link>
-            </>
-          )}
+          {panel && <WorkGuide words={P} params={heated} work={work} />}
+          {state.step === "report" && <ReportGuide id={E.id} />}
         </>
       }
       explanation={
-        <>
-          <h2 className="font-display text-2xl leading-tight font-bold">
-            {t(`${P}.explain.title`)}
-          </h2>
-          <p className="text-soft">{t(`${P}.explain.text`)}</p>
-          <div className="flex flex-col gap-2.5 border border-border bg-background p-4">
-            <span className="text-center font-mono text-[22px]">
-              V = 50 ({heated.hotAt} − θ₀) ⁄ T − (50 + W)
-            </span>
-            <div className="grid grid-cols-[32px_minmax(0,1fr)] gap-x-2.5 gap-y-1 text-sm text-soft">
-              {(["V", "T", "W"] as const).map((s) => (
-                <span key={s} className="contents">
-                  <span className="font-mono text-foreground">{s}</span>
-                  <span>{t(`${P}.explain.${s}`)}</span>
-                </span>
-              ))}
-            </div>
-          </div>
-          <p className="text-soft">{t(`${P}.explain.graph`, heated)}</p>
-          <Link
-            href={`/lab/${E.id}/sheets`}
-            className="self-start text-sm text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            {t("sheets.link")}
-          </Link>
-          <Link
-            href={`/lab/${E.id}/check`}
-            className="self-start text-sm text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            {t("labData.check.link")}
-          </Link>
-          {handle.attempt.mode !== "exam" && (
-            <Link
-              href={`/lab/${E.id}/exam`}
-              className="self-start text-sm text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              {t("exam.try")}
-            </Link>
-          )}
-        </>
+        <Explanation
+          words={P}
+          params={heated}
+          id={E.id}
+          mode={handle.attempt.mode}
+          equation={`V = 50 (${heated.hotAt} − θ₀) ⁄ T − (50 + W)`}
+          symbols={["V", "T", "W"]}
+        />
       }
-      tips={
-        <>
-          <h2 className="font-display text-2xl leading-tight font-bold">{t(`${P}.tips.title`)}</h2>
-          <ul className="flex list-disc flex-col gap-2 pl-4.5">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <li key={n}>{t(`${P}.tips.${n}` as MessageKey)}</li>
-            ))}
-          </ul>
-        </>
-      }
+      tips={<Tips words={P} />}
     />
   );
 }

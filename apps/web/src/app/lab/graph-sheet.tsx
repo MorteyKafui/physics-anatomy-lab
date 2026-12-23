@@ -17,6 +17,7 @@ import {
   type Axis,
   type DesignColumn,
   type DrawnLine,
+  type Finding,
   type PlottedPoint,
   type Point,
   type Sheet,
@@ -132,6 +133,28 @@ export const graphReady = (view: GraphView, data: readonly PlottedPoint[]) =>
   data.length > 0 &&
   data.every((d) => plottedRight(view, d)) &&
   (view.line !== undefined || view.worked.line === undefined);
+
+/** The part of the graph each rule marks. */
+const graphPart = (rule: string) =>
+  rule === "graph-scale-small" || rule === "graph-off-sheet"
+    ? "scale"
+    : rule.startsWith("graph-line")
+      ? "line"
+      : rule.startsWith("graph-triangle")
+        ? "triangle"
+        : "points";
+
+/** The findings on a graph, by the part each is about. */
+export function findingsByPart(findings: readonly Finding[]) {
+  const parts: Record<ReturnType<typeof graphPart>, Finding[]> = {
+    scale: [],
+    points: [],
+    line: [],
+    triangle: [],
+  };
+  for (const f of findings) parts[graphPart(f.rule)].push(f);
+  return parts;
+}
 
 /**
  * The columns the graph plots: the ones the student set the axes to, else the experiment's own
