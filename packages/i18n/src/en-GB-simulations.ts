@@ -152,7 +152,13 @@ export const enGBSimulations = {
     "Change one thing and watch the physics answer. Real apparatus, real sound, and the hidden physics drawn on top. No steps and no marks: play for as long as you like.",
   "page.filter": "Filter by topic",
   "page.all": "All",
-  "page.next": "Coming next",
+  "page.search": "Find a simulation",
+  "page.clear": "Clear the search",
+  "page.showAll": "Show them all",
+  "page.none": "No simulation matches “{find}”",
+  "page.noneHere": "No simulation matches “{find}” in this topic",
+  "page.foundOne": "1 simulation found",
+  "page.found": "{n} simulations found",
   "page.needs":
     "{name} is not on this device yet. Open it once with a connection and it will stay.",
 } as const;

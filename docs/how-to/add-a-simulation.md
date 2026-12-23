@@ -37,7 +37,7 @@ accessibility, loader, scrolling and offline tests all read the list in step 1.
 
 ```powershell
 bun packages/apparatus/scripts/loaders.ts <id>
-bun packages/apparatus/scripts/card-svg.mjs --only=<id>
+bun packages/apparatus/scripts/card-pictures.mjs --only=<id>
 ```
 
 The card is taken from the figure's own page, `figures/<id>/<id>-light.html`. The laser and slits'

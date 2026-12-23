@@ -37,6 +37,6 @@ parts on the stand made no sound at all.
 
 - A new experiment draws its bench with the helper and adds its table of sounds; tests fail without.
 - When a figure or its materials change, its loader and the simulations' cards are drawn again
-  (`packages/apparatus/scripts/loaders.ts` and `card-svg.mjs`).
+  (`packages/apparatus/scripts/loaders.ts` and `card-pictures.mjs`).
 - The drawings are a little larger. The limits on the lab's JavaScript and the offline pack are
   unchanged.

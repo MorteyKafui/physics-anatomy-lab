@@ -1,6 +1,7 @@
 /**
  * What the lists of simulations say about each one: the menus, the Simulations page and the shelf.
- * A new simulation adds its name here, and its line and its picture's description below.
+ * A new simulation adds its name here, and below its line, its picture's description, and the words it
+ * is searched for by that are not on its card.
  */
 export const names = {
   "sim.name.vibrating-string": "Vibrating string",
@@ -25,51 +26,66 @@ export const cards = {
 
   "page.card.vibrating-string.text":
     "Pull a wire tighter and its note rises. Find out by how much, and see the standing wave that makes the sound.",
+  "page.card.vibrating-string.find":
+    "sonometer standing wave frequency tension note harmonics guitar",
   "page.card.vibrating-string.figure":
     "The Anatomy figure of a sonometer: a hollow sounding box with two sound holes and a metre scale, a hitch pin, fixed and wedge bridges, the steel wire with a paper rider, a pulley with a hanger of slotted masses, and a tuning fork",
 
   "page.card.resonance-tube.text":
     "Lower the water under a ringing fork until the tube booms. Watch the air inside move, and measure the speed of sound.",
+  "page.card.resonance-tube.find":
+    "speed of sound standing wave tuning fork end correction frequency",
   "page.card.resonance-tube.figure":
     "The Anatomy figure of a resonance tube: a 1 m glass tube clamped to a retort stand beside a metre rule, a reservoir on a ring joined by rubber tubing, a tuning fork over the mouth and a thermometer",
 
   "page.card.helmholtz-resonator.text":
     "Blow across a bottle and it hums. Add water and the note climbs. See the plug of air bouncing on the spring of air below it.",
+  "page.card.helmholtz-resonator.find": "Helmholtz resonance bottle frequency sound note",
   "page.card.helmholtz-resonator.figure":
     "The Anatomy figure of a Helmholtz resonator: a round-bottom flask with water on a cork ring, held at the neck by a clamp, a loudspeaker above the mouth, a sound-level meter, a signal generator and a measuring cylinder",
 
   "page.card.laser-and-slits.text":
     "Shine a laser through two slits and dark stripes appear. Move a light meter across them, and see the waves that cancel.",
+  "page.card.laser-and-slits.find":
+    "interference diffraction Young's double slit wavelength fringes grating",
   "page.card.laser-and-slits.figure":
     "The Anatomy figure of a laser and slits: a finned laser on an optical bench with a metre scale, a black slide with slits in a frame, a white screen showing red stripes, and a light meter with its probe on the screen's top rail",
 
   "page.card.mass-on-a-spring.text":
     "Pull a load down, let go, and watch the graph draw every bounce. Then take it to the Moon and see what changes.",
+  "page.card.mass-on-a-spring.find": "Hooke's law oscillation period gravity Moon bounce",
   "page.card.mass-on-a-spring.figure":
     "The Anatomy figure of a load on a spring: a retort stand on a wooden bench, a coiled steel spring hanging from its arm with brass slotted masses, and a red pointer reading a boxwood rule",
 
   "page.card.projectile-launcher.text":
     "Aim, launch, and watch where the ball lands. Find the best angle, then see what the air really does to it.",
+  "page.card.projectile-launcher.find": "range angle trajectory air resistance ball throw",
   "page.card.projectile-launcher.figure":
     "The Anatomy figure of a projectile launcher: a red spring launcher clamped to a stand with a protractor beside it, a steel ball in flight along its curved path, and a long bench with landing paper and a tape",
 
   "page.card.planets-and-orbits.text":
     "Set a planet moving and see if it circles its star, swings out and back, or leaves for good.",
+  "page.card.planets-and-orbits.find":
+    "Kepler's law gravity gravitation escape speed star Sun year ellipse",
   "page.card.planets-and-orbits.figure":
     "A yellow star with a blue and green planet on a stretched path round it, the path shaded in slices that each took the planet the same time to sweep",
 
   "page.card.lenses.text":
     "Slide a screen until a lit letter snaps into focus. Then cover half the lens, and see how much of the picture is left.",
+  "page.card.lenses.find": "focal length focus image magnification rays camera converging",
   "page.card.lenses.figure":
     "The Anatomy figure of a lens on an optical bench: a lamp with a lit letter F, a round glass lens in its holder with rays passing through it, and a white screen showing the letter upside down",
 
   "page.card.gas-syringe.text":
     "Squeeze air, heat it, or let some out, and watch its molecules push back. Then push fast, and see Boyle's law go wrong.",
+  "page.card.gas-syringe.find":
+    "Boyle's law Charles's law pressure volume temperature molecules kinetic theory",
   "page.card.gas-syringe.figure":
     "The Anatomy figure of a gas syringe: a glass barrel in a clear water jacket held level between two uprights, a brass pressure gauge on its nozzle, its plunger half in, and a heater joined by two hoses",
 
   "page.card.lamps.text":
     "Join lamps in one loop or side by side, unscrew one, and see which stay lit. Then find out why a lamp breaks Ohm's law.",
+  "page.card.lamps.find": "circuit Ohm's law current voltage battery bulb filament resistance",
   "page.card.lamps.figure":
     "The Anatomy figure of a battery and lamps: four blue cells in a holder on a wooden worktop, two glowing lamps in screw holders joined by red and black wires, and a digital ammeter",
 } as const;

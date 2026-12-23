@@ -1,0 +1,363 @@
+/* The Experiments and the Simulations page, from design/mockups/redesign/experiments.html and
+   simulations.html (by-topic.tsx, topic-card.tsx). */
+.bt-page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 72px 32px 104px;
+  display: grid;
+  gap: 56px;
+  color: var(--pa-on-paper);
+}
+.bt-page > * {
+  min-width: 0;
+}
+.bt-page :focus-visible {
+  outline: 2px solid var(--pa-accent);
+  outline-offset: 3px;
+}
+.bt-page h1,
+.bt-page h2,
+.bt-page h3,
+.bt-none p {
+  margin: 0;
+  font-family: var(--font-bricolage), sans-serif;
+}
+.bt-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 28px 32px;
+  align-items: end;
+}
+.bt-head h1 {
+  font-size: clamp(44px, 6vw, 80px);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+}
+.bt-find {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 320px;
+  height: 44px;
+  padding-left: 14px;
+  border: 1px solid var(--pa-on-paper-muted);
+  background: white;
+}
+.bt-find:focus-within {
+  outline: 2px solid var(--pa-accent);
+  outline-offset: 3px;
+}
+.bt-find svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.bt-find input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  border: 0;
+  background: none;
+  font-size: 16px;
+}
+.bt-find input:focus-visible {
+  outline: none;
+}
+.bt-find input::placeholder {
+  color: var(--pa-on-paper-muted);
+  opacity: 1;
+}
+.bt-find button {
+  flex: none;
+  width: 44px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.bt-chips {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bt-chips button {
+  min-height: 44px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--pa-paper-line);
+  background: white;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.bt-chips button:hover {
+  border-color: var(--pa-on-paper);
+}
+.bt-chips button[aria-pressed="true"] {
+  border-color: var(--pa-on-paper);
+  background: var(--pa-on-paper);
+  color: var(--pa-paper);
+}
+.bt-chips i,
+.bt-topics h2 i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--bt-hue);
+}
+.bt-topics {
+  display: grid;
+  gap: 64px;
+}
+.bt-topics:not(:has(> section:not([hidden]))) {
+  display: none;
+}
+.bt-topics section {
+  display: grid;
+  gap: 18px;
+}
+.bt-topics [hidden] {
+  display: none;
+}
+.bt-topics h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.bt-topics h2 i {
+  width: 15px;
+  height: 15px;
+}
+.bt-topics ul {
+  margin: 0;
+  padding: 10px;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--bt-hue) 50%, transparent),
+    color-mix(in srgb, var(--bt-hue) 25%, transparent)
+  );
+}
+.bt-topics li {
+  grid-column: span 2;
+  min-width: 0;
+}
+.bt-topics li[data-share="half"] {
+  grid-column: span 3;
+}
+.bt-topics li[data-share="whole"] {
+  grid-column: 1 / -1;
+}
+
+.bt-card {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: white;
+}
+.bt-picture {
+  position: relative;
+  height: 290px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--bt-hue) 11%, white);
+}
+.bt-picture > * {
+  position: absolute;
+  inset: 18px;
+  width: calc(100% - 36px);
+  height: calc(100% - 36px);
+  object-fit: contain;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* A picture of the night sky fills its place: it has no edge to keep clear. */
+.bt-picture > [data-fill] {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bt-card:hover .bt-picture > *,
+.bt-card:focus-within .bt-picture > * {
+  transform: scale(1.04);
+}
+.bt-say {
+  padding: 20px 20px 24px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.bt-say h3 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.bt-say h3 a {
+  padding-bottom: 2px;
+  color: inherit;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  transition: background-size 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bt-say h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.bt-card:hover h3 a,
+.bt-card:focus-within h3 a {
+  background-size: 100% 2px;
+}
+.bt-say p {
+  margin: 0;
+  max-width: 34em;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--pa-on-paper-muted);
+}
+.bt-more {
+  position: relative;
+  z-index: 1;
+  justify-self: start;
+  min-height: 24px;
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--pa-on-paper);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.bt-more:hover {
+  text-decoration: none;
+}
+@media (min-width: 641px) {
+  li[data-share="whole"] .bt-card {
+    flex-direction: row;
+  }
+  li[data-share="whole"] .bt-picture {
+    flex: 0 0 58%;
+    height: 340px;
+  }
+  li[data-share="whole"] .bt-say {
+    align-content: center;
+    padding: 32px 40px;
+  }
+  li[data-share="whole"] h3 {
+    font-size: 30px;
+  }
+  li[data-share="whole"] .bt-say p {
+    font-size: 17px;
+  }
+}
+.bt-none {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  padding: 40px 0;
+}
+.bt-none p {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.bt-none button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--pa-on-paper);
+  background: none;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* On a phone each card is a row, so a topic is seen at once and the page is much shorter. */
+@media (max-width: 640px) {
+  .bt-page {
+    padding: 48px 16px 72px;
+    gap: 36px;
+  }
+  .bt-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .bt-find {
+    width: 100%;
+  }
+  .bt-topics {
+    gap: 40px;
+  }
+  .bt-topics section {
+    gap: 12px;
+  }
+  .bt-topics h2 {
+    font-size: 26px;
+  }
+  .bt-topics ul {
+    gap: 6px;
+    padding: 6px;
+  }
+  .bt-topics li[data-card] {
+    grid-column: 1 / -1;
+  }
+  .bt-card {
+    flex-direction: row;
+    min-height: 112px;
+  }
+  .bt-picture {
+    flex: 0 0 116px;
+    height: auto;
+  }
+  .bt-picture > :not([data-fill]) {
+    inset: 8px;
+    width: calc(100% - 16px);
+    height: calc(100% - 16px);
+  }
+  .bt-say {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 14px;
+    gap: 4px;
+    align-content: center;
+  }
+  .bt-say h3 {
+    font-size: 18px;
+  }
+  .bt-say p {
+    font-size: 14.5px;
+    line-height: 1.4;
+  }
+}
+/* On a tablet, two to a row; an odd one left over lies across it. */
+@media (min-width: 641px) and (max-width: 980px) {
+  .bt-topics li[data-share="third"] {
+    grid-column: span 3;
+  }
+  .bt-topics li[data-share="third"]:nth-child(3n) {
+    grid-column: 1 / -1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bt-picture > *,
+  .bt-say h3 a {
+    transition: none;
+  }
+  .bt-card:hover .bt-picture > *,
+  .bt-card:focus-within .bt-picture > * {
+    transform: none;
+  }
+}

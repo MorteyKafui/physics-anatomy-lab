@@ -13,30 +13,25 @@ export interface Card {
   node: ReactNode;
 }
 
-/** Every topic in the master plan, in its order: a chip each, even before it has a practical. */
+/** Every topic in the master plan, in its order. */
 const TOPICS = Object.keys(topicHue) as Topic[];
 
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--pa-accent)]";
 
 /**
- * The topic chips and the cards on the four-colour frame (Practicals.dc.html). There is a chip for
- * every topic, with how many practicals it has; a chip shows only its topic's practicals, or says
- * they are coming soon. All shows every one. Without JavaScript every card shows.
- * /experiments?topic=heat (the header's "All heat practicals") opens on that topic's chip.
+ * Every exam (app/exam), on the four-colour frame of Practicals.dc.html: a chip for each topic that
+ * has one, with how many, and All. A chip shows only its topic's. Without JavaScript every card shows.
+ * ?topic=heat in the address opens on that topic's chip. The Experiments and Simulations pages have
+ * their own layout, by topic (app/_topics).
  */
 export function PracticalsGrid({
   cards,
-  intro,
-  label = t("practicals.label"),
-  withNoneYet = true,
+  label,
 }: {
   cards: Card[];
-  intro: ReactNode;
-  /** What the list is of: every experiment, or every exam. */
-  label?: string;
-  /** Whether a topic with nothing in it yet has a chip too, saying it is coming. */
-  withNoneYet?: boolean;
+  /** What the list is of. */
+  label: string;
 }) {
   const [topic, setTopic] = useState<Topic | "all">("all");
   const chips = [
@@ -46,7 +41,7 @@ export function PracticalsGrid({
       name: t(`catalogue.topic.${tp}` as MessageKey),
       count: cards.filter((c) => c.topic === tp).length,
     })),
-  ].filter((c) => withNoneYet || c.count > 0);
+  ].filter((c) => c.count > 0);
 
   const pick = (id: Topic | "all") => {
     setTopic(id);
@@ -62,7 +57,6 @@ export function PracticalsGrid({
         <TopicFromUrl topics={TOPICS} onTopic={setTopic} />
       </Suspense>
       <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-5">
-        {intro}
         <div role="group" aria-label={t("practicals.filter")} className="flex flex-wrap gap-1.5">
           {chips.map((c) => {
             const on = topic === c.id;
@@ -108,16 +102,6 @@ export function PracticalsGrid({
             </li>
           ))}
         </ul>
-        {topic !== "all" && !cards.some((c) => c.topic === topic) && (
-          <p
-            role="status"
-            className="m-0 bg-white px-6 py-16 text-center text-[17px] text-[var(--pa-on-paper-muted)]"
-          >
-            {t("practicals.soon", {
-              topic: t(`catalogue.topic.${topic}` as MessageKey).toLowerCase(),
-            })}
-          </p>
-        )}
       </div>
     </>
   );

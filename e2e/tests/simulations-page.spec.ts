@@ -1,19 +1,31 @@
-import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
 import { SIMS } from "./sims";
 
-// The Simulations page (Simulations.dc.html, ADR 0049): a card for each, only the live ones link.
+// The Simulations page (design/mockups/redesign/simulations.html, ADR 0049): a card for each, by topic.
 const PAGE = `${WEB}/simulations`;
+const cards = (page: Page) => page.locator("[data-card]:visible");
+const search = (page: Page) => page.getByRole("searchbox", { name: "Find a simulation" });
 
-test("a card for each: picture, title and a line; every one opens", async ({ page }) => {
+test("a card for each, in its topic: picture, title and a line; every one opens", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
   await page.goto(PAGE);
   await expect(page.getByRole("heading", { level: 1, name: "Simulations" })).toBeVisible();
-  const card = (id: string) => page.locator(`[data-simulation="${id}"]`);
-
-  // Every one listed is built: none says "Coming next".
-  await expect(page.getByText("Coming next")).toHaveCount(0);
-  // Every picture loads.
-  for (const img of await page.locator("[data-simulation] img").all()) {
+  // The topics are in the order of the header's menu.
+  await expect(page.locator("main h2")).toHaveText([
+    "Mechanics",
+    "Heat",
+    "Light",
+    "Waves and sound",
+    "Electricity",
+  ]);
+  for (const { id, topic } of SIMS)
+    await expect(page.locator(`[data-topic="${topic}"] [data-card="${id}"]`)).toHaveCount(1);
+  // Every picture loads, once it is scrolled to.
+  for (const img of await page.locator("[data-card] img").all()) {
     await img.scrollIntoViewIfNeeded();
     await expect
       .poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth))
@@ -21,20 +33,74 @@ test("a card for each: picture, title and a line; every one opens", async ({ pag
   }
   for (const { id, name } of SIMS) {
     await page.goto(PAGE);
-    await card(id).getByRole("link", { name }).click();
+    await page.locator(`[data-card="${id}"]`).getByRole("link", { name }).click();
     await expect(page).toHaveURL(new RegExp(`/simulations/${id}`));
   }
 });
 
-test("the header marks Simulations, and the topic chips filter", async ({ page }) => {
+test("a topic's button shows its simulations, and the address keeps it", async ({ page }) => {
   await page.goto(PAGE);
-  const chips = page.getByRole("group", { name: "Filter by topic" });
-  await expect(chips.getByRole("button", { name: /All/ })).toHaveAttribute("aria-pressed", "true");
-  await chips.getByRole("button", { name: /Waves and sound/ }).click();
-  await expect(page.locator("[data-simulation]:visible")).toHaveCount(
-    SIMS.filter((s) => s.topic === "waves").length,
-  );
+  const topics = page.getByRole("group", { name: "Filter by topic" });
+  const topic = (name: string) => topics.getByRole("button", { name, exact: true });
+  await expect(topic("All")).toHaveAttribute("aria-pressed", "true");
+  await topic("Waves and sound").click();
+  const waves = SIMS.filter((s) => s.topic === "waves").length;
+  await expect(cards(page)).toHaveCount(waves);
+  await page.reload();
+  await expect(topic("Waves and sound")).toHaveAttribute("aria-pressed", "true");
+  await expect(cards(page)).toHaveCount(waves);
+});
+
+test("the search finds words that are not on a card, says when nothing matches, and clears", async ({
+  page,
+}) => {
+  await page.goto(PAGE);
+  await search(page).fill("boyle");
+  await expect(cards(page)).toHaveCount(1);
+  await expect(cards(page)).toHaveAttribute("data-card", "gas-syringe");
+  await search(page).fill("KEPLER");
+  await expect(cards(page)).toHaveAttribute("data-card", "planets-and-orbits");
+  await search(page).fill("magnet");
+  await expect(page.getByText("No simulation matches “magnet”")).toBeVisible();
+  await page.getByRole("button", { name: "Clear the search" }).click();
+  await expect(search(page)).toBeFocused();
+  await expect(cards(page)).toHaveCount(SIMS.length);
+
+  // Inside a topic it looks there, and says so; Show them all undoes both.
+  await page.getByRole("button", { name: "Heat", exact: true }).last().click();
+  await search(page).fill("laser");
+  await expect(page.getByText("No simulation matches “laser” in this topic")).toBeVisible();
+  await page.getByRole("button", { name: "Show them all" }).click();
+  await expect(cards(page)).toHaveCount(SIMS.length);
+  await search(page).fill("sound");
+  await page.keyboard.press("Escape");
+  await expect(search(page)).toHaveValue("");
+});
+
+test("no row of cards has a gap, whatever is shown", async ({ page }) => {
+  await page.goto(PAGE);
+  for (const find of ["", "wave", "e"]) {
+    await search(page).fill(find);
+    const gaps = await page.locator("[data-topic]:visible ul").evaluateAll((lists) =>
+      lists.map((ul) => {
+        const right = ul.getBoundingClientRect().right;
+        const last = [...ul.children].filter((c) => (c as HTMLElement).offsetWidth).at(-1)!;
+        return Math.round(right - last.getBoundingClientRect().right);
+      }),
+    );
+    for (const gap of gaps) expect(gap, find).toBeLessThanOrEqual(11);
+  }
+});
+
+test("it fits the page, and has no serious accessibility issues", async ({ page }) => {
+  await page.goto(PAGE);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     page.viewportSize()!.width,
   );
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(
+    violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id),
+  ).toEqual([]);
 });
