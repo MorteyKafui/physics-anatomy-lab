@@ -694,10 +694,11 @@ export function OhmsLawScreen() {
     >
       {(["ammeter", "voltmeter"] as const).map((m) => (
         <div key={m} className="flex flex-col self-stretch">
-          {/* A needle against its stop reads nothing: the warning takes the label's own place. */}
+          {/* A needle against its stop reads nothing: the warning takes the label's own place, which
+              has room for its three lines from the start. */}
           <span
             className={cn(
-              "min-h-8 text-xs",
+              "min-h-12 text-xs",
               meters[m].pinned ? "text-warn" : "text-muted-foreground",
             )}
           >
@@ -713,7 +714,7 @@ export function OhmsLawScreen() {
       ))}
       {keyClosed && (
         <div className="flex flex-col self-stretch">
-          <span className="min-h-8 text-xs text-muted-foreground">
+          <span className="min-h-12 text-xs text-muted-foreground">
             {t(`${P}.measure.keyClosedFor`)}
           </span>
           <span className="font-mono text-[26px] leading-tight font-medium whitespace-nowrap text-warn">

@@ -84,6 +84,9 @@ test("closing the key and pressing the jockey leave the reading's button where i
   page,
 }) => {
   await page.goto(`${WEB}/lab/ohms-law`);
+  // A little wider than our letters, as another system draws them: a meter's warning then takes
+  // three lines, not two.
+  await page.addStyleTag({ content: "* { letter-spacing: 0.02em !important }" });
   await throughIntroduction(page);
   await wire(page, DIAGRAM);
   await button(page, "Finish building").click();
