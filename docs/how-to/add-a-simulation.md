@@ -38,7 +38,10 @@ bun packages/apparatus/scripts/loaders.ts <id>
 bun packages/apparatus/scripts/card-svg.mjs --only=<id>
 ```
 
-The first leaves every other loader as it is. Two branches that both add a loader will clash in
+The card is taken from the figure's own page, `figures/<id>/<id>-light.html`. The laser and slits'
+`page.ts` makes that page from the live figure, so nothing is drawn twice: copy it.
+
+The first command leaves every other loader as it is. Two branches that both add a loader will clash in
 `packages/ui/src/loaders.css` and `loaders.ts`: keep both lines, or run it again.
 
 ## Before the pull request
