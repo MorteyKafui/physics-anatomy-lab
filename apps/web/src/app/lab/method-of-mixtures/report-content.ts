@@ -1,31 +1,7 @@
 "use client";
 
-import {
-  fillDerived,
-  fitLine,
-  largestPercentUncertainty,
-  readingUncertainty,
-  tableUncertainties,
-  formulaUnitFindings,
-  GRAPH_RULES,
-  parseTable,
-  pointsFor,
-  readingDecimals,
-  runRules,
-  TABLE_RULES,
-  toTableView,
-  type Finding,
-} from "@pa/analysis";
-import {
-  answersProjection,
-  coachProjection,
-  graphProjection,
-  replay,
-  reportProjection,
-  tableProjection,
-  type Attempt,
-  type LabEvent,
-} from "@pa/engine";
+import { readingUncertainty, readingDecimals, runRules, type Finding } from "@pa/analysis";
+import { replay, type Attempt, type LabEvent } from "@pa/engine";
 import {
   asMixturesReading,
   methodOfMixtures,
@@ -46,19 +22,9 @@ import { MEASURING_CYLINDER } from "@pa/instruments";
 import { t } from "@pa/i18n";
 import "@pa/i18n/method-of-mixtures-pages";
 
-import { coachHistory } from "../coach-history";
-import { aboutLabsDrawing } from "../lesson-progress";
-import { graphColumnsFor, graphHelp, graphView } from "../graph-sheet";
-import { assembleReport, graphFigure, type ReportContent } from "../report/content";
-import {
-  answerText,
-  figureAtTheEnd,
-  levelOf,
-  latestReadings,
-  mistakesOf,
-  type ReportFacts,
-} from "../report/shared";
-import { figureDate, type FigureScene } from "../snapshot-figure";
+import type { ReportContent } from "../report/content";
+import { answerText, latestReadings } from "../report/shared";
+import { finishReport, lines, startReport } from "../report/write";
 import { quoteWithUncertainty } from "../uncertainty-format";
 
 /**
@@ -72,7 +38,6 @@ import { mixturesApparatus } from "./apparatus";
 
 const P = "experiments.method-of-mixtures";
 const R = `${P}.report`;
-const lines = (...xs: (string | false | undefined)[]) => xs.filter(Boolean).join("\n");
 
 const EARLY = "mixtures-read-before-peak";
 const UNSTIRRED = "mixtures-not-stirred";
@@ -84,19 +49,15 @@ const deg = (c: number) => c.toFixed(1);
 
 /** The whole mixtures report for one run. Pure. */
 export function mixturesReport(attempt: Attempt, events: readonly LabEvent[]): ReportContent {
-  const state = replay(coachProjection, attempt, events);
-  const report = replay(reportProjection, attempt, events);
+  const start = startReport(attempt, events, {
+    id: E.id,
+    version: E.version,
+    plot: MIXTURES_PLOT,
+    read: "y-axis",
+    spread: "V",
+  });
+  const { state, columns, symbol, units, view, answers } = start;
   const bench = replay(mixturesProjection, attempt, events);
-  const experiment = t(`${P}.title`);
-  const title = t(`${R}.title`, { experiment });
-  const date = figureDate(attempt.createdAt).split(",")[0]!;
-  const footer = (at: number) =>
-    t("figure.footer", {
-      experiment,
-      version: E.version,
-      date: figureDate(at),
-      seed: attempt.seed,
-    });
 
   const readings = state.readings
     .map(asMixturesReading)
@@ -109,32 +70,14 @@ export function mixturesReport(attempt: Attempt, events: readonly LabEvent[]): R
   };
   const last = readings.at(-1);
 
-  // The table, the graph and the analysis, as the lab showed them (Auto fills in for the student).
-  const table = replay(tableProjection, attempt, events);
-  const shownTable = levelOf(state, "tabulation") === "auto" ? fillDerived(table) : table;
-  const graph = replay(graphProjection, attempt, events);
-  const columns = graphColumnsFor(graph, table.columns, MIXTURES_PLOT);
-  const column = (id: string) => table.columns.find((c) => c.id === id);
-  const symbol = (id: string) => column(id)?.symbol ?? id;
-  const units = { x: column(columns.x)?.unit ?? "", y: column(columns.y)?.unit ?? "" };
   const rightGraph = plotsVAgainstInverseT(columns);
   const slopeUnit = rightGraph ? "cm³ °C" : `${units.y} ${units.x}⁻¹`.trim();
-  const data = pointsFor(shownTable, columns.x, columns.y);
-  const view = graphView(graph, data, columns, graphHelp(state), "y-axis");
-  const answers = replay(answersProjection, attempt, events);
   const expected = mixturesExpected(view.triangle, view.line, columns, units, answers);
 
   // The figures: the calorimeter as it was last used, and the graph as it was drawn.
   const benchCaption = t(`${R}.benchCaption`);
-  const graphCaption = t("report.gen.graphCaption", { y: symbol(columns.y), x: symbol(columns.x) });
-  const benchSnapshot = figureAtTheEnd("bench", events, benchCaption);
-  const graphSnapshot = figureAtTheEnd("graph", events, graphCaption);
   const water = last ? last.cold + last.hot : (bench.cold ?? 0);
-  const benchScene: FigureScene = {
-    snapshot: benchSnapshot,
-    fig: 1,
-    title: t("figure.title.bench", { experiment }),
-    alt: t(`${R}.benchAlt`, { caption: benchCaption }),
+  const benchScene = start.benchScene(benchCaption, {
     legend: (["C", "L", "T", "S"] as const).map((letter) => ({
       letter: t(`${R}.letter.${letter}`),
       name: t(`${R}.legend.${letter}`),
@@ -148,7 +91,6 @@ export function mixturesReport(attempt: Attempt, events: readonly LabEvent[]): R
           }),
         ]
       : [],
-    footer: footer(benchSnapshot.takenAt),
     drawing: {
       kind: "calorimeter",
       water,
@@ -156,15 +98,6 @@ export function mixturesReport(attempt: Attempt, events: readonly LabEvent[]): R
       stirring: last?.stirring ?? bench.stirring,
       thermometer: last?.highest ?? E.room,
     },
-  };
-  const graphScene = graphFigure({
-    snapshot: graphSnapshot,
-    experiment,
-    caption: graphCaption,
-    table,
-    columns,
-    view,
-    footer: footer(graphSnapshot.takenAt),
   });
 
   // The result: what the student wrote, or what was worked out for them at Auto.
@@ -190,51 +123,26 @@ export function mixturesReport(attempt: Attempt, events: readonly LabEvent[]): R
         )
       : "";
 
-  // Mistakes: the coach's history, and what is still wrong in the work now.
-  const history = coachHistory(attempt, events);
+  // Mistakes: what is still wrong in the work now, beside the coach's history.
   // The readings the table uses: one taken again counts in place of the one before it.
-  const judged = latestReadings(
-    readings,
-    (r) => r.volume,
-    table.columns.filter((c) => c.role === "measured" || c.role === "repeat").length,
-  );
+  const judged = latestReadings(readings, (r) => r.volume, start.room);
   // How each reading was taken is kept with it, so a mistake put right before the reading is not in
   // the result, and one the coach never saw is.
   const taken = runRules(MIXTURES_PROCEDURE_RULES, { readings: judged });
   const raised = new Set(taken.map((x) => x.rule));
-  const tableFindings = shownTable.layout
-    ? [
-        ...runRules(TABLE_RULES, {
-          table: parseTable(toTableView(shownTable)),
-          plot: MIXTURES_PLOT,
-          spread: "V",
-        }),
-        ...formulaUnitFindings(table),
-      ]
+  const graphFindings = start.graphMistakes(
+    MIXTURES_GRAPH_RULES,
+    mixturesReach(view.line, columns),
+  );
+  const analysisFindings = start.judgesAnalysis
+    ? runRules(MIXTURES_ANALYSIS_RULES, { answers, expected })
     : [];
-  const graphFindings =
-    state.completed.includes("plot") && data.length >= 2
-      ? [
-          ...runRules(GRAPH_RULES, {
-            sheet: view.sheet,
-            symbols: { x: symbol(columns.x), y: symbol(columns.y) },
-            data,
-            plotted: view.plotted,
-            line: view.line,
-            triangle: view.triangle,
-            reach: mixturesReach(view.line, columns),
-          }),
-          ...runRules(MIXTURES_GRAPH_RULES, {
-            columns,
-            symbols: { x: symbol(columns.x), y: symbol(columns.y) },
-          }),
-        ]
-      : [];
-  const analysisFindings =
-    state.completed.includes("analyse") && levelOf(state, "analysis") !== "auto"
-      ? runRules(MIXTURES_ANALYSIS_RULES, { answers, expected })
-      : [];
-  const open: Finding[] = [...taken, ...tableFindings, ...graphFindings, ...analysisFindings];
+  const open: Finding[] = [
+    ...taken,
+    ...start.tableFindings(),
+    ...graphFindings,
+    ...analysisFindings,
+  ];
 
   const any = readings.length > 0;
   const precautions = lines(
@@ -297,12 +205,8 @@ export function mixturesReport(attempt: Attempt, events: readonly LabEvent[]): R
   // the slope and where the line meets the V axis by least squares, and W = −(intercept) − V₀ with
   // the hot water's own reading on the cylinder added as the worst case. The calorimeter's W is
   // not known in advance, so there is no accepted value to agree with.
-  const university = report.format === "university";
-  const worked = fillDerived(table);
-  const uncertainties = tableUncertainties(worked);
-  const points = rightGraph ? pointsFor(worked, columns.x, columns.y) : [];
-  const fit =
-    points.length >= 3 && new Set(points.map((p) => p.x)).size >= 2 ? fitLine(points) : undefined;
+  const { university } = start;
+  const fit = start.fit(rightGraph);
   const quote = quoteWithUncertainty;
   const hot = readingUncertainty(MEASURING_CYLINDER.resolution, "scale");
   const byLine =
@@ -326,64 +230,23 @@ export function mixturesReport(attempt: Attempt, events: readonly LabEvent[]): R
           }),
         )
       : "";
-  const largest = largestPercentUncertainty(worked, uncertainties);
-  const discussion =
-    university && largest
-      ? t("report.gen.uncertainty.largest", {
-          symbol: largest.symbol,
-          percent: largest.percent.toFixed(2),
-        })
-      : "";
 
   const conclusion = rightGraph && wText ? t(`${R}.conclusion`, { W: wText }) : "";
-  const facts: ReportFacts = {
-    conclusion,
+  return finishReport(attempt, events, start, {
     rightGraph,
-    results: wText ? [{ symbol: "W", text: wText, quoted: wQuoted }] : [],
-    worked,
-    uncertainties,
-    columns,
-    sheet: view.sheet,
-    mistakes: mistakesOf(
-      history,
-      // What the lab drew for the student is not a mistake of theirs.
-      open.filter((f) => !aboutLabsDrawing(graphFindings, view.drawn).includes(f)),
-      new Set(),
-      table.rows,
-    ),
-  };
-
-  const generated: Record<string, string> = {
-    "date-title": `${date}. ${title}`,
-    aim: t(`${R}.aim`),
-    apparatus,
-    diagram: t("report.gen.diagram", { caption: benchCaption }),
-    theory: t(`${R}.theory`),
-    method,
-    observations,
-    table: shownTable.columns.length ? t(`${R}.table`) : "",
-    graph: view.plotted.length
-      ? t(rightGraph ? `${R}.graph` : "report.gen.graph", { caption: graphCaption })
-      : "",
-    calculation: lines(calculation, uncertaintyWorking),
-    discussion,
-    // In an exam the precautions and sources of error are the candidate's own to write.
-    precautions: attempt.mode === "exam" ? "" : precautions,
-    sources: attempt.mode === "exam" ? "" : sources,
-    conclusion,
-    references: "",
-    "part-b": "",
-  };
-
-  return assembleReport({
-    report,
-    state,
-    generated,
-    title,
-    date,
-    table: shownTable,
     bench: benchScene,
-    graph: graphScene,
-    facts,
+    open,
+    graphFindings,
+    results: wText ? [{ symbol: "W", text: wText, quoted: wQuoted }] : [],
+    sections: {
+      apparatus,
+      method,
+      observations,
+      calculation,
+      uncertaintyWorking,
+      precautions,
+      sources,
+      conclusion,
+    },
   });
 }

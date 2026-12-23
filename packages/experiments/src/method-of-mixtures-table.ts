@@ -80,7 +80,6 @@ export const MIXTURES_TEMPLATES = {
     inverseColumn,
   ],
 } as const satisfies Record<string, readonly DesignColumn[]>;
-export type MixturesTemplate = keyof typeof MIXTURES_TEMPLATES;
 
 /** The standard table, as the question asks: V, T and 1/T. */
 export const MIXTURES_STANDARD_TABLE: readonly DesignColumn[] = MIXTURES_TEMPLATES.single;

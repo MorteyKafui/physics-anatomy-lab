@@ -84,7 +84,6 @@ export const OHMS_LAW_TEMPLATES = {
   single: withRepeats(1),
   "two-repeats": withRepeats(2),
 } as const;
-export type OhmsLawTemplate = keyof typeof OHMS_LAW_TEMPLATES;
 
 /** The standard table: PJ, then I and V, each read twice, and their means. */
 export const OHMS_LAW_STANDARD_TABLE: readonly DesignColumn[] = OHMS_LAW_TEMPLATES["two-repeats"];

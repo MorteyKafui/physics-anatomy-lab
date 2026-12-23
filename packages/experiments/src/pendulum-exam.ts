@@ -23,7 +23,6 @@ export const EXAM_PARTS = [
   { id: "part-b", minutes: 10 },
   { id: "calculations", minutes: 5 },
 ] as const;
-export type ExamPart = (typeof EXAM_PARTS)[number]["id"];
 
 export const EXAM_MINUTES = EXAM_PARTS.reduce((n, p) => n + p.minutes, 0);
 const MINUTE = 60_000;

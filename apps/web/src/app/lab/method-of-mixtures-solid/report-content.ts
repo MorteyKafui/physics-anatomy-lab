@@ -1,27 +1,7 @@
 "use client";
 
-import {
-  fillDerived,
-  largestPercentUncertainty,
-  tableUncertainties,
-  GRAPH_RULES,
-  parseTable,
-  pointsFor,
-  runRules,
-  TABLE_RULES,
-  toTableView,
-  type Finding,
-} from "@pa/analysis";
-import {
-  answersProjection,
-  coachProjection,
-  graphProjection,
-  replay,
-  reportProjection,
-  tableProjection,
-  type Attempt,
-  type LabEvent,
-} from "@pa/engine";
+import { runRules, type Finding } from "@pa/analysis";
+import { replay, type Attempt, type LabEvent } from "@pa/engine";
 import {
   asSolidReading,
   hotSolid,
@@ -46,18 +26,9 @@ import { BALANCE } from "@pa/instruments";
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/method-of-mixtures-pages";
 
-import { coachHistory } from "../coach-history";
-import { aboutLabsDrawing } from "../lesson-progress";
-import { graphColumnsFor, graphHelp, graphView } from "../graph-sheet";
-import { assembleReport, graphFigure, type ReportContent } from "../report/content";
-import {
-  answerText,
-  figureAtTheEnd,
-  levelOf,
-  mistakesOf,
-  type ReportFacts,
-} from "../report/shared";
-import { figureDate, type FigureScene } from "../snapshot-figure";
+import type { ReportContent } from "../report/content";
+import { answerText } from "../report/shared";
+import { finishReport, lines, startReport } from "../report/write";
 import { quoteWithUncertainty } from "../uncertainty-format";
 
 /**
@@ -71,7 +42,6 @@ import { hotSolidApparatus } from "./apparatus";
 
 const P = "experiments.method-of-mixtures-solid";
 const R = `${P}.report`;
-const lines = (...xs: (string | false | undefined)[]) => xs.filter(Boolean).join("\n");
 
 const EARLY = "solid-read-before-peak";
 const SLOW = "solid-slow-transfer";
@@ -85,50 +55,28 @@ const g = (grams: number) => grams.toFixed(1);
 
 /** The whole hot-solid report for one run. Pure. */
 export function solidReport(attempt: Attempt, events: readonly LabEvent[]): ReportContent {
-  const state = replay(coachProjection, attempt, events);
-  const report = replay(reportProjection, attempt, events);
+  const start = startReport(attempt, events, {
+    id: H.id,
+    version: H.version,
+    plot: SOLID_PLOT,
+    read: "points",
+  });
+  const { state, columns, symbol, view, answers } = start;
   const bench = replay(solidProjection, attempt, events);
-  const experiment = t(`${P}.title`);
-  const title = t(`${R}.title`, { experiment });
-  const date = figureDate(attempt.createdAt).split(",")[0]!;
-  const footer = (at: number) =>
-    t("figure.footer", {
-      experiment,
-      version: H.version,
-      date: figureDate(at),
-      seed: attempt.seed,
-    });
 
   const readings = state.readings
     .map(asSolidReading)
     .filter((r): r is SolidReading => r !== undefined);
   const run = tabulatedRun(readings);
 
-  // The table, the graph and the analysis, as the lab showed them (Auto fills in for the student).
-  const table = replay(tableProjection, attempt, events);
-  const shownTable = levelOf(state, "tabulation") === "auto" ? fillDerived(table) : table;
-  const graph = replay(graphProjection, attempt, events);
-  const columns = graphColumnsFor(graph, table.columns, SOLID_PLOT);
-  const column = (id: string) => table.columns.find((c) => c.id === id);
-  const symbol = (id: string) => column(id)?.symbol ?? id;
   const rightGraph = plotsThetaAgainstT(columns);
-  const data = pointsFor(shownTable, columns.x, columns.y);
-  const view = graphView(graph, data, columns, graphHelp(state), "points");
-  const answers = replay(answersProjection, attempt, events);
   const expected = solidExpected(view.plotted, columns, run, answers);
   // Named only once c is found (decision 7): after the analysis.
   const metal = state.completed.includes("analyse") ? metalOf(bench.world.metal.c) : undefined;
 
   // The figures: the solid in the water as it was last used, and the graph as it was drawn.
   const benchCaption = t(`${R}.benchCaption`);
-  const graphCaption = t("report.gen.graphCaption", { y: symbol(columns.y), x: symbol(columns.x) });
-  const benchSnapshot = figureAtTheEnd("bench", events, benchCaption);
-  const graphSnapshot = figureAtTheEnd("graph", events, graphCaption);
-  const benchScene: FigureScene = {
-    snapshot: benchSnapshot,
-    fig: 1,
-    title: t("figure.title.bench", { experiment }),
-    alt: t(`${R}.benchAlt`, { caption: benchCaption }),
+  const benchScene = start.benchScene(benchCaption, {
     legend: (["B", "S", "C", "T"] as const).map((letter) => ({
       letter: t(`${R}.letter.${letter}`),
       name: t(`${R}.legend.${letter}`),
@@ -142,7 +90,6 @@ export function solidReport(attempt: Attempt, events: readonly LabEvent[]): Repo
           }),
         ]
       : [],
-    footer: footer(benchSnapshot.takenAt),
     drawing: {
       kind: "hot-solid",
       balance: run?.solid,
@@ -151,15 +98,6 @@ export function solidReport(attempt: Attempt, events: readonly LabEvent[]): Repo
       stirring: run?.stirring ?? bench.stirring,
       thermometer: run?.highest ?? methodOfMixtures.room,
     },
-  };
-  const graphScene = graphFigure({
-    snapshot: graphSnapshot,
-    experiment,
-    caption: graphCaption,
-    table,
-    columns,
-    view,
-    footer: footer(graphSnapshot.takenAt),
   });
 
   // The result: what the student wrote, or what was worked out for them at Auto.
@@ -192,37 +130,21 @@ export function solidReport(attempt: Attempt, events: readonly LabEvent[]): Repo
         )
       : "";
 
-  // Mistakes: the coach's history, and what is still wrong in the work now.
-  const history = coachHistory(attempt, events);
+  // Mistakes: what is still wrong in the work now, beside the coach's history.
   // How each reading was taken is kept with it, so a mistake put right before the reading is not in
   // the result, and one the coach never saw is.
   const taken = runRules(SOLID_PROCEDURE_RULES, { readings: run ? [run] : [] });
   const raised = new Set(taken.map((x) => x.rule));
-  const tableFindings = shownTable.layout
-    ? runRules(TABLE_RULES, { table: parseTable(toTableView(shownTable)) })
+  const graphFindings = start.graphMistakes(SOLID_GRAPH_RULES);
+  const analysisFindings = start.judgesAnalysis
+    ? runRules(SOLID_ANALYSIS_RULES, { answers, expected })
     : [];
-  const graphFindings =
-    state.completed.includes("plot") && data.length >= 2
-      ? [
-          ...runRules(GRAPH_RULES, {
-            sheet: view.sheet,
-            symbols: { x: symbol(columns.x), y: symbol(columns.y) },
-            data,
-            plotted: view.plotted,
-            line: view.line,
-            triangle: view.triangle,
-          }),
-          ...runRules(SOLID_GRAPH_RULES, {
-            columns,
-            symbols: { x: symbol(columns.x), y: symbol(columns.y) },
-          }),
-        ]
-      : [];
-  const analysisFindings =
-    state.completed.includes("analyse") && levelOf(state, "analysis") !== "auto"
-      ? runRules(SOLID_ANALYSIS_RULES, { answers, expected })
-      : [];
-  const open: Finding[] = [...taken, ...tableFindings, ...graphFindings, ...analysisFindings];
+  const open: Finding[] = [
+    ...taken,
+    ...start.tableFindings(),
+    ...graphFindings,
+    ...analysisFindings,
+  ];
 
   const any = readings.length > 0;
   const precautions = lines(
@@ -287,9 +209,7 @@ export function solidReport(attempt: Attempt, events: readonly LabEvent[]): Repo
 
   // The university format's uncertainty working (docs/content/uncertainty-brief.md, decision 7):
   // c through the book's equation from each reading's own uncertainty, worst case.
-  const university = report.format === "university";
-  const worked = fillDerived(table);
-  const uncertainties = tableUncertainties(worked);
+  const { university } = start;
   const quote = quoteWithUncertainty;
   const highest = expected.T?.value;
   const byReadings =
@@ -308,14 +228,6 @@ export function solidReport(attempt: Attempt, events: readonly LabEvent[]): Repo
           }),
         )
       : "";
-  const largest = largestPercentUncertainty(worked, uncertainties);
-  const discussion =
-    university && largest
-      ? t("report.gen.uncertainty.largest", {
-          symbol: largest.symbol,
-          percent: largest.percent.toFixed(2),
-        })
-      : "";
 
   const conclusion =
     rightGraph && cText
@@ -327,9 +239,11 @@ export function solidReport(attempt: Attempt, events: readonly LabEvent[]): Repo
           })
         : t(`${R}.conclusion`, { c: cText })
       : "";
-  const facts: ReportFacts = {
-    conclusion,
+  return finishReport(attempt, events, start, {
     rightGraph,
+    bench: benchScene,
+    open,
+    graphFindings,
     results: cText ? [{ symbol: "c", text: cText, quoted: cQuoted }] : [],
     ...(metal && cValue !== undefined
       ? {
@@ -341,50 +255,15 @@ export function solidReport(attempt: Attempt, events: readonly LabEvent[]): Repo
           },
         }
       : {}),
-    worked,
-    uncertainties,
-    columns,
-    sheet: view.sheet,
-    mistakes: mistakesOf(
-      history,
-      // What the lab drew for the student is not a mistake of theirs.
-      open.filter((f) => !aboutLabsDrawing(graphFindings, view.drawn).includes(f)),
-      new Set(),
-      table.rows,
-    ),
-  };
-
-  const generated: Record<string, string> = {
-    "date-title": `${date}. ${title}`,
-    aim: t(`${R}.aim`),
-    apparatus,
-    diagram: t("report.gen.diagram", { caption: benchCaption }),
-    theory: t(`${R}.theory`),
-    method,
-    observations,
-    table: shownTable.columns.length ? t(`${R}.table`) : "",
-    graph: view.plotted.length
-      ? t(rightGraph ? `${R}.graph` : "report.gen.graph", { caption: graphCaption })
-      : "",
-    calculation: lines(calculation, uncertaintyWorking),
-    discussion,
-    // In an exam the precautions and sources of error are the candidate's own to write.
-    precautions: attempt.mode === "exam" ? "" : precautions,
-    sources: attempt.mode === "exam" ? "" : sources,
-    conclusion,
-    references: "",
-    "part-b": "",
-  };
-
-  return assembleReport({
-    report,
-    state,
-    generated,
-    title,
-    date,
-    table: shownTable,
-    bench: benchScene,
-    graph: graphScene,
-    facts,
+    sections: {
+      apparatus,
+      method,
+      observations,
+      calculation,
+      uncertaintyWorking,
+      precautions,
+      sources,
+      conclusion,
+    },
   });
 }

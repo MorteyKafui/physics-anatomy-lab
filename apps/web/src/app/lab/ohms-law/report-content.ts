@@ -1,33 +1,7 @@
 "use client";
 
-import {
-  fillDerived,
-  fitLine,
-  formatQuantity,
-  formulaUnitFindings,
-  GRAPH_RULES,
-  largestPercentUncertainty,
-  parseTable,
-  pointsFor,
-  readingDecimals,
-  runRules,
-  tableUncertainties,
-  xIntercept,
-  TABLE_RULES,
-  toTableView,
-  type Finding,
-} from "@pa/analysis";
-import {
-  answersProjection,
-  coachProjection,
-  eventsOnBenchTime,
-  graphProjection,
-  replay,
-  reportProjection,
-  tableProjection,
-  type Attempt,
-  type LabEvent,
-} from "@pa/engine";
+import { formatQuantity, readingDecimals, runRules, xIntercept, type Finding } from "@pa/analysis";
+import { eventsOnBenchTime, replay, type Attempt, type LabEvent } from "@pa/engine";
 import {
   asOhmsLawReading,
   benchProjection,
@@ -46,18 +20,9 @@ import {
 import { t } from "@pa/i18n";
 import "@pa/i18n/ohms-law-pages";
 
-import { coachHistory } from "../coach-history";
-import { aboutLabsDrawing } from "../lesson-progress";
-import { graphColumnsFor, graphHelp, graphView } from "../graph-sheet";
-import { assembleReport, graphFigure, type ReportContent } from "../report/content";
-import {
-  answerText,
-  figureAtTheEnd,
-  levelOf,
-  mistakesOf,
-  type ReportFacts,
-} from "../report/shared";
-import { figureDate, type FigureScene } from "../snapshot-figure";
+import type { ReportContent } from "../report/content";
+import { answerText } from "../report/shared";
+import { finishReport, lines, startReport } from "../report/write";
 import { quoteWithUncertainty } from "../uncertainty-format";
 
 /**
@@ -71,7 +36,6 @@ import { ohmsLawApparatus } from "./apparatus";
 
 const P = "experiments.ohms-law";
 const R = `${P}.report`;
-const lines = (...xs: (string | false | undefined)[]) => xs.filter(Boolean).join("\n");
 
 /** A negative number printed with the minus sign, not a hyphen, as a report is typeset. */
 const minusSigns = (text: string) => text.replace(/(^|[\s(])-(?=\d)/gm, "$1−");
@@ -82,20 +46,16 @@ const PROCEDURE = new Set([KEY_LEFT_CLOSED, JOCKEY_SLID]);
 
 /** The whole Ohm's law report for one run. Pure. */
 export function ohmsLawReport(attempt: Attempt, events: readonly LabEvent[]): ReportContent {
-  const state = replay(coachProjection, attempt, events);
-  const report = replay(reportProjection, attempt, events);
+  const start = startReport(attempt, events, {
+    id: E.id,
+    version: E.version,
+    plot: OHMS_LAW_PLOT,
+    read: true,
+    spread: "PJ",
+  });
+  const { state, columns, symbol, units, view, answers } = start;
   const bench = replay(benchProjection, attempt, eventsOnBenchTime(attempt, events));
   const world = bench.world;
-  const experiment = t(`${P}.title`);
-  const title = t(`${R}.title`, { experiment });
-  const date = figureDate(attempt.createdAt).split(",")[0]!;
-  const footer = (at: number) =>
-    t("figure.footer", {
-      experiment,
-      version: E.version,
-      date: figureDate(at),
-      seed: attempt.seed,
-    });
 
   const readings = state.readings
     .map(asOhmsLawReading)
@@ -108,37 +68,18 @@ export function ohmsLawReport(attempt: Attempt, events: readonly LabEvent[]): Re
   const amps = world.ammeter.resolution;
   const volts = world.voltmeter.resolution;
 
-  // The table, the graph and the analysis, as the lab showed them (Auto fills in for the student).
-  const table = replay(tableProjection, attempt, events);
-  const shownTable = levelOf(state, "tabulation") === "auto" ? fillDerived(table) : table;
-  const graph = replay(graphProjection, attempt, events);
-  const columns = graphColumnsFor(graph, table.columns, OHMS_LAW_PLOT);
-  const column = (id: string) => table.columns.find((c) => c.id === id);
-  const symbol = (id: string) => column(id)?.symbol ?? id;
-  const units = { x: column(columns.x)?.unit ?? "", y: column(columns.y)?.unit ?? "" };
-  const data = pointsFor(shownTable, columns.x, columns.y);
-  const view = graphView(graph, data, columns, graphHelp(state), true);
-  const answers = replay(answersProjection, attempt, events);
   const expected = ohmsLawExpected(view.triangle, view.line, columns, units, answers);
   const iAgainstV = plotsIAgainstV(columns);
 
   // The figures: the circuit as wired, the key open, and the graph as it was drawn.
   const right = wiredRight(bench.leads);
   const benchCaption = t(right ? `${R}.benchCaption` : `${R}.benchCaptionAsWired`);
-  const graphCaption = t("report.gen.graphCaption", { y: symbol(columns.y), x: symbol(columns.x) });
-  const benchSnapshot = figureAtTheEnd("bench", events, benchCaption);
-  const graphSnapshot = figureAtTheEnd("graph", events, graphCaption);
-  const benchScene: FigureScene = {
-    snapshot: benchSnapshot,
-    fig: 1,
-    title: t("figure.title.bench", { experiment }),
-    alt: t(`${R}.benchAlt`, { caption: benchCaption }),
+  const benchScene = start.benchScene(benchCaption, {
     legend: (["E", "K", "R", "A", "V", "PQ", "J"] as const).map((letter) => ({
       letter,
       name: t(`${R}.legend.${letter}`),
     })),
     values: [t(`${R}.values.leads`, { count: bench.leads.length })],
-    footer: footer(benchSnapshot.takenAt),
     drawing: {
       kind: "circuit",
       leads: bench.leads,
@@ -149,15 +90,6 @@ export function ohmsLawReport(attempt: Attempt, events: readonly LabEvent[]): Re
       },
       wireLength: world.wireLength,
     },
-  };
-  const graphScene = graphFigure({
-    snapshot: graphSnapshot,
-    experiment,
-    caption: graphCaption,
-    table,
-    columns,
-    view,
-    footer: footer(graphSnapshot.takenAt),
   });
 
   // The result: what the student wrote, or what was worked out for them at Auto.
@@ -193,39 +125,15 @@ export function ohmsLawReport(attempt: Attempt, events: readonly LabEvent[]): Re
         )
       : "";
 
-  // Mistakes: the coach's history, and what is still wrong in the work now.
-  const history = coachHistory(attempt, events);
-  const raised = new Set(history.map((h) => h.rule));
-  const tableFindings = shownTable.layout
-    ? [
-        ...runRules(TABLE_RULES, {
-          table: parseTable(toTableView(shownTable)),
-          plot: OHMS_LAW_PLOT,
-          spread: "PJ",
-        }),
-        ...formulaUnitFindings(table),
-      ]
+  // Mistakes: what is still wrong in the work now, beside the coach's history.
+  const raised = new Set(start.history.map((h) => h.rule));
+  const graphFindings = start.graphMistakes([], ohmsLawReach(view.line, columns));
+  const analysisFindings = start.judgesAnalysis
+    ? runRules(OHMS_LAW_ANALYSIS_RULES, { answers, expected })
     : [];
-  const graphFindings =
-    state.completed.includes("plot") && data.length >= 2
-      ? runRules(GRAPH_RULES, {
-          sheet: view.sheet,
-          symbols: { x: symbol(columns.x), y: symbol(columns.y) },
-          data,
-          plotted: view.plotted,
-          line: view.line,
-          triangle: view.triangle,
-          // As in the lab: both axes start from zero, and the line runs on to the V axis at E.
-          reach: ohmsLawReach(view.line, columns),
-        })
-      : [];
-  const analysisFindings =
-    state.completed.includes("analyse") && levelOf(state, "analysis") !== "auto"
-      ? runRules(OHMS_LAW_ANALYSIS_RULES, { answers, expected })
-      : [];
   const open: Finding[] = [
     ...runRules(WIRING_RULES, { leads: bench.leads }),
-    ...tableFindings,
+    ...start.tableFindings(),
     ...graphFindings,
     ...analysisFindings,
   ];
@@ -277,14 +185,9 @@ export function ohmsLawReport(attempt: Attempt, events: readonly LabEvent[]): Re
   // the slope's least-squares uncertainty, E's where the line meets the V axis, r's the slope's
   // percentage, and the largest percentage uncertainty in the table. A real cell's E and r are not
   // known, so there is no accepted value to agree with.
-  const university = report.format === "university";
-  const worked = fillDerived(table);
-  const uncertainties = tableUncertainties(worked);
-  const points = iAgainstV ? pointsFor(worked, columns.x, columns.y) : [];
-  const fit =
-    points.length >= 3 && new Set(points.map((p) => p.x)).size >= 2 ? fitLine(points) : undefined;
+  const { university } = start;
+  const fit = start.fit(iAgainstV);
   const quote = quoteWithUncertainty;
-  const largest = largestPercentUncertainty(worked, uncertainties);
   const byLine =
     fit && fit.slope < 0
       ? (() => {
@@ -309,67 +212,29 @@ export function ohmsLawReport(attempt: Attempt, events: readonly LabEvent[]): Re
           t("report.gen.uncertainty.r", { r: byLine.r }),
         ].join("\n")
       : "";
-  const discussion =
-    university && largest
-      ? t("report.gen.uncertainty.largest", {
-          symbol: largest.symbol,
-          percent: largest.percent.toFixed(2),
-        })
-      : "";
 
   const conclusion =
     iAgainstV && eText && rText ? t(`${R}.conclusion`, { E: eText, r: rText }) : "";
-  const facts: ReportFacts = {
-    conclusion,
+  return finishReport(attempt, events, start, {
     rightGraph: iAgainstV,
+    bench: benchScene,
+    open,
+    graphFindings,
+    procedure: PROCEDURE,
     results: [
       ...(eText ? [{ symbol: "E", text: eText, quoted: eQuoted }] : []),
       ...(rText ? [{ symbol: "r", text: rText, quoted: rQuoted }] : []),
     ],
-    worked,
-    uncertainties,
-    columns,
-    sheet: view.sheet,
-    mistakes: mistakesOf(
-      history,
-      // What the lab drew for the student is not a mistake of theirs.
-      open.filter((f) => !aboutLabsDrawing(graphFindings, view.drawn).includes(f)),
-      PROCEDURE,
-      table.rows,
-    ),
-  };
-
-  const generated: Record<string, string> = {
-    "date-title": `${date}. ${title}`,
-    aim: t(`${R}.aim`),
-    apparatus,
-    diagram: bench.leads.length ? t("report.gen.diagram", { caption: benchCaption }) : "",
-    theory: t(`${R}.theory`),
-    method,
-    observations,
-    table: shownTable.columns.length ? t(`${R}.table`) : "",
-    graph: view.plotted.length
-      ? t(iAgainstV ? `${R}.graph` : "report.gen.graph", { caption: graphCaption })
-      : "",
-    calculation: [calculation, uncertaintyWorking].filter(Boolean).join("\n"),
-    discussion,
-    // In an exam the precautions and sources of error are the candidate's own to write.
-    precautions: attempt.mode === "exam" ? "" : precautions,
-    sources: attempt.mode === "exam" ? "" : sources,
-    conclusion,
-    references: "",
-    "part-b": "",
-  };
-
-  return assembleReport({
-    report,
-    state,
-    generated,
-    title,
-    date,
-    table: shownTable,
-    bench: benchScene,
-    graph: graphScene,
-    facts,
+    sections: {
+      apparatus,
+      ...(bench.leads.length ? {} : { diagram: "" }),
+      method,
+      observations,
+      calculation,
+      uncertaintyWorking,
+      precautions,
+      sources,
+      conclusion,
+    },
   });
 }

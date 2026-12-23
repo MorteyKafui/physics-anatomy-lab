@@ -59,7 +59,7 @@ export {
   allAtOneLength,
   tableForReadings,
 } from "./pendulum-table";
-export type { PendulumReading, PendulumTemplate } from "./pendulum-table";
+export type { PendulumReading } from "./pendulum-table";
 export {
   ANALYSIS_RULES,
   answerRules,
@@ -85,7 +85,7 @@ export type { MistakeEffect, RightWay, TimedReading } from "./pendulum-review";
 export { PENDULUM_SHEET_NUMBER, pendulumSheet, SHEET_LENGTHS } from "./pendulum-sheets";
 export type { PendulumSheet } from "./pendulum-sheets";
 export { EXAM_MINUTES, EXAM_PARTS, examClock, followUps, markScript } from "./pendulum-exam";
-export type { ExamFacts, ExamPart, Mark, MarkedSection } from "./pendulum-exam";
+export type { ExamFacts, Mark, MarkedSection } from "./pendulum-exam";
 export {
   benchNetwork,
   correctBench,
@@ -163,12 +163,7 @@ export {
   rFromSlope,
   vInterceptOf,
 } from "./ohms-law-table";
-export type {
-  OhmsLawAnalysisContext,
-  OhmsLawAnswer,
-  OhmsLawReading,
-  OhmsLawTemplate,
-} from "./ohms-law-table";
+export type { OhmsLawAnalysisContext, OhmsLawAnswer, OhmsLawReading } from "./ohms-law-table";
 export { OHMS_LAW_SHEET_NUMBER, ohmsLawSheet } from "./ohms-law-sheets";
 export type { OhmsLawSheet } from "./ohms-law-sheets";
 export { markOhmsLawScript, ohmsLawFollowUps } from "./ohms-law-exam";
@@ -234,12 +229,7 @@ export {
   xInterceptOf,
   yInterceptOf,
 } from "./converging-lens-table";
-export type {
-  LensAnalysisContext,
-  LensAnswer,
-  LensGraphContext,
-  LensTemplate,
-} from "./converging-lens-table";
+export type { LensAnalysisContext, LensAnswer, LensGraphContext } from "./converging-lens-table";
 export { LENS_SHEET_NUMBER, lensSheet } from "./converging-lens-sheets";
 export {
   clearPinAt,
@@ -309,7 +299,6 @@ export type {
   PinsAnalysisContext,
   PinsAnswer,
   PinsGraphContext,
-  PinsTemplate,
 } from "./converging-lens-pins-table";
 export { PINS_SHEET_NUMBER, pinsSheet } from "./converging-lens-pins-sheets";
 export type { PinsSheet } from "./converging-lens-pins-sheets";
@@ -381,7 +370,6 @@ export type {
   MixturesAnalysisContext,
   MixturesAnswer,
   MixturesGraphContext,
-  MixturesTemplate,
 } from "./method-of-mixtures-table";
 export { MIXTURES_SHEET_NUMBER, mixturesSheet } from "./method-of-mixtures-sheets";
 export type { MixturesSheet } from "./method-of-mixtures-sheets";
