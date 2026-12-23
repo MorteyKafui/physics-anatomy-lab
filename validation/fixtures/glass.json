@@ -1,0 +1,223 @@
+{
+  "model": "least time (Fermat) for the paths; matched fields for the reflected share",
+  "units": {
+    "angle": "degree",
+    "length": "mm",
+    "wavelength": "nm"
+  },
+  "index": [
+    {
+      "material": "crown",
+      "nm": 410.0,
+      "index": 1.5295687672239822
+    },
+    {
+      "material": "crown",
+      "nm": 486.1,
+      "index": 1.5223786557708987
+    },
+    {
+      "material": "crown",
+      "nm": 587.6,
+      "index": 1.5167984379050086
+    },
+    {
+      "material": "crown",
+      "nm": 656.3,
+      "index": 1.5143214899520483
+    },
+    {
+      "material": "crown",
+      "nm": 700.0,
+      "index": 1.513063997196311
+    },
+    {
+      "material": "flint",
+      "nm": 410.0,
+      "index": 1.8390218217727763
+    },
+    {
+      "material": "flint",
+      "nm": 486.1,
+      "index": 1.8065225839029835
+    },
+    {
+      "material": "flint",
+      "nm": 587.6,
+      "index": 1.784714103024631
+    },
+    {
+      "material": "flint",
+      "nm": 656.3,
+      "index": 1.7759521866247308
+    },
+    {
+      "material": "flint",
+      "nm": 700.0,
+      "index": 1.771750895475013
+    },
+    {
+      "material": "acrylic",
+      "nm": 410.0,
+      "index": 1.5044472991954982
+    },
+    {
+      "material": "acrylic",
+      "nm": 486.1,
+      "index": 1.4965384781989837
+    },
+    {
+      "material": "acrylic",
+      "nm": 587.6,
+      "index": 1.490593755612907
+    },
+    {
+      "material": "acrylic",
+      "nm": 656.3,
+      "index": 1.4880772059521783
+    },
+    {
+      "material": "acrylic",
+      "nm": 700.0,
+      "index": 1.486850820680281
+    },
+    {
+      "material": "water",
+      "nm": 410.0,
+      "index": 1.342644593024296
+    },
+    {
+      "material": "water",
+      "nm": 486.1,
+      "index": 1.3374935648083082
+    },
+    {
+      "material": "water",
+      "nm": 587.6,
+      "index": 1.3334021391241768
+    },
+    {
+      "material": "water",
+      "nm": 656.3,
+      "index": 1.3315119355031413
+    },
+    {
+      "material": "water",
+      "nm": 700.0,
+      "index": 1.3305175905571305
+    }
+  ],
+  "surface": [
+    {
+      "index": 1.33,
+      "angle": 5.0,
+      "inside": 3.757321601448831,
+      "reflected": 0.020059947270981402,
+      "shift": 1.3909660713478322
+    },
+    {
+      "index": 1.33,
+      "angle": 30.0,
+      "inside": 22.082412717607568,
+      "reflected": 0.021112457865331745,
+      "shift": 9.5138031336692
+    },
+    {
+      "index": 1.33,
+      "angle": 50.0,
+      "inside": 35.167817622711645,
+      "reflected": 0.033249862977980424,
+      "shift": 20.041482277501316
+    },
+    {
+      "index": 1.33,
+      "angle": 75.0,
+      "inside": 46.573768454147306,
+      "reflected": 0.21142660413374645,
+      "shift": 44.318927249216756
+    },
+    {
+      "index": 1.52,
+      "angle": 5.0,
+      "inside": 3.2871035318372632,
+      "reflected": 0.04258097442105564,
+      "shift": 1.916191343314189
+    },
+    {
+      "index": 1.52,
+      "angle": 30.0,
+      "inside": 19.204897595591135,
+      "reflected": 0.04414350114779492,
+      "shift": 12.693442544237023
+    },
+    {
+      "index": 1.52,
+      "angle": 50.0,
+      "inside": 30.263440804664846,
+      "reflected": 0.06059300957610799,
+      "shift": 25.02270003784474
+    },
+    {
+      "index": 1.52,
+      "angle": 75.0,
+      "inside": 39.45541002462611,
+      "reflected": 0.25671536617753654,
+      "shift": 48.18623684437357
+    },
+    {
+      "index": 1.78,
+      "angle": 5.0,
+      "inside": 2.8065476042047917,
+      "reflected": 0.07872383401934832,
+      "shift": 2.452453011002999
+    },
+    {
+      "index": 1.78,
+      "angle": 30.0,
+      "inside": 16.31385975846635,
+      "reflected": 0.08057786044420831,
+      "shift": 15.777857906679895
+    },
+    {
+      "index": 1.78,
+      "angle": 50.0,
+      "inside": 25.49053790437814,
+      "reflected": 0.09877143837614444,
+      "shift": 29.413169516835207
+    },
+    {
+      "index": 1.78,
+      "angle": 75.0,
+      "inside": 32.8645569141025,
+      "reflected": 0.29093419060844494,
+      "shift": 51.11777907047417
+    }
+  ],
+  "prism": [
+    {
+      "index": 1.33,
+      "angle": 30.0,
+      "deviation": 24.817548898272477
+    },
+    {
+      "index": 1.33,
+      "angle": 60.0,
+      "deviation": 26.177808234564917
+    },
+    {
+      "index": 1.52,
+      "angle": 35.0,
+      "deviation": 43.788530571214906
+    },
+    {
+      "index": 1.52,
+      "angle": 49.0,
+      "deviation": 38.931749949022546
+    },
+    {
+      "index": 1.52,
+      "angle": 75.0,
+      "deviation": 47.2370298386935
+    }
+  ]
+}
