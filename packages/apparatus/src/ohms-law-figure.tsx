@@ -1,3 +1,4 @@
+import { shadowsOf } from "./shadows";
 import type { Lead, Terminal } from "@pa/experiments";
 import { memo } from "react";
 
@@ -221,7 +222,12 @@ const Still = memo(function Still({
             data-part={PART_OF[item.part]}
             data-material={ART.materials[item.part]}
             data-lit={highlight === PART_OF[item.part] ? "" : undefined}
-            dangerouslySetInnerHTML={{ __html: item.svg }}
+            dangerouslySetInnerHTML={{
+              __html:
+                item.part === "bench"
+                  ? shadowsOf(item.svg, (p) => on.has(p as OhmsLawPart))
+                  : item.svg,
+            }}
           />
         ) : null,
       )}
@@ -351,7 +357,12 @@ export function OhmsLawFigure({
                 data-part={PART_OF[item.part]}
                 data-material={ART.materials[item.part]}
                 transform={translate(o)}
-                dangerouslySetInnerHTML={{ __html: item.svg }}
+                dangerouslySetInnerHTML={{
+                  __html:
+                    item.part === "bench"
+                      ? shadowsOf(item.svg, (p) => has(p as OhmsLawPart), true)
+                      : item.svg,
+                }}
               />
             ),
           )

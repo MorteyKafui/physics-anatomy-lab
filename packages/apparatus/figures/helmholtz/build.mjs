@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import * as k from "../../kit/iso-kit.mjs";
 import * as G from "../../kit/lathe.mjs";
 import * as A from "../../kit/audit.mjs";
+import { benchWith } from "../bench.mjs";
 import { tubePieces, tubeSvg } from "../../kit/tube.mjs";
 import { kitScript } from "../../kit/scripts/inline-kit.mjs";
 import { compactSvg } from "../compact-svg.mjs";
@@ -106,6 +107,7 @@ const P = k.fitProjection(
   HGT,
   { pad: 22, azimuth: AZ, elevation: EL },
 );
+const B = benchWith(P);
 const V = G.viewOf(P);
 const KS = G.scaleOf(P);
 const at = (p) => k.iso(p, P);
@@ -159,7 +161,16 @@ function cable(piece, route, r, { name, tone = "hi", bias = 0 } = {}) {
     [0, 0, -BENCH_H],
     `<path class="iso-halo" d="${k.haloOf(BENCH, -BENCH_H, BENCH_H, P)}"/>` +
       S(top, { tone: "lo", inner: Ln(sideSeam, { tone: "faint" }) }) +
-      Ln(seams, { tone: "faint" }),
+      B.side(BENCH, -BENCH_H, 0, { along: "y", seed: 79, gap: 4.6 }) +
+      B.wood(BENCH, 0, { along: "y", seams: [-105, -35, 35, 105], seed: 71, gap: 7 }) +
+      Ln(seams, { tone: "faint" }) +
+      B.shade("stand", BASE, 0, BASE_H + 4, BENCH) +
+      B.shade("generator", GEN, 0, GEN_TOP, BENCH) +
+      B.shade("meter", k.insetPlan(METER, -6), 0, 8, BENCH) +
+      B.shade("meter", METER, 0, METER.z1, BENCH, { touch: 0 }) +
+      B.shadeRound("cylinder", CYL.at[0], CYL.at[1], 34, 0, CYL.z0, BENCH) +
+      B.shadeRound("cylinder", CYL.at[0], CYL.at[1], CYL.rOut, 0, 170, BENCH, { touch: 0 }) +
+      B.gleam("cylinder", CYL.at[0], CYL.at[1], CYL.rOut * 1.25, 0, BENCH),
     [A.slab(BENCH, -BENCH_H, BENCH_H, { name: "bench.top", ground: true }, 3)],
     { bias: -1e4 },
   );

@@ -93,9 +93,10 @@ export function useAudio() {
     setCaption(text);
   }, []);
 
-  const sound = useCallback((which: LabSound) => {
+  /** A bench sound; a command that makes none (bench-sounds.ts) passes nothing. */
+  const sound = useCallback((which: LabSound | undefined) => {
     const s = current.current;
-    if (s.on) tools.current?.sounds.play(which, s.soundsVolume);
+    if (s.on && which) tools.current?.sounds.play(which, s.soundsVolume);
   }, []);
 
   // The new settings count at once, not after the next render's effects: the lab frame speaks

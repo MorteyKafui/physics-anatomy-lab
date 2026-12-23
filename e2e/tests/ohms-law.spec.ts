@@ -33,8 +33,9 @@ test("the student wires the circuit terminal by terminal, the check passes, and 
   await toBuild(page);
   await wire(page, DIAGRAM);
   await expect(page.getByText("8 of 8 leads joined")).toBeVisible();
-  await page.getByRole("button", { name: "Finish building" }).click();
+  // Said while the circuit is being built: finishing goes on to Measure, and it goes with Build.
   await expect(page.getByText("The circuit matches the diagram.")).toBeVisible();
+  await page.getByRole("button", { name: "Finish building" }).click();
   await continueToMeasure(page);
 
   await page.getByRole("button", { name: "Close the key" }).click();

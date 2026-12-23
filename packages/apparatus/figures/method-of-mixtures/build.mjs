@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import * as k from "../../kit/iso-kit.mjs";
 import * as G from "../../kit/lathe.mjs";
 import * as A from "../../kit/audit.mjs";
+import { benchWith, solidOnly } from "../bench.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const THEME = process.argv.includes("--light") ? "light" : "dark";
@@ -64,6 +65,7 @@ const HEIGHT = (() => {
   return Math.ceil(Math.max(...ys) - Math.min(...ys) + 2 * CAMERA.pad);
 })();
 const P = k.fitProjection(FIT, WIDTH, HEIGHT, CAMERA);
+const B = benchWith(P);
 const at = (p) => k.iso(p, P);
 const S = (paths, style) => k.solidSvg(paths, style);
 const Ln = (d, style) => k.lineSvg(d, style);
@@ -72,11 +74,6 @@ const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
 const round = (v) => Math.round(v * 100) / 100;
 const mat = (m, svg) => `<g data-material="${m}">${svg}</g>`;
-// A part's shadow on the worktop, marked with its part so a bench without that part drops it.
-const shadow = (p, z, blur = 0, of = "") =>
-  `<path class="iso-halo"${of ? ` data-shadow="${of}"` : ""} d="${k.haloOf(p, z, 0.1, P)}"${blur ? ` style="filter:blur(${blur}px)"` : ""}/>`;
-const roundShadow = (u, x, r, z, blur, of) =>
-  shadow({ x: x - r, y: -u - r, w: 2 * r, d: 2 * r, r }, z, blur, of);
 const path3 = (points, closed = false) => k.pathOf(points.map(at), closed);
 function planeMatrix(o, right, down) {
   const O = at(o);
@@ -211,6 +208,12 @@ function cup(
   );
 }
 
+/** Where the tripod's three feet stand. */
+const TRIPOD_LEGS = [90, 210, 330].map((deg) => (deg * Math.PI) / 180);
+const tripodFeet = TRIPOD_LEGS.map((a) => {
+  return W(TRI.u + TRI.legR * Math.sin(a), TRI.x + TRI.legR * Math.cos(a), 0);
+});
+
 // ---------- the worktop ----------
 slab(
   "bench",
@@ -224,20 +227,25 @@ slab(
     ground: true,
     inner: Ln(k.sideSeam(TOP, -4, P, 3), { tone: "faint" }),
     extra:
+      B.side(TOP, -TOP_H, 0, { along: "y", seed: 53 }) +
+      B.wood(TOP, 0, { along: "y", seams: [-20, 50], seed: 5, gap: 4.8 }) +
       Ln([-20, 50].map((x) => k.lineOnTop([x, TOP.y], [x, TOP.y + TOP.d], 0, P)).join(""), {
         tone: "faint",
       }) +
-      roundShadow(TRI.u, TRI.x, TRI.legR + 4, 0, 6, "tripod") +
-      roundShadow(CAL.u, CAL.x, CAL.outer + 2, 0, 5, "calorimeter") +
-      roundShadow(CYL.u, CYL.x, CYL.base + 1, 0, 3, "cylinder") +
-      shadow(
-        k.insetPlan(
-          plan(BAL.u - BAL.w / 2, BAL.u + BAL.w / 2, BAL.x - BAL.d / 2, BAL.x + BAL.d / 2),
-          -3,
-        ),
-        0,
-        4,
+      // The tripod touches the bench at its three feet only; what it carries shades the bench.
+      B.shadeRound("tripod", TRI.x, -TRI.u, 20, 0, 90, TOP, { touch: 0 }) +
+      tripodFeet.map(([x, y]) => B.shadeRound("tripod", x, y, 1.6, 0, 60, TOP)).join("") +
+      B.shadeRound("burner", TRI.x, -TRI.u, BURNER.base, 0, 14, TOP) +
+      B.shadeRound("calorimeter", CAL.x, -CAL.u, CAL.outer, 0, CAL.outerH, TOP) +
+      B.shadeRound("cylinder", CYL.x, -CYL.u, CYL.base, 0, CYL.baseH, TOP) +
+      B.shadeRound("cylinder", CYL.x, -CYL.u, CYL.r, 0, CYL.h, TOP, { touch: 0 }) +
+      B.gleam("cylinder", CYL.x, -CYL.u, CYL.r * 1.3, 0, TOP) +
+      B.shade(
         "balance",
+        plan(BAL.u - BAL.w / 2, BAL.u + BAL.w / 2, BAL.x - BAL.d / 2, BAL.x + BAL.d / 2),
+        0,
+        BAL.h,
+        TOP,
       ),
   },
 );
@@ -352,8 +360,7 @@ slab(
 // ---------- the tripod and gauze ----------
 {
   const { u, x } = TRI;
-  const legs = [90, 210, 330].map((deg) => (deg * Math.PI) / 180);
-  for (const [i, a] of legs.entries()) {
+  for (const [i, a] of TRIPOD_LEGS.entries()) {
     const foot = W(u + TRI.legR * Math.sin(a), x + TRI.legR * Math.cos(a), 0);
     const head = W(u + TRI.ring * Math.sin(a), x + TRI.ring * Math.cos(a), TRI.z - 3);
     const dir = [head[0] - foot[0], head[1] - foot[1], head[2] - foot[2]];
@@ -499,12 +506,14 @@ cup(
       material: "aluminium",
       steps: 36,
       bevel: 0.8,
-      extra: Ln(
-        [CAL.outerH * 0.3, CAL.outerH * 0.62]
-          .map((z) => G.arcOf(G.frameAlong(W(u, x, 0), UP), z, CAL.outer + 0.05, P))
-          .join(""),
-        { tone: "faint" },
-      ),
+      extra:
+        B.polish(x, -u, CAL.outer, 0.6, CAL.outerH - 1) +
+        Ln(
+          [CAL.outerH * 0.3, CAL.outerH * 0.62]
+            .map((z) => G.arcOf(G.frameAlong(W(u, x, 0), UP), z, CAL.outer + 0.05, P))
+            .join(""),
+          { tone: "faint" },
+        ),
     },
   );
   // Thin rings let into the can's top, drawn as their top faces: a ring of felt, the copper rim.
@@ -568,7 +577,13 @@ cup(
     lidZ,
     LID.h,
     { tone: "mid" },
-    { material: "box-wood", steps: 22, bevel: 0.6, ...L },
+    {
+      material: "box-wood",
+      steps: 44,
+      bevel: 0.6,
+      extra: B.woodRound(x, -u, LID.r - 1, lidZ + LID.h),
+      ...L,
+    },
   );
   const lidTop = lidZ + LID.h;
   {
@@ -865,7 +880,7 @@ const items = R.items.map((item) => {
 });
 const boxes = {};
 for (const item of R.items) {
-  const nums = [...item.svg.matchAll(/ d="([^"]+)"/g)].flatMap((m) =>
+  const nums = [...solidOnly(item.svg).matchAll(/ d="([^"]+)"/g)].flatMap((m) =>
     m[1].match(/-?[\d.]+/g).map(Number),
   );
   const b = (boxes[item.part] ??= [Infinity, Infinity, -Infinity, -Infinity]);

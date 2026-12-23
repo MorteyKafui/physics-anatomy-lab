@@ -220,8 +220,10 @@ test("the coach marks a wrong action on the bench at once, and fixes it from the
   await card.getByRole("button", { name: "Fix it for me" }).click();
   await expect(page.locator('circle[data-wrong="clamp-arm"]')).toHaveCount(0);
   await expect(tray(page).getByRole("status")).toContainText("The coach put the thread");
-  await page.getByRole("button", { name: "Finish building" }).click();
+  // Said while the stand is being built: finishing goes on to Measure, and it goes with Build.
   await expect(page.getByText("Everything is right. Next, take the readings.")).toBeVisible();
+  await page.getByRole("button", { name: "Finish building" }).click();
+  await expect(page.getByText("Step 3 of 8 · Measure")).toBeVisible();
 });
 
 test("taking the thread off clears the coach's card", async ({ page }) => {

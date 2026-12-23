@@ -19,7 +19,15 @@ const step = (page: Page, name: string) =>
 const partB = (page: Page) => page.getByRole("region", { name: "Part (b), beside a model answer" });
 const sittings = (page: Page) => page.getByRole("region", { name: "Your exams" });
 
+/** Lets every colour finish changing: half way through a press's fade, no pair of colours is real. */
+const settled = (page: Page) =>
+  page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity),
+  );
 const serious = async (page: Page) => {
+  await settled(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
   return violations
     .filter((v) => v.impact === "serious" || v.impact === "critical")

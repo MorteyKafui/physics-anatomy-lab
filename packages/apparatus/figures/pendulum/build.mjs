@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import * as k from "../../kit/iso-kit.mjs";
 import * as G from "../../kit/lathe.mjs";
 import * as A from "../../kit/audit.mjs";
+import { benchWith, solidOnly } from "../bench.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const THEME = process.argv.includes("--light") ? "light" : "dark";
@@ -87,6 +88,7 @@ const H = (() => {
   return Math.ceil(Math.max(...ys) - Math.min(...ys) + 2 * CAMERA.pad);
 })();
 const P = k.fitProjection(FIT, W, H, CAMERA);
+const B = benchWith(P);
 const at = (p) => k.iso(p, P);
 const S = (paths, style) => k.solidSvg(paths, style);
 const Ln = (d, style) => k.lineSvg(d, style);
@@ -232,6 +234,7 @@ const bench = [];
         bevel: 0,
         ground: true,
         inner: Ln(k.sideSeam(plan, FLOOR + 10, P, 3), { tone: "faint" }),
+        extra: B.side(plan, FLOOR, APRON_Z, { along: "z", seed: 3 + x + y, gap: 6.5 }),
         under: shadow(k.insetPlan(plan, -5), FLOOR, 6),
       },
     );
@@ -248,12 +251,17 @@ const bench = [];
     APRON_Z,
     -TOP_H - APRON_Z,
     { tone: "lo" },
-    { bevel: 0, ground: true, extra: Dots(screws, { size: 0.45, tone: "lo" }) },
+    {
+      bevel: 0,
+      ground: true,
+      extra:
+        B.side(APRON, APRON_Z, -TOP_H, { along: "y", seed: 17, gap: 6, ends: false }) +
+        Dots(screws, { size: 0.45, tone: "lo" }),
+    },
   );
   // The worktop: hardwood, its grain along the bench, a rounded front edge.
-  const grain = [-46, -112, -170]
-    .map((x) => k.lineOnTop([x, TOP.y], [x, TOP.y + TOP.d], 0, P))
-    .join("");
+  const seams = [-46, -112, -170];
+  const planks = seams.map((x) => k.lineOnTop([x, TOP.y], [x, TOP.y + TOP.d], 0, P)).join("");
   const edge = k.sideSeam(TOP, -5, P, 3);
   slab(
     "bench",
@@ -266,8 +274,14 @@ const bench = [];
       bevel: 1,
       ground: true,
       inner: Ln(edge, { tone: "faint" }),
-      // The base's shadow on the worktop: the stand's weight, sitting on the bench.
-      extra: Ln(grain, { tone: "faint" }) + shadow(k.insetPlan(BASE, -3), 0, 5),
+      // The stand's weight, sitting on the bench: its base, its rod, and the stopwatch.
+      extra:
+        B.side(TOP, -TOP_H, 0, { along: "y", seed: 19 }) +
+        B.wood(TOP, 0, { along: "y", seams, seed: 11 }) +
+        Ln(planks, { tone: "faint" }) +
+        B.shade("base", BASE, 0, BASE_H + 5, TOP) +
+        B.shadeRound("rod", ROD[0], ROD[1], ROD_R, 0, ROD_TOP, TOP, { touch: 0 }) +
+        B.shade("watch", WATCH, 0, WATCH_H, TOP),
     },
   );
 }
@@ -679,9 +693,7 @@ R.put({
       )
       .join("L") +
     "Z";
-  const caseSvg =
-    shadow({ x: WATCH.x - 20, y: WATCH.y + 2, w: WATCH.w + 22, d: WATCH.d - 4, r: 4 }, 0, 4) +
-    S(G.prismOf(caseF, casePoly, 0, WATCH.w, P), { tone: "mid" });
+  const caseSvg = S(G.prismOf(caseF, casePoly, 0, WATCH.w, P), { tone: "mid" });
   const extra =
     Ln(onFace(bezelPoly), { tone: "lo" }) +
     S(G.prismOf(faceF, lcdPoly, 0, 0.6, P), { tone: "hi", className: "pa-lcd", flat: true }) +
@@ -821,7 +833,7 @@ const items = R.items.flatMap((item) => [
 const boxes = {};
 for (const item of R.items) {
   if (!item.svg) continue;
-  const nums = [...item.svg.matchAll(/ d="([^"]+)"/g)].flatMap((m) =>
+  const nums = [...solidOnly(item.svg).matchAll(/ d="([^"]+)"/g)].flatMap((m) =>
     m[1].match(/-?[\d.]+/g).map(Number),
   );
   const b = (boxes[item.part] ??= [Infinity, Infinity, -Infinity, -Infinity]);

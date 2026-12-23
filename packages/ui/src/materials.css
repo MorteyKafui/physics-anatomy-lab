@@ -14,6 +14,68 @@
     --anatomy-halo-opacity: 0.42;
   }
 
+  /*
+   * The bench (packages/apparatus/figures/bench.mjs): the shadow of what stands on it, dark where
+   * it touches and soft where it falls; the light a vessel of water gathers inside its shadow; the
+   * wood's grain and the sheen on it; and hairlines on brushed metal.
+   */
+  & .pa-cast {
+    fill: #1c0f06;
+    opacity: 0.36;
+    filter: blur(3px);
+  }
+  & .pa-touch {
+    fill: #150a03;
+    opacity: 0.34;
+  }
+  & .pa-gleam {
+    fill: #ffe9c4;
+    opacity: 0.5;
+    filter: blur(1.6px);
+  }
+  & .pa-sheen {
+    fill: #ffe2b8;
+    opacity: 0.036;
+  }
+  & .pa-grain {
+    fill: none;
+    stroke: #5b3417;
+    stroke-width: 0.45;
+    opacity: 0.42;
+    &[data-grain="broad"] {
+      stroke-width: 1.15;
+      opacity: 0.26;
+    }
+    &[data-grain="side"] {
+      stroke: #2c1607;
+      stroke-width: 0.5;
+      opacity: 0.4;
+    }
+    &[data-grain="light"] {
+      stroke: #f0c896;
+      stroke-width: 0.8;
+      opacity: 0.34;
+    }
+  }
+  & .pa-polish {
+    fill: #fff;
+    opacity: 0.2;
+    &[data-polish="dark"] {
+      fill: #1d2530;
+      opacity: 0.1;
+    }
+  }
+  & .pa-brush {
+    fill: none;
+    stroke: #14181d;
+    stroke-width: 0.3;
+    opacity: 0.22;
+    &[data-brush="light"] {
+      stroke: #fff;
+      opacity: 0.4;
+    }
+  }
+
   /* Blue-grey cast iron, hammer-finish paint: retort-stand bases, bench clamps. */
   & [data-material="cast-iron"] {
     --anatomy-paper: #3f4a55;

@@ -303,7 +303,7 @@ for (const l of LOADERS) {
         c.getContext("2d")!.drawImage(img, 0, 0);
         return c.toDataURL("image/webp", quality as number).split(",")[1]!;
       },
-      [png, "frames" in l && name === "move" ? 0.6 : 0.8] as const,
+      [png, name === "back" || ("frames" in l && name === "move") ? 0.6 : 0.8] as const,
     );
     const bytes = Buffer.from(webp, "base64");
     total += bytes.length;
