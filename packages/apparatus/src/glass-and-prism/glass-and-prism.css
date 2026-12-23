@@ -1,0 +1,188 @@
+/* Glass block and prism, live in the app (live.tsx, inside.tsx). Real colours come from packages/ui
+   materials.css; what is here is the figure's own: its glass, its ray box, its light. */
+.gp-stage {
+  position: relative;
+  outline: none;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gp-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.gp-dark {
+  fill: #14161c;
+}
+.gp-print,
+.gp-normal {
+  fill: none;
+  stroke: #6d7483;
+  stroke-width: 0.7;
+}
+.gp-print[data-bold] {
+  stroke: #aab1c0;
+  stroke-width: 1.1;
+}
+.gp-normal {
+  stroke: #aab1c0;
+  stroke-dasharray: 5 4;
+}
+.gp-number {
+  fill: #aab1c0;
+  font: 500 9px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+/* Colours of light add up: where they lie together they are white. */
+[data-draw="light"],
+.gp-in-rays {
+  isolation: isolate;
+}
+.gp-ray,
+.gp-in-ray {
+  fill: none;
+  mix-blend-mode: plus-lighter;
+}
+.gp-ray {
+  stroke-width: 2.4;
+}
+.gp-box {
+  fill: color-mix(in srgb, #54585f calc(var(--gp-lit) * 100%), #0e0f11);
+  stroke: #08090a;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+.gp-slots {
+  fill: none;
+  stroke: #101113;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.gp-slit {
+  fill: none;
+  stroke: #fff6d8;
+  stroke-width: 1.6;
+}
+.gp-lead {
+  fill: none;
+  stroke: #b3261e;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+[data-draw="block"],
+.gp-in-glass {
+  --gp-hue: #a9dcea;
+}
+[data-draw="block"][data-material="flint"],
+.gp-in-glass[data-material="flint"] {
+  --gp-hue: #d8d29a;
+}
+[data-draw="block"][data-material="acrylic"],
+.gp-in-glass[data-material="acrylic"] {
+  --gp-hue: #dfe6f2;
+}
+[data-draw="block"][data-material="water"],
+.gp-in-glass[data-material="water"] {
+  --gp-hue: #74b8e8;
+}
+.gp-glass {
+  fill: color-mix(in srgb, var(--gp-hue) calc(12% + var(--gp-lit, 0.5) * 16%), transparent);
+  stroke: color-mix(in srgb, var(--gp-hue) 45%, transparent);
+  stroke-width: 0.6;
+}
+.gp-glass[data-near] {
+  fill: color-mix(in srgb, var(--gp-hue) calc(18% + var(--gp-lit, 0.5) * 26%), transparent);
+}
+.gp-glass[data-top] {
+  fill: color-mix(in srgb, var(--gp-hue) 16%, transparent);
+  stroke: color-mix(in srgb, var(--gp-hue) 85%, white);
+  stroke-width: 1.1;
+}
+.gp-edge {
+  fill: none;
+  stroke: color-mix(in srgb, var(--gp-hue) 80%, white);
+  stroke-width: 1;
+}
+.gp-svg[data-pick] .gp-part:not([data-picked]) {
+  opacity: 0.35;
+}
+.gp-letter-box {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.6;
+}
+.gp-letter {
+  fill: var(--anatomy-hi);
+  font: 600 8.5px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+
+/* ---------- from straight above (inside.tsx) ---------- */
+.gp-in {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gp-in svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gp-in text {
+  font-family: var(--pa-font-sans);
+  font-size: 12.5px;
+  fill: var(--pa-text-soft);
+}
+.gp-in .gp-in-title {
+  font-size: 14px;
+  font-weight: 500;
+  fill: var(--pa-text);
+}
+.gp-in .gp-in-angle {
+  font: 500 14px var(--pa-font-mono);
+  fill: var(--pa-text);
+  paint-order: stroke;
+  stroke: var(--sim-bg, #111113);
+  stroke-width: 4px;
+}
+.gp-in-normal {
+  fill: none;
+  stroke: var(--pa-text-soft);
+  stroke-dasharray: 6 5;
+  opacity: 0.6;
+}
+.gp-in-glass {
+  fill: color-mix(in srgb, var(--gp-hue) 16%, transparent);
+  stroke: color-mix(in srgb, var(--gp-hue) 75%, white);
+  stroke-width: 1.4;
+}
+.gp-in-ray {
+  stroke-width: 2.6;
+  animation: gp-go 1s linear infinite;
+}
+.gp-in[data-paused] .gp-in-ray {
+  animation-play-state: paused;
+}
+.gp-in[data-still] .gp-in-ray {
+  animation: none;
+}
+@keyframes gp-go {
+  from {
+    stroke-dashoffset: var(--gp-wave);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.gp-arc {
+  fill: none;
+  stroke: var(--pa-text);
+  stroke-width: 1.4;
+}

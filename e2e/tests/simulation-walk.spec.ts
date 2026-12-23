@@ -69,6 +69,15 @@ const SIMS = [
     key: "Breaks below",
   },
   {
+    id: "glass-and-prism",
+    slider: /Colour of the light/,
+    start: "holds",
+    to: "410",
+    then: "breaks",
+    fresh: "The index depends on the colour",
+    key: "Breaks below",
+  },
+  {
     id: "mass-on-a-spring",
     slider: /How heavy the spring is/,
     start: "holds",

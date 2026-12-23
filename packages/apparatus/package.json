@@ -26,6 +26,8 @@
     "./lamps.css": "./src/lamps/lamps.css",
     "./gas-syringe": "./src/gas-syringe/index.ts",
     "./gas-syringe.css": "./src/gas-syringe/gas-syringe.css",
+    "./glass-and-prism": "./src/glass-and-prism/index.ts",
+    "./glass-and-prism.css": "./src/glass-and-prism/glass-and-prism.css",
     "./exam-desk": "./src/exam-desk/index.ts",
     "./exam-desk.css": "./src/exam-desk/exam-desk.css",
     "./figure.css": "./src/figure.css",
