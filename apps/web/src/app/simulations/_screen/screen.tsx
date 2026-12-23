@@ -275,7 +275,13 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
   const [clock] = useState(() => new RunClock());
   const [mode, setMode] = useState<RunMode>("held");
   useEffect(() => clock.hear(() => setMode(clock.mode)), [clock]);
-  useEffect(() => clock.hold(), [clock, state]);
+  // Only a real change: reading the address as the page opens gives the same set-up again, and must
+  // not take hold of what a quick visitor has already let go.
+  const ran = useRef(state);
+  useEffect(() => {
+    if (!sim.same(ran.current, state)) clock.hold();
+    ran.current = state;
+  }, [clock, sim, state]);
   const gone = useRef<HTMLSpanElement>(null);
   useEffect(
     () =>

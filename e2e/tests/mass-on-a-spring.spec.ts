@@ -65,6 +65,27 @@ test("changing anything takes hold of it again", async ({ page }) => {
   expect(await time(page)).toBe(0);
 });
 
+for (const link of ["", "?m=100&k=25&a=3.0&at=earth"])
+  test(`let go the moment the page appears${link && ", from a link"}, it goes`, async ({
+    page,
+  }) => {
+    // Opening the page held the load again just after, so a quick press was lost.
+    await page.addInitScript(() => {
+      const seen = new MutationObserver(() => {
+        if (!document.querySelector(".ms-wire")) return;
+        const press = [...document.querySelectorAll("button")].find(
+          (b) => b.textContent === "Let go" && b.offsetParent,
+        );
+        if (!press) return;
+        seen.disconnect();
+        press.click();
+      });
+      seen.observe(document, { childList: true, subtree: true });
+    });
+    await openSim(page, ID, link);
+    await expect.poll(() => time(page)).toBeGreaterThan(0.1);
+  });
+
 test("slower time runs slower, and the paper moves on when the pen reaches its edge", async ({
   page,
 }) => {
