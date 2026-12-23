@@ -1,28 +1,7 @@
 "use client";
 
-import {
-  fitLine,
-  tableUncertainties,
-  fillDerived,
-  parseTable,
-  pointsFor,
-  runRules,
-  toTableView,
-  type Finding,
-  type Skill,
-} from "@pa/analysis";
-import {
-  answersProjection,
-  coach,
-  coachIsOn,
-  helpLevelFor,
-  replay,
-  STEPS,
-  writeAnswer,
-  type Advice,
-  type HelpLevel,
-  type Step,
-} from "@pa/engine";
+import { runRules, type Finding, type Skill } from "@pa/analysis";
+import { coachIsOn, replay, STEPS } from "@pa/engine";
 import {
   asPinsReading,
   clearPinAt,
@@ -56,42 +35,32 @@ import {
 } from "@pa/experiments";
 import { liveReadings } from "@pa/experiments/live-tiles";
 import { PINS_LIVE } from "@pa/experiments/live-tiles-pins";
-import { hasMessage, t, type MessageKey } from "@pa/i18n";
+import { t, type MessageKey } from "@pa/i18n";
 // The lens copy, the two-pin lab's with it, is kept apart from the shared messages.
 import "@pa/i18n/converging-lens";
-import { createRng, METRE_RULE } from "@pa/instruments";
+import { createRng } from "@pa/instruments";
 import { LogoLoader } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
-import { TriangleAlertIcon } from "@pa/ui/icons";
-import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo } from "react";
 
-import { benchSound } from "../bench-sounds";
-import { LabelsButton } from "../bench-tools";
 import { Stage } from "../stage";
-import { countTries, offersFix } from "../coach-tries";
+import { useGraph } from "../graph-sheet";
 import {
-  graphColumnsFor,
-  graphHelp,
-  graphReady,
-  graphView,
-  paperIsWide,
-  headingFor,
-  useGraph,
-} from "../graph-sheet";
-import {
-  AnswerLine,
-  Calculator,
-  GraphPanel,
-  lazyPanel,
-  QuoteLine,
-  TableBuilder,
-} from "../lazy-panels";
+  Explanation,
+  GuideTitle,
+  KeepsPlace,
+  NextNote,
+  OpenDesk,
+  ReadingsSoFar,
+  ReportGuide,
+  ShelfGuide,
+  Tips,
+} from "../guide-parts";
+import { labWork, LineUncertainty, WorkDesk, WorkGuide } from "../lab-work";
+import { lazyPanel } from "../lazy-panels";
 import { LabFrame, spokenStepFor } from "../lab-frame";
-import { aboutLabsDrawing, lessonStep } from "../lesson-progress";
-import { nextStepOf } from "../lab-steps";
-import { GuideSlot } from "../guide-slot";
-import { CheckItem, DESK, ON_STAGE } from "../parts";
+import { cm, HolderControl, MM, OffAxisControl } from "../lens/controls";
+import { CheckItem } from "../parts";
 import {
   LENS_APPARATUS,
   lensShelfState,
@@ -99,15 +68,8 @@ import {
   partName,
   SHELF_EVENT,
 } from "../lens/shelf-state";
-import { flagsFor, hasEntries, useTable, workOut } from "../table-builder";
-import { showUncertainty } from "../uncertainty-format";
+import { levelsOf, useLab } from "../use-lab";
 import { useMarkingRules } from "../use-marking-rules";
-import { useLabSnapshots } from "../use-lab-snapshots";
-import { useAttempt } from "../use-attempt";
-import { useAudio } from "../use-audio";
-import { useDeviceFlag } from "../drills/use-device-flag";
-import { useUncertainties } from "../use-uncertainties";
-import { msgOrKey as msg } from "../message";
 import { introductionOf } from "../introduction/use-introduction";
 
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
@@ -127,10 +89,6 @@ const EyeViews = lazyPanel(() => import("../lens/bench").then((m) => m.PinsEyeVi
 const Shelf = lazyPanel(() => import("../lens/shelf").then((m) => m.LensShelf));
 // The scale-reading drill, before the first reading only.
 const Drill = lazyPanel(() => import("../lens/drill").then((m) => m.LensScaleDrill));
-const PreciseControl = lazyPanel(
-  () => import("../precise-control").then((m) => m.PreciseControl),
-  false,
-);
 
 const E = lensPins;
 const P = "experiments.converging-lens-pins";
@@ -138,21 +96,8 @@ const L = "experiments.lens";
 const METHOD = "pins";
 const APPARATUS = LENS_APPARATUS[METHOD];
 const LETTERS = lettersFor(METHOD);
-const stepName = (s: Step) => t(`lab.steps.${s}` as MessageKey);
-const cm = (m: number) => (m * 100).toFixed(1);
 /** The first reading's object distance, m, as the question sets it. */
 const FIRST_X = E.objectDistances[0];
-const MM = 0.001;
-/** The step button that brings a value toward a target: the large step while it is that far off. */
-const toward = (from: number, to: number | undefined, fine: number, coarse: number) => {
-  if (to === undefined) return undefined;
-  const d = to - from;
-  if (Math.abs(d) < fine / 2) return undefined;
-  return Math.sign(d) * (Math.abs(d) >= coarse - fine / 2 ? coarse : fine);
-};
-/** Brings an element that has just appeared into view (one function, so React calls it on mount only). */
-const reveal = (el: HTMLElement | null) =>
-  el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 
 /** A live mistake on the bench, raised the moment it is made. */
 type LiveRule = "pins-parallax-left" | "pins-eye-off-axis" | "pins-tips-off-axis" | "pins-no-image";
@@ -184,57 +129,19 @@ const live = (rule: LiveRule, params: Record<string, string | number>): Finding 
  * Exam mode runs the same lab with the coach off, against the clock.
  */
 export function ConvergingLensPinsScreen() {
-  const handle = useAttempt(E.id);
-  // Snapshots: the camera and C, and one for the notebook as each step is first finished.
-  const snaps = useLabSnapshots(handle, PINS_PLOT);
+  const lab = useLab(E.id, PINS_PLOT, Object.keys(LIVE_KEY));
+  const { handle, setRefusal, show, setStatus, consult, hush, finishChecked } = lab;
+  const plot = useGraph(handle);
   // The table and graph marking rules, loaded from Build on.
   const { rules, waiting } = useMarkingRules(handle?.state.step);
-  const [uncertain, setUncertain] = useUncertainties();
-  const audio = useAudio();
-  const [refusal, setRefusal] = useState<string>();
-  const [advice, setAdvice] = useState<Advice[]>([]);
-  const [checked, setChecked] = useState<string>();
-  const [labels, setLabels] = useState(false);
-  const [tries, setTries] = useState<Record<string, number>>({});
-  const [show, setShow] = useState(false);
-  const [status, setStatus] = useState<string>();
-  // Done or skipped once on this device, the drill is not offered again (as in the pendulum).
-  const [drillDone, markDrillDone] = useDeviceFlag(`drill:lab:${E.id}`);
 
   const bench = useMemo(
     () => (handle ? replay(pinsBenchProjection, handle.attempt, handle.events) : undefined),
     [handle],
   );
-  const results = useTable(handle);
-  const plot = useGraph(handle);
-  const answers = useMemo(
-    () => (handle ? replay(answersProjection, handle.attempt, handle.events) : {}),
-    [handle],
-  );
   // The view through the lens takes a few milliseconds: worked out only when the bench changes.
   const view = useMemo(() => (bench ? pinsView(bench.world, bench) : undefined), [bench]);
   const eyeViews = useMemo(() => (bench ? pinsEyeView(bench.world, bench) : undefined), [bench]);
-  const tools = useMemo(
-    () => <LabelsButton on={labels} onToggle={() => setLabels((v) => !v)} />,
-    [labels],
-  );
-  const consult = useCallback(
-    async (findings: Finding[]) => {
-      if (!handle) return;
-      const out = coach(handle.state, findings, "live", { liveFloor: "hint" });
-      await handle.record(out.events);
-      if (out.advice.length) {
-        setAdvice(out.advice);
-        setTries((now) =>
-          countTries(
-            now,
-            out.advice.map((a) => a.finding.rule),
-          ),
-        );
-      }
-    },
-    [handle],
-  );
 
   if (!handle || !bench || !view || waiting) {
     return <LogoLoader of={E.id} fullScreen label={t("lab.loading")} />;
@@ -242,52 +149,15 @@ export function ConvergingLensPinsScreen() {
 
   const state = handle.state;
   const stepIndex = STEPS.indexOf(state.step);
-  const next = nextStepOf(handle.attempt.mode, state.step);
   const coachOn = coachIsOn(state);
 
-  const act = async (command: PinsBenchCommand) => {
-    const d = decidePinsBench(bench, command);
-    if (!d.ok) {
-      setRefusal(t(`${P}.refused.${d.reason}` as MessageKey));
-      return false;
-    }
-    setRefusal(undefined);
-    audio.sound(benchSound("converging-lens-pins", command));
-    await handle.record(d.events);
-    return true;
-  };
-  const actAll = async (commands: PinsBenchCommand[]) => {
-    const { events } = decidePinsSequence(bench, commands);
-    setRefusal(undefined);
-    if (events.length) audio.sound("slide");
-    if (events.length) await handle.record(events);
-  };
-  const finishStep = async (open: readonly Finding[] = [], labs: readonly Finding[] = []) => {
-    const snapshotThisStep = snaps.finishing();
-    // What the lesson details tick from: the step, and any mistake still open as it is finished.
-    await handle.dispatch({ type: "complete-step" }, [lessonStep(handle.state.step, open, labs)]);
-    if (next) await handle.dispatch({ type: "go-to-step", step: next });
-    setAdvice([]);
-    setRefusal(undefined);
-    setShow(false);
-    await snapshotThisStep();
-  };
-  /** Finish a step, first letting the coach act once on what the step's checks found. */
-  const finishChecked = async (
-    findings: readonly Finding[],
-    signature: string,
-    labs: readonly Finding[] = [],
-  ) => {
-    const real = findings.filter((f) => f.severity !== "good");
-    if (real.length && checked !== signature) {
-      setChecked(signature);
-      const out = coach(handle.state, real, "step-exit");
-      await handle.record(out.events);
-      setAdvice(out.advice);
-      if (out.advice.length) return;
-    }
-    await finishStep(real, labs);
-  };
+  const act = (command: PinsBenchCommand) =>
+    lab.act(command, decidePinsBench(bench, command), (reason) =>
+      t(`${P}.refused.${reason}` as MessageKey),
+    );
+  /** Several actions as one (the coach's fixes, reset): each decided after the ones before it. */
+  const actAll = (commands: PinsBenchCommand[]) =>
+    lab.actAll(decidePinsSequence(bench, commands).events, "slide");
 
   const building = state.step === "build";
   const measuring = state.step === "measure";
@@ -299,13 +169,7 @@ export function ConvergingLensPinsScreen() {
   const readings = state.readings
     .map(asPinsReading)
     .filter((r): r is PinsReading => r !== undefined);
-  // The scale-reading drill comes before the first reading, unless done or skipped already, or
-  // in an exam.
-  const showDrill =
-    state.mode !== "exam" &&
-    readings.length === 0 &&
-    drillDone === false &&
-    !handle.events.some((e) => e.kind === "converging-lens-pins.drill");
+  const showDrill = lab.drillDue(readings);
   const procedure = runRules(PINS_PROCEDURE_RULES, { readings });
   // The tips' check on the bench as it stands, as a reading of it would judge it.
   const tipFinding =
@@ -331,172 +195,29 @@ export function ConvergingLensPinsScreen() {
         )
       : [];
 
-  // Help levels, as in the other labs (master plan, "Assist levels").
-  const levelFor = (skill: Skill): HelpLevel =>
-    coachOn ? helpLevelFor(state, skill) : "on-my-own";
-  const tableAssist = levelFor("tabulation") === "auto";
-  const tableMarks = levelFor("tabulation") !== "on-my-own";
-  const graphAssist = levelFor("graph") === "auto";
-  const graphMarks = levelFor("graph") !== "on-my-own";
-  const analysisAssist = levelFor("analysis") === "auto";
-  const analysisMarks = levelFor("analysis") !== "on-my-own";
-  const apparatusAuto = levelFor("apparatus") === "auto";
-  const measureAuto = levelFor("measurement") === "auto";
+  const levels = levelsOf(state);
+  const { apparatusAuto, measureAuto } = levels;
   const readingText = (r: PinsReading) =>
     t(`${P}.measure.reading`, { x: r.x.toFixed(1), y: r.y.toFixed(1) });
 
-  // The table (step 6): x and y as read, xy and (x + y) worked out.
-  const table = results.table;
-  const shownTable = tableAssist ? fillDerived(table) : table;
-  const tableFindings = table.layout
-    ? [
-        ...runRules(rules?.TABLE_RULES ?? [], {
-          table: parseTable(toTableView(shownTable)),
-          plot: PINS_PLOT,
-          // The range the student chooses is x's, which the question sets; y follows from it.
-          spread: "x",
-        }),
-        ...(rules?.formulaUnitFindings(table) ?? []),
-      ]
-    : [];
-  const tableFlags = flagsFor(
-    tableMarks
-      ? tableFindings.filter((f) => f.severity !== "good")
-      : advice.map((a) => a.finding).filter((f) => f.skill === "tabulation"),
-  );
-  const fillReadings = () => {
-    const current = results.now();
-    const newRowId = () => `row-${globalThis.crypto.randomUUID().slice(0, 8)}`;
-    const cells = pinsReadingsIntoTable(current, readings, newRowId);
-    const newRows = [...new Set(cells.map((c) => c.row))].filter(
-      (id) => !current.rows.some((r) => r.id === id),
-    );
-    void results.run([
-      ...newRows.map((id) => ({ type: "add-row" as const, id })),
-      ...cells.map((c) => ({ type: "set-cell" as const, ...c })),
-    ]);
-  };
-  const keepWorkedCells = () =>
-    results.run(
-      shownTable.rows.flatMap((row) => {
-        const typed = table.rows.find((r) => r.id === row.id)?.cells ?? {};
-        return table.columns
-          .filter((c) => c.role === "mean" || c.role === "derived")
-          .filter((c) => (row.cells[c.id] ?? "") !== (typed[c.id] ?? ""))
-          .map((c) => ({
-            type: "set-cell" as const,
-            row: row.id,
-            column: c.id,
-            value: row.cells[c.id] ?? "",
-          }));
-      }),
-    );
-
-  // The graph (step 7): xy against (x + y) by default, or any two columns the student picks.
-  const numericColumns = table.columns.filter((c) => c.role !== "notes");
-  const graphColumns = graphColumnsFor(plot.graph, table.columns, PINS_PLOT);
-  const columnFor = (id: string) => table.columns.find((c) => c.id === id);
-  const symbols = {
-    x: columnFor(graphColumns.x)?.symbol ?? graphColumns.x,
-    y: columnFor(graphColumns.y)?.symbol ?? graphColumns.y,
-  };
-  const graphData = pointsFor(shownTable, graphColumns.x, graphColumns.y);
-  const graphShown = graphView(
-    plot.graph,
-    graphData,
-    graphColumns,
-    graphHelp(state),
-    false,
-    paperIsWide(),
-  );
-  const rightGraph = plotsXyAgainstXPlusY(graphColumns);
-  const graphFindings =
-    graphData.length >= 2
-      ? runRules(rules?.GRAPH_RULES ?? [], {
-          sheet: graphShown.sheet,
-          symbols,
-          data: graphData,
-          plotted: graphShown.plotted,
-          line: graphShown.line,
-          triangle: graphShown.triangle,
-        })
-      : [];
-  const pinsGraphFindings = runRules(PINS_GRAPH_RULES, { columns: graphColumns, symbols });
-  const graphPart = (rule: string) =>
-    rule === "graph-scale-small" || rule === "graph-off-sheet"
-      ? "scale"
-      : rule.startsWith("graph-line")
-        ? "line"
-        : rule.startsWith("graph-triangle")
-          ? "triangle"
-          : "points";
-  const partFindings = { scale: [], points: [], line: [], triangle: [] } as Record<
-    "scale" | "points" | "line" | "triangle",
-    Finding[]
-  >;
-  for (const f of graphFindings) partFindings[graphPart(f.rule)].push(f);
-  const graphFlagged = new Set(
-    (graphMarks ? graphFindings : advice.map((a) => a.finding).filter((f) => f.skill === "graph"))
-      .filter((f) => f.rule === "graph-misplotted" || f.rule === "graph-off-sheet")
-      .flatMap((f) => f.rows ?? []),
-  );
-
-  // The analysis (step 8): the slope from the triangle, and f, which is the slope.
-  const graphUnits = {
-    x: columnFor(graphColumns.x)?.unit ?? "",
-    y: columnFor(graphColumns.y)?.unit ?? "",
-  };
+  // The table: x and y as read, xy and (x + y) worked out. The graph: xy against (x + y). The
+  // analysis: the slope from the triangle, and f, which is the slope.
+  const work = labWork(lab, handle, plot, rules, levels, {
+    plot: PINS_PLOT,
+    // The range the student chooses is x's, which the question sets; y follows from it.
+    spread: "x",
+    fill: (table, newRowId) => pinsReadingsIntoTable(table, readings, newRowId),
+    readAt: false,
+    graphRules: PINS_GRAPH_RULES,
+    expected: (view, columns, units) => pinsExpected(view.triangle, columns, units, lab.answers),
+    analysisRules: PINS_ANALYSIS_RULES,
+  });
+  const { units, answerLine, fit } = work;
+  const rightGraph = plotsXyAgainstXPlusY(work.columns);
   // xy over (x + y): cm² over cm is cm.
-  const slopeUnit = graphUnits.x || "cm";
+  const slopeUnit = units.x || "cm";
+  const slope = work.view.triangle && slopeOf(work.view.triangle, units);
 
-  // The uncertainty layer (docs/content/uncertainty-brief.md): each cell's uncertainty, error bars
-  // on the graph, and the result from the least-squares line with its uncertainty.
-  const uncertainties = uncertain ? tableUncertainties(fillDerived(table)) : undefined;
-  const bars = uncertainties
-    ? new Map(
-        [...uncertainties].map(([row, u]) => [
-          row,
-          { dx: u[graphColumns.x] ?? 0, dy: u[graphColumns.y] ?? 0 },
-        ]),
-      )
-    : undefined;
-  const fit =
-    uncertain && rightGraph && graphData.length >= 3 && new Set(graphData.map((p) => p.x)).size >= 2
-      ? fitLine(graphData)
-      : undefined;
-  // f is the slope itself: its uncertainty is the slope's.
-  const lineUncertainty =
-    fit && fit.slope > 0
-      ? {
-          slope: fit.slopeError,
-          f: { worked: fit.slopeError, percent: (100 * fit.slopeError) / fit.slope },
-        }
-      : undefined;
-  const expected = pinsExpected(graphShown.triangle, graphColumns, graphUnits, answers);
-  const analysisFindings = runRules(PINS_ANALYSIS_RULES, { answers, expected });
-  const slope = graphShown.triangle && slopeOf(graphShown.triangle, graphUnits);
-  const analysisFlags = (id: string) =>
-    analysisMarks ? analysisFindings.filter((f) => f.column === id) : [];
-  const write = (id: string) => (a: { value: string; unit: string }) => {
-    const e = writeAnswer(answers, id, a);
-    if (e) void handle.record([e]);
-  };
-
-  const finishPanelStep = async () => {
-    if (state.step === "tabulate") {
-      // At Auto the worked-out cells were filled in for the student; finishing writes them in.
-      if (tableAssist) await keepWorkedCells();
-      await finishChecked(tableFindings, `table:${JSON.stringify(shownTable)}`);
-    } else if (state.step === "plot") {
-      await finishChecked(
-        [...pinsGraphFindings, ...graphFindings],
-        `graph:${JSON.stringify(plot.graph)}`,
-        aboutLabsDrawing(graphFindings, graphShown.drawn),
-      );
-    } else {
-      await finishChecked(analysisFindings, `analysis:${JSON.stringify(answers)}`);
-    }
-  };
   const panel = state.step === "tabulate" || state.step === "plot" || state.step === "analyse";
 
   // The shelf comes first at Build: the parts the student picked are the ones on the bench.
@@ -571,19 +292,13 @@ export function ConvergingLensPinsScreen() {
       return;
     }
     setRefusal(undefined);
-    setAdvice([]);
-    setShow(false);
-    await handle.dispatch({
-      type: "record-reading",
-      id: `reading-${globalThis.crypto.randomUUID().slice(0, 8)}`,
-      data,
-    });
+    hush();
+    await lab.recordReading(data);
   };
 
   /** "Fix it for me": the coach does the move the student is stuck on. */
   const fix = async (rule: string) => {
-    setShow(false);
-    setAdvice([]);
+    hush();
     if (rule === "pins-eye-off-axis") {
       await act({ type: "set-eye", to: 0 });
       setStatus(t(`${P}.coach.fixed.eye`));
@@ -605,36 +320,6 @@ export function ConvergingLensPinsScreen() {
         : t(`${P}.coach.fixed.find`, { to: cm(guide.pinTo ?? bench.pin) }),
     );
   };
-
-  // A finding about a row says which one, by its number in the table as the student sees it.
-  const rowOf = (f: { rows?: readonly string[] }) => {
-    const i = results.table.rows.findIndex((r) => r.id === f.rows?.[0]);
-    return i >= 0 ? i + 1 : "";
-  };
-  const findingCard = (
-    f: { key: string; params?: Record<string, string | number>; rows?: readonly string[] },
-    demonstrate = true,
-  ) => (
-    <div
-      key={f.key}
-      role="status"
-      className="flex flex-col gap-2.5 border border-warn bg-warn-wash p-3.5"
-    >
-      <span className="flex items-center gap-2 font-semibold text-warn">
-        <TriangleAlertIcon className="size-4" aria-hidden />
-        {msg(`${f.key}.title`, { ...f.params, row: rowOf(f) })}
-      </span>
-      <span className="text-soft">{msg(`${f.key}.detail`, { ...f.params, row: rowOf(f) })}</span>
-      {demonstrate && hasMessage(`${f.key}.demonstrate`) && (
-        <span className="text-muted-foreground">{msg(`${f.key}.demonstrate`)}</span>
-      )}
-    </div>
-  );
-  const liveRules = Object.keys(LIVE_KEY);
-  const benchAdvice = advice.filter((a) => liveRules.includes(a.finding.rule));
-  const adviceCards = advice
-    .filter((a) => !liveRules.includes(a.finding.rule))
-    .map((a) => findingCard(a.finding, a.level === "demonstrate"));
 
   const clear = view.kind === "image" && view.clear && view.tipGap <= E.tipTolerance;
   const description = t(`${P}.bench`, {
@@ -664,227 +349,102 @@ export function ConvergingLensPinsScreen() {
     tips: { "pin-object": bench.objectTip, "pin-search": bench.pinTip },
     ...(cueHolder && (apparatusAuto || measureAuto) ? { marks: [cueHolder] } : {}),
     target,
-    ...(labels ? { letters: LETTERS } : {}),
+    ...(lab.labels ? { letters: LETTERS } : {}),
     label: description,
   };
 
   const playback = {
-    tools,
-    onReset: () =>
-      void (async () => {
-        setAdvice([]);
-        setShow(false);
-        await actAll([
-          { type: "move", part: "pin", to: PINS_BENCH_START.pin },
-          { type: "move", part: "lens", to: PINS_BENCH_START.lens },
-        ]);
-      })(),
+    tools: lab.tools,
+    onReset: () => {
+      hush();
+      void actAll([
+        { type: "move", part: "pin", to: PINS_BENCH_START.pin },
+        { type: "move", part: "lens", to: PINS_BENCH_START.lens },
+      ]);
+    },
   };
 
   const lensControl = (
-    <div {...lit(cueHolder === "lens")} data-control="lens">
-      <PreciseControl
-        label={t(`${L}.control.lens`)}
-        value={Number(cm(bench.lens))}
-        unit="cm"
-        min={1}
-        max={99}
-        leastCount={METRE_RULE.resolution}
-        fine={METRE_RULE.resolution}
-        coarse={1}
-        cue={
-          apparatusAuto && building && buildNext === "lens"
-            ? toward(Number(cm(bench.lens)), Number(cm(firstLensTo)), 0.1, 1)
-            : undefined
-        }
-        onChange={(v) => void act({ type: "move", part: "lens", to: v / 100 })}
-      />
-    </div>
+    <HolderControl
+      part="lens"
+      at={bench.lens}
+      cueTo={apparatusAuto && building && buildNext === "lens" ? firstLensTo : undefined}
+      lit={lit(cueHolder === "lens")}
+      onMove={(to) => void act({ type: "move", part: "lens", to })}
+    />
   );
   const tipControl = (pin: "object" | "search") => (
     <div data-control={`tip-${pin}`} {...lit(building && pin === "object" && buildNext === "tip")}>
-      <PreciseControl
+      <OffAxisControl
         label={t(`${P}.build.tipControl.${pin}`)}
-        value={Math.round((pin === "object" ? bench.objectTip : bench.pinTip) / MM)}
-        unit="mm"
-        min={-E.reach / MM}
-        max={E.reach / MM}
-        leastCount={1}
-        fine={1}
-        coarse={5}
-        cue={
-          apparatusAuto && building && pin === "object" && buildNext === "tip"
-            ? toward(Math.round(bench.objectTip / MM), 0, 1, 5)
-            : undefined
-        }
-        onChange={(v) => void act({ type: "set-tip", pin, to: Number((v * MM).toFixed(4)) })}
+        at={pin === "object" ? bench.objectTip : bench.pinTip}
+        reach={E.reach}
+        cue={apparatusAuto && building && pin === "object" && buildNext === "tip"}
+        onMove={(to) => void act({ type: "set-tip", pin, to })}
       />
     </div>
   );
 
   const main = panel ? (
-    <section
-      data-tour={state.step === "tabulate" ? "table" : state.step === "plot" ? "graph" : "analyse"}
-      className={state.step === "analyse" ? DESK : ON_STAGE}
+    <WorkDesk
+      lab={lab}
+      work={work}
+      spec={{
+        standard: PINS_STANDARD_TABLE,
+        templates: PINS_TEMPLATES,
+        defaultTemplate: "single",
+        instruments: PINS_INSTRUMENTS,
+        defaultKind: "length",
+        rowsNeeded: Math.max(PINS_ROWS, new Set(readings.map((r) => r.x)).size),
+        readingsSummary: readings.length ? readings.map(readingText).join(" · ") : undefined,
+      }}
+      notReady={slope ? undefined : t("lab.analyse.needTriangle")}
     >
-      {state.step === "tabulate" && (
-        <TableBuilder
-          table={table}
-          shown={shownTable}
-          assist={tableAssist}
-          marks={tableMarks}
-          flags={tableFlags}
-          spec={{
-            standard: PINS_STANDARD_TABLE,
-            templates: PINS_TEMPLATES,
-            defaultTemplate: "single",
-            instruments: PINS_INSTRUMENTS,
-            defaultKind: "length",
-            rowsNeeded: Math.max(PINS_ROWS, new Set(readings.map((r) => r.x)).size),
-            readingsSummary: readings.length ? readings.map(readingText).join(" · ") : undefined,
-          }}
-          onRun={results.run}
-          onFillReadings={coachIsOn(state) ? fillReadings : undefined}
-          onWorkOut={workOut(handle)}
-          onCommit={() => undefined}
-          uncertainties={uncertainties}
-          below={
-            advice.length > 0 ? (
-              <div className="flex flex-col gap-3 px-3 pb-3">{adviceCards}</div>
-            ) : null
-          }
-        />
+      {slope &&
+        answerLine(
+          "slope",
+          slopeUnit,
+          t(`${P}.analyse.slopeLead`, {
+            rise: slope.rise.toFixed(1),
+            run: slope.run.toFixed(1),
+            yu: units.y,
+            xu: units.x,
+          }),
+        )}
+      {rightGraph ? (
+        <>
+          {answerLine("f", slopeUnit, t(`${P}.analyse.fLead`))}
+          {/* f is the slope itself: its uncertainty is the slope's. */}
+          {fit && fit.slope > 0 && (
+            <LineUncertainty
+              slope={fit.slopeError}
+              quotes={[
+                {
+                  symbol: "f",
+                  unit: slopeUnit,
+                  worked: fit.slopeError,
+                  percent: (100 * fit.slopeError) / fit.slope,
+                },
+              ]}
+            />
+          )}
+        </>
+      ) : (
+        <p className="font-sans text-sm text-soft">{t(`${P}.analyse.otherGraph`, work.symbols)}</p>
       )}
-      {state.step === "plot" && (
-        <GraphPanel
-          state={plot.graph}
-          view={graphShown}
-          data={graphData}
-          headings={{
-            x: headingFor(table.columns, graphColumns.x),
-            y: headingFor(table.columns, graphColumns.y),
-          }}
-          numericColumns={numericColumns}
-          flaggedRows={graphFlagged}
-          partFindings={partFindings}
-          assist={graphAssist}
-          showChecks={graphMarks && !graphAssist}
-          canAsk={coachIsOn(state)}
-          onRun={plot.run}
-          latest={plot.now}
-          bars={bars}
-          below={
-            advice.length > 0 || (graphMarks && pinsGraphFindings.length > 0) ? (
-              <div className="flex flex-col gap-3">
-                {advice.length > 0 ? adviceCards : pinsGraphFindings.map((f) => findingCard(f))}
-              </div>
-            ) : null
-          }
-        />
-      )}
-      {state.step === "analyse" && (
-        <section aria-label={t("lab.analyse.label")} className="flex w-full min-w-0 flex-col gap-4">
-          <div className="flex flex-col gap-3 border border-border bg-surface p-4">
-            <h2 className="text-sm text-muted-foreground">{t("lab.analyse.label")}</h2>
-            {!graphShown.triangle || !slope ? (
-              <div className="flex flex-col items-start gap-3">
-                <p className="text-soft">{t("lab.analyse.needTriangle")}</p>
-                <Button
-                  variant="outline"
-                  onClick={() => void handle.dispatch({ type: "go-to-step", step: "plot" })}
-                >
-                  {t("lab.analyse.backToPlot")}
-                </Button>
-              </div>
-            ) : (
-              <div className="flex flex-col gap-2.5 font-mono text-[15px]">
-                <AnswerLine
-                  id="slope"
-                  unit={slopeUnit}
-                  lead={t(`${P}.analyse.slopeLead`, {
-                    rise: slope.rise.toFixed(1),
-                    run: slope.run.toFixed(1),
-                    yu: graphUnits.y,
-                    xu: graphUnits.x,
-                  })}
-                  written={answers.slope}
-                  expected={expected.slope}
-                  assist={analysisAssist}
-                  marks={analysisMarks && !analysisAssist}
-                  flagged={analysisFlags("slope")}
-                  onWrite={write("slope")}
-                />
-                {rightGraph ? (
-                  <>
-                    <AnswerLine
-                      id="f"
-                      unit={slopeUnit}
-                      lead={t(`${P}.analyse.fLead`)}
-                      written={answers.f}
-                      expected={expected.f}
-                      assist={analysisAssist}
-                      marks={analysisMarks && !analysisAssist}
-                      flagged={analysisFlags("f")}
-                      onWrite={write("f")}
-                    />
-                    {lineUncertainty && (
-                      <div className="flex flex-col gap-2">
-                        <span className="font-mono text-sm text-soft">
-                          {t("lab.analyse.uncertainty.slope", {
-                            u: showUncertainty(lineUncertainty.slope),
-                          })}
-                        </span>
-                        <QuoteLine
-                          symbol="f"
-                          unit={slopeUnit}
-                          worked={lineUncertainty.f.worked}
-                          percent={lineUncertainty.f.percent}
-                        />
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <p className="font-sans text-sm text-soft">
-                    {t(`${P}.analyse.otherGraph`, symbols)}
-                  </p>
-                )}
-                {analysisAssist && (
-                  <span className="font-sans text-xs text-muted-foreground">
-                    {t("lab.analyse.workedOut")}
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-          <div className="flex flex-col gap-2 border border-border bg-surface p-4">
-            <h2 className="text-sm text-muted-foreground">{t("lab.analyse.calculator")}</h2>
-            <Calculator />
-          </div>
-          {advice.length > 0 && <div className="flex flex-col gap-3">{adviceCards}</div>}
-        </section>
-      )}
-    </section>
-  ) : measuring && showDrill ? (
-    <section
-      data-tour="drill"
-      className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6"
-    >
+    </WorkDesk>
+  ) : showDrill ? (
+    <OpenDesk tour="drill">
       <Drill
         places={[
           ...E.objectDistances.map((d) => onScale(bench.object + d)),
           clearPinAt({ ...bench, lens: onScale(bench.object + FIRST_X), eye: 0 }) ?? bench.pin,
         ].map((m) => Number((m * 100).toFixed(1)))}
-        onDone={() => {
-          markDrillDone();
-          void handle.record([{ kind: "converging-lens-pins.drill", data: { done: true } }]);
-        }}
+        onDone={lab.finishDrill}
       />
-    </section>
+    </OpenDesk>
   ) : building && !shelfDone ? (
-    <section
-      data-tour="shelf"
-      className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6"
-    >
+    <OpenDesk tour="shelf">
       <Shelf
         method={METHOD}
         picked={shelf.picked}
@@ -892,12 +452,12 @@ export function ConvergingLensPinsScreen() {
         lit={shelfLit}
         onPick={(item) => void handle.record([{ kind: SHELF_EVENT[METHOD], data: { pick: item } }])}
       />
-    </section>
+    </OpenDesk>
   ) : (
     <Stage
       label={t(`${L}.figure`)}
-      status={status ?? ""}
-      parts={labels && onBench.map((p) => [LETTERS[p], partName(p)] as const)}
+      status={lab.status ?? ""}
+      parts={lab.labels && onBench.map((p) => [LETTERS[p], partName(p)] as const)}
       size="wide"
       closeUp={
         (building || measuring) && (
@@ -937,81 +497,24 @@ export function ConvergingLensPinsScreen() {
   );
 
   /** The coach on a wrong move, at the top of the guide, beside the bench. */
-  const benchNotes = (
-    <>
-      {benchAdvice.length > 0 && (
-        <div data-bench-coach ref={reveal} className="flex w-full max-w-xl flex-col gap-3">
-          {benchAdvice.map((a) => (
-            <div
-              key={a.finding.rule}
-              role="status"
-              className="flex flex-col gap-2.5 border border-warn bg-warn-wash p-3.5"
-            >
-              <span className="flex items-center gap-2 font-semibold text-warn">
-                <TriangleAlertIcon className="size-4" aria-hidden />
-                {msg(`${a.finding.key}.title`, a.finding.params)}
-              </span>
-              <span className="text-foreground">
-                {msg(`${a.finding.key}.detail`, a.finding.params)}
-              </span>
-              {(a.level === "demonstrate" || show) &&
-                hasMessage(`${a.finding.key}.demonstrate`) && (
-                  <span className="text-soft">
-                    {msg(`${a.finding.key}.demonstrate`, a.finding.params)}
-                  </span>
-                )}
-              {show && target && (
-                <span className="text-soft">{t(`${L}.coach.target`, { to: cm(target.at) })}</span>
-              )}
-              {offersFix(tries, a.finding.rule, true) && (
-                <span className="text-sm text-danger">{t("lab.coach.secondTry")}</span>
-              )}
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" onClick={() => setShow(true)}>
-                  {t("lab.coach.showMe")}
-                </Button>
-                {offersFix(tries, a.finding.rule, true) && (
-                  <Button onClick={() => void fix(a.finding.rule)}>
-                    {t("lab.coach.fixForMe")}
-                  </Button>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-      {refusal && (
-        <p
-          role="alert"
-          className="w-full max-w-[760px] border border-warn bg-warn-wash p-3 text-sm"
-        >
-          {refusal}
-        </p>
-      )}
-    </>
-  );
+  const benchNotes = lab.benchNotes(fix, () => ({
+    after: show && target && (
+      <span className="text-soft">{t(`${L}.coach.target`, { to: cm(target.at) })}</span>
+    ),
+  }));
 
   return (
     <LabFrame
+      {...lab.frame}
       introduction={loadIntroduction}
       notes={loadNotes}
       examPaper={loadPaper}
       benchLabels={loadBenchLabels}
       topic={E.topic}
-      labels={labels}
-      setLabels={setLabels}
       live={liveReadings(PINS_LIVE, state.readings)}
       // x as the holders stand on the rule now, cm: amber in the first tile until it is measured.
       liveSetting={x * 100}
-      snapshot={snaps.snapshot}
-      snapshotsTaken={snaps.taken}
-      experimentId={E.id}
       handle={handle}
-      audio={audio}
-      uncertain={uncertain}
-      setUncertain={setUncertain}
-      advice={advice}
-      rowOf={rowOf}
       spokenStep={spokenStepFor(P)}
       playback={playback}
       main={main}
@@ -1019,45 +522,23 @@ export function ConvergingLensPinsScreen() {
         <>
           {!measuring && benchNotes}
           {building && !shelfDone && (
-            <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {t(`${L}.shelf.bench`)}
-              </h2>
-              <span className="font-mono text-sm text-muted-foreground">
-                {t(`${L}.shelf.count`, { n: shelf.picked.size, total: APPARATUS.length })}
-              </span>
-              <div className="h-1 bg-border" aria-hidden>
-                <div
-                  className="h-full bg-primary"
-                  style={{ width: `${(100 * shelf.picked.size) / APPARATUS.length}%` }}
-                />
-              </div>
-              <ul className="flex flex-col gap-1 text-sm">
-                {APPARATUS.filter((p) => shelf.picked.has(p)).map((p) => (
-                  <li key={p}>{partName(p)}</li>
-                ))}
-              </ul>
-              <Button
-                disabled={!shelf.all}
-                onClick={() =>
-                  void handle.record([{ kind: SHELF_EVENT[METHOD], data: { done: true } }])
-                }
-              >
-                {t(`${L}.shelf.start`)}
-              </Button>
-            </>
+            <ShelfGuide
+              words={L}
+              picked={APPARATUS.filter((p) => shelf.picked.has(p)).map(partName)}
+              total={APPARATUS.length}
+              all={shelf.all}
+              bar
+              onDone={() =>
+                void handle.record([{ kind: SHELF_EVENT[METHOD], data: { done: true } }])
+              }
+            />
           )}
           {building && shelfDone && (
             <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {t(`${P}.build.title`)}
-              </h2>
+              <GuideTitle>{t(`${P}.build.title`)}</GuideTitle>
               <p className="text-soft">{t(`${P}.build.why`)}</p>
               {coachOn && (
-                <p
-                  data-next-step
-                  className="border border-primary bg-accent-wash px-3.5 py-2.5 text-sm"
-                >
+                <NextNote of="step">
                   {buildNext === "lens"
                     ? t(`${P}.build.next.lens`, { to: cm(firstLensTo) })
                     : buildNext === "tip"
@@ -1071,7 +552,7 @@ export function ConvergingLensPinsScreen() {
                           ),
                         })
                       : t(`${P}.build.next.done`)}
-                </p>
+                </NextNote>
               )}
               <div className="flex flex-col gap-1.5">
                 <CheckItem n={1} state={atFirstX ? "done" : "current"}>
@@ -1091,7 +572,7 @@ export function ConvergingLensPinsScreen() {
                   {t(`${P}.check.right`)}
                 </p>
               )}
-              {adviceCards}
+              {lab.adviceCards}
               <Button
                 onClick={() =>
                   void finishChecked(
@@ -1106,15 +587,10 @@ export function ConvergingLensPinsScreen() {
           )}
           {measuring && (
             <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {t(`${P}.measure.title`)}
-              </h2>
+              <GuideTitle>{t(`${P}.measure.title`)}</GuideTitle>
               <p className="text-soft">{t(`${P}.measure.why`)}</p>
               {coachOn && (
-                <p
-                  data-next-reading
-                  className="min-h-[82px] border border-primary bg-accent-wash px-3.5 py-2.5 text-sm"
-                >
+                <NextNote of="reading">
                   {guide.next === "done"
                     ? t(`${P}.measure.next.done`)
                     : guide.next === "lens"
@@ -1128,19 +604,12 @@ export function ConvergingLensPinsScreen() {
                         : guide.next === "find"
                           ? t(`${P}.measure.next.find`, { to: cm(guide.pinTo ?? bench.pin) })
                           : t(`${P}.measure.next.take`)}
-                </p>
+                </NextNote>
               )}
               <div data-tour="controls" className="flex flex-col gap-3">
                 {lensControl}
-                {/* It keeps its place when there is nowhere to go, so the controls under it stay put. */}
                 {coachOn && measureAuto && (
-                  <div
-                    className={
-                      guide.next === "lens" && guide.lensTo !== undefined
-                        ? "contents"
-                        : "invisible flex flex-col"
-                    }
-                  >
+                  <KeepsPlace shown={guide.next === "lens" && guide.lensTo !== undefined}>
                     <Button
                       variant="outline"
                       aria-current={guide.next === "lens" ? "step" : undefined}
@@ -1149,42 +618,22 @@ export function ConvergingLensPinsScreen() {
                     >
                       {t(`${P}.measure.goLens`, { to: cm(guide.lensTo ?? bench.lens) })}
                     </Button>
-                  </div>
+                  </KeepsPlace>
                 )}
-                <div {...lit(cueHolder === "pin-search")} data-control="pin">
-                  <PreciseControl
-                    label={t(`${L}.control.pin`)}
-                    value={Number(cm(bench.pin))}
-                    unit="cm"
-                    min={1}
-                    max={99}
-                    leastCount={METRE_RULE.resolution}
-                    fine={METRE_RULE.resolution}
-                    coarse={1}
-                    cue={
-                      measureAuto && guide.next === "find" && guide.pinTo !== undefined
-                        ? toward(Number(cm(bench.pin)), Number(cm(guide.pinTo)), 0.1, 1)
-                        : undefined
-                    }
-                    onChange={(v) => void act({ type: "move", part: "pin", to: v / 100 })}
-                  />
-                </div>
+                <HolderControl
+                  part="pin"
+                  at={bench.pin}
+                  cueTo={measureAuto && guide.next === "find" ? guide.pinTo : undefined}
+                  lit={lit(cueHolder === "pin-search")}
+                  onMove={(to) => void act({ type: "move", part: "pin", to })}
+                />
                 <div data-tour="eye" data-control="eye" {...lit(guide.next === "eye")}>
-                  <PreciseControl
+                  <OffAxisControl
                     label={t(`${P}.measure.eyeLevel`)}
-                    value={Math.round(bench.eye / MM)}
-                    unit="mm"
-                    min={-E.reach / MM}
-                    max={E.reach / MM}
-                    leastCount={1}
-                    fine={1}
-                    coarse={5}
-                    cue={
-                      measureAuto && guide.next === "eye"
-                        ? toward(Math.round(bench.eye / MM), 0, 1, 5)
-                        : undefined
-                    }
-                    onChange={(v) => void act({ type: "set-eye", to: Number((v * MM).toFixed(4)) })}
+                    at={bench.eye}
+                    reach={E.reach}
+                    cue={measureAuto && guide.next === "eye"}
+                    onMove={(to) => void act({ type: "set-eye", to })}
                   />
                 </div>
               </div>
@@ -1199,37 +648,12 @@ export function ConvergingLensPinsScreen() {
               </Button>
               {/* Under the controls, not over them: a correction must not move the button being pressed. */}
               {benchNotes}
-              {adviceCards}
-              {readings.length ? (
-                <table className="w-full border-collapse font-mono text-sm" data-readings-table>
-                  <caption className="pb-1.5 text-left font-sans text-xs text-muted-foreground">
-                    {t(`${P}.measure.table.caption`)}
-                  </caption>
-                  <thead>
-                    <tr className="text-left text-muted-foreground">
-                      {(["x", "y"] as const).map((c) => (
-                        <th
-                          key={c}
-                          scope="col"
-                          className="border border-border px-2 py-1 font-normal"
-                        >
-                          {t(`${P}.measure.table.${c}`)}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {readings.map((r) => (
-                      <tr key={r.id}>
-                        <td className="border border-border px-2 py-1">{r.x.toFixed(1)}</td>
-                        <td className="border border-border px-2 py-1">{r.y.toFixed(1)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                <span className="text-sm text-soft">{t(`${P}.measure.none`)}</span>
-              )}
+              {lab.adviceCards}
+              <ReadingsSoFar
+                words={P}
+                columns={["x", "y"]}
+                rows={readings.map((r) => ({ id: r.id, cells: [r.x.toFixed(1), r.y.toFixed(1)] }))}
+              />
               <Button
                 disabled={!readings.length}
                 {...lit(guide.next === "done")}
@@ -1239,101 +663,20 @@ export function ConvergingLensPinsScreen() {
               </Button>
             </>
           )}
-          {panel && (
-            <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {t(`${P}.${state.step}.title` as MessageKey)}
-              </h2>
-              <p className="text-soft">{t(`${P}.${state.step}.why` as MessageKey)}</p>
-              <GuideSlot />
-              {state.step === "tabulate" && !hasEntries(table) && (
-                <span className="text-sm text-soft">{t("lab.table.needed")}</span>
-              )}
-              {/* Off until the table has a reading in it, as Finish measuring is until one is taken: the
-                  table loads a moment after the step, and finishing without it left no graph. */}
-              <Button
-                disabled={
-                  state.step === "tabulate"
-                    ? !hasEntries(table)
-                    : state.step === "plot" && graphAssist && !graphReady(graphShown, graphData)
-                }
-                onClick={() => void finishPanelStep()}
-              >
-                {state.step === "tabulate"
-                  ? t("lab.steps.finishTabulating")
-                  : state.step === "plot"
-                    ? t("lab.steps.finishPlotting")
-                    : t("lab.steps.finishAnalysing")}
-              </Button>
-            </>
-          )}
-          {state.step === "report" && (
-            <>
-              <h2 className="font-display text-2xl leading-tight font-bold">
-                {stepName(state.step)}
-              </h2>
-              <p className="text-soft">{t("report.openHint")}</p>
-              <Link
-                data-tour="report"
-                href={`/lab/${E.id}/report`}
-                className="flex h-9 items-center self-start bg-primary px-3 text-sm font-semibold text-primary-foreground hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                {t("report.open")}
-              </Link>
-            </>
-          )}
+          {panel && <WorkGuide words={P} work={work} />}
+          {state.step === "report" && <ReportGuide id={E.id} />}
         </>
       }
       explanation={
-        <>
-          <h2 className="font-display text-2xl leading-tight font-bold">
-            {t(`${P}.explain.title`)}
-          </h2>
-          <p className="text-soft">{t(`${P}.explain.text`)}</p>
-          <div className="flex flex-col gap-2.5 border border-border bg-background p-4">
-            <span className="text-center font-mono text-[22px]">xy = f (x + y)</span>
-            <div className="grid grid-cols-[32px_minmax(0,1fr)] gap-x-2.5 gap-y-1 text-sm text-soft">
-              {(["x", "y", "f"] as const).map((s) => (
-                <span key={s} className="contents">
-                  <span className="font-mono text-foreground">{s}</span>
-                  <span>{t(`${P}.explain.${s}`)}</span>
-                </span>
-              ))}
-            </div>
-          </div>
-          <p className="text-soft">{t(`${P}.explain.graph`)}</p>
-          <Link
-            href={`/lab/${E.id}/sheets`}
-            className="self-start text-sm text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            {t("sheets.link")}
-          </Link>
-          <Link
-            href={`/lab/${E.id}/check`}
-            className="self-start text-sm text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            {t("labData.check.link")}
-          </Link>
-          {handle.attempt.mode !== "exam" && (
-            <Link
-              href={`/lab/${E.id}/exam`}
-              className="self-start text-sm text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              {t("exam.try")}
-            </Link>
-          )}
-        </>
+        <Explanation
+          words={P}
+          id={E.id}
+          mode={handle.attempt.mode}
+          equation="xy = f (x + y)"
+          symbols={["x", "y", "f"]}
+        />
       }
-      tips={
-        <>
-          <h2 className="font-display text-2xl leading-tight font-bold">{t(`${P}.tips.title`)}</h2>
-          <ul className="flex list-disc flex-col gap-2 pl-4.5">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <li key={n}>{t(`${P}.tips.${n}` as MessageKey)}</li>
-            ))}
-          </ul>
-        </>
-      }
+      tips={<Tips words={P} />}
     />
   );
 }

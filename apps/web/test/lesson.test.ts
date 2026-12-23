@@ -54,8 +54,15 @@ describe.each(inLab)("%s's lesson details", (practical) => {
 
   test("its lab records what is open as each step is finished", () => {
     const file = practical === "simple-pendulum" ? "lab-screen.tsx" : `${practical}/screen.tsx`;
-    const screen = readFileSync(join(LAB, file), "utf8");
-    expect(screen).toMatch(/dispatch\(\{ type: "complete-step" \}, \[\s*lessonStep\(/);
+    const read = (f: string) => readFileSync(join(LAB, f), "utf8");
+    const records = /dispatch\(\{ type: "complete-step" \}, \[\s*lessonStep\(/;
+    const screen = read(file);
+    // A step is finished by the lab's shared part (use-lab.tsx), which records it, or by the
+    // screen itself. A screen that uses the shared part finishes no step another way.
+    if (screen.includes("useLab(")) {
+      expect(read("use-lab.tsx")).toMatch(records);
+      expect(screen).not.toContain("complete-step");
+    } else expect(screen).toMatch(records);
   });
 });
 

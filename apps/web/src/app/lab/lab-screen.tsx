@@ -87,7 +87,6 @@ import { LogoLoader } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
 import { TooltipProvider } from "@pa/ui/components/tooltip";
 import { TriangleAlertIcon } from "@pa/ui/icons";
-import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { LabelsButton, MagnifierButton } from "./bench-tools";
@@ -107,10 +106,12 @@ import { useDeviceFlag } from "./drills/use-device-flag";
 import { PreciseControl } from "./precise-control";
 import { shelfName, shelfState } from "./shelf-state";
 import { GuideSlot } from "./guide-slot";
+import { LabLinks, ReportLink, reveal, Tips } from "./guide-parts";
 import { CheckItem, ON_STAGE, Rich, SetUpChecks } from "./parts";
 import { shownNeighbour } from "./lab-steps";
 import { FormulaBox } from "./formula";
 import {
+  findingsByPart,
   graphColumnsFor,
   graphHelp,
   graphReady,
@@ -149,9 +150,6 @@ const loadBenchLabels = () =>
 
 const E = simplePendulum;
 const stepName = (s: Step) => t(`lab.steps.${s}` as MessageKey);
-/** Brings the coach's note into view as it appears (one function, so React calls it once). */
-const reveal = (el: HTMLElement | null) =>
-  el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 /** Where the magnifier starts: over the split cork, the part the mockup's callout points at. */
 const LENS_START = { x: PENDULUM_ART.anchors.cork![0], y: PENDULUM_ART.anchors.cork![1] };
@@ -837,19 +835,7 @@ export function LabScreen() {
           triangle: graphShown.triangle,
         })
       : [];
-  const graphPart = (rule: string) =>
-    rule === "graph-scale-small" || rule === "graph-off-sheet"
-      ? "scale"
-      : rule.startsWith("graph-line")
-        ? "line"
-        : rule.startsWith("graph-triangle")
-          ? "triangle"
-          : "points";
-  const partFindings = { scale: [], points: [], line: [], triangle: [] } as Record<
-    "scale" | "points" | "line" | "triangle",
-    Finding[]
-  >;
-  for (const f of graphFindings) partFindings[graphPart(f.rule)].push(f);
+  const partFindings = findingsByPart(graphFindings);
   const graphFlagged = new Set(
     (graphMarks ? graphFindings : advice.map((a) => a.finding).filter((f) => f.skill === "graph"))
       .filter((f) => f.rule === "graph-misplotted" || f.rule === "graph-off-sheet")
@@ -1826,15 +1812,7 @@ export function LabScreen() {
                   {stepName(state.step)}
                 </h2>
                 <p className="text-soft">{t("report.openHint")}</p>
-                {state.step === "report" && (
-                  <Link
-                    data-tour="report"
-                    href={`/lab/${E.id}/report`}
-                    className="flex h-9 items-center self-start bg-primary px-3 text-sm font-semibold text-primary-foreground hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring"
-                  >
-                    {t("report.open")}
-                  </Link>
-                )}
+                {state.step === "report" && <ReportLink id={E.id} />}
                 {next && !state.completed.includes(state.step) && (
                   <Button className="self-start" onClick={() => void finishStep()}>
                     {t("lab.steps.continue", { step: stepName(next) })}
@@ -1861,39 +1839,14 @@ export function LabScreen() {
             />
             <p className="text-soft">{t("experiments.simple-pendulum.explanation.graph")}</p>
             <FormulaBox card={PENDULUM_FORMULAS.find((f) => f.id === "graph")!} g={g} />
-            <Link
-              href={`/lab/${E.id}/sheets`}
-              className="self-start text-sm text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              {t("sheets.link")}
-            </Link>
-            <Link
-              href={`/lab/${E.id}/check`}
-              className="self-start text-sm text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              {t("labData.check.link")}
-            </Link>
-            {handle.attempt.mode !== "exam" && (
-              <Link
-                href={`/lab/${E.id}/exam`}
-                className="self-start text-sm text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                {t("exam.try")}
-              </Link>
-            )}
+            <LabLinks id={E.id} mode={handle.attempt.mode} />
           </>
         }
         tips={
-          <>
-            <h2 className="font-display text-2xl leading-tight font-bold">
-              {t("experiments.simple-pendulum.tips.title")}
-            </h2>
-            <ul className="flex list-disc flex-col gap-2 pl-4.5">
-              {(["angle", "mark", "cork", "repeat", "plane"] as const).map((k) => (
-                <li key={k}>{t(`experiments.simple-pendulum.tips.${k}`)}</li>
-              ))}
-            </ul>
-          </>
+          <Tips
+            words="experiments.simple-pendulum"
+            tips={["angle", "mark", "cork", "repeat", "plane"]}
+          />
         }
       />
     </TooltipProvider>
