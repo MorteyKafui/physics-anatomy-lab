@@ -73,3 +73,17 @@ test("a number box holds its place when it is left, so a press after typing land
   await box.blur();
   expect(await places()).toEqual(during);
 });
+
+test("a simulation left just after a change does not write its set-up on the next page's address", async ({
+  page,
+}) => {
+  await openSim(page, "mass-on-a-spring");
+  await expect(page).toHaveURL(/\?m=/);
+  // The change and the move in one go, as when a link is pressed before the short pause is over.
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>(".sim-side .sim-step")!.click();
+    History.prototype.pushState.call(window.history, window.history.state, "", "/simulations");
+  });
+  await page.waitForTimeout(400);
+  expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe("/simulations");
+});

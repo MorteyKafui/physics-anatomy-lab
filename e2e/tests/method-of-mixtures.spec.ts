@@ -261,6 +261,9 @@ test("the coach names the row a slip in the table is in", async ({ page }, info)
   test.skip(info.project.name === "phone", "The help level is set on desktop");
   await toTabulate(page, [40]);
   await page.getByRole("button", { name: "Standard" }).click();
+  // On Auto the reading already taken goes into the table by itself: typed at that very moment, 40
+  // became 4040.
+  await expect(page.getByRole("textbox", { name: "Row 1, V/cm³", exact: true })).toHaveValue("40");
   // The thermometer reads to 0.1 °C, so two decimal places claim more than it shows.
   const rises = ["21.55", "19.62", "18.03", "16.61", "15.42"];
   for (const [i, rise] of rises.entries()) {
