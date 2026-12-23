@@ -22,8 +22,6 @@ const FALLS = [1, 0.16];
 const SLOPE = 0.42;
 const LONGEST = 74;
 
-const f = (v) => Math.round(v * 10) / 10;
-
 /** A steady stream of numbers from a seed: the same plank every time it is built. */
 function numbers(seed) {
   let s = (seed * 48271) % 2147483647 || 1;
@@ -46,13 +44,29 @@ function hull(points) {
 
 export function benchWith(P) {
   const at = (x, y, z) => k.iso([x, y, z], P);
+  /**
+   * A path through points on the screen, each step from the one before it: a bench has some hundred
+   * lines of grain, and steps are half the size of places. Rounded to a tenth without drifting.
+   */
+  const trace = (points, closed) => {
+    let [px, py] = [0, 0];
+    return (
+      points
+        .map(([u, v], i) => {
+          const [x, y] = [Math.round(u * 10), Math.round(v * 10)];
+          const [dx, dy] = [(x - px) / 10, (y - py) / 10];
+          [px, py] = [x, y];
+          const n = (value) => `${value}`.replace(/^(-?)0\./, "$1.");
+          return `${i === 0 ? "M" : i === 1 ? "l" : dx < 0 ? "" : " "}${n(dx)}${dy < 0 ? "" : " "}${n(dy)}`;
+        })
+        .join("") + (closed ? "Z" : "")
+    );
+  };
   const path = (points, z, closed) =>
-    points
-      .map(([x, y], i) => {
-        const [u, v] = at(x, y, z);
-        return `${i ? "L" : "M"}${f(u)} ${f(v)}`;
-      })
-      .join("") + (closed ? "Z" : "");
+    trace(
+      points.map(([x, y]) => at(x, y, z)),
+      closed,
+    );
 
   // The way the shadows fall, on the bench: the step across it that goes right on the screen.
   const [ox, oy] = at(0, 0, 0);
@@ -130,7 +144,7 @@ export function benchWith(P) {
       const cuts = [lo, ...[...seams].sort((a, b) => a - b), hi];
       const put = (a, c) => (long ? [a, c] : [c, a]);
       const lines = { fine: "", broad: "", light: "" };
-      const steps = Math.max(8, Math.round((to - from) / 26));
+      const steps = Math.max(8, Math.round((to - from) / 38));
       for (let i = 0; i + 1 < cuts.length; i++) {
         const [c0, c1] = [cuts[i] + 1.2, cuts[i + 1] - 1.2];
         const wide = c1 - c0;
@@ -209,14 +223,7 @@ export function benchWith(P) {
      */
     side(plan, z0, z1, { along = "y", seed = 7, gap = 3.6, ends = true } = {}) {
       const next = numbers(seed);
-      const at3 = (x, y, z) => k.iso([x, y, z], P);
-      const line = (points) =>
-        points
-          .map((p, i) => {
-            const [u, v] = at3(...p);
-            return `${i ? "L" : "M"}${f(u)} ${f(v)}`;
-          })
-          .join("");
+      const line = (points) => trace(points.map((p) => k.iso(p, P)));
       const r = plan.r ?? 0;
       const faces = [
         {
@@ -238,14 +245,14 @@ export function benchWith(P) {
         if (along === "z") {
           for (let a = from + gap * 0.6; a < to - 0.6; a += gap * (0.7 + 0.6 * next())) {
             const own = next() * 6;
-            const points = Array.from({ length: 9 }, (_, i) => {
-              const z = z0 + 0.4 + ((tall - 0.8) * i) / 8;
+            const points = Array.from({ length: 6 }, (_, i) => {
+              const z = z0 + 0.4 + ((tall - 0.8) * i) / 5;
               return p(Math.min(to, Math.max(from, a + 0.7 * Math.sin(own + z / 60))), z);
             });
             d += line(points);
           }
         } else if (axis === along || !ends) {
-          const steps = Math.max(6, Math.round((to - from) / 40));
+          const steps = Math.max(4, Math.round((to - from) / 60));
           for (let z = z0 + gap * 0.6; z < z1 - 1.2; z += gap * (0.7 + 0.6 * next())) {
             const own = next() * 6;
             const points = Array.from({ length: steps + 1 }, (_, i) => {
@@ -265,8 +272,8 @@ export function benchWith(P) {
               if (run.length > 1) d += line(run);
               run = [];
             };
-            for (let i = 0; i <= 60; i++) {
-              const a = Math.PI * (i / 60);
+            for (let i = 0; i <= 40; i++) {
+              const a = Math.PI * (i / 40);
               const [x, z] = [heart + R * Math.cos(a), low + R * Math.sin(a)];
               if (x > from && x < to && z > z0 + 0.4 && z < z1 - 0.6) run.push(p(x, z));
               else flush();
@@ -311,7 +318,8 @@ export function benchWith(P) {
           const a = facing + turn * Math.asin(from + ((to - from) * i) / 4);
           return [x + r * Math.cos(a), y + r * Math.sin(a)];
         });
-        return `${path(arc, z0)}L${path([...arc].reverse(), z1).slice(1)}Z`;
+        const edge = (z) => arc.map(([u, v]) => at(u, v, z));
+        return trace([...edge(z0), ...edge(z1).reverse()], true);
       };
       // Each band is a few strips, one inside the other, so its edges are soft.
       const band = (mid, wide) => [1, 0.68, 0.38].map((q) => strip(mid - wide * q, mid + wide * q));
