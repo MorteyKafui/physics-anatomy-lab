@@ -6,7 +6,7 @@ import type { Topic } from "@pa/ui";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { SIMULATIONS } from "../_landing/simulations";
-import { keepSimulations, keptSimulations } from "./kept";
+import { canKeep, keepSimulations, keptSimulations } from "./kept";
 import { NEEDS } from "./kept-names";
 
 const onHash = (changed: () => void) => {
@@ -42,7 +42,7 @@ export function KeepOffline({ topic }: { topic: Topic | "all" }) {
     if (done || asking) return;
     setAsking(true);
     setFailed(false);
-    const ok = await keepSimulations(ids);
+    const ok = (await canKeep()) && (await keepSimulations(ids));
     setKept(await keptSimulations());
     setFailed(!ok);
     setAsking(false);

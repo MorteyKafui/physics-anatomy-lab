@@ -53,3 +53,12 @@ test("a topic kept from the Simulations page opens with no connection", async ({
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   }
 });
+
+test("a browser that cannot keep them says so at once", async ({ browser }) => {
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  const page = await context.newPage();
+  await page.goto(`${WEB}/simulations`);
+  await page.getByRole("button", { name: "Keep every simulation offline" }).click();
+  await expect(page.getByText("They could not be kept.")).toBeVisible();
+  await context.close();
+});
