@@ -41,7 +41,7 @@
   isolation: isolate;
 }
 .gp-ray,
-.gp-in-ray {
+.gp-in-colour {
   fill: none;
   mix-blend-mode: plus-lighter;
 }
@@ -94,6 +94,9 @@
 }
 .gp-glass[data-near] {
   fill: color-mix(in srgb, var(--gp-hue) calc(18% + var(--gp-lit, 0.5) * 26%), transparent);
+}
+.gp-glass[data-round] {
+  stroke: none;
 }
 .gp-glass[data-top] {
   fill: color-mix(in srgb, var(--gp-hue) 16%, transparent);
@@ -180,6 +183,10 @@
   to {
     stroke-dashoffset: 0;
   }
+}
+.gp-in-lamp {
+  fill: #4a4e55;
+  stroke: var(--pa-text-soft);
 }
 .gp-arc {
   fill: none;

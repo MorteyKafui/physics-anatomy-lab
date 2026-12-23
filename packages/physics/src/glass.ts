@@ -101,6 +101,8 @@ export interface Beam {
   readonly inside: boolean;
   /** How many times it has been reflected on its way. */
   readonly turns: number;
+  /** What it did at each face so far, "t" for through and "r" for reflected: the same for each colour. */
+  readonly route: string;
 }
 
 /** Where a ray inside a shape meets it next, and the outward normal there. */
@@ -141,7 +143,15 @@ export function traceThrough(
   least = 0.015,
 ): Beam[] {
   const beams: Beam[] = [
-    { from: entry.from, to: entry.at, along: entry.along, power: 1, inside: false, turns: 0 },
+    {
+      from: entry.from,
+      to: entry.at,
+      along: entry.along,
+      power: 1,
+      inside: false,
+      turns: 0,
+      route: "",
+    },
   ];
   /** A ray at a face, with `normal` pointing back at the side it comes from. */
   const face = (
@@ -150,14 +160,14 @@ export function traceThrough(
     along: Spot,
     power: number,
     inside: boolean,
-    turns: number,
+    route: string,
   ) => {
     const cos = -(along[0] * normal[0] + along[1] * normal[1]);
     const angle = deg(Math.acos(Math.min(1, cos)));
     const [from, to] = inside ? [index, 1] : [1, index];
     const back = reflectedShare(angle, from, to);
     const mirrored: Spot = [along[0] + 2 * cos * normal[0], along[1] + 2 * cos * normal[1]];
-    send(at, mirrored, power * back, inside, turns + 1);
+    send(at, mirrored, power * back, inside, `${route}r`);
     const k = from / to;
     const left = 1 - k * k * (1 - cos * cos);
     if (left <= 0) return;
@@ -167,15 +177,16 @@ export function traceThrough(
       [k * along[0] + by * normal[0], k * along[1] + by * normal[1]],
       power * (1 - back),
       !inside,
-      turns,
+      `${route}t`,
     );
   };
-  const send = (from: Spot, along: Spot, power: number, inside: boolean, turns: number) => {
-    if (power < least || turns > 60) return;
+  const send = (from: Spot, along: Spot, power: number, inside: boolean, route: string) => {
+    if (power < least || route.length > 60) return;
     const next = inside ? meet(shape, from, along) : undefined;
-    beams.push({ from, to: next?.at, along, power, inside, turns });
-    if (next) face(next.at, [-next.normal[0], -next.normal[1]], along, power, true, turns);
+    const turns = route.replaceAll("t", "").length;
+    beams.push({ from, to: next?.at, along, power, inside, turns, route });
+    if (next) face(next.at, [-next.normal[0], -next.normal[1]], along, power, true, route);
   };
-  face(entry.at, entry.normal, entry.along, 1, false, 0);
+  face(entry.at, entry.normal, entry.along, 1, false, "");
   return beams;
 }

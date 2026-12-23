@@ -63,7 +63,11 @@ export const edgeOf = (shape: Shape): readonly Spot[] => {
 };
 
 /** The colours white light is drawn with, nm: near enough together that they run into one another. */
-const COLOURS = [420, 450, 480, 510, 540, 570, 600, 630, 670];
+const COLOURS = [430, 465, 500, 535, 570, 610, 655];
+/** The faintest part of white light drawn, as a share of it. */
+const FAINTEST = 0.03;
+/** Colours no further apart than this, mm, are seen as white: about the width of the ray. */
+const TOGETHER = 2;
 
 export interface Ray extends Beam {
   /** Its colour on a screen, and how strongly it is drawn. */
@@ -86,20 +90,49 @@ export function raysOf(s: GlassSetup): Ray[] {
     normal: (s.shape === "half" ? [-along[0], -along[1]] : [0, 1]) as Spot,
     along,
   };
-  const white = s.light === "white";
-  const colours = s.light === "white" ? COLOURS : [s.light];
-  return colours.flatMap((nm, i) => {
+  const trace = (nm: number, least?: number) => {
     const index = refractiveIndex(s.material, nm);
-    return traceThrough(OUTLINES[s.shape], entry, index)
-      .slice(white && i > 0 ? 1 : 0)
-      .map((b, k) => ({
-        ...b,
-        index: b.inside ? index : 1,
-        ink: white && i === 0 && k === 0 ? "#ffffff" : inkOf(nm * 1e-9),
-        // An eye sees a tenth of the light as about a third as bright.
-        strength: Math.sqrt(b.power) * (white && !(i === 0 && k === 0) ? 0.62 : 1),
-      }));
+    return (
+      traceThrough(OUTLINES[s.shape], entry, index, least)
+        // What is sent straight back goes into the lamp, along the ray that came.
+        .filter((b) => b.inside || b.along[0] * along[0] + b.along[1] * along[1] > -0.99999)
+        .map((b): Ray => ({
+          ...b,
+          index: b.inside ? index : 1,
+          ink: inkOf(nm * 1e-9),
+          // An eye sees a tenth of the light as about a third as bright.
+          strength: Math.sqrt(b.power),
+        }))
+    );
+  };
+  if (s.light !== "white") return trace(s.light);
+  // The same part of the path in every colour: one white ray until they have come apart.
+  const parts = new Map<string, Ray[]>();
+  for (const nm of COLOURS)
+    for (const ray of trace(nm, FAINTEST))
+      parts.set(ray.route, [...(parts.get(ray.route) ?? []), ray]);
+  return [...parts.values()].flatMap((rays) => {
+    if (rays.length === COLOURS.length && apart(rays) < TOGETHER)
+      return [{ ...rays[COLOURS.length >> 1]!, ink: "#ffffff" }];
+    return rays.map((r) => ({ ...r, strength: r.strength * 0.8 }));
   });
+}
+
+/** How far apart the same ray in the first and the last colour comes to be, mm. */
+function apart(rays: readonly Ray[]): number {
+  const [a, b] = [rays[0]!, rays.at(-1)!];
+  const [p, q] = [endOf(a, 130, 130), endOf(b, 130, 130)];
+  return Math.max(
+    Math.hypot(a.from[0] - b.from[0], a.from[1] - b.from[1]),
+    Math.hypot(p[0] - q[0], p[1] - q[1]),
+  );
+}
+
+/** The rays by colour, so each colour is laid over the others once, however many parts it is in. */
+export function byColour(rays: readonly Ray[]): (readonly [ink: string, rays: Ray[]])[] {
+  const all = new Map<string, Ray[]>();
+  for (const r of rays) all.set(r.ink, [...(all.get(r.ink) ?? []), r]);
+  return [...all];
 }
 
 /** Where a ray ends on a sheet reaching so far across and deep: at the next face, or the sheet's edge. */

@@ -23,8 +23,8 @@ export const words = {
   "gp.question": "Why does light bend when it goes into glass?",
   "gp.lead":
     "Light is slower in glass. When a ray arrives at a slant, one side of it slows down before the other, so it swings round, like a trolley with one wheel in sand.",
-  "gp.watch.glass": "degrees from the normal, in the block",
-  "gp.watch.air": "degrees from the normal, back in air",
+  "gp.watch.glass": "° in the block",
+  "gp.watch.air": "° out in the air",
   "gp.watch.none": "light gets out",
   "gp.part.box": "Ray box: a lamp behind a narrow slit",
   "gp.part.block": "Clear block, half round or prism",

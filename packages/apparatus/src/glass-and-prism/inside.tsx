@@ -8,7 +8,7 @@
 import type { Spot } from "@pa/physics";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
-import { edgeOf, endOf, raysOf, type GlassSetup } from "./light";
+import { byColour, edgeOf, endOf, LAMP, raysOf, type GlassSetup } from "./light";
 import { angleFrom } from "./live";
 
 export interface GlassInsideWords {
@@ -112,26 +112,37 @@ export function GlassInside({
               .join("")}Z`}
           />
           <g className="gp-in-rays">
-            {rays.map((r, i) => {
-              const dash = (WAVE * k) / r.index;
-              return (
-                <path
-                  key={i}
-                  className="gp-in-ray"
-                  d={line(r.from, endOf(r, wide, deep))}
-                  opacity={r.strength.toFixed(3)}
-                  style={
-                    {
-                      stroke: r.ink,
-                      strokeDasharray: `${(dash * 0.68).toFixed(2)} ${(dash * 0.32).toFixed(2)}`,
-                      "--gp-wave": `${dash.toFixed(2)}px`,
-                      animationDuration: `${PERIOD}s`,
-                    } as CSSProperties
-                  }
-                />
-              );
-            })}
+            {byColour(rays).map(([ink, own]) => (
+              <g key={ink} className="gp-in-colour" style={{ stroke: ink }}>
+                {own.map((r, i) => {
+                  const dash = (WAVE * k) / r.index;
+                  return (
+                    <path
+                      key={i}
+                      className="gp-in-ray"
+                      d={line(r.from, endOf(r, wide, deep))}
+                      opacity={r.strength.toFixed(2)}
+                      style={
+                        {
+                          strokeDasharray: `${(dash * 0.68).toFixed(2)} ${(dash * 0.32).toFixed(2)}`,
+                          "--gp-wave": `${dash.toFixed(2)}px`,
+                          animationDuration: `${PERIOD}s`,
+                        } as CSSProperties
+                      }
+                    />
+                  );
+                })}
+              </g>
+            ))}
           </g>
+          <rect
+            className="gp-in-lamp"
+            x={-9 * k}
+            y={-(LAMP + 30) * k}
+            width={18 * k}
+            height={30 * k}
+            transform={`translate(${f1(cx)} ${f1(cy)}) rotate(${-s.angle})`}
+          />
           {angles && (
             <>
               {shown(s.angle, 30, false, "i")}
@@ -142,7 +153,7 @@ export function GlassInside({
             {words.title}
           </text>
           {!slim && (
-            <text x={x(0) + 8} y={foot - 4}>
+            <text x={x(0) - 8} y={foot - 4} textAnchor="end">
               {words.normal}
             </text>
           )}

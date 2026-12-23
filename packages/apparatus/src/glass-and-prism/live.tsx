@@ -14,7 +14,7 @@ import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 
 import { iso, pathOf, type Flat, type Projection } from "../sonometer/project";
 import { GLASS_LAYOUT as L, GLASS_SVG } from "./art";
-import { edgeOf, endOf, LAMP, raysOf, type GlassSetup } from "./light";
+import { byColour, edgeOf, endOf, LAMP, raysOf, type GlassSetup, type Ray } from "./light";
 
 export interface GlassFigureProps {
   readonly setup: GlassSetup;
@@ -112,10 +112,10 @@ function boxAt(deg: number): string {
     -(LAMP + back) * along[1] + side * across[1],
   ];
   const rect = (b0: number, b1: number, s: number) => [
-    spot(b0, s),
     spot(b0, -s),
-    spot(b1, -s),
+    spot(b0, s),
     spot(b1, s),
+    spot(b1, -s),
   ];
   const solid = (corners: readonly Spot[], z0: number, z1: number, tone: number) =>
     sidesOf(corners, z0, z1)
@@ -161,22 +161,23 @@ function draw(svg: SVGSVGElement, p: GlassFigureProps) {
     ];
     print.innerHTML = `<path class="gp-dark" d="${top(sheet, L.sheet)}"/>${PRINT}`;
   }
-  q("light").innerHTML = raysOf(s)
-    .map(
-      (r) =>
-        `<path class="gp-ray" style="stroke:${r.ink}" opacity="${r.strength.toFixed(3)}" d="${pathOf([at(r.from, L.sheet), at(endOf(r, L.paper.across, L.paper.deep), L.sheet)])}"/>`,
-    )
+  const path = (r: Ray) =>
+    `<path opacity="${r.strength.toFixed(2)}" d="${pathOf([at(r.from, L.sheet), at(endOf(r, L.paper.across, L.paper.deep), L.sheet)])}"/>`;
+  q("light").innerHTML = byColour(raysOf(s))
+    .map(([ink, rays]) => `<g class="gp-ray" style="stroke:${ink}">${rays.map(path).join("")}</g>`)
     .join("");
   q("box").innerHTML = boxAt(s.angle);
 
   const edge = edgeOf(s.shape);
   const sides = sidesOf(edge, L.sheet, TALL);
+  // A curve is drawn as many narrow sides, with no line between them.
+  const round = s.shape === "half" ? " data-round" : "";
   const glass = (seen: boolean) =>
     sides
       .filter((side) => side.seen === seen)
       .map(
         (side) =>
-          `<path class="gp-glass" ${seen ? "data-near" : ""} style="--gp-lit:${side.lit.toFixed(2)}" d="${side.d}"/>`,
+          `<path class="gp-glass" ${seen ? "data-near" : ""}${round} style="--gp-lit:${side.lit.toFixed(2)}" d="${side.d}"/>`,
       )
       .join("");
   const q2 = q("block");
