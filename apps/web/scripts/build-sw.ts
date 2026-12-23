@@ -61,11 +61,20 @@ if (!bundle.success) {
 }
 await Bun.write(BUNDLED, bundle.outputs[0]!);
 
+/**
+ * Next's polyfills are for browsers without JavaScript modules (the page marks them `nomodule`), and
+ * none of those has service workers: whoever keeps this pack would never run them.
+ */
+const { polyfillFiles } = JSON.parse(readFileSync(join(NEXT, "build-manifest.json"), "utf8")) as {
+  polyfillFiles: string[];
+};
+
 const statics = await injectManifest({
   swSrc: BUNDLED,
   swDest: "public/sw.js",
   globDirectory: join(NEXT, "static"),
   globPatterns: ["**/*.{js,css,woff2,woff,png,svg,webp,ico,json}"],
+  globIgnores: polyfillFiles.map((f) => f.replace(/^static\//, "")),
   modifyURLPrefix: { "": "/_next/static/" },
   additionalPrecacheEntries: [
     ...routes.map((url) => ({ url, revision: buildId })),

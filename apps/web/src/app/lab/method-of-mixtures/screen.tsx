@@ -93,6 +93,7 @@ import {
   QuoteLine,
   TableBuilder,
 } from "../lazy-panels";
+import { traceSeconds } from "../mixtures/trace";
 import {
   lettersFor,
   MIXTURES_APPARATUS,
@@ -104,7 +105,7 @@ import { showUncertainty } from "../uncertainty-format";
 import { useUncertainties } from "../use-uncertainties";
 import { LabFrame, spokenStepFor } from "../lab-frame";
 import { aboutLabsDrawing, lessonStep } from "../lesson-progress";
-import { nextStepOf } from "../lab-steps";
+import { benchOnScreen, nextStepOf } from "../lab-steps";
 import { GuideSlot } from "../guide-slot";
 import { CheckItem, DESK, ON_STAGE } from "../parts";
 import { flagsFor, hasEntries, useTable, workOut } from "../table-builder";
@@ -242,25 +243,29 @@ export function MethodOfMixturesScreen() {
   }, [clock.events]);
 
   const poured = bench?.pouredAfter !== null && bench?.pouredAfter !== undefined;
-  const ticking = poured || times.heated !== undefined;
+  // Only while the bench is on screen: the table and the graph do not show its time, and drawing the
+  // whole lab again four times a second there slowed the student's typing for nothing.
+  const ticking = benchOnScreen(handle?.state.step) && (poured || times.heated !== undefined);
   useEffect(() => {
     if (!ticking) return;
-    const id = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(id);
+    const tick = () => setNow(Date.now());
+    // At once on coming back to the bench, then four times a second.
+    const first = setTimeout(tick, 0);
+    const id = setInterval(tick, 250);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
   }, [ticking]);
 
   const t0 =
     poured && times.poured !== undefined ? Math.max(0, (benchNow - times.poured) / 1000) : 0;
   const second = Math.floor(t0);
   const view = useMemo(() => (bench ? mixturesAt(bench, t0) : undefined), [bench, t0]);
-  // The trace, one point a second, as far as the student has watched.
+  // The trace, as far as the student has watched: never more points than its drawing can show.
   const trace = useMemo(() => {
     if (!bench || !poured) return [];
-    const points = Array.from({ length: second + 1 }, (_, s) => ({
-      t: s,
-      reading: mixturesAt(bench, s).thermometer,
-    }));
-    return points;
+    return traceSeconds(second).map((s) => ({ t: s, reading: mixturesAt(bench, s).thermometer }));
   }, [bench, poured, second]);
   const peak = useMemo(() => (bench && poured ? mixturesPeak(bench) : undefined), [bench, poured]);
 

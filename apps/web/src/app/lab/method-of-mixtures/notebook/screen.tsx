@@ -3,6 +3,7 @@
 import { methodOfMixtures } from "@pa/experiments";
 import { t } from "@pa/i18n";
 
+import { MIXTURES_ART } from "../../art/mixtures";
 import { NotebookScreen } from "../../notebook-screen";
 import { mixturesReport } from "../report-content";
 
@@ -15,5 +16,5 @@ const EXPERIMENT = {
 };
 
 export function MixturesNotebookScreen() {
-  return <NotebookScreen experiment={EXPERIMENT} />;
+  return <NotebookScreen art={MIXTURES_ART} experiment={EXPERIMENT} />;
 }

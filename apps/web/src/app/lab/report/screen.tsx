@@ -17,6 +17,7 @@ import { CheckIcon } from "@pa/ui/icons";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import type { BenchArt } from "../art/types";
 import { csvText, pngBytes, save, svgText, zipBytes } from "../snapshot-export";
 import { sheetSize, SnapshotSheet } from "../snapshot-figure";
 import { useAttempt } from "../use-attempt";
@@ -85,8 +86,11 @@ function SectionText({ section }: { section: ReportSection }) {
 export function ReportScreen({
   experiment: E,
   build,
+  art,
 }: {
   experiment: ReportExperiment;
+  /** How this experiment's bench is drawn. */
+  art: BenchArt;
   /** The report's content for one run. Pure. */
   build: (attempt: Attempt, events: readonly LabEvent[]) => ReportContent;
 }) {
@@ -237,7 +241,7 @@ export function ReportScreen({
     if (s.figure === "bench")
       return (
         <figure className="m-0 flex flex-col items-center gap-1.5">
-          <BenchDrawing scene={content.bench} label={content.bench.alt} />
+          <BenchDrawing art={art} scene={content.bench} label={content.bench.alt} />
           {include.captions && s.text && (
             <figcaption className="text-[12.5px]">{s.text}</figcaption>
           )}
@@ -601,10 +605,10 @@ export function ReportScreen({
 
       {/* The copies the files are made from, kept out of sight. */}
       <div hidden data-theme="site">
-        <BenchDrawing scene={content.bench} ref={bench} />
+        <BenchDrawing art={art} scene={content.bench} ref={bench} />
         <GraphFigure scene={content.graph} mono={mono} ref={graph} />
-        <SnapshotSheet scene={content.bench} decorative ref={benchSheet} />
-        <SnapshotSheet scene={content.graph} mono={mono} decorative ref={graphSheet} />
+        <SnapshotSheet art={art} scene={content.bench} decorative ref={benchSheet} />
+        <SnapshotSheet art={art} scene={content.graph} mono={mono} decorative ref={graphSheet} />
       </div>
 
       <div

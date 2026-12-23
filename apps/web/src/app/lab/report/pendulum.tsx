@@ -3,6 +3,7 @@
 import { simplePendulum } from "@pa/experiments";
 import { t } from "@pa/i18n";
 
+import { PENDULUM_BENCH_ART } from "../art/pendulum";
 import { reportContent } from "./content";
 import { ReportScreen } from "./screen";
 
@@ -12,6 +13,7 @@ const build = (...args: Parameters<typeof reportContent>) => reportContent(args[
 export function PendulumReportScreen() {
   return (
     <ReportScreen
+      art={PENDULUM_BENCH_ART}
       experiment={{
         id: simplePendulum.id,
         title: t("experiments.simple-pendulum.title"),

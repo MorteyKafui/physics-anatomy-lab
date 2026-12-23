@@ -5,6 +5,7 @@ import "@pa/i18n/landing";
 import { colour, topicHue } from "@pa/ui";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { canvasPainter, dotPainter, ease, type Dot } from "./hero-dots";
 import { landing, SCENES, sceneAria, SIN_THETA_EDGE, type Scene } from "./scenes";
 import { stillPage } from "./use-lite";
 
@@ -26,11 +27,6 @@ const BINS = 160;
 
 const sceneOf = (id: Scene["id"]) => SCENES.find((s) => s.id === id) ?? SCENES[0]!;
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-/** Slow away, slow to a stop (a quintic), so no dot starts or stops with a jerk. */
-const ease = (p: number) => {
-  const x = Math.min(1, Math.max(0, p));
-  return x * x * x * (x * (6 * x - 15) + 10);
-};
 /** A pattern's intensity across the page, as a share of its brightest. */
 const curveOf = (id: Scene["id"]) => {
   const scene = sceneOf(id);
@@ -40,19 +36,6 @@ const curveOf = (id: Scene["id"]) => {
   const top = Math.max(...v);
   return v.map((x) => x / top);
 };
-
-interface Dot {
-  /** Where it is across the page in the pattern before and in this one, -1 to 1. */
-  u: number;
-  v: number;
-  /** Down the page, 0 to 1. */
-  y: number;
-  wait: number;
-  age: number;
-  life: number;
-  size: number;
-  pale: boolean;
-}
 
 /** A soft round dot, drawn once and stamped, so a frame draws no gradients. */
 function stampOf(colours: readonly (readonly [number, string])[], into?: HTMLCanvasElement) {
@@ -84,11 +67,15 @@ export function HeroStage({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const el = canvas.current;
-    const g = el?.getContext("2d");
-    if (!el || !g) return;
+    if (!el) return;
+    const settings = { peak: PEAK, lag: LAG, clear: CLEAR };
+    const first = dotPainter(el, settings) ?? canvasPainter(el, settings);
+    if (!first) return;
+    let painter = first;
     const still = stillPage();
     let w = 0;
     let h = 0;
+    let dpr = 1;
     let raf = 0;
     let last = 0;
     let clock = 0;
@@ -116,7 +103,7 @@ export function HeroStage({ children }: { children: ReactNode }) {
         v: u,
         y: Math.random(),
         wait: Math.random() * LAG,
-        age: 0,
+        born: clock,
         life: 9000 + Math.random() * 9000,
         size: 2.2 + Math.random() * 1.6,
         pale: Math.random() < 0.14,
@@ -126,17 +113,17 @@ export function HeroStage({ children }: { children: ReactNode }) {
     const size = () => {
       w = el.clientWidth;
       // Soft dots look the same at one pixel to the pixel, and a phone draws half as much.
-      const dpr = w < 700 ? 1 : Math.min(1.5, window.devicePixelRatio || 1);
+      dpr = w < 700 ? 1 : Math.min(1.5, window.devicePixelRatio || 1);
       h = el.clientHeight;
       el.width = Math.round(w * dpr);
       el.height = Math.round(h * dpr);
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
       const count = Math.round(Math.min(6500, (w * h) / (w < 700 ? 400 : 215)));
       // Already part of the way through their lives, so the pattern is there at once.
       dots = Array.from({ length: count }, () => {
         const d = born();
-        return { ...d, age: Math.random() * d.life };
+        return { ...d, born: clock - Math.random() * d.life };
       });
+      painter.all(dots);
       fresh = true;
     };
 
@@ -155,6 +142,7 @@ export function HeroStage({ children }: { children: ReactNode }) {
           ],
           stamp,
         );
+        painter.stamps(stamp, pale);
         lab.current?.style.setProperty("--pa-hue", `rgb(${c})`);
         let path = "";
         for (let i = 0; i <= BINS; i++) {
@@ -165,20 +153,7 @@ export function HeroStage({ children }: { children: ReactNode }) {
         area.current?.setAttribute("d", `${path}L1000 100L0 100Z`);
         fresh = false;
       }
-      g.clearRect(0, 0, w, h);
-      for (const d of dots) {
-        const fade = Math.sin((Math.PI * d.age) / d.life);
-        if (fade < 0.06) continue;
-        const u = d.u + (d.v - d.u) * ease((p - d.wait) / (1 - LAG));
-        const s = d.size * 2;
-        const y = d.y * h;
-        // Nothing behind the header, then more until the pattern is whole.
-        const clear = Math.min(1, (y - CLEAR.from) / (CLEAR.to - CLEAR.from));
-        if (clear <= 0) continue;
-        g.globalAlpha = PEAK * fade * clear * (d.pale ? 0.8 : 1);
-        g.drawImage(d.pale ? pale : stamp, w / 2 + u * w * 0.49 - s / 2, y - s / 2, s, s);
-      }
-      g.globalAlpha = 1;
+      painter.draw({ clock, glide: p, width: w, height: h, dpr });
     };
 
     const change = () => {
@@ -191,23 +166,24 @@ export function HeroStage({ children }: { children: ReactNode }) {
         d.u = d.v;
         d.v = landing(sceneOf(to));
       }
+      painter.all(dots);
       setScene(to);
     };
 
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
-      if (now - last < DRAW_MS - 2) return;
-      const dt = Math.min(100, Math.max(0, now - last));
+      const gliding = clock - began <= GLIDE;
+      if (now - last < Math.max(DRAW_MS, gliding ? 0 : painter.restMs) - 2) return;
+      const dt = Math.min(120, Math.max(0, now - last));
       last = now;
       clock += dt;
-      const gliding = clock - began <= GLIDE;
-      dots.forEach((d, i) => {
-        d.age += dt;
-        if (d.age < d.life) return;
-        // One whose time runs out on the way waits, unseen, until the others have arrived.
-        if (gliding) d.age = d.life;
-        else dots[i] = born();
-      });
+      // One whose time runs out on the way waits, unseen, until the others have arrived.
+      if (!gliding)
+        for (let i = 0; i < dots.length; i++) {
+          if (clock - dots[i]!.born < dots[i]!.life) continue;
+          dots[i] = born();
+          painter.one(i, dots[i]!);
+        }
       if (clock - began > GLIDE + STAY) change();
       draw();
     };
@@ -228,6 +204,17 @@ export function HeroStage({ children }: { children: ReactNode }) {
       draw();
     });
 
+    // The card may take its memory back (a laptop waking): the dots are given to it again.
+    const lost = (e: Event) => e.preventDefault();
+    const restored = () => {
+      painter = dotPainter(el, settings) ?? painter;
+      fresh = true;
+      painter.all(dots);
+      draw();
+    };
+    el.addEventListener("webglcontextlost", lost);
+    el.addEventListener("webglcontextrestored", restored);
+
     let idle = 0;
     const start = () => {
       size();
@@ -247,6 +234,8 @@ export function HeroStage({ children }: { children: ReactNode }) {
 
     return () => {
       window.removeEventListener("load", begin);
+      el.removeEventListener("webglcontextlost", lost);
+      el.removeEventListener("webglcontextrestored", restored);
       window.cancelIdleCallback?.(idle);
       clearTimeout(idle);
       cancelAnimationFrame(raf);

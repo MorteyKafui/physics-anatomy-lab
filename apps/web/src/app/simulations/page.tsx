@@ -2,12 +2,12 @@ import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/landing";
 import "@pa/i18n/simulations";
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { SiteFrame } from "../experiments/site-frame";
 import { absolute } from "../site";
 import { CARDS, type Card } from "./catalogue";
 import { TopicFilter } from "./topic-filter";
+import { WarmLink } from "../warm-link";
 
 export const metadata: Metadata = {
   title: `${t("page.title")} · Physics Anatomy`,
@@ -51,7 +51,8 @@ function SimulationCard({ card }: { card: Card }) {
           alt={t(`page.card.${card.id}.figure` as MessageKey)}
           width={400}
           height={300}
-          loading="lazy"
+          // The page opens on these: asked for at once, not after the scripts have run.
+          fetchPriority="high"
           decoding="async"
           className="block aspect-[4/3] h-auto w-full bg-[var(--pa-paper)] object-contain transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-[1.04] group-focus-within:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-within:scale-100"
         />
@@ -62,13 +63,12 @@ function SimulationCard({ card }: { card: Card }) {
           className="m-0 font-display text-[21px] font-bold leading-[1.15] tracking-[-0.015em]"
         >
           {card.href ? (
-            <Link
-              prefetch={false}
+            <WarmLink
               href={card.href}
               className={`text-[var(--pa-on-paper)] no-underline after:absolute after:inset-0 bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-[position:0_100%] bg-no-repeat pb-0.5 transition-[background-size] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:bg-[length:100%_2px] group-focus-within:bg-[length:100%_2px] motion-reduce:transition-none ${focus}`}
             >
               {t(`landing.sim.${card.id}.title` as MessageKey)}
-            </Link>
+            </WarmLink>
           ) : (
             t(`landing.sim.${card.id}.title` as MessageKey)
           )}

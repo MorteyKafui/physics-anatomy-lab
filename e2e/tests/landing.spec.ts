@@ -6,24 +6,36 @@ import { WEB } from "../playwright.config";
 
 // The landing page (design/mockups/redesign/home.html, ADR 0062).
 
-/** A checksum of the hero's canvas, to tell one frame from another. */
-const checksum = (page: Page) =>
-  page.locator("#top canvas").evaluate((c: HTMLCanvasElement) => {
-    const data = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
-    let sum = 0;
-    for (let i = 0; i < data.length; i += 4)
-      sum = (sum * 31 + data[i]! + data[i + 1]! + data[i + 2]!) % 2147483647;
-    return sum;
+/** The hero's dots as they are on the screen, whatever draws them, without what lies over them. */
+async function dots(page: Page) {
+  const png = await page.locator("#top canvas").screenshot({
+    style:
+      "header { display: none !important; } .pa-hero-words, .pa-hero-veil, .pa-hero-curve { visibility: hidden !important; }",
   });
-
-/** How many pixels of the hero's canvas are not the background. */
-const litPixels = (page: Page) =>
-  page.locator("#top canvas").evaluate((c: HTMLCanvasElement) => {
-    const data = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
-    let lit = 0;
-    for (let i = 0; i < data.length; i += 4) if (data[i]! + data[i + 1]! + data[i + 2]! > 60) lit++;
-    return lit;
-  });
+  return page.evaluate(
+    async (data) => {
+      const image = new Image();
+      image.src = data;
+      await image.decode();
+      const g = new OffscreenCanvas(image.width, image.height).getContext("2d")!;
+      g.drawImage(image, 0, 0);
+      const px = g.getImageData(0, 0, image.width, image.height).data;
+      let sum = 0;
+      let lit = 0;
+      for (let i = 0; i < px.length; i += 4) {
+        const light = px[i]! + px[i + 1]! + px[i + 2]!;
+        sum = (sum * 31 + light) % 2147483647;
+        if (light > 60) lit++;
+      }
+      return { sum, lit };
+    },
+    `data:image/png;base64,${png.toString("base64")}`,
+  );
+}
+/** A checksum of the dots, to tell one frame from another. */
+const checksum = async (page: Page) => (await dots(page)).sum;
+/** How many pixels are not the background. */
+const litPixels = async (page: Page) => (await dots(page)).lit;
 
 test("the hero: the headline, its action, and the live slits behind it", async ({ page }) => {
   await page.goto(WEB);

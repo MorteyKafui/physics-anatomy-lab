@@ -3,6 +3,7 @@
 import { convergingLens } from "@pa/experiments";
 import { t } from "@pa/i18n";
 
+import { LENS_ART } from "../../art/lens";
 import { NotebookScreen } from "../../notebook-screen";
 import { convergingLensReport } from "../report-content";
 
@@ -15,5 +16,5 @@ const EXPERIMENT = {
 };
 
 export function ConvergingLensNotebookScreen() {
-  return <NotebookScreen experiment={EXPERIMENT} />;
+  return <NotebookScreen art={LENS_ART} experiment={EXPERIMENT} />;
 }

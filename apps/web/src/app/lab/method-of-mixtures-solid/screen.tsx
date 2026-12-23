@@ -96,7 +96,7 @@ import {
 import { useUncertainties } from "../use-uncertainties";
 import { LabFrame, spokenStepFor } from "../lab-frame";
 import { aboutLabsDrawing, lessonStep } from "../lesson-progress";
-import { nextStepOf } from "../lab-steps";
+import { benchOnScreen, nextStepOf } from "../lab-steps";
 import { GuideSlot } from "../guide-slot";
 import { CheckItem, DESK, ON_STAGE } from "../parts";
 import { flagsFor, hasEntries, useTable, workOut } from "../table-builder";
@@ -226,11 +226,19 @@ export function MethodOfMixturesSolidScreen() {
   }, [clock.events]);
 
   const inside = bench?.transfer !== null && bench?.transfer !== undefined;
-  const ticking = inside || run.lifted !== undefined;
+  // Only while the bench is on screen: the table and the graph do not show its time, and drawing the
+  // whole lab again four times a second there slowed the student's typing for nothing.
+  const ticking = benchOnScreen(handle?.state.step) && (inside || run.lifted !== undefined);
   useEffect(() => {
     if (!ticking) return;
-    const id = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(id);
+    const tick = () => setNow(Date.now());
+    // At once on coming back to the bench, then four times a second.
+    const first = setTimeout(tick, 0);
+    const id = setInterval(tick, 250);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
   }, [ticking]);
 
   const [labels, setLabels] = useState(false);

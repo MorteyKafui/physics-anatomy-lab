@@ -3,6 +3,7 @@
 import { ohmsLaw } from "@pa/experiments";
 import { t } from "@pa/i18n";
 
+import { CIRCUIT_ART } from "../../art/ohms-law";
 import { NotebookScreen } from "../../notebook-screen";
 import { ohmsLawReport } from "../report-content";
 
@@ -15,5 +16,5 @@ const EXPERIMENT = {
 };
 
 export function OhmsLawNotebookScreen() {
-  return <NotebookScreen experiment={EXPERIMENT} />;
+  return <NotebookScreen art={CIRCUIT_ART} experiment={EXPERIMENT} />;
 }

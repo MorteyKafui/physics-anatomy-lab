@@ -61,7 +61,7 @@ import { Stage } from "../stage";
 import { countTries, offersFix } from "../coach-tries";
 import { LabFrame, spokenStepFor } from "../lab-frame";
 import { lessonStep } from "../lesson-progress";
-import { nextStepOf } from "../lab-steps";
+import { benchOnScreen, nextStepOf } from "../lab-steps";
 import { CheckItem } from "../parts";
 import { lazyPanel } from "../lazy-panels";
 import { OhmsLawDiagram } from "./diagram";
@@ -160,12 +160,14 @@ export function OhmsLawScreen() {
 
   // While the key is closed the bench changes with time: the cell polarises and the timer runs.
   const keyClosed = bench?.keyClosed ?? false;
+  // Only while the bench is on screen, whatever the key was left at.
+  const ticking = keyClosed && benchOnScreen(handle?.state.step);
   useEffect(() => {
-    if (!keyClosed) return;
+    if (!ticking) return;
     // Often enough for the needles' small flicker (real-lab feel), not so often it costs much.
     const id = setInterval(() => setNow(Date.now()), 160);
     return () => clearInterval(id);
-  }, [keyClosed, handle]);
+  }, [ticking, handle]);
 
   const tools = useMemo(
     () => <LabelsButton on={labels} onToggle={() => setLabels((v) => !v)} />,

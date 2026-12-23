@@ -99,6 +99,13 @@ export type FramePlayback = {
   tools?: ReactNode;
 };
 
+/** The rail's windows, fetched as someone reaches for them. */
+const WARM = {
+  shelf: ExperimentShelf.warm,
+  settings: LabSettings.warm,
+  whatIf: PracticalWhatIf.warm,
+};
+
 /** The coach panel's tabs. An exam keeps the first alone: the explanation gives the working, the
  * revision sheet and the answer checker, and the tips give model precautions, which are marked. */
 const COACH_TABS = ["instructions", "explanation", "tips"] as const;
@@ -606,6 +613,7 @@ export function LabFrame({
                   shelfOpen={shelfOpen}
                   onSettings={openSettings}
                   settingsOpen={settingsOpen}
+                  warm={WARM}
                   {...(examMode || !whatIfOpen ? {} : { onWhatIf: whatIfOpen })}
                 />
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col">
