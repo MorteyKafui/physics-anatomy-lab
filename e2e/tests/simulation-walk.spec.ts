@@ -51,6 +51,15 @@ const SIMS = [
     key: "Breaks past",
   },
   {
+    id: "lamps",
+    slider: /Voltage across one lamp/,
+    start: "holds",
+    to: "2",
+    then: "breaks",
+    fresh: "The filament is cooler, and resists less",
+    key: "Breaks below",
+  },
+  {
     id: "mass-on-a-spring",
     slider: /How heavy the spring is/,
     start: "holds",

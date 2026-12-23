@@ -2,6 +2,7 @@
 
 pendulum.json  exact pendulum period (SciPy ellipk)        read by packages/physics
 circuits.json  Ohm's law and potentiometer (NumPy MNA)    read by packages/physics
+lamp.json      filament lamps (warming to rest)    read by packages/physics
 lens.json      converging lens (ray-transfer matrices)    read by packages/physics
 mixtures.json  method of mixtures (SciPy brentq)          read by packages/physics
 calorimetry.json  the lumped heat model (SciPy DOP853)    read by packages/physics
@@ -24,7 +25,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pa_validation import orbit, projectile, spring
+from pa_validation import lamp, orbit, projectile, spring
 from pa_validation import sonometer as sono
 from pa_validation.calorimetry import Setup, air_cooled, peak, states
 from pa_validation.circuits import (
@@ -257,6 +258,35 @@ def build_circuits() -> dict[str, object]:
         "potentiometer": balances,
         "terminalPd": terminal,
         "networks": networks,
+    }
+
+
+def build_lamp() -> dict[str, object]:
+    """The school's 6 V, 0.06 A lamp, its filament at 2300 K, on cells of 1.5 V and 0.25 ohm."""
+    label = (6.0, 0.06, 2300.0)
+    return {
+        "model": "tungsten filament warmed to rest; circuit by root-finding; Planck by quadrature",
+        "units": {"volts": "V", "current": "A", "temperature": "K"},
+        "lamp": {"volts": label[0], "amps": label[1], "temperature": label[2]},
+        "alone": [
+            {"volts": v, "temperature": lamp.settle(*label, v)}
+            for v in (0.1, 0.5, 1.5, 3.0, 4.5, 6.0, 7.0)
+        ],
+        "circuits": [
+            {
+                "cells": cells,
+                "lamps": n,
+                "parallel": parallel,
+                **lamp.circuit(*label, 1.5 * cells, 0.25 * cells, n, parallel),
+            }
+            for cells in (1, 2, 4)
+            for n in (1, 2, 3)
+            for parallel in (False, True)
+        ],
+        "light": [
+            {"temperature": t, "share": lamp.visible(t, label[2])}
+            for t in (1000.0, 1500.0, 1800.0, 2200.0, 2300.0)
+        ],
     }
 
 
@@ -1206,6 +1236,7 @@ if __name__ == "__main__":
     write("fit.json", build_fit())
     write("sigfigs.json", build_sigfigs())
     write("circuits.json", build_circuits())
+    write("lamp.json", build_lamp())
     write("lens.json", build_lens())
     write("lens-exact.json", build_lens_exact())
     write("lens-parallax.json", build_lens_parallax())

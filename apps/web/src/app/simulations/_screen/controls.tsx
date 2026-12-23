@@ -42,6 +42,8 @@ export function NumberField<S>({
     if (walk) return delta < 0 ? "sim.walk.less" : "sim.walk.more";
     return delta < 0 ? "sim.less" : "sim.more";
   };
+  // One button each way in a walk, and for what is counted one at a time, such as lamps.
+  const one = walk || spec.coarse === spec.fine;
   const stepButton = (delta: number) => (
     <button
       key={delta}
@@ -60,7 +62,7 @@ export function NumberField<S>({
         {label}
       </label>
       <div className="sim-row">
-        {(walk ? [-spec.fine] : [-spec.coarse, -spec.fine]).map(stepButton)}
+        {(one ? [-spec.fine] : [-spec.coarse, -spec.fine]).map(stepButton)}
         <span className="sim-box">
           <input
             className="sim-num"
@@ -83,7 +85,7 @@ export function NumberField<S>({
           />
           <span>{unit}</span>
         </span>
-        {(walk ? [spec.fine] : [spec.fine, spec.coarse]).map(stepButton)}
+        {(one ? [spec.fine] : [spec.fine, spec.coarse]).map(stepButton)}
       </div>
       <input
         id={`${id}-range`}

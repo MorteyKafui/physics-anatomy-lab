@@ -46,6 +46,7 @@ type SimulationWords =
   | typeof import("./simulations/helmholtz-resonator").words
   | typeof import("./simulations/laser-and-slits").words
   | typeof import("./simulations/lenses").words
+  | typeof import("./simulations/lamps").words
   | typeof import("./simulations/mass-on-a-spring").words
   | typeof import("./simulations/projectile-launcher").words
   | typeof import("./simulations/planets-and-orbits").words;

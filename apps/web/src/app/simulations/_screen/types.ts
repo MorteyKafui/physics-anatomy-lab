@@ -91,6 +91,8 @@ export interface Graph<S> {
   readonly yLabel: string;
   readonly xMin?: number;
   readonly xMax: number;
+  /** At most this many marks along it, for what comes only in whole numbers. */
+  readonly xTicks?: number;
   readonly yMax: number;
   /** The model's line, in data units, drawn clipped to the axes. */
   readonly line: (s: S) => readonly (readonly [number, number])[];

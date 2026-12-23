@@ -11,6 +11,7 @@ export const names = {
   "sim.name.projectile-launcher": "Projectile launcher",
   "sim.name.planets-and-orbits": "Planets and orbits",
   "sim.name.lenses": "Lenses",
+  "sim.name.lamps": "Lamps in series and parallel",
 } as const;
 
 export const cards = {
@@ -60,4 +61,9 @@ export const cards = {
     "Slide a screen until a lit letter snaps into focus. Then cover half the lens, and see how much of the picture is left.",
   "page.card.lenses.figure":
     "The Anatomy figure of a lens on an optical bench: a lamp with a lit letter F, a round glass lens in its holder with rays passing through it, and a white screen showing the letter upside down",
+
+  "page.card.lamps.text":
+    "Join lamps in one loop or side by side, unscrew one, and see which stay lit. Then find out why a lamp breaks Ohm's law.",
+  "page.card.lamps.figure":
+    "The Anatomy figure of a battery and lamps: four blue cells in a holder on a wooden worktop, two glowing lamps in screw holders joined by red and black wires, and a digital ammeter",
 } as const;
