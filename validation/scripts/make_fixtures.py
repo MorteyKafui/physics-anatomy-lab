@@ -4,6 +4,7 @@ pendulum.json  exact pendulum period (SciPy ellipk)        read by packages/phys
 circuits.json  Ohm's law and potentiometer (NumPy MNA)    read by packages/physics
 gas.json       air squeezed in a syringe (shells)   read by packages/physics
 glass.json     light through glass (least time)     read by packages/physics
+trolley.json   a trolley on a ramp (stepped)       read by packages/physics
 lamp.json      filament lamps (warming to rest)    read by packages/physics
 lens.json      converging lens (ray-transfer matrices)    read by packages/physics
 mixtures.json  method of mixtures (SciPy brentq)          read by packages/physics
@@ -27,7 +28,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pa_validation import gas, glass, lamp, orbit, projectile, spring
+from pa_validation import gas, glass, lamp, orbit, projectile, spring, trolley
 from pa_validation import sonometer as sono
 from pa_validation.calorimetry import Setup, air_cooled, peak, states
 from pa_validation.circuits import (
@@ -340,6 +341,31 @@ def build_glass() -> dict[str, object]:
             {"index": n, "angle": i, "deviation": glass.deviation(n, 60, i)}
             for n, i in ((1.33, 30.0), (1.33, 60.0), (1.52, 35.0), (1.52, 49.0), (1.52, 75.0))
         ],
+    }
+
+
+def build_trolley() -> dict[str, object]:
+    """A trolley of 0.5 kg or 1.5 kg on a ramp, let go or pushed up it, on wheels or a felt pad."""
+    cases = []
+    for mass, rubbing, holding in ((0.5, 0.003, 0.003), (1.5, 0.003, 0.003), (0.5, 0.12, 0.15)):
+        for degrees in (2.0, 7.0, 12.0, 20.0):
+            for start, push in ((0.3, 0.0), (1.5, 0.8), (1.5, 1.9)):
+                case = {
+                    "mass": mass,
+                    "wheels": 0.048,
+                    "rubbing": rubbing,
+                    "holding": holding,
+                    "slope": float(np.radians(degrees)),
+                    "start": start,
+                    "push": push,
+                    "top": 0.15,
+                    "bottom": 1.85,
+                }
+                cases.append({**case, **trolley.run(**case)})
+    return {
+        "model": "body and wheels solved together for the grip; stepped through with events",
+        "units": {"distance": "m", "time": "s", "mass": "kg", "slope": "rad"},
+        "cases": cases,
     }
 
 
@@ -1321,6 +1347,7 @@ if __name__ == "__main__":
     write("gas.json", build_gas())
     write("glass.json", build_glass())
     write("lamp.json", build_lamp())
+    write("trolley.json", build_trolley())
     write("lens.json", build_lens())
     write("lens-exact.json", build_lens_exact())
     write("lens-parallax.json", build_lens_parallax())

@@ -1,0 +1,144 @@
+/* A trolley on a ramp, live in the app (live.tsx). Real colours come from packages/ui materials.css;
+   what is here is the figure's own: its ramp, its trolley, its dots and arrows. */
+.tr-stage {
+  position: relative;
+  outline: none;
+  cursor: ew-resize;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tr-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tr-svg [data-side] {
+  fill: var(--tr-front);
+  stroke: var(--tr-line);
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+.tr-svg [data-side="top"] {
+  fill: var(--tr-top);
+}
+.tr-svg [data-side="end"] {
+  fill: var(--tr-end);
+}
+.tr-ramp {
+  --tr-top: #dde2e6;
+  --tr-front: #b4bbc2;
+  --tr-end: #8f979f;
+  --tr-line: #59606a;
+}
+.tr-iron {
+  --tr-top: #4b5058;
+  --tr-front: #33373d;
+  --tr-end: #24272c;
+  --tr-line: #121417;
+}
+.tr-steel {
+  --tr-top: #eef1f4;
+  --tr-front: #b9c0c7;
+  --tr-end: #8d949b;
+  --tr-line: #4d535a;
+}
+.tr-body {
+  --tr-top: #5b8fd6;
+  --tr-front: #2f66b3;
+  --tr-end: #234d88;
+  --tr-line: #14305a;
+}
+.tr-brass {
+  --tr-top: #f0cf7a;
+  --tr-front: #c99b3b;
+  --tr-end: #9a7426;
+  --tr-line: #5f4714;
+}
+.tr-felt {
+  --tr-top: #c8493c;
+  --tr-front: #a5362b;
+  --tr-end: #7f281f;
+  --tr-line: #541811;
+}
+.tr-sensor {
+  --tr-top: #3b3e45;
+  --tr-front: #26282d;
+  --tr-end: #1b1d21;
+  --tr-line: #0b0c0e;
+}
+.tr-groove {
+  fill: none;
+  stroke: #98a0a8;
+  stroke-width: 1;
+}
+.tr-scale {
+  fill: none;
+  stroke: #333940;
+  stroke-width: 0.6;
+}
+.tr-scale[data-bold] {
+  stroke-width: 1.2;
+}
+.tr-number {
+  fill: #1c1d21;
+  font: 700 9px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgb(255 255 255 / 0.75);
+  stroke-width: 2.4px;
+}
+.tr-shadow {
+  fill: #000;
+  opacity: 0.16;
+}
+.tr-tyre {
+  fill: #17181b;
+  stroke: #050506;
+  stroke-width: 0.6;
+}
+.tr-hubcap {
+  fill: #c9ced4;
+}
+.tr-spokes {
+  fill: none;
+  stroke: #4a4f56;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+.tr-marks {
+  fill: none;
+  stroke: #ff7a3d;
+  stroke-width: 4.6;
+  stroke-linecap: round;
+}
+.tr-v,
+.tr-a {
+  fill: none;
+  stroke-width: 2.4;
+}
+.tr-v {
+  stroke: #57c98a;
+  --tr-tip: #57c98a;
+}
+.tr-a {
+  stroke: #ffb02e;
+  --tr-tip: #ffb02e;
+}
+.tr-head {
+  fill: var(--tr-tip);
+  stroke: none;
+}
+.tr-svg[data-pick] .tr-part:not([data-picked]) {
+  opacity: 0.35;
+}
+.tr-letter-box {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.6;
+}
+.tr-letter {
+  fill: var(--anatomy-hi);
+  font: 600 8.5px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}

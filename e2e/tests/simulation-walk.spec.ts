@@ -96,6 +96,15 @@ const SIMS = [
     key: "Breaks past",
   },
   {
+    id: "trolley-on-a-ramp",
+    slider: /How much of the trolley is wheel/,
+    start: "holds",
+    to: "40",
+    then: "breaks",
+    fresh: "The wheels have to be turned",
+    key: "Breaks past",
+  },
+  {
     id: "planets-and-orbits",
     slider: /How heavy the planet is/,
     start: "holds",

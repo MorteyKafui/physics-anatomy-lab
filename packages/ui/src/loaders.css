@@ -14,6 +14,7 @@
 @import "./loaders/planets-and-orbits.css";
 @import "./loaders/projectile-launcher.css";
 @import "./loaders/resonance-tube.css";
+@import "./loaders/trolley-on-a-ramp.css";
 @import "./loaders/vibrating-string.css";
 
 /* A loader: the apparatus in three layers, one shape at every size, fading out at its edge. */

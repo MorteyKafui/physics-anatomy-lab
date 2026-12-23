@@ -22,7 +22,8 @@ one to copy from. Below, `<id>` is its address, such as `laser-and-slits`.
 
 1. `apps/web/src/app/_landing/simulations.ts`: its id, topic and whether it is live. Keep `live: false`
    until it is finished.
-2. `packages/i18n/src/simulations/cards.ts`: its name, its line and its picture's description.
+2. `packages/i18n/src/simulations/names.ts`: its name; and `cards.ts` beside it: its line, its picture's
+   description and the words it is searched for by.
 3. `packages/i18n/src/index.ts`: its words, in `SimulationWords`.
 4. `packages/apparatus/package.json`: its figure and stylesheet, in `exports`.
 5. `packages/physics/src/index.ts`: its model.

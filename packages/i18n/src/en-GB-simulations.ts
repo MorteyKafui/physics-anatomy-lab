@@ -5,7 +5,8 @@
  * plain, active, sentence case, British spelling. Each simulation's own words are in
  * simulations/<id>.ts, so a visitor downloads one simulation's words and not all of them.
  */
-import { cards, names } from "./simulations/cards";
+import { cards } from "./simulations/cards";
+import { names } from "./simulations/names";
 
 export const enGBSimulations = {
   ...names,

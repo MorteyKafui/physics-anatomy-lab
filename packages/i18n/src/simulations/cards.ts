@@ -1,22 +1,7 @@
 /**
- * What the lists of simulations say about each one: the menus, the Simulations page and the shelf.
- * A new simulation adds its name here, and below its line, its picture's description, and the words it
- * is searched for by that are not on its card.
+ * What the Simulations page says about each simulation: a line, its picture's description, and the
+ * words it is searched for by that are not on its card. Its name is in names.ts.
  */
-export const names = {
-  "sim.name.vibrating-string": "Vibrating string",
-  "sim.name.resonance-tube": "Resonance tube",
-  "sim.name.helmholtz-resonator": "Singing flask",
-  "sim.name.laser-and-slits": "Laser and slits",
-  "sim.name.mass-on-a-spring": "Mass on a spring",
-  "sim.name.projectile-launcher": "Projectile launcher",
-  "sim.name.planets-and-orbits": "Planets and orbits",
-  "sim.name.lenses": "Lenses",
-  "sim.name.glass-and-prism": "Glass block and prism",
-  "sim.name.lamps": "Lamps in series and parallel",
-  "sim.name.gas-syringe": "Gas in a syringe",
-} as const;
-
 export const cards = {
   // The topics the simulations are in, and those the next ones add (docs/planning/simulations-roadmap.md).
   "page.topic.mechanics": "Mechanics",
@@ -63,6 +48,13 @@ export const cards = {
   "page.card.projectile-launcher.find": "range angle trajectory air resistance ball throw",
   "page.card.projectile-launcher.figure":
     "The Anatomy figure of a projectile launcher: a red spring launcher clamped to a stand with a protractor beside it, a steel ball in flight along its curved path, and a long bench with landing paper and a tape",
+
+  "page.card.trolley-on-a-ramp.text":
+    "Let a trolley roll, or push it up and watch it come back, while the graphs draw every moment of it.",
+  "page.card.trolley-on-a-ramp.find":
+    "acceleration velocity distance time graph motion friction slope inclined plane Newton ticker tape speed",
+  "page.card.trolley-on-a-ramp.figure":
+    "The Anatomy figure of a trolley on a ramp: a long aluminium ramp held up by a clamp on a stand, a blue trolley with four wheels part of the way down it, a motion sensor at the top and a row of dots where the trolley has been",
 
   "page.card.planets-and-orbits.text":
     "Set a planet moving and see if it circles its star, swings out and back, or leaves for good.",
