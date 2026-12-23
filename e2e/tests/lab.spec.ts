@@ -843,6 +843,26 @@ test("at Check my work the student plots, draws the line and the triangle, and e
   ).toBeVisible();
 });
 
+test("a line half drawn is let go when the student goes back to plotting a row", async ({
+  page,
+}) => {
+  await toPlot(page);
+  await chooseHelp(page, "Check my work");
+  await againstFirstTiming(page);
+  const begun = sheetSvg(page).locator('[data-graph="begun"]');
+  await graph(page).getByRole("button", { name: "Draw the line" }).click();
+  await sheetSvg(page).click({ position: { x: 120, y: 120 } });
+  await expect(begun).toHaveCount(1);
+  await graph(page)
+    .getByRole("button", { name: /^Row 1: / })
+    .click();
+  await expect(begun).toHaveCount(0);
+  await expect(graph(page).getByRole("button", { name: "Plot points" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
 test("points can be plotted from the keyboard", async ({ page }) => {
   test.skip(test.info().project.name === "phone", "Keyboard plotting is for desktop");
   await toPlot(page);

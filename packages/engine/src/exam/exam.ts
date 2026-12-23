@@ -73,7 +73,8 @@ export const examProjection: Projection<ExamState> = {
     )
       return {
         ...state,
-        handedInAt: e.at,
+        // A device's clock can be set back in the hour; the script is never in before it began.
+        handedInAt: Math.max(e.at, state.startedAt),
         auto: (e.data as { auto?: unknown } | null)?.auto === true,
       };
     if (e.kind === "exam.mark-part-b" && state.handedInAt !== undefined) {

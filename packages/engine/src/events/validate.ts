@@ -22,6 +22,13 @@ function whole(value: unknown, name: string, min = 0): number {
   return value;
 }
 
+/**
+ * The highest seq accepted from outside this device. New events go above every seq held, so a file
+ * whose seq is already the largest whole number would leave no room: the next events would share
+ * one seq and lose their order. No attempt comes near this.
+ */
+const MAX_SEQ = 1e12;
+
 /** Checks an event the lab is about to record. */
 export function validateNewEvent(e: NewEvent, index = 0): void {
   text(e?.kind, `events[${index}].kind`);
@@ -62,7 +69,8 @@ export function validateEvent(e: unknown, attemptId: string, index = 0): LabEven
     throw new TypeError(`events[${index}] must be an object`);
   text(x.id, `events[${index}].id`);
   if (x.attemptId !== attemptId) throw new TypeError(`events[${index}] belongs to another attempt`);
-  whole(x.seq, `events[${index}].seq`, 1);
+  if (whole(x.seq, `events[${index}].seq`, 1) > MAX_SEQ)
+    throw new TypeError(`events[${index}].seq must be at most ${MAX_SEQ}`);
   text(x.device, `events[${index}].device`);
   whole(x.at, `events[${index}].at`);
   validateNewEvent(x as NewEvent, index);

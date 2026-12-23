@@ -149,7 +149,7 @@ export function decideTable(state: TableState, command: TableCommand): TableDeci
         : { ok: false, reason: "bad-table" };
     }
     case "add-row":
-      if (!str(command.id, 40) || state.rows.some((r) => r.id === command.id))
+      if (!str(command.id, 40) || command.id === "" || state.rows.some((r) => r.id === command.id))
         return { ok: false, reason: "row-exists" };
       return { ok: true, events: [{ kind: "table.row-add", data: { id: command.id } }] };
     case "remove-row":

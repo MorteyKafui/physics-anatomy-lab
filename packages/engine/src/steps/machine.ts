@@ -58,7 +58,10 @@ export interface GuidedState {
   step: Step;
   /** Steps whose exit check has passed. Never shrinks. */
   completed: Step[];
-  /** Readings in the table, in the order taken: id and what the student recorded. */
+  /**
+   * Readings in the table: id and what the student recorded. In the order taken, except that one
+   * restored goes to the end.
+   */
   readings: { id: string; data: Json }[];
   /** Readings the student removed. They can be restored, so none is ever lost. */
   deleted: { id: string; data: Json }[];
