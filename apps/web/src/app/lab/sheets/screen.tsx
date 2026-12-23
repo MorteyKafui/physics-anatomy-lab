@@ -149,7 +149,7 @@ export function SheetsScreen({
           {E.check && (
             <Link
               href={`/lab/${E.id}/check`}
-              className="self-start text-sm text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
+              className="self-start py-1 text-sm text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
             >
               {t("labData.check.templateLink")}
             </Link>

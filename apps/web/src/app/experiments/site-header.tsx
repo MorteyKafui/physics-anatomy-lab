@@ -69,7 +69,7 @@ export function SiteHeader({
 }: {
   current: "page" | "true";
   topics: MenuTopic[];
-  area?: "practicals" | "simulations" | "exam";
+  area?: "practicals" | "simulations" | "exam" | "about" | "other";
 }) {
   const [open, setOpen] = useState(false);
   const menu = useId();
@@ -89,7 +89,11 @@ export function SiteHeader({
       label: t("practicals.nav.exam"),
       current: area === "exam" ? current : undefined,
     },
-    { href: "/about", label: t("practicals.nav.about") },
+    {
+      href: "/about",
+      label: t("practicals.nav.about"),
+      current: area === "about" ? current : undefined,
+    },
   ];
   const linkClass = (l: (typeof links)[number], small: boolean) =>
     `${small ? "p-3" : "px-3 py-2"} no-underline hover:text-[var(--pa-text)] ${

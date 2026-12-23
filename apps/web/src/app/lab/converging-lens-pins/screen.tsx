@@ -118,7 +118,7 @@ const loadBenchLabels = () =>
 
 // The bench, the part cards and the shelf carry the Anatomy art: each loads the first time a step
 // shows it, so the first screen stays inside the lab's JavaScript budget.
-const BenchStage = lazyPanel(() => import("../lens/bench").then((m) => m.LensBenchStage));
+const BenchStage = lazyPanel(() => import("../lens/bench").then((m) => m.LensBenchStage), "bench");
 const EyeViews = lazyPanel(() => import("../lens/bench").then((m) => m.PinsEyeViews), false);
 const Shelf = lazyPanel(() => import("../lens/shelf").then((m) => m.LensShelf));
 // The scale-reading drill, before the first reading only.
@@ -1013,7 +1013,7 @@ export function ConvergingLensPinsScreen() {
       main={main}
       instructions={
         <>
-          {benchNotes}
+          {!measuring && benchNotes}
           {building && !shelfDone && (
             <>
               <h2 className="font-display text-2xl leading-tight font-bold">
@@ -1109,7 +1109,7 @@ export function ConvergingLensPinsScreen() {
               {coachOn && (
                 <p
                   data-next-reading
-                  className="border border-primary bg-accent-wash px-3.5 py-2.5 text-sm"
+                  className="min-h-[82px] border border-primary bg-accent-wash px-3.5 py-2.5 text-sm"
                 >
                   {guide.next === "done"
                     ? t(`${P}.measure.next.done`)
@@ -1128,15 +1128,24 @@ export function ConvergingLensPinsScreen() {
               )}
               <div data-tour="controls" className="flex flex-col gap-3">
                 {lensControl}
-                {coachOn && measureAuto && guide.next === "lens" && guide.lensTo !== undefined && (
-                  <Button
-                    variant="outline"
-                    aria-current="step"
-                    {...lit(true)}
-                    onClick={() => void actAll(pinsMoves(bench, guide.lensTo!))}
+                {/* It keeps its place when there is nowhere to go, so the controls under it stay put. */}
+                {coachOn && measureAuto && (
+                  <div
+                    className={
+                      guide.next === "lens" && guide.lensTo !== undefined
+                        ? "contents"
+                        : "invisible flex flex-col"
+                    }
                   >
-                    {t(`${P}.measure.goLens`, { to: cm(guide.lensTo) })}
-                  </Button>
+                    <Button
+                      variant="outline"
+                      aria-current={guide.next === "lens" ? "step" : undefined}
+                      {...lit(guide.next === "lens")}
+                      onClick={() => void actAll(pinsMoves(bench, guide.lensTo!))}
+                    >
+                      {t(`${P}.measure.goLens`, { to: cm(guide.lensTo ?? bench.lens) })}
+                    </Button>
+                  </div>
                 )}
                 <div {...lit(cueHolder === "pin-search")} data-control="pin">
                   <PreciseControl
@@ -1184,6 +1193,8 @@ export function ConvergingLensPinsScreen() {
               >
                 {t(`${P}.measure.take`)}
               </Button>
+              {/* Under the controls, not over them: a correction must not move the button being pressed. */}
+              {benchNotes}
               {adviceCards}
               {readings.length ? (
                 <table className="w-full border-collapse font-mono text-sm" data-readings-table>
