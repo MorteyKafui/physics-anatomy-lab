@@ -392,6 +392,10 @@
 }
 
 /* ---------- the panel ---------- */
+.sim-side:focus-visible {
+  outline: 2px solid var(--pa-accent);
+  outline-offset: -2px;
+}
 .sim-side {
   grid-area: side;
   display: flex;

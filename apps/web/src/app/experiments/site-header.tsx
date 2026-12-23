@@ -6,7 +6,7 @@ import "@pa/i18n/landing";
 import { Logo } from "@pa/ui";
 import { usePluck } from "@pa/ui/lib/pluck";
 import Link from "next/link";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { SIMULATIONS_HREF } from "../_landing/simulations";
 import { type MenuTopic, TopicBar, TopicList } from "../_landing/topic-menu";
@@ -73,6 +73,18 @@ export function SiteHeader({
 }) {
   const [open, setOpen] = useState(false);
   const menu = useId();
+  const toggle = useRef<HTMLButtonElement>(null);
+  // Escape closes the menu, wherever in it the keyboard is, and gives focus back to its button.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggle.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
   const links = [
     {
       href: "/experiments",
@@ -141,6 +153,7 @@ export function SiteHeader({
         </nav>
         <div className="flex items-center gap-1.5">
           <button
+            ref={toggle}
             type="button"
             aria-expanded={open}
             aria-controls={menu}

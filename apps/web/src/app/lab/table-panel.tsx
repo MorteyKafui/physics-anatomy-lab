@@ -452,6 +452,27 @@ export function TableBuilder({
   const [past, setPast] = useState<readonly TableState[]>([]);
   const editing = table.columns.find((c) => c.id === editor?.id);
   const paper = useRef<HTMLElement>(null);
+  // Where the keyboard goes once the editor closes or a row goes: a place in the table as it is
+  // then, so it is looked for after the change has been drawn. The first one found is taken.
+  const goBack = useRef<readonly string[]>(undefined);
+  useEffect(() => {
+    if (!goBack.current) return;
+    for (const place of goBack.current) {
+      const el = paper.current?.querySelector<HTMLElement>(place);
+      if (!el) continue;
+      el.focus();
+      break;
+    }
+    goBack.current = undefined;
+  }, [editor, table.rows]);
+  const closeEditor = (column?: string) => {
+    goBack.current = [
+      ...(column ? [`th[data-column="${column}"] button`] : []),
+      `[data-add="${editor?.role ?? "measured"}"]`,
+      '[data-add="measured"]',
+    ];
+    setEditor(undefined);
+  };
 
   const keep = () => setPast((p) => [...p.slice(-39), table]);
   const change = (commands: TableCommand[]) => {
@@ -476,8 +497,17 @@ export function TableBuilder({
       table.columns.some((x) => x.id === c.id)
         ? changes(table, changeColumn(table, c))
         : [{ type: "set-columns", columns: [...table.columns, c] }],
+    ).then(() =>
+      // A new column has its heading once it is saved.
+      requestAnimationFrame(() => {
+        if (
+          document.activeElement === document.body ||
+          paper.current?.contains(document.activeElement)
+        )
+          paper.current?.querySelector<HTMLElement>(`th[data-column="${c.id}"] button`)?.focus();
+      }),
     );
-    setEditor(undefined);
+    closeEditor(c.id);
   };
   const move = (id: string, by: -1 | 1) => {
     const at = table.columns.findIndex((c) => c.id === id);
@@ -594,15 +624,23 @@ export function TableBuilder({
         <span className="flex-1" />
         {table.layout && (
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => setEditor({ role: "measured" })}>
+            <Button
+              variant="outline"
+              data-add="measured"
+              onClick={() => setEditor({ role: "measured" })}
+            >
               <PlusIcon aria-hidden />
               {t("lab.table.addColumn")}
             </Button>
-            <Button variant="outline" onClick={() => setEditor({ role: "derived" })}>
+            <Button
+              variant="outline"
+              data-add="derived"
+              onClick={() => setEditor({ role: "derived" })}
+            >
               <SigmaIcon aria-hidden />
               {t("lab.table.addFormula")}
             </Button>
-            <Button variant="outline" onClick={() => setEditor({ role: "notes" })}>
+            <Button variant="outline" data-add="notes" onClick={() => setEditor({ role: "notes" })}>
               <PlusIcon aria-hidden />
               {t("lab.table.addNotes")}
             </Button>
@@ -790,7 +828,16 @@ export function TableBuilder({
                           variant="ghost"
                           size="icon"
                           aria-label={t("lab.table.removeRow", { row: i + 1 })}
-                          onClick={() => void change([{ type: "remove-row", id: row.id }])}
+                          data-remove-row={row.id}
+                          onClick={() => {
+                            // On to the row that takes its place, or the one above the last.
+                            const next = shown.rows[i + 1] ?? shown.rows[i - 1];
+                            goBack.current = [
+                              ...(next ? [`[data-remove-row="${next.id}"]`] : []),
+                              "[data-add-row]",
+                            ];
+                            void change([{ type: "remove-row", id: row.id }]);
+                          }}
                         >
                           <Trash2Icon aria-hidden />
                         </Button>
@@ -803,6 +850,7 @@ export function TableBuilder({
           </div>
           <Button
             variant="outline"
+            data-add-row
             className="-mt-px"
             onClick={() => void change([{ type: "add-row", id: newRowId() }])}
           >
@@ -822,7 +870,7 @@ export function TableBuilder({
             editing={editing}
             startAs={editor.role}
             onSave={save}
-            onCancel={() => setEditor(undefined)}
+            onCancel={() => closeEditor(editor.id)}
             onDelete={
               editing
                 ? () => {
@@ -832,7 +880,7 @@ export function TableBuilder({
                         columns: table.columns.filter((c) => c.id !== editing.id),
                       },
                     ]);
-                    setEditor(undefined);
+                    closeEditor();
                   }
                 : undefined
             }
@@ -841,7 +889,7 @@ export function TableBuilder({
               editing?.role === "measured" || editing?.role === "repeat"
                 ? () => {
                     void change(changes(table, addRepeat(table, editing.id)));
-                    setEditor(undefined);
+                    closeEditor(editing.id);
                   }
                 : undefined
             }
@@ -892,7 +940,7 @@ export function TableBuilder({
                 <input
                   type="checkbox"
                   role="switch"
-                  className="mt-0.5 size-5 shrink-0 accent-[var(--pa-accent-fill)]"
+                  className="mt-0.5 size-6 shrink-0 accent-[var(--pa-accent-fill)]"
                   checked={assist}
                   onChange={(e) => onWorkOut(e.target.checked)}
                 />

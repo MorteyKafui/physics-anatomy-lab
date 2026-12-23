@@ -62,7 +62,8 @@
   -webkit-user-select: none;
 }
 .rt-stage:focus-visible {
-  box-shadow: 0 0 0 1px var(--anatomy-mid);
+  outline: 2px solid var(--pa-accent);
+  outline-offset: -2px;
 }
 .rt-stage svg {
   display: block;

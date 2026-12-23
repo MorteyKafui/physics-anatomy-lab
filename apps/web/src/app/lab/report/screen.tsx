@@ -138,8 +138,15 @@ export function ReportScreen({
       document.getElementById(`report-${s.id}`)?.scrollIntoView({ block: "nearest" }),
     );
   };
-  const finish = async (s: ReportSection) => {
+  /** The editor goes, and the keyboard goes back to the button that opened it. */
+  const close = (s: ReportSection) => {
     setEditing(undefined);
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLElement>(`#report-${s.id} [data-edit]`)?.focus(),
+    );
+  };
+  const finish = async (s: ReportSection) => {
+    close(s);
     const text = draft.replace(/\s+$/, "");
     if (text === s.text) return;
     await run(
@@ -407,6 +414,7 @@ export function ReportScreen({
                   {editing !== s.id && (
                     <button
                       type="button"
+                      data-edit
                       onClick={() => open(s)}
                       className="relative text-xs font-medium text-[var(--pa-accent-text)] underline after:absolute after:-inset-2 underline-offset-2 focus-visible:outline-2 focus-visible:outline-[var(--pa-ring)]"
                     >
@@ -439,7 +447,7 @@ export function ReportScreen({
                           variant="outline"
                           className="h-8 border-[var(--pa-control)] bg-transparent text-[var(--pa-fg)]"
                           onClick={() => {
-                            setEditing(undefined);
+                            close(s);
                             void run({ type: "reset", section: s.id });
                           }}
                         >

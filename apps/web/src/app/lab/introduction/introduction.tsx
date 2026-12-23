@@ -102,7 +102,7 @@ const Title = ({ children }: { children: ReactNode }) => (
   <h2
     tabIndex={-1}
     data-intro-title
-    className="font-display text-2xl leading-tight font-bold outline-none"
+    className="font-display text-2xl leading-tight font-bold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
   >
     {children}
   </h2>
