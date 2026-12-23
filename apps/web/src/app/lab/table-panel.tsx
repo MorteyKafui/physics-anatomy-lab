@@ -552,7 +552,7 @@ export function TableBuilder({
       ref={paper}
       aria-label={t("lab.table.label")}
       data-theme="site"
-      className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-4 bg-background p-4 text-foreground md:overflow-y-auto md:p-6"
+      className="relative flex min-h-0 w-full min-w-0 flex-1 flex-col gap-4 bg-background p-4 text-foreground md:overflow-y-auto md:p-6"
     >
       <div className="flex flex-wrap items-center gap-2">
         <div role="group" aria-label={t("lab.table.layout")} className="flex flex-wrap gap-y-2">

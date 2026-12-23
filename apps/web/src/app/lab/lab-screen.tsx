@@ -1291,7 +1291,7 @@ export function LabScreen() {
           state.step === "analyse" ? (
             <section
               data-tour="analyse"
-              className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6"
+              className="relative flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-4 md:p-6"
             >
               <AnalysePanel
                 triangle={graphShown.triangle}
@@ -1378,7 +1378,7 @@ export function LabScreen() {
           ) : state.step === "measure" && showDrill ? (
             <section
               data-tour="drill"
-              className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6"
+              className="relative flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6"
             >
               <SkillDrill
                 onDone={() => {
@@ -1390,7 +1390,7 @@ export function LabScreen() {
           ) : state.step === "build" && !shelfDone ? (
             <section
               data-tour="shelf"
-              className="flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6"
+              className="relative flex min-w-0 flex-1 flex-col items-center gap-4 overflow-y-auto bg-background p-4 md:p-6"
             >
               <ApparatusShelf
                 picked={shelf.picked}
