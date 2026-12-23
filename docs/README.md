@@ -18,3 +18,5 @@ The master plan and legal pack are Claude Docs:
 - Legal and Policy Pack: claude.ai/artifact/GUuasFC7PQhYAj67nFiNmA
 - Design canvas (mockups): claude.ai/artifact/NUVrA7XN8LsNdYNFzJ19iJ
 - Running-cost model: claude.ai/artifact/63pmFzYBcjftH7YdjAQWKY
+
+<!-- A throwaway line: proves that documents alone skip the browser tests. -->
