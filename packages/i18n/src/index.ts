@@ -45,7 +45,8 @@ type SimulationWords =
   | typeof import("./simulations/resonance-tube").words
   | typeof import("./simulations/helmholtz-resonator").words
   | typeof import("./simulations/laser-and-slits").words
-  | typeof import("./simulations/mass-on-a-spring").words;
+  | typeof import("./simulations/mass-on-a-spring").words
+  | typeof import("./simulations/projectile-launcher").words;
 /** Every key of a union of word lists. */
 type KeysOf<T> = T extends unknown ? keyof T : never;
 

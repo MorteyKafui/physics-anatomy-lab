@@ -50,6 +50,15 @@ const SIMS = [
     fresh: "The spring has to move itself",
     key: "Breaks past",
   },
+  {
+    id: "projectile-launcher",
+    slider: /How fast the ball leaves/,
+    start: "holds",
+    to: "20",
+    then: "breaks",
+    fresh: "The air pushes back",
+    key: "Breaks past",
+  },
 ] as const;
 
 // The first-run tour has its own tests (simulation-tour.spec.ts): put it away here.

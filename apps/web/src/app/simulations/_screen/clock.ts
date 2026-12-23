@@ -9,6 +9,8 @@ export class RunClock {
   /** Seconds of the apparatus's time since it was let go. */
   time = 0;
   mode: RunMode = "held";
+  /** When it stops by itself, as a ball does when it lands. */
+  end = Infinity;
   private readonly heard = new Set<() => void>();
 
   /** Calls `hear` now, then at every moment and change after it, until the return is called. */
@@ -21,10 +23,15 @@ export class RunClock {
     for (const hear of this.heard) hear();
   }
 
-  /** Let go: from the start if it was held, or on from where it was paused. */
+  /** Whether it has come to its end. */
+  get over() {
+    return this.mode !== "held" && this.time >= this.end;
+  }
+
+  /** Let go: from the start if it was held or is over, or on from where it was paused. */
   go() {
     if (this.mode === "running") return;
-    if (this.mode === "held") this.time = 0;
+    if (this.mode === "held" || this.over) this.time = 0;
     this.mode = "running";
     this.tell();
   }
@@ -43,13 +50,14 @@ export class RunClock {
   step(seconds: number) {
     if (this.mode === "held") this.time = 0;
     this.mode = "paused";
-    this.time += seconds;
+    this.time = Math.min(this.end, this.time + seconds);
     this.tell();
   }
   /** One frame of running. */
   advance(seconds: number) {
     if (this.mode !== "running") return;
-    this.time += seconds;
+    this.time = Math.min(this.end, this.time + seconds);
+    if (this.over) this.mode = "paused";
     this.tell();
   }
 }

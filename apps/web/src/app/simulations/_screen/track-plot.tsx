@@ -58,7 +58,10 @@ function Plot<S>({
       let d = "";
       for (let i = 0; i <= POINTS; i++) {
         const t = (page + i / POINTS) * span;
-        d += `${i ? "L" : "M"}${sx(t).toFixed(1)} ${sy(at(s, t)).toFixed(1)}`;
+        const y = at(s, t);
+        // A run that is over has no more line.
+        if (!Number.isFinite(y)) break;
+        d += `${i ? "L" : "M"}${sx(t).toFixed(1)} ${sy(y).toFixed(1)}`;
       }
       return d;
     };

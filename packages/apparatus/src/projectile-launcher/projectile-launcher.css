@@ -1,0 +1,118 @@
+/* The projectile launcher, live in the app (live.tsx). Real colours come from packages/ui
+   materials.css; what is here is the figure's own: its barrel, its ball and its path. */
+.pl-stage {
+  position: relative;
+  outline: none;
+  cursor: ns-resize;
+  touch-action: pan-x pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pl-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pl-turned path {
+  fill: var(--pl-0);
+  stroke: var(--pl-0);
+  stroke-width: 0.35;
+}
+.pl-turned [data-tone="1"] {
+  --pl-0: var(--pl-1);
+}
+.pl-turned [data-tone="2"] {
+  --pl-0: var(--pl-2);
+}
+.pl-turned [data-tone="3"] {
+  --pl-0: var(--pl-3);
+}
+.pl-turned[data-kind="body"] {
+  --pl-0: #8d2a1c;
+  --pl-1: #b83a26;
+  --pl-2: #d94a30;
+  --pl-3: #f07a5f;
+}
+.pl-turned[data-kind="black"] {
+  --pl-0: #101216;
+  --pl-1: #1d2026;
+  --pl-2: #2f343c;
+  --pl-3: #565d68;
+}
+.pl-turned[data-kind="brass"] {
+  --pl-0: #7d5a16;
+  --pl-1: #a87c22;
+  --pl-2: #d0a23a;
+  --pl-3: #f1cf77;
+}
+.pl-turned[data-kind="steel"] {
+  --pl-0: #6d7680;
+  --pl-1: #97a1ab;
+  --pl-2: #c3cbd2;
+  --pl-3: #eef1f4;
+}
+.pl-ball circle {
+  fill: #8f99a3;
+  stroke: #2b3036;
+  stroke-width: 0.6;
+}
+.pl-ball .pl-shine {
+  fill: #f2f5f7;
+  stroke: none;
+}
+.pl-ball[data-ball="light"] circle {
+  fill: #ff9a3d;
+  stroke: #7a3d08;
+}
+.pl-ball[data-ball="light"] .pl-shine {
+  fill: #ffd9b0;
+  stroke: none;
+}
+.pl-shadow {
+  fill: #000;
+}
+.pl-mark {
+  fill: none;
+  stroke: var(--pa-accent, #f0482a);
+  stroke-width: 1.6;
+}
+.pl-path {
+  fill: none;
+  stroke: var(--anatomy-hi);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.pl-no-air {
+  fill: none;
+  stroke: #5b9bff;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.pl-arrow {
+  --pl-arrow: #ff9a3d;
+}
+.pl-arrow[data-arrow="up"] {
+  --pl-arrow: #5b9bff;
+}
+.pl-arrow path {
+  fill: none;
+  stroke: var(--pl-arrow);
+  stroke-width: 2.4;
+}
+.pl-arrow .pl-head {
+  fill: var(--pl-arrow);
+  stroke: none;
+}
+.pl-svg[data-pick] .pl-part:not([data-picked]) {
+  opacity: 0.35;
+}
+.pl-letter-box {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.7;
+}
+.pl-letter {
+  fill: var(--anatomy-hi);
+  font: 600 10px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}

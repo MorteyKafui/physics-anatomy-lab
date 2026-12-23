@@ -13,6 +13,7 @@ const LIST = [
   { id: "helmholtz-resonator", topic: "waves", live: true },
   { id: "laser-and-slits", topic: "light", live: true },
   { id: "mass-on-a-spring", topic: "mechanics", live: true },
+  { id: "projectile-launcher", topic: "mechanics", live: true },
 ] as const satisfies readonly { id: string; topic: Topic; live: boolean }[];
 
 export interface SimulationEntry {

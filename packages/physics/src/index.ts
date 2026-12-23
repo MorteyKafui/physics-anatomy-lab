@@ -63,3 +63,4 @@ export * as helmholtz from "./helmholtz";
 export * from "./sonometer";
 export * from "./slits-bench";
 export * from "./spring";
+export * from "./projectile";

@@ -16,6 +16,8 @@
     "./laser-and-slits.css": "./src/laser-and-slits/laser-and-slits.css",
     "./mass-on-a-spring": "./src/mass-on-a-spring/index.ts",
     "./mass-on-a-spring.css": "./src/mass-on-a-spring/mass-on-a-spring.css",
+    "./projectile-launcher": "./src/projectile-launcher/index.ts",
+    "./projectile-launcher.css": "./src/projectile-launcher/projectile-launcher.css",
     "./exam-desk": "./src/exam-desk/index.ts",
     "./exam-desk.css": "./src/exam-desk/exam-desk.css",
     "./figure.css": "./src/figure.css",

@@ -10,6 +10,7 @@ export const LOADERS: readonly string[] = [
   "method-of-mixtures",
   "method-of-mixtures-solid",
   "ohms-law",
+  "projectile-launcher",
   "resonance-tube",
   "vibrating-string",
 ];
