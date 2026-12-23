@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@pa/ui/styles.css";
 @import "@pa/apparatus/figure.css";
+@import "./fonts.css";
 
 /*
  * A fill that rises from the bottom edge on hover and on keyboard focus (the landing page's calls
