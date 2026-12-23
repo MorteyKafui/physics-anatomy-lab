@@ -12,6 +12,8 @@
     "./resonance-tube.css": "./src/resonance-tube/resonance-tube.css",
     "./helmholtz": "./src/helmholtz/index.ts",
     "./helmholtz.css": "./src/helmholtz/helmholtz.css",
+    "./laser-and-slits": "./src/laser-and-slits/index.ts",
+    "./laser-and-slits.css": "./src/laser-and-slits/laser-and-slits.css",
     "./exam-desk": "./src/exam-desk/index.ts",
     "./exam-desk.css": "./src/exam-desk/exam-desk.css",
     "./figure.css": "./src/figure.css",

@@ -1,0 +1,3881 @@
+{
+  "model": "Paths measured point to point, and waves added over the openings (SciPy)",
+  "fringes": [
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.001600012812653502
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.0015995697247513214
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.003200102429914662
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.003199216190318464
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.0008000016250047497
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.0007997800850351577
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.0016000128501532016
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.001599569762240636
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.0005333338449078304
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.0005331861520811753
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.0010666705342792175
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.0010663751462634565
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.016012815381757712
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.016008373956875793
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.032102894158697104
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.03209394688076102
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.04834937784193655
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.04833579323596984
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.0988902772124485
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.09886121914161371
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 0.09889027721184177
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 0.09886121914100711
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 0.21886116124239108
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 0.2187824187552668
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.0028000224074116037
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.0027992470035868664
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.005600179222887316
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.005598628303602127
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.0014000028142940855
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.001399615119355459
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.002800022428840003
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.0027992470250093326
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.0009333341843928206
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.0009330757219584133
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.0018666733465960918
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.0018661564175929874
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.028022426916603962
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.02801465442306101
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.05618006477478295
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.0561644070383956
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.08461141122290143
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.08458763816245982
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.1730579851208314
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.1730071334968708
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 0.1730579851204847
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 0.1730071334965242
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 0.38300703217375354
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.7,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 0.38286923282128604
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.00340002720620871
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.003399085644422302
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.006800217622209686
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.006798334363079217
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.0017000034117748825
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.001699532639350953
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.003400027223855628
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.003399085662064333
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.001133334358389262
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.0011330205111498004
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.002266674761262901
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.0022660470617637696
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.034027232684168775
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.03401779465629528
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.06821865008310858
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.06819963711749552
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.1027424279134308
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.10271356062575174
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.21014183907511463
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.21008009067459107
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 0.21014183907482914
+    },
+    {
+      "order": 1,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 0.2100800906743056
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 0.46507996763947634
+    },
+    {
+      "order": 2,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.85,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 0.46491263985433734
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.002128030131017599
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.0021274408132355344
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.004256240963733844
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.004255062178079144
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.0010640037974890576
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.0010637091479705366
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.002128030180891892
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.0021274408630960165
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.0007093344985350912
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.000709138066672987
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.0014186756890938732
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.0014182828198116288
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.021310177828258788
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.021304259801176055
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.04280297502234804
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.04279098621313008
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.06466894159774274
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.06465056537382968
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.13472797403595016
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.13468643402447408
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 0.1347279740351624
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 0.1346864340236865
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 0.3317635649877491
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.4,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 0.33160853498772586
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.0037240527096873252
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.0037230214035741385
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.0074484216473489455
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.0074463587724640685
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.0018620066064184903
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.0018614909697719298
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.003724052738186921
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.0037230214320658423
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.0012413353136552549
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.0012409915579128501
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.002482682338352523
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.0024819948171411503
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.03729281119749628
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.03728245465010202
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.07490520628521256
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.0748842258690822
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.11317064779540503
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.11313848940355735
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.2357739545616748
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.235701259541592
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 0.23577395456122469
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 0.23570125954114196
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 0.5805862387280584
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.7,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 0.5803149362280177
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.004522064000908191
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.00452081170062892
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.009044511992928342
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.009042007073427333
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.002261008014655252
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.0022603818844436274
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.0045220640243784456
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.004520811724092677
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.0015073357268734152
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.0015069183091892938
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.0030146856742979517
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.003013850827118882
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.04528412788230336
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.04527155207475329
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.0909563219170199
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.09093084569743322
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.13742150089429828
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.13738245141848324
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.28629694482465634
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.2862086723002701
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 0.2862969448242856
+    },
+    {
+      "order": 1,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 0.28620867229989944
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 0.7049975755982612
+    },
+    {
+      "order": 2,
+      "wavelength": 5.32e-07,
+      "distance": 0.85,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 0.7046681368482118
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.002600054947052568
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.002599334900867289
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.005200439496323363
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.005198999130176132
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.0013000069063041739
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.001299646900310751
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.0026000550079887798
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.002599334961786627
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.0008666687618704434
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.00086642875997741
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.001733349729510456
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.001732869715586893
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.026055099660673202
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.026047853795630842
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.05244504901246086
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.052430276199991084
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.07952665391077343
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.07950376098604833
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.16941516407500667
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.16935983737398042
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 0.1694151640740715
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 0.16935983737304544
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 0.4985781622388864
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.4,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 0.49822581577396946
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.004550096133402767
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.004548836052585157
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.009100769070690464
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.009098248429946068
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.002275012038153094
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.0022743820276778627
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.0045500961682234595
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.004548836087396208
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.001516670261454251
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.0015162502581613315
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.00303336188300626
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.0030325218586798003
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.04559642440378919
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.045583744139965715
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.09177883576705917
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.09175298334523836
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.13917164434307083
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.13913158172480206
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.29647653712979205
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.29637971540299635
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 0.29647653712925764
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 0.29637971540246205
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 0.8725117839175516
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 0.8718951776039473
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.005525116728882179
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.005523586630747765
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.011050933862482345
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.011047873084438092
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.0027625146086862474
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.0027617495959688363
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.005525116757558042
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.005523586659415689
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.0018416710181592157
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.0018411610141644385
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.003683367973580187
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.00368234794404845
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.05536708677557713
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.05535168931236305
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.1114457291448153
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.11141433691831885
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.16899413955929488
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.1689454920942543
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.36000722365732624
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.3598896544176458
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 0.36000722365688614
+    },
+    {
+      "order": 1,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 0.35988965441720583
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 1.059478594756933
+    },
+    {
+      "order": 2,
+      "wavelength": 6.5e-07,
+      "distance": 0.85,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 1.058729858518984
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.0028000686243956174
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.002799293182192743
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.005600548924432492
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.005598997698071862
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.001400008618828515
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.0013996209190852641
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.002800068690019008
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.0027992932477979623
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.0009333359397092681
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.0009330774758414627
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.0018666871241731556
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.0018661701837759965
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.028068853141044115
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.02806104196294729
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.056557001431606205
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.05654102650199829
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.08591580334415475
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.08589091409713291
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.1851190499442527
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.18505681194423676
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 0.1851190499432601
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 0.18505681194324436
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 0.6192562158509638
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.4,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 0.6186743002676617
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.0049001200669117105
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.004898763043063821
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.009800960566199415
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.009798245920082585
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.0024500150313877178
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.0024493365568513084
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.004900120104410792
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.004898763080552519
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.001633337817147683
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.0016328855054004421
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.003266702312617214
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.00326579766696502
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.04912049299425539
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.049106823432586655
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.09897475250020554
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.09894679637339307
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.15035265585143057
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.1503090996691426
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.3239583374008823
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.3238494209008548
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 0.32395833740031516
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 0.32384942090028773
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 1.0836983777387212
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.7,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 1.0826800254679414
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.005950145790651315
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.00594849797598023
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 0.0001,
+      "index": 1.0,
+      "y": 0.011901166392045625
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 0.0001,
+      "index": 1.000277,
+      "y": 0.011897870036049323
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.002975018242630524
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.0029741943806961602
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 0.0002,
+      "index": 1.0,
+      "y": 0.005950145821532912
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 0.0002,
+      "index": 1.000277,
+      "y": 0.005948498006853275
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.0019833387633117223
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.001982789527622702
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 0.0003,
+      "index": 1.0,
+      "y": 0.003966709921728785
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 0.0003,
+      "index": 1.000277,
+      "y": 0.003965611423444952
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.059646312921108585
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.05962971416765383
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 1e-05,
+      "index": 1.0,
+      "y": 0.1201836280349966
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 1e-05,
+      "index": 1.000277,
+      "y": 0.12014968130958176
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.18257108210514938
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.18251819245522827
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.0,
+      "y": 0.3933779811293473
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 3.3333333333333333e-06,
+      "index": 1.000277,
+      "y": 0.393245725379314
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 0.3933779811288803
+    },
+    {
+      "order": 1,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 0.39324572537884694
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.0,
+      "y": 1.3159194586826448
+    },
+    {
+      "order": 2,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "spacing": 1.6666666666666667e-06,
+      "index": 1.000277,
+      "y": 1.314682888068126
+    }
+  ],
+  "screens": [
+    {
+      "count": 1,
+      "width": 4e-05,
+      "spacing": 0.0002,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "points": [
+        {
+          "y": -0.015,
+          "brightness": 0.04128750998954526,
+          "path": -4.28473061575398e-06
+        },
+        {
+          "y": -0.0145,
+          "brightness": 0.03596373096811277,
+          "path": -4.141968574602479e-06
+        },
+        {
+          "y": -0.014,
+          "brightness": 0.029373105439228303,
+          "path": -3.9992001991444904e-06
+        },
+        {
+          "y": -0.0135,
+          "brightness": 0.022022039715704593,
+          "path": -3.856425707359895e-06
+        },
+        {
+          "y": -0.013000000000000001,
+          "brightness": 0.014571207129165669,
+          "path": -3.713645317275321e-06
+        },
+        {
+          "y": -0.0125,
+          "brightness": 0.007818309370150427,
+          "path": -3.5708592469624765e-06
+        },
+        {
+          "y": -0.012,
+          "brightness": 0.0026716428397111852,
+          "path": -3.4280677145364957e-06
+        },
+        {
+          "y": -0.0115,
+          "brightness": 0.00011521901797795941,
+          "path": -3.285270938154265e-06
+        },
+        {
+          "y": -0.011,
+          "brightness": 0.001166700290513074,
+          "path": -3.1424691360127693e-06
+        },
+        {
+          "y": -0.0105,
+          "brightness": 0.006829880478233767,
+          "path": -2.9996625263474174e-06
+        },
+        {
+          "y": -0.01,
+          "brightness": 0.01804383400819933,
+          "path": -2.8568513274303807e-06
+        },
+        {
+          "y": -0.0095,
+          "brightness": 0.035631153936483924,
+          "path": -2.7140357575689255e-06
+        },
+        {
+          "y": -0.009000000000000001,
+          "brightness": 0.06024787634519256,
+          "path": -2.571216035103749e-06
+        },
+        {
+          "y": -0.0085,
+          "brightness": 0.09233773253742969,
+          "path": -2.428392378407307e-06
+        },
+        {
+          "y": -0.008,
+          "brightness": 0.13209327361596218,
+          "path": -2.2855650058821465e-06
+        },
+        {
+          "y": -0.0075,
+          "brightness": 0.17942617486015547,
+          "path": -2.14273413595924e-06
+        },
+        {
+          "y": -0.007,
+          "brightness": 0.23394865813875532,
+          "path": -1.9998999870963137e-06
+        },
+        {
+          "y": -0.006500000000000001,
+          "brightness": 0.29496748538447604,
+          "path": -1.8570627777761767e-06
+        },
+        {
+          "y": -0.006,
+          "brightness": 0.3614913977966013,
+          "path": -1.7142227265050537e-06
+        },
+        {
+          "y": -0.0055,
+          "brightness": 0.43225223258514095,
+          "path": -1.5713800518109109e-06
+        },
+        {
+          "y": -0.005,
+          "brightness": 0.505739274644373,
+          "path": -1.4285349722417898e-06
+        },
+        {
+          "y": -0.0045000000000000005,
+          "brightness": 0.5802457299503732,
+          "path": -1.2856877063641292e-06
+        },
+        {
+          "y": -0.004,
+          "brightness": 0.6539255766540881,
+          "path": -1.1428384727610994e-06
+        },
+        {
+          "y": -0.0035,
+          "brightness": 0.7248584932422562,
+          "path": -9.999874900309265e-07
+        },
+        {
+          "y": -0.003,
+          "brightness": 0.7911201117715314,
+          "path": -8.571349767852221e-07
+        },
+        {
+          "y": -0.0025,
+          "brightness": 0.8508545238189144,
+          "path": -7.142811516473093e-07
+        },
+        {
+          "y": -0.002,
+          "brightness": 0.9023457964566003,
+          "path": -5.714262332505505e-07
+        },
+        {
+          "y": -0.0015,
+          "brightness": 0.9440852463787512,
+          "path": -4.2857044023667513e-07
+        },
+        {
+          "y": -0.001,
+          "brightness": 0.9748313748062809,
+          "path": -2.857139912541055e-07
+        },
+        {
+          "y": -0.0005,
+          "brightness": 0.993659677672735,
+          "path": -1.4285710495628405e-07
+        },
+        {
+          "y": 0.0,
+          "brightness": 1.0,
+          "path": 0.0
+        },
+        {
+          "y": 0.0005,
+          "brightness": 0.993659677672735,
+          "path": 1.4285710495628405e-07
+        },
+        {
+          "y": 0.001,
+          "brightness": 0.9748313748062809,
+          "path": 2.857139912541055e-07
+        },
+        {
+          "y": 0.0015,
+          "brightness": 0.9440852463787512,
+          "path": 4.2857044023667513e-07
+        },
+        {
+          "y": 0.002,
+          "brightness": 0.9023457964566003,
+          "path": 5.714262332505505e-07
+        },
+        {
+          "y": 0.0025,
+          "brightness": 0.8508545238189144,
+          "path": 7.142811516473093e-07
+        },
+        {
+          "y": 0.003,
+          "brightness": 0.7911201117715314,
+          "path": 8.571349767852221e-07
+        },
+        {
+          "y": 0.0035,
+          "brightness": 0.7248584932422562,
+          "path": 9.999874900309265e-07
+        },
+        {
+          "y": 0.004,
+          "brightness": 0.6539255766540881,
+          "path": 1.1428384727610994e-06
+        },
+        {
+          "y": 0.0045000000000000005,
+          "brightness": 0.5802457299503732,
+          "path": 1.2856877063641292e-06
+        },
+        {
+          "y": 0.005,
+          "brightness": 0.505739274644373,
+          "path": 1.4285349722417898e-06
+        },
+        {
+          "y": 0.0055,
+          "brightness": 0.43225223258514095,
+          "path": 1.5713800518109109e-06
+        },
+        {
+          "y": 0.006,
+          "brightness": 0.3614913977966013,
+          "path": 1.7142227265050537e-06
+        },
+        {
+          "y": 0.006500000000000001,
+          "brightness": 0.29496748538447604,
+          "path": 1.8570627777761767e-06
+        },
+        {
+          "y": 0.007,
+          "brightness": 0.23394865813875532,
+          "path": 1.9998999870963137e-06
+        },
+        {
+          "y": 0.0075,
+          "brightness": 0.17942617486015547,
+          "path": 2.14273413595924e-06
+        },
+        {
+          "y": 0.008,
+          "brightness": 0.13209327361596218,
+          "path": 2.2855650058821465e-06
+        },
+        {
+          "y": 0.0085,
+          "brightness": 0.09233773253742969,
+          "path": 2.428392378407307e-06
+        },
+        {
+          "y": 0.009000000000000001,
+          "brightness": 0.06024787634519256,
+          "path": 2.571216035103749e-06
+        },
+        {
+          "y": 0.0095,
+          "brightness": 0.035631153936483924,
+          "path": 2.7140357575689255e-06
+        },
+        {
+          "y": 0.01,
+          "brightness": 0.01804383400819933,
+          "path": 2.8568513274303807e-06
+        },
+        {
+          "y": 0.0105,
+          "brightness": 0.006829880478233767,
+          "path": 2.9996625263474174e-06
+        },
+        {
+          "y": 0.011,
+          "brightness": 0.001166700290513074,
+          "path": 3.1424691360127693e-06
+        },
+        {
+          "y": 0.0115,
+          "brightness": 0.00011521901797795941,
+          "path": 3.285270938154265e-06
+        },
+        {
+          "y": 0.012,
+          "brightness": 0.0026716428397111852,
+          "path": 3.4280677145364957e-06
+        },
+        {
+          "y": 0.0125,
+          "brightness": 0.007818309370150427,
+          "path": 3.5708592469624765e-06
+        },
+        {
+          "y": 0.013000000000000001,
+          "brightness": 0.014571207129165669,
+          "path": 3.713645317275321e-06
+        },
+        {
+          "y": 0.0135,
+          "brightness": 0.022022039715704593,
+          "path": 3.856425707359895e-06
+        },
+        {
+          "y": 0.014,
+          "brightness": 0.029373105439228303,
+          "path": 3.9992001991444904e-06
+        },
+        {
+          "y": 0.0145,
+          "brightness": 0.03596373096811277,
+          "path": 4.141968574602479e-06
+        },
+        {
+          "y": 0.015,
+          "brightness": 0.04128750998954526,
+          "path": 4.28473061575398e-06
+        }
+      ]
+    },
+    {
+      "count": 2,
+      "width": 4e-05,
+      "spacing": 0.0002,
+      "wavelength": 6.5e-07,
+      "distance": 0.7,
+      "points": [
+        {
+          "y": -0.015,
+          "brightness": 0.003346474749633126,
+          "path": -4.28473061575398e-06
+        },
+        {
+          "y": -0.0145,
+          "brightness": 0.00548759002964875,
+          "path": -4.141968574602479e-06
+        },
+        {
+          "y": -0.014,
+          "brightness": 0.0231226563193224,
+          "path": -3.9992001991444904e-06
+        },
+        {
+          "y": -0.0135,
+          "brightness": 0.021059629863870197,
+          "path": -3.856425707359895e-06
+        },
+        {
+          "y": -0.013000000000000001,
+          "brightness": 0.005620468459629619,
+          "path": -3.713645317275321e-06
+        },
+        {
+          "y": -0.0125,
+          "brightness": 3.130970108061666e-06,
+          "path": -3.5708592469624765e-06
+        },
+        {
+          "y": -0.012,
+          "brightness": 0.0011355585830079924,
+          "path": -3.4280677145364957e-06
+        },
+        {
+          "y": -0.0115,
+          "brightness": 0.00011190296865341409,
+          "path": -3.285270938154265e-06
+        },
+        {
+          "y": -0.011,
+          "brightness": 0.0008789353754894551,
+          "path": -3.1424691360127693e-06
+        },
+        {
+          "y": -0.0105,
+          "brightness": 0.0008514477873315476,
+          "path": -2.9996625263474174e-06
+        },
+        {
+          "y": -0.01,
+          "brightness": 0.0018877898229806487,
+          "path": -2.8568513274303807e-06
+        },
+        {
+          "y": -0.0095,
+          "brightness": 0.0258597970851845,
+          "path": -2.7140357575689255e-06
+        },
+        {
+          "y": -0.009000000000000001,
+          "brightness": 0.059089334803944744,
+          "path": -2.571216035103749e-06
+        },
+        {
+          "y": -0.0085,
+          "brightness": 0.04210949886924635,
+          "path": -2.428392378407307e-06
+        },
+        {
+          "y": -0.008,
+          "brightness": 0.0003441261217838552,
+          "path": -2.2855650058821465e-06
+        },
+        {
+          "y": -0.0075,
+          "brightness": 0.06386549931029069,
+          "path": -2.14273413595924e-06
+        },
+        {
+          "y": -0.007,
+          "brightness": 0.22060244867897266,
+          "path": -1.9998999870963137e-06
+        },
+        {
+          "y": -0.006500000000000001,
+          "brightness": 0.23934908834682717,
+          "path": -1.8570627777761767e-06
+        },
+        {
+          "y": -0.006,
+          "brightness": 0.06315860402075905,
+          "path": -1.7142227265050537e-06
+        },
+        {
+          "y": -0.0055,
+          "brightness": 0.02838691510173494,
+          "path": -1.5713800518109109e-06
+        },
+        {
+          "y": -0.005,
+          "brightness": 0.3344084400342069,
+          "path": -1.4285349722417898e-06
+        },
+        {
+          "y": -0.0045000000000000005,
+          "brightness": 0.5774736239015581,
+          "path": -1.2856877063641292e-06
+        },
+        {
+          "y": -0.004,
+          "brightness": 0.3438279321579846,
+          "path": -1.1428384727610994e-06
+        },
+        {
+          "y": -0.0035,
+          "brightness": 0.01052105775197097,
+          "path": -9.999874900309265e-07
+        },
+        {
+          "y": -0.003,
+          "brightness": 0.23013736075567007,
+          "path": -8.571349767852221e-07
+        },
+        {
+          "y": -0.0025,
+          "brightness": 0.771334397989028,
+          "path": -7.142811516473093e-07
+        },
+        {
+          "y": -0.002,
+          "brightness": 0.7783457903588404,
+          "path": -5.714262332505505e-07
+        },
+        {
+          "y": -0.0015,
+          "brightness": 0.2174567985223913,
+          "path": -4.2857044023667513e-07
+        },
+        {
+          "y": -0.001,
+          "brightness": 0.0347258353883544,
+          "path": -2.857139912541055e-07
+        },
+        {
+          "y": -0.0005,
+          "brightness": 0.5906004798429428,
+          "path": -1.4285710495628405e-07
+        },
+        {
+          "y": 0.0,
+          "brightness": 0.9999999999999997,
+          "path": 0.0
+        },
+        {
+          "y": 0.0005,
+          "brightness": 0.5906004798429428,
+          "path": 1.4285710495628405e-07
+        },
+        {
+          "y": 0.001,
+          "brightness": 0.0347258353883544,
+          "path": 2.857139912541055e-07
+        },
+        {
+          "y": 0.0015,
+          "brightness": 0.2174567985223913,
+          "path": 4.2857044023667513e-07
+        },
+        {
+          "y": 0.002,
+          "brightness": 0.7783457903588404,
+          "path": 5.714262332505505e-07
+        },
+        {
+          "y": 0.0025,
+          "brightness": 0.771334397989028,
+          "path": 7.142811516473093e-07
+        },
+        {
+          "y": 0.003,
+          "brightness": 0.23013736075567007,
+          "path": 8.571349767852221e-07
+        },
+        {
+          "y": 0.0035,
+          "brightness": 0.01052105775197097,
+          "path": 9.999874900309265e-07
+        },
+        {
+          "y": 0.004,
+          "brightness": 0.3438279321579846,
+          "path": 1.1428384727610994e-06
+        },
+        {
+          "y": 0.0045000000000000005,
+          "brightness": 0.5774736239015581,
+          "path": 1.2856877063641292e-06
+        },
+        {
+          "y": 0.005,
+          "brightness": 0.3344084400342069,
+          "path": 1.4285349722417898e-06
+        },
+        {
+          "y": 0.0055,
+          "brightness": 0.02838691510173494,
+          "path": 1.5713800518109109e-06
+        },
+        {
+          "y": 0.006,
+          "brightness": 0.06315860402075905,
+          "path": 1.7142227265050537e-06
+        },
+        {
+          "y": 0.006500000000000001,
+          "brightness": 0.23934908834682717,
+          "path": 1.8570627777761767e-06
+        },
+        {
+          "y": 0.007,
+          "brightness": 0.22060244867897266,
+          "path": 1.9998999870963137e-06
+        },
+        {
+          "y": 0.0075,
+          "brightness": 0.06386549931029069,
+          "path": 2.14273413595924e-06
+        },
+        {
+          "y": 0.008,
+          "brightness": 0.0003441261217838552,
+          "path": 2.2855650058821465e-06
+        },
+        {
+          "y": 0.0085,
+          "brightness": 0.04210949886924635,
+          "path": 2.428392378407307e-06
+        },
+        {
+          "y": 0.009000000000000001,
+          "brightness": 0.059089334803944744,
+          "path": 2.571216035103749e-06
+        },
+        {
+          "y": 0.0095,
+          "brightness": 0.0258597970851845,
+          "path": 2.7140357575689255e-06
+        },
+        {
+          "y": 0.01,
+          "brightness": 0.0018877898229806487,
+          "path": 2.8568513274303807e-06
+        },
+        {
+          "y": 0.0105,
+          "brightness": 0.0008514477873315476,
+          "path": 2.9996625263474174e-06
+        },
+        {
+          "y": 0.011,
+          "brightness": 0.0008789353754894551,
+          "path": 3.1424691360127693e-06
+        },
+        {
+          "y": 0.0115,
+          "brightness": 0.00011190296865341409,
+          "path": 3.285270938154265e-06
+        },
+        {
+          "y": 0.012,
+          "brightness": 0.0011355585830079924,
+          "path": 3.4280677145364957e-06
+        },
+        {
+          "y": 0.0125,
+          "brightness": 3.130970108061666e-06,
+          "path": 3.5708592469624765e-06
+        },
+        {
+          "y": 0.013000000000000001,
+          "brightness": 0.005620468459629619,
+          "path": 3.713645317275321e-06
+        },
+        {
+          "y": 0.0135,
+          "brightness": 0.021059629863870197,
+          "path": 3.856425707359895e-06
+        },
+        {
+          "y": 0.014,
+          "brightness": 0.0231226563193224,
+          "path": 3.9992001991444904e-06
+        },
+        {
+          "y": 0.0145,
+          "brightness": 0.00548759002964875,
+          "path": 4.141968574602479e-06
+        },
+        {
+          "y": 0.015,
+          "brightness": 0.003346474749633126,
+          "path": 4.28473061575398e-06
+        }
+      ]
+    },
+    {
+      "count": 2,
+      "width": 4e-05,
+      "spacing": 0.0003,
+      "wavelength": 4.0000000000000003e-07,
+      "distance": 0.4,
+      "points": [
+        {
+          "y": -0.015,
+          "brightness": 0.0032807814028111863,
+          "path": -1.1242097388486823e-05
+        },
+        {
+          "y": -0.0145,
+          "brightness": 0.004918685713346423,
+          "path": -1.0867861057255837e-05
+        },
+        {
+          "y": -0.014,
+          "brightness": 0.004557618661795904,
+          "path": -1.0493573916660562e-05
+        },
+        {
+          "y": -0.0135,
+          "brightness": 0.0026560242113269623,
+          "path": -1.0119237707837791e-05
+        },
+        {
+          "y": -0.013000000000000001,
+          "brightness": 0.0008366113470141528,
+          "path": -9.744854173069671e-06
+        },
+        {
+          "y": -0.0125,
+          "brightness": 7.873610157157015e-05,
+          "path": -9.370425055743322e-06
+        },
+        {
+          "y": -0.012,
+          "brightness": 2.0444878548195099e-10,
+          "path": -8.995952100310455e-06
+        },
+        {
+          "y": -0.0115,
+          "brightness": 5.13654336549037e-05,
+          "path": -8.62143705224688e-06
+        },
+        {
+          "y": -0.011,
+          "brightness": 0.0008742577721112237,
+          "path": -8.246881658011997e-06
+        },
+        {
+          "y": -0.0105,
+          "brightness": 0.0036402266012841356,
+          "path": -7.872287665008213e-06
+        },
+        {
+          "y": -0.01,
+          "brightness": 0.00781231895653365,
+          "path": -7.4976568215403e-06
+        },
+        {
+          "y": -0.0095,
+          "brightness": 0.010362609351235562,
+          "path": -7.122990876774731e-06
+        },
+        {
+          "y": -0.009000000000000001,
+          "brightness": 0.008419404052900753,
+          "path": -6.748291580698948e-06
+        },
+        {
+          "y": -0.0085,
+          "brightness": 0.0031248488930385003,
+          "path": -6.373560684080585e-06
+        },
+        {
+          "y": -0.008,
+          "brightness": 3.998843085141089e-08,
+          "path": -5.998799938426665e-06
+        },
+        {
+          "y": -0.0075,
+          "brightness": 0.004094107746267259,
+          "path": -5.6240110959427375e-06
+        },
+        {
+          "y": -0.007,
+          "brightness": 0.014221294279232946,
+          "path": -5.249195909491991e-06
+        },
+        {
+          "y": -0.006500000000000001,
+          "brightness": 0.02281346205303012,
+          "path": -4.874356132554319e-06
+        },
+        {
+          "y": -0.006,
+          "brightness": 0.022699935763470413,
+          "path": -4.499493519185364e-06
+        },
+        {
+          "y": -0.0055,
+          "brightness": 0.014246430489173888,
+          "path": -4.124609823975523e-06
+        },
+        {
+          "y": -0.005,
+          "brightness": 0.0047988780647251076,
+          "path": -3.749706802008927e-06
+        },
+        {
+          "y": -0.0045000000000000005,
+          "brightness": 0.00045333990910590696,
+          "path": -3.374786208822383e-06
+        },
+        {
+          "y": -0.004,
+          "brightness": 3.4690873464656837e-15,
+          "path": -2.9998498003643096e-06
+        },
+        {
+          "y": -0.0035,
+          "brightness": 0.0007322097788412933,
+          "path": -2.624899332953637e-06
+        },
+        {
+          "y": -0.003,
+          "brightness": 0.013160310522466646,
+          "path": -2.2499365632386892e-06
+        },
+        {
+          "y": -0.0025,
+          "brightness": 0.06828190276624826,
+          "path": -1.8749632481560484e-06
+        },
+        {
+          "y": -0.002,
+          "brightness": 0.20258774978994426,
+          "path": -1.4999811448894077e-06
+        },
+        {
+          "y": -0.0015,
+          "brightness": 0.4251363532994841,
+          "path": -1.124992010828403e-06
+        },
+        {
+          "y": -0.001,
+          "brightness": 0.6918546959196463,
+          "path": -7.499976035274408e-07
+        },
+        {
+          "y": -0.0005,
+          "brightness": 0.9134968753038768,
+          "path": -3.7499968066451155e-07
+        },
+        {
+          "y": 0.0,
+          "brightness": 0.9999999999999997,
+          "path": 0.0
+        },
+        {
+          "y": 0.0005,
+          "brightness": 0.9134968753038768,
+          "path": 3.7499968066451155e-07
+        },
+        {
+          "y": 0.001,
+          "brightness": 0.6918546959196463,
+          "path": 7.499976035274408e-07
+        },
+        {
+          "y": 0.0015,
+          "brightness": 0.4251363532994841,
+          "path": 1.124992010828403e-06
+        },
+        {
+          "y": 0.002,
+          "brightness": 0.20258774978994426,
+          "path": 1.4999811448894077e-06
+        },
+        {
+          "y": 0.0025,
+          "brightness": 0.06828190276624826,
+          "path": 1.8749632481560484e-06
+        },
+        {
+          "y": 0.003,
+          "brightness": 0.013160310522466646,
+          "path": 2.2499365632386892e-06
+        },
+        {
+          "y": 0.0035,
+          "brightness": 0.0007322097788412933,
+          "path": 2.624899332953637e-06
+        },
+        {
+          "y": 0.004,
+          "brightness": 3.4690873464656837e-15,
+          "path": 2.9998498003643096e-06
+        },
+        {
+          "y": 0.0045000000000000005,
+          "brightness": 0.00045333990910590696,
+          "path": 3.374786208822383e-06
+        },
+        {
+          "y": 0.005,
+          "brightness": 0.0047988780647251076,
+          "path": 3.749706802008927e-06
+        },
+        {
+          "y": 0.0055,
+          "brightness": 0.014246430489173888,
+          "path": 4.124609823975523e-06
+        },
+        {
+          "y": 0.006,
+          "brightness": 0.022699935763470413,
+          "path": 4.499493519185364e-06
+        },
+        {
+          "y": 0.006500000000000001,
+          "brightness": 0.02281346205303012,
+          "path": 4.874356132554319e-06
+        },
+        {
+          "y": 0.007,
+          "brightness": 0.014221294279232946,
+          "path": 5.249195909491991e-06
+        },
+        {
+          "y": 0.0075,
+          "brightness": 0.004094107746267259,
+          "path": 5.6240110959427375e-06
+        },
+        {
+          "y": 0.008,
+          "brightness": 3.998843085141089e-08,
+          "path": 5.998799938426665e-06
+        },
+        {
+          "y": 0.0085,
+          "brightness": 0.0031248488930385003,
+          "path": 6.373560684080585e-06
+        },
+        {
+          "y": 0.009000000000000001,
+          "brightness": 0.008419404052900753,
+          "path": 6.748291580698948e-06
+        },
+        {
+          "y": 0.0095,
+          "brightness": 0.010362609351235562,
+          "path": 7.122990876774731e-06
+        },
+        {
+          "y": 0.01,
+          "brightness": 0.00781231895653365,
+          "path": 7.4976568215403e-06
+        },
+        {
+          "y": 0.0105,
+          "brightness": 0.0036402266012841356,
+          "path": 7.872287665008213e-06
+        },
+        {
+          "y": 0.011,
+          "brightness": 0.0008742577721112237,
+          "path": 8.246881658011997e-06
+        },
+        {
+          "y": 0.0115,
+          "brightness": 5.13654336549037e-05,
+          "path": 8.62143705224688e-06
+        },
+        {
+          "y": 0.012,
+          "brightness": 2.0444878548195099e-10,
+          "path": 8.995952100310455e-06
+        },
+        {
+          "y": 0.0125,
+          "brightness": 7.873610157157015e-05,
+          "path": 9.370425055743322e-06
+        },
+        {
+          "y": 0.013000000000000001,
+          "brightness": 0.0008366113470141528,
+          "path": 9.744854173069671e-06
+        },
+        {
+          "y": 0.0135,
+          "brightness": 0.0026560242113269623,
+          "path": 1.0119237707837791e-05
+        },
+        {
+          "y": 0.014,
+          "brightness": 0.004557618661795904,
+          "path": 1.0493573916660562e-05
+        },
+        {
+          "y": 0.0145,
+          "brightness": 0.004918685713346423,
+          "path": 1.0867861057255837e-05
+        },
+        {
+          "y": 0.015,
+          "brightness": 0.0032807814028111863,
+          "path": 1.1242097388486823e-05
+        }
+      ]
+    },
+    {
+      "count": 3,
+      "width": 4e-05,
+      "spacing": 0.00015,
+      "wavelength": 5.32e-07,
+      "distance": 0.6,
+      "points": [
+        {
+          "y": -0.015,
+          "brightness": 0.0037222187516603184,
+          "path": -3.7488286447793115e-06
+        },
+        {
+          "y": -0.0145,
+          "brightness": 0.003134731149508009,
+          "path": -3.6239418848153315e-06
+        },
+        {
+          "y": -0.014,
+          "brightness": 0.001057017432138343,
+          "path": -3.4990475837901502e-06
+        },
+        {
+          "y": -0.0135,
+          "brightness": 2.507724740830716e-05,
+          "path": -3.3741460010202173e-06
+        },
+        {
+          "y": -0.013000000000000001,
+          "brightness": 0.023512876778755964,
+          "path": -3.249237395897692e-06
+        },
+        {
+          "y": -0.0125,
+          "brightness": 0.025198576035580584,
+          "path": -3.124322027887759e-06
+        },
+        {
+          "y": -0.012,
+          "brightness": 0.0004316081667065253,
+          "path": -2.9994001565259424e-06
+        },
+        {
+          "y": -0.0115,
+          "brightness": 0.0021515998633108583,
+          "path": -2.874472041415409e-06
+        },
+        {
+          "y": -0.011,
+          "brightness": 0.0200400093584609,
+          "path": -2.7495379422242807e-06
+        },
+        {
+          "y": -0.0105,
+          "brightness": 0.0364210841085185,
+          "path": -2.624598118682934e-06
+        },
+        {
+          "y": -0.01,
+          "brightness": 0.0004871115311623365,
+          "path": -2.4996528305813066e-06
+        },
+        {
+          "y": -0.0095,
+          "brightness": 0.002264178876718736,
+          "path": -2.374702337766204e-06
+        },
+        {
+          "y": -0.009000000000000001,
+          "brightness": 0.002160154284879203,
+          "path": -2.2497469001385955e-06
+        },
+        {
+          "y": -0.0085,
+          "brightness": 0.00367585064661905,
+          "path": -2.1247867776509137e-06
+        },
+        {
+          "y": -0.008,
+          "brightness": 8.015199539869547e-07,
+          "path": -1.9998222303043574e-06
+        },
+        {
+          "y": -0.0075,
+          "brightness": 0.00043037278947448523,
+          "path": -1.8748535181461856e-06
+        },
+        {
+          "y": -0.007,
+          "brightness": 0.000543180308349922,
+          "path": -1.7498809012670164e-06
+        },
+        {
+          "y": -0.006500000000000001,
+          "brightness": 0.04277176219664763,
+          "path": -1.6249046397981192e-06
+        },
+        {
+          "y": -0.006,
+          "brightness": 0.03349860816870691,
+          "path": -1.4999249939087105e-06
+        },
+        {
+          "y": -0.0055,
+          "brightness": 0.008547018642110008,
+          "path": -1.3749422238032482e-06
+        },
+        {
+          "y": -0.005,
+          "brightness": 0.0007121695016211983,
+          "path": -1.249956589718723e-06
+        },
+        {
+          "y": -0.0045000000000000005,
+          "brightness": 0.21308303473089554,
+          "path": -1.12496835192195e-06
+        },
+        {
+          "y": -0.004,
+          "brightness": 0.2700565876829646,
+          "path": -9.999777707068592e-07
+        },
+        {
+          "y": -0.0035,
+          "brightness": 0.0029486230970932207,
+          "path": -8.749851063917881e-07
+        },
+        {
+          "y": -0.003,
+          "brightness": 0.03216987649569333,
+          "path": -7.499906193167688e-07
+        },
+        {
+          "y": -0.0025,
+          "brightness": 0.29030892299372013,
+          "path": -6.249945698408187e-07
+        },
+        {
+          "y": -0.002,
+          "brightness": 0.735289431178536,
+          "path": -4.999972183392287e-07
+        },
+        {
+          "y": -0.0015,
+          "brightness": 0.01917892078673132,
+          "path": -3.7499882520085145e-07
+        },
+        {
+          "y": -0.001,
+          "brightness": 0.09811025752596032,
+          "path": -2.499996508253897e-07
+        },
+        {
+          "y": -0.0005,
+          "brightness": 0.15498041304009053,
+          "path": -1.2499995562068403e-07
+        },
+        {
+          "y": 0.0,
+          "brightness": 0.9999999999999997,
+          "path": 0.0
+        },
+        {
+          "y": 0.0005,
+          "brightness": 0.15498041304009053,
+          "path": 1.2499995562068403e-07
+        },
+        {
+          "y": 0.001,
+          "brightness": 0.09811025752596032,
+          "path": 2.499996508253897e-07
+        },
+        {
+          "y": 0.0015,
+          "brightness": 0.01917892078673132,
+          "path": 3.7499882520085145e-07
+        },
+        {
+          "y": 0.002,
+          "brightness": 0.735289431178536,
+          "path": 4.999972183392287e-07
+        },
+        {
+          "y": 0.0025,
+          "brightness": 0.29030892299372013,
+          "path": 6.249945698408187e-07
+        },
+        {
+          "y": 0.003,
+          "brightness": 0.03216987649569333,
+          "path": 7.499906193167688e-07
+        },
+        {
+          "y": 0.0035,
+          "brightness": 0.0029486230970932207,
+          "path": 8.749851063917881e-07
+        },
+        {
+          "y": 0.004,
+          "brightness": 0.2700565876829646,
+          "path": 9.999777707068592e-07
+        },
+        {
+          "y": 0.0045000000000000005,
+          "brightness": 0.21308303473089554,
+          "path": 1.12496835192195e-06
+        },
+        {
+          "y": 0.005,
+          "brightness": 0.0007121695016211983,
+          "path": 1.249956589718723e-06
+        },
+        {
+          "y": 0.0055,
+          "brightness": 0.008547018642110008,
+          "path": 1.3749422238032482e-06
+        },
+        {
+          "y": 0.006,
+          "brightness": 0.03349860816870691,
+          "path": 1.4999249939087105e-06
+        },
+        {
+          "y": 0.006500000000000001,
+          "brightness": 0.04277176219664763,
+          "path": 1.6249046397981192e-06
+        },
+        {
+          "y": 0.007,
+          "brightness": 0.000543180308349922,
+          "path": 1.7498809012670164e-06
+        },
+        {
+          "y": 0.0075,
+          "brightness": 0.00043037278947448523,
+          "path": 1.8748535181461856e-06
+        },
+        {
+          "y": 0.008,
+          "brightness": 8.015199539869547e-07,
+          "path": 1.9998222303043574e-06
+        },
+        {
+          "y": 0.0085,
+          "brightness": 0.00367585064661905,
+          "path": 2.1247867776509137e-06
+        },
+        {
+          "y": 0.009000000000000001,
+          "brightness": 0.002160154284879203,
+          "path": 2.2497469001385955e-06
+        },
+        {
+          "y": 0.0095,
+          "brightness": 0.002264178876718736,
+          "path": 2.374702337766204e-06
+        },
+        {
+          "y": 0.01,
+          "brightness": 0.0004871115311623365,
+          "path": 2.4996528305813066e-06
+        },
+        {
+          "y": 0.0105,
+          "brightness": 0.0364210841085185,
+          "path": 2.624598118682934e-06
+        },
+        {
+          "y": 0.011,
+          "brightness": 0.0200400093584609,
+          "path": 2.7495379422242807e-06
+        },
+        {
+          "y": 0.0115,
+          "brightness": 0.0021515998633108583,
+          "path": 2.874472041415409e-06
+        },
+        {
+          "y": 0.012,
+          "brightness": 0.0004316081667065253,
+          "path": 2.9994001565259424e-06
+        },
+        {
+          "y": 0.0125,
+          "brightness": 0.025198576035580584,
+          "path": 3.124322027887759e-06
+        },
+        {
+          "y": 0.013000000000000001,
+          "brightness": 0.023512876778755964,
+          "path": 3.249237395897692e-06
+        },
+        {
+          "y": 0.0135,
+          "brightness": 2.507724740830716e-05,
+          "path": 3.3741460010202173e-06
+        },
+        {
+          "y": 0.014,
+          "brightness": 0.001057017432138343,
+          "path": 3.4990475837901502e-06
+        },
+        {
+          "y": 0.0145,
+          "brightness": 0.003134731149508009,
+          "path": 3.6239418848153315e-06
+        },
+        {
+          "y": 0.015,
+          "brightness": 0.0037222187516603184,
+          "path": 3.7488286447793115e-06
+        }
+      ]
+    },
+    {
+      "count": 5,
+      "width": 4e-05,
+      "spacing": 0.0001,
+      "wavelength": 7.000000000000001e-07,
+      "distance": 0.85,
+      "points": [
+        {
+          "y": -0.015,
+          "brightness": 2.4144390556655824e-06,
+          "path": -1.7644311622717861e-06
+        },
+        {
+          "y": -0.0145,
+          "brightness": 8.318436387030604e-06,
+          "path": -1.7056341953173511e-06
+        },
+        {
+          "y": -0.014,
+          "brightness": 8.895250365893151e-05,
+          "path": -1.6468354588391904e-06
+        },
+        {
+          "y": -0.0135,
+          "brightness": 0.000562222931572409,
+          "path": -1.588035013771142e-06
+        },
+        {
+          "y": -0.013000000000000001,
+          "brightness": 0.00015076516795716702,
+          "path": -1.5292329210559046e-06
+        },
+        {
+          "y": -0.0125,
+          "brightness": 0.013748062567910167,
+          "path": -1.4704292416447204e-06
+        },
+        {
+          "y": -0.012,
+          "brightness": 0.04963547919033833,
+          "path": -1.4116240364970621e-06
+        },
+        {
+          "y": -0.0115,
+          "brightness": 0.049922705461880906,
+          "path": -1.3528173665803144e-06
+        },
+        {
+          "y": -0.011,
+          "brightness": 0.009003677100656467,
+          "path": -1.2940092928694607e-06
+        },
+        {
+          "y": -0.0105,
+          "brightness": 0.0031828155333961934,
+          "path": -1.2351998763467651e-06
+        },
+        {
+          "y": -0.01,
+          "brightness": 0.008426521823797203,
+          "path": -1.1763891780014582e-06
+        },
+        {
+          "y": -0.0095,
+          "brightness": 2.648405352726202e-05,
+          "path": -1.1175772588294187e-06
+        },
+        {
+          "y": -0.009000000000000001,
+          "brightness": 0.009546756973788106,
+          "path": -1.0587641798328616e-06
+        },
+        {
+          "y": -0.0085,
+          "brightness": 0.002326282082768262,
+          "path": -9.999500020200163e-07
+        },
+        {
+          "y": -0.008,
+          "brightness": 0.0103895844620562,
+          "path": -9.411347864048153e-07
+        },
+        {
+          "y": -0.0075,
+          "brightness": 0.01978433178968404,
+          "path": -8.823185940065749e-07
+        },
+        {
+          "y": -0.007,
+          "brightness": 0.00857591908994524,
+          "path": -8.2350148584968e-07
+        },
+        {
+          "y": -0.006500000000000001,
+          "brightness": 0.24551316008430046,
+          "path": -7.646835229632673e-07
+        },
+        {
+          "y": -0.006,
+          "brightness": 0.5639696957529621,
+          "path": -7.058647663809084e-07
+        },
+        {
+          "y": -0.0055,
+          "brightness": 0.38747269491079217,
+          "path": -6.470452771402942e-07
+        },
+        {
+          "y": -0.005,
+          "brightness": 0.041168271899144654,
+          "path": -5.882251162829176e-07
+        },
+        {
+          "y": -0.0045000000000000005,
+          "brightness": 0.024529443541129695,
+          "path": -5.294043448537562e-07
+        },
+        {
+          "y": -0.004,
+          "brightness": 0.035067483715111196,
+          "path": -4.705830239009575e-07
+        },
+        {
+          "y": -0.0035,
+          "brightness": 0.001213631129746832,
+          "path": -4.1176121447551994e-07
+        },
+        {
+          "y": -0.003,
+          "brightness": 0.034780229365092244,
+          "path": -3.529389776309775e-07
+        },
+        {
+          "y": -0.0025,
+          "brightness": 0.0037656966167323616,
+          "path": -2.9411637442308233e-07
+        },
+        {
+          "y": -0.002,
+          "brightness": 0.03535990040848402,
+          "path": -2.3529346590948808e-07
+        },
+        {
+          "y": -0.0015,
+          "brightness": 0.040693114483820556,
+          "path": -1.7647031314943312e-07
+        },
+        {
+          "y": -0.001,
+          "brightness": 0.03589632788811162,
+          "path": -1.1764697720342332e-07
+        },
+        {
+          "y": -0.0005,
+          "brightness": 0.5492168158391502,
+          "path": -5.882351913291542e-08
+        },
+        {
+          "y": 0.0,
+          "brightness": 0.9999999999999999,
+          "path": 0.0
+        },
+        {
+          "y": 0.0005,
+          "brightness": 0.5492168158391502,
+          "path": 5.882351913291542e-08
+        },
+        {
+          "y": 0.001,
+          "brightness": 0.03589632788811162,
+          "path": 1.1764697720342332e-07
+        },
+        {
+          "y": 0.0015,
+          "brightness": 0.040693114483820556,
+          "path": 1.7647031314943312e-07
+        },
+        {
+          "y": 0.002,
+          "brightness": 0.03535990040848402,
+          "path": 2.3529346590948808e-07
+        },
+        {
+          "y": 0.0025,
+          "brightness": 0.0037656966167323616,
+          "path": 2.9411637442308233e-07
+        },
+        {
+          "y": 0.003,
+          "brightness": 0.034780229365092244,
+          "path": 3.529389776309775e-07
+        },
+        {
+          "y": 0.0035,
+          "brightness": 0.001213631129746832,
+          "path": 4.1176121447551994e-07
+        },
+        {
+          "y": 0.004,
+          "brightness": 0.035067483715111196,
+          "path": 4.705830239009575e-07
+        },
+        {
+          "y": 0.0045000000000000005,
+          "brightness": 0.024529443541129695,
+          "path": 5.294043448537562e-07
+        },
+        {
+          "y": 0.005,
+          "brightness": 0.041168271899144654,
+          "path": 5.882251162829176e-07
+        },
+        {
+          "y": 0.0055,
+          "brightness": 0.38747269491079217,
+          "path": 6.470452771402942e-07
+        },
+        {
+          "y": 0.006,
+          "brightness": 0.5639696957529621,
+          "path": 7.058647663809084e-07
+        },
+        {
+          "y": 0.006500000000000001,
+          "brightness": 0.24551316008430046,
+          "path": 7.646835229632673e-07
+        },
+        {
+          "y": 0.007,
+          "brightness": 0.00857591908994524,
+          "path": 8.2350148584968e-07
+        },
+        {
+          "y": 0.0075,
+          "brightness": 0.01978433178968404,
+          "path": 8.823185940065749e-07
+        },
+        {
+          "y": 0.008,
+          "brightness": 0.0103895844620562,
+          "path": 9.411347864048153e-07
+        },
+        {
+          "y": 0.0085,
+          "brightness": 0.002326282082768262,
+          "path": 9.999500020200163e-07
+        },
+        {
+          "y": 0.009000000000000001,
+          "brightness": 0.009546756973788106,
+          "path": 1.0587641798328616e-06
+        },
+        {
+          "y": 0.0095,
+          "brightness": 2.648405352726202e-05,
+          "path": 1.1175772588294187e-06
+        },
+        {
+          "y": 0.01,
+          "brightness": 0.008426521823797203,
+          "path": 1.1763891780014582e-06
+        },
+        {
+          "y": 0.0105,
+          "brightness": 0.0031828155333961934,
+          "path": 1.2351998763467651e-06
+        },
+        {
+          "y": 0.011,
+          "brightness": 0.009003677100656467,
+          "path": 1.2940092928694607e-06
+        },
+        {
+          "y": 0.0115,
+          "brightness": 0.049922705461880906,
+          "path": 1.3528173665803144e-06
+        },
+        {
+          "y": 0.012,
+          "brightness": 0.04963547919033833,
+          "path": 1.4116240364970621e-06
+        },
+        {
+          "y": 0.0125,
+          "brightness": 0.013748062567910167,
+          "path": 1.4704292416447204e-06
+        },
+        {
+          "y": 0.013000000000000001,
+          "brightness": 0.00015076516795716702,
+          "path": 1.5292329210559046e-06
+        },
+        {
+          "y": 0.0135,
+          "brightness": 0.000562222931572409,
+          "path": 1.588035013771142e-06
+        },
+        {
+          "y": 0.014,
+          "brightness": 8.895250365893151e-05,
+          "path": 1.6468354588391904e-06
+        },
+        {
+          "y": 0.0145,
+          "brightness": 8.318436387030604e-06,
+          "path": 1.7056341953173511e-06
+        },
+        {
+          "y": 0.015,
+          "brightness": 2.4144390556655824e-06,
+          "path": 1.7644311622717861e-06
+        }
+      ]
+    }
+  ]
+}

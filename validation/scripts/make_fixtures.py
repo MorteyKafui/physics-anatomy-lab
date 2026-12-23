@@ -53,6 +53,7 @@ from pa_validation.resonance_tube import air_at, air_waves, resonance_lengths, s
 from pa_validation.resonance_tube import loudness as tube_loudness
 from pa_validation.review import reading_error_percent, right_way
 from pa_validation.sigfigs import format_sig_figs, parse_figure, round_sig_figs
+from pa_validation.slits_bench import bright_fringe, brightness, path_difference
 from pa_validation.uncertainty import intercept_sum, quoted, worst_case, worst_lines
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
@@ -789,6 +790,58 @@ def build_diffraction() -> dict[str, object]:
     }
 
 
+def build_slits_bench() -> dict[str, object]:
+    """The laser and slits bench: its corners, and gratings too fine for the simple formula."""
+    nm, mm = 1e-9, 1e-3
+    fringes = []
+    for lam in (400 * nm, 532 * nm, 650 * nm, 700 * nm):
+        for dist in (0.4, 0.7, 0.85):
+            for d in (0.1 * mm, 0.2 * mm, 0.3 * mm, mm / 100, mm / 300, mm / 600):
+                for m in (1, 2):
+                    for index in (1.0, 1.000277):
+                        fringes.append(
+                            {
+                                "order": m,
+                                "wavelength": lam,
+                                "distance": dist,
+                                "spacing": d,
+                                "index": index,
+                                "y": bright_fringe(m, lam, dist, d, index),
+                            }
+                        )
+    screens = []
+    for count, lam, d, dist in (
+        (1, 650 * nm, 0.2 * mm, 0.7),
+        (2, 650 * nm, 0.2 * mm, 0.7),
+        (2, 400 * nm, 0.3 * mm, 0.4),
+        (3, 532 * nm, 0.15 * mm, 0.6),
+        (5, 700 * nm, 0.1 * mm, 0.85),
+    ):
+        places = [round(-15 + 0.5 * i, 1) for i in range(61)]
+        screens.append(
+            {
+                "count": count,
+                "width": 0.04 * mm,
+                "spacing": d,
+                "wavelength": lam,
+                "distance": dist,
+                "points": [
+                    {
+                        "y": y * mm,
+                        "brightness": brightness(count, 0.04 * mm, d, lam, y * mm, dist),
+                        "path": path_difference(y * mm, dist, d),
+                    }
+                    for y in places
+                ],
+            }
+        )
+    return {
+        "model": "Paths measured point to point, and waves added over the openings (SciPy)",
+        "fringes": fringes,
+        "screens": screens,
+    }
+
+
 def build_resonance_tube() -> dict[str, object]:
     """The school forks in a 1 m tube at four room temperatures and two bores; the loudness near
     and between resonances; and the air along the column at the first two resonances."""
@@ -1047,6 +1100,7 @@ if __name__ == "__main__":
     write("model-check.json", build_model_check())
     write("uncertainty.json", build_uncertainty())
     write("diffraction.json", build_diffraction())
+    write("slits-bench.json", build_slits_bench())
     write("resonance-tube.json", build_resonance_tube())
     write("helmholtz.json", build_helmholtz())
     write("sonometer.json", build_sonometer())

@@ -1,0 +1,156 @@
+/* The laser and slits, live in the app (live.tsx, inside.tsx). Real colours come from packages/ui
+   materials.css; what is here is the figure's own: its label, its lamp, its light. */
+.ls-stage {
+  position: relative;
+  outline: none;
+  cursor: ew-resize;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ls-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ls-warn {
+  fill: #f2c230;
+  stroke: #2a2205;
+  stroke-width: 0.5;
+}
+.ls-warn-mark {
+  fill: #2a2205;
+}
+.ls-lamp .iso-fill,
+.ls-lamp .iso-top {
+  fill: #4a1a1a;
+}
+.ls-svg[data-on] .ls-lamp .iso-fill,
+.ls-svg[data-on] .ls-lamp .iso-top {
+  fill: #ff5a4d;
+}
+
+/* ---------- the light, drawn by live.tsx ---------- */
+.ls-slit {
+  fill: none;
+  stroke: #6d7075;
+  stroke-width: 1;
+}
+.ls-svg[data-on] .ls-slit {
+  stroke: var(--ls-light);
+}
+.ls-beam {
+  fill: var(--ls-light);
+  opacity: 0.85;
+}
+.ls-fan {
+  fill: var(--ls-light);
+  opacity: 0.13;
+}
+.ls-lead,
+.ls-lead-shine {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ls-lead {
+  stroke: #17181b;
+  stroke-width: 2.6;
+}
+.ls-lead-shine {
+  stroke: #5a5e66;
+  stroke-width: 0.7;
+}
+.ls-svg[data-pick] .ls-part:not([data-picked]) {
+  opacity: 0.35;
+}
+.ls-letter-box {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.6;
+}
+.ls-letter {
+  fill: var(--anatomy-hi);
+  font: 600 8.5px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+
+/* ---------- the screen straight on, magnified (inside.tsx) ---------- */
+.ls-in {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ls-in svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ls-in text {
+  font-family: var(--pa-font-sans);
+  font-size: 13px;
+  fill: var(--pa-text-soft);
+}
+.ls-in .ls-in-title {
+  font-size: 14px;
+  font-weight: 500;
+  fill: var(--pa-text);
+}
+.ls-in-dark {
+  fill: #050506;
+  stroke: var(--pa-line);
+}
+.ls-in-ticks {
+  fill: none;
+  stroke: var(--pa-text-soft);
+}
+.ls-in .ls-in-number {
+  text-anchor: middle;
+  font-family: var(--pa-font-mono);
+  font-size: 12px;
+}
+.ls-in .ls-in-unit {
+  text-anchor: end;
+}
+.ls-in-probe {
+  fill: none;
+  stroke: var(--pa-text);
+  stroke-width: 1.5;
+}
+.ls-in-wave {
+  fill: none;
+  stroke: var(--ls-light);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.ls-in-wave[data-sum] {
+  stroke-width: 3.5;
+}
+.ls-in .ls-in-path {
+  fill: var(--pa-text);
+  font-size: 14px;
+}
+.ls-in-grip {
+  position: absolute;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  height: 26px;
+  padding: 0 8px;
+  background: var(--pa-ink-1000);
+  border: 1.5px solid var(--pa-text);
+  color: var(--pa-ok-text);
+  font: 500 14px var(--pa-font-mono);
+  cursor: ew-resize;
+  touch-action: none;
+}
+.ls-in-grip:focus-visible {
+  outline: 2px solid var(--pa-text);
+  outline-offset: 3px;
+}

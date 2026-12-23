@@ -524,21 +524,26 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
                 {paused ? <PlayIcon aria-hidden /> : <PauseIcon aria-hidden />}
               </button>
             </Tip>
-            <div className="sim-seg">
-              {RATES.map((r) => (
-                <button
-                  key={r.rate}
-                  type="button"
-                  aria-pressed={rate === r.rate}
-                  onClick={() => setRate(r.rate)}
-                >
-                  {t(r.key)}
-                </button>
-              ))}
-            </div>
+            {/* What is always slowed has no speeds to choose. */}
+            {!sim.slowed && (
+              <div className="sim-seg">
+                {RATES.map((r) => (
+                  <button
+                    key={r.rate}
+                    type="button"
+                    aria-pressed={rate === r.rate}
+                    onClick={() => setRate(r.rate)}
+                  >
+                    {t(r.key)}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-          {(still || rate === 1) && (
-            <span className="sim-muted">{still ? t("sim.time.still") : sim.timeNote}</span>
+          {(still || rate === 1 || sim.slowed) && (
+            <span className="sim-muted">
+              {still ? t("sim.time.still") : (sim.slowed ?? sim.timeNote)}
+            </span>
           )}
         </div>
 

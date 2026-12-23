@@ -32,6 +32,15 @@ const SIMS = [
     fresh: "The air in the neck squeezes as well as moves",
     key: "Breaks past 1.3 cm",
   },
+  {
+    id: "laser-and-slits",
+    slider: /How fine the slits are/,
+    start: "holds",
+    to: "600",
+    then: "breaks",
+    fresh: "The light leaves at a wide angle",
+    key: "Breaks past",
+  },
 ] as const;
 
 // The first-run tour has its own tests (simulation-tour.spec.ts): put it away here.
