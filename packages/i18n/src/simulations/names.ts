@@ -9,6 +9,7 @@ export const names = {
   "sim.name.laser-and-slits": "Laser and slits",
   "sim.name.mass-on-a-spring": "Mass on a spring",
   "sim.name.projectile-launcher": "Projectile launcher",
+  "sim.name.trolley-on-a-ramp": "Trolley on a ramp",
   "sim.name.planets-and-orbits": "Planets and orbits",
   "sim.name.lenses": "Lenses",
   "sim.name.glass-and-prism": "Glass block and prism",

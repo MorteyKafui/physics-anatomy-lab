@@ -28,6 +28,8 @@
     "./gas-syringe.css": "./src/gas-syringe/gas-syringe.css",
     "./glass-and-prism": "./src/glass-and-prism/index.ts",
     "./glass-and-prism.css": "./src/glass-and-prism/glass-and-prism.css",
+    "./trolley-on-a-ramp": "./src/trolley-on-a-ramp/index.ts",
+    "./trolley-on-a-ramp.css": "./src/trolley-on-a-ramp/trolley-on-a-ramp.css",
     "./exam-desk": "./src/exam-desk/index.ts",
     "./exam-desk.css": "./src/exam-desk/exam-desk.css",
     "./figure.css": "./src/figure.css",

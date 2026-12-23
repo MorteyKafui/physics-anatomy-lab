@@ -18,6 +18,7 @@ const LIST = [
   { id: "gas-syringe", topic: "heat", live: true },
   { id: "mass-on-a-spring", topic: "mechanics", live: true },
   { id: "projectile-launcher", topic: "mechanics", live: true },
+  { id: "trolley-on-a-ramp", topic: "mechanics", live: true },
   { id: "planets-and-orbits", topic: "mechanics", live: true },
 ] as const satisfies readonly { id: string; topic: Topic; live: boolean }[];
 
