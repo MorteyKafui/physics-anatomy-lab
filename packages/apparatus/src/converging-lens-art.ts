@@ -50,7 +50,7 @@ export const LENS_ART = {
   tips: { "pin-object": [203.57,114.4], "pin-search": [410,64.06] } as Record<"pin-object" | "pin-search", [number, number]>,
   letters: {"rule":[564.24,125.88],"raybox":[112.47,112.47],"lens":[298.18,71.44],"screen":[487.42,16.17],"pin-object":[203.57,104.46],"pin-search":[410,54.11]} as Record<string, [number, number]>,
   /** Each part's box in the drawing [x0, y0, x1, y1], at rest, for close-ups and part cards. */
-  boxes: {"bench":[-500.6,-28.4,625.3,267.4],"rule":[-501.7,69.8,582.7,235.5],"screen":[-7,-7.1,498.6,106.3],"pin-search":[-6.9,-7.1,417.8,125.2],"lens":[-6.9,-7.2,305.9,152.5],"pin-object":[-6.9,-7.1,211.3,175.6],"raybox":[-7,-7.1,134.3,194.4]} as Record<string, [number, number, number, number]>,
+  boxes: {"bench":[14.7,67.2,625.3,267.4],"rule":[54.8,69.8,582.7,235.5],"screen":[477.8,12.9,498.6,106.3],"pin-search":[400.9,64.1,417.8,125.2],"lens":[289.1,81.6,305.9,152.5],"pin-object":[194.4,114.4,211.3,175.6],"raybox":[94.8,111.2,134.3,194.4]} as Record<string, [number, number, number, number]>,
   apart: {
     order: ["raybox","pin-object","lens","pin-search","screen"],
     stagger: 0.1,

@@ -42,6 +42,12 @@ function hull(points) {
   return [...half(p), ...half(p.reverse())];
 }
 
+/**
+ * A part's drawing without its shadow and its surface (grain, hairlines, polish): what its box is
+ * measured from. Those are drawn on the part, and their paths are written in steps, not places.
+ */
+export const solidOnly = (svg) => svg.replace(/<path class="pa-[a-z]+"[^>]*\/>/g, "");
+
 export function benchWith(P) {
   const at = (x, y, z) => k.iso([x, y, z], P);
   /**

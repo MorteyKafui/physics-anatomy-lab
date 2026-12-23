@@ -39,4 +39,16 @@ describe("the shadows on a bench", () => {
     expect(lifted).toContain("pa-cast");
     expect(lifted).not.toContain("pa-touch");
   });
+
+  test("a part's box is the part's own size, not its shadow's or its grain's", () => {
+    for (const art of [PENDULUM_ART, OHMS_LAW_ART, LENS_ART, MIXTURES_ART]) {
+      for (const box of Object.values(art.boxes)) {
+        const [left, top, right, bottom] = box as readonly number[];
+        expect(left!).toBeGreaterThanOrEqual(0);
+        expect(top!).toBeGreaterThanOrEqual(0);
+        expect(right!).toBeLessThanOrEqual(art.width);
+        expect(bottom!).toBeLessThanOrEqual(art.height);
+      }
+    }
+  });
 });

@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import * as k from "../../kit/iso-kit.mjs";
 import * as G from "../../kit/lathe.mjs";
 import * as A from "../../kit/audit.mjs";
-import { benchWith } from "../bench.mjs";
+import { benchWith, solidOnly } from "../bench.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const THEME = process.argv.includes("--light") ? "light" : "dark";
@@ -833,7 +833,7 @@ const items = R.items.flatMap((item) => [
 const boxes = {};
 for (const item of R.items) {
   if (!item.svg) continue;
-  const nums = [...item.svg.matchAll(/ d="([^"]+)"/g)].flatMap((m) =>
+  const nums = [...solidOnly(item.svg).matchAll(/ d="([^"]+)"/g)].flatMap((m) =>
     m[1].match(/-?[\d.]+/g).map(Number),
   );
   const b = (boxes[item.part] ??= [Infinity, Infinity, -Infinity, -Infinity]);

@@ -44,7 +44,7 @@ export const OHMS_LAW_ART = {
   dials: { ammeter: {"pivot":[428.08,109.56],"radius":24,"from":2.58,"to":0.56,"across":[0.84385,-0.2099],"up":[-0.27573000000000003,-0.84199]}, voltmeter: {"pivot":[236.01,154.91],"radius":24,"from":2.58,"to":0.56,"across":[0.84385,-0.2099],"up":[-0.27573000000000003,-0.84199]} } as Record<"ammeter" | "voltmeter", OhmsLawDial>,
   letters: {"cells":[113.95,222.12],"key":[216.85,247.29],"resistor":[380.89,147.26],"voltmeter":[194.85,110.84],"ammeter":[439.24,52.47],"wire":[598.28,215.26],"jockey":[359.79,191.4]} as Record<string, [number, number]>,
   /** Each part's box in the drawing [x0, y0, x1, y1], for close-ups and part cards. */
-  boxes: {"bench":[-474.2,-35.4,625.4,351.2],"resistor":[290.2,116.1,370.2,166.2],"voltmeter":[189.8,105.2,274.7,188],"ammeter":[381.9,59.8,466.8,142.6],"cells":[87,157,185.2,217.6],"key":[-25.1,6.2,206.2,265.8],"wire":[-55.4,-13.7,603.6,327.1],"plug":[162.7,226.9,172.7,244.1],"jockey":[345.8,197.5,353.5,230.8]} as Record<string, [number, number, number, number]>,
+  boxes: {"bench":[14.6,54.9,625.4,351.2],"resistor":[290.2,116.1,370.2,166.2],"voltmeter":[189.8,105.2,274.7,188],"ammeter":[381.9,59.8,466.8,142.6],"cells":[87,157,185.2,217.6],"key":[129.2,223.5,206.2,265.8],"wire":[104.6,162.1,603.6,327.1],"plug":[162.7,226.9,172.7,244.1],"jockey":[345.8,197.5,353.5,230.8]} as Record<string, [number, number, number, number]>,
   apart: {
     order: ["cells","plug","jockey"],
     stagger: 0.12,

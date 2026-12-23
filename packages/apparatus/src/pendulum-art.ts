@@ -41,7 +41,7 @@ export const PENDULUM_ART = {
   } as Record<string, [number, number]>,
   /** Each part's box in the drawing [x0, y0, x1, y1], for close-ups. */
   boxes: {
-    bench: [-147, -70.5, 496.3, 987.8],
+    bench: [17.3, 352.1, 496.3, 987.8],
     base: [150.2, 407.7, 370.7, 505.9],
     watch: [107.6, 392, 181.6, 496.5],
     rod: [309.9, 19.4, 328.6, 464.4],
