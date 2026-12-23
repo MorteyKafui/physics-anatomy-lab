@@ -92,7 +92,7 @@ export const words = {
   "tr.graph.y": "Acceleration (m/s²)",
   "tr.graph.caption": "A straight line, nearly as steep as g",
   "tr.graph.label": "Acceleration against the sine of the slope. At {x} it is {y}",
-  "tr.square.name": "v² and distance",
+  "tr.square.name": "v²",
   "tr.square.title": "Speed squared against distance, from rest",
   "tr.square.x": "Distance rolled, s (m)",
   "tr.square.y": "Speed squared, v² (m²/s²)",

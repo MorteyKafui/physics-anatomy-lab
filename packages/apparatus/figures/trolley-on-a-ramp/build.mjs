@@ -35,7 +35,8 @@ const FIT = [
   W(STAND.u, STAND.x, STAND.tall),
   W(FOOT.u - 400 * Math.cos(STEEPEST), 0, FOOT.z + 400 * Math.sin(STEEPEST) + 26),
 ];
-const CAMERA = { pad: 12, azimuth: 20, elevation: 22 };
+// Nearly square on, so that a gentle slope is seen to go down.
+const CAMERA = { pad: 12, azimuth: 7, elevation: 20 };
 const WIDTH = 720;
 const HEIGHT = (() => {
   const trial = k.fitProjection(FIT, WIDTH, 2000, CAMERA);

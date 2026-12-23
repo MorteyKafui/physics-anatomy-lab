@@ -45,7 +45,7 @@ export const WHEELS = 0.048;
 export const RUBBING = { wheels: 0.003, felt: 0.12, feltStill: 0.15 } as const;
 export const G = placeById("earth").g;
 
-export const INITIAL: TrolleyState = { slope: 6, start: 30, push: 0, load: 0, pad: false };
+export const INITIAL: TrolleyState = { slope: 8, start: 30, push: 0, load: 0, pad: false };
 
 export const trolleyOf = (s: TrolleyState): Trolley => ({
   mass: EMPTY + s.load / 1000,
