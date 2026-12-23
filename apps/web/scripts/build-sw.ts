@@ -8,6 +8,9 @@
  * the ones only crawlers read, and the public files the app needs offline (the report's fonts).
  * Pages are versioned by the build id.
  *
+ * Each simulation's page and its own files are left out of that list and written beside it, so
+ * they are kept only on a device that opens or asks for that simulation (ADR 0066).
+ *
  * Pages render on each request, for their CSP nonce (src/proxy.ts), so Next no longer prerenders
  * them; the service worker fetches each one when it installs, exactly as before.
  */
@@ -15,6 +18,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { injectManifest } from "@serwist/build";
+
+import { SIMULATIONS, SIMULATIONS_HREF, simulationHref } from "../src/app/_landing/simulations";
+import { readBuilt, simulationPacks } from "./simulation-packs";
 
 const NEXT = ".next";
 const BUNDLED = "pwa/.sw.bundled.js";
@@ -54,12 +60,35 @@ const routes = [...new Set([...pages.flat(), ...Object.keys(prerendered.routes)]
   .filter((r) => !r.startsWith("/_") && !forCrawlers.test(r))
   .sort();
 
+const own = simulationPacks(
+  readBuilt(NEXT),
+  SIMULATIONS.filter((s) => s.live).map((s) => s.id),
+);
+const simulationPages = new Set(SIMULATIONS.map((s) => simulationHref(s.id)));
+
 const bundle = await Bun.build({ entrypoints: ["pwa/sw.ts"], target: "browser", minify: true });
 if (!bundle.success) {
   console.error(bundle.logs);
   process.exit(1);
 }
-await Bun.write(BUNDLED, bundle.outputs[0]!);
+const PLACE = "self.__SIMULATIONS";
+const worker = await bundle.outputs[0]!.text();
+if (worker.split(PLACE).length !== 2) throw new Error(`pwa/sw.ts must name ${PLACE} once`);
+const packs = {
+  build: buildId,
+  simulations: Object.fromEntries(
+    Object.entries(own).map(([id, files]) => [
+      id,
+      [`${SIMULATIONS_HREF}/${id}`, ...files.map((f) => `/_next/static/${f}`)],
+    ]),
+  ),
+};
+await Bun.write(
+  BUNDLED,
+  worker.replace(PLACE, () => JSON.stringify(packs)),
+);
+// The same list on its own, for the tests that measure it.
+await Bun.write(join(NEXT, "simulation-packs.json"), JSON.stringify(packs, null, 2));
 
 /**
  * Next's polyfills are for browsers without JavaScript modules (the page marks them `nomodule`), and
@@ -74,10 +103,15 @@ const statics = await injectManifest({
   swDest: "public/sw.js",
   globDirectory: join(NEXT, "static"),
   globPatterns: ["**/*.{js,css,woff2,woff,png,svg,webp,ico,json}"],
-  globIgnores: polyfillFiles.map((f) => f.replace(/^static\//, "")),
+  globIgnores: [
+    ...polyfillFiles.map((f) => f.replace(/^static\//, "")),
+    ...Object.values(own).flat(),
+  ],
   modifyURLPrefix: { "": "/_next/static/" },
   additionalPrecacheEntries: [
-    ...routes.map((url) => ({ url, revision: buildId })),
+    ...routes
+      .filter((url) => !simulationPages.has(url as ReturnType<typeof simulationHref>))
+      .map((url) => ({ url, revision: buildId })),
     ...["NotoSans-Regular.ttf", "NotoSans-Bold.ttf"].map((f) => ({
       url: `/fonts/noto-sans/${f}`,
       revision: buildId,
@@ -87,6 +121,9 @@ const statics = await injectManifest({
 });
 for (const w of statics.warnings) console.warn(w);
 console.log(
-  `service worker: ${routes.length} pages and ${statics.count} files precached ` +
-    `(${(statics.size / 1024 / 1024).toFixed(2)} MB of static files)`,
+  `service worker: ${routes.length - simulationPages.size} pages and ${statics.count} files precached ` +
+    `(${(statics.size / 1024 / 1024).toFixed(2)} MB of static files); kept when opened: ` +
+    Object.entries(own)
+      .map(([id, files]) => `${id} (${files.length} files)`)
+      .join(", "),
 );

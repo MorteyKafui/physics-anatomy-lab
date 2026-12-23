@@ -1,6 +1,7 @@
+import { readFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
 
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
 
 import { LAB, toMeasure } from "./walk";
@@ -123,6 +124,14 @@ const BENCHMARK_CPU = 6;
 const KB = 1024;
 const MB = 1024 * 1024;
 
+/** The size of these addresses, compressed. */
+async function packed(request: APIRequestContext, urls: readonly string[]) {
+  let bytes = 0;
+  for (const url of urls)
+    bytes += gzipSync(await (await request.get(`${WEB}${url}`)).body()).length;
+  return bytes;
+}
+
 const scriptBytes = (page: Page) =>
   page.evaluate(() =>
     performance
@@ -193,15 +202,30 @@ test.describe("the benchmark phone, emulated", () => {
     const sw = await (await request.get(`${WEB}/sw.js`)).text();
     const urls = [...sw.matchAll(/"url":"([^"]+)"/g)].map((m) => m[1]!);
     expect(urls.length).toBeGreaterThan(20);
-    let compressed = 0;
-    for (const url of urls)
-      compressed += gzipSync(await (await request.get(`${WEB}${url}`)).body()).length;
+    const compressed = await packed(request, urls);
     info.annotations.push({
       type: "offline pack",
       description: `${urls.length} files, ${(compressed / MB).toFixed(2)} MB compressed`,
     });
-    // 4 MB for the whole site (ADR 0054, up from 3.5 MB in ADR 0052).
+    // 4 MB for what everyone keeps (ADR 0054). A simulation's own files are apart (ADR 0066).
     expect(compressed).toBeLessThanOrEqual(4 * MB);
+  });
+
+  test("what a device keeps for one simulation is 150 KB or less compressed", async ({
+    request,
+  }, info) => {
+    const { simulations } = JSON.parse(
+      await readFile(
+        new URL("../../apps/web/.next/simulation-packs.json", import.meta.url),
+        "utf8",
+      ),
+    ) as { simulations: Record<string, string[]> };
+    expect(Object.keys(simulations).length).toBeGreaterThan(0);
+    for (const [id, urls] of Object.entries(simulations)) {
+      const size = await packed(request, urls);
+      info.annotations.push({ type: id, description: `${(size / KB).toFixed(1)} KB compressed` });
+      expect(size, id).toBeLessThanOrEqual(150 * KB);
+    }
   });
 
   test("the bob swings at 30 fps or more, answers a tap within 200 ms, and stays under 150 MB", async ({

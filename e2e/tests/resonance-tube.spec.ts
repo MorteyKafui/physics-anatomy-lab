@@ -2,7 +2,7 @@ import { endCorrection, resonanceLength, speedOfSound, wavelength } from "@pa/ph
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
-import { box, found, more, openSim, reading, readout, said, tool, type } from "./sims";
+import { box, found, more, onDevice, openSim, reading, readout, said, tool, type } from "./sims";
 
 // The resonance tube on the shared simulation screen (redesign/sims.html, ADR 0061). Every
 // number the test expects comes from the model, as the screen's do: the figure's tube is 1 m long
@@ -264,6 +264,7 @@ test("after one visit it works with no connection", async ({ page, context }) =>
   });
   await page.reload();
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await onDevice(page, "resonance-tube");
   await context.setOffline(true);
   await page.reload();
   await type(page, "air", cm(l1(512)));

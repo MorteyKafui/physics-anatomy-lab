@@ -36,3 +36,22 @@ export const found = (page: Page, prompt: string) =>
 export const said = (page: Page) => page.locator(".sim-said");
 export const tool = (page: Page, name: string) =>
   page.getByRole("group", { name: "Tools" }).getByRole("button", { name });
+
+/** Waits until a simulation is whole on the device (ADR 0066): opening it once keeps it. */
+export async function onDevice(page: Page, id: string) {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async (i) => {
+          for (const name of await caches.keys())
+            if (
+              name.startsWith(`simulation:${i}:`) &&
+              (await caches.match("/simulations/kept", { cacheName: name }))
+            )
+              return true;
+          return false;
+        }, id),
+      { timeout: 60_000 },
+    )
+    .toBe(true);
+}
