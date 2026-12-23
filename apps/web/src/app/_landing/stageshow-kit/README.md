@@ -4,7 +4,8 @@ The React kit from the stageshow skill (benjitaylor/skills, MIT: see `LICENSE`),
 landing page's product demos. Copied unchanged except:
 
 - the frames and parts the landing does not use were left out (phones, iOS, messages, charts,
-  code, brand marks and their artwork, and the barrel files that pulled them in);
+  code, brand marks and their artwork, most controls, parts and motions, and the barrel files
+  that pulled them in);
 - every file starts with `// @ts-nocheck`, because the kit is written for a looser tsconfig than
   ours (`noUncheckedIndexedAccess`).
 

@@ -140,7 +140,6 @@ export const PENDULUM_TEMPLATES = {
   "two-repeats": withRepeats(2),
   "three-repeats": withRepeats(3),
 } as const;
-export type PendulumTemplate = keyof typeof PENDULUM_TEMPLATES;
 
 /** The standard WASSCE table: l, two timings of 20 oscillations, their mean, T and T². */
 export const PENDULUM_STANDARD_TABLE: readonly DesignColumn[] = PENDULUM_TEMPLATES["two-repeats"];

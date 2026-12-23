@@ -1,31 +1,7 @@
 "use client";
 
-import {
-  fillDerived,
-  fitLine,
-  largestPercentUncertainty,
-  quotedUncertainty,
-  tableUncertainties,
-  formulaUnitFindings,
-  GRAPH_RULES,
-  parseTable,
-  pointsFor,
-  readingDecimals,
-  runRules,
-  TABLE_RULES,
-  toTableView,
-  type Finding,
-} from "@pa/analysis";
-import {
-  answersProjection,
-  coachProjection,
-  graphProjection,
-  replay,
-  reportProjection,
-  tableProjection,
-  type Attempt,
-  type LabEvent,
-} from "@pa/engine";
+import { readingDecimals, runRules, type Finding } from "@pa/analysis";
+import { replay, type Attempt, type LabEvent } from "@pa/engine";
 import {
   asPinsReading,
   convergingLens,
@@ -46,19 +22,9 @@ import { METRE_RULE } from "@pa/instruments";
 import { t } from "@pa/i18n";
 import "@pa/i18n/converging-lens-pages";
 
-import { coachHistory } from "../coach-history";
-import { aboutLabsDrawing } from "../lesson-progress";
-import { graphColumnsFor, graphHelp, graphView } from "../graph-sheet";
-import { assembleReport, graphFigure, type ReportContent } from "../report/content";
-import {
-  answerText,
-  figureAtTheEnd,
-  levelOf,
-  latestReadings,
-  mistakesOf,
-  type ReportFacts,
-} from "../report/shared";
-import { figureDate, type FigureScene } from "../snapshot-figure";
+import { finishReport, lines, startReport, type ReportContent } from "../report/content";
+import { answerText, latestReadings } from "../report/shared";
+import { quoteWithUncertainty } from "../uncertainty-format";
 
 /**
  * The converging lens with two pins: its report (master plan, "Lab report"), in the WASSCE or
@@ -71,7 +37,6 @@ import { pinsApparatus } from "./apparatus";
 
 const P = "experiments.converging-lens-pins";
 const R = `${P}.report`;
-const lines = (...xs: (string | false | undefined)[]) => xs.filter(Boolean).join("\n");
 
 const EYE_OFF = "pins-eye-off-axis";
 const TIPS_OFF = "pins-tips-off-axis";
@@ -81,20 +46,15 @@ const cm = (m: number) => (m * 100).toFixed(1);
 
 /** The whole two-pin report for one run. Pure. */
 export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): ReportContent {
-  const state = replay(coachProjection, attempt, events);
-  const report = replay(reportProjection, attempt, events);
+  const start = startReport(attempt, events, {
+    id: E.id,
+    version: E.version,
+    plot: PINS_PLOT,
+    spread: "x",
+  });
+  const { state, columns, symbol, units, view, answers } = start;
   const bench = replay(pinsBenchProjection, attempt, events);
   const world = bench.world;
-  const experiment = t(`${P}.title`);
-  const title = t(`${R}.title`, { experiment });
-  const date = figureDate(attempt.createdAt).split(",")[0]!;
-  const footer = (at: number) =>
-    t("figure.footer", {
-      experiment,
-      version: E.version,
-      date: figureDate(at),
-      seed: attempt.seed,
-    });
 
   const readings = state.readings
     .map(asPinsReading)
@@ -103,18 +63,7 @@ export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): R
   const repeated = xs.some((x) => readings.filter((r) => r.x === x).length >= 2);
   const yAt = (x: number) => readings.find((r) => r.x === x)!.y;
 
-  // The table, the graph and the analysis, as the lab showed them (Auto fills in for the student).
-  const table = replay(tableProjection, attempt, events);
-  const shownTable = levelOf(state, "tabulation") === "auto" ? fillDerived(table) : table;
-  const graph = replay(graphProjection, attempt, events);
-  const columns = graphColumnsFor(graph, table.columns, PINS_PLOT);
-  const column = (id: string) => table.columns.find((c) => c.id === id);
-  const symbol = (id: string) => column(id)?.symbol ?? id;
-  const units = { x: column(columns.x)?.unit ?? "", y: column(columns.y)?.unit ?? "" };
   const slopeUnit = units.x || "cm";
-  const data = pointsFor(shownTable, columns.x, columns.y);
-  const view = graphView(graph, data, columns, graphHelp(state));
-  const answers = replay(answersProjection, attempt, events);
   const expected = pinsExpected(view.triangle, columns, units, answers);
   const rightGraph = plotsXyAgainstXPlusY(columns);
 
@@ -122,14 +71,7 @@ export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): R
   const look = pinsView(world, bench);
   const clear = look.kind === "image" && look.clear;
   const benchCaption = t(clear ? `${R}.benchCaption` : `${R}.benchCaptionAsLeft`);
-  const graphCaption = t("report.gen.graphCaption", { y: symbol(columns.y), x: symbol(columns.x) });
-  const benchSnapshot = figureAtTheEnd("bench", events, benchCaption);
-  const graphSnapshot = figureAtTheEnd("graph", events, graphCaption);
-  const benchScene: FigureScene = {
-    snapshot: benchSnapshot,
-    fig: 1,
-    title: t("figure.title.bench", { experiment }),
-    alt: t(`${R}.benchAlt`, { caption: benchCaption }),
+  const benchScene = start.benchScene(benchCaption, {
     legend: (["P1", "L", "P2"] as const).map((letter) => ({
       letter: t(`${R}.letter.${letter}`),
       name: t(`${R}.legend.${letter}`),
@@ -137,7 +79,6 @@ export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): R
     values: [
       t(`${R}.values.bench`, { x: cm(bench.lens - bench.object), y: cm(bench.pin - bench.lens) }),
     ],
-    footer: footer(benchSnapshot.takenAt),
     drawing: {
       kind: "pins",
       object: bench.object,
@@ -145,15 +86,6 @@ export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): R
       pin: bench.pin,
       image: look.kind === "image" ? { at: look.at, magnification: look.magnification } : undefined,
     },
-  };
-  const graphScene = graphFigure({
-    snapshot: graphSnapshot,
-    experiment,
-    caption: graphCaption,
-    table,
-    columns,
-    view,
-    footer: footer(graphSnapshot.takenAt),
   });
 
   // The result: what the student wrote, or what was worked out for them at Auto.
@@ -174,50 +106,23 @@ export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): R
         )
       : "";
 
-  // Mistakes: the coach's history, and what is still wrong in the work now.
-  const history = coachHistory(attempt, events);
+  // Mistakes: what is still wrong in the work now, beside the coach's history.
   // The readings the table uses: one taken again counts in place of the one before it.
-  const judged = latestReadings(
-    readings,
-    (r) => r.x,
-    table.columns.filter((c) => c.role === "measured" || c.role === "repeat").length,
-  );
+  const judged = latestReadings(readings, (r) => r.x, start.room);
   // How each reading was taken is kept with it, so a mistake put right before the reading is not in
   // the result, and one the coach never saw is.
   const taken = runRules(PINS_PROCEDURE_RULES, { readings: judged });
   const raised = new Set(taken.map((x) => x.rule));
-  const tableFindings = shownTable.layout
-    ? [
-        ...runRules(TABLE_RULES, {
-          table: parseTable(toTableView(shownTable)),
-          plot: PINS_PLOT,
-          spread: "x",
-        }),
-        ...formulaUnitFindings(table),
-      ]
+  const graphFindings = start.graphMistakes(PINS_GRAPH_RULES);
+  const analysisFindings = start.judgesAnalysis
+    ? runRules(PINS_ANALYSIS_RULES, { answers, expected })
     : [];
-  const graphFindings =
-    state.completed.includes("plot") && data.length >= 2
-      ? [
-          ...runRules(GRAPH_RULES, {
-            sheet: view.sheet,
-            symbols: { x: symbol(columns.x), y: symbol(columns.y) },
-            data,
-            plotted: view.plotted,
-            line: view.line,
-            triangle: view.triangle,
-          }),
-          ...runRules(PINS_GRAPH_RULES, {
-            columns,
-            symbols: { x: symbol(columns.x), y: symbol(columns.y) },
-          }),
-        ]
-      : [];
-  const analysisFindings =
-    state.completed.includes("analyse") && levelOf(state, "analysis") !== "auto"
-      ? runRules(PINS_ANALYSIS_RULES, { answers, expected })
-      : [];
-  const open: Finding[] = [...taken, ...tableFindings, ...graphFindings, ...analysisFindings];
+  const open: Finding[] = [
+    ...taken,
+    ...start.tableFindings(),
+    ...graphFindings,
+    ...analysisFindings,
+  ];
 
   const precautions = lines(
     !raised.has(TIPS_OFF) && t(`${R}.precaution.tips`),
@@ -277,17 +182,9 @@ export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): R
 
   // The university format's uncertainty working (docs/content/uncertainty-brief.md, decision 7).
   // The lab never reveals the lens's own focal length, so there is no accepted value to agree with.
-  const university = report.format === "university";
-  const worked = fillDerived(table);
-  const uncertainties = tableUncertainties(worked);
-  const points = rightGraph ? pointsFor(worked, columns.x, columns.y) : [];
-  const fit =
-    points.length >= 3 && new Set(points.map((p) => p.x)).size >= 2 ? fitLine(points) : undefined;
-  const quote = (v: number, u: number) => {
-    const q = quotedUncertainty(u);
-    return `${v.toFixed(q.decimals)} ± ${q.value.toFixed(q.decimals)}`;
-  };
-  const largest = largestPercentUncertainty(worked, uncertainties);
+  const { university } = start;
+  const fit = start.fit(rightGraph);
+  const quote = quoteWithUncertainty;
   const uncertaintyWorking =
     university && fit && fit.slope > 0
       ? lines(
@@ -299,18 +196,13 @@ export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): R
           }),
         )
       : "";
-  const discussion =
-    university && largest
-      ? t("report.gen.uncertainty.largest", {
-          symbol: largest.symbol,
-          percent: largest.percent.toFixed(2),
-        })
-      : "";
 
   const conclusion = rightGraph && fText ? t(`${R}.conclusion`, { f: fText }) : "";
-  const facts: ReportFacts = {
-    conclusion,
+  return finishReport(attempt, events, start, {
     rightGraph,
+    bench: benchScene,
+    open,
+    graphFindings,
     results: fText
       ? [
           {
@@ -321,50 +213,15 @@ export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): R
           },
         ]
       : [],
-    worked,
-    uncertainties,
-    columns,
-    sheet: view.sheet,
-    mistakes: mistakesOf(
-      history,
-      // What the lab drew for the student is not a mistake of theirs.
-      open.filter((f) => !aboutLabsDrawing(graphFindings, view.drawn).includes(f)),
-      new Set(),
-      table.rows,
-    ),
-  };
-
-  const generated: Record<string, string> = {
-    "date-title": `${date}. ${title}`,
-    aim: t(`${R}.aim`),
-    apparatus,
-    diagram: t("report.gen.diagram", { caption: benchCaption }),
-    theory: t(`${R}.theory`),
-    method,
-    observations,
-    table: shownTable.columns.length ? t(`${R}.table`) : "",
-    graph: view.plotted.length
-      ? t(rightGraph ? `${R}.graph` : "report.gen.graph", { caption: graphCaption })
-      : "",
-    calculation: lines(calculation, uncertaintyWorking),
-    discussion,
-    // In an exam the precautions and sources of error are the candidate's own to write.
-    precautions: attempt.mode === "exam" ? "" : precautions,
-    sources: attempt.mode === "exam" ? "" : sources,
-    conclusion,
-    references: "",
-    "part-b": "",
-  };
-
-  return assembleReport({
-    report,
-    state,
-    generated,
-    title,
-    date,
-    table: shownTable,
-    bench: benchScene,
-    graph: graphScene,
-    facts,
+    sections: {
+      apparatus,
+      method,
+      observations,
+      calculation,
+      uncertaintyWorking,
+      precautions,
+      sources,
+      conclusion,
+    },
   });
 }

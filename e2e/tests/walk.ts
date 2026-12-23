@@ -172,4 +172,26 @@ export async function plotToConclude(page: Page) {
   await page.getByRole("button", { name: "Finish analysing" }).click();
   await expect(page.getByText("Step 7 of 8 · Your notes")).toBeVisible();
   await expect(page.locator('[data-note="result"]')).toBeVisible();
+  // Reading the notes is saved a moment after they show, with nothing on the screen to say so. A
+  // test that opens another page before then leaves it unsaved, and finds Review still locked.
+  await expect.poll(() => savedKinds(page)).toContain("accepted-value.reveal");
 }
+
+/** The kinds of event saved on this device. */
+const savedKinds = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<string[]>((resolve, reject) => {
+        const opening = indexedDB.open("physics-anatomy");
+        opening.onerror = () => reject(opening.error);
+        opening.onsuccess = () => {
+          const db = opening.result;
+          const all = db.transaction("events").objectStore("events").getAll();
+          all.onerror = () => reject(all.error);
+          all.onsuccess = () => {
+            db.close();
+            resolve((all.result as { kind: string }[]).map((e) => e.kind));
+          };
+        };
+      }),
+  );

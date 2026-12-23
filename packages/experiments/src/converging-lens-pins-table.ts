@@ -64,7 +64,6 @@ export const PINS_TEMPLATES = {
   single: withRepeats(1),
   "two-repeats": withRepeats(2),
 } as const;
-export type PinsTemplate = keyof typeof PINS_TEMPLATES;
 
 /** The standard table, as the question asks: x, y, xy and (x + y). */
 export const PINS_STANDARD_TABLE: readonly DesignColumn[] = PINS_TEMPLATES.single;

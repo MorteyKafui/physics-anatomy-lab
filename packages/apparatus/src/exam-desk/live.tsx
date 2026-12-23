@@ -24,7 +24,6 @@ export interface ExamDeskProps {
 /** When the last tick is on the script, minutes. */
 export const EXAM_DESK_END = 61.2;
 /** The drawing's own size, to hold its place. */
-export const EXAM_DESK_SIZE = { width: 900, height: 640 } as const;
 
 const HOUR = 60;
 type Spot = readonly [number, number];
