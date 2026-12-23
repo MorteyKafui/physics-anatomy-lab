@@ -59,6 +59,15 @@ const SIMS = [
     fresh: "The air pushes back",
     key: "Breaks past",
   },
+  {
+    id: "planets-and-orbits",
+    slider: /How heavy the planet is/,
+    start: "holds",
+    to: "100",
+    then: "breaks",
+    fresh: "The star is pulled round too",
+    key: "Breaks past",
+  },
 ] as const;
 
 // The first-run tour has its own tests (simulation-tour.spec.ts): put it away here.

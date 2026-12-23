@@ -47,7 +47,7 @@ import { ChoiceField, More, NumberField } from "./controls";
 import { LiveGraph } from "./live-graph";
 import { encodeState, foundNow, remember } from "./logic";
 import { download, snapshotPng } from "./snapshot";
-import type { Layer, Simulation } from "./types";
+import { spanOf, type Layer, type Simulation } from "./types";
 import { WalkPanel } from "./walk-panel";
 import "./screen.css";
 import "./walk.css";
@@ -219,16 +219,19 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
   const query = encodeState(sim.encode(state));
   useEffect(() => {
     if (!linked) return;
+    const page = `/simulations/${sim.id}`;
     // After a short pause, not inside the press: a slider dragged end to end writes it once.
     const timer = setTimeout(() => {
-      const next = `${window.location.pathname}?${query}`;
-      if (`${window.location.pathname}${window.location.search}` !== next)
+      // A visitor who has just left has the next page's address by now: it is not ours to write.
+      if (window.location.pathname !== page) return;
+      const next = `${page}?${query}`;
+      if (`${page}${window.location.search}` !== next)
         // The browser's own, not the one Next.js puts in its place: that one drops a move to another
         // page still on its way, so a link pressed just after a control did nothing.
         History.prototype.replaceState.call(window.history, window.history.state, "", next);
     }, 150);
     return () => clearTimeout(timer);
-  }, [query, linked]);
+  }, [query, linked, sim.id]);
 
   // A press answers first with the control and the apparatus; the readings, the graph and the
   // prompts follow a moment later from this deferred copy, so a slow phone never waits for them.
@@ -296,12 +299,13 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     });
   }, [clock, ends, state]);
   const gone = useRef<HTMLSpanElement>(null);
+  const unit = sim.run?.time?.unit ?? "s";
   useEffect(
     () =>
       clock.hear(() => {
-        if (gone.current) gone.current.textContent = `${clock.time.toFixed(2)} s`;
+        if (gone.current) gone.current.textContent = `${clock.time.toFixed(2)} ${unit}`;
       }),
-    [clock],
+    [clock, unit],
   );
   useEffect(() => {
     if (mode !== "running" || still) return;
@@ -315,6 +319,10 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     return () => cancelAnimationFrame(frame);
   }, [clock, mode, rate, still]);
   const run = sim.run;
+  const latest = useRef(state);
+  useEffect(() => {
+    latest.current = state;
+  }, [state]);
   const release = useCallback(() => {
     if (!run) return;
     if (clock.mode !== "held") {
@@ -323,7 +331,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     }
     setSaid(run.said);
     // With motion reduced the whole graph is drawn at once, and Step moves through it.
-    if (still) clock.step(run.span * 0.999);
+    if (still) clock.step(spanOf(run, latest.current) * 0.999);
     else clock.go();
   }, [clock, run, still]);
 
@@ -418,6 +426,9 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
       {parts[id] ? body() : null}
     </More>
   );
+  const rates =
+    run?.time?.rates ??
+    (run ? RUN_RATES : RATES).map((r) => ({ rate: r.rate as number, label: t(r.key) }));
   const stopped = run ? mode !== "running" : paused;
   const watch = sim.watch(shownState);
   const next = sim.prompts.find((p) => !found.has(p.id));
@@ -620,7 +631,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
               <Tip
                 side="top"
                 name={t("sim.time.step")}
-                does={t("sim.time.step.does", { s: run.step })}
+                does={t("sim.time.step.does", { s: `${run.step} ${unit}` })}
               >
                 <button
                   type="button"
@@ -635,14 +646,14 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
             {/* What is always slowed has no speeds to choose. */}
             {!sim.slowed && (
               <div className="sim-seg">
-                {(run ? RUN_RATES : RATES).map((r) => (
+                {rates.map((r) => (
                   <button
                     key={r.rate}
                     type="button"
                     aria-pressed={rate === r.rate}
                     onClick={() => setRate(r.rate)}
                   >
-                    {t(r.key)}
+                    {r.label}
                   </button>
                 ))}
               </div>

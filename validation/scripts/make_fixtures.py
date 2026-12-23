@@ -24,7 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pa_validation import projectile, spring
+from pa_validation import orbit, projectile, spring
 from pa_validation import sonometer as sono
 from pa_validation.calorimetry import Setup, air_cooled, peak, states
 from pa_validation.circuits import (
@@ -905,6 +905,36 @@ def build_projectile() -> dict[str, object]:
     }
 
 
+def build_orbit() -> dict[str, object]:
+    """Slow, round, stretched and escaping paths, light planets and heavy ones."""
+    times = [0.05, 0.2, 0.5, 1.0, 2.0, 3.7]
+    cases = []
+    for star, planet in ((1.0, 3.003e-6), (0.5, 0.0), (2.0, 0.1)):
+        for distance, speed in (
+            (1.0, 15.0),
+            (1.0, 29.8),
+            (0.5, 50.0),
+            (2.0, 21.0),
+            (1.0, 42.0),
+            (1.0, 42.13),
+            (1.5, 60.0),
+        ):
+            cases.append(
+                {
+                    "star": star,
+                    "planet": planet,
+                    "distance": distance,
+                    "speed": speed,
+                    "points": orbit.path(star, planet, distance, speed, times),
+                }
+            )
+    return {
+        "model": "Both bodies free, each pulling the other (SciPy DOP853)",
+        "units": "suns, AU, years, km/s",
+        "cases": cases,
+    }
+
+
 def build_resonance_tube() -> dict[str, object]:
     """The school forks in a 1 m tube at four room temperatures and two bores; the loudness near
     and between resonances; and the air along the column at the first two resonances."""
@@ -1164,6 +1194,7 @@ if __name__ == "__main__":
     write("uncertainty.json", build_uncertainty())
     write("diffraction.json", build_diffraction())
     write("slits-bench.json", build_slits_bench())
+    write("orbit.json", build_orbit())
     write("projectile.json", build_projectile())
     write("spring.json", build_spring())
     write("resonance-tube.json", build_resonance_tube())

@@ -140,11 +140,26 @@ export interface Run<S> {
   readonly said: string;
   /** For a run that stops by itself: when, in seconds, and what is said as it does. */
   readonly ends?: { readonly at: (s: S) => number; readonly said: (s: S) => string };
-  /** Seconds that Step moves on by, and seconds across the graph. */
+  /** Seconds that Step moves on by, and seconds across the graph, which may depend on the set-up. */
   readonly step: number;
-  readonly span: number;
+  readonly span: number | ((s: S) => number);
+  /**
+   * For what takes too long to watch in seconds, such as a planet's year: the unit every time of the
+   * run is in, and how many of it pass in a real second, instead of the speeds a run has otherwise.
+   */
+  readonly time?: {
+    /** After a number: "years". */
+    readonly unit: string;
+    /** On the graph: "Time (years)". */
+    readonly axis: string;
+    readonly rates: readonly { readonly rate: number; readonly label: string }[];
+  };
   readonly tracks: readonly [Track<S>, ...Track<S>[]];
 }
+
+/** Seconds (or the run's own unit) across the graph, for a set-up. */
+export const spanOf = <S>(run: Run<S>, s: S) =>
+  typeof run.span === "number" ? run.span : run.span(s);
 
 export interface TryThis<S> extends Prompt<S> {
   /** What to find; a function where it needs a number from the set-up, such as where to measure. */

@@ -1,0 +1,134 @@
+/* A planet and its star, live in the app (live.tsx). There is no bench: these are the bodies' own
+   colours, and the night they are seen against. */
+.or-stage {
+  position: relative;
+  outline: none;
+  cursor: ns-resize;
+  touch-action: pan-x pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.or-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.or-svg {
+  background: #05060c;
+}
+/* On the dark stage the night has no edge; on a light card it needs its own ground. */
+.sim-root .or-svg {
+  background: none;
+  overflow: visible;
+}
+.or-sky {
+  fill: #dfe6ff;
+}
+.or-rings ellipse {
+  fill: none;
+  stroke: #8fa0c8;
+  stroke-opacity: 0.22;
+}
+.or-svg text {
+  font-family: var(--pa-font-sans, sans-serif);
+  font-size: 11px;
+  fill: #a9b4d0;
+}
+.or-rings text {
+  text-anchor: middle;
+}
+.or-areas path {
+  fill: #f5a524;
+  fill-opacity: 0.34;
+}
+.or-areas [data-share="1"] {
+  fill-opacity: 0.16;
+}
+.or-path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.or-whole {
+  fill: none;
+  stroke: #a9b4d0;
+  stroke-width: 1.2;
+  stroke-dasharray: 4 5;
+}
+.or-orange-0 {
+  stop-color: #ffe0b0;
+}
+.or-orange-1 {
+  stop-color: #ff9a3d;
+}
+.or-orange-2 {
+  stop-color: #c9501a;
+}
+.or-yellow-0 {
+  stop-color: #fffdf0;
+}
+.or-yellow-1 {
+  stop-color: #ffdf6b;
+}
+.or-yellow-2 {
+  stop-color: #f2a51f;
+}
+.or-white-0 {
+  stop-color: #ffffff;
+}
+.or-white-1 {
+  stop-color: #d6e4ff;
+}
+.or-white-2 {
+  stop-color: #8fb2f5;
+}
+.or-night {
+  stop-color: #02030a;
+}
+.or-sea {
+  fill: #2f78c9;
+}
+.or-land {
+  fill: #4f9a53;
+}
+.or-cloud {
+  fill: none;
+  stroke: #f3f8ff;
+  stroke-width: 1.4;
+  stroke-opacity: 0.75;
+}
+.or-rim {
+  fill: none;
+  stroke: #9fcbff;
+  stroke-opacity: 0.7;
+}
+.or-arrow {
+  --or-arrow: #7be0a0;
+}
+.or-arrow[data-arrow="pull"] {
+  --or-arrow: #ff7a6b;
+}
+.or-arrow path {
+  fill: none;
+  stroke: var(--or-arrow);
+  stroke-width: 2.6;
+}
+.or-arrow .or-head {
+  fill: var(--or-arrow);
+  stroke: none;
+}
+.or-svg[data-pick] .or-part:not([data-picked]) {
+  opacity: 0.3;
+}
+.or-letter-box {
+  fill: #05060c;
+  stroke: #a9b4d0;
+  stroke-width: 0.8;
+}
+.or-svg .or-letter {
+  fill: #ffffff;
+  font-size: 10px;
+  font-weight: 600;
+  text-anchor: middle;
+}

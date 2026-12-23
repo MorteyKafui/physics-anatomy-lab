@@ -44,7 +44,7 @@ describe("mass on a spring's numbers", () => {
       expect(12 + r.stretch + s.pull + 9).toBeLessThan(55);
       for (const track of run.tracks) {
         const [lo, hi] = track.range(s);
-        for (let t = 0; t <= run.span; t += 0.013)
+        for (let t = 0; t <= (run.span as number); t += 0.013)
           for (const line of track.lines) {
             const v = line.at(s, t);
             expect(v >= lo - 1e-9 && v <= hi + 1e-9, `${track.id} ${JSON.stringify(s)}`).toBe(true);

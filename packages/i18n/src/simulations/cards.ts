@@ -9,6 +9,7 @@ export const names = {
   "sim.name.laser-and-slits": "Laser and slits",
   "sim.name.mass-on-a-spring": "Mass on a spring",
   "sim.name.projectile-launcher": "Projectile launcher",
+  "sim.name.planets-and-orbits": "Planets and orbits",
 } as const;
 
 export const cards = {
@@ -48,4 +49,9 @@ export const cards = {
     "Aim, launch, and watch where the ball lands. Find the best angle, then see what the air really does to it.",
   "page.card.projectile-launcher.figure":
     "The Anatomy figure of a projectile launcher: a red spring launcher clamped to a stand with a protractor beside it, a steel ball in flight along its curved path, and a long bench with landing paper and a tape",
+
+  "page.card.planets-and-orbits.text":
+    "Set a planet moving and see if it circles its star, swings out and back, or leaves for good.",
+  "page.card.planets-and-orbits.figure":
+    "A yellow star with a blue and green planet on a stretched path round it, the path shaded in slices that each took the planet the same time to sweep",
 } as const;
