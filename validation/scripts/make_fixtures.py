@@ -36,12 +36,13 @@ from pa_validation.circuits import (
 from pa_validation.diffraction import intensity, which_slit
 from pa_validation.fit import fit_line, fit_through_origin
 from pa_validation.helmholtz import build_fixture as build_helmholtz
-from pa_validation.lens import image
+from pa_validation.lens import image, on_screen
 from pa_validation.lens_exact import (
     axis_crossing,
     best_focus,
     defocus_blur,
     lens_for_focal_length,
+    level_focus,
     paraxial_image,
 )
 from pa_validation.lens_parallax import ARCMIN, View, no_parallax, separation
@@ -269,6 +270,20 @@ def build_lens() -> dict[str, object]:
         "model": "thin converging lens, paraxial ray-transfer matrices, real-is-positive",
         "units": {"distance": "cm"},
         "cases": cases,
+        "rays": [
+            {
+                "objectHeight": y,
+                "lensHeight": h,
+                "objectDistance": u,
+                "focalLength": f,
+                "screenDistance": s,
+                "lands": on_screen(y, h, u, f, s),
+            }
+            for f in (10.0, 20.0)
+            for u in (5.0, 10.0, 25.0, 40.0)
+            for s in (8.0, 30.0, 50.0)
+            for y, h in ((0.8, 1.8), (-1.0, 0.5), (0.8, -2.0))
+        ],
     }
 
 
@@ -300,6 +315,15 @@ def build_lens_exact() -> dict[str, object]:
                 "bestFocus": best_focus(lens, u),
             }
             for u in positions
+        ],
+        "level": [
+            {
+                "focalLength": f,
+                "height": h,
+                "crossing": level_focus(lens_for_focal_length(f, 1.52, 4.0), h),
+            }
+            for f in (10.0, 15.0, 20.0)
+            for h in (0.25, 0.5, 1.0, 1.5, 1.9)
         ],
         "blur": [
             {

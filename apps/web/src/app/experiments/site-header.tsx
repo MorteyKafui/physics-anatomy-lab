@@ -4,56 +4,15 @@ import { t } from "@pa/i18n";
 import "@pa/i18n/catalogue";
 import "@pa/i18n/landing";
 import { Logo } from "@pa/ui";
-import { usePluck } from "@pa/ui/lib/pluck";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
+import { PluckedLink } from "../_landing/plucked-link";
 import { SIMULATIONS_HREF } from "../_landing/simulations";
 import { type MenuTopic, TopicBar, TopicList } from "../_landing/topic-menu";
 
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--pa-accent)]";
-
-/**
- * A main link whose underline is plucked on hover (lib/pluck.ts,
- * https://microinteractions.dev/plucked-underline/). The current page keeps its own persistent
- * line and is not plucked: the pluck is hover feedback, not the page marker.
- */
-function MainLink({
-  href,
-  current,
-  className,
-  children,
-}: {
-  href: string;
-  current: "page" | "true" | undefined;
-  className: string;
-  children: ReactNode;
-}) {
-  const ref = useRef<HTMLAnchorElement>(null);
-  usePluck(ref, !current);
-  return (
-    <Link
-      ref={ref}
-      prefetch={false}
-      href={href}
-      aria-current={current}
-      className={`pa-pluck ${className}`}
-    >
-      {children}
-      {current ? null : (
-        <svg
-          className="pa-pluck-string"
-          viewBox="0 0 100 12"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path d="M0 6 Q50 16 100 6" />
-        </svg>
-      )}
-    </Link>
-  );
-}
 
 /**
  * The public pages' dark header (Practicals.dc.html): the practicals, the simulations
@@ -126,9 +85,9 @@ export function SiteHeader({
         {l.label}
       </Link>
     ) : (
-      <MainLink key={l.href} href={l.href} current={l.current} className={linkClass(l, false)}>
+      <PluckedLink key={l.href} href={l.href} current={l.current} className={linkClass(l, false)}>
         {l.label}
-      </MainLink>
+      </PluckedLink>
     );
 
   return (
