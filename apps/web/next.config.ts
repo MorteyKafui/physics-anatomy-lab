@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
     rules: {
       "*.md": { condition: { query: "?raw" }, type: "text" },
       "*.yml": { condition: { query: "?raw" }, type: "text" },
+      // The PDF font library, without the tables of encodings no report uses (scripts/).
+      "**/@pdf-lib/fontkit/dist/*.js": { loaders: ["./scripts/trim-fontkit.cjs"] },
     },
   },
   // The headers that are the same everywhere; the CSP, new on every page, is set in src/proxy.ts.

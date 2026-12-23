@@ -1,5 +1,7 @@
 import { PENDULUM_APART_VIEWBOX } from "@pa/apparatus";
-import { t } from "@pa/i18n";
+import { EXAM_PARTS } from "@pa/experiments";
+import { t, type MessageKey } from "@pa/i18n";
+import "@pa/i18n/exam";
 import "@pa/i18n/landing";
 import Link from "next/link";
 import type { CSSProperties } from "react";
@@ -8,6 +10,7 @@ import { Anatomy } from "./_landing/anatomy";
 import { Bento } from "./_landing/bento";
 import { bentoData } from "./_landing/cards-data";
 import { CoachDemo } from "./_landing/coach-demo";
+import { ExamHour } from "./_landing/exam-hour";
 import { LandingHeader } from "./_landing/header";
 import { HeroStage } from "./_landing/hero-stage";
 import "./_landing/landing.css";
@@ -32,6 +35,13 @@ const APART_VIEW = [
   PENDULUM_APART_VIEWBOX.height,
 ].join(" ");
 
+/** The hour's parts, with their minutes: the lab's own split, named as the exam names them. */
+const HOUR = EXAM_PARTS.map((p) => ({
+  ...p,
+  name: t(`exam.hour.${p.id}` as MessageKey),
+  about: t(`landing.exam.part.${p.id}` as MessageKey),
+}));
+
 const H2 =
   "m-0 text-balance font-display text-[clamp(38px,5vw,64px)] font-extrabold leading-[0.95] tracking-[-0.03em]";
 
@@ -39,8 +49,9 @@ const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--pa-accent)]";
 
 /**
- * The landing page (design/mockups/Landing.dc.html, revised from Main.dc.html;
- * docs/content/redesign-brief.md). Open to anyone: no account links (ADR 0047).
+ * The landing page (design/mockups/redesign/home.html, ADR 0062, on Landing.dc.html;
+ * docs/content/redesign-brief.md). Open to anyone: no account links (ADR 0047). It never says how
+ * many experiments or simulations there are: more are added.
  */
 export default function Home() {
   return (
@@ -56,6 +67,7 @@ export default function Home() {
           links={[
             { href: "/experiments", label: t("landing.nav.practicals") },
             { href: SIMULATIONS_HREF, label: t("landing.nav.simulations") },
+            { href: "/exam", label: t("landing.nav.exam") },
             { href: "/about", label: t("landing.nav.about") },
           ]}
           topics={topicMenu()}
@@ -69,15 +81,9 @@ export default function Home() {
               {t("landing.hero.title")}
               <span aria-hidden="true" className="pa-bob" />
             </h1>
-            <p
-              className="pa-hero-in m-0 max-w-[34em] text-pretty text-xl text-[var(--pa-text-soft)]"
-              style={{ "--pa-delay": "260ms" } as CSSProperties}
-            >
-              {t("landing.hero.lede")}
-            </p>
             <div
               className="pa-hero-in flex flex-wrap justify-center gap-3 pt-2"
-              style={{ "--pa-delay": "440ms" } as CSSProperties}
+              style={{ "--pa-delay": "260ms" } as CSSProperties}
             >
               <Link
                 prefetch={false}
@@ -97,11 +103,12 @@ export default function Home() {
           </HeroStage>
 
           <section
+            id="time"
             aria-label={t("landing.timeIt.label")}
-            className="border-t border-[var(--pa-ink-800)] bg-[var(--pa-ink-900)] [contain-intrinsic-size:auto_640px] [content-visibility:auto]"
+            className="border-t border-[var(--pa-ink-800)] bg-[var(--pa-ink-900)] [contain-intrinsic-size:auto_1010px] [content-visibility:auto]"
           >
             <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-14 px-4 py-[104px] sm:px-8">
-              <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-5">
+              <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-5">
                 <h2 className={H2}>{t("landing.timeIt.title")}</h2>
                 <p className="m-0 max-w-[30em] text-lg text-[var(--pa-text-soft)]">
                   {t("landing.timeIt.lede")}
@@ -144,7 +151,7 @@ export default function Home() {
                   {t("landing.coach.lede")}
                 </p>
                 <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-                  {(["voice", "levels", "exam"] as const).map((c) => (
+                  {(["voice", "levels"] as const).map((c) => (
                     <li
                       key={c}
                       className="border border-[var(--pa-paper-line)] bg-white px-3.5 py-2 text-sm"
@@ -160,11 +167,28 @@ export default function Home() {
             </div>
           </section>
 
+          <section
+            id="exam"
+            aria-label={t("landing.exam.label")}
+            className="bg-[var(--pa-paper)] text-[var(--pa-on-paper)] [contain-intrinsic-size:auto_1000px] [content-visibility:auto]"
+          >
+            <div className="mx-auto flex max-w-[1280px] flex-col gap-10 px-4 py-[104px] sm:px-8">
+              <div className="flex flex-wrap items-end justify-between gap-x-16 gap-y-6">
+                <h2 className={`${H2} max-w-[10em]`}>{t("landing.exam.title")}</h2>
+                <p className="m-0 max-w-[27em] text-lg text-[var(--pa-on-paper-muted)]">
+                  {t("landing.exam.lede")}
+                </p>
+              </div>
+              <ExamHour parts={HOUR} />
+            </div>
+          </section>
+
           <SimulationsSection />
 
           <section
+            id="features"
             aria-label={t("landing.bento.label")}
-            className="bg-[var(--pa-ink-950)] [contain-intrinsic-size:auto_1100px] [content-visibility:auto]"
+            className="bg-[var(--pa-ink-950)] [contain-intrinsic-size:auto_1600px] [content-visibility:auto]"
           >
             <div className="mx-auto flex max-w-[1280px] flex-col gap-10 px-4 py-[104px] sm:px-8">
               <h2 className={`${H2} max-w-[14em]`}>{t("landing.bento.title")}</h2>

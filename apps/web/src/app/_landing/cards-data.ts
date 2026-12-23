@@ -1,11 +1,11 @@
 import { fitLine } from "@pa/analysis";
 import {
   benchPeriod,
-  EXAM_MINUTES,
   convergingLens,
   correctBench,
   correctMixturesBench,
   correctSolidBench,
+  fixQuestionsFor,
   hotSolid,
   lensPins,
   lensWorld,
@@ -18,6 +18,10 @@ import {
   trueReadings,
   labSolidWorld,
 } from "@pa/experiments";
+import { t, type MessageKey } from "@pa/i18n";
+import "@pa/i18n/fix";
+import "@pa/i18n/landing";
+import "@pa/i18n/revision";
 import { imageDistance } from "@pa/physics";
 
 /**
@@ -128,14 +132,47 @@ export function cardsData(): CardsData {
   };
 }
 
+/** One Fix the experiment question, in words: worked out here so its solvers stay on the server. */
+export interface FixTry {
+  readonly title: string;
+  /** The causes' group, for a screen reader, and what is asked before one is picked. */
+  readonly label: string;
+  readonly ask: string;
+  readonly causes: readonly {
+    readonly text: string;
+    readonly right: boolean;
+    readonly says: string;
+  }[];
+}
+
 export interface BentoData {
   /** The pendulum's T² against l at the card's six lengths, with its best line and the g it gives. */
   graph: { points: { x: number; y: number }[]; slope: number; intercept: number; g: number };
-  /** The pendulum exam's time, minutes. */
-  examMinutes: number;
+  /** Ohm's law, its first question: which mistake made the e.m.f. come out wrong. */
+  fix: FixTry;
+  /** Three lines from the pendulum's revision sheet, each under its heading there. */
+  sheet: readonly { readonly title: string; readonly text: string }[];
 }
 
-/** The feature tiles' numbers: the graph a student would export, and the exam's time. */
+const FIX_FROM = "ohms-law";
+/** How many of the question's causes the tile has room for. */
+const CAUSES = 4;
+function fixTry(): FixTry {
+  const q = fixQuestionsFor(FIX_FROM)[0];
+  if (!q) throw new Error(`${FIX_FROM} has no Fix the experiment question`);
+  return {
+    title: t(`fix.q.${q.id}.title` as MessageKey),
+    label: t("fix.causes"),
+    ask: t("fix.ask"),
+    causes: q.choices.slice(0, CAUSES).map((c) => ({
+      text: t(`fix.cause.${FIX_FROM}.${c.cause}` as MessageKey),
+      right: c.verdict === "right",
+      says: t(`fix.verdict.${c.verdict}` as MessageKey, { result: q.result }),
+    })),
+  };
+}
+
+/** What the feature tiles show: the graph a student would export, a question, and a sheet's lines. */
 export function bentoData(): BentoData {
   const points = PENDULUM_LENGTHS.map((l) => ({ x: l, y: benchPeriod(G, l) ** 2 }));
   const fit = fitLine(points);
@@ -146,6 +183,11 @@ export function bentoData(): BentoData {
       intercept: fit.intercept,
       g: (4 * Math.PI ** 2) / fit.slope,
     },
-    examMinutes: EXAM_MINUTES,
+    fix: fixTry(),
+    sheet: [
+      { title: t("revision.formula"), text: t("landing.bento.sheet.formula") },
+      { title: t("revision.plot"), text: t("landing.bento.sheet.plot") },
+      { title: t("revision.precautions"), text: t("landing.bento.sheet.precaution") },
+    ],
   };
 }

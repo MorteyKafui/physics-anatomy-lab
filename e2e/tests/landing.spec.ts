@@ -1,10 +1,10 @@
-import { benchPeriod, EXAM_MINUTES, simplePendulum } from "@pa/experiments";
-import { gFromPeriod, periodExact, recordedPeriod } from "@pa/physics";
+import { benchPeriod, EXAM_MINUTES, EXAM_PARTS, simplePendulum } from "@pa/experiments";
+import { gFromPeriod, imageDistance, periodExact, recordedPeriod } from "@pa/physics";
 import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
 
-// The landing page (design/mockups/Main.dc.html; docs/content/landing-page-brief.md).
+// The landing page (design/mockups/redesign/home.html, ADR 0062).
 
 /** A checksum of the hero's canvas, to tell one frame from another. */
 const checksum = (page: Page) =>
@@ -39,18 +39,41 @@ test("the hero: the headline, its action, and the live slits behind it", async (
   await expect(
     page.locator("#top").getByRole("link", { name: "Explore the simulations" }),
   ).toHaveAttribute("href", "/simulations");
-  await expect(page.locator("#top")).toContainText(
-    "A full physics lab in your browser, free for anyone.",
-  );
+  // The title speaks for itself: no paragraph, and no buttons that change the slits.
+  await expect(page.locator("#top p")).toHaveCount(0);
+  await expect(page.locator("#top button")).toHaveCount(0);
 });
 
-test("particles keep landing, one frame after another, once the page has loaded", async ({
+test("the slits change by themselves, and every dot glides to the new pattern", async ({
   page,
 }) => {
+  await page.clock.install();
+  await page.goto(WEB, { waitUntil: "load" });
+  await page.clock.runFor(3000);
+  const canvas = page.locator("#top canvas");
+  await expect(canvas).toHaveAttribute("data-ready", "true");
+  await expect(canvas).toHaveAttribute("data-scene", "twoSlits");
+  const curve = page.locator("#top .pa-hero-curve .line");
+  const before = await curve.getAttribute("d");
+  await page.clock.runFor(30_000);
+  await expect(canvas).toHaveAttribute("data-scene", "fourSlits");
+  await expect(canvas).toHaveAttribute("aria-label", /^Particles landing/);
+  expect(await curve.getAttribute("d")).not.toBe(before);
+});
+
+test("the page never says how many experiments or simulations there are", async ({ page }) => {
+  await page.goto(WEB);
+  const words = await page.locator("body").innerText();
+  expect(words).not.toMatch(
+    /\b(\d+|two|three|four|five|six|seven|eight|nine|ten)\s+(\w+\s+)?(experiments|simulations|practicals)\b/i,
+  );
+  // One name for each area (Mortey, 22 December 2026).
+  expect(words).not.toMatch(/practical/i);
+});
+
+test("the dots keep fading in and out, once the page has loaded", async ({ page }) => {
   await page.goto(WEB, { waitUntil: "load" });
   await expect.poll(() => litPixels(page), { timeout: 10_000 }).toBeGreaterThan(200);
-  // Old dots fade and scenes change, so the count of lit pixels can level off or fall; what must
-  // hold is that the picture keeps changing.
   const first = await checksum(page);
   await expect.poll(() => checksum(page)).not.toBe(first);
 });
@@ -115,6 +138,9 @@ test.describe("Time it yourself", () => {
     await page.goto(WEB);
     const T = periodExact({ length: 0.8, g: 9.81, amplitude: (8 * Math.PI) / 180 });
     const f = figure(page);
+    // The lab's own bench, fetched as the section comes near.
+    await f.scrollIntoViewIfNeeded();
+    await expect(f.locator('svg [data-material="brass"], svg .pa-bob').first()).toBeAttached();
     await expect(f).toContainText(`${T.toFixed(3)} s`);
     await expect(f).toContainText(gFromPeriod(0.8, T).toFixed(2));
     await f.getByRole("button", { name: "one" }).click();
@@ -122,6 +148,22 @@ test.describe("Time it yourself", () => {
     const T19 = recordedPeriod(T, 20, 1);
     await expect(f).toContainText(`${T19.toFixed(3)} s`);
     await expect(f.getByRole("status")).toContainText("Your g is about 11% too high");
+  });
+
+  test("dragged wide, the coach says why the period grew", async ({ page }) => {
+    await page.goto(WEB);
+    const f = figure(page);
+    await f.scrollIntoViewIfNeeded();
+    await expect(page.locator("figure[data-ready]")).toHaveCount(1);
+    const bench = f.getByRole("slider");
+    const box = (await bench.boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.63, box.y + box.height * 0.6);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.95, box.y + box.height * 0.5, { steps: 5 });
+    await page.mouse.up();
+    const wide = Number(await bench.getAttribute("aria-valuenow"));
+    expect(wide).toBeGreaterThan(12);
+    await expect(f.getByRole("status")).toContainText(`That swing is ${wide}°`);
   });
 
   test("works from the keyboard: the arrows pull the bob, Enter lets it go", async ({ page }) => {
@@ -214,12 +256,120 @@ test.describe("the feature bento", () => {
     await context.setOffline(false);
   });
 
-  test("the exam countdown starts from the paper's time", async ({ page }) => {
+  test("What if: the image moves with the object, by the lens equation", async ({ page }) => {
     await page.goto(WEB);
-    await expect(
-      page.getByText(`The pendulum paper allows ${EXAM_MINUTES} minutes.`),
-    ).toBeVisible();
+    const tile = page.locator("#what-if");
+    const slider = tile.getByRole("slider", { name: /^Object distance, u/ });
+    const says = tile.getByRole("status");
+    // Again until it answers: a change before the page has hydrated is not heard.
+    await expect(async () => {
+      await slider.fill("29");
+      await slider.fill("30");
+      await expect(says).toContainText("Image 30.0 cm away, upside down, 1.0 times the size.", {
+        timeout: 1000,
+      });
+    }).toPass();
+    await slider.fill("20");
+    await expect(says).toContainText(`${(imageDistance(0.2, 0.15) * 100).toFixed(1)} cm away`);
+    await slider.fill("15");
+    await expect(says).toContainText("No image. At the focal point");
+    await slider.fill("10");
+    await expect(says).toContainText("Look through the lens and it magnifies 3.0 times.");
   });
+
+  test("Fix the experiment: a cause gets the model's own verdict", async ({ page }) => {
+    await page.goto(WEB);
+    const causes = page.getByRole("group", { name: "Possible causes" });
+    const card = page.locator(".pa-fix");
+    await expect(card.getByRole("status")).toHaveText("What went wrong?");
+    await expect(async () => {
+      await causes.getByRole("button").first().click();
+      await expect(card.getByRole("status")).toHaveText("Right: that explains it", {
+        timeout: 1000,
+      });
+    }).toPass();
+    await causes.getByRole("button").nth(1).click();
+    await expect(card.getByRole("status")).not.toHaveText("Right: that explains it");
+  });
+});
+
+test.describe("Exam mode's hour", () => {
+  const section = (page: Page) => page.locator("#exam");
+
+  test("the parts are the lab's own, and a part or the slider shows any moment", async ({
+    page,
+  }) => {
+    await page.goto(WEB);
+    await section(page).scrollIntoViewIfNeeded();
+    const parts = section(page).locator("ol button");
+    await expect(parts).toHaveCount(EXAM_PARTS.length);
+    for (const [i, p] of EXAM_PARTS.entries())
+      await expect(parts.nth(i)).toContainText(`${p.minutes} min`);
+    const desk = section(page).getByRole("img", { name: /^An exam desk/ });
+    await expect(desk).toBeVisible();
+    // To the table: the readings are written, the graph is not.
+    await parts.filter({ hasText: "Table" }).click();
+    await expect(parts.filter({ hasText: "Table" })).toHaveAttribute("aria-pressed", "true");
+    const written = (words: string) => desk.locator("g[data-w]").filter({ hasText: words });
+    await expect(written("l / m").first()).toHaveCSS("visibility", "visible");
+    await expect(written("slope =")).toHaveCSS("visibility", "hidden");
+    // To the end: the slope and g, and time is up.
+    const slider = section(page).getByRole("slider", { name: "Minutes into the exam" });
+    await slider.fill(String(EXAM_MINUTES));
+    await expect(section(page).getByRole("status").or(section(page).locator("output"))).toHaveText(
+      "Time is up",
+    );
+    await expect(written("slope =")).toHaveCSS("visibility", "visible");
+    await expect(section(page).getByRole("link", { name: "Choose an experiment" })).toHaveAttribute(
+      "href",
+      "/exam",
+    );
+  });
+
+  test("the clock starts, and pauses where it is", async ({ page }) => {
+    await page.goto(WEB);
+    await section(page).scrollIntoViewIfNeeded();
+    const slider = section(page).getByRole("slider");
+    // A moment chosen by hand: the hour does not run away from it.
+    await expect(async () => {
+      await slider.fill("20");
+      await expect(section(page).locator("output")).toHaveText("40 min left", { timeout: 1000 });
+    }).toPass();
+    await section(page).getByRole("button", { name: "Start the clock" }).click();
+    await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(22);
+    await section(page).getByRole("button", { name: "Pause" }).click();
+    const at = await slider.inputValue();
+    await page.waitForTimeout(400);
+    expect(await slider.inputValue()).toBe(at);
+  });
+
+  test.describe("with reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+    test("the finished, marked script is shown, and nothing runs", async ({ page }) => {
+      await page.goto(WEB);
+      await section(page).scrollIntoViewIfNeeded();
+      await expect(section(page).locator("output")).toHaveText("Time is up");
+      await expect(section(page).getByRole("button", { name: "Run the hour again" })).toBeVisible();
+    });
+  });
+});
+
+test("the footer: every place on the site, by group, and the way back up", async ({ page }) => {
+  await page.goto(WEB);
+  const footer = page.getByRole("contentinfo", { name: "Site" });
+  await footer.scrollIntoViewIfNeeded();
+  for (const [group, link, href] of [
+    ["Explore", "Exam mode", "/exam"],
+    ["Topics", "Electricity", "/experiments?topic=electricity"],
+    ["Topics", "Waves and sound", "/simulations"],
+    ["Physics Anatomy", "The team", "/about"],
+    ["Take part", "Contribute", "/contribute"],
+  ] as const)
+    await expect(
+      footer.getByRole("navigation", { name: group }).getByRole("link", { name: link }),
+    ).toHaveAttribute("href", href);
+  await footer.getByRole("link", { name: "Back to the top" }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(20);
 });
 
 test.describe("Or just play with the physics", () => {
