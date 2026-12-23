@@ -263,6 +263,10 @@
   border-color: var(--sim-hue);
   color: var(--pa-ink-950);
 }
+/* On a phone what lets the apparatus go is on the stage, where it is seen going. */
+.sim-tray .sim-go {
+  display: none;
+}
 .sim-tray svg {
   width: 18px;
   height: 18px;
@@ -364,6 +368,25 @@
 }
 .sim-graph .kept[data-here] {
   fill: var(--pa-text);
+}
+/* a graph against time: the runs recorded, and a colour for each line */
+.sim-graph .was {
+  fill: none;
+  stroke: var(--pa-text-muted);
+  stroke-width: 1.5;
+  opacity: 0.45;
+}
+.sim-graph :is(.line, .now, .key)[data-line="1"] {
+  --sim-track: var(--pa-topic-electricity);
+}
+.sim-graph :is(.line, .now, .key)[data-line="2"] {
+  --sim-track: var(--pa-text);
+}
+.sim-graph .line[data-line] {
+  stroke: var(--sim-track, var(--sim-hue));
+}
+.sim-graph .key {
+  fill: var(--sim-track, var(--sim-hue));
 }
 .sim-graph .now {
   fill: var(--pa-accent);
@@ -641,6 +664,15 @@
   background: none;
   color: var(--pa-text);
 }
+.sim-gone {
+  font-size: 14px;
+  color: var(--pa-text-soft);
+}
+.sim-gone [data-clock] {
+  color: var(--pa-text);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
 .sim-pause:hover {
   background: var(--pa-ink-800);
 }
@@ -852,6 +884,22 @@
     .sim-root {
       --sim-stage: max(300px, 47svh);
     }
+  }
+  /* A graph that draws a run stands right under the apparatus, so both are seen moving. */
+  .sim-root[data-run] {
+    grid-template-rows: var(--sim-top) var(--sim-stage) 230px auto 52px;
+    grid-template-areas: "top" "stage" "graph" "side" "rail";
+  }
+  .sim-tray .sim-go,
+  .sim-tray .sim-go:hover {
+    display: flex;
+    background: var(--pa-accent);
+    border-color: var(--pa-accent);
+    color: var(--pa-ink-950);
+    font-weight: 600;
+  }
+  .sim-acts > [data-control="release"] {
+    display: none;
   }
   .sim-top {
     position: sticky;

@@ -25,6 +25,7 @@ from pathlib import Path
 import numpy as np
 
 from pa_validation import sonometer as sono
+from pa_validation import spring
 from pa_validation.calorimetry import Setup, air_cooled, peak, states
 from pa_validation.circuits import (
     balance_length,
@@ -842,6 +843,41 @@ def build_slits_bench() -> dict[str, object]:
     }
 
 
+def build_spring() -> dict[str, object]:
+    """Loads and springs of the simulation, some heavier springs, and the motion after release."""
+    cases = []
+    for load in (0.05, 0.1, 0.2, 0.4):
+        for stiffness in (15.0, 25.0, 40.0):
+            for spring_mass in (0.0, 0.02, 0.2):
+                cases.append(
+                    {
+                        "load": load,
+                        "stiffness": stiffness,
+                        "springMass": spring_mass,
+                        "rate": spring.rate(load, stiffness, spring_mass),
+                        "stretch": spring.stretch(load, stiffness, spring_mass, 9.80665),
+                    }
+                )
+    times = [round(0.05 * i, 2) for i in range(101)]
+    natural = spring.rate(0.1, 25.0, 0.02)
+    return {
+        "model": "A chain of 2,000 masses (SciPy eigenvalues), and the motion integrated (DOP853)",
+        "g": 9.80665,
+        "cases": cases,
+        "motion": {
+            "load": 0.1,
+            "stiffness": 25.0,
+            "springMass": 0.02,
+            "decay": 40.0,
+            "pull": 0.03,
+            "points": [
+                {"t": t, "x": x, "v": v}
+                for t, (x, v) in zip(times, spring.motion(natural, 40.0, 0.03, times), strict=True)
+            ],
+        },
+    }
+
+
 def build_resonance_tube() -> dict[str, object]:
     """The school forks in a 1 m tube at four room temperatures and two bores; the loudness near
     and between resonances; and the air along the column at the first two resonances."""
@@ -1101,6 +1137,7 @@ if __name__ == "__main__":
     write("uncertainty.json", build_uncertainty())
     write("diffraction.json", build_diffraction())
     write("slits-bench.json", build_slits_bench())
+    write("spring.json", build_spring())
     write("resonance-tube.json", build_resonance_tube())
     write("helmholtz.json", build_helmholtz())
     write("sonometer.json", build_sonometer())

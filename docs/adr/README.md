@@ -72,3 +72,4 @@ One record per lasting decision. They mirror the decision log kept during planni
 | [0065](./0065-seven-simulations-before-launch.md)          | Seven more simulations before launch, and planets and orbits         | 2026-12-23 |
 | [0066](./0066-simulations-offline-by-topic.md)             | A simulation is kept offline once opened, or with its topic          | 2026-12-23 |
 | [0067](./0067-browser-tests-on-several-machines.md)        | CI runs the browser tests on several machines                        | 2026-12-23 |
+| [0068](./0068-runs-and-graphs-against-time.md)             | A simulation can be let go, and its graph draws as it moves          | 2026-12-23 |

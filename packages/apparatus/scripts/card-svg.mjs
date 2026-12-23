@@ -64,7 +64,7 @@ for (const { id, page: file } of FIGURES.filter(wanted)) {
       for (const rule of sheet.cssRules) {
         // The tokens are set on .iso; here the drawing itself carries that class.
         const text = rule.cssText.replace(/body\.iso|\.iso\[data-theme="light"\]/g, ".iso");
-        if (/\.(iso|sn-|rt-|hz-|ls-)|--anatomy/.test(text) && !/^@font-face|^body|^html/.test(text))
+        if (/\.(iso|sn-|rt-|hz-|ls-|ms-)|--anatomy/.test(text) && !/^@font-face|^body|^html/.test(text))
           rules.push(text);
       }
     const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
