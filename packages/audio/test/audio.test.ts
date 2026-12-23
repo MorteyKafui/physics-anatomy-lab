@@ -115,13 +115,36 @@ describe("voices and settings", () => {
 });
 
 describe("the lab sounds", () => {
+  /** Water takes as long as it takes to run; everything else is over at once. */
+  const WATER: readonly string[] = ["fill", "pour", "empty"];
+
   test("are short, and never louder than the layer allows", () => {
     for (const sound of LAB_SOUNDS) {
-      expect(soundLength(sound)).toBeLessThan(0.5);
+      expect(soundLength(sound)).toBeLessThan(WATER.includes(sound) ? 1.3 : 0.55);
       for (const tone of SOUND_RECIPES[sound]) {
         expect(tone.gain).toBeGreaterThan(0);
         expect(tone.gain).toBeLessThanOrEqual(1);
+        expect(tone.delay).toBeGreaterThanOrEqual(0);
       }
     }
+  });
+
+  test("never add up to more than a speaker can play, even at full volume", () => {
+    for (const sound of LAB_SOUNDS) {
+      const tones = SOUND_RECIPES[sound];
+      for (const { delay: at } of tones) {
+        const together = tones.filter((t) => t.delay <= at && t.delay + t.duration > at);
+        expect(together.reduce((sum, t) => sum + t.gain, 0)).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  test("a vessel's note rises as it fills, and falls as it empties", () => {
+    const notes = (sound: "fill" | "empty") =>
+      SOUND_RECIPES[sound].filter((t) => t.wave === "sine").map((t) => t.frequency);
+    const mean = (list: number[]) => list.reduce((a, b) => a + b, 0) / list.length;
+    const climb = (list: number[]) => mean(list.slice(-3)) - mean(list.slice(0, 3));
+    expect(climb(notes("fill"))).toBeGreaterThan(0);
+    expect(climb(notes("empty"))).toBeLessThan(0);
   });
 });

@@ -68,6 +68,7 @@ import { TriangleAlertIcon } from "@pa/ui/icons";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 
+import { benchSound } from "../bench-sounds";
 import { LabelsButton } from "../bench-tools";
 import { Stage } from "../stage";
 import { countTries, offersFix } from "../coach-tries";
@@ -255,8 +256,7 @@ export function ConvergingLensScreen() {
       return false;
     }
     setRefusal(undefined);
-    // The bench's own sounds: a saddle sliding on the bed, a small part set a millimetre.
-    audio.sound(command.type === "move" ? "slide" : "tick");
+    audio.sound(benchSound("converging-lens", command));
     await handle.record(d.events);
     return true;
   };

@@ -55,6 +55,7 @@ import { TriangleAlertIcon } from "@pa/ui/icons";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { benchSound } from "../bench-sounds";
 import { LabelsButton } from "../bench-tools";
 import { Stage } from "../stage";
 import { countTries, offersFix } from "../coach-tries";
@@ -208,15 +209,7 @@ export function OhmsLawScreen() {
       return false;
     }
     setRefusal(undefined);
-    // The bench's own sounds: a lead screwed to its terminals, the plug pushed home or pulled
-    // out, the jockey's knife edge on the wire.
-    audio.sound(
-      command.type === "connect" || command.type === "disconnect"
-        ? "screw"
-        : command.type === "close-key" || command.type === "open-key"
-          ? "plug"
-          : "tick",
-    );
+    audio.sound(benchSound("ohms-law", command));
     await handle.record(d.events);
     return true;
   };

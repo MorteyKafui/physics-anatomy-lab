@@ -72,6 +72,7 @@ import { TriangleAlertIcon } from "@pa/ui/icons";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { benchSound } from "../bench-sounds";
 import { LabelsButton } from "../bench-tools";
 import { Stage } from "../stage";
 import {
@@ -313,8 +314,7 @@ export function MethodOfMixturesScreen() {
       return false;
     }
     setRefusal(undefined);
-    // The bench's own sounds: water filled, poured or emptied; the lid and the stirrer.
-    audio.sound(command.type === "cover" || command.type === "stir" ? "slide" : "swish");
+    audio.sound(benchSound("method-of-mixtures", command));
     await handle.record(d.events);
     return true;
   };

@@ -135,6 +135,7 @@ import { backToPractice, startWhatIf, useAttempt } from "./use-attempt";
 import { LabFrame, spokenStepFor } from "./lab-frame";
 import { aboutLabsDrawing, lessonStep } from "./lesson-progress";
 import { useAudio } from "./use-audio";
+import { PART_SOUNDS } from "./bench-sounds";
 
 import { Clocked, useBenchClock, useClockTime, type BenchClock } from "./use-bench-clock";
 import { newSnapshotId, snapshotKindFor, useSnapshots } from "./use-snapshots";
@@ -417,7 +418,7 @@ export function LabScreen() {
       // Let go at once: the student may pick the next part before the bench has saved.
       setHeld((h) => (h === part ? undefined : h));
       if (!(await changeBench({ type: "place-part", part, slot }))) return;
-
+      playSound(PART_SOUNDS[part]);
       setDemoSlot(undefined);
       setCheckedBuild(undefined);
       if (heldNow.current === undefined)
@@ -438,7 +439,7 @@ export function LabScreen() {
       fresh.forEach((f) => acted.current.add(f.rule));
       if (fresh.length) await consult(fresh, "live", true);
     },
-    [changeBench, benchNow, consult],
+    [playSound, changeBench, benchNow, consult],
   );
 
   const takeOff = useCallback(
@@ -446,6 +447,7 @@ export function LabScreen() {
       const before = benchNow();
       const going = [part, ...carriedBy(before, part)];
       if (!(await changeBench({ type: "remove-part", part }))) return;
+      playSound(PART_SOUNDS[part]);
       setBuildStatus(t("lab.build.returned", { list: listParts(going) }));
       // Mistakes in what came off no longer stand; the coach may raise them again if repeated.
       const after = runRules(ASSEMBLY_RULES, {
@@ -458,7 +460,7 @@ export function LabScreen() {
       setDemoSlot(undefined);
       setCheckedBuild(undefined);
     },
-    [changeBench, benchNow],
+    [playSound, changeBench, benchNow],
   );
 
   const pick = useCallback(
