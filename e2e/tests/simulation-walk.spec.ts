@@ -60,6 +60,15 @@ const SIMS = [
     key: "Breaks below",
   },
   {
+    id: "gas-syringe",
+    slider: /Time taken to push the plunger/,
+    start: "holds",
+    to: "1",
+    then: "breaks",
+    fresh: "The air warms as it is squeezed",
+    key: "Breaks below",
+  },
+  {
     id: "mass-on-a-spring",
     slider: /How heavy the spring is/,
     start: "holds",

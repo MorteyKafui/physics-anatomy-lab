@@ -1,0 +1,172 @@
+"use client";
+
+/**
+ * Inside the syringe (ADR 0061's second half of the stage): its molecules, slowed, and under them how
+ * fast they go. The pressure is their blows on the plunger, which the view can show as they land.
+ * Every speed comes from @pa/physics.
+ */
+import { averageSpeed, speedShare } from "@pa/physics";
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import { tintOf } from "./live";
+import { crowd, step, type Hit } from "./molecules";
+
+/** So many times slower than they go. */
+export const SLOWED = 10_000;
+/** Molecules to a dot. */
+export const EACH = 1e19;
+
+export interface SyringeInsideWords {
+  readonly title: string;
+  readonly dots: string;
+  readonly speeds: string;
+  readonly average: (v: string) => string;
+  readonly axis: string;
+}
+
+export interface SyringeInsideProps {
+  readonly volume: number;
+  readonly most: number;
+  readonly kelvin: number;
+  readonly molecules: number;
+  readonly hits: boolean;
+  readonly paused: boolean;
+  readonly still: boolean;
+  readonly words: SyringeInsideWords;
+}
+
+/** The barrel at its fullest, m long; and the fastest speed on the graph, m/s. */
+const [LONG, FASTEST] = [0.107, 1400];
+/** The tallest the speed graph gets: the coldest gas's peak. */
+const TALLEST = speedShare(273.15, averageSpeed(273.15) * 0.886);
+
+export function SyringeInside(props: SyringeInsideProps) {
+  const { volume, most, kelvin, words } = props;
+  const box = useRef<HTMLDivElement>(null);
+  const [{ w, h }, setSize] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const seen = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }));
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
+
+  const slim = w < 380;
+  const pad = slim ? 12 : 26;
+  const base = h - 64; // the tray of tools lies over the foot of the view
+  const top = slim ? 40 : 58;
+  const tall = Math.max(40, Math.min(190, (base - top) * (slim ? 0.42 : 0.4)));
+  const px = (w - 2 * pad - 22) / LONG;
+  const long = (LONG * volume * px) / most;
+  const count = Math.round(props.molecules / EACH);
+
+  // The dots, moving: each frame writes them straight into the drawing.
+  const all = useMemo(() => crowd(400), []);
+  const hits = useRef<Hit[]>([]);
+  const dots = useRef<SVGPathElement>(null);
+  const flash = useRef<SVGPathElement>(null);
+  const now = useRef({ count, long, tall, px, kelvin, hits: props.hits, pad, top });
+  now.current = { count, long, tall, px, kelvin, hits: props.hits, pad, top };
+  useEffect(() => {
+    if (!w) return;
+    const paint = () => {
+      const s = now.current;
+      let d = "";
+      for (let i = 0; i < s.count; i++) {
+        const m = all[i]!;
+        d += `M${(s.pad + 4 + m.x * (s.long - 8)).toFixed(1)} ${(s.top + 4 + m.y * (s.tall - 8)).toFixed(1)}h0`;
+      }
+      dots.current?.setAttribute("d", d);
+      let f = "";
+      if (s.hits)
+        for (const { y, age } of hits.current)
+          f += `M${(s.pad + s.long + 2).toFixed(1)} ${(s.top + 4 + y * (s.tall - 8)).toFixed(1)}h${(9 * (1 - age / 0.25)).toFixed(1)}`;
+      flash.current?.setAttribute("d", f);
+    };
+    paint();
+    if (props.paused || props.still) return;
+    let frame = 0;
+    let last = 0;
+    const tick = (time: number) => {
+      const dt = last ? Math.min(0.05, (time - last) / 1000) : 0;
+      last = time;
+      const s = now.current;
+      // One part of the velocity's spread, √(R T ⁄ M), from the average speed √(8 R T ⁄ π M).
+      const drawn = (averageSpeed(s.kelvin) * Math.sqrt(Math.PI / 8) * s.px * dt) / SLOWED;
+      for (const hit of hits.current) hit.age += dt;
+      hits.current = hits.current.filter((x) => x.age < 0.25);
+      step(all.slice(0, s.count), drawn / s.long, drawn / s.tall, hits.current);
+      paint();
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [all, w, h, props.paused, props.still, volume, kelvin, count, props.hits]);
+
+  const f1 = (v: number) => v.toFixed(1);
+  const face = pad + long;
+  const chart = { top: top + tall + (slim ? 40 : 62), bottom: base - 26 };
+  const sx = (v: number) => pad + (v / FASTEST) * (w - 2 * pad);
+  const sy = (share: number) =>
+    chart.bottom - (share / TALLEST) * (chart.bottom - chart.top) * 0.94;
+  const curve = Array.from({ length: 71 }, (_, i) => (i / 70) * FASTEST)
+    .map((v, i) => `${i ? "L" : "M"}${f1(sx(v))} ${f1(sy(speedShare(kelvin, v)))}`)
+    .join("");
+  const mean = averageSpeed(kelvin);
+  const room = chart.bottom - chart.top > 34;
+  return (
+    <div
+      ref={box}
+      className="gs-in"
+      data-dots={count}
+      style={{ "--gs-tint": tintOf(kelvin - 273.15) } as React.CSSProperties}
+    >
+      {w > 0 && (
+        <svg viewBox={`0 0 ${w} ${h}`} aria-hidden>
+          <text className="gs-in-title" x={pad} y={26}>
+            {words.title}
+          </text>
+          {!slim && (
+            <text x={pad} y={45}>
+              {words.dots}
+            </text>
+          )}
+          <rect className="gs-in-gas" x={pad} y={top} width={long} height={tall} />
+          <path ref={dots} className="gs-dots" />
+          <rect className="gs-in-piston" x={face} y={top} width={12} height={tall} />
+          <path ref={flash} className="gs-hits" />
+          <path className="gs-in-rod" d={`M${f1(face + 12)} ${f1(top + tall / 2)}H${w}`} />
+          <path className="gs-in-wall" d={`M${w} ${top}H${pad}V${f1(top + tall)}H${w}`} />
+          {room && (
+            <g data-speeds>
+              <text className="gs-in-title" x={pad} y={chart.top - 12}>
+                {words.speeds}
+              </text>
+              <path
+                className="gs-speeds"
+                d={`${curve}L${f1(sx(FASTEST))} ${f1(chart.bottom)}H${pad}Z`}
+              />
+              <path className="gs-in-axis" d={`M${pad} ${f1(chart.bottom)}H${f1(w - pad)}`} />
+              <path
+                className="gs-mean"
+                d={`M${f1(sx(mean))} ${f1(chart.bottom)}V${f1(chart.top + 4)}`}
+              />
+              <text x={sx(mean) + 6} y={chart.top + 12}>
+                {words.average(mean.toFixed(0))}
+              </text>
+              {[0, 500, 1000].map((v) => (
+                <text key={v} x={sx(v)} y={chart.bottom + 16} textAnchor={v ? "middle" : "start"}>
+                  {v}
+                </text>
+              ))}
+              <text x={w - pad} y={chart.bottom + 16} textAnchor="end">
+                {words.axis}
+              </text>
+            </g>
+          )}
+        </svg>
+      )}
+    </div>
+  );
+}

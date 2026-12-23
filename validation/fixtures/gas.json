@@ -1,0 +1,184 @@
+{
+  "model": "ideal gas in round shells of one pressure, each conducting to the next (BDF)",
+  "units": {
+    "pressure": "Pa",
+    "volume": "m3",
+    "temperature": "K",
+    "time": "s"
+  },
+  "radius": 0.01335,
+  "still": [
+    {
+      "moles": 0.0005,
+      "kelvin": 273.15,
+      "volume": 2e-05,
+      "pressure": 56777.38660371394
+    },
+    {
+      "moles": 0.0005,
+      "kelvin": 273.15,
+      "volume": 6e-05,
+      "pressure": 18925.795534571313
+    },
+    {
+      "moles": 0.0005,
+      "kelvin": 363.15,
+      "volume": 2e-05,
+      "pressure": 75484.92749455872
+    },
+    {
+      "moles": 0.0005,
+      "kelvin": 363.15,
+      "volume": 6e-05,
+      "pressure": 25161.642498186244
+    },
+    {
+      "moles": 0.002,
+      "kelvin": 273.15,
+      "volume": 2e-05,
+      "pressure": 227109.54641485575
+    },
+    {
+      "moles": 0.002,
+      "kelvin": 273.15,
+      "volume": 6e-05,
+      "pressure": 75703.18213828525
+    },
+    {
+      "moles": 0.002,
+      "kelvin": 363.15,
+      "volume": 2e-05,
+      "pressure": 301939.7099782349
+    },
+    {
+      "moles": 0.002,
+      "kelvin": 363.15,
+      "volume": 6e-05,
+      "pressure": 100646.56999274498
+    }
+  ],
+  "speeds": [
+    {
+      "kelvin": 273.15,
+      "average": 446.84122604910647
+    },
+    {
+      "kelvin": 293.15,
+      "average": 462.91108601708453
+    },
+    {
+      "kelvin": 363.15,
+      "average": 515.2234917674898
+    }
+  ],
+  "squeezes": [
+    {
+      "moles": 0.0020785598455917136,
+      "wall": 293.15,
+      "from": 5e-05,
+      "to": 2.5e-05,
+      "seconds": 0.05,
+      "temperature": 375.10090155059396,
+      "pressure": 259301.37369683734
+    },
+    {
+      "moles": 0.0020785598455917136,
+      "wall": 293.15,
+      "from": 5e-05,
+      "to": 2.5e-05,
+      "seconds": 0.5,
+      "temperature": 354.05634984947807,
+      "pressure": 244753.60497014064
+    },
+    {
+      "moles": 0.0020785598455917136,
+      "wall": 293.15,
+      "from": 5e-05,
+      "to": 2.5e-05,
+      "seconds": 2.0,
+      "temperature": 331.8058562460237,
+      "pressure": 229372.18750897734
+    },
+    {
+      "moles": 0.0020785598455917136,
+      "wall": 293.15,
+      "from": 5e-05,
+      "to": 2.5e-05,
+      "seconds": 10.0,
+      "temperature": 306.5420713459485,
+      "pressure": 211907.72900650336
+    },
+    {
+      "moles": 0.0020785598455917136,
+      "wall": 293.15,
+      "from": 5e-05,
+      "to": 2.5e-05,
+      "seconds": 30.0,
+      "temperature": 298.3393843507393,
+      "pressure": 206237.34006030124
+    },
+    {
+      "moles": 0.0020785598455917136,
+      "wall": 293.15,
+      "from": 5e-05,
+      "to": 2.5e-05,
+      "seconds": 120.0,
+      "temperature": 294.552729415905,
+      "pressure": 203619.68485803565
+    },
+    {
+      "moles": 0.0020785598455917136,
+      "wall": 353.15,
+      "from": 6e-05,
+      "to": 3e-05,
+      "seconds": 0.05,
+      "temperature": 450.60938995528403,
+      "pressure": 259582.67347330236
+    },
+    {
+      "moles": 0.0020785598455917136,
+      "wall": 353.15,
+      "from": 6e-05,
+      "to": 3e-05,
+      "seconds": 0.5,
+      "temperature": 423.48277737305983,
+      "pressure": 243955.83840653414
+    },
+    {
+      "moles": 0.0020785598455917136,
+      "wall": 353.15,
+      "from": 6e-05,
+      "to": 3e-05,
+      "seconds": 2.0,
+      "temperature": 395.7543268455731,
+      "pressure": 227982.30239142472
+    },
+    {
+      "moles": 0.0020785598455917136,
+      "wall": 353.15,
+      "from": 6e-05,
+      "to": 3e-05,
+      "seconds": 10.0,
+      "temperature": 367.0411004468664,
+      "pressure": 211441.46627311807
+    },
+    {
+      "moles": 0.0020785598455917136,
+      "wall": 353.15,
+      "from": 6e-05,
+      "to": 3e-05,
+      "seconds": 30.0,
+      "temperature": 358.44266266065733,
+      "pressure": 206488.16188578715
+    },
+    {
+      "moles": 0.0020785598455917136,
+      "wall": 353.15,
+      "from": 6e-05,
+      "to": 3e-05,
+      "seconds": 120.0,
+      "temperature": 354.5651988629411,
+      "pressure": 204254.47026429872
+    }
+  ]
+}

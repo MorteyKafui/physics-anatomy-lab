@@ -2,6 +2,7 @@
 
 pendulum.json  exact pendulum period (SciPy ellipk)        read by packages/physics
 circuits.json  Ohm's law and potentiometer (NumPy MNA)    read by packages/physics
+gas.json       air squeezed in a syringe (shells)   read by packages/physics
 lamp.json      filament lamps (warming to rest)    read by packages/physics
 lens.json      converging lens (ray-transfer matrices)    read by packages/physics
 mixtures.json  method of mixtures (SciPy brentq)          read by packages/physics
@@ -25,7 +26,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pa_validation import lamp, orbit, projectile, spring
+from pa_validation import gas, lamp, orbit, projectile, spring
 from pa_validation import sonometer as sono
 from pa_validation.calorimetry import Setup, air_cooled, peak, states
 from pa_validation.circuits import (
@@ -258,6 +259,38 @@ def build_circuits() -> dict[str, object]:
         "potentiometer": balances,
         "terminalPd": terminal,
         "networks": networks,
+    }
+
+
+def build_gas() -> dict[str, object]:
+    """Air in a 60 ml syringe, 26.7 mm across inside, squeezed to half its volume."""
+    radius = 0.01335
+    moles = 101325 * 50e-6 / (gas.R * 293.15)
+    return {
+        "model": "ideal gas in round shells of one pressure, each conducting to the next (BDF)",
+        "units": {"pressure": "Pa", "volume": "m3", "temperature": "K", "time": "s"},
+        "radius": radius,
+        "still": [
+            {"moles": n, "kelvin": t, "volume": v, "pressure": gas.pressure(n, t, v)}
+            for n in (0.0005, 0.002)
+            for t in (273.15, 363.15)
+            for v in (20e-6, 60e-6)
+        ],
+        "speeds": [
+            {"kelvin": t, "average": gas.average_speed(t)} for t in (273.15, 293.15, 363.15)
+        ],
+        "squeezes": [
+            {
+                "moles": moles,
+                "wall": wall,
+                "from": v0,
+                "to": v0 / 2,
+                "seconds": seconds,
+                **gas.squeeze(moles, wall, radius, v0, v0 / 2, seconds),
+            }
+            for wall, v0 in ((293.15, 50e-6), (353.15, 60e-6))
+            for seconds in (0.05, 0.5, 2.0, 10.0, 30.0, 120.0)
+        ],
     }
 
 
@@ -1236,6 +1269,7 @@ if __name__ == "__main__":
     write("fit.json", build_fit())
     write("sigfigs.json", build_sigfigs())
     write("circuits.json", build_circuits())
+    write("gas.json", build_gas())
     write("lamp.json", build_lamp())
     write("lens.json", build_lens())
     write("lens-exact.json", build_lens_exact())

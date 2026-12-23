@@ -24,6 +24,8 @@
     "./lenses.css": "./src/lenses/lenses.css",
     "./lamps": "./src/lamps/index.ts",
     "./lamps.css": "./src/lamps/lamps.css",
+    "./gas-syringe": "./src/gas-syringe/index.ts",
+    "./gas-syringe.css": "./src/gas-syringe/gas-syringe.css",
     "./exam-desk": "./src/exam-desk/index.ts",
     "./exam-desk.css": "./src/exam-desk/exam-desk.css",
     "./figure.css": "./src/figure.css",
