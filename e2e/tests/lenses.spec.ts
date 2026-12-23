@@ -1,0 +1,169 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+import { box, found, more, onDevice, openSim, reading, readout, said, tool, type } from "./sims";
+
+// The lenses, on the shared simulation screen (ADRs 0049, 0061 and 0065).
+const ID = "lenses";
+const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+/** The picture on the screen, seen straight on: one drawing when sharp, one for each part of the lens. */
+const letters = (page: Page) => page.locator(".le-in [data-picture] .le-lit");
+
+test("the five things to find: sharp, half covered, bigger, none, a small opening", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await openSim(page, ID);
+  await expect(page.locator("[data-watch]")).toContainText("13.3");
+  // The button that would give the answer away is kept back.
+  await expect(button(page, "Focus it for me")).toHaveCount(0);
+  expect(await letters(page).count()).toBeGreaterThan(10);
+
+  await type(page, "screen", "37.5");
+  await expect(found(page, "sharp")).toContainText("upside down");
+  await expect(letters(page)).toHaveCount(1);
+  await expect(letters(page)).toHaveAttribute("transform", /scale\(-1\.5/);
+
+  await button(page, "Cover or uncover half").click();
+  await expect(found(page, "half")).toContainText("Neither");
+  await expect(letters(page)).toHaveCount(1);
+  await button(page, "Cover or uncover half").click();
+
+  await type(page, "object", "22");
+  await button(page, "Focus it for me").click();
+  await expect(box(page, "screen")).toHaveValue("47.1");
+  await expect(found(page, "bigger")).toContainText("2.1 times as tall");
+
+  await type(page, "object", "12");
+  await expect(found(page, "none")).toContainText("a magnifying glass");
+  await button(page, "Focus it for me").click();
+  await expect(said(page)).toHaveText(
+    "With the slide this close, the light never meets on a screen.",
+  );
+
+  await type(page, "object", "25");
+  await type(page, "opening", "0.5");
+  await expect(found(page, "deep")).toContainText("only 1.6% gets through");
+});
+
+test("the readings are the model's, and a share link opens on its set-up", async ({ page }) => {
+  await openSim(page, ID, "?u=30&f=10&s=20&open=2&half=1");
+  await more(page, "readings");
+  await expect(reading(page, "image")).toHaveText("15.0 cm");
+  await expect(reading(page, "times")).toHaveText("0.50");
+  await expect(reading(page, "height")).toHaveText("0.8 cm");
+  await expect(reading(page, "light")).toHaveText("13%");
+  await expect(reading(page, "kind")).toHaveText("Blurred: the light has met and spread again");
+  await expect(readout(page)).toHaveText("u = 30.0 cm, v = 15.0 cm");
+  await openSim(page, ID, "?u=999&f=cat&s=-4&open=77");
+  await expect(box(page, "object")).toHaveValue("40.0");
+  await expect(box(page, "screen")).toHaveValue("8.0");
+  await expect(box(page, "opening")).toHaveValue("4.0");
+});
+
+test("the lamp and the screen slide along the bench, dragged or by the arrow keys", async ({
+  page,
+}) => {
+  await openSim(page, ID);
+  const bench = page.getByRole("slider", { name: /^Lenses\./ });
+  await bench.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(box(page, "screen")).toHaveValue("25.1");
+  await page.keyboard.press("Shift+ArrowLeft");
+  await expect(box(page, "screen")).toHaveValue("24.1");
+  await page.keyboard.press("End");
+  await expect(bench).toHaveAttribute("aria-valuetext", "Screen 50.0 centimetres from the lens");
+  await page.keyboard.press("Space");
+  await expect(said(page)).toHaveText("A card covers the top half of the lens.");
+
+  const at = (await bench.boundingBox())!;
+  const drag = async (from: number, to: number) => {
+    await page.mouse.move(at.x + at.width * from, at.y + at.height * 0.5);
+    await page.mouse.down();
+    await page.mouse.move(at.x + at.width * to, at.y + at.height * 0.5, { steps: 4 });
+    await page.mouse.up();
+  };
+  await drag(0.75, 0.6);
+  expect(Number(await box(page, "screen").inputValue())).toBeLessThan(40);
+  await expect(box(page, "object")).toHaveValue("25.0");
+  await drag(0.3, 0.2);
+  expect(Number(await box(page, "object").inputValue())).toBeGreaterThan(30);
+});
+
+test("Follow the rays shows the light from the side, moving until it is paused", async ({
+  page,
+}) => {
+  await openSim(page, ID, "?u=10");
+  const side = page.locator("[data-side]");
+  // Light that never meets is traced back to where it seems to come from.
+  await expect(side.locator(".le-back")).toHaveCount(10);
+  await expect(side.locator(".le-image[data-unreal]")).toHaveCount(1);
+  const state = () =>
+    side
+      .locator(".le-ray path")
+      .first()
+      .evaluate((el) => getComputedStyle(el).animationPlayState);
+  expect(await state()).toBe("running");
+  await button(page, "Pause").click();
+  expect(await state()).toBe("paused");
+  await tool(page, "Follow the rays").click();
+  await expect(side).toHaveCount(0);
+  await expect(letters(page).first()).toBeAttached();
+});
+
+test("with motion reduced the rays are drawn still", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openSim(page, ID);
+  const name = await page
+    .locator("[data-side] .le-ray path")
+    .first()
+    .evaluate((el) => getComputedStyle(el).animationName);
+  expect(name).toBe("none");
+});
+
+test("each graph is drawn, and one without a picture has no point where the picture is", async ({
+  page,
+}) => {
+  await openSim(page, ID);
+  for (const name of ["Where it is", "Straight line"]) {
+    await button(page, name).click();
+    await expect(page.locator(".sim-graph .now")).toHaveCount(1);
+  }
+  await type(page, "object", "12");
+  await expect(page.locator(".sim-graph .now")).toHaveCount(0);
+});
+
+test("every part open, it has no serious accessibility issues", async ({ page }) => {
+  await openSim(page, ID);
+  for (const part of ["see", "readings", "why", "walk"] as const) await more(page, part);
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(
+    violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id),
+  ).toEqual([]);
+});
+
+test("on a phone the bench and what the screen shows are both in view", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "a phone's layout");
+  await openSim(page, ID);
+  await expect(page.locator(".le-svg")).toBeInViewport();
+  await expect(page.getByText("What the screen shows")).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    page.viewportSize()!.width,
+  );
+});
+
+test("after one visit it works with no connection", async ({ page, context }) => {
+  test.setTimeout(90_000);
+  await openSim(page, ID);
+  await onDevice(page, ID);
+  await context.setOffline(true);
+  await page.reload();
+  await type(page, "screen", "37.5");
+  await expect(found(page, "sharp")).toBeVisible();
+  await context.setOffline(false);
+});

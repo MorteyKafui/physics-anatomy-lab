@@ -1,0 +1,137 @@
+// The lenses: its tour and everything its own screen says. Its card is in ./cards.ts.
+import { addMessages } from "../index";
+
+export const words = {
+  "sim.tour.lenses.apparatus.title": "The lamp, the lens and the screen",
+  "sim.tour.lenses.apparatus.text":
+    "A lamp lights a letter F. The lens gathers its light onto a white screen. Drag the lamp or the screen along the bench, or use the arrow keys for the screen.",
+  "sim.tour.lenses.change.title": "Screen, slide and lens",
+  "sim.tour.lenses.change.text":
+    "Move the screen or the lit slide, choose another lens, or close the lens down to a small hole in the middle.",
+  "sim.tour.lenses.see.title": "See the light",
+  "sim.tour.lenses.see.text":
+    "Show the rays on the bench, and a letter on each part. Follow the rays, under the stage, shows them from the side.",
+  "sim.tour.lenses.time.title": "Pause the light",
+  "sim.tour.lenses.time.text":
+    "Light crosses this bench in a few thousand-millionths of a second, so here it is always slowed. Pause to follow one ray.",
+  "sim.tour.lenses.graph.title": "How blurred, and where it is sharp",
+  "sim.tour.lenses.graph.text":
+    "The line is how blurred the picture is at each place of the screen; the red point is your screen. The other graphs show where the picture is as the slide moves.",
+
+  "le.name": "Lenses",
+  "le.on": "on an optical bench",
+  "le.question": "How does a lens make a picture?",
+  "le.lead":
+    "Light spreads out from every point of the slide. The lens bends it so that all the light from one point meets again at one point. Put the screen there and the picture is sharp.",
+  "le.watch": "mm of blur",
+  "le.part.raybox": "Lamp, with a lit letter F on its slide",
+  "le.part.lens": "Converging lens, 4 cm across",
+  "le.part.screen": "White screen",
+  "le.part.rule": "Optical bench with a metre scale",
+  "le.screen": "Lens to screen",
+  "le.object": "Slide to lens, u",
+  "le.focal": "Lens, by its focal length, f",
+  "le.focal.note": "A shorter focal length is a stronger lens",
+  "le.opening": "How wide the lens is open",
+  "le.opening.note": "{light}% of the light gets through",
+  "le.cover": "Cover or uncover half",
+  "le.focus": "Focus it for me",
+  "le.unit.cm": "cm",
+  "le.unit.cmName": "centimetres",
+  "le.unit.mm": "mm",
+  "le.tool.rays": "Follow the rays",
+  "le.tool.rays.does":
+    "Shows the light from the side: orange from the top of the letter, blue from its foot.",
+  "le.layer.beam": "Rays on the bench",
+  "le.layer.labels": "Labels on the parts",
+  "le.in.side": "From the side",
+  "le.in.taller": "Heights drawn {n} times larger",
+  "le.in.front": "What the screen shows",
+  "le.in.focus": "focus",
+  "le.in.picture": "Picture",
+  "le.in.unreal": "Seems to be here",
+  "le.read.image": "Where the picture is, v = uf/(u − f)",
+  "le.read.times": "Times larger, m = v/u",
+  "le.read.height": "The picture's height",
+  "le.read.range": "Looks sharp with the screen at",
+  "le.read.fromTo": "{from} to {to} cm",
+  "le.read.light": "Light through the lens",
+  "le.read.kind": "On the screen",
+  "le.read.none": "none a screen can catch",
+  "le.read.behind": "{cm} cm in front of the lens",
+  "le.read.kind.sharp": "Sharp, and upside down",
+  "le.read.kind.near": "Blurred: the light has not met yet",
+  "le.read.kind.far": "Blurred: the light has met and spread again",
+  "le.read.kind.level": "Blurred: the light leaves level and never meets",
+  "le.read.kind.unreal": "Blurred: the light is still spreading",
+  "le.time.slowed": "Drawn 3,000 million times slower than light really goes.",
+  "le.blur.name": "Blur",
+  "le.blur.title": "How blurred the picture is",
+  "le.blur.x": "Lens to screen (cm)",
+  "le.blur.y": "Blur (mm)",
+  "le.blur.caption": "The line is this set-up; points off it were made with another",
+  "le.blur.label": "Blur against the screen's place. At {x} cm each point spreads over {y} mm",
+  "le.place.name": "Where it is",
+  "le.place.title": "Where the picture is",
+  "le.place.x": "Slide to lens, u (cm)",
+  "le.place.y": "Lens to picture, v (cm)",
+  "le.place.caption": "The nearer the slide comes to the focus, the further the picture goes",
+  "le.place.label": "Where the picture is. With the slide at {x} cm it is {y} cm from the lens",
+  "le.place.none": "Where the picture is. With the slide at {x} cm no screen can catch one",
+  "le.straight.name": "Straight line",
+  "le.straight.title": "The same, as 1/v against 1/u",
+  "le.straight.x": "1/u (cm⁻¹)",
+  "le.straight.y": "1/v (cm⁻¹)",
+  "le.straight.caption": "It meets both axes at 1/f = {p} cm⁻¹",
+  "le.straight.label":
+    "1/v against 1/u, a straight line that meets both axes at {p} per centimetre",
+  "le.try.sharp": "Move the screen until the letter F is sharp. Which way up is it?",
+  "le.try.sharp.why":
+    "Sharp with the screen {cm} cm from the lens, and upside down: light from the top of the slide goes down through the middle of the lens to the foot of the screen.",
+  "le.try.half":
+    "Now cover half the lens and keep the picture sharp. Guess first: which half of the letter goes?",
+  "le.try.half.why":
+    "Neither. Every part of the lens gets light from every point of the letter, so the half left open still makes the whole picture. It is only dimmer.",
+  "le.try.bigger": "Make a sharp picture at least twice as tall as the letter.",
+  "le.try.bigger.why":
+    "{times} times as tall, with the slide {u} cm from the lens. Between f and 2f, here {f} and {two} cm, the picture is further away than the slide, and larger. A projector works like this.",
+  "le.try.none": "Find where to put the slide so that no screen can catch a picture.",
+  "le.try.none.why":
+    "At {u} cm the slide is no further than the focus, {f} cm. The lens cannot bend the light enough to meet. Look through the lens from the other side and you would see the letter larger and the right way up: a magnifying glass.",
+  "le.try.deep":
+    "Make the picture look sharp over at least 5 cm of the bench, without touching the screen.",
+  "le.try.deep.why":
+    "Sharp from {from} to {to} cm. Through a small opening the light meets in a narrow cone, so it hardly spreads on either side. The price is light: only {light}% gets through. A camera makes the same trade.",
+  "le.walk.lead":
+    "1/f = 1/u + 1/v takes every ray through the lens to the same focus. A lens has round faces, and light through its edge is bent too much. Here light from far away comes in level, in one colour.",
+  "le.walk.label": "How wide the lens is open",
+  "le.walk.formula": "Where they should all meet, f",
+  "le.walk.full": "Where light through the edge of the opening meets",
+  "le.walk.step": "one 1 mm mark on the bench's scale",
+  "le.walk.steps": "marks on the scale",
+  "le.walk.round": "The faces of the lens are round",
+  "le.walk.round.words":
+    "Light near the edge meets the glass at a steeper angle and is bent too much. It meets {mm} mm too soon.",
+  "le.walk.thick": "The lens has a thickness",
+  "le.walk.thick.words":
+    "The formula takes the lens to be flat. Measured from the middle of the glass, the focus is {mm} mm further away.",
+  "le.walk.try":
+    "Open Where the model breaks, and open the lens until light through its edge misses the focus by a mark you can see.",
+  "le.walk.try.why":
+    "The edge is {edge}. Past it no screen place is perfectly sharp, so good cameras use several lenses together, or close the opening.",
+  "le.why":
+    "Light leaves each point of the slide in every direction. The lens bends what reaches it, more towards its edge, so that light from one point meets again at one point: 1/f = 1/u + 1/v, with u from slide to lens and v from lens to picture. A screen nearer or further than v cuts the light before or after it meets, so each point becomes a patch and the picture blurs. The picture is v/u times as tall as the slide.",
+  "le.figure.label":
+    "Lenses. Left and right arrows move the screen along the bench. Space covers half the lens, or uncovers it.",
+  "le.figure.value": "Screen {cm} centimetres from the lens",
+  "le.figure.hint": "Drag the lamp or the screen along the bench",
+  "le.readout": "u = {u} cm, v = {v} cm",
+  "le.readout.none": "u = {u} cm, no picture to catch",
+  "le.said.covered": "A card covers the top half of the lens.",
+  "le.said.open": "The whole lens is uncovered.",
+  "le.said.focus": "The screen is at {cm} cm, where the light meets.",
+  "le.said.off": "The light meets where this bench does not reach. Move the slide.",
+  "le.said.none": "With the slide this close, the light never meets on a screen.",
+} as const;
+
+addMessages(words);

@@ -20,6 +20,8 @@
     "./projectile-launcher.css": "./src/projectile-launcher/projectile-launcher.css",
     "./planets-and-orbits": "./src/planets-and-orbits/index.ts",
     "./planets-and-orbits.css": "./src/planets-and-orbits/planets-and-orbits.css",
+    "./lenses": "./src/lenses/index.ts",
+    "./lenses.css": "./src/lenses/lenses.css",
     "./exam-desk": "./src/exam-desk/index.ts",
     "./exam-desk.css": "./src/exam-desk/exam-desk.css",
     "./figure.css": "./src/figure.css",

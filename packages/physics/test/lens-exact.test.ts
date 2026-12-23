@@ -3,6 +3,7 @@ import * as fc from "fast-check";
 
 import exact from "../../../validation/fixtures/lens-exact.json";
 import {
+  focusOfLevelRay,
   bestFocus,
   defocusBlur,
   imageDistance,
@@ -30,6 +31,15 @@ describe("the approved school lens (docs/content/converging-lens-brief.md)", () 
       const t = traceAxialRay(lens, r.objectDistance, r.height);
       expect(rel(t!.crossing, r.crossing)).toBeLessThan(1e-10);
     }
+  });
+
+  test("level light meets the axis where the vector model puts it, sooner the nearer the rim", () => {
+    for (const r of exact.level) {
+      const own = lensForFocalLength(r.focalLength, exact.lens.index, exact.lens.aperture);
+      expect(rel(focusOfLevelRay(own, r.height), r.crossing)).toBeLessThan(1e-9);
+    }
+    const [middle, ...out] = [0.01, 0.5, 1, 1.5, 1.9].map((h) => focusOfLevelRay(lens, h));
+    out.reduce((before, now) => (expect(now).toBeLessThan(before), now), middle!);
   });
 
   test("the paraxial image is the limit of the real rays, and agrees with NumPy's", () => {

@@ -29,3 +29,9 @@ def image(u: float, f: float) -> dict[str, float]:
     v = -b0 / (b1 - b0)
     a = _system(u, v, f)[0, 0]  # ray height at the image over height at the object
     return {"imageDistance": float(v), "magnification": float(-a)}
+
+
+def on_screen(y: float, h: float, u: float, f: float, s: float) -> float:
+    """Where a ray from height y, through the lens at height h, lands on a screen at s."""
+    start = np.array([y, (h - y) / u])
+    return float((_system(u, s, f) @ start)[0])
