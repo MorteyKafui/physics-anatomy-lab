@@ -243,8 +243,9 @@ describe("the hot solid's bench", () => {
       fc.property(put(4), fc.double({ min: 0, max: 3600, noNaN: true }), (l, t) => {
         const b = bench(l);
         const now = solidThermometer(b, t);
-        expect(now).toBeGreaterThanOrEqual(28);
-        expect(now).toBeLessThanOrEqual(100);
+        // To rounding: the moment the solid goes in, 28 can come out as 27.999999999999996.
+        expect(now).toBeGreaterThanOrEqual(28 - 1e-9);
+        expect(now).toBeLessThanOrEqual(100 + 1e-9);
         if (b.transfer) expect(solidPeak(b).temperature).toBeGreaterThanOrEqual(now - 1e-6);
       }),
     );
