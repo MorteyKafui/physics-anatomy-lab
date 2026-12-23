@@ -13,6 +13,7 @@ import { SiteFrame } from "../site-frame";
 import { LESSONS } from "../../lab/lessons";
 import { shownSteps } from "../../lab/lab-steps";
 import { CopyCitation } from "./copy-citation";
+import { WarmLink } from "../../warm-link";
 
 export const dynamicParams = false;
 
@@ -104,13 +105,12 @@ export default async function ExperimentPage({ params }: { params: Promise<{ id:
               <li className={fact}>{t("lesson.steps", { n: shownSteps().length })}</li>
             </ul>
             <div className="flex flex-wrap gap-2.5">
-              <Link
-                prefetch={false}
+              <WarmLink
                 href={links.open}
                 className={`bg-[var(--pa-accent)] px-[22px] py-3.5 font-semibold text-[var(--pa-ink-950)] no-underline ${button}`}
               >
                 {t("catalogue.open")}
-              </Link>
+              </WarmLink>
               {(["check", "sheets", "exam"] as const).map((k) => (
                 <Link
                   key={k}

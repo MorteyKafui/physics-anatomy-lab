@@ -49,6 +49,7 @@ export const Rail = memo(function Rail({
   onSettings,
   settingsOpen,
   onWhatIf,
+  warm,
 }: {
   /** The experiment whose notebook the rail opens. */
   experimentId: string;
@@ -60,6 +61,8 @@ export const Rail = memo(function Rail({
   settingsOpen: boolean;
   /** Opens the What if panel; not in an exam. */
   onWhatIf?: () => void;
+  /** Fetches a window's code as the pointer or the keyboard reaches its button. */
+  warm: Readonly<Record<"shelf" | "settings" | "whatIf", () => void>>;
 }) {
   return (
     <nav
@@ -83,6 +86,8 @@ export const Rail = memo(function Rail({
           aria-haspopup="dialog"
           aria-expanded={shelfOpen}
           onClick={onShelf}
+          onPointerEnter={warm.shelf}
+          onFocus={warm.shelf}
           className={cn(railItem, "bg-raised text-foreground")}
         >
           <FlaskConicalIcon className="size-5" aria-hidden />
@@ -113,6 +118,8 @@ export const Rail = memo(function Rail({
             type="button"
             aria-label={t("lab.whatIf.open")}
             onClick={onWhatIf}
+            onPointerEnter={warm.whatIf}
+            onFocus={warm.whatIf}
             className={railItem}
           >
             <SlidersHorizontalIcon className="size-5" aria-hidden />
@@ -129,6 +136,8 @@ export const Rail = memo(function Rail({
           aria-haspopup="dialog"
           aria-expanded={settingsOpen}
           onClick={onSettings}
+          onPointerEnter={warm.settings}
+          onFocus={warm.settings}
           className={cn(railItem, "group/cog")}
         >
           <SettingsIcon

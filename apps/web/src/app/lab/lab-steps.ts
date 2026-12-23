@@ -65,3 +65,6 @@ export function nextStepOf(mode: string, s: Step): Step | undefined {
   const next = STEPS[STEPS.indexOf(s) + 1];
   return next && inWhatIf(mode, next) ? next : undefined;
 }
+
+/** Whether a step shows the working bench, whose clock then has to be followed. */
+export const benchOnScreen = (step: Step | undefined) => step === "build" || step === "measure";

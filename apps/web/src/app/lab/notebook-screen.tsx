@@ -30,6 +30,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 
+import type { BenchArt } from "./art/types";
 import { shownSteps, stepPlace } from "./lab-steps";
 import {
   figureDate,
@@ -76,12 +77,15 @@ async function figureFiles(svg: SVGSVGElement, scene: FigureScene) {
  */
 export function NotebookScreen({
   experiment,
+  art,
 }: {
+  /** How this experiment's bench is drawn. */
+  art: BenchArt;
   /** Another practical than the pendulum: its name, version and report. */
   experiment?: Omit<FigureExperiment, "report"> & {
     report: (attempt: Attempt, events: readonly LabEvent[]) => ReportContent;
   };
-} = {}) {
+}) {
   const E = { id: experiment?.id ?? simplePendulum.id };
   const title = experiment?.title ?? t("experiments.simple-pendulum.title");
   const reportOf = experiment?.report ?? reportContent;
@@ -279,7 +283,7 @@ export function NotebookScreen({
         >
           {scene ? (
             <figure className="m-0 w-full max-w-[720px]">
-              <SnapshotSheet scene={scene} />
+              <SnapshotSheet art={art} scene={scene} />
             </figure>
           ) : (
             <p className="py-20 text-muted-foreground">{t("notebook.empty")}</p>
@@ -454,7 +458,7 @@ export function NotebookScreen({
       <div hidden data-theme="site">
         {report && (
           <>
-            <BenchDrawing scene={report.bench} ref={reportBench} />
+            <BenchDrawing art={art} scene={report.bench} ref={reportBench} />
             <GraphFigure scene={report.graph} mono={false} ref={reportGraph} />
           </>
         )}
@@ -463,6 +467,7 @@ export function NotebookScreen({
           return (
             sc && (
               <SnapshotSheet
+                art={art}
                 key={s.id}
                 scene={sc}
                 decorative

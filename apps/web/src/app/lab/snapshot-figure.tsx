@@ -1,9 +1,6 @@
 "use client";
 
 import { decimalsForResolution, fillDerived, heading, pointsFor } from "@pa/analysis";
-import { BENCH_VIEWBOX, OHMS_LAW_VIEWBOX, OhmsLawFigure, PendulumBench } from "@pa/apparatus";
-import { LENS_DRAWING, LensDrawing } from "./lens/drawing";
-import { MIXTURES_DRAWING, MixturesDrawing } from "./mixtures/drawing";
 import {
   coachIsOn,
   coachProjection,
@@ -35,6 +32,7 @@ import { DEFAULT_ENVIRONMENT } from "@pa/instruments";
 import { logo } from "@pa/ui";
 import type { Ref } from "react";
 
+import type { BenchArt, Place } from "./art/types";
 import {
   graphBox,
   graphViewBox,
@@ -282,6 +280,17 @@ function graphPlace(view: GraphView, boxW: number) {
   return { x: PAD + (boxW - width) / 2, y: TOP + 10 + (420 - height) / 2, width, height };
 }
 
+/** Where a bench sits in its box: a tall one by its height, any other as wide as it goes. */
+function benchPlace({ size, tall }: BenchArt, boxW: number, boxH: number): Place {
+  if (tall) {
+    const width = (380 * size.width) / size.height;
+    return { x: PAD + (boxW - width) / 2, y: TOP + 10, width, height: 380 };
+  }
+  const width = boxW - 40;
+  const height = (width * size.height) / size.width;
+  return { x: PAD + 20, y: TOP + (boxH - height) / 2, width, height };
+}
+
 /** Split a caption into lines that fit the sheet (about 84 characters at 14 px). */
 function wrap(text: string, width = 84): string[] {
   const lines: string[] = [];
@@ -331,11 +340,14 @@ const MONO = "var(--font-mono, ui-monospace, monospace)";
 /** The labelled figure, as one SVG. Its colours are the light print theme's (data-theme site). */
 export function SnapshotSheet({
   scene,
+  art,
   mono = false,
   ref,
   decorative = false,
 }: {
   scene: FigureScene;
+  /** How this experiment's bench is drawn. */
+  art: BenchArt;
   /** Black-and-white graph (the WAEC print style). */
   mono?: boolean;
   ref?: Ref<SVGSVGElement>;
@@ -384,84 +396,10 @@ export function SnapshotSheet({
         y={TOP}
         width={boxW}
         height={boxH}
-        fill={
-          d.kind === "bench" ||
-          d.kind === "circuit" ||
-          d.kind === "optical" ||
-          d.kind === "pins" ||
-          d.kind === "calorimeter" ||
-          d.kind === "hot-solid"
-            ? "var(--pa-ink-950)"
-            : "var(--pa-bg)"
-        }
+        fill={d.kind === "graph" || d.kind === "table" ? "var(--pa-bg)" : "var(--pa-ink-950)"}
         stroke="var(--pa-border)"
       />
-      {d.kind === "bench" && (
-        <svg
-          x={PAD + (boxW - (380 * BENCH_VIEWBOX.width) / BENCH_VIEWBOX.height) / 2}
-          y={TOP + 10}
-          width={(380 * BENCH_VIEWBOX.width) / BENCH_VIEWBOX.height}
-          height={380}
-        >
-          <PendulumBench
-            angle={d.angle}
-            stopwatchSeconds={d.stopwatch}
-            length={d.length}
-            assembly={d.assembly}
-            letters={d.letters}
-          />
-        </svg>
-      )}
-      {d.kind === "circuit" && (
-        <svg
-          x={PAD + 20}
-          y={TOP + (boxH - ((boxW - 40) * OHMS_LAW_VIEWBOX.height) / OHMS_LAW_VIEWBOX.width) / 2}
-          width={boxW - 40}
-          height={((boxW - 40) * OHMS_LAW_VIEWBOX.height) / OHMS_LAW_VIEWBOX.width}
-        >
-          <OhmsLawFigure
-            leads={d.leads}
-            keyClosed={false}
-            jockey={d.jockey}
-            wireLength={d.wireLength}
-            ammeter={0}
-            voltmeter={0}
-          />
-        </svg>
-      )}
-      {d.kind === "optical" && (
-        <LensDrawing
-          d={d}
-          place={{
-            x: PAD + 20,
-            y: TOP + (boxH - ((boxW - 40) * LENS_DRAWING.height) / LENS_DRAWING.width) / 2,
-            width: boxW - 40,
-            height: ((boxW - 40) * LENS_DRAWING.height) / LENS_DRAWING.width,
-          }}
-        />
-      )}
-      {d.kind === "pins" && (
-        <LensDrawing
-          d={d}
-          place={{
-            x: PAD + 20,
-            y: TOP + (boxH - ((boxW - 40) * LENS_DRAWING.height) / LENS_DRAWING.width) / 2,
-            width: boxW - 40,
-            height: ((boxW - 40) * LENS_DRAWING.height) / LENS_DRAWING.width,
-          }}
-        />
-      )}
-      {(d.kind === "calorimeter" || d.kind === "hot-solid") && (
-        <MixturesDrawing
-          d={d}
-          place={{
-            x: PAD + 20,
-            y: TOP + (boxH - ((boxW - 40) * MIXTURES_DRAWING.height) / MIXTURES_DRAWING.width) / 2,
-            width: boxW - 40,
-            height: ((boxW - 40) * MIXTURES_DRAWING.height) / MIXTURES_DRAWING.width,
-          }}
-        />
-      )}
+      {d.kind !== "graph" && d.kind !== "table" && art.draw(d, benchPlace(art, boxW, boxH))}
       {d.kind === "graph" && (
         <svg {...graphPlace(d.view, boxW)} viewBox={graphViewBox(d.view.sheet)}>
           <GraphDrawing view={d.view} headings={d.headings} mono={mono} mark={false} />

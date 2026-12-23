@@ -73,12 +73,23 @@ const otherAlphabets = [...styles.matchAll(/@font-face\s*{([^}]*)}/g)]
   .filter(([, face]) => /unicode-range:[^;}]*U\+(460-52F|400-45F|102-103)/i.test(face!))
   .flatMap(([, face]) => /([^/()"']+\.woff2)/.exec(face!)?.[1] ?? []);
 
+/**
+ * Next's polyfills are for browsers without JavaScript modules (the page marks them `nomodule`), and
+ * none of those has service workers: whoever keeps this pack would never run them.
+ */
+const { polyfillFiles } = JSON.parse(readFileSync(join(NEXT, "build-manifest.json"), "utf8")) as {
+  polyfillFiles: string[];
+};
+
 const statics = await injectManifest({
   swSrc: BUNDLED,
   swDest: "public/sw.js",
   globDirectory: join(NEXT, "static"),
   globPatterns: ["**/*.{js,css,woff2,woff,png,svg,webp,ico,json}"],
-  globIgnores: [...new Set(otherAlphabets)].map((f) => `**/${f}`),
+  globIgnores: [
+    ...[...new Set(otherAlphabets)].map((f) => `**/${f}`),
+    ...polyfillFiles.map((f) => f.replace(/^static\//, "")),
+  ],
   modifyURLPrefix: { "": "/_next/static/" },
   additionalPrecacheEntries: [
     ...routes.map((url) => ({ url, revision: buildId })),

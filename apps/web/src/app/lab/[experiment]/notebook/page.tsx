@@ -3,7 +3,7 @@ import { t } from "@pa/i18n";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { NotebookScreen } from "../../notebook-screen";
+import { PendulumNotebookScreen } from "../../notebook-pendulum";
 
 const BUILT = [simplePendulum.id] as const;
 
@@ -24,5 +24,5 @@ export default async function NotebookPage({
 }) {
   const { experiment } = await params;
   if (!(BUILT as readonly string[]).includes(experiment)) notFound();
-  return <NotebookScreen />;
+  return <PendulumNotebookScreen />;
 }

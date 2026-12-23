@@ -22,7 +22,7 @@ export function lazyPanel<P extends object>(
   let loaded: ComponentType<P> | undefined;
   let loading: Promise<ComponentType<P>> | undefined;
   const get = () => (loading ??= load().then((c) => (loaded = c)));
-  return function LazyPanel(props: P) {
+  function LazyPanel(props: P) {
     const [Panel, setPanel] = useState(() => loaded);
     const of = useContext(LoaderOf);
     useEffect(() => {
@@ -39,7 +39,9 @@ export function lazyPanel<P extends object>(
         <LogoLoader of={of} size={110} label={t("lab.panelLoading")} />
       </div>
     ) : null;
-  };
+  }
+  // Asked for as the pointer or the keyboard reaches what opens it, so the press finds it loaded.
+  return Object.assign(LazyPanel, { warm: () => void get().catch(() => undefined) });
 }
 
 export const TableBuilder = lazyPanel(() => import("./table-panel").then((m) => m.TableBuilder));

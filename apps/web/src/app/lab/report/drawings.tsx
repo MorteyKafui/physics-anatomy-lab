@@ -1,11 +1,9 @@
 "use client";
 
-import { BENCH_VIEWBOX, OHMS_LAW_VIEWBOX, OhmsLawFigure, PendulumBench } from "@pa/apparatus";
 import type { Ref } from "react";
 
+import type { BenchArt } from "../art/types";
 import { graphBox, GraphDrawing, graphViewBox, type GraphView } from "../graph-sheet";
-import { LENS_DRAWING, LensDrawing } from "../lens/drawing";
-import { MIXTURES_DRAWING, MixturesDrawing } from "../mixtures/drawing";
 import type { FigureScene } from "../snapshot-figure";
 
 /**
@@ -14,24 +12,6 @@ import type { FigureScene } from "../snapshot-figure";
  * Word files are made from them.
  */
 
-export const BENCH_SIZE = {
-  width: 360,
-  height: (360 * BENCH_VIEWBOX.height) / BENCH_VIEWBOX.width,
-};
-export const CIRCUIT_SIZE = {
-  width: 440,
-  height: (440 * OHMS_LAW_VIEWBOX.height) / OHMS_LAW_VIEWBOX.width,
-};
-/** The lens bench (the Anatomy figure), as wide as the circuit. */
-export const LENS_SIZE = {
-  width: 440,
-  height: (440 * LENS_DRAWING.height) / LENS_DRAWING.width,
-};
-/** The mixtures bench (the Anatomy figure), as wide as the circuit. */
-export const MIXTURES_SIZE = {
-  width: 440,
-  height: (440 * MIXTURES_DRAWING.height) / MIXTURES_DRAWING.width,
-};
 /** The graph as the report prints it: about as large whichever way up its paper was. */
 const graphSize = (view: GraphView) => {
   const box = graphBox(view.sheet);
@@ -41,31 +21,22 @@ const graphSize = (view: GraphView) => {
 
 export function BenchDrawing({
   scene,
+  art,
   label,
   ref,
 }: {
   scene: FigureScene;
+  /** How this experiment's bench is drawn. */
+  art: BenchArt;
   label?: string;
   ref?: Ref<SVGSVGElement>;
 }) {
   const d = scene.drawing;
-  if (
-    d.kind !== "bench" &&
-    d.kind !== "circuit" &&
-    d.kind !== "optical" &&
-    d.kind !== "pins" &&
-    d.kind !== "calorimeter" &&
-    d.kind !== "hot-solid"
-  )
-    return null;
-  const size =
-    d.kind === "bench"
-      ? BENCH_SIZE
-      : d.kind === "optical" || d.kind === "pins"
-        ? LENS_SIZE
-        : d.kind === "calorimeter" || d.kind === "hot-solid"
-          ? MIXTURES_SIZE
-          : CIRCUIT_SIZE;
+  if (d.kind === "graph" || d.kind === "table") return null;
+  const size = {
+    width: art.reportWidth,
+    height: (art.reportWidth * art.size.height) / art.size.width,
+  };
   return (
     <svg
       ref={ref}
@@ -80,33 +51,7 @@ export function BenchDrawing({
       className="block h-auto max-w-full"
     >
       <rect width={size.width} height={size.height} fill="var(--pa-graph-paper)" />
-      <svg x={0} y={0} width={size.width} height={size.height}>
-        {d.kind === "bench" ? (
-          <PendulumBench
-            angle={d.angle}
-            stopwatchSeconds={d.stopwatch}
-            length={d.length}
-            assembly={d.assembly}
-            letters={d.letters}
-          />
-        ) : d.kind === "optical" ? (
-          <LensDrawing d={d} place={{ x: 0, y: 0, ...LENS_SIZE }} />
-        ) : d.kind === "hot-solid" || d.kind === "calorimeter" ? (
-          <MixturesDrawing d={d} place={{ x: 0, y: 0, ...MIXTURES_SIZE }} />
-        ) : d.kind === "pins" ? (
-          <LensDrawing d={d} place={{ x: 0, y: 0, ...LENS_SIZE }} />
-        ) : (
-          <OhmsLawFigure
-            leads={d.leads}
-            keyClosed={false}
-            jockey={d.jockey}
-            wireLength={d.wireLength}
-            ammeter={0}
-            voltmeter={0}
-            place={{ x: 0, y: 0, ...CIRCUIT_SIZE }}
-          />
-        )}
-      </svg>
+      {art.draw(d, { x: 0, y: 0, ...size })}
     </svg>
   );
 }
