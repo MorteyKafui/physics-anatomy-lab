@@ -219,16 +219,19 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
   const query = encodeState(sim.encode(state));
   useEffect(() => {
     if (!linked) return;
+    const page = `/simulations/${sim.id}`;
     // After a short pause, not inside the press: a slider dragged end to end writes it once.
     const timer = setTimeout(() => {
-      const next = `${window.location.pathname}?${query}`;
-      if (`${window.location.pathname}${window.location.search}` !== next)
+      // A visitor who has just left has the next page's address by now: it is not ours to write.
+      if (window.location.pathname !== page) return;
+      const next = `${page}?${query}`;
+      if (`${page}${window.location.search}` !== next)
         // The browser's own, not the one Next.js puts in its place: that one drops a move to another
         // page still on its way, so a link pressed just after a control did nothing.
         History.prototype.replaceState.call(window.history, window.history.state, "", next);
     }, 150);
     return () => clearTimeout(timer);
-  }, [query, linked]);
+  }, [query, linked, sim.id]);
 
   // A press answers first with the control and the apparatus; the readings, the graph and the
   // prompts follow a moment later from this deferred copy, so a slow phone never waits for them.

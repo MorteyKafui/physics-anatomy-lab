@@ -54,6 +54,24 @@ test("a link pressed just after a control still leaves, and Back returns to the 
   await expect(page.locator('input[type="range"]').first()).toHaveValue("3.3");
 });
 
+test("a simulation left just after a change does not write its set-up on the next page's address", async ({
+  page,
+}) => {
+  // It follows a change a moment later, and wrote it on whatever page the visitor had reached.
+  await openSim(page, "vibrating-string", "?load=3.0&l=60.0&wire=steel-30&fork=256");
+  await page.evaluate(() => {
+    const slider = document.querySelector<HTMLInputElement>('input[type="range"]')!;
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    set.call(slider, String(Number(slider.value) + 3 * Number(slider.step)));
+    slider.dispatchEvent(new Event("input", { bubbles: true }));
+    // The address moves on first, while the page left is still there: the moment it went wrong.
+    History.prototype.pushState.call(history, history.state, "", "/simulations");
+  });
+  // Longer than it waits before it writes.
+  await page.waitForTimeout(600);
+  expect(new URL(page.url()).search).toBe("");
+});
+
 test("a number box holds its place when it is left, so a press after typing lands where it was aimed", async ({
   page,
 }) => {
