@@ -83,6 +83,7 @@ export {
   readingDecimals,
   referenceLine,
   scalesAround,
+  startsFor,
   SHEET,
   sheetSize,
   snapMm,

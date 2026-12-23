@@ -201,7 +201,9 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     const timer = setTimeout(() => {
       const next = `${window.location.pathname}?${query}`;
       if (`${window.location.pathname}${window.location.search}` !== next)
-        window.history.replaceState(null, "", next);
+        // The browser's own, not the one Next.js puts in its place: that one drops a move to another
+        // page still on its way, so a link pressed just after a control did nothing.
+        History.prototype.replaceState.call(window.history, window.history.state, "", next);
     }, 150);
     return () => clearTimeout(timer);
   }, [query, linked]);

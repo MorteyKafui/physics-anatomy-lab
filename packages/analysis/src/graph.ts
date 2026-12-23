@@ -99,6 +99,23 @@ export function suggestAxis(column: string, values: readonly number[], divisions
   return { column, start: floorTo(min, per2cm), per2cm };
 }
 
+/**
+ * The starting values offered for an axis whose smallest value is `lo`, lowest first, and the one
+ * it has now: 0, a few whole divisions below `lo`, and the present start. Each is offered once.
+ */
+export function startsFor(axis: Axis, lo: number): { start: number; starts: number[] } {
+  const base = Math.floor(lo / axis.per2cm + 1e-9);
+  // Round before removing repeats: (base - k) × 0.2 can land a hair away from 0.6, and two
+  // options with the same value would share a React key.
+  const round = (v: number) => Number(v.toPrecision(10));
+  const start = round(axis.start);
+  const below = Array.from({ length: 6 }, (_, k) => (base - k) * axis.per2cm);
+  const starts = [...new Set([0, ...below, axis.start].map(round))]
+    .filter((v) => v <= lo + 1e-9 || v === start)
+    .sort((a, b) => a - b);
+  return { start, starts };
+}
+
 /** A value's distance along an axis, in mm from the corner. */
 export const toMm = (axis: Axis, value: number) =>
   ((value - axis.start) / axis.per2cm) * SHEET.divisionMm;
