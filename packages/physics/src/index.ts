@@ -80,3 +80,14 @@ export {
   vanDerWaalsPressure,
 } from "./gas";
 export type { Squeeze } from "./gas";
+export {
+  blockShift,
+  criticalAngle,
+  leastDeviation,
+  prismDeviation,
+  reflectedShare,
+  refractedAngle,
+  refractiveIndex,
+  traceThrough,
+} from "./glass";
+export type { Beam, Clear, Outline, Spot } from "./glass";

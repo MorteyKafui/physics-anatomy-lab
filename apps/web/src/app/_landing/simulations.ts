@@ -13,6 +13,7 @@ const LIST = [
   { id: "helmholtz-resonator", topic: "waves", live: true },
   { id: "laser-and-slits", topic: "light", live: true },
   { id: "lenses", topic: "light", live: true },
+  { id: "glass-and-prism", topic: "light", live: true },
   { id: "lamps", topic: "electricity", live: true },
   { id: "gas-syringe", topic: "heat", live: true },
   { id: "mass-on-a-spring", topic: "mechanics", live: true },

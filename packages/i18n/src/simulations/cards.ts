@@ -12,6 +12,7 @@ export const names = {
   "sim.name.projectile-launcher": "Projectile launcher",
   "sim.name.planets-and-orbits": "Planets and orbits",
   "sim.name.lenses": "Lenses",
+  "sim.name.glass-and-prism": "Glass block and prism",
   "sim.name.lamps": "Lamps in series and parallel",
   "sim.name.gas-syringe": "Gas in a syringe",
 } as const;
@@ -82,6 +83,13 @@ export const cards = {
     "Boyle's law Charles's law pressure volume temperature molecules kinetic theory",
   "page.card.gas-syringe.figure":
     "The Anatomy figure of a gas syringe: a glass barrel in a clear water jacket held level between two uprights, a brass pressure gauge on its nozzle, its plunger half in, and a heater joined by two hoses",
+
+  "page.card.glass-and-prism.text":
+    "Bend a ray of light, trap it inside the glass, and split white light into its colours.",
+  "page.card.glass-and-prism.find":
+    "refraction Snell's law refractive index total internal reflection critical angle dispersion spectrum rainbow colours deviation",
+  "page.card.glass-and-prism.figure":
+    "The Anatomy figure of a prism and ray box: a sheet of dark paper with a printed protractor on a wooden worktop, a black ray box sending a white ray into a clear prism, and the colours fanning out beyond it",
 
   "page.card.lamps.text":
     "Join lamps in one loop or side by side, unscrew one, and see which stay lit. Then find out why a lamp breaks Ohm's law.",

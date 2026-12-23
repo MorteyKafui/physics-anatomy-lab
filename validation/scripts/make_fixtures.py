@@ -3,6 +3,7 @@
 pendulum.json  exact pendulum period (SciPy ellipk)        read by packages/physics
 circuits.json  Ohm's law and potentiometer (NumPy MNA)    read by packages/physics
 gas.json       air squeezed in a syringe (shells)   read by packages/physics
+glass.json     light through glass (least time)     read by packages/physics
 lamp.json      filament lamps (warming to rest)    read by packages/physics
 lens.json      converging lens (ray-transfer matrices)    read by packages/physics
 mixtures.json  method of mixtures (SciPy brentq)          read by packages/physics
@@ -26,7 +27,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pa_validation import gas, lamp, orbit, projectile, spring
+from pa_validation import gas, glass, lamp, orbit, projectile, spring
 from pa_validation import sonometer as sono
 from pa_validation.calorimetry import Setup, air_cooled, peak, states
 from pa_validation.circuits import (
@@ -290,6 +291,54 @@ def build_gas() -> dict[str, object]:
             }
             for wall, v0 in ((293.15, 50e-6), (353.15, 60e-6))
             for seconds in (0.05, 0.5, 2.0, 10.0, 30.0, 120.0)
+        ],
+    }
+
+
+def build_glass() -> dict[str, object]:
+    """Crown and flint glass, acrylic and water (refractiveindex.info), and rays through them."""
+    sellmeier = {
+        "crown": [
+            (1.03961212, 6.00069867e-3),
+            (0.231792344, 2.00179144e-2),
+            (1.01046945, 103.560653),
+        ],
+        "flint": [
+            (1.73759695, 1.3188707e-2),
+            (0.313747346, 6.23068142e-2),
+            (1.89878101, 155.23629),
+        ],
+        "acrylic": [(0.99654, 7.87e-3), (0.18964, 2.191e-2), (0.00411, 3.85727)],
+        "water": [
+            (5.684027565e-1, 5.101829712e-3),
+            (1.726177391e-1, 1.821153936e-2),
+            (2.086189578e-2, 2.620722293e-2),
+            (1.130748688e-1, 1.069792721e1),
+        ],
+    }
+    angles = (5.0, 30.0, 50.0, 75.0)
+    return {
+        "model": "least time (Fermat) for the paths; matched fields for the reflected share",
+        "units": {"angle": "degree", "length": "mm", "wavelength": "nm"},
+        "index": [
+            {"material": m, "nm": nm, "index": glass.index(c, nm)}
+            for m, c in sellmeier.items()
+            for nm in (410.0, 486.1, 587.6, 656.3, 700.0)
+        ],
+        "surface": [
+            {
+                "index": n,
+                "angle": i,
+                "inside": glass.bent(1, n, i),
+                "reflected": glass.reflected(1, n, i),
+                "shift": glass.shift(n, 64, i),
+            }
+            for n in (1.33, 1.52, 1.78)
+            for i in angles
+        ],
+        "prism": [
+            {"index": n, "angle": i, "deviation": glass.deviation(n, 60, i)}
+            for n, i in ((1.33, 30.0), (1.33, 60.0), (1.52, 35.0), (1.52, 49.0), (1.52, 75.0))
         ],
     }
 
@@ -1270,6 +1319,7 @@ if __name__ == "__main__":
     write("sigfigs.json", build_sigfigs())
     write("circuits.json", build_circuits())
     write("gas.json", build_gas())
+    write("glass.json", build_glass())
     write("lamp.json", build_lamp())
     write("lens.json", build_lens())
     write("lens-exact.json", build_lens_exact())
