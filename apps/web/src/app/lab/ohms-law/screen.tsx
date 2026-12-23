@@ -75,9 +75,10 @@ import { useAudio } from "../use-audio";
 import { useDeviceFlag } from "../drills/use-device-flag";
 import type { OhmsLawWorkProps } from "./work";
 import { msgOrKey as msg } from "../message";
+import { introductionOf } from "../introduction/use-introduction";
 
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
-const loadIntroduction = () => import("../introduction/ohms-law");
+const loadIntroduction = introductionOf("ohms-law", () => import("../introduction/ohms-law"));
 const loadNotes = () => import("../notes/ohms-law");
 const loadPaper = () => import("../exam/papers/ohms-law");
 const loadBenchLabels = () =>

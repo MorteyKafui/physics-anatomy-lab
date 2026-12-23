@@ -107,9 +107,13 @@ import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
 import { useDeviceFlag } from "../drills/use-device-flag";
 import { msgOrKey as msg } from "../message";
+import { introductionOf } from "../introduction/use-introduction";
 
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
-const loadIntroduction = () => import("../introduction/method-of-mixtures-solid");
+const loadIntroduction = introductionOf(
+  "method-of-mixtures-solid",
+  () => import("../introduction/method-of-mixtures-solid"),
+);
 const loadNotes = () => import("../notes/method-of-mixtures-solid");
 const loadPaper = () => import("../exam/papers/method-of-mixtures-solid");
 const loadBenchLabels = () =>

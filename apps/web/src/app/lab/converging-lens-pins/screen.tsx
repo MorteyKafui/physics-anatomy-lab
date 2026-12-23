@@ -108,9 +108,13 @@ import { useAudio } from "../use-audio";
 import { useDeviceFlag } from "../drills/use-device-flag";
 import { useUncertainties } from "../use-uncertainties";
 import { msgOrKey as msg } from "../message";
+import { introductionOf } from "../introduction/use-introduction";
 
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
-const loadIntroduction = () => import("../introduction/converging-lens-pins");
+const loadIntroduction = introductionOf(
+  "converging-lens-pins",
+  () => import("../introduction/converging-lens-pins"),
+);
 const loadNotes = () => import("../notes/converging-lens-pins");
 const loadPaper = () => import("../exam/papers/converging-lens-pins");
 const loadBenchLabels = () =>

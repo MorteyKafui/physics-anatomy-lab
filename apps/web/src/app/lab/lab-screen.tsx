@@ -141,6 +141,7 @@ import { Clocked, useBenchClock, useClockTime, type BenchClock } from "./use-ben
 import { newSnapshotId, snapshotKindFor, useSnapshots } from "./use-snapshots";
 import { useUncertainties } from "./use-uncertainties";
 import { msgOrKey as msg } from "./message";
+import { introductionOf } from "./introduction/use-introduction";
 
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
 const loadBenchLabels = () =>
@@ -155,7 +156,10 @@ const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
 /** Where the magnifier starts: over the split cork, the part the mockup's callout points at. */
 const LENS_START = { x: PENDULUM_ART.anchors.cork![0], y: PENDULUM_ART.anchors.cork![1] };
 /** Numbers the parts' descriptions quote, all from the packages (AGENTS.md rule 1). */
-const loadIntroduction = () => import("./introduction/simple-pendulum");
+const loadIntroduction = introductionOf(
+  "simple-pendulum",
+  () => import("./introduction/simple-pendulum"),
+);
 const loadNotes = () => import("./notes/simple-pendulum");
 const loadPaper = () => import("./exam/papers/simple-pendulum");
 
