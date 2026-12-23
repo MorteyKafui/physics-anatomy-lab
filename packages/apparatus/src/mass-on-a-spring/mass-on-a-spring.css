@@ -1,0 +1,64 @@
+/* The load on a spring, live in the app (live.tsx). Real colours come from packages/ui
+   materials.css; what is here is the figure's own: its spring, its rest line and its forces. */
+.ms-stage {
+  position: relative;
+  outline: none;
+  cursor: ns-resize;
+  touch-action: pan-x pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ms-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ms-wire,
+.ms-edge {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ms-edge {
+  stroke: #1c2126;
+}
+.ms-wire {
+  stroke: #d5dbe1;
+}
+.ms-wire[data-behind] {
+  stroke: #6f7a85;
+}
+.ms-rest {
+  fill: none;
+  stroke: var(--anatomy-hi);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 4;
+}
+.ms-force {
+  --ms-force: #5b9bff;
+}
+.ms-force[data-force="weight"] {
+  --ms-force: #ff9a3d;
+}
+.ms-force path {
+  fill: none;
+  stroke: var(--ms-force);
+  stroke-width: 3;
+}
+.ms-force .ms-head {
+  fill: var(--ms-force);
+  stroke: none;
+}
+.ms-svg[data-pick] .ms-part:not([data-picked]) {
+  opacity: 0.35;
+}
+.ms-letter-box {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.8;
+}
+.ms-letter {
+  fill: var(--anatomy-hi);
+  font: 600 11px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}

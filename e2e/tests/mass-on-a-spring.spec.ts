@@ -1,0 +1,218 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+import { box, found, more, onDevice, openSim, reading, readout, said, type } from "./sims";
+
+// Mass on a spring, and what it brings to the shared screen: a run, let go, paused, stepped and held
+// again, with graphs that draw themselves as it moves (Simulation.run).
+const ID = "mass-on-a-spring";
+const time = async (page: Page) =>
+  Number((await page.locator("[data-clock]").textContent())!.replace(" s", ""));
+const go = (page: Page, name: "Let go" | "Hold it again") =>
+  page.getByRole("button", { name, exact: true });
+const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+/** How far across the graph the line has been drawn, and where the pen's dot is. */
+const drawn = async (page: Page) =>
+  Number(await page.locator("[data-track] clipPath rect").getAttribute("width"));
+const dot = async (page: Page) =>
+  Number(await page.locator('[data-track] .now[data-line="0"]').getAttribute("cy"));
+const hanger = (page: Page) => page.locator("[data-hanger]").getAttribute("transform");
+
+test("let go, the load moves and the graph draws with it, until it is paused", async ({ page }) => {
+  await openSim(page, ID);
+  expect(await time(page)).toBe(0);
+  expect(await drawn(page)).toBe(0);
+  const held = await hanger(page);
+  await go(page, "Let go").click();
+  await expect(said(page)).toContainText("The graph draws the bounce");
+  await expect.poll(() => drawn(page)).toBeGreaterThan(40);
+  await button(page, "Pause").click();
+  const [t, at, where] = [await time(page), await drawn(page), await hanger(page)];
+  expect(t).toBeGreaterThan(0);
+  expect(where).not.toBe(held);
+  await page.waitForTimeout(300);
+  expect([await time(page), await drawn(page), await hanger(page)]).toEqual([t, at, where]);
+  // On from where it was, then held again: back to the start.
+  await button(page, "Play").click();
+  await expect.poll(() => time(page)).toBeGreaterThan(t);
+  await go(page, "Hold it again").click();
+  await expect(go(page, "Let go")).toBeVisible();
+  expect(await time(page)).toBe(0);
+  expect(await hanger(page)).toBe(held);
+});
+
+test("Step moves it on by 0.02 s, and the graph and the load show that moment", async ({
+  page,
+}) => {
+  await openSim(page, ID);
+  const start = await dot(page);
+  await button(page, "Step").click();
+  expect(await time(page)).toBe(0.02);
+  // T is 0.411 s, so ten steps in all is within a hundredth of half a bounce: at the top.
+  for (let i = 0; i < 9; i++) await button(page, "Step").click();
+  expect(await time(page)).toBe(0.2);
+  const plot = (await page.locator("[data-track] .axis").first().boundingBox())!;
+  // From 3 cm under rest to 3 cm above it, on an axis 12 cm tall.
+  expect((start - (await dot(page))) / plot.height).toBeCloseTo(0.5, 1);
+});
+
+test("changing anything takes hold of it again", async ({ page }) => {
+  await openSim(page, ID);
+  await go(page, "Let go").click();
+  await expect.poll(() => time(page)).toBeGreaterThan(0.1);
+  await type(page, "load", "200");
+  await expect(go(page, "Let go")).toBeVisible();
+  expect(await time(page)).toBe(0);
+});
+
+for (const link of ["", "?m=100&k=25&a=3.0&at=earth"])
+  test(`let go the moment the page appears${link && ", from a link"}, it goes`, async ({
+    page,
+  }) => {
+    // Opening the page held the load again just after, so a quick press was lost.
+    await page.addInitScript(() => {
+      const seen = new MutationObserver(() => {
+        if (!document.querySelector(".ms-wire")) return;
+        const press = [...document.querySelectorAll("button")].find(
+          (b) => b.textContent === "Let go" && b.offsetParent,
+        );
+        if (!press) return;
+        seen.disconnect();
+        press.click();
+      });
+      seen.observe(document, { childList: true, subtree: true });
+    });
+    await openSim(page, ID, link);
+    await expect.poll(() => time(page)).toBeGreaterThan(0.1);
+  });
+
+test("slower time runs slower, and the paper moves on when the pen reaches its edge", async ({
+  page,
+}) => {
+  await openSim(page, ID);
+  await button(page, "10× slower").click();
+  await go(page, "Let go").click();
+  await page.waitForTimeout(1500);
+  expect(await time(page)).toBeLessThan(0.5);
+  await button(page, "Real time").click();
+  const label = page.locator("[data-track] text").filter({ hasText: /^10$/ });
+  await expect(label).toHaveCount(1, { timeout: 15_000 });
+  expect(await time(page)).toBeGreaterThanOrEqual(5);
+});
+
+test("a recorded run stays behind the next; the energy has three lines", async ({ page }) => {
+  await openSim(page, ID);
+  await button(page, "Record this").click();
+  await type(page, "load", "300");
+  await expect(page.locator("[data-track] .was")).toHaveCount(1);
+  await button(page, "Energy").click();
+  await expect(page.locator('[data-track="energy"] .line')).toHaveCount(3);
+  await button(page, "Clear the points").click();
+  await expect(page.locator("[data-track] .was")).toHaveCount(0);
+  // The graphs that are not against time are still there.
+  await button(page, "T² and load").click();
+  await expect(page.locator("[data-track]")).toHaveCount(0);
+  await expect(page.locator(".sim-graph .now")).toHaveCount(1);
+});
+
+test("the four things to find: load, pull, the Moon, another spring", async ({ page }) => {
+  await openSim(page, ID);
+  await type(page, "load", "400");
+  await expect(found(page, "slower")).toContainText("From 100 g to 400 g");
+  await type(page, "pull", "5");
+  await expect(page.locator('[data-prompt="pull"][data-found]')).toHaveCount(0);
+  await type(page, "pull", "2");
+  await page.waitForTimeout(500);
+  await type(page, "pull", "4");
+  await expect(found(page, "pull")).toContainText("No: still 0.80 s");
+  await page.locator('[data-control="place"]').getByRole("button", { name: "Moon" }).click();
+  await expect(found(page, "away")).toContainText("cm higher");
+  await type(page, "load", "250");
+  await page.waitForTimeout(500);
+  await page.locator('[data-control="spring"]').getByRole("button", { name: "Stiff" }).click();
+  await type(page, "load", "400");
+  await expect(found(page, "match")).toContainText("Only m ÷ k matters");
+});
+
+test("the readings are the model's, and a share link opens on its set-up", async ({ page }) => {
+  await openSim(page, ID, "?m=200&k=40&a=4.0&at=mars");
+  await more(page, "readings");
+  await expect(reading(page, "light")).toHaveText("0.444 s");
+  await expect(reading(page, "stretch")).toHaveText("1.9 cm");
+  await expect(reading(page, "weight")).toHaveText("0.74 N");
+  await expect(readout(page)).toHaveText("m = 200 g, T = 0.45 s");
+  await openSim(page, ID, "?m=9999&k=7&a=-3&at=venus");
+  await expect(box(page, "load")).toHaveValue("400");
+  await expect(box(page, "pull")).toHaveValue("0.5");
+  await expect(reading(page, "period")).toHaveCount(0);
+});
+
+test("dragged down and let go it bounces; the keys do the same", async ({ page }) => {
+  await openSim(page, ID);
+  const stand = page.getByRole("slider", { name: /^Mass on a spring\./ });
+  const at = (await stand.boundingBox())!;
+  const [x, y] = [at.x + at.width / 2, at.y + at.height * 0.4];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 30, { steps: 5 });
+  await expect(box(page, "pull")).toHaveValue("5.0");
+  expect(await time(page)).toBe(0);
+  await page.mouse.up();
+  await expect.poll(() => time(page)).toBeGreaterThan(0.05);
+  await stand.focus();
+  await page.keyboard.press("Enter");
+  await expect(go(page, "Let go")).toBeVisible();
+  await page.keyboard.press("ArrowUp");
+  await expect(box(page, "pull")).toHaveValue("4.5");
+  await page.keyboard.press("Enter");
+  await expect(go(page, "Hold it again")).toBeVisible();
+});
+
+test("with reduced motion the whole graph is drawn at once, and nothing moves", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openSim(page, ID);
+  await go(page, "Let go").click();
+  await expect.poll(() => time(page)).toBeGreaterThan(4.9);
+  const [t, where] = [await time(page), await hanger(page)];
+  await page.waitForTimeout(300);
+  expect([await time(page), await hanger(page)]).toEqual([t, where]);
+});
+
+test("every part open and running, it has no serious accessibility issues", async ({ page }) => {
+  await openSim(page, ID);
+  for (const part of ["see", "readings", "why", "walk"] as const) await more(page, part);
+  await go(page, "Let go").click();
+  await page.waitForTimeout(400);
+  await button(page, "Pause").click();
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(
+    violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id),
+  ).toEqual([]);
+});
+
+test("on a phone the graph is seen drawing under the apparatus", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "a phone's layout");
+  await openSim(page, ID);
+  await go(page, "Let go").click();
+  await expect.poll(() => drawn(page)).toBeGreaterThan(5);
+  await expect(page.locator("[data-hanger]")).toBeInViewport();
+  await expect(page.locator("[data-track]")).toBeInViewport({ ratio: 0.9 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    page.viewportSize()!.width,
+  );
+});
+
+test("after one visit it works with no connection", async ({ page, context }) => {
+  test.setTimeout(90_000);
+  await openSim(page, ID);
+  await onDevice(page, ID);
+  await context.setOffline(true);
+  await page.reload();
+  await go(page, "Let go").click();
+  await expect.poll(() => time(page)).toBeGreaterThan(0.1);
+  await context.setOffline(false);
+});

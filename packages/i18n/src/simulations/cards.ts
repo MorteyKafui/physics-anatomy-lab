@@ -7,6 +7,7 @@ export const names = {
   "sim.name.resonance-tube": "Resonance tube",
   "sim.name.helmholtz-resonator": "Singing flask",
   "sim.name.laser-and-slits": "Laser and slits",
+  "sim.name.mass-on-a-spring": "Mass on a spring",
 } as const;
 
 export const cards = {
@@ -36,4 +37,9 @@ export const cards = {
     "Shine a laser through two slits and dark stripes appear. Move a light meter across them, and see the waves that cancel.",
   "page.card.laser-and-slits.figure":
     "The Anatomy figure of a laser and slits: a finned laser on an optical bench with a metre scale, a black slide with slits in a frame, a white screen showing red stripes, and a light meter with its probe on the screen's top rail",
+
+  "page.card.mass-on-a-spring.text":
+    "Pull a load down, let go, and watch the graph draw every bounce. Then take it to the Moon and see what changes.",
+  "page.card.mass-on-a-spring.figure":
+    "The Anatomy figure of a load on a spring: a retort stand on a wooden bench, a coiled steel spring hanging from its arm with brass slotted masses, and a red pointer reading a boxwood rule",
 } as const;

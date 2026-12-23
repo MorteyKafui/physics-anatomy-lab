@@ -3,8 +3,10 @@
 import { t } from "@pa/i18n";
 import { memo, useEffect, useId, useRef, useState } from "react";
 
+import type { RunClock } from "./clock";
 import { niceTicks } from "./logic";
-import type { Graph } from "./types";
+import { TrackPlot } from "./track-plot";
+import type { Graph, Run } from "./types";
 
 /** The graph's own size on the page until it is measured. */
 const FIRST = { w: 900, h: 190 };
@@ -16,19 +18,26 @@ const FIRST = { w: 900, h: 190 };
  */
 function Panel<S>({
   graphs,
+  run,
+  clock,
   state,
   kept,
   readout,
   onClear,
 }: {
   graphs: readonly [Graph<S>, ...Graph<S>[]];
+  /** Its graphs against time come first. */
+  run: Run<S> | undefined;
+  clock: RunClock;
   state: S;
   /** The set-ups recorded, oldest first. */
   kept: readonly S[];
   readout: string;
   onClear: () => void;
 }) {
-  const [which, setWhich] = useState(graphs[0].id);
+  const [which, setWhich] = useState((run?.tracks[0] ?? graphs[0]).id);
+  const track = run?.tracks.find((x) => x.id === which);
+  const tabs = [...(run?.tracks ?? []), ...graphs];
   const g = graphs.find((x) => x.id === which) ?? graphs[0];
   const box = useRef<HTMLDivElement>(null);
   const [{ w, h }, setSize] = useState(FIRST);
@@ -62,14 +71,14 @@ function Panel<S>({
   return (
     <section className="sim-graph" data-tour="graph" aria-label={t("sim.graph")}>
       <div className="sim-graph-head">
-        <b>{g.title}</b>
-        {graphs.length > 1 && (
+        <b>{(track ?? g).title}</b>
+        {tabs.length > 1 && (
           <span className="sim-seg" role="group" aria-label={t("sim.graph.which")}>
-            {graphs.map((x) => (
+            {tabs.map((x) => (
               <button
                 key={x.id}
                 type="button"
-                aria-pressed={x.id === g.id}
+                aria-pressed={x.id === (track ?? g).id}
                 onClick={() => setWhich(x.id)}
               >
                 {x.name}
@@ -78,7 +87,13 @@ function Panel<S>({
           </span>
         )}
         <span className="sim-graph-note">
-          {others ? t("sim.graph.others") : sure ? g.caption(state) : t("sim.graph.empty")}
+          {track
+            ? t(kept.length ? "sim.graph.behind" : "sim.graph.emptyRun")
+            : others
+              ? t("sim.graph.others")
+              : sure
+                ? g.caption(state)
+                : t("sim.graph.empty")}
         </span>
         <span data-readout="">{readout}</span>
         {/* It keeps its place before there is anything to clear, so the reading beside it stays put. */}
@@ -92,77 +107,93 @@ function Panel<S>({
         </button>
       </div>
       <div ref={box} className="sim-graph-plot">
-        <svg
-          viewBox={`0 0 ${w} ${h}`}
-          role="img"
-          aria-label={
-            kept.length
-              ? `${g.label(state)}. ${t("sim.graph.kept", { n: kept.length })}`
-              : g.label(state)
-          }
-          data-kept={kept.length}
-        >
-          <defs>
-            <clipPath id={clip}>
-              <rect
-                x={frame.left}
-                y={frame.top - 4}
-                width={Math.max(0, frame.right - frame.left)}
-                height={Math.max(0, frame.bottom - frame.top + 4)}
-              />
-            </clipPath>
-          </defs>
-          <g className="grid">
+        {track && run ? (
+          <TrackPlot
+            track={track}
+            state={state}
+            kept={kept}
+            clock={clock}
+            span={run.span}
+            timeLabel={t("sim.graph.time")}
+            w={w}
+            h={h}
+          />
+        ) : (
+          <svg
+            viewBox={`0 0 ${w} ${h}`}
+            role="img"
+            aria-label={
+              kept.length
+                ? `${g.label(state)}. ${t("sim.graph.kept", { n: kept.length })}`
+                : g.label(state)
+            }
+            data-kept={kept.length}
+          >
+            <defs>
+              <clipPath id={clip}>
+                <rect
+                  x={frame.left}
+                  y={frame.top - 4}
+                  width={Math.max(0, frame.right - frame.left)}
+                  height={Math.max(0, frame.bottom - frame.top + 4)}
+                />
+              </clipPath>
+            </defs>
+            <g className="grid">
+              {xs.map((v) => (
+                <path key={`x${v}`} d={`M${sx(v)} ${frame.top}V${frame.bottom}`} />
+              ))}
+              {ys.map((v) => (
+                <path key={`y${v}`} d={`M${frame.left} ${sy(v)}H${frame.right}`} />
+              ))}
+            </g>
+            <path
+              className="axis"
+              d={`M${frame.left} ${frame.top}V${frame.bottom}H${frame.right}`}
+            />
+            <path
+              className="line"
+              data-sure={sure ? "" : undefined}
+              d={line}
+              clipPath={`url(#${clip})`}
+            />
+            {points.map(
+              ({ at, here }, i) =>
+                on(at) && (
+                  <circle
+                    key={i}
+                    className="kept"
+                    data-here={here ? "" : undefined}
+                    cx={sx(at[0])}
+                    cy={sy(at[1])}
+                    r="5"
+                  />
+                ),
+            )}
+            {on([px, py]) && (
+              <>
+                <path className="now-line" d={`M${sx(px)} ${frame.top}V${frame.bottom}`} />
+                <circle className="now" cx={sx(px)} cy={sy(py)} r="7" />
+              </>
+            )}
             {xs.map((v) => (
-              <path key={`x${v}`} d={`M${sx(v)} ${frame.top}V${frame.bottom}`} />
+              <text key={`tx${v}`} x={sx(v)} y={frame.bottom + 17} textAnchor="middle">
+                {v}
+              </text>
             ))}
             {ys.map((v) => (
-              <path key={`y${v}`} d={`M${frame.left} ${sy(v)}H${frame.right}`} />
+              <text key={`ty${v}`} x={frame.left - 8} y={sy(v) + 4} textAnchor="end">
+                {v}
+              </text>
             ))}
-          </g>
-          <path className="axis" d={`M${frame.left} ${frame.top}V${frame.bottom}H${frame.right}`} />
-          <path
-            className="line"
-            data-sure={sure ? "" : undefined}
-            d={line}
-            clipPath={`url(#${clip})`}
-          />
-          {points.map(
-            ({ at, here }, i) =>
-              on(at) && (
-                <circle
-                  key={i}
-                  className="kept"
-                  data-here={here ? "" : undefined}
-                  cx={sx(at[0])}
-                  cy={sy(at[1])}
-                  r="5"
-                />
-              ),
-          )}
-          {on([px, py]) && (
-            <>
-              <path className="now-line" d={`M${sx(px)} ${frame.top}V${frame.bottom}`} />
-              <circle className="now" cx={sx(px)} cy={sy(py)} r="7" />
-            </>
-          )}
-          {xs.map((v) => (
-            <text key={`tx${v}`} x={sx(v)} y={frame.bottom + 17} textAnchor="middle">
-              {v}
+            <text className="name" x={frame.right} y={h - 7} textAnchor="end">
+              {g.xLabel}
             </text>
-          ))}
-          {ys.map((v) => (
-            <text key={`ty${v}`} x={frame.left - 8} y={sy(v) + 4} textAnchor="end">
-              {v}
+            <text className="name" x={frame.left + 8} y={frame.top + 10}>
+              {g.yLabel}
             </text>
-          ))}
-          <text className="name" x={frame.right} y={h - 7} textAnchor="end">
-            {g.xLabel}
-          </text>
-          <text className="name" x={frame.left + 8} y={frame.top + 10}>
-            {g.yLabel}
-          </text>
-        </svg>
+          </svg>
+        )}
       </div>
     </section>
   );

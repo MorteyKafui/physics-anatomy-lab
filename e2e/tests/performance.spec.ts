@@ -4,7 +4,7 @@ import { gzipSync } from "node:zlib";
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
 
-import { SIMS } from "./sims";
+import { openSim, SIMS } from "./sims";
 import { LAB, toMeasure } from "./walk";
 
 // Each budget is measured alone, one test after another: a page measured beside another test's
@@ -317,6 +317,35 @@ test.describe("the benchmark phone, emulated", () => {
     expect(inp).toBeLessThanOrEqual(200);
     expect(heap).toBeLessThanOrEqual(150 * MB);
   });
+});
+
+test("a simulation that is let go moves at 30 fps or more on the benchmark phone", async ({
+  page,
+}, info) => {
+  // ADR 0068: the spring is drawn again at every frame, with its graph.
+  await openSim(page, "mass-on-a-spring");
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: BENCHMARK_CPU });
+  await page.getByRole("button", { name: "Let go", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Hold it again", exact: true })).toBeVisible();
+  // Counted once the page has settled from opening.
+  await page.waitForTimeout(3000);
+  const fps = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        const from = performance.now();
+        let frames = 0;
+        const count = () => {
+          frames++;
+          const gone = performance.now() - from;
+          if (gone < 3000) requestAnimationFrame(count);
+          else resolve((frames * 1000) / gone);
+        };
+        requestAnimationFrame(count);
+      }),
+  );
+  info.annotations.push({ type: "spring", description: `${fps.toFixed(0)} fps` });
+  expect(fps).toBeGreaterThanOrEqual(30);
 });
 
 for (const { name, id } of SIMS) {

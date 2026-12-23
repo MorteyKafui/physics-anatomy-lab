@@ -71,7 +71,8 @@ for (const sim of DEFINED)
 
     test("an action kept back names something that can be found", () => {
       const ids = sim.prompts.map((p) => p.id);
-      expect(sim.actions[0].after).toBeUndefined();
+      // A run's own button comes first; otherwise the first action does, and is never kept back.
+      if (!sim.run) expect(sim.actions[0]!.after).toBeUndefined();
       for (const a of sim.actions) if (a.after) expect(ids).toContain(a.after);
     });
 

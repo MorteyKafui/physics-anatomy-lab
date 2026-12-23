@@ -1,6 +1,7 @@
 import type { SimSounds } from "@pa/audio";
 import type { ReactNode } from "react";
 
+import type { RunClock } from "./clock";
 import type { NumberSpec, Prompt } from "./logic";
 import type { Walk } from "./walk";
 
@@ -105,6 +106,44 @@ export interface Graph<S> {
   readonly label: (s: S) => string;
 }
 
+/** One line of a graph against time. */
+export interface TrackLine<S> {
+  /** In the graph's key, where there is more than one line. */
+  readonly name: string;
+  /** The model's value `t` seconds after it was let go. */
+  readonly at: (s: S, t: number) => number;
+}
+
+/** A graph against time, drawn as the apparatus moves. */
+export interface Track<S> {
+  readonly id: string;
+  readonly name: string;
+  readonly title: string;
+  readonly yLabel: string;
+  readonly lines: readonly [TrackLine<S>, ...TrackLine<S>[]];
+  /** The lowest and highest value on the axis, which hold everything the run does. */
+  readonly range: (s: S) => readonly [number, number];
+  /** The whole graph in words, for a screen reader. */
+  readonly label: (s: S) => string;
+}
+
+/**
+ * A simulation whose apparatus is let go and moves by itself. The screen brings the button that lets
+ * it go and takes hold of it again, Pause, Step, the seconds gone by, and the graphs that draw
+ * themselves. Changing anything takes hold of it again: a run is always of one set-up.
+ */
+export interface Run<S> {
+  /** "Let go" and "Hold it again", on the main button. */
+  readonly release: string;
+  readonly hold: string;
+  /** What is said when it is let go. */
+  readonly said: string;
+  /** Seconds that Step moves on by, and seconds across the graph. */
+  readonly step: number;
+  readonly span: number;
+  readonly tracks: readonly [Track<S>, ...Track<S>[]];
+}
+
 export interface TryThis<S> extends Prompt<S> {
   /** What to find; a function where it needs a number from the set-up, such as where to measure. */
   readonly text: string | ((now: S) => string);
@@ -132,7 +171,9 @@ export interface FigureContext<S> {
   readonly sounds: SimSounds | null;
   /** Say something to a screen reader (and show it by the readings). */
   readonly say: (text: string) => void;
-  /** Press an action, as its button does. */
+  /** The run's clock, where the simulation has one (Simulation.run). */
+  readonly clock: RunClock;
+  /** Press an action, as its button does. A run's first button is "release". */
   readonly act: (id: string) => void;
 }
 
@@ -150,7 +191,10 @@ export interface Simulation<S> {
   /** Away from every answer, so there is something to find. */
   readonly initial: S;
   readonly controls: readonly Control<S>[];
-  readonly actions: readonly [Action, ...Action[]];
+  /** With a run, these come after the button that lets go; without one there is at least one. */
+  readonly actions: readonly Action[];
+  /** For an apparatus that is let go and moves by itself. */
+  readonly run?: Run<S>;
   readonly layers: readonly Layer[];
   readonly legend: readonly LegendEntry[];
   /** The one number to watch, large at the top of the panel. */

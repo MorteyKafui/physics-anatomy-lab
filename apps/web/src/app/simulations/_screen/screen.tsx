@@ -20,6 +20,7 @@ import {
   PlayIcon,
   RotateCcwIcon,
   RulerIcon,
+  StepForwardIcon,
   Volume2Icon,
   VolumeXIcon,
   WavesIcon,
@@ -41,6 +42,7 @@ import {
 } from "react";
 
 import { keepSimulations } from "../kept";
+import { RunClock, type RunMode } from "./clock";
 import { ChoiceField, More, NumberField } from "./controls";
 import { LiveGraph } from "./live-graph";
 import { encodeState, foundNow, remember } from "./logic";
@@ -62,6 +64,12 @@ const RATES = [
   { rate: 1, key: "sim.time.real" },
   { rate: 0.01, key: "sim.time.hundredth" },
   { rate: 0.001, key: "sim.time.thousandth" },
+] as const;
+/** A run is slow enough to watch: these slow it enough to study. */
+const RUN_RATES = [
+  { rate: 1, key: "sim.time.real" },
+  { rate: 0.25, key: "sim.time.quarter" },
+  { rate: 0.1, key: "sim.time.tenth" },
 ] as const;
 const TOOL_ICONS: Record<NonNullable<Layer["tool"]>["icon"], ComponentType> = {
   meter: GaugeIcon,
@@ -263,9 +271,56 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     return () => clearTimeout(timer);
   }, [toast]);
 
-  const act = useCallback((id: string) => {
-    setActions((a) => ({ ...a, [id]: (a[id] ?? 0) + 1 }));
-  }, []);
+  // A run: let go, paused, stepped, and held again by any change to the set-up.
+  const [clock] = useState(() => new RunClock());
+  const [mode, setMode] = useState<RunMode>("held");
+  useEffect(() => clock.hear(() => setMode(clock.mode)), [clock]);
+  // Only a real change: reading the address as the page opens gives the same set-up again, and must
+  // not take hold of what a quick visitor has already let go.
+  const ran = useRef(state);
+  useEffect(() => {
+    if (!sim.same(ran.current, state)) clock.hold();
+    ran.current = state;
+  }, [clock, sim, state]);
+  const gone = useRef<HTMLSpanElement>(null);
+  useEffect(
+    () =>
+      clock.hear(() => {
+        if (gone.current) gone.current.textContent = `${clock.time.toFixed(2)} s`;
+      }),
+    [clock],
+  );
+  useEffect(() => {
+    if (mode !== "running" || still) return;
+    let last = 0;
+    let frame = requestAnimationFrame(function tick(now) {
+      // A page left and come back to goes on from where it was, not from where it would be.
+      if (last) clock.advance((Math.min(now - last, 100) / 1000) * rate);
+      last = now;
+      frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [clock, mode, rate, still]);
+  const run = sim.run;
+  const release = useCallback(() => {
+    if (!run) return;
+    if (clock.mode !== "held") {
+      clock.hold();
+      return;
+    }
+    setSaid(run.said);
+    // With motion reduced the whole graph is drawn at once, and Step moves through it.
+    if (still) clock.step(run.span * 0.999);
+    else clock.go();
+  }, [clock, run, still]);
+
+  const act = useCallback(
+    (id: string) => {
+      if (id === "release" && run) release();
+      else setActions((a) => ({ ...a, [id]: (a[id] ?? 0) + 1 }));
+    },
+    [release, run],
+  );
   const letters = useMemo(
     () => Object.fromEntries(sim.legend.map((e) => [e.group, e.letter])),
     [sim.legend],
@@ -279,6 +334,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     setPick(null);
     setRate(sim.rate);
     setPaused(false);
+    clock.hold();
     setKept([]);
     setSaid("");
     sounds.current?.hush();
@@ -335,6 +391,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     letters,
     sounds: soundOn ? player : null,
     say: setSaid,
+    clock,
     act,
   };
   const toggle = (id: string) => setLayers((all) => ({ ...all, [id]: !all[id] }));
@@ -348,12 +405,17 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
       {parts[id] ? body() : null}
     </More>
   );
+  const stopped = run ? mode !== "running" : paused;
   const watch = sim.watch(shownState);
   const next = sim.prompts.find((p) => !found.has(p.id));
   const last = [...found].at(-1);
 
   return (
-    <div className="sim-root iso" style={{ "--sim-hue": sim.colour } as CSSProperties}>
+    <div
+      className="sim-root iso"
+      data-run={run ? "" : undefined}
+      style={{ "--sim-hue": sim.colour } as CSSProperties}
+    >
       <header className="sim-top">
         <h1>
           <button
@@ -421,6 +483,11 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
         </div>
         {sim.inside && <div className="sim-inside">{sim.inside(ctx)}</div>}
         <div className="sim-tray" role="group" aria-label={t("sim.tray")}>
+          {run && (
+            <button type="button" className="sim-go" onClick={release}>
+              {mode === "held" ? run.release : run.hold}
+            </button>
+          )}
           {sim.layers.map((l) => {
             if (!l.tool) return null;
             const Icon = TOOL_ICONS[l.tool.icon];
@@ -456,13 +523,20 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
         </p>
         <div>
           <div className="sim-acts">
+            {run && (
+              <div data-control="release">
+                <button type="button" className="sim-act" data-main="" onClick={release}>
+                  {mode === "held" ? run.release : run.hold}
+                </button>
+              </div>
+            )}
             {sim.actions.map((a, i) =>
               a.after && !found.has(a.after) ? null : (
                 <div key={a.id} data-control={a.id}>
                   <button
                     type="button"
                     className="sim-act"
-                    data-main={i === 0 ? "" : undefined}
+                    data-main={i === 0 && !run ? "" : undefined}
                     onClick={() => act(a.id)}
                   >
                     {a.label}
@@ -514,20 +588,41 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
         <div className="sim-ctl" data-tour="time" role="group" aria-label={t("sim.time")}>
           <span className="sim-lab">{t("sim.time")}</span>
           <div className="sim-time">
-            <Tip side="top" name={t(paused ? "sim.time.play" : "sim.time.pause")}>
+            <Tip side="top" name={t(stopped ? "sim.time.play" : "sim.time.pause")}>
               <button
                 type="button"
                 className="sim-pause"
-                aria-label={t(paused ? "sim.time.play" : "sim.time.pause")}
-                onClick={() => setPaused((p) => !p)}
+                aria-label={t(stopped ? "sim.time.play" : "sim.time.pause")}
+                onClick={() => {
+                  if (!run) setPaused((p) => !p);
+                  else if (mode === "running") clock.pause();
+                  else if (mode === "held") release();
+                  else if (!still) clock.go();
+                }}
               >
-                {paused ? <PlayIcon aria-hidden /> : <PauseIcon aria-hidden />}
+                {stopped ? <PlayIcon aria-hidden /> : <PauseIcon aria-hidden />}
               </button>
             </Tip>
+            {run && (
+              <Tip
+                side="top"
+                name={t("sim.time.step")}
+                does={t("sim.time.step.does", { s: run.step })}
+              >
+                <button
+                  type="button"
+                  className="sim-pause"
+                  aria-label={t("sim.time.step")}
+                  onClick={() => clock.step(run.step)}
+                >
+                  <StepForwardIcon aria-hidden />
+                </button>
+              </Tip>
+            )}
             {/* What is always slowed has no speeds to choose. */}
             {!sim.slowed && (
               <div className="sim-seg">
-                {RATES.map((r) => (
+                {(run ? RUN_RATES : RATES).map((r) => (
                   <button
                     key={r.rate}
                     type="button"
@@ -540,7 +635,12 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
               </div>
             )}
           </div>
-          {(still || rate === 1 || sim.slowed) && (
+          {run && (
+            <span className="sim-gone">
+              {t("sim.time.gone")} <span ref={gone} data-clock />
+            </span>
+          )}
+          {(still || (rate === 1 && !run) || sim.slowed) && (
             <span className="sim-muted">
               {still ? t("sim.time.still") : (sim.slowed ?? sim.timeNote)}
             </span>
@@ -607,6 +707,8 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
 
       <LiveGraph
         graphs={sim.graphs}
+        run={run}
+        clock={clock}
         state={shownState}
         kept={kept}
         readout={sim.readout(shownState)}

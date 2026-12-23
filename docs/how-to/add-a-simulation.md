@@ -28,6 +28,8 @@ one to copy from. Below, `<id>` is its address, such as `laser-and-slits`.
 5. `packages/physics/src/index.ts`: its model.
 6. `e2e/tests/simulation-walk.spec.ts`: where its formula breaks, as a visitor sees it.
 
+Something that is let go and moves by itself also gives a `run` (ADR 0068): copy mass on a spring.
+
 The menus, the Simulations page, the shelf, the offline pack, the size and speed limits, and the
 accessibility, loader, scrolling and offline tests all read the list in step 1.
 

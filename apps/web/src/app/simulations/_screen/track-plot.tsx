@@ -1,0 +1,168 @@
+"use client";
+
+import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+
+import type { RunClock } from "./clock";
+import { niceTicks } from "./logic";
+import type { Track } from "./types";
+
+/** Points on a line across the whole window: enough for ten bounces to stay smooth. */
+const POINTS = 400;
+/** The set-ups recorded that are drawn behind, the newest ones. */
+const BEHIND = 3;
+
+/**
+ * A graph against time, drawn as it happens (Simulation.run). When the pen reaches the right-hand
+ * edge the paper moves on by a whole window. The lines are the model's, worked out once for each
+ * window and uncovered by the clock, so nothing is worked out again sixty times a second.
+ */
+function Plot<S>({
+  track,
+  state,
+  kept,
+  clock,
+  span,
+  timeLabel,
+  w,
+  h,
+}: {
+  track: Track<S>;
+  state: S;
+  kept: readonly S[];
+  clock: RunClock;
+  /** Seconds across the graph. */
+  span: number;
+  timeLabel: string;
+  w: number;
+  h: number;
+}) {
+  const [page, setPage] = useState(0);
+  const cover = useRef<SVGRectElement>(null);
+  const pen = useRef<SVGPathElement>(null);
+  const dots = useRef<(SVGCircleElement | null)[]>([]);
+  const clip = useId().replace(/:/g, "");
+
+  const [yMin, yMax] = track.range(state);
+  const frame = { left: w < 500 ? 44 : 58, right: w - 20, top: 12, bottom: h - 40 };
+  const wide = Math.max(1, frame.right - frame.left);
+  const sx = (t: number) => frame.left + ((t - page * span) / span) * wide;
+  const sy = (y: number) =>
+    frame.bottom - ((y - yMin) / (yMax - yMin)) * (frame.bottom - frame.top);
+  const latest = useRef({ track, state, page, span, sx, sy, frame });
+  useLayoutEffect(() => {
+    latest.current = { track, state, page, span, sx, sy, frame };
+  });
+
+  const { paths, behind } = useMemo(() => {
+    const draw = (s: S, at: (s: S, t: number) => number) => {
+      let d = "";
+      for (let i = 0; i <= POINTS; i++) {
+        const t = (page + i / POINTS) * span;
+        d += `${i ? "L" : "M"}${sx(t).toFixed(1)} ${sy(at(s, t)).toFixed(1)}`;
+      }
+      return d;
+    };
+    return {
+      paths: track.lines.map((l) => draw(state, l.at)),
+      behind: kept.slice(-BEHIND).map((s) => draw(s, track.lines[0].at)),
+    };
+    // sx and sy follow from what is listed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [track, state, kept, page, span, w, h]);
+
+  useEffect(
+    () =>
+      clock.hear(() => {
+        const {
+          track: g,
+          state: s,
+          page: shown,
+          span: across,
+          sx: x,
+          sy: y,
+          frame: f,
+        } = latest.current;
+        const now = Math.floor(clock.time / across + 1e-9);
+        if (now !== shown) setPage(now);
+        const at = x(clock.time);
+        cover.current?.setAttribute("width", Math.max(0, at - f.left).toFixed(1));
+        pen.current?.setAttribute("d", `M${at.toFixed(1)} ${f.top}V${f.bottom}`);
+        g.lines.forEach((l, i) => {
+          dots.current[i]?.setAttribute("cx", at.toFixed(1));
+          dots.current[i]?.setAttribute("cy", y(l.at(s, clock.time)).toFixed(1));
+        });
+      }),
+    [clock, paths],
+  );
+
+  const xs = niceTicks((page + 1) * span, w < 500 ? 5 : 10, page * span);
+  const ys = niceTicks(yMax, 4, yMin);
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={track.label(state)} data-track={track.id}>
+      <defs>
+        <clipPath id={clip}>
+          <rect ref={cover} x={frame.left} y={frame.top - 6} width="0" height={h} />
+        </clipPath>
+      </defs>
+      <g className="grid">
+        {xs.map((v) => (
+          <path key={`x${v}`} d={`M${sx(v)} ${frame.top}V${frame.bottom}`} />
+        ))}
+        {ys.map((v) => (
+          <path key={`y${v}`} d={`M${frame.left} ${sy(v)}H${frame.right}`} />
+        ))}
+      </g>
+      <path className="axis" d={`M${frame.left} ${frame.top}V${frame.bottom}`} />
+      {yMin <= 0 && <path className="axis" d={`M${frame.left} ${sy(0)}H${frame.right}`} />}
+      {behind.map((d, i) => (
+        <path key={i} className="was" d={d} />
+      ))}
+      <g clipPath={`url(#${clip})`}>
+        {paths.map((d, i) => (
+          <path key={i} className="line" data-sure="" data-line={i} d={d} />
+        ))}
+      </g>
+      <path ref={pen} className="now-line" />
+      {track.lines.map((l, i) => (
+        <circle
+          key={i}
+          ref={(el) => void (dots.current[i] = el)}
+          className="now"
+          data-line={i}
+          r="6"
+        />
+      ))}
+      {xs.map((v) => (
+        <text key={`tx${v}`} x={sx(v)} y={frame.bottom + 17} textAnchor="middle">
+          {v}
+        </text>
+      ))}
+      {ys.map((v) => (
+        <text key={`ty${v}`} x={frame.left - 8} y={sy(v) + 4} textAnchor="end">
+          {`${v}`.replace("-", "−")}
+        </text>
+      ))}
+      <text className="name" x={frame.right} y={h - 7} textAnchor="end">
+        {timeLabel}
+      </text>
+      <text className="name" x={frame.left + 8} y={frame.top + 10}>
+        {track.yLabel}
+      </text>
+      {track.lines.length > 1 &&
+        track.lines.map((l, i) => (
+          <text
+            key={i}
+            className="key"
+            data-line={i}
+            x={frame.right - 6 - (track.lines.length - 1 - i) * (w < 500 ? 72 : 104)}
+            y={frame.top + 10}
+            textAnchor="end"
+          >
+            {l.name}
+          </text>
+        ))}
+    </svg>
+  );
+}
+
+export const TrackPlot = memo(Plot) as typeof Plot;

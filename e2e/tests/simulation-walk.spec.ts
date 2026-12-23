@@ -41,6 +41,15 @@ const SIMS = [
     fresh: "The light leaves at a wide angle",
     key: "Breaks past",
   },
+  {
+    id: "mass-on-a-spring",
+    slider: /How heavy the spring is/,
+    start: "holds",
+    to: "200",
+    then: "breaks",
+    fresh: "The spring has to move itself",
+    key: "Breaks past",
+  },
 ] as const;
 
 // The first-run tour has its own tests (simulation-tour.spec.ts): put it away here.
