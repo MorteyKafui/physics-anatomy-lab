@@ -53,7 +53,7 @@ export function createMemoryStore(options: StoreOptions): EventStore {
         attemptId,
         seq: ++seq,
         device,
-        at: t,
+        at: Math.max(0, t - (e.ago ?? 0)),
         kind: e.kind,
         data: copy(e.data),
       }));

@@ -33,6 +33,7 @@ const MAX_SEQ = 1e12;
 export function validateNewEvent(e: NewEvent, index = 0): void {
   text(e?.kind, `events[${index}].kind`);
   assertJson(e.data, `events[${index}].data`);
+  if (e.ago !== undefined) whole(e.ago, `events[${index}].ago`);
 }
 
 /** Checks an attempt header from outside this device (sync, an attempt file). */

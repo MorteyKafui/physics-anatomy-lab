@@ -38,9 +38,14 @@ export interface NewEvent<D extends Json = Json> {
   /** An experiment-defined verb: "place-part", "set-length", "start-stopwatch", "record-reading". */
   kind: string;
   data: D;
+  /**
+   * How long before it is saved it happened, ms: for work copied from an earlier run, whose benches
+   * go by the time between its events. Anything else happens as it is saved, and leaves this out.
+   */
+  ago?: number;
 }
 
-export interface LabEvent<D extends Json = Json> extends NewEvent<D> {
+export interface LabEvent<D extends Json = Json> extends Omit<NewEvent<D>, "ago"> {
   /** Unique across all devices; sync uses it to tell which events the other side lacks. */
   id: string;
   attemptId: string;

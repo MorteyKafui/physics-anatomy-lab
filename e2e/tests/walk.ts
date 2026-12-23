@@ -174,24 +174,28 @@ export async function plotToConclude(page: Page) {
   await expect(page.locator('[data-note="result"]')).toBeVisible();
   // Reading the notes is saved a moment after they show, with nothing on the screen to say so. A
   // test that opens another page before then leaves it unsaved, and finds Review still locked.
-  await expect.poll(() => savedKinds(page)).toContain("accepted-value.reveal");
+  await expect
+    .poll(async () => (await savedEvents(page)).map((e) => e.kind))
+    .toContain("accepted-value.reveal");
 }
 
-/** The kinds of event saved on this device. */
-const savedKinds = (page: Page) =>
+/** Every event saved on this device, in the order it was recorded in its run. */
+export const savedEvents = (page: Page) =>
   page.evaluate(
     () =>
-      new Promise<string[]>((resolve, reject) => {
-        const opening = indexedDB.open("physics-anatomy");
-        opening.onerror = () => reject(opening.error);
-        opening.onsuccess = () => {
-          const db = opening.result;
-          const all = db.transaction("events").objectStore("events").getAll();
-          all.onerror = () => reject(all.error);
-          all.onsuccess = () => {
-            db.close();
-            resolve((all.result as { kind: string }[]).map((e) => e.kind));
+      new Promise<{ kind: string; attemptId: string; seq: number; at: number }[]>(
+        (resolve, reject) => {
+          const opening = indexedDB.open("physics-anatomy");
+          opening.onerror = () => reject(opening.error);
+          opening.onsuccess = () => {
+            const db = opening.result;
+            const all = db.transaction("events").objectStore("events").getAll();
+            all.onerror = () => reject(all.error);
+            all.onsuccess = () => {
+              db.close();
+              resolve(all.result.sort((a, b) => a.seq - b.seq));
+            };
           };
-        };
-      }),
+        },
+      ),
   );

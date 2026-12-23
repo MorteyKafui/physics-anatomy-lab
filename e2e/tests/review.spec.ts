@@ -5,6 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   LAB,
   plotToConclude,
+  savedEvents,
   tabulateToPlot,
   timeCountingFromOne,
   timeFor,
@@ -94,6 +95,15 @@ test("redoing from Measure starts run 2 with the work before it, and keeps run 1
   await expect(page.getByRole("button", { name: "Start", exact: true })).toBeVisible();
   // Build was kept: the bench is set up, nothing to place.
   await expect(page.getByRole("region", { name: "Parts tray" })).toHaveCount(0);
+
+  // The work came with its times: as long between any two things done as there was in run 1.
+  const saved = await savedEvents(page);
+  const marker = saved.find((e) => e.kind === "run.start")!;
+  const copied = saved.filter((e) => e.attemptId === marker.attemptId && e.seq < marker.seq);
+  const first = saved.filter((e) => e.attemptId !== marker.attemptId).slice(0, copied.length);
+  const since = (events: typeof saved) => events.map((e) => [e.kind, e.at - events[0]!.at]);
+  expect(since(copied)).toEqual(since(first));
+  expect(copied.at(-1)!.at).toBeGreaterThan(copied[0]!.at);
 
   await page.goto(REVIEW);
   await expect(page.getByText("2 runs")).toBeVisible();

@@ -85,7 +85,7 @@ export function createIndexedDbStore(
           attemptId,
           seq: ++seq,
           device,
-          at: t,
+          at: Math.max(0, t - (e.ago ?? 0)),
           kind: e.kind,
           data: e.data,
         }));
