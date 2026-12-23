@@ -105,7 +105,7 @@ export default function Home() {
           <section
             id="time"
             aria-label={t("landing.timeIt.label")}
-            className="border-t border-[var(--pa-ink-800)] bg-[var(--pa-ink-900)] [contain-intrinsic-size:auto_1010px] [content-visibility:auto]"
+            className="border-t border-[var(--pa-ink-800)] bg-[var(--pa-ink-900)] [contain-intrinsic-size:auto_1150px] lg:[contain-intrinsic-size:auto_953px] [content-visibility:auto]"
           >
             <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-14 px-4 py-[104px] sm:px-8">
               <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-5">
@@ -124,7 +124,7 @@ export default function Home() {
           <section
             id="anatomy"
             aria-label={t("landing.anatomy.label")}
-            className="bg-[var(--pa-paper)] text-[var(--pa-on-paper)] [contain-intrinsic-size:auto_900px] [content-visibility:auto]"
+            className="bg-[var(--pa-paper)] text-[var(--pa-on-paper)] [contain-intrinsic-size:auto_1950px] lg:[contain-intrinsic-size:auto_1330px] [content-visibility:auto]"
           >
             <div className="mx-auto flex max-w-[1280px] flex-col gap-10 px-4 py-[104px] sm:px-8">
               <div className="flex flex-wrap items-end justify-between gap-x-16 gap-y-6">
@@ -142,7 +142,7 @@ export default function Home() {
           <section
             id="coach"
             aria-label={t("landing.coach.label")}
-            className="bg-[var(--pa-paper-2)] text-[var(--pa-on-paper)] [contain-intrinsic-size:auto_640px] [content-visibility:auto]"
+            className="bg-[var(--pa-paper-2)] text-[var(--pa-on-paper)] [contain-intrinsic-size:auto_1000px] lg:[contain-intrinsic-size:auto_654px] [content-visibility:auto]"
           >
             <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-14 px-4 py-[104px] sm:px-8">
               <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-5">
@@ -170,7 +170,7 @@ export default function Home() {
           <section
             id="exam"
             aria-label={t("landing.exam.label")}
-            className="bg-[var(--pa-paper)] text-[var(--pa-on-paper)] [contain-intrinsic-size:auto_1000px] [content-visibility:auto]"
+            className="bg-[var(--pa-paper)] text-[var(--pa-on-paper)] [contain-intrinsic-size:auto_1560px] lg:[contain-intrinsic-size:auto_1082px] [content-visibility:auto]"
           >
             <div className="mx-auto flex max-w-[1280px] flex-col gap-10 px-4 py-[104px] sm:px-8">
               <div className="flex flex-wrap items-end justify-between gap-x-16 gap-y-6">
@@ -188,7 +188,7 @@ export default function Home() {
           <section
             id="features"
             aria-label={t("landing.bento.label")}
-            className="bg-[var(--pa-ink-950)] [contain-intrinsic-size:auto_1600px] [content-visibility:auto]"
+            className="bg-[var(--pa-ink-950)] [contain-intrinsic-size:auto_3240px] lg:[contain-intrinsic-size:auto_1810px] [content-visibility:auto]"
           >
             <div className="mx-auto flex max-w-[1280px] flex-col gap-10 px-4 py-[104px] sm:px-8">
               <h2 className={`${H2} max-w-[14em]`}>{t("landing.bento.title")}</h2>

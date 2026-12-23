@@ -7,14 +7,14 @@ import { WEB } from "../playwright.config";
 
 test("the footer reaches all four pages", async ({ page, request }) => {
   await page.goto(WEB);
-  const about = page.getByRole("navigation", { name: "About" });
+  const footer = page.getByRole("contentinfo", { name: "Site" });
   for (const [name, path] of [
     ["The team", "/about"],
     ["Partners and sponsors", "/partners"],
     ["Contribute", "/contribute"],
     ["Donate", "/donate"],
   ] as const) {
-    await expect(about.getByRole("link", { name })).toHaveAttribute("href", path);
+    await expect(footer.getByRole("link", { name })).toHaveAttribute("href", path);
     expect((await request.get(`${WEB}${path}`)).status()).toBe(200);
   }
 });

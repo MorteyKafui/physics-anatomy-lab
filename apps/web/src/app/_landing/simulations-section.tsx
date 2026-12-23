@@ -82,7 +82,7 @@ export function SimulationsSection() {
     <section
       id="simulations"
       aria-labelledby="sims-h"
-      className="scroll-mt-24 border-t border-[var(--pa-line)] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--pa-topic-waves)_10%,transparent),transparent_60%)] [contain-intrinsic-size:auto_1200px] [content-visibility:auto]"
+      className="scroll-mt-24 border-t border-[var(--pa-line)] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--pa-topic-waves)_10%,transparent),transparent_60%)] [contain-intrinsic-size:auto_1250px] lg:[contain-intrinsic-size:auto_834px] [content-visibility:auto]"
     >
       <div className="mx-auto flex max-w-[1280px] flex-col px-4 py-[104px] sm:px-8">
         <div className="flex flex-wrap items-center gap-14">

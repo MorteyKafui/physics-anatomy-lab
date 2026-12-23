@@ -2,16 +2,13 @@
 
 import { t } from "@pa/i18n";
 import "@pa/i18n/landing";
-import "@pa/apparatus/exam-desk.css";
 import Link from "next/link";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
 import { stillPage } from "./use-lite";
 
 // The drawing is fetched only as the section comes near, as every figure on this page is.
-const ExamDesk = lazy(() =>
-  import("@pa/apparatus/exam-desk").then((m) => ({ default: m.ExamDesk })),
-);
+const ExamDesk = lazy(() => import("./exam-desk").then((m) => ({ default: m.ExamDesk })));
 
 export interface HourPart {
   readonly id: string;

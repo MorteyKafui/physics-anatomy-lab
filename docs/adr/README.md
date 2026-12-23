@@ -66,3 +66,4 @@ One record per lasting decision. They mirror the decision log kept during planni
 | [0059](./0059-your-notes.md)                               | Your notes in place of Conclude                                      | 2026-12-22 |
 | [0060](./0060-exam-mode.md)                                | Exam mode, and an exam for every experiment                          | 2026-12-22 |
 | [0061](./0061-simulation-screen.md)                        | One screen for simulations, tools and things to find                 | 2026-12-22 |
+| [0062](./0062-homepage.md)                                 | The homepage: today's design, made stronger                          | 2026-12-23 |

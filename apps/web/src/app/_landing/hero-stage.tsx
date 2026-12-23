@@ -19,6 +19,8 @@ const GLIDE = 4200;
 const PEAK = 0.62;
 /** How far a dot's own start may lag behind the glide's, so they do not all move at once. */
 const LAG = 0.28;
+/** Down the page, where the dots begin under the header and where they are all there, px. */
+const CLEAR = { from: 60, to: 190 } as const;
 /** Places across the pattern's curve. */
 const BINS = 160;
 
@@ -122,8 +124,9 @@ export function HeroStage({ children }: { children: ReactNode }) {
     };
 
     const size = () => {
-      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
       w = el.clientWidth;
+      // Soft dots look the same at one pixel to the pixel, and a phone draws half as much.
+      const dpr = w < 700 ? 1 : Math.min(1.5, window.devicePixelRatio || 1);
       h = el.clientHeight;
       el.width = Math.round(w * dpr);
       el.height = Math.round(h * dpr);
@@ -168,8 +171,12 @@ export function HeroStage({ children }: { children: ReactNode }) {
         if (fade < 0.06) continue;
         const u = d.u + (d.v - d.u) * ease((p - d.wait) / (1 - LAG));
         const s = d.size * 2;
-        g.globalAlpha = PEAK * fade * (d.pale ? 0.8 : 1);
-        g.drawImage(d.pale ? pale : stamp, w / 2 + u * w * 0.49 - s / 2, d.y * h - s / 2, s, s);
+        const y = d.y * h;
+        // Nothing behind the header, then more until the pattern is whole.
+        const clear = Math.min(1, (y - CLEAR.from) / (CLEAR.to - CLEAR.from));
+        if (clear <= 0) continue;
+        g.globalAlpha = PEAK * fade * clear * (d.pale ? 0.8 : 1);
+        g.drawImage(d.pale ? pale : stamp, w / 2 + u * w * 0.49 - s / 2, y - s / 2, s, s);
       }
       g.globalAlpha = 1;
     };

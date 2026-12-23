@@ -1,15 +1,25 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 /**
  * The footer's giant wordmark. Decoration only: the word is generated content, so it is not text a
  * screen reader or a contrast check reads. A soft red-orange glow swings across the letters like
  * the logo's bob; when the pointer is over the word the glow follows it instead. Reduced motion
- * keeps the glow still in the middle (landing.css).
+ * keeps the glow still in the middle (landing.css). It swings only while it is on screen: moving
+ * light through letters is redrawn every frame, a sixth of a low-cost phone's time.
  */
 export function GlowWord({ word }: { word: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const seen = new IntersectionObserver(([entry]) =>
+      el.toggleAttribute("data-seen", entry?.isIntersecting ?? false),
+    );
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
   const move = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = ref.current;
     if (!el) return;

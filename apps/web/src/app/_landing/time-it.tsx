@@ -79,6 +79,9 @@ export function coachLine(r: Reading, countFrom: 0 | 1): { text: string; good: b
   return { text: t("landing.timeIt.coach.good", { percent: off.toFixed(1) }), good: true };
 }
 
+/** Drawn 30 times a second, as the lab's bench is on a low-cost phone: it keeps the time for taps. */
+const FRAME_MS = 1000 / 30 - 2;
+
 /** The bob's motion, kept out of React's state so a frame redraws the thread and the bob only. */
 interface Swing {
   /** Where the visitor holds it, radians, or null once it is let go. */
@@ -100,13 +103,16 @@ function Bob({ swing }: { swing: RefObject<Swing> }) {
   const at = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     let raf = 0;
+    let last = 0;
     const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      if (now - last < FRAME_MS) return;
+      last = now;
       const s = swing.current;
       if (s.held !== null) setAngle(s.held);
       else if (s.swinging)
         // bobAngle starts at the far left; a bob let go on the right starts mirrored.
         setAngle(-s.side * bobAngle((now - s.releasedAt) / 1000, s.period, s.amplitudeDeg));
-      raf = requestAnimationFrame(frame);
     };
     const seen = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(raf);

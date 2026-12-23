@@ -55,7 +55,7 @@ test("the slits change by themselves, and every dot glides to the new pattern", 
   await expect(canvas).toHaveAttribute("data-scene", "twoSlits");
   const curve = page.locator("#top .pa-hero-curve .line");
   const before = await curve.getAttribute("d");
-  await page.clock.runFor(30_000);
+  await page.clock.runFor(12_000);
   await expect(canvas).toHaveAttribute("data-scene", "fourSlits");
   await expect(canvas).toHaveAttribute("aria-label", /^Particles landing/);
   expect(await curve.getAttribute("d")).not.toBe(before);
@@ -147,7 +147,7 @@ test.describe("Time it yourself", () => {
     await expect(f.getByRole("button", { name: "one" })).toHaveAttribute("aria-pressed", "true");
     const T19 = recordedPeriod(T, 20, 1);
     await expect(f).toContainText(`${T19.toFixed(3)} s`);
-    await expect(f.getByRole("status")).toContainText("Your g is about 11% too high");
+    await expect(f.locator("p[role=status]")).toContainText("Your g is about 11% too high");
   });
 
   test("dragged wide, the coach says why the period grew", async ({ page }) => {
@@ -163,7 +163,7 @@ test.describe("Time it yourself", () => {
     await page.mouse.up();
     const wide = Number(await bench.getAttribute("aria-valuenow"));
     expect(wide).toBeGreaterThan(12);
-    await expect(f.getByRole("status")).toContainText(`That swing is ${wide}°`);
+    await expect(f.locator("p[role=status]")).toContainText(`That swing is ${wide}°`);
   });
 
   test("works from the keyboard: the arrows pull the bob, Enter lets it go", async ({ page }) => {
@@ -173,7 +173,7 @@ test.describe("Time it yourself", () => {
     for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Enter");
     await expect(bob).toHaveAttribute("aria-valuenow", "14");
-    await expect(figure(page).getByRole("status")).toContainText("That swing is 14°");
+    await expect(figure(page).locator("p[role=status]")).toContainText("That swing is 14°");
   });
 });
 
@@ -260,7 +260,7 @@ test.describe("the feature bento", () => {
     await page.goto(WEB);
     const tile = page.locator("#what-if");
     const slider = tile.getByRole("slider", { name: /^Object distance, u/ });
-    const says = tile.getByRole("status");
+    const says = tile.locator("p[role=status]");
     // Again until it answers: a change before the page has hydrated is not heard.
     await expect(async () => {
       await slider.fill("29");
@@ -310,16 +310,15 @@ test.describe("Exam mode's hour", () => {
     // To the table: the readings are written, the graph is not.
     await parts.filter({ hasText: "Table" }).click();
     await expect(parts.filter({ hasText: "Table" })).toHaveAttribute("aria-pressed", "true");
-    const written = (words: string) => desk.locator("g[data-w]").filter({ hasText: words });
+    const written = (words: string | RegExp) =>
+      desk.locator("g[data-w]").filter({ hasText: words });
     await expect(written("l / m").first()).toHaveCSS("visibility", "visible");
-    await expect(written("slope =")).toHaveCSS("visibility", "hidden");
+    await expect(written(/^slope = /)).toHaveCSS("visibility", "hidden");
     // To the end: the slope and g, and time is up.
     const slider = section(page).getByRole("slider", { name: "Minutes into the exam" });
     await slider.fill(String(EXAM_MINUTES));
-    await expect(section(page).getByRole("status").or(section(page).locator("output"))).toHaveText(
-      "Time is up",
-    );
-    await expect(written("slope =")).toHaveCSS("visibility", "visible");
+    await expect(section(page).locator("output")).toHaveText("Time is up");
+    await expect(written(/^slope = /)).toHaveCSS("visibility", "visible");
     await expect(section(page).getByRole("link", { name: "Choose an experiment" })).toHaveAttribute(
       "href",
       "/exam",
