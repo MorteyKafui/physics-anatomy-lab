@@ -19,7 +19,7 @@ import {
   type CSSProperties,
 } from "react";
 
-import { pathOf, type Flat } from "../sonometer/project";
+import type { Flat } from "../sonometer/project";
 
 export interface OrbitFigureProps {
   /** The path, with distances and times in the units below. */
@@ -65,6 +65,8 @@ const TILT = Math.sin((36 * Math.PI) / 180);
 const HALF = 350;
 /** Sectors in one turn, each a twelfth of the time. */
 const SHARES = 12;
+/** Places worked out along each. */
+const EACH = 20;
 const f1 = (v: number) => v.toFixed(1);
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
@@ -80,6 +82,18 @@ const SKY = (() => {
 
 /** A star's kind, by its mass: orange, yellow-white or blue-white. */
 const kindOf = (star: number) => (star < 0.8 ? "orange" : star < 1.4 ? "yellow" : "white");
+
+/** How big a star is drawn, by its mass. */
+const bigOf = (star: number) => 15 + 7 * star;
+
+/** What a set-up was drawn with, kept until it changes. */
+interface Known {
+  readonly orbit: Orbit;
+  readonly reach: number;
+  readonly star: number;
+  readonly path: boolean;
+  readonly places: readonly string[];
+}
 
 function gradients(id: string) {
   const star = (kind: string) =>
@@ -109,6 +123,7 @@ export function OrbitFigure(props: OrbitFigureProps) {
     () => false,
   );
   const svg = useRef<SVGSVGElement>(null);
+  const known = useRef<Known>(undefined);
   const latest = useRef(props);
   latest.current = props;
   const { hear, pick, speed, speeds } = props;
@@ -137,49 +152,71 @@ export function OrbitFigure(props: OrbitFigureProps) {
     const turn = p.orbit.period ? p.orbit.period / p.seconds : undefined;
     const once = Math.min(turn ?? Infinity, p.leaves);
 
-    // Rings one unit of distance apart, and which is which.
-    let rings = "";
-    const step = p.reach > 4 ? 2 : p.reach > 1.6 ? 1 : 0.5;
-    for (let r = step; r <= p.reach + 1e-9; r += step) {
-      const [rx, ry] = [r * scale, r * scale * TILT];
-      rings += `<ellipse cx="${CENTRE[0]}" cy="${CENTRE[1]}" rx="${f1(rx)}" ry="${f1(ry)}"/>`;
-      rings += `<text x="${CENTRE[0]}" y="${f1(CENTRE[1] + ry + 13)}">${r} ${p.words.unit}</text>`;
+    // What only a new set-up changes is drawn once for it: the rings, the star, the whole path, and
+    // the places the planet passes. A frame then only adds to them, so a slow phone keeps up.
+    const was = known.current;
+    const fresh =
+      was?.orbit !== p.orbit ||
+      was.reach !== p.reach ||
+      was.star !== p.star ||
+      was.path !== p.layers.path;
+    if (fresh) {
+      let rings = "";
+      const step = p.reach > 4 ? 2 : p.reach > 1.6 ? 1 : 0.5;
+      for (let r = step; r <= p.reach + 1e-9; r += step) {
+        const [rx, ry] = [r * scale, r * scale * TILT];
+        rings += `<ellipse cx="${CENTRE[0]}" cy="${CENTRE[1]}" rx="${f1(rx)}" ry="${f1(ry)}"/>`;
+        rings += `<text x="${CENTRE[0]}" y="${f1(CENTRE[1] + ry + 13)}">${r} ${p.words.unit}</text>`;
+      }
+      q("rings").innerHTML = rings;
+      const kind = kindOf(p.star);
+      q("star").innerHTML =
+        `<circle cx="${CENTRE[0]}" cy="${CENTRE[1]}" r="${f1(bigOf(p.star) * 3.4)}" fill="url(#${id}-${kind}-glow)"/>` +
+        `<circle cx="${CENTRE[0]}" cy="${CENTRE[1]}" r="${f1(bigOf(p.star))}" fill="url(#${id}-${kind})"/>`;
+      const places = Array.from({ length: SHARES * EACH + 1 }, (_, i) => {
+        const [x, y] = spot((once * i) / (SHARES * EACH));
+        return `${f1(x)} ${f1(y)}`;
+      });
+      q("trail").innerHTML =
+        (p.layers.path ? `<path class="or-whole" d="M${places.join("L")}"/>` : "") +
+        `<path class="or-path"/>`;
+      known.current = {
+        orbit: p.orbit,
+        reach: p.reach,
+        star: p.star,
+        path: p.layers.path,
+        places,
+      };
     }
-    q("rings").innerHTML = rings;
+    const { places } = known.current!;
+    const now = place(t);
+    const [px, py] = at(now.x, now.y);
+    const here = `${f1(px)} ${f1(py)}`;
+    /** How many of the places it has passed since it was let go, at most the once round. */
+    const passed = Math.min(1, t / once) * SHARES * EACH;
+    const whole = passed >= SHARES * EACH;
 
-    // The path so far, or the whole of it.
-    const line = (from: number, to: number, n: number) =>
-      Array.from({ length: n + 1 }, (_, i) => spot(from + ((to - from) * i) / n));
-    const drawn = Math.min(t, once);
-    q("trail").innerHTML =
-      (p.layers.path
-        ? `<path class="or-whole" d="${pathOf(line(0, once * (turn ? 1 : 0.9999), 180), once === turn)}"/>`
-        : "") +
-      (drawn > 0
-        ? `<path class="or-path" d="${pathOf(line(0, drawn, Math.max(2, Math.ceil((drawn / once) * 180))))}"/>`
-        : "");
+    q("trail")
+      .querySelector(".or-path")!
+      .setAttribute(
+        "d",
+        t > 0
+          ? `M${places.slice(0, Math.floor(passed) + 1).join("L")}${whole ? "" : `L${here}`}`
+          : "",
+      );
 
     // Equal areas: the line from star to planet, shaded for each twelfth of the time.
     let areas = "";
-    if (p.layers.areas && !held) {
-      const share = once / SHARES;
-      const done = Math.min(SHARES, t / share);
-      for (let i = 0; i < done; i++) {
-        const to = Math.min(i + 1, done) * share;
-        if (to - i * share < 1e-9) continue;
-        areas += `<path data-share="${i % 2}" d="${pathOf([at(0, 0), ...line(i * share, to, 16)], true)}"/>`;
+    if (p.layers.areas && !held)
+      for (let i = 0; i * EACH < passed - 1e-6; i++) {
+        const end = (i + 1) * EACH;
+        const edge = places.slice(i * EACH, Math.min(end, Math.floor(passed)) + 1).join("L");
+        areas += `<path data-share="${i % 2}" d="M${CENTRE[0]} ${CENTRE[1]}L${edge}${end <= passed ? "" : `L${here}`}Z"/>`;
       }
-    }
     q("areas").innerHTML = areas;
 
-    // The star, and the planet with its day side towards it.
-    const kind = kindOf(p.star);
-    const big = 15 + 7 * p.star;
-    q("star").innerHTML =
-      `<circle cx="${CENTRE[0]}" cy="${CENTRE[1]}" r="${f1(big * 3.4)}" fill="url(#${id}-${kind}-glow)"/>` +
-      `<circle cx="${CENTRE[0]}" cy="${CENTRE[1]}" r="${f1(big)}" fill="url(#${id}-${kind})"/>`;
-    const now = place(t);
-    const [px, py] = at(now.x, now.y);
+    // The planet, its day side towards the star.
+    const big = bigOf(p.star);
     const lit = (Math.atan2(CENTRE[1] - py, CENTRE[0] - px) * 180) / Math.PI;
     const planet = q("planet");
     planet.setAttribute("transform", `translate(${px.toFixed(2)} ${py.toFixed(2)})`);

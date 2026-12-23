@@ -57,40 +57,45 @@ const LOOP = 9;
 const NEWTON = 15;
 const TURN = (P.azimuth * Math.PI) / 180;
 
+/** How far up the drawing a unit of height goes. */
+const RISE = at(0, 0, 1)[1] - at(0, 0, 0)[1];
+const STEPS = 18;
+const TOTAL = SPRING_SETUP.turns * STEPS;
+/**
+ * Every place along the coil at height zero, and whether it is on the near side. Only the heights
+ * change as the spring moves, so this is worked out once and a frame only adds them.
+ */
+const COIL = Array.from({ length: TOTAL + 1 }, (_, i) => {
+  const a = (2 * Math.PI * i) / STEPS + TURN + Math.PI / 2;
+  const [x, y] = at(HX + RADIUS * Math.cos(a), HY + RADIUS * Math.sin(a), 0);
+  return { x: f1(x), y, front: Math.cos(a + Math.PI / STEPS - TURN) >= -1e-9 };
+});
+
 /** The coil from its top loop to its bottom one: the halves behind the axis, and those in front. */
 function coil(top: number, bottom: number) {
-  const steps = 18;
-  const total = SPRING_SETUP.turns * steps;
   const [from, to] = [top - LOOP, bottom + LOOP];
-  const point = (i: number) => {
-    const a = (2 * Math.PI * i) / steps + TURN + Math.PI / 2;
-    return {
-      at: at(
-        HX + RADIUS * Math.cos(a),
-        HY + RADIUS * Math.sin(a),
-        from + ((to - from) * i) / total,
-      ),
-      front: Math.cos(a - TURN) >= -1e-9,
-    };
-  };
-  const [back, front]: [Flat[][], Flat[][]] = [[], []];
-  let run: Flat[] = [];
-  for (let i = 0; i < total; i++) {
-    const [a, b, mid] = [point(i), point(i + 1), point(i + 0.5)];
-    run.push(a.at);
-    const next = i + 1 < total ? point(i + 1.5).front : !mid.front;
-    if (next !== mid.front) {
-      run.push(b.at);
-      (mid.front ? front : back).push(run);
-      run = [];
-    }
+  const spot = (i: number) =>
+    `${COIL[i]!.x} ${f1(COIL[i]!.y + (from + ((to - from) * i) / TOTAL) * RISE)}`;
+  let [back, front] = ["", ""];
+  for (let i = 0; i < TOTAL; i++) {
+    const near = COIL[i]!.front;
+    const starts = i === 0 || COIL[i - 1]!.front !== near;
+    const piece = `${starts ? `M${spot(i)}` : ""}L${spot(i + 1)}`;
+    if (near) front += piece;
+    else back += piece;
   }
-  const [first, last] = [point(0).at, point(total).at];
-  const ends =
-    pathOf([at(HX, HY, top), at(HX, HY, from + 2), first]) +
-    pathOf([last, at(HX, HY, to - 2), at(HX, HY, bottom)]);
-  const join = (runs: Flat[][]) => runs.map((r) => pathOf(r)).join("");
-  return { back: join(back), front: join(front) + ends };
+  const [x, y] = at(HX, HY, 0);
+  const up = (z: number) => `${f1(x)} ${f1(y + z * RISE)}`;
+  front += `M${up(top)}L${up(from + 2)}L${spot(0)}` + `M${spot(TOTAL)}L${up(to - 2)}L${up(bottom)}`;
+  return { back, front };
+}
+
+/** Puts a drawing in only when it is another one: most of what stands still stays as it is. */
+const shown = new WeakMap<Element, string>();
+function put(el: Element, html: string) {
+  if (shown.get(el) === html) return;
+  shown.set(el, html);
+  el.innerHTML = html;
 }
 
 function arrow(from: Flat, to: Flat, name: string) {
@@ -113,10 +118,12 @@ function draw(svg: SVGSVGElement, p: SpringFigureProps) {
   const { back, front } = coil(L.hook, eye);
   // Stiffer wire is thicker.
   const wire = (1.1 + p.spring.stiffness / 32).toFixed(2);
-  q("spring").innerHTML =
+  put(
+    q("spring"),
     `<path class="ms-wire" data-behind="" style="stroke-width:${wire}" d="${back}"/>` +
-    `<path class="ms-edge" style="stroke-width:${(Number(wire) + 1.2).toFixed(2)}" d="${front}"/>` +
-    `<path class="ms-wire" style="stroke-width:${wire}" d="${front}"/>`;
+      `<path class="ms-edge" style="stroke-width:${(Number(wire) + 1.2).toFixed(2)}" d="${front}"/>` +
+      `<path class="ms-wire" style="stroke-width:${wire}" d="${front}"/>`,
+  );
   const [a, b] = [at(HX, HY, L.eye), at(HX, HY, eye)];
   q("hanger").setAttribute("transform", `translate(0 ${(b[1] - a[1]).toFixed(2)})`);
 
@@ -129,16 +136,21 @@ function draw(svg: SVGSVGElement, p: SpringFigureProps) {
     at(HX, HY, L.eye - L.stem + L.disc.n * L.disc.h + 1),
     at(HX, HY, L.eye - L.stem + discs * L.disc.h),
   ]);
-  q("stem").innerHTML =
+  put(
+    q("stem"),
     discs < L.disc.n
       ? `<path class="ms-edge" style="stroke-width:4.4;stroke-linecap:butt" d="${steel}"/><path class="ms-wire" style="stroke-width:3;stroke-linecap:butt" d="${steel}"/>`
-      : "";
+      : "",
+  );
 
   // The height of the pointer where the load hangs still.
   const rest = L.hook - (SPRING_SETUP.natural + stretch) * 1000 - 11;
-  q("rest").innerHTML = p.layers.rest
-    ? `<path class="ms-rest" d="${pathOf([at(HX, HY - 34, rest), at(HX, HY + 80, rest)])}"/>`
-    : "";
+  put(
+    q("rest"),
+    p.layers.rest
+      ? `<path class="ms-rest" d="${pathOf([at(HX, HY - 34, rest), at(HX, HY + 80, rest)])}"/>`
+      : "",
+  );
 
   const floor = eye - L.stem;
   const middle = floor + Math.max(1, discs) * L.disc.h * 0.5;
@@ -152,7 +164,7 @@ function draw(svg: SVGSVGElement, p: SpringFigureProps) {
       arrow(side, [side[0], side[1] + weight * NEWTON], "weight") +
       arrow(upSide, [upSide[0], upSide[1] - pullUp * NEWTON], "spring");
   }
-  q("forces").innerHTML = forces;
+  put(q("forces"), forces);
 
   let over = "";
   if (p.layers.labels)
@@ -163,7 +175,7 @@ function draw(svg: SVGSVGElement, p: SpringFigureProps) {
       const [ax, ay] = at(anchor[0], anchor[1], anchor[2] + lift);
       over += `<path class="iso-line" data-tone="mid" d="M${f1(ax)} ${f1(ay)}h22"/><rect class="ms-letter-box" x="${f1(ax + 22)}" y="${f1(ay - 8)}" width="16" height="16"/><text class="ms-letter" x="${f1(ax + 30)}" y="${f1(ay + 4)}">${letter}</text>`;
     }
-  q("over").innerHTML = over;
+  put(q("over"), over);
 }
 
 export function SpringFigure(props: SpringFigureProps) {

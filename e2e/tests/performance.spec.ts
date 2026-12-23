@@ -319,34 +319,36 @@ test.describe("the benchmark phone, emulated", () => {
   });
 });
 
-test("a simulation that is let go moves at 30 fps or more on the benchmark phone", async ({
-  page,
-}, info) => {
-  // ADR 0068: the spring is drawn again at every frame, with its graph.
-  await openSim(page, "mass-on-a-spring");
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: BENCHMARK_CPU });
-  await page.getByRole("button", { name: "Let go", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Hold it again", exact: true })).toBeVisible();
-  // Counted once the page has settled from opening.
-  await page.waitForTimeout(3000);
-  const fps = await page.evaluate(
-    () =>
-      new Promise<number>((resolve) => {
-        const from = performance.now();
-        let frames = 0;
-        const count = () => {
-          frames++;
-          const gone = performance.now() - from;
-          if (gone < 3000) requestAnimationFrame(count);
-          else resolve((frames * 1000) / gone);
-        };
-        requestAnimationFrame(count);
-      }),
-  );
-  info.annotations.push({ type: "spring", description: `${fps.toFixed(0)} fps` });
-  expect(fps).toBeGreaterThanOrEqual(30);
-});
+for (const [id, go, hold] of [
+  ["mass-on-a-spring", "Let go", "Hold it again"],
+  ["planets-and-orbits", "Let it go", "Take it back"],
+] as const)
+  test(`${id}, let go, moves at 30 fps or more on the benchmark phone`, async ({ page }, info) => {
+    // ADR 0068: the apparatus is drawn again at every frame, with its graph.
+    await openSim(page, id);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: BENCHMARK_CPU });
+    await page.getByRole("button", { name: go, exact: true }).click();
+    await expect(page.getByRole("button", { name: hold, exact: true })).toBeVisible();
+    // Counted once the page has settled from opening.
+    await page.waitForTimeout(3000);
+    const fps = await page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          const from = performance.now();
+          let frames = 0;
+          const count = () => {
+            frames++;
+            const gone = performance.now() - from;
+            if (gone < 3000) requestAnimationFrame(count);
+            else resolve((frames * 1000) / gone);
+          };
+          requestAnimationFrame(count);
+        }),
+    );
+    info.annotations.push({ type: id, description: `${fps.toFixed(0)} fps` });
+    expect(fps).toBeGreaterThanOrEqual(30);
+  });
 
 for (const { name, id } of SIMS) {
   test(`the ${name}'s LCP over slow 4G is within budget`, async ({ page, browserName }, info) => {
