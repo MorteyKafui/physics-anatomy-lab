@@ -14,7 +14,8 @@ export default defineConfig({
   forbidOnly: ci,
   // No retries: a test that passes on its second try has a bug, in the test or the app. Find it.
   retries: 0,
-  reporter: ci ? [["github"], ["html", { open: "never" }]] : "list",
+  // In CI each machine writes its part as a blob; the last job puts them together (ADR 0067).
+  reporter: ci ? [["github"], ["blob"]] : "list",
   use: { trace: "retain-on-failure" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /performance.spec/ },

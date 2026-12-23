@@ -17,3 +17,7 @@ bun run --cwd e2e e2e
   slow 4G): the JavaScript and offline pack sizes, the swing's frame rate, memory, and
   Interaction to Next Paint for Start, Count a pass and Stop, held to 200 ms over the median of
   five rounds.
+
+In CI six machines share the desktop and phone tests and a seventh runs the performance budgets
+alone. The last job puts the parts together and fails if any test is missing (ADR 0067); its summary
+lists the slowest tests.
