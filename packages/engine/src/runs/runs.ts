@@ -41,7 +41,9 @@ export function eventsBeforeStep(events: readonly LabEvent[], from: Step): LabEv
 
 /**
  * The events that start a redo: the kept events as new ones (they get new ids and seqs in the
- * new attempt), the marker, and the move to the step.
+ * new attempt), the marker, and the move to the step. The copy ends now, as the first run ended
+ * when it reached the step, and the time between its events is kept: a key left closed for five
+ * minutes was closed for five minutes in the redo too, and an exam has the time it had left.
  */
 export function redoEvents(
   events: readonly LabEvent[],
@@ -50,8 +52,9 @@ export function redoEvents(
 ): NewEvent[] | undefined {
   const kept = eventsBeforeStep(events, from);
   if (!kept) return undefined;
+  const reached = events[kept.length]?.at ?? 0;
   return [
-    ...kept.map((e) => ({ kind: e.kind, data: e.data })),
+    ...kept.map((e) => ({ kind: e.kind, data: e.data, ago: Math.max(0, reached - e.at) })),
     { kind: "run.start", data: { from, of } },
     ...(from === STEPS[0] ? [] : [{ kind: "step.go-to", data: { step: from } }]),
   ];

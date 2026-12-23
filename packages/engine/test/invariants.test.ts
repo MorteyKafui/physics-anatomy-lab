@@ -35,8 +35,7 @@ import { testOptions } from "./helpers";
 /**
  * The unwritten rules of the event log and what is rebuilt from it (docs/explanation/invariants.md
  * gives each an id). A passing property is evidence, not a proof; the proofs are in
- * validation/pa_validation/invariants.py. `test.failing` marks a rule that is false today: it
- * holds the counterexample, and will complain when the rule becomes true.
+ * validation/pa_validation/invariants.py.
  */
 
 const attempt = (mode: Attempt["mode"] = "guided"): Attempt => ({
@@ -174,15 +173,38 @@ describe("event log", () => {
     expect(await one.events("a")).not.toEqual(await two.events("a"));
   });
 
-  test.failing("L6 a redo keeps the times of the work it copies", () => {
-    // Ohm's law reads how long the key was closed from these times: 5 minutes becomes none.
-    const source = [
-      event({ kind: "key.close", data: {} }, 0, 0),
-      event({ kind: "key.open", data: {} }, 1, 300_000),
-      event({ kind: "step.go-to", data: { step: "tabulate" } }, 2, 301_000),
+  test("L6 a redo keeps the time between the events it copies, and ends now", async () => {
+    // Ohm's law reads how long the key was closed from these times: 5 minutes became none.
+    const step = event({ kind: "step.go-to", data: { step: "tabulate" } }, 99);
+    await fc.assert(
+      fc.asyncProperty(
+        fc.array(fc.integer({ min: 0, max: 600_000 }), { minLength: 1, maxLength: 8 }),
+        async (gaps) => {
+          let at = 0;
+          const first = gaps.map((g, i) => event({ kind: "k", data: { i } }, i, (at += g)));
+          const news = redoEvents([...first, { ...step, at: at + 1000 }], "tabulate", "a")!;
+          const store = createMemoryStore({ device: "d", now: () => 5_000_000_000 });
+          const second = await store.createAttempt({
+            experimentId: "ohms-law",
+            mode: "guided",
+            seed: 1,
+          });
+          const copied = await store.append(second.id, news);
+          first.forEach((e, i) => expect(copied[i]!.at - copied[0]!.at).toBe(e.at - first[0]!.at));
+          expect(copied.at(-1)!.at).toBe(5_000_000_000);
+          expect(copied[first.length - 1]!.at).toBe(5_000_000_000 - 1000);
+          expect(copied.every((e) => !("ago" in e))).toBe(true);
+        },
+      ),
+    );
+  });
+
+  test("L6 a clock set back in the first run never dates its copy after now", () => {
+    const back = [
+      event({ kind: "k", data: {} }, 0, 900_000),
+      event({ kind: "step.go-to", data: { step: "build" } }, 1, 100_000),
     ];
-    const copied = redoEvents(source, "tabulate", "a")!.map((e, i) => event(e, i, 900_000));
-    expect(copied[1]!.at - copied[0]!.at).toBe(300_000);
+    expect(redoEvents(back, "build", "a")![0]!.ago).toBe(0);
   });
 });
 

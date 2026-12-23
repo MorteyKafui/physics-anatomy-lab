@@ -13,7 +13,8 @@ export interface EventStore {
   listAttempts(filter?: { experimentId?: string }): Promise<Attempt[]>;
   /**
    * Record events in this attempt, in order. They get ids, consecutive seqs above the highest
-   * already held, this device's id and the time. Returns them as stored.
+   * already held, this device's id and the time (an event's `ago` before now, if it has one).
+   * Returns them as stored.
    */
   append(attemptId: string, events: readonly NewEvent[]): Promise<LabEvent[]>;
   /** Every event in the attempt, in replay order (compareEvents). */
