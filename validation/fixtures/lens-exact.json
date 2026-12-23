@@ -195,6 +195,83 @@
       "bestFocus": 19.683465706412786
     }
   ],
+  "level": [
+    {
+      "focalLength": 10.0,
+      "height": 0.25,
+      "crossing": 10.07292037512471
+    },
+    {
+      "focalLength": 10.0,
+      "height": 0.5,
+      "crossing": 10.043355331892213
+    },
+    {
+      "focalLength": 10.0,
+      "height": 1.0,
+      "crossing": 9.923570841046205
+    },
+    {
+      "focalLength": 10.0,
+      "height": 1.5,
+      "crossing": 9.718250264812056
+    },
+    {
+      "focalLength": 10.0,
+      "height": 1.9,
+      "crossing": 9.486174875190237
+    },
+    {
+      "focalLength": 15.0,
+      "height": 0.25,
+      "crossing": 15.05423043517111
+    },
+    {
+      "focalLength": 15.0,
+      "height": 0.5,
+      "crossing": 15.034325831270593
+    },
+    {
+      "focalLength": 15.0,
+      "height": 1.0,
+      "crossing": 14.954255139739367
+    },
+    {
+      "focalLength": 15.0,
+      "height": 1.5,
+      "crossing": 14.819162727414934
+    },
+    {
+      "focalLength": 15.0,
+      "height": 1.9,
+      "crossing": 14.66977658183949
+    },
+    {
+      "focalLength": 20.0,
+      "height": 0.25,
+      "crossing": 20.04493313210956
+    },
+    {
+      "focalLength": 20.0,
+      "height": 0.5,
+      "crossing": 20.029951066746538
+    },
+    {
+      "focalLength": 20.0,
+      "height": 1.0,
+      "crossing": 19.969831867531
+    },
+    {
+      "focalLength": 20.0,
+      "height": 1.5,
+      "crossing": 19.868946523989163
+    },
+    {
+      "focalLength": 20.0,
+      "height": 1.9,
+      "crossing": 19.758190931510157
+    }
+  ],
   "blur": [
     {
       "objectDistance": 10.0,

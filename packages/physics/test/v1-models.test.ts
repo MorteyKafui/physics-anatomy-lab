@@ -13,7 +13,9 @@ import {
   imageDistance,
   internalResistanceFromBalance,
   magnification,
+  lightThrough,
   minimumObjectScreenDistance,
+  rayOnScreen,
   ohmsLawReadings,
   parallel,
   potentialGradient,
@@ -169,6 +171,28 @@ describe("the converging lens", () => {
         1e-12,
       );
     }
+  });
+
+  test("each ray lands where the matrices put it, and all from one point meet at the image", () => {
+    for (const r of lens.rays)
+      expect(
+        rayOnScreen(
+          r.objectHeight,
+          r.lensHeight,
+          r.objectDistance,
+          r.focalLength,
+          r.screenDistance,
+        ),
+      ).toBeCloseTo(r.lands, 10);
+    const v = imageDistance(25, 15);
+    for (const h of [-2, -1, 0, 1, 2])
+      expect(rayOnScreen(0.8, h, 25, 15, v)).toBeCloseTo(-0.8 * magnification(25, 15), 12);
+  });
+
+  test("half the width lets a quarter of the light through, and a covered half takes half", () => {
+    expect(lightThrough(4, 4)).toBe(1);
+    expect(lightThrough(2, 4)).toBe(0.25);
+    expect(lightThrough(4, 4, true)).toBe(0.5);
   });
 
   test("an object at 2f gives an equal, inverted image at 2f", () => {

@@ -1,0 +1,135 @@
+/* The lenses, live in the app (live.tsx, inside.tsx, light.tsx). The bench's real colours come from
+   packages/ui materials.css; what is here is the simulation's own: its slide, its stops, its light. */
+.le-stage {
+  position: relative;
+  outline: none;
+  cursor: ew-resize;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.le-stage > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.le-slide,
+.le-stop {
+  fill: #0b0b0d;
+}
+.le-dark {
+  fill: #0d0c0a;
+}
+.le-lit {
+  fill: #ffd98a;
+}
+.le-card {
+  fill: #b9493c;
+}
+/* The light from each place on the lens adds up on the screen. */
+.le-sum {
+  isolation: isolate;
+}
+.le-sum .le-lit {
+  mix-blend-mode: plus-lighter;
+}
+.le-ray {
+  fill: none;
+  stroke: #ffc24d;
+  stroke-width: 0.9;
+}
+.le-ray[data-foot] {
+  stroke: #6fb7ff;
+}
+
+/* ---------- from the side, and straight on (inside.tsx) ---------- */
+.le-in {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.le-in > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.le-in text {
+  font-family: var(--pa-font-sans);
+  font-size: 12px;
+  fill: var(--pa-text-soft);
+}
+.le-in .le-in-title {
+  font-size: 14px;
+  font-weight: 500;
+  fill: var(--pa-text);
+}
+.le-over {
+  paint-order: stroke;
+  stroke: var(--sim-bg, #111113);
+  stroke-width: 4px;
+}
+.le-edge {
+  fill: none;
+  stroke: var(--pa-text-soft);
+  stroke-width: 0.06;
+}
+.le-axis {
+  stroke: var(--pa-line);
+}
+.le-focus {
+  fill: var(--pa-text-soft);
+}
+.le-in .le-ray {
+  stroke-width: 1.4;
+}
+.le-in .le-ray path:not(.le-back) {
+  stroke-dasharray: 11 3;
+  animation: le-go var(--le-round) linear infinite;
+}
+.le-in[data-paused] .le-ray path {
+  animation-play-state: paused;
+}
+.le-in[data-still] .le-ray path {
+  animation: none;
+  stroke-dasharray: none;
+}
+.le-in .le-ray .le-back {
+  stroke-dasharray: 2 4;
+  opacity: 0.6;
+}
+@keyframes le-go {
+  from {
+    stroke-dashoffset: 14;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.le-glass {
+  fill: rgb(150 205 235 / 0.35);
+  stroke: #a9d6ec;
+}
+.le-block {
+  fill: none;
+  stroke: #8b8d93;
+  stroke-width: 4;
+}
+.le-block[data-card] {
+  stroke: #d65a4b;
+}
+.le-thing,
+.le-image {
+  fill: none;
+  stroke: var(--pa-text);
+  stroke-width: 2.2;
+}
+.le-image[data-unreal] {
+  stroke-dasharray: 3 3;
+}
+.le-screen {
+  stroke: var(--pa-text);
+  stroke-width: 3;
+}

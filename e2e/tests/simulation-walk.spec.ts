@@ -42,6 +42,15 @@ const SIMS = [
     key: "Breaks past",
   },
   {
+    id: "lenses",
+    slider: /How wide the lens is open/,
+    start: "holds",
+    to: "3.9",
+    then: "breaks",
+    fresh: "The faces of the lens are round",
+    key: "Breaks past",
+  },
+  {
     id: "mass-on-a-spring",
     slider: /How heavy the spring is/,
     start: "holds",

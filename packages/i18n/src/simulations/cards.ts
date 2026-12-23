@@ -10,6 +10,7 @@ export const names = {
   "sim.name.mass-on-a-spring": "Mass on a spring",
   "sim.name.projectile-launcher": "Projectile launcher",
   "sim.name.planets-and-orbits": "Planets and orbits",
+  "sim.name.lenses": "Lenses",
 } as const;
 
 export const cards = {
@@ -54,4 +55,9 @@ export const cards = {
     "Set a planet moving and see if it circles its star, swings out and back, or leaves for good.",
   "page.card.planets-and-orbits.figure":
     "A yellow star with a blue and green planet on a stretched path round it, the path shaded in slices that each took the planet the same time to sweep",
+
+  "page.card.lenses.text":
+    "Slide a screen until a lit letter snaps into focus. Then cover half the lens, and see how much of the picture is left.",
+  "page.card.lenses.figure":
+    "The Anatomy figure of a lens on an optical bench: a lamp with a lit letter F, a round glass lens in its holder with rays passing through it, and a white screen showing the letter upside down",
 } as const;

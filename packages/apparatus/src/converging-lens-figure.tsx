@@ -1,4 +1,4 @@
-import { memo, useId } from "react";
+import { memo, useId, type ReactNode } from "react";
 
 import { LENS_ART, type LensArtItem, type LensArtPart } from "./converging-lens-art";
 
@@ -43,6 +43,17 @@ const translate = (o: Pt) =>
   Math.abs(o.x) > 0.005 || Math.abs(o.y) > 0.005
     ? `translate(${o.x.toFixed(2)} ${o.y.toFixed(2)})`
     : undefined;
+
+/** A plane across the bench through a point of the drawing at rest: metres to the right and down. */
+const plane = ([x, y]: readonly [number, number]) => {
+  const { across, up: rise } = ART.screenFace;
+  return `matrix(${across[0]} ${across[1]} ${-rise[0]} ${-rise[1]} ${x} ${y})`;
+};
+/** A point in the drawing on the axis's upright plane: m along the scale, and m above the axis. */
+export function axisPoint(m: number, height: number): Pt {
+  const o = along("lens", m);
+  return plus({ x: ART.lensCentre[0], y: ART.lensCentre[1] }, plus(o, up(height)));
+}
 
 /** A holder's centre mark (the index tongue's point) with the holder at `m` metres. */
 export function markAt(holder: LensHolder, m: number): Pt {
@@ -102,6 +113,13 @@ export interface LensFigureProps {
   tips?: Partial<Record<"pin-object" | "pin-search", number>>;
   /** The image on the screen, or none. */
   image?: ScreenImageProps | undefined;
+  /**
+   * What the lenses simulation draws in the bench's own planes, across to the right and down, in
+   * metres: another slide in place of the gauze, a card on the lens, and the light on the screen.
+   */
+  draw?: { slide?: ReactNode; lens?: ReactNode; screen?: ReactNode };
+  /** Drawn just behind a holder, in the drawing's units: light on its way past it. */
+  behind?: Partial<Record<LensHolder, ReactNode>>;
   /** A part to light, as the part cards and the coach do. */
   highlight?: LensPart | undefined;
   /** Holders whose centre mark the coach points at: ringed in the accent. */
@@ -111,7 +129,7 @@ export interface LensFigureProps {
   /** Where the coach shows a holder should go (Show me): a ring at that place on the scale. */
   target?: { holder: LensHolder; at: number } | undefined;
   /** Letters keying the parts (the Labels switch, labelled exports). */
-  letters?: Partial<Record<LensPart, string>>;
+  letters?: Partial<Record<LensPart, string>> | undefined;
   /** Taken apart: 0 assembled, 1 fully apart (each holder lifts off the bed). */
   apart?: number;
   viewBox?: string;
@@ -218,6 +236,8 @@ export function LensFigure({
   gauze = 0,
   tips = {},
   image,
+  draw = {},
+  behind = {},
   highlight,
   marks = [],
   wrong = [],
@@ -268,7 +288,7 @@ export function LensFigure({
       <Still highlight={highlight} />
       {holders.map((h) => {
         const o = offsetOf(h);
-        return (
+        const holder = (
           <g
             key={h}
             data-part={h}
@@ -279,11 +299,18 @@ export function LensFigure({
           >
             {ITEMS.filter((i) => holderOf(i) === h).map((item, i) => (
               <g key={i}>
-                <g
-                  data-slot={item.slot}
-                  transform={translate(extra(item))}
-                  dangerouslySetInnerHTML={{ __html: item.svg }}
-                />
+                {item.slot === "gauze" && draw.slide ? (
+                  <g transform={plane(ART.gauze)}>{draw.slide}</g>
+                ) : (
+                  <g
+                    data-slot={item.slot}
+                    transform={translate(extra(item))}
+                    dangerouslySetInnerHTML={{ __html: item.svg }}
+                  />
+                )}
+                {item.tag === "card" && draw.screen && (
+                  <g transform={plane(ART.screenFace.centre)}>{draw.screen}</g>
+                )}
                 {item.tag === "card" && image && apart <= 0 && (
                   <CardImage
                     id={id}
@@ -293,8 +320,10 @@ export function LensFigure({
                 )}
               </g>
             ))}
+            {h === "lens" && draw.lens && <g transform={plane(ART.lensCentre)}>{draw.lens}</g>}
           </g>
         );
+        return behind[h] ? [<g key={`behind-${h}`}>{behind[h]}</g>, holder] : holder;
       })}
       {OVER.map((item, i) => (
         <g

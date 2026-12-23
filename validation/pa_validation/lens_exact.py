@@ -87,6 +87,19 @@ def axis_crossing(lens: Lens, u: float, h: float) -> float:
     return float(p[2] - p[1] * d[2] / d[1])
 
 
+def level_focus(lens: Lens, h: float) -> float:
+    """Where a ray level with the axis at height h crosses it behind the lens: traced from the
+    front surface with a direction exactly along the axis, so no far-off source is needed."""
+    r, t, n = lens.radius, lens.thickness, lens.index
+    c1 = np.array([0.0, 0.0, -t / 2 + r])
+    c2 = np.array([0.0, 0.0, t / 2 - r])
+    p1 = np.array([0.0, h, c1[2] - np.sqrt(r * r - h * h)])
+    d1 = _refract(np.array([0.0, 0.0, 1.0]), (p1 - c1) / r, 1.0, n)
+    p2 = _hit_sphere(p1, d1, c2, r, far=True)
+    d2 = _refract(d1, -(p2 - c2) / r, n, 1.0)
+    return float(p2[2] - p2[1] * d2[2] / d2[1])
+
+
 def paraxial_image(lens: Lens, u: float) -> float:
     """The thick lens's paraxial image by the limit of real rays: crossings at small heights,
     extrapolated to h = 0 (the crossing is even in h, so a fit in h² removes the h² term)."""

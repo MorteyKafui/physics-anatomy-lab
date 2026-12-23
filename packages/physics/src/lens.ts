@@ -105,6 +105,29 @@ export function sharpRange(
   return { from: v * Math.max(0, 1 - c / D), to: v * (1 + c / D) };
 }
 
+/**
+ * Where one ray lands on a screen at s: it leaves the object at height y (positive up), crosses a
+ * thin lens at height h, and arrives at y′ = h (1 − s ⁄ v) − (s ⁄ u) y, here without v so that an
+ * object at the focal point needs no exception. Every ray from one point lands together at s = v.
+ */
+export function rayOnScreen(
+  objectHeight: number,
+  lensHeight: number,
+  objectDistance: number,
+  focalLength: number,
+  screenDistance: number,
+): number {
+  const u = positive(objectDistance, "objectDistance");
+  const f = positive(focalLength, "focalLength");
+  return lensHeight + screenDistance * ((lensHeight - objectHeight) / u - lensHeight / f);
+}
+
+/** The share of a lens's light that gets through a round opening on its axis, or half of one. */
+export function lightThrough(opening: number, lens: number, half = false): number {
+  const share = Math.min(1, positive(opening, "opening") / positive(lens, "lens")) ** 2;
+  return half ? share / 2 : share;
+}
+
 // --- The exact lens: rays traced through two spherical surfaces --------------------------------
 
 /**
@@ -208,6 +231,17 @@ export function traceAxialRay(
   const d2 = refract(d1, m2, n, 1);
   if (!d2 || d2.y === 0) return undefined;
   return { crossing: hit2.z - (hit2.y * d2.z) / d2.y, point: hit2, direction: d2 };
+}
+
+/**
+ * Where light from far away, level with the axis at height h, crosses the axis behind the lens's
+ * centre: the focal point for rays near the middle, and nearer the lens for those near its rim.
+ */
+export function focusOfLevelRay(lens: SphericalLens, height: number): number {
+  // From a point so far off that its light arrives level to a part in a million million.
+  const ray = traceAxialRay(lens, 1e12, height);
+  if (!ray) throw new RangeError("the ray does not get through the lens");
+  return ray.crossing;
 }
 
 /**
