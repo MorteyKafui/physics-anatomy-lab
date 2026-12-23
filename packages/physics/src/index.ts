@@ -70,3 +70,13 @@ export * from "./projectile";
 export * from "./orbit";
 export { filamentResistance, lampAt, lampReadings, ROOM, visibleLight } from "./lamp";
 export type { Filament, Lamp, LampCircuit, LampReadings } from "./lamp";
+export {
+  averageSpeed,
+  AVOGADRO,
+  gasAmount,
+  gasPressure,
+  speedShare,
+  squeeze,
+  vanDerWaalsPressure,
+} from "./gas";
+export type { Squeeze } from "./gas";
