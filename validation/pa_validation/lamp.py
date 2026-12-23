@@ -13,7 +13,8 @@ from scipy.optimize import brentq
 
 ROOM = 293.0
 
-# Resistivity of tungsten, micro-ohm cm (H. A. Jones and I. Langmuir, General Electric Review, 1927).
+# Resistivity of tungsten, micro-ohm cm: hypertextbook.com/facts/2004/DeannaStewart.shtml, table 1.
+# Measured again at 2000 K and above, within about 1%: J. Res. NBS 75A, 283 (PMC6715981).
 TUNGSTEN = {300: 5.65, 600: 13.23, 1000: 24.93, 1400: 37.19, 1800: 50.05, 2200: 63.48, 2600: 77.49}
 
 

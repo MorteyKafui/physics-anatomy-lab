@@ -2,8 +2,8 @@
  * A filament lamp, and lamps joined in series or in parallel to a battery.
  *
  * The filament is a tungsten wire in a vacuum. Its resistance rises with its temperature as T^1.2,
- * which fits the measured resistivity of tungsten (Jones and Langmuir, 1927) within 5% from 300 K to
- * 3000 K. It settles where the electrical power equals what it radiates, by the Stefan–Boltzmann law
+ * which fits the published resistivity of tungsten within 5% from 300 K to 2600 K (the table and its
+ * source are in validation/pa_validation/lamp.py). It settles where the electrical power equals what it radiates, by the Stefan–Boltzmann law
  * less what the room sends back:
  *
  *   V² ⁄ R(T) = P₀ (T⁴ − Tᵣ⁴) ⁄ (T₀⁴ − Tᵣ⁴),   R(T) = R₀ (T ⁄ T₀)^1.2
