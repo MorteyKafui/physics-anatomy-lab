@@ -52,7 +52,7 @@ from pa_validation.pendulum import period_exact
 from pa_validation.resonance_tube import air_at, air_waves, resonance_lengths, speed_of_sound
 from pa_validation.resonance_tube import loudness as tube_loudness
 from pa_validation.review import reading_error_percent, right_way
-from pa_validation.sigfigs import format_sig_figs, parse_figure
+from pa_validation.sigfigs import format_sig_figs, parse_figure, round_sig_figs
 from pa_validation.uncertainty import intercept_sum, quoted, worst_case, worst_lines
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
@@ -131,10 +131,15 @@ def build_fit() -> dict[str, object]:
     return {"model": "least squares, SciPy linregress and NumPy lstsq", "cases": cases}
 
 
+# An uncertainty as it is quoted, with the ones whose rounding changes the figure they start with.
+QUOTED_UNCERTAINTIES = (
+    0.082, 0.0138, 1.6, 0.25, 0.0049, 12.0, 0.196, 1.95, 0.0199, 0.96, 0.0097, 23.0, 96.0, 104.0,
+)  # fmt: skip
+
 SIGFIG_INPUTS = [
     "123", "1002", "2.50", "0.0045", "45.30", "0.500", "3.0e8", "1200", "10", "0", "0.00",
     "100.", "5.", ".5", "-0.0045", "1,200", "54.30", "54", "7.000", "0.010", "1.0E-3",
-    "300.0", "6.02e23", "2500.", "0.1", "90",
+    "300.0", "6.02e23", "2500.", "0.1", "90", "390", "980", "4180", "0100",
 ]  # fmt: skip
 
 # (value, figures), kept to magnitudes where both apps write plain decimals and away from exact
@@ -145,10 +150,15 @@ FORMAT_CASES = [
 ]  # fmt: skip
 
 
+# Exact ties, each side of zero: a half goes away from it.
+ROUND_CASES = [(4150.0, 2), (-4150.0, 2), (12.5, 2), (-12.5, 2), (-0.625, 2), (-2.4, 1)]
+
+
 def build_sigfigs() -> dict[str, object]:
     return {
         "model": "significant figures, Python decimal and format(…, '#.ng')",
         "parse": [{"raw": raw, **parse_figure(raw)} for raw in SIGFIG_INPUTS],
+        "round": [{"value": v, "n": n, "rounded": round_sig_figs(v, n)} for v, n in ROUND_CASES],
         "format": [{"value": v, "n": n, "text": format_sig_figs(v, n)} for v, n in FORMAT_CASES],
     }
 
@@ -703,7 +713,7 @@ def build_uncertainty() -> dict[str, object]:
                 **worst_case(py, values, us),
             }
         )
-    quotes = [{"u": u, **quoted(u)} for u in (0.082, 0.0138, 1.6, 0.25, 0.0049, 12.0)]
+    quotes = [{"u": u, **quoted(u)} for u in QUOTED_UNCERTAINTIES]
     lines = [
         {"name": name, "x": x, "y": y, "dx": dx, "dy": dy, **worst_lines(x, y, dx, dy)}
         for name, x, y, dx, dy in [

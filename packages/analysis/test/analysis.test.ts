@@ -15,6 +15,7 @@ import {
   suspectedUnitSlip,
   toSI,
   toSigFigs,
+  canHaveFigures,
   UNITS,
   type QuantityKind,
 } from "../src";
@@ -145,6 +146,19 @@ describe("significant figures agree with Python's decimal (validation/fixtures/s
         decimals: c.decimals,
         ambiguousTrailingZeros: c.ambiguousTrailingZeros,
       });
+    });
+  }
+
+  for (const c of sigfigFixtures.parse) {
+    test(`"${c.raw}" can be ${c.sigFigs} to ${c.mostFigures} figures, and no others`, () => {
+      for (let n = 1; n <= 9; n++)
+        expect(canHaveFigures(c.raw, n)).toBe(c.sigFigs <= n && n <= c.mostFigures);
+    });
+  }
+
+  for (const c of sigfigFixtures.round) {
+    test(`${c.value} to ${c.n} figures is ${c.rounded}`, () => {
+      expect(toSigFigs(c.value, c.n)).toBe(c.rounded);
     });
   }
 

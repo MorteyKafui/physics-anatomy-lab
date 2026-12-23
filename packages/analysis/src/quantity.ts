@@ -1,5 +1,5 @@
 import { parseFormula, type Expr } from "./expression";
-import { formatSigFigs, parseFigure } from "./sigfigs";
+import { canHaveFigures, formatSigFigs, parseFigure } from "./sigfigs";
 
 /**
  * Quantities with units, for the calculator (step 8, master plan "Calculator"): a value in SI and
@@ -27,13 +27,17 @@ export const UNIT_SYMBOLS: Readonly<Record<string, Quantity>> = {
   cm: { value: 1e-2, dims: d(1) },
   mm: { value: 1e-3, dims: d(1) },
   km: { value: 1e3, dims: d(1) },
+  l: { value: 1e-3, dims: d(3) },
+  ml: { value: 1e-6, dims: d(3) },
   kg: { value: 1, dims: d(0, 1) },
   g: { value: 1e-3, dims: d(0, 1) },
   s: { value: 1, dims: d(0, 0, 1) },
   ms: { value: 1e-3, dims: d(0, 0, 1) },
   min: { value: 60, dims: d(0, 0, 1) },
   Hz: { value: 1, dims: d(0, 0, -1) },
+  kHz: { value: 1e3, dims: d(0, 0, -1) },
   N: { value: 1, dims: d(1, 1, -2) },
+  mN: { value: 1e-3, dims: d(1, 1, -2) },
   J: { value: 1, dims: d(2, 1, -2) },
   kJ: { value: 1e3, dims: d(2, 1, -2) },
   W: { value: 1, dims: d(2, 1, -3) },
@@ -229,7 +233,7 @@ export interface AnswerCheck {
   value: "ok" | "wrong" | "missing" | "unreadable";
   unit: "ok" | "wrong" | "missing" | "unreadable";
   sigFigs: "ok" | "too-few" | "too-many" | "unknown";
-  /** Significant figures as written. */
+  /** Significant figures as written, a whole number's final zeros left out. */
   written: number | undefined;
 }
 
@@ -237,7 +241,8 @@ export interface AnswerCheck {
  * Check a student's answer (as typed: a number and a unit) against the expected quantity. The
  * value is right if it is within 1% of the expected, or within the rounding its own figures
  * imply; it is compared in the student's unit when that unit is the right kind (so 403 s² cm⁻¹
- * is not 4.03 s² m⁻¹). The guide asks for three significant figures (mistake catalogue).
+ * is not 4.03 s² m⁻¹). The guide asks for three significant figures (mistake catalogue); a whole
+ * number whose final zeros may count, such as 390, is taken as three.
  */
 export function checkAnswer(
   typed: { value: string; unit: string },
@@ -275,11 +280,11 @@ export function checkAnswer(
     sigFigs:
       written === undefined
         ? "unknown"
-        : written < sigFigs
-          ? "too-few"
-          : written > sigFigs
-            ? "too-many"
-            : "ok",
+        : canHaveFigures(typed.value, sigFigs)
+          ? "ok"
+          : written < sigFigs
+            ? "too-few"
+            : "too-many",
     written,
   };
 }

@@ -238,9 +238,9 @@ describe("the hot solid's bench", () => {
       { maxLength: 8 },
     );
 
-  test("P9 with more than a splash of water, it always has a temperature between room and boiling", async () => {
+  test("P9 it always has a temperature between room and boiling", async () => {
     await fc.assert(
-      fc.property(put(4), fc.double({ min: 0, max: 3600, noNaN: true }), (l, t) => {
+      fc.property(put(0), fc.double({ min: 0, max: 3600, noNaN: true }), (l, t) => {
         const b = bench(l);
         const now = solidThermometer(b, t);
         // To rounding: the moment the solid goes in, 28 can come out as 27.999999999999996.
@@ -251,12 +251,12 @@ describe("the hot solid's bench", () => {
     );
   });
 
-  test.failing("P10 whatever water the bench accepts, it has a temperature", () => {
-    // 2 g of water less the 3 g splashed out is −1 g. The lab only ever fills with 50 g.
-    const b = bench([
-      { kind: "calorimeter.fill", data: { to: 2 } },
-      { kind: "solid.transfer", data: { after: 0, shaken: true, gently: false } },
-    ]);
-    expect(solidThermometer(b, 60)).toBeGreaterThan(20);
+  test("P10 whatever water the bench accepts, it has a temperature", async () => {
+    // 2 g of water less the 3 g splashed out is −1 g, which the heat model refused.
+    await fc.assert(
+      fc.property(put(-1), fc.double({ min: 0, max: 3600, noNaN: true }), (l, t) =>
+        Number.isFinite(solidThermometer(bench(l), t)),
+      ),
+    );
   });
 });

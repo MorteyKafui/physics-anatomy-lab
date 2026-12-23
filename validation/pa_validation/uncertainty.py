@@ -26,13 +26,23 @@ def worst_case(
 
 
 def quoted(u: float) -> dict[str, float]:
-    """One significant figure, or two if it starts with a 1."""
-    exponent = int(np.floor(np.log10(u)))
-    figures = 2 if str(Decimal(repr(u)).scaleb(-exponent))[0] == "1" else 1
-    # Halves round up, as schools round them: 0.25 to one figure is 0.3.
-    step = Decimal(1).scaleb(exponent - figures + 1)
-    rounded = float(Decimal(repr(u)).quantize(step, rounding=ROUND_HALF_UP))
-    return {"value": rounded, "figures": figures, "decimals": max(0, figures - 1 - exponent)}
+    """One significant figure, or two if what is written then starts with a 1."""
+    number = Decimal(repr(u))
+
+    def to(figures: int) -> Decimal:
+        # Halves round up, as schools round them: 0.25 to one figure is 0.3.
+        step = Decimal(1).scaleb(number.adjusted() - figures + 1)
+        return number.quantize(step, rounding=ROUND_HALF_UP)
+
+    # Two figures are kept only where they still start with a 1: 0.196 to two is 0.20, so it is 0.2.
+    two = to(2)
+    written = (
+        two if two.as_tuple().digits[0] == 1 and two.adjusted() == number.adjusted() else to(1)
+    )
+    # The rounding can carry: 0.96 to one figure is 1.0, where the 1 brings its second figure.
+    figures = 2 if written.as_tuple().digits[0] == 1 else 1
+    decimals = max(0, -int(written.as_tuple().exponent))
+    return {"value": float(written), "figures": figures, "decimals": decimals}
 
 
 def worst_lines(

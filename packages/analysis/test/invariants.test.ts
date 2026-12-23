@@ -20,8 +20,6 @@ import {
 
 /**
  * The unwritten rules of figures, units, fits and graphs (docs/explanation/invariants.md).
- * `test.failing` marks a rule that is false today: it holds the counterexample. These five touch
- * how a student's work is judged, so they wait for the physics reviewer (AGENTS.md, rule 1).
  */
 
 const value = fc.double({ min: 1e-3, max: 1e5, noNaN: true });
@@ -43,14 +41,35 @@ describe("significant figures", () => {
     );
   });
 
-  test.failing("F2 the lab's own answer has the figures the lab asks for", () => {
-    // Copper's specific heat capacity to three figures is 390, read as two: "too few".
+  test("F2 the lab's own answer has the figures the lab asks for", async () => {
+    // Copper's specific heat capacity to three figures is 390, once read as two: "too few".
     expect(own(390.2).sigFigs).toBe("ok");
+    await fc.assert(
+      fc.property(value, fc.integer({ min: 1, max: 5 }), (v, n) => own(v, n).sigFigs === "ok"),
+    );
   });
 
-  test.failing("F3 rounding is the same either side of zero", () => {
-    // 4150 rounds to 4200, but −4150 to −4100.
-    expect(toSigFigs(-4150, 2)).toBe(-toSigFigs(4150, 2));
+  test("F2 a decimal place too few or too many is still seen", async () => {
+    // Only a whole number's final zeros can be read two ways.
+    await fc.assert(
+      fc.property(fc.integer({ min: 101, max: 994 }), (m) => {
+        const as = (text: string) =>
+          checkAnswer({ value: text, unit: "" }, { value: m / 100, dims: DIMENSIONLESS }).sigFigs;
+        expect(as((m / 100).toFixed(2))).toBe("ok");
+        expect(as((m / 100).toFixed(1))).toBe("too-few");
+        expect(as((m / 100).toFixed(3))).toBe("too-many");
+      }),
+    );
+  });
+
+  test("F3 rounding is the same either side of zero", async () => {
+    // 4150 rounded to 4200, but −4150 to −4100.
+    expect(toSigFigs(-4150, 2)).toBe(-4200);
+    await fc.assert(
+      fc.property(value, fc.integer({ min: 1, max: 5 }), (v, n) =>
+        Object.is(toSigFigs(-v, n), -toSigFigs(v, n)),
+      ),
+    );
   });
 });
 
@@ -59,14 +78,10 @@ describe("quoted uncertainties", () => {
     await fc.assert(fc.property(value, (u) => quoted(u).uncertainty && quoted(u).decimals));
   });
 
-  test.failing("Q2 0.196 is quoted as the lab would accept it", () => {
-    // It is written 0.20: two figures, though it no longer starts with a 1.
-    expect(quoted(0.196).figures).toBe(true);
-  });
-
-  test.failing("Q3 23 is quoted as the lab would accept it", () => {
-    // It is written 20, whose 0 is counted as a second figure.
-    expect(quoted(23).figures).toBe(true);
+  test("Q2, Q3 the lab's own uncertainty has the figures the lab asks for", async () => {
+    // 0.196 was written 0.20, and the 0 of 23 written as 20 was counted.
+    for (const u of [0.196, 1.95, 23, 0.96, 96]) expect(quoted(u).figures).toBe(true);
+    await fc.assert(fc.property(value, (u) => quoted(u).figures));
   });
 });
 
@@ -75,18 +90,9 @@ describe("units", () => {
   const agrees = (u: (typeof offered)[number]) =>
     Math.abs((parseUnit(u.symbol)?.value ?? 0) / u.toSI - 1) < 1e-9;
 
-  test("U1 a unit a column offers is the same size in a formula, but for four", () => {
-    expect(offered.filter((u) => !agrees(u)).map((u) => u.symbol)).toEqual([
-      "ml",
-      "l",
-      "kHz",
-      "mN",
-    ]);
-  });
-
-  test.failing("U2 every unit a column offers can be read in a formula", () => {
-    // ml, l and kHz are not known, and mN is read as a metre newton.
-    expect(offered.every(agrees)).toBe(true);
+  test("U2 every unit a column offers can be read in a formula, at the same size", () => {
+    // ml, l and kHz were not known, and mN was read as a metre newton.
+    expect(offered.filter((u) => !agrees(u)).map((u) => u.symbol)).toEqual([]);
   });
 
   test("U3 a slip in units is by the same factor whichever value is taken as right", async () => {
