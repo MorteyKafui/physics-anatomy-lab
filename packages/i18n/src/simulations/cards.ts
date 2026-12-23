@@ -6,6 +6,7 @@ export const names = {
   "sim.name.vibrating-string": "Vibrating string",
   "sim.name.resonance-tube": "Resonance tube",
   "sim.name.helmholtz-resonator": "Singing flask",
+  "sim.name.laser-and-slits": "Laser and slits",
 } as const;
 
 export const cards = {
@@ -30,4 +31,9 @@ export const cards = {
     "Blow across a bottle and it hums. Add water and the note climbs. See the plug of air bouncing on the spring of air below it.",
   "page.card.helmholtz-resonator.figure":
     "The Anatomy figure of a Helmholtz resonator: a round-bottom flask with water on a cork ring, held at the neck by a clamp, a loudspeaker above the mouth, a sound-level meter, a signal generator and a measuring cylinder",
+
+  "page.card.laser-and-slits.text":
+    "Shine a laser through two slits and dark stripes appear. Move a light meter across them, and see the waves that cancel.",
+  "page.card.laser-and-slits.figure":
+    "The Anatomy figure of a laser and slits: a finned laser on an optical bench with a metre scale, a black slide with slits in a frame, a white screen showing red stripes, and a light meter with its probe on the screen's top rail",
 } as const;

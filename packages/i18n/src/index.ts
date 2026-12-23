@@ -43,7 +43,8 @@ type IntroductionWords =
 type SimulationWords =
   | typeof import("./simulations/vibrating-string").words
   | typeof import("./simulations/resonance-tube").words
-  | typeof import("./simulations/helmholtz-resonator").words;
+  | typeof import("./simulations/helmholtz-resonator").words
+  | typeof import("./simulations/laser-and-slits").words;
 /** Every key of a union of word lists. */
 type KeysOf<T> = T extends unknown ? keyof T : never;
 

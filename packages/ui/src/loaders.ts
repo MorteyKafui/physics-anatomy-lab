@@ -5,6 +5,7 @@ export const LOADERS: readonly string[] = [
   "converging-lens",
   "converging-lens-pins",
   "helmholtz-resonator",
+  "laser-and-slits",
   "method-of-mixtures",
   "method-of-mixtures-solid",
   "ohms-law",

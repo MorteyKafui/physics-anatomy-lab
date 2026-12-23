@@ -168,6 +168,11 @@ export interface Simulation<S> {
   readonly timeNote: string;
   /** How fast time runs when it opens: 1, 1/100 or 1/1000. */
   readonly rate: number;
+  /**
+   * For what is too fast for any of those, such as light: how much slower it is always drawn, in
+   * words. It stands in place of the three speeds; Pause stays.
+   */
+  readonly slowed?: string;
   /** How to work the apparatus by hand, over the stage. */
   readonly hint: string;
   /** The set-up in a few words, over the graph. */

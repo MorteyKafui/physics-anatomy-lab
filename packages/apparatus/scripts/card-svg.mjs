@@ -2,7 +2,7 @@
 // motion so its live layer draws its still frame, saved as one standalone SVG with the styles it
 // uses. Run from the repository root after the figures are built with --light:
 //   bun packages/apparatus/scripts/card-svg.mjs [--only=vibrating-string]
-// Writes apps/web/public/simulations/<id>.svg. The numbers in the drawing are the model's, as on
+// Writes apps/web/public/simulations/<id>.svg and <id>.webp. The numbers in the drawing are the model's, as on
 // the figure's own page. Figures whose parts carry real materials (data-material, the sonometer)
 // are captured in real colour (packages/ui materials.css), as the site draws them. The sonometer's
 // still for the landing page (<id>.png, turned into .webp) is captured from its dark page.
@@ -64,7 +64,7 @@ for (const { id, page: file } of FIGURES.filter(wanted)) {
       for (const rule of sheet.cssRules) {
         // The tokens are set on .iso; here the drawing itself carries that class.
         const text = rule.cssText.replace(/body\.iso|\.iso\[data-theme="light"\]/g, ".iso");
-        if (/\.(iso|sn-|rt-|hz-)|--anatomy/.test(text) && !/^@font-face|^body|^html/.test(text))
+        if (/\.(iso|sn-|rt-|hz-|ls-)|--anatomy/.test(text) && !/^@font-face|^body|^html/.test(text))
           rules.push(text);
       }
     const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
@@ -74,6 +74,21 @@ for (const { id, page: file } of FIGURES.filter(wanted)) {
   });
   writeFileSync(join(OUT, `${id}.svg`), `${svg}\n`);
   console.log("wrote", `${id}.svg`, `${(svg.length / 1024).toFixed(0)} KB`);
+  // The same picture as a small WebP. The sonometer's is its landing still instead (STILLS).
+  if (!STILLS.some((s) => s.id === id)) {
+    const webp = await page.evaluate(async (text) => {
+      const image = new Image();
+      image.src = URL.createObjectURL(new Blob([text], { type: "image/svg+xml" }));
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = 1448;
+      canvas.height = Math.round((1448 * image.height) / image.width);
+      canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/webp", 0.8).split(",")[1];
+    }, svg);
+    writeFileSync(join(OUT, `${id}.webp`), Buffer.from(webp, "base64"));
+    console.log("wrote", `${id}.webp`);
+  }
   await page.close();
 }
 for (const { id, page: file, width } of STILLS.filter(wanted)) {
