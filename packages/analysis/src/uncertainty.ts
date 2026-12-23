@@ -1,5 +1,6 @@
 import { evaluate, type Expr } from "./expression";
 import { fitLine, type Point } from "./fit";
+import { canHaveFigures } from "./sigfigs";
 
 /**
  * The advanced uncertainty layer (docs/content/uncertainty-brief.md, decisions 2, 3, 5 and 6), as
@@ -103,16 +104,25 @@ export function worstCase(
 
 /**
  * An uncertainty rounded as it is quoted (decision 6): to one significant figure, or two if it
- * starts with a 1, and the decimal place the value is then given to.
+ * starts with a 1, and the decimal place the value is then given to. It is the rounded figure that
+ * counts: 0.196 rounds to 0.2, which no longer starts with a 1, and 0.96 to 1.0, which now does.
  */
 export function quotedUncertainty(u: number): { value: number; figures: 1 | 2; decimals: number } {
   if (!(u > 0)) return { value: 0, figures: 1, decimals: 0 };
   const exponent = Math.floor(Math.log10(u));
   const lead = Math.floor(u / 10 ** exponent + 1e-9);
-  const figures: 1 | 2 = lead === 1 ? 2 : 1;
-  const decimals = Math.max(0, figures - 1 - exponent);
-  const scale = 10 ** (exponent - figures + 1);
-  return { value: Math.round(u / scale) * scale, figures, decimals };
+  const to = (n: number) => Math.round(u / 10 ** (exponent - n + 1));
+  const oneFigure = to(1) * 10 ** exponent;
+  if (lead === 1 && to(2) < 20)
+    return {
+      value: to(2) * 10 ** (exponent - 1),
+      figures: 2,
+      decimals: Math.max(0, 1 - exponent),
+    };
+  // 0.96 is 1 to one figure: written 1.0, with the two figures a number starting with 1 has.
+  return to(1) === 10
+    ? { value: oneFigure, figures: 2, decimals: Math.max(0, -exponent) }
+    : { value: oneFigure, figures: 1, decimals: Math.max(0, -exponent) };
 }
 
 /** A point with its error bars: ± dx across, ± dy up and down. */
@@ -170,7 +180,6 @@ const decimalsOf = (raw: string) => {
   const m = /\.(\d*)/.exec(raw.trim());
   return m ? m[1]!.length : 0;
 };
-const significantOf = (raw: string) => raw.replace(/^[^1-9]*/, "").replace(/\./, "").length;
 
 export function checkQuote(
   typed: { value: string; uncertainty: string },
@@ -183,7 +192,7 @@ export function checkQuote(
   const lead = typed.uncertainty.replace(/^[^1-9]*/, "")[0];
   const out: QuoteCheck = {
     uncertainty: ok && worked > 0 && u <= 2 * worked && u >= worked / 2,
-    figures: ok && significantOf(typed.uncertainty) === (lead === "1" ? 2 : 1),
+    figures: ok && canHaveFigures(typed.uncertainty, lead === "1" ? 2 : 1),
     decimals: ok && decimalsOf(typed.value) === decimalsOf(typed.uncertainty),
   };
   if (accepted !== undefined && ok && Number.isFinite(value)) {

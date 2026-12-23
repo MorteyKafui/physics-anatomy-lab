@@ -224,7 +224,8 @@ export function decideSolid(b: SolidBench, command: SolidCommand): SolidDecision
   switch (command.type) {
     case "fill":
       if (inside) return { ok: false, reason: "already-in" };
-      if (!Number.isFinite(command.to) || !(command.to > 0) || command.to > 150)
+      // Dropping the solid in splashes some water out, and some must be left to heat.
+      if (!Number.isFinite(command.to) || command.to <= hotSolid.splash || command.to > 150)
         return { ok: false, reason: "not-a-number" };
       return { ok: true, events: [{ kind: "calorimeter.fill", data: { to: command.to } }] };
     case "weigh":

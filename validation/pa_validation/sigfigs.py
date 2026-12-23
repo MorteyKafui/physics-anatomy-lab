@@ -2,10 +2,11 @@
 
 The rules are the practical manual's: non-zero digits count; zeros between them count; trailing
 zeros after a decimal point count; leading zeros do not. A whole number with trailing zeros and
-no decimal point ("1200") is ambiguous, and its trailing zeros are not counted.
+no decimal point ("1200") is ambiguous: its trailing zeros are not counted in `sigFigs`, and are all
+counted in `mostFigures`. Either is a fair reading.
 """
 
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 
 def parse_figure(raw: str) -> dict[str, object]:
@@ -32,9 +33,17 @@ def parse_figure(raw: str) -> dict[str, object]:
     return {
         "value": float(number),
         "sigFigs": sig_figs,
+        "mostFigures": len(digits) if ambiguous else sig_figs,
         "decimals": decimals,
         "ambiguousTrailingZeros": ambiguous,
     }
+
+
+def round_sig_figs(value: float, n: int) -> float:
+    """To n figures, a half going away from zero, so that a number and its negative match."""
+    number = Decimal(repr(value))
+    step = Decimal(1).scaleb(number.adjusted() - n + 1)
+    return float(number.quantize(step, rounding=ROUND_HALF_UP))
 
 
 def format_sig_figs(value: float, n: int) -> str:

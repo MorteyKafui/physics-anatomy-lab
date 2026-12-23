@@ -55,12 +55,25 @@ export function parseFigure(raw: string): ParsedFigure | undefined {
   return { value, sigFigs, decimals, ambiguousTrailingZeros: ambiguous };
 }
 
-/** Round to n significant figures. */
+/**
+ * Whether a number as written can have `n` significant figures. The final zeros of a whole number
+ * may or may not count: 390 is two figures or three, so it is right wherever either is asked for.
+ */
+export function canHaveFigures(raw: string, n: number): boolean {
+  const figure = parseFigure(raw);
+  return figure !== undefined && figure.sigFigs <= n && n <= mostFigures(raw, figure);
+}
+
+/** The most figures a number as written can have: every final zero of a whole number counted. */
+const mostFigures = (raw: string, figure: ParsedFigure) =>
+  figure.ambiguousTrailingZeros ? raw.replace(/\D/g, "").replace(/^0+/, "").length : figure.sigFigs;
+
+/** Round to n significant figures: a half goes away from zero, so −4150 mirrors 4150. */
 export function toSigFigs(value: number, n: number): number {
   if (value === 0 || !Number.isFinite(value)) return value;
   const magnitude = Math.floor(Math.log10(Math.abs(value)));
   const factor = 10 ** (n - 1 - magnitude);
-  return Math.round(value * factor) / factor;
+  return (Math.sign(value) * Math.round(Math.abs(value) * factor)) / factor;
 }
 
 /** Format to n significant figures, keeping trailing zeros ("0.500", not "0.5"). */
