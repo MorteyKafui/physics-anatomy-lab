@@ -1,11 +1,12 @@
 import { LENS_REVISION } from "@pa/experiments/revision-lens";
 import { LENS_SHEET_NUMBER, lensSheet, type LensSheet } from "@pa/experiments";
-import { t, type MessageKey } from "@pa/i18n";
+import { t } from "@pa/i18n";
 import "@pa/i18n/converging-lens-pages";
 
 import { revisionContent } from "../../sheets/revision";
 import type { SheetContent } from "../../sheets/content";
 import { LENS_STEPS } from "./figures";
+import { msg } from "../../message";
 
 /**
  * The words and numbers on the converging lens print sheets. The words are the lab's own
@@ -17,7 +18,6 @@ export interface LensSheetContent extends SheetContent {
 }
 
 const S = "experiments.converging-lens.sheet";
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
 const cm = (m: number, digits = 1) => (m * 100).toFixed(digits);
 
 export function lensSheetContent(): LensSheetContent {

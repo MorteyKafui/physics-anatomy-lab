@@ -52,7 +52,6 @@ export {
   changeColumn,
   checkFormula,
   deriveFor,
-  expectedDecimals,
   fillDerived,
   formulaUnitFindings,
   heading,
@@ -124,7 +123,6 @@ export type { AnswerCheck, CalcProblem, CalcResult, Dims, Quantity } from "./qua
 export {
   checkQuote,
   derivative,
-  percentUncertainty,
   quotedUncertainty,
   readingUncertainty,
   repeatsUncertainty,

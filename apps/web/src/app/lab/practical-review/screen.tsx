@@ -16,7 +16,7 @@ import {
   type NewEvent,
   type Step,
 } from "@pa/engine";
-import { t, type MessageKey } from "@pa/i18n";
+import { t } from "@pa/i18n";
 import { cn, LogoLoader } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
 import Link from "next/link";
@@ -29,8 +29,8 @@ import { redoableSteps } from "../run-review";
 import { appendTo, currentRunId, listRuns, startRun } from "../use-attempt";
 import { REVIEW_SOURCES, type ReviewResult } from "./sources";
 import { WatchPair, type WatchFor } from "./watch";
+import { msg } from "../message";
 
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
 const stepName = (s: Step) => msg(`lab.steps.${s}`);
 const signed = (p: number) => `${p > 0 ? "+" : p < 0 ? "−" : ""}${Math.abs(p).toFixed(1)}%`;
 

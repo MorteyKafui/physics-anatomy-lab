@@ -9,6 +9,7 @@ import {
   pointsFor,
   readingDecimals,
   tableUncertainties,
+  type TableDesign,
 } from "@pa/analysis";
 import {
   replay,
@@ -32,6 +33,7 @@ import {
 import { t, type MessageKey } from "@pa/i18n";
 import { ANTICIPATED_EVENT, DEFAULT_ENVIRONMENT, METRE_RULE } from "@pa/instruments";
 
+import { headingFor, type GraphView } from "../graph-sheet";
 import { aboutLabsDrawing } from "../lesson-progress";
 import { reviewRun, type RunReview } from "../run-review";
 import { figureDate, figureScene, type FigureScene } from "../snapshot-figure";
@@ -411,35 +413,100 @@ export function reportContent(
     "part-b": "",
   };
 
-  const sections = sectionsOf(report, state).map(({ id, figure }) => {
-    const own = report.texts[id];
-    const text = own ?? generated[id] ?? "";
-    return {
-      id,
-      title: t(`report.section.${id}` as MessageKey),
-      figure,
-      generated: generated[id] ?? "",
-      text,
-      edited: own !== undefined,
-      status: statusOf(id, text),
-    };
-  });
+  return {
+    ...assembleReport({
+      report,
+      state,
+      generated,
+      title,
+      date,
+      table: shownTable,
+      bench,
+      graph,
+      facts,
+    }),
+    review,
+  };
+}
 
+/** The graph as a report prints it (Fig. 2), for the experiments whose graph is two columns. */
+export function graphFigure(g: {
+  snapshot: Snapshot;
+  experiment: string;
+  caption: string;
+  table: TableDesign;
+  columns: { x: string; y: string };
+  view: GraphView;
+  footer: string;
+}): FigureScene {
+  const symbol = (id: string) => g.table.columns.find((c) => c.id === id)?.symbol ?? id;
+  return {
+    snapshot: g.snapshot,
+    fig: 2,
+    title: t("figure.title.graph", { experiment: g.experiment }),
+    alt: t("figure.alt.graph", {
+      caption: g.caption,
+      y: symbol(g.columns.y),
+      x: symbol(g.columns.x),
+    }),
+    legend: [],
+    values: [
+      g.view.plotted.length === 1
+        ? t("figure.values.plotted.one")
+        : t("figure.values.plotted", { count: g.view.plotted.length }),
+    ],
+    footer: g.footer,
+    drawing: {
+      kind: "graph",
+      view: g.view,
+      headings: {
+        x: headingFor(g.table.columns, g.columns.x),
+        y: headingFor(g.table.columns, g.columns.y),
+      },
+    },
+  };
+}
+
+/** A report put together: each section's generated text, or the student's own in its place. */
+export function assembleReport(r: {
+  report: ReportState;
+  state: Pick<CoachState, "completed" | "mode">;
+  generated: Record<string, string>;
+  title: string;
+  date: string;
+  /** The student's table as the lab showed it. */
+  table: TableDesign;
+  bench: FigureScene;
+  graph: FigureScene;
+  facts: ReportFacts;
+}): ReportContent {
+  const { report, generated, table } = r;
   return {
     format: report.format,
-    title,
-    date,
-    sections,
+    title: r.title,
+    date: r.date,
+    sections: sectionsOf(report, r.state).map(({ id, figure }) => {
+      const own = report.texts[id];
+      const text = own ?? generated[id] ?? "";
+      return {
+        id,
+        title: t(`report.section.${id}` as MessageKey),
+        figure,
+        generated: generated[id] ?? "",
+        text,
+        edited: own !== undefined,
+        status: statusOf(id, text),
+      };
+    }),
     table: {
-      headings: shownTable.columns.map((c) => heading(c)),
-      rows: shownTable.rows
-        .map((r) => shownTable.columns.map((c) => r.cells[c.id] ?? ""))
+      headings: table.columns.map((c) => heading(c)),
+      rows: table.rows
+        .map((row) => table.columns.map((c) => row.cells[c.id] ?? ""))
         .filter((cells) => cells.some((c) => c.trim() !== "")),
     },
-    bench,
-    graph,
-    notes: putRight(facts.mistakes),
-    facts,
-    review,
+    bench: r.bench,
+    graph: r.graph,
+    notes: putRight(r.facts.mistakes),
+    facts: r.facts,
   };
 }

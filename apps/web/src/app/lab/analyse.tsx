@@ -13,15 +13,14 @@ import {
 } from "@pa/analysis";
 import type { AnswersState, WrittenAnswer } from "@pa/engine";
 import { gFromSlope, slopeOf, typedQuantity, type PendulumAnswer } from "@pa/experiments";
-import { t, type MessageKey } from "@pa/i18n";
+import { t } from "@pa/i18n";
 import { cn } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
 import { CheckIcon, TriangleAlertIcon } from "@pa/ui/icons";
 import { useState, type ReactNode } from "react";
 
 import { showUncertainty } from "./uncertainty-format";
-
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
+import { msg } from "./message";
 
 /** One answer the student writes: its value and unit, each with its own box, then the marks. */
 export function AnswerLine({

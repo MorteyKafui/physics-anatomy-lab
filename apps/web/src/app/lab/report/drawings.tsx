@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  BENCH_VIEWBOX,
-  OHMS_LAW_VIEWBOX,
-  OhmsLawFigure,
-  OPTICAL_VIEWBOX,
-  PendulumBench,
-} from "@pa/apparatus";
+import { BENCH_VIEWBOX, OHMS_LAW_VIEWBOX, OhmsLawFigure, PendulumBench } from "@pa/apparatus";
 import type { Ref } from "react";
 
 import { graphBox, GraphDrawing, graphViewBox, type GraphView } from "../graph-sheet";
@@ -27,10 +21,6 @@ export const BENCH_SIZE = {
 export const CIRCUIT_SIZE = {
   width: 440,
   height: (440 * OHMS_LAW_VIEWBOX.height) / OHMS_LAW_VIEWBOX.width,
-};
-export const OPTICAL_SIZE = {
-  width: 440,
-  height: (440 * OPTICAL_VIEWBOX.height) / OPTICAL_VIEWBOX.width,
 };
 /** The lens bench (the Anatomy figure), as wide as the circuit. */
 export const LENS_SIZE = {

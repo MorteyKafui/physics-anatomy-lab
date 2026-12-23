@@ -114,6 +114,7 @@ import { useLabSnapshots } from "../use-lab-snapshots";
 import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
 import { useDeviceFlag } from "../drills/use-device-flag";
+import { msgOrKey as msg } from "../message";
 
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
 const loadIntroduction = () => import("../introduction/method-of-mixtures");
@@ -166,8 +167,6 @@ const live = (rule: LiveRule, params: Record<string, string | number> = {}): Fin
 });
 const P = "experiments.method-of-mixtures";
 const HEATED = "method-of-mixtures.heated";
-const msg = (key: string, params?: Record<string, string | number>) =>
-  hasMessage(key) ? t(key as MessageKey, params) : key;
 const stepName = (s: Step) => t(`lab.steps.${s}` as MessageKey);
 const deg = (c: number) => c.toFixed(1);
 /** The first run's cold volume, cm³, as the question sets it. */

@@ -6,10 +6,11 @@ import {
   type RevisionEffect,
   type RevisionPractical,
 } from "@pa/experiments/revision-sheet";
-import { hasMessage, t, type MessageKey } from "@pa/i18n";
+import { hasMessage, t } from "@pa/i18n";
 import "@pa/i18n/revision";
 
 import { stepPlace } from "../lab-steps";
+import { msg } from "../message";
 
 /**
  * The revision sheet's words and numbers (design/mockups/RevisionSheet.dc.html), for the page on
@@ -53,7 +54,6 @@ export interface RevisionContent {
   foot: string;
 }
 
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
 /** The numbered keys that exist: prefix.1, prefix.2, … */
 const numbered = (prefix: string) => {
   const out: number[] = [];

@@ -1,11 +1,12 @@
 import { WATER_REVISION } from "@pa/experiments/revision-water";
 import { MIXTURES_SHEET_NUMBER, mixturesSheet, type MixturesSheet } from "@pa/experiments";
-import { t, type MessageKey } from "@pa/i18n";
+import { t } from "@pa/i18n";
 import "@pa/i18n/method-of-mixtures-pages";
 
 import { revisionContent } from "../../sheets/revision";
 import type { SheetContent } from "../../sheets/content";
 import { MIXTURES_STEPS } from "./figures";
+import { msg } from "../../message";
 
 /**
  * The words and numbers on the mixtures print sheets. The words are the lab's own (packages/i18n);
@@ -17,7 +18,6 @@ export interface MixturesSheetContent extends SheetContent {
 }
 
 const S = "experiments.method-of-mixtures.sheet";
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
 
 export function mixturesSheetContent(): MixturesSheetContent {
   const m = mixturesSheet();

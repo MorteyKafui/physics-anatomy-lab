@@ -5,7 +5,6 @@
  */
 export const enGBFix = {
   "fix.title": "Fix the experiment",
-  "fix.metaTitle": "Fix the experiment",
   "fix.where": "Fix the experiment · question {n} of {of} · not marked",
   "fix.back": "Back to the lab",
   "fix.ask": "What went wrong?",

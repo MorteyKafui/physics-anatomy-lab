@@ -1,6 +1,15 @@
 import type { Finding } from "@pa/analysis";
 import { finalTemperature, WATER_SPECIFIC_HEAT_CAPACITY } from "@pa/physics";
 
+import {
+  all,
+  byFindings,
+  graphMarks,
+  precautionsMark,
+  rows,
+  totalled,
+  twoLess,
+} from "./exam-marks";
 import { methodOfMixtures } from "./method-of-mixtures";
 import { mixturesSheet } from "./method-of-mixtures-sheets";
 import type { Mark, MarkedSection } from "./pendulum-exam";
@@ -41,32 +50,12 @@ export interface MixturesExamFacts {
   precautions: number;
 }
 
-const all = (id: string, of: number, ok: boolean, lost?: Mark["lost"]): Mark =>
-  ok ? { id, got: of, of } : { id, got: 0, of, ...(lost ? { lost } : {}) };
-
-/** Two marks, one off for each finding, none left after two. */
-const byFindings = (id: string, findings: readonly Finding[], lost: string): Mark => {
-  const got = Math.max(0, 2 - findings.length);
-  return got === 2
-    ? { id, got, of: 2 }
-    : { id, got, of: 2, lost: { key: lost, params: { n: findings.length } } };
-};
-
-const rows = (fs: readonly Finding[]) => new Set(fs.flatMap((f) => f.rows ?? [f.rule])).size;
-
-/** Two marks, one off for each, none left after two. */
-const twoLess = (id: string, n: number, lost: string): Mark =>
-  n === 0
-    ? { id, got: 2, of: 2 }
-    : { id, got: Math.max(0, 2 - n), of: 2, lost: { key: lost, params: { n } } };
-
 /** Mark a handed-in mixtures script against the draft rubric. Pure. 25 marks in all. */
 export function markMixturesScript(f: MixturesExamFacts): {
   sections: MarkedSection[];
   got: number;
   of: number;
 } {
-  const ruled = (...ids: string[]) => f.graph.filter((x) => ids.includes(x.rule));
   const worked = f.table.filter(
     (x) => x.rule === "table-derived-arithmetic" && f.formulaColumns.includes(x.column ?? ""),
   );
@@ -138,37 +127,7 @@ export function markMixturesScript(f: MixturesExamFacts): {
       id: "graph",
       of: 8,
       got: 0,
-      items: !f.plotted
-        ? [
-            { id: "axes", got: 0, of: 1, lost: { key: "noGraph" } },
-            { id: "scale", got: 0, of: 2, lost: { key: "noGraph" } },
-            { id: "points", got: 0, of: 2, lost: { key: "noGraph" } },
-            { id: "line", got: 0, of: 1, lost: { key: "noGraph" } },
-            { id: "triangle", got: 0, of: 2, lost: { key: "noGraph" } },
-          ]
-        : [
-            all("axes", 1, f.rightGraph, { key: "axesMixtures" }),
-            byFindings("scale", ruled("graph-scale-small", "graph-off-sheet"), "scale"),
-            byFindings("points", ruled("graph-misplotted", "graph-points-missing"), "points"),
-            all(
-              "line",
-              1,
-              f.line &&
-                ruled("graph-line-slope", "graph-line-unbalanced", "graph-line-mean").length === 0,
-              { key: f.line ? "lineFit" : "noLine" },
-            ),
-            f.triangle
-              ? byFindings(
-                  "triangle",
-                  ruled(
-                    "graph-triangle-small",
-                    "graph-triangle-off-line",
-                    "graph-triangle-on-point",
-                  ),
-                  "triangle",
-                )
-              : { id: "triangle", got: 0, of: 2, lost: { key: "noTriangle" } },
-          ],
+      items: graphMarks(f, f.rightGraph, "axesMixtures"),
     },
     {
       id: "calculations",
@@ -178,23 +137,11 @@ export function markMixturesScript(f: MixturesExamFacts): {
         answered("slope", 1),
         answered("intercept", 1),
         answered("W", 1),
-        f.precautions >= 2
-          ? { id: "precautions", got: 2, of: 2 }
-          : {
-              id: "precautions",
-              got: f.precautions,
-              of: 2,
-              lost: { key: "precautions", params: { n: f.precautions } },
-            },
+        precautionsMark(f.precautions),
       ],
     },
   ];
-  for (const s of sections) s.got = s.items.reduce((n, i) => n + i.got, 0);
-  return {
-    sections,
-    got: sections.reduce((n, s) => n + s.got, 0),
-    of: sections.reduce((n, s) => n + s.of, 0),
-  };
+  return totalled(sections);
 }
 
 /**

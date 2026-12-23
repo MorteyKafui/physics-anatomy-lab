@@ -1,14 +1,6 @@
 import type { Finding, Rule } from "@pa/analysis";
 import type { Attempt, Json, LabEvent, NewEvent, Projection } from "@pa/engine";
-import {
-  BALANCE,
-  parallaxShift,
-  quantise,
-  substream,
-  takeReading,
-  type Reading,
-  type Rng,
-} from "@pa/instruments";
+import { BALANCE, parallaxShift, quantise, substream } from "@pa/instruments";
 import {
   type Body,
   type Calorimeter,
@@ -142,11 +134,6 @@ function onTheBalance(b: SolidBench, what: Weighing): number | undefined {
   if (what === "solid") return b.world.mass;
   if (what === "empty") return b.water === null ? calorimeter : undefined;
   return b.water === null ? undefined : calorimeter + b.water;
-}
-
-/** The balance as the student reads it: its display, to 0.1 g. */
-export function readBalance(grams: number, rng: Rng): Reading {
-  return takeReading(BALANCE, grams, { rng });
 }
 
 /** The solid's temperature as it goes in: it cools in the air on the way across, °C. */

@@ -47,7 +47,6 @@ export const enGBPeople = {
     "An organisation that wants to support the lab can become a partner.",
   "people.donate.partners": "Partners and sponsors",
 
-  "people.footer.about": "About",
   "people.footer.team": "The team",
   "people.footer.partners": "Partners and sponsors",
   "people.footer.contribute": "Contribute",

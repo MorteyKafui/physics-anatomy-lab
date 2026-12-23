@@ -2,11 +2,12 @@
 
 import { t } from "@pa/i18n";
 import "@pa/i18n/landing";
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 
 import "./bento.css";
 import { FixTile, WhatIfTile } from "./bento-tries";
 import type { BentoData } from "./cards-data";
+import { useNear } from "./use-near";
 
 const pictures = () => import("./bento-pictures");
 const ResultsPicture = lazy(() => pictures().then((m) => ({ default: m.ResultsPicture })));
@@ -15,23 +16,7 @@ const SnapsPicture = lazy(() => pictures().then((m) => ({ default: m.SnapsPictur
 
 /** Holds a picture's place, at its proportions, until it comes within a screen of view. */
 function Near({ ratio, children }: { ratio: string; children: ReactNode }) {
-  const box = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const seen = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setNear(true);
-          seen.disconnect();
-        }
-      },
-      { rootMargin: "100% 0px" },
-    );
-    seen.observe(el);
-    return () => seen.disconnect();
-  }, []);
+  const { box, near } = useNear();
   const hold = <div style={{ aspectRatio: ratio }} />;
   return <div ref={box}>{near ? <Suspense fallback={hold}>{children}</Suspense> : hold}</div>;
 }

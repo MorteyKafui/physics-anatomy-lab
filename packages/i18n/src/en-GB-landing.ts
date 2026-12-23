@@ -43,7 +43,6 @@ export const enGBLanding = {
   "landing.sim.vibrating-string.alt":
     "The Anatomy figure of a sonometer: a hollow sounding box with two sound holes and a metre scale, a hitch pin, fixed and wedge bridges, the steel wire with a paper rider, a pulley with a hanger of slotted masses, and a tuning fork",
 
-  "landing.sims.label": "Simulations",
   "landing.sims.eyebrow": "Simulations",
   "landing.sims.title": "Or just play with the physics.",
   "landing.sims.lede":

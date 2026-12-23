@@ -101,10 +101,6 @@ export function worstCase(
   return total;
 }
 
-/** An uncertainty as a percentage of its value. */
-export const percentUncertainty = (value: number, uncertainty: number) =>
-  value === 0 ? Infinity : (Math.abs(uncertainty) / Math.abs(value)) * 100;
-
 /**
  * An uncertainty rounded as it is quoted (decision 6): to one significant figure, or two if it
  * starts with a 1, and the decimal place the value is then given to.

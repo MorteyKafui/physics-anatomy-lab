@@ -4,11 +4,9 @@
 // polarisation model in packages/physics).
 import { OhmsLawFigure } from "@pa/apparatus/ohms-law-figure";
 import { CORRECT_LEADS } from "@pa/experiments";
-import { t, type MessageKey } from "@pa/i18n";
 
 import type { WatchFor } from "./watch";
-
-const msg = (key: string, params?: Record<string, string | number>) => t(key as MessageKey, params);
+import { msg } from "../message";
 
 export const watchOhmsLaw: WatchFor = (m) => {
   const P = "experiments.ohms-law.watch";

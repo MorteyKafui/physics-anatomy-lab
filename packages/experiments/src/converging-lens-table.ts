@@ -12,7 +12,7 @@ import { METRE_RULE } from "@pa/instruments";
 
 import type { LensReading } from "./converging-lens";
 import { convergingLens } from "./converging-lens";
-import { typedAnswerFindings } from "./ohms-law-table";
+import { typedAnswerFindings } from "./typed-answers";
 import { typedQuantity, type TypedAnswer } from "./pendulum-analysis";
 
 /**

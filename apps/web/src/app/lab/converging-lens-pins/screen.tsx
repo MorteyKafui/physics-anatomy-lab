@@ -107,6 +107,7 @@ import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
 import { useDeviceFlag } from "../drills/use-device-flag";
 import { useUncertainties } from "../use-uncertainties";
+import { msgOrKey as msg } from "../message";
 
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
 const loadIntroduction = () => import("../introduction/converging-lens-pins");
@@ -133,8 +134,6 @@ const L = "experiments.lens";
 const METHOD = "pins";
 const APPARATUS = LENS_APPARATUS[METHOD];
 const LETTERS = lettersFor(METHOD);
-const msg = (key: string, params?: Record<string, string | number>) =>
-  hasMessage(key) ? t(key as MessageKey, params) : key;
 const stepName = (s: Step) => t(`lab.steps.${s}` as MessageKey);
 const cm = (m: number) => (m * 100).toFixed(1);
 /** The first reading's object distance, m, as the question sets it. */

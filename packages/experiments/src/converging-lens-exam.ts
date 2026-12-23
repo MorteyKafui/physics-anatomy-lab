@@ -1,5 +1,6 @@
 import type { Finding } from "@pa/analysis";
 
+import { all, byFindings, precautionsMark, rows, totalled, twoLess } from "./exam-marks";
 import { lensSheet } from "./converging-lens-sheets";
 import type { Mark, MarkedSection } from "./pendulum-exam";
 
@@ -40,25 +41,6 @@ export interface LensExamFacts {
   /** Precautions the student wrote. */
   precautions: number;
 }
-
-const all = (id: string, of: number, ok: boolean, lost?: Mark["lost"]): Mark =>
-  ok ? { id, got: of, of } : { id, got: 0, of, ...(lost ? { lost } : {}) };
-
-/** Two marks, one off for each finding, none left after two. */
-const byFindings = (id: string, findings: readonly Finding[], lost: string): Mark => {
-  const got = Math.max(0, 2 - findings.length);
-  return got === 2
-    ? { id, got, of: 2 }
-    : { id, got, of: 2, lost: { key: lost, params: { n: findings.length } } };
-};
-
-const rows = (fs: readonly Finding[]) => new Set(fs.flatMap((f) => f.rows ?? [f.rule])).size;
-
-/** Two marks, one off for each, none left after two. */
-const twoLess = (id: string, n: number, lost: string): Mark =>
-  n === 0
-    ? { id, got: 2, of: 2 }
-    : { id, got: Math.max(0, 2 - n), of: 2, lost: { key: lost, params: { n } } };
 
 /** Mark a handed-in converging lens script against the draft rubric. Pure. 25 marks in all. */
 export function markLensScript(f: LensExamFacts): {
@@ -179,27 +161,10 @@ export function markLensScript(f: LensExamFacts): {
       id: "calculations",
       of: 5,
       got: 0,
-      items: [
-        answered("m1"),
-        answered("m2"),
-        answered("f"),
-        f.precautions >= 2
-          ? { id: "precautions", got: 2, of: 2 }
-          : {
-              id: "precautions",
-              got: f.precautions,
-              of: 2,
-              lost: { key: "precautions", params: { n: f.precautions } },
-            },
-      ],
+      items: [answered("m1"), answered("m2"), answered("f"), precautionsMark(f.precautions)],
     },
   ];
-  for (const s of sections) s.got = s.items.reduce((n, i) => n + i.got, 0);
-  return {
-    sections,
-    got: sections.reduce((n, s) => n + s.got, 0),
-    of: sections.reduce((n, s) => n + s.of, 0),
-  };
+  return totalled(sections);
 }
 
 /**
