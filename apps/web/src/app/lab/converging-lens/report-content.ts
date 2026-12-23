@@ -21,10 +21,9 @@ import { t } from "@pa/i18n";
 import "@pa/i18n/converging-lens-pages";
 
 import { lineAcrossAxes } from "../graph-sheet";
-import type { ReportContent } from "../report/content";
+import { finishReport, lines, startReport, type ReportContent } from "../report/content";
 import { answerText, latestReadings } from "../report/shared";
 import { quoteWithUncertainty } from "../uncertainty-format";
-import { finishReport, lines, startReport } from "../report/write";
 
 /**
  * The converging lens report (master plan, "Lab report"), in the WASSCE or university format,

@@ -20,9 +20,8 @@ import {
 import { t } from "@pa/i18n";
 import "@pa/i18n/ohms-law-pages";
 
-import type { ReportContent } from "../report/content";
+import { finishReport, lines, startReport, type ReportContent } from "../report/content";
 import { answerText } from "../report/shared";
-import { finishReport, lines, startReport } from "../report/write";
 import { quoteWithUncertainty } from "../uncertainty-format";
 
 /**

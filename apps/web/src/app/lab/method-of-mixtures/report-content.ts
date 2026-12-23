@@ -22,9 +22,8 @@ import { MEASURING_CYLINDER } from "@pa/instruments";
 import { t } from "@pa/i18n";
 import "@pa/i18n/method-of-mixtures-pages";
 
-import type { ReportContent } from "../report/content";
+import { finishReport, lines, startReport, type ReportContent } from "../report/content";
 import { answerText, latestReadings } from "../report/shared";
-import { finishReport, lines, startReport } from "../report/write";
 import { quoteWithUncertainty } from "../uncertainty-format";
 
 /**
