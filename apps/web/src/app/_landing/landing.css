@@ -318,6 +318,11 @@
   }
 }
 
+/* The header stays over the page: what the keyboard or a link brings into view stops clear of it. */
+html:has(#top) {
+  scroll-padding-block: 132px 24px;
+}
+
 /* The hero (redesign/home.html): the words over the pattern, and the pattern's own curve under them. */
 .pa-hero {
   display: grid;

@@ -228,6 +228,8 @@ export function TimeIt() {
         onPointerMove={(e) => swing.current.held !== null && hold(angleAt(e))}
         onPointerUp={letGo}
         onPointerCancel={letGo}
+        // Pulled aside by the keyboard and left there, it would hang in the air for good.
+        onBlur={letGo}
         onKeyDown={(e) => {
           const s = swing.current;
           if (e.key === "ArrowLeft" || e.key === "ArrowRight") {

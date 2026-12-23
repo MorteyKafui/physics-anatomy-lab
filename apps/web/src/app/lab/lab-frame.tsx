@@ -800,7 +800,11 @@ export function LabFrame({
                           ))}
                         </TabsList>
 
-                        <TabsContent value="instructions" className="flex flex-col gap-3.5 p-5">
+                        <TabsContent
+                          data-focus-home
+                          value="instructions"
+                          className="flex flex-col gap-3.5 p-5"
+                        >
                           {/* Read aloud: for a student who learns by listening, whether or not the
                       coach's voice is on. */}
                           {!examMode && line && (
@@ -863,10 +867,18 @@ export function LabFrame({
                         </TabsContent>
                         {!examMode && (
                           <>
-                            <TabsContent value="explanation" className="flex flex-col gap-3.5 p-5">
+                            <TabsContent
+                              data-focus-home
+                              value="explanation"
+                              className="flex flex-col gap-3.5 p-5"
+                            >
                               {explanation}
                             </TabsContent>
-                            <TabsContent value="tips" className="flex flex-col gap-3 p-5">
+                            <TabsContent
+                              data-focus-home
+                              value="tips"
+                              className="flex flex-col gap-3 p-5"
+                            >
                               {tips}
                             </TabsContent>
                           </>
