@@ -1,6 +1,8 @@
 # Lab overhaul: the first six practicals, finishable by a beginner
 
-Draft for Mortey's approval, 26 November 2026. Nothing here is built yet.
+Written on 26 November 2026 and built since, in Phase 8 of the master plan, all but item 12 (five people
+per experiment). `phase-8-audit.md` has the evidence. Where the redesign differs (one lab room, eight
+steps), `redesign-plan.md` and ADRs 0055 to 0063 win.
 
 ## The aim
 

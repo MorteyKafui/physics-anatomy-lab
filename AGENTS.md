@@ -17,16 +17,17 @@ Read these before changing anything:
    `packages/physics`. Physics changes need tests against the analytic result and
    the independent Python model in `validation/`, and a physics reviewer's approval.
 2. **No dummy content.** No fake counters, testimonials, version numbers, partner logos, real
-   school names or unplanned experiments. Example data in dashboards carries a visible label.
-3. **Design rules** (square corners, pendulum P logo, sentence case, one dashboard pattern,
-   colour or black-and-white graphs) are in `design/README.md`. Use tokens from `packages/ui`;
+   school names or unplanned experiments. Example data carries a visible label.
+3. **Design rules** (square corners, pendulum P logo, sentence case, colour or black-and-white
+   graphs) are in `design/README.md`. Use tokens from `packages/ui`;
    never hard-code a colour or radius in an app.
 4. **Children's data.** The site has no accounts, classes, AI or server (ADR 0050): nobody
    signs in and nothing about a visitor leaves the device. Adding any of them, or analytics,
    needs a new decision record first; read `docs/adr/0050-web-practicals-and-simulations-only.md`.
 5. **Offline first.** The lab, tables, graphs and reports work with no connection. Do not add a
    network call to the lab's critical path.
-6. **Copy** is plain, active, sentence case, British spelling (en-GB).
+6. **Copy** is plain, active, sentence case, British spelling (en-GB). A visitor reads
+   "experiment", never "practical".
 
 ## Commands (Windows, from the repository root)
 
@@ -41,17 +42,12 @@ bunx skills experimental_install --agent claude-code     # agent skills in skill
 
 **Skills.** Every apparatus figure is drawn with the anatomy skill (the Anatomy kit): real-looking
 isometric parts, labels and motion. It is not committed; install it with the command above before
-drawing apparatus. Lab work is done when someone who knows no physics can finish the practical on
-the Auto help level (`docs/planning/lab-overhaul-plan.md`).
+drawing apparatus. Lab work is done when someone who knows no physics can finish the experiment on
+the Auto help level.
 
-**ui-sdk** (`@ui-sdk/react` and `@ui-sdk/core` in `apps/web`, beta). Before using ui-sdk, follow the
-ui-sdk skill if it's installed, and read `apps/web/node_modules/@ui-sdk/react/docs/llms.txt`. To
-build a new component, also search `apps/web/node_modules/@ui-sdk/react/docs/core.md` by heading,
-and read `rendering.md` next to it. Wrap it behind components in `packages/ui` and keep our design
-rules (square corners, tokens, sentence case), as the plan asks for every beta library. Never load
-`@ui-sdk/core/web.css` across the whole app: it styles `[data-slot="button"]`, `"input"`, `"switch"`
-and more, the names our shadcn and Base UI components use, so it restyles them (it broke contrast on
-seven pages). Load it only around ui-sdk components, scoped to them, and run the accessibility tests.
+**ui-sdk** is not installed: nothing used it. To bring it in, add `@ui-sdk/react` and `@ui-sdk/core`
+to `apps/web`, follow the ui-sdk skill, and wrap it behind components in `packages/ui`. Never load
+`@ui-sdk/core/web.css` across the whole app: it restyles our own buttons and inputs.
 
 **stageshow** draws the landing page's product demos: faux product UI and cursor walkthroughs.
 Follow its skill; the apparatus inside a demo is still drawn with the Anatomy kit.
@@ -73,8 +69,7 @@ session signed in to another account (for example Claude Code in VS Code) cannot
 them, so the repository carries everything a session needs to carry on exactly as planned:
 
 - `docs/planning/master-plan.md` (and `master-plan-gap-fixes.md`): the master plan, exported
-  from the Claude Doc. Work from it. Its roadmap is the to-do list: Phase 1 items are built in
-  order, one pull request each.
+  from the Claude Doc. Work from it. Its roadmap is the to-do list, one pull request for each item.
 - `design/mockups/`: the approved boards, exported from the design canvas. A new screen needs a
   board approved first; a session without the canvas drafts the board as a `.dc.html` in a pull
   request for Mortey to approve, and the main account adds it to the canvas.
@@ -98,7 +93,7 @@ anything else, find where the work stands, from the repository and GitHub, not f
    unfinished edits, and what the other account has merged since.
 2. Open pull requests on GitHub and their CI: a pull request waiting for approval or a fix comes
    first.
-3. The first unticked item in Phase 1 (or the current phase) of `docs/planning/master-plan.md`.
+3. The unticked items in `docs/planning/master-plan.md`, and its "Next step".
 4. On the main account only: compare the ticks in `docs/planning/master-plan.md` on
    `origin/main` with the doc, and tick in the doc any item the repository has ticked but the
    doc has not.
@@ -107,5 +102,5 @@ Then say in one or two lines where things stand and what comes next, and carry o
 
 **While working.** A usage limit can end a session without warning, so never leave the work only
 in the chat. Commit and push to the item's branch at each working step (a draft pull request is
-fine), and keep the pull request's description current with what is done and what is left. For the main account, the doc is `DNiNxasKLhQYdB6jMJ5fuN`,
-its plan tab is node `e229a1f4-51c2`, and the Phase 1 checklist is list `mar1qxf07ng.68587`.
+fine), and keep the pull request's description current with what is done and what is left. For the main account, the doc is `DNiNxasKLhQYdB6jMJ5fuN`
+and its plan tab is node `e229a1f4-51c2`.
