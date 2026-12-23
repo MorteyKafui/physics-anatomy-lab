@@ -70,3 +70,4 @@ One record per lasting decision. They mirror the decision log kept during planni
 | [0063](./0063-weight-and-sounds-of-the-bench.md)           | Heavier apparatus, and the sounds of the bench                       | 2026-12-23 |
 | [0064](./0064-web-fonts-cut-to-the-site.md)                | The web fonts are cut to what the site draws                         | 2026-12-23 |
 | [0065](./0065-seven-simulations-before-launch.md)          | Seven more simulations before launch, and planets and orbits         | 2026-12-23 |
+| [0066](./0066-simulations-offline-by-topic.md)             | A simulation is kept offline once opened, or with its topic          | 2026-12-23 |

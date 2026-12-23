@@ -7,7 +7,7 @@ import {
 } from "@pa/physics";
 import { expect, test } from "@playwright/test";
 import { WEB } from "../playwright.config";
-import { box, found, more, openSim, reading, readout, said, tool, type } from "./sims";
+import { box, found, more, onDevice, openSim, reading, readout, said, tool, type } from "./sims";
 
 // The vibrating string on the shared simulation screen (redesign/sims.html, ADR 0061). Every
 // number the test expects comes from the model, as the screen's do.
@@ -234,6 +234,11 @@ test("after one visit it works with no connection, and so does its shelf", async
   });
   await page.reload();
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await onDevice(page, "vibrating-string");
+  // The shelf opens another that is kept: it was opened once before.
+  await page.goto(`${WEB}/simulations/helmholtz-resonator`);
+  await onDevice(page, "helmholtz-resonator");
+  await page.goBack();
   await context.setOffline(true);
   await page.reload();
   await type(page, "length", TUNED);

@@ -11,11 +11,16 @@ import { WEB } from "../playwright.config";
 
 const CSP = "content-security-policy";
 
-/** Every page the service worker keeps for offline use: the web app's own list of its pages. */
+/** Every page the service worker can keep: the web app's own list, and each simulation (ADR 0066). */
 async function webPages(): Promise<string[]> {
   const sw = await readFile(new URL("../../apps/web/public/sw.js", import.meta.url), "utf8");
   const urls = [...sw.matchAll(/"url":"(\/[^"]*)"/g)].map((m) => m[1]!);
-  return urls.filter((u) => !/^\/(_next|fonts|icons)\/|\.(ico|svg|webmanifest)$|-icon$/.test(u));
+  const { simulations } = JSON.parse(
+    await readFile(new URL("../../apps/web/.next/simulation-packs.json", import.meta.url), "utf8"),
+  ) as { simulations: Record<string, string[]> };
+  return [...urls, ...Object.values(simulations).flat()].filter(
+    (u) => !/^\/(_next|fonts|icons)\/|\.(ico|svg|webmanifest)$|-icon$/.test(u),
+  );
 }
 
 const nonceOf = (policy: string) => /'nonce-([^']+)'/.exec(policy)?.[1];

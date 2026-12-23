@@ -5,6 +5,8 @@ import "@pa/i18n/simulations";
 import type { Topic } from "@pa/ui";
 import { useState, type ReactNode } from "react";
 
+import { KeepOffline } from "./keep-offline";
+
 export interface FilterCard {
   id: string;
   topic: Topic;
@@ -83,6 +85,7 @@ export function TopicFilter({ cards, intro }: { cards: FilterCard[]; intro: Reac
           ))}
         </ul>
       </div>
+      <KeepOffline topic={topic} />
     </>
   );
 }

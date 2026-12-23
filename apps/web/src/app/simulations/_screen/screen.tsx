@@ -40,6 +40,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { keepSimulations } from "../kept";
 import { ChoiceField, More, NumberField } from "./controls";
 import { LiveGraph } from "./live-graph";
 import { encodeState, foundNow, remember } from "./logic";
@@ -239,6 +240,12 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     }, REST_MS);
     return () => clearTimeout(rest);
   }, [shownState, sim, found, layers]);
+
+  // Opened once, it is kept for when there is no connection (ADR 0066), after the page has loaded.
+  useEffect(() => {
+    const timer = setTimeout(() => void keepSimulations([sim.id]), 1000);
+    return () => clearTimeout(timer);
+  }, [sim.id]);
 
   // Sound: one player for the screen. It makes its audio context on its first sound, which only
   // ever follows a press (a strike, a pluck), as browsers require; making it costs nothing, so a
