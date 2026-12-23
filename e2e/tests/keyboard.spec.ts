@@ -14,6 +14,8 @@ async function press(page: Page, name: string | RegExp) {
   const button = page
     .getByRole("button", typeof name === "string" ? { name, exact: true } : { name })
     .first();
+  // Off until what it waits for is saved (every part taken from the shelf): Enter would do nothing.
+  await expect(button).toBeEnabled();
   await button.focus();
   await page.keyboard.press("Enter");
 }
@@ -37,6 +39,8 @@ async function expectFocusSeen(page: Page) {
 }
 
 test("finishing a step hands the keyboard to the next one", async ({ page }) => {
+  // Three steps of the lab, pressed through one after another.
+  test.setTimeout(60_000);
   await page.goto(LAB);
   await press(page, "Not now");
   await expectFocusSeen(page);
