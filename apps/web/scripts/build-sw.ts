@@ -11,7 +11,7 @@
  * Pages render on each request, for their CSP nonce (src/proxy.ts), so Next no longer prerenders
  * them; the service worker fetches each one when it installs, exactly as before.
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { injectManifest } from "@serwist/build";
