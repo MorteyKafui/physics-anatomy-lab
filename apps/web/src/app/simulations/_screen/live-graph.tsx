@@ -6,7 +6,7 @@ import { memo, useEffect, useId, useRef, useState } from "react";
 import type { RunClock } from "./clock";
 import { niceTicks } from "./logic";
 import { TrackPlot } from "./track-plot";
-import type { Graph, Run } from "./types";
+import { spanOf, type Graph, type Run } from "./types";
 
 /** The graph's own size on the page until it is measured. */
 const FIRST = { w: 900, h: 190 };
@@ -113,8 +113,8 @@ function Panel<S>({
             state={state}
             kept={kept}
             clock={clock}
-            span={run.span}
-            timeLabel={t("sim.graph.time")}
+            span={spanOf(run, state)}
+            timeLabel={run.time?.axis ?? t("sim.graph.time")}
             w={w}
             h={h}
           />

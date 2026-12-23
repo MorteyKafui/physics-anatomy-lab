@@ -44,7 +44,7 @@ export const enGBSimulations = {
   "sim.time.quarter": "4× slower",
   "sim.time.tenth": "10× slower",
   "sim.time.step": "Step",
-  "sim.time.step.does": "Moves on by {s} s, then stops.",
+  "sim.time.step.does": "Moves on by {s}, then stops.",
   "sim.time.gone": "Time since you let go:",
   "sim.time.hundredth": "100× slower",
   "sim.time.thousandth": "1000× slower",

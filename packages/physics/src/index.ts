@@ -64,3 +64,4 @@ export * from "./sonometer";
 export * from "./slits-bench";
 export * from "./spring";
 export * from "./projectile";
+export * from "./orbit";

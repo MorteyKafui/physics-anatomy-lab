@@ -32,7 +32,7 @@ describe("the projectile launcher's numbers", () => {
     for (const s of setups) {
       const r = readingsOf(s);
       expect(r.range).toBeLessThan(3.1);
-      expect(r.time).toBeLessThan(run.span);
+      expect(r.time).toBeLessThan(run.span as number);
       for (const track of run.tracks) {
         const [lo, hi] = track.range(s);
         for (let t = 0; t <= r.time; t += 0.011)
