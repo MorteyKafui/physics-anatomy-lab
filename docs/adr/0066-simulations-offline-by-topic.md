@@ -31,8 +31,8 @@ before raising it again. Mortey's rule since: a limit may go up, but only for a 
 
 | Limit                      | Before | Now              | Measured                               |
 | -------------------------- | ------ | ---------------- | -------------------------------------- |
-| What everyone keeps        | 4 MB   | 4 MB, not raised | 3.70 MB, down from 3.99                |
-| One simulation's own files | none   | 150 KB, new      | String 33 KB, tube 85 KB, flask 101 KB |
+| What everyone keeps        | 4 MB   | 4 MB, not raised | 3.71 MB, down from 3.99                |
+| One simulation's own files | none   | 150 KB, new      | String 33 KB, tube 86 KB, flask 103 KB |
 
 150 KB is the largest simulation today with half as much again, for the lenses, the projectile and others
 that may need a larger figure. It is under a second of slow 4G.
