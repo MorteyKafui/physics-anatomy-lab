@@ -178,12 +178,25 @@ export function benchWith(P) {
       // The light lies on the half of the top nearer to it.
       const [mx, my] = [plan.x + plan.w / 2, plan.y + plan.d / 2];
       const [lx, ly] = [(-fall[0] * plan.w) / 6, (-fall[1] * plan.d) / 6];
-      const sheen = Array.from({ length: 24 }, (_, i) => {
-        const t = (i / 24) * Math.PI * 2;
-        return [mx + lx + Math.cos(t) * plan.w * 0.27, my + ly + Math.sin(t) * plan.d * 0.27];
-      });
+      // Six ellipses, one inside the other and each very faint: soft without a blur to paint.
+      const sheen = [1, 0.84, 0.69, 0.55, 0.42, 0.3].map((q) =>
+        path(
+          kept(
+            Array.from({ length: 28 }, (_, i) => {
+              const t = (i / 28) * Math.PI * 2;
+              return [
+                mx + lx + Math.cos(t) * plan.w * 0.52 * q,
+                my + ly + Math.sin(t) * plan.d * 0.52 * q,
+              ];
+            }),
+            plan,
+          ),
+          z,
+          true,
+        ),
+      );
       return (
-        `<path class="pa-sheen" d="${path(sheen, z, true)}"/>` +
+        sheen.map((d) => `<path class="pa-sheen" d="${d}"/>`).join("") +
         Object.entries(lines)
           .map(([kind, d]) => (d ? `<path class="pa-grain" data-grain="${kind}" d="${d}"/>` : ""))
           .join("")

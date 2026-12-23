@@ -35,8 +35,7 @@
   }
   & .pa-sheen {
     fill: #ffe2b8;
-    opacity: 0.2;
-    filter: blur(22px);
+    opacity: 0.036;
   }
   & .pa-grain {
     fill: none;
