@@ -31,21 +31,22 @@ test("each page says plainly what is not there yet", async ({ page }) => {
   }
 });
 
-test("the team page shows each person, with a photo that loads", async ({ page }) => {
+test("the team page shows each person, with a photo that loads or a placeholder", async ({
+  page,
+}) => {
   await page.goto(`${WEB}/about`);
   await expect(page.locator("main [data-empty]")).toHaveCount(0);
   for (const name of ["Dr Isaac Kwesi Acquah", "Mortey Kafui"]) {
     await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
-    const photo = page.getByRole("img", { name: `Photo of ${name}` });
-    await photo.scrollIntoViewIfNeeded();
-    await expect
-      .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
-      .toBeGreaterThan(0);
   }
-  await expect(page.getByRole("link", { name: "Visit ikacquah.com" })).toHaveAttribute(
-    "href",
-    "https://www.ikacquah.com",
-  );
+  const photo = page.getByRole("img", { name: "Photo of Dr Isaac Kwesi Acquah" });
+  await photo.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  await expect(page.getByRole("img", { name: "No photo of Mortey Kafui yet" })).toBeVisible();
+  const site = page.getByRole("link", { name: "Visit ikacquah.com" });
+  await expect(site).toHaveAttribute("href", "https://www.ikacquah.com");
 });
 
 test("the partners page states the two rules", async ({ page }) => {

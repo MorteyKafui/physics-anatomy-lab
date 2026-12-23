@@ -9,8 +9,8 @@ export const enGBPeople = {
   "people.about.empty": "The team's page is being written.",
   "people.about.empty.about": "Names appear here once each person has agreed to be listed.",
   "people.about.photo": "Photo of {name}",
-  "people.about.lede":
-    "We are building a physics lab that opens in a browser, so that a student without a bench can still do the experiment.",
+  "people.about.photo.none": "No photo of {name} yet",
+  "people.about.description": "The people who build Physics Anatomy, a virtual physics lab.",
   "people.about.site": "Visit {site}",
   "people.about.how": "How we build it",
   "people.about.physics": "The physics is worked out, never typed in",

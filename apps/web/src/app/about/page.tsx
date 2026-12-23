@@ -3,6 +3,7 @@ import "@pa/i18n/people";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PluckedLink } from "../_landing/plucked-link";
 import { team } from "../_people/people-files";
 import { Empty, MUTED } from "../_people/people-page";
 import { SiteFrame } from "../experiments/site-frame";
@@ -10,7 +11,7 @@ import { absolute } from "../site";
 
 export const metadata: Metadata = {
   title: `${t("people.about.title")} · Physics Anatomy`,
-  description: t("people.about.lede"),
+  description: t("people.about.description"),
   alternates: { canonical: absolute("/about") },
 };
 
@@ -25,19 +26,36 @@ const HOW = ["physics", "mistakes", "yours"] as const;
 /** "https://www.example.org/en" as a person says it: example.org. */
 const spoken = (site: string) => new URL(site).hostname.replace(/^www\./, "");
 
+/** A portrait: small and round, as on the board (People.dc.html). */
+const PORTRAIT = "block size-44 rounded-full bg-[var(--pa-paper-line)] sm:size-52";
+
+/** Where a photo will go: a plain figure, the size of a portrait. */
+function PhotoPlaceholder({ label }: { label: string }) {
+  return (
+    <svg
+      role="img"
+      aria-label={label}
+      viewBox="0 90 810 810"
+      className={`${PORTRAIT} text-[var(--pa-on-paper-muted)]`}
+    >
+      <g fill="currentColor" opacity="0.28">
+        <circle cx="405" cy="410" r="150" />
+        <path d="M95 900C95 710 230 610 405 610s310 100 310 290Z" />
+      </g>
+    </svg>
+  );
+}
+
 /** The team (people pages brief, decision 3): only people who have agreed to be listed. */
 export default function AboutPage() {
   const people = team();
   return (
     <SiteFrame current="page" area="about">
-      <div className={`${WRAP} flex flex-col gap-6 pb-14 pt-16 sm:pb-20 sm:pt-24`}>
+      <div className={`${WRAP} pb-12 pt-16 text-center sm:pb-16 sm:pt-24`}>
         <h1 className={`${HEADING} text-[clamp(52px,8vw,96px)] leading-[0.95]`}>
           {t("people.about.title")}
           <span aria-hidden="true" className="pa-bob" />
         </h1>
-        <p className={`m-0 max-w-[34em] text-pretty text-lg sm:text-xl ${MUTED}`}>
-          {t("people.about.lede")}
-        </p>
       </div>
 
       <div className={`${WRAP} pb-20 sm:pb-28`}>
@@ -46,18 +64,20 @@ export default function AboutPage() {
         ) : (
           <ul className="m-0 grid list-none gap-x-8 gap-y-16 p-0 md:grid-cols-2 lg:gap-x-16">
             {people.map((p) => (
-              <li key={p.name} className="flex flex-col gap-6">
+              <li key={p.name} className="flex flex-col items-center gap-6 text-center">
                 {p.photo ? (
                   // Cut out, so every portrait stands on the same background.
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={p.photo}
                     alt={t("people.about.photo", { name: p.name })}
-                    width={680}
-                    height={850}
-                    className="block h-auto w-full bg-[var(--pa-paper-line)]"
+                    width={810}
+                    height={1080}
+                    className={`${PORTRAIT} object-cover object-[50%_33%]`}
                   />
-                ) : null}
+                ) : (
+                  <PhotoPlaceholder label={t("people.about.photo.none", { name: p.name })} />
+                )}
                 <div className="flex flex-col gap-1.5">
                   <h2 className={`${HEADING} text-[clamp(30px,3.4vw,44px)] leading-[1.05]`}>
                     {p.name}
@@ -72,12 +92,13 @@ export default function AboutPage() {
                   </p>
                 ) : null}
                 {p.site ? (
-                  <a
+                  // The header's plucked line on hover, in the accent.
+                  <PluckedLink
                     href={p.site}
-                    className={`self-start py-1 font-medium text-[var(--pa-on-paper)] underline decoration-[var(--pa-accent)] decoration-2 underline-offset-[6px] ${FOCUS}`}
+                    className={`relative px-3 py-2 font-medium text-[var(--pa-on-paper)] no-underline [&_path]:stroke-[var(--pa-accent)]! ${FOCUS}`}
                   >
                     {t("people.about.site", { site: spoken(p.site) })}
-                  </a>
+                  </PluckedLink>
                 ) : null}
               </li>
             ))}

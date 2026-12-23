@@ -1,10 +1,10 @@
 # The team page (/about; docs/content/people-pages-brief.md, decision 2). Add a person only with
 # their agreement, in the words they chose, and the date they agreed.
-# The photos are cut out (no background), 680 x 850, so the page gives them all the same one.
+# The photos are cut out (no background), 810 x 1080, so the page gives them all the same one.
 #
 # - name: As they want it shown
 #   role: As they want it shown
-#   photo: /people/file-name.webp  # optional, under apps/web/public/people/
+#   photo: /people/file-name.webp  # under apps/web/public/people/; without one, a placeholder
 #   bio: A few sentences           # optional
 #   site: https://example.org      # optional, their own website
 #   agreed: 2026-11-25             # the date they agreed to be listed
@@ -19,9 +19,4 @@
   agreed: 2026-12-23
 - name: Mortey Kafui
   role: Software engineer and physics educator
-  photo: /people/kafui.webp
-  bio: >-
-    Kafui designs and builds the lab: the benches, the simulations, and the coach that explains
-    each mistake. As a physics educator, Kafui wants every experiment to make sense to someone
-    who is meeting it for the first time.
   agreed: 2026-12-23
