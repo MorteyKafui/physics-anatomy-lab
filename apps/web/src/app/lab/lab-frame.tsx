@@ -717,7 +717,7 @@ export function LabFrame({
                         tabIndex={0}
                         data-theme="site"
                         aria-label={t("lab.exam.question")}
-                        className="flex shrink-0 flex-col gap-4 border-border bg-surface px-5 py-5 text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring max-md:border-b md:w-[320px] md:overflow-y-auto 2xl:w-[380px] 2xl:px-6"
+                        className="relative flex shrink-0 flex-col gap-4 border-border bg-surface px-5 py-5 text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring max-md:border-b md:w-[320px] md:overflow-y-auto 2xl:w-[380px] 2xl:px-6"
                       >
                         {sitting && <sitting.ui.Question paper={sitting.paper} />}
                       </section>
@@ -744,7 +744,9 @@ export function LabFrame({
                       aria-label={t("lab.coach.label")}
                       hidden={!guide}
                       className={cn(
-                        "min-w-0 border-border bg-surface md:w-[380px] md:shrink-0 md:overflow-y-auto md:border-l",
+                        // Its hidden labels are placed inside it, so they scroll with it: placed on the
+                        // page, one below the screen gave the page a scrollbar of its own.
+                        "relative min-w-0 border-border bg-surface md:w-[380px] md:shrink-0 md:overflow-y-auto md:border-l",
                         // On a phone the guide is under the stage: shown before the stage has its size,
                         // it would jump down the page as someone pressed it.
                         framed?.loading && "max-md:hidden",

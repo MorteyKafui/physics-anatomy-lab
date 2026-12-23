@@ -112,7 +112,7 @@ export function ExamAnswers({
       data-theme="site"
       data-exam-answers
       aria-label={t("exam.answers.title")}
-      className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-background px-4 py-6 text-foreground md:min-h-0 md:px-8 md:py-8"
+      className="relative flex min-w-0 flex-1 flex-col overflow-y-auto bg-background px-4 py-6 text-foreground md:min-h-0 md:px-8 md:py-8"
     >
       <div className="mx-auto flex w-full max-w-[52rem] flex-col gap-7">
         <h2 className="m-0 font-display text-3xl leading-tight font-bold">
