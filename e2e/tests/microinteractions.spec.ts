@@ -3,7 +3,7 @@ import { WEB } from "../playwright.config";
 import { openSettings, settings } from "./room";
 
 // The microinteractions taken from microinteractions.dev: the lab's value sliders (Edge-aware
-// tooltip) and the headers' plucked underline (Plucked underline). Each study's "What to observe", keyboard and reduced motion.
+// tooltip) and the plucked underline of the header and footer links (Plucked underline). Each study's "What to observe", keyboard and reduced motion.
 
 test("the lab's sound sliders show their value over the thumb, kept inside the panel", async ({
   page,
@@ -59,4 +59,41 @@ test("a header link's underline is plucked where the mouse enters, and rings out
     .getByRole("link", { name: "Experiments" });
   await expect(current).toHaveAttribute("aria-current", "page");
   await expect(current.locator(".pa-pluck-string")).toHaveCount(0);
+});
+
+test("every footer link is plucked like the header's, under its words and nothing else", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "A phone has no pointer to hover with");
+  for (const path of ["", "/experiments"]) {
+    await page.goto(`${WEB}${path}`);
+    const foot = page.getByRole("contentinfo", { name: "Site", exact: true });
+    const links = foot.locator("nav a, .end a");
+    expect(await links.count()).toBeGreaterThan(10);
+    await expect(links.locator(".pa-pluck-string")).toHaveCount(await links.count());
+    for (const name of ["Mechanics", "Donate", "Privacy"]) {
+      const link = foot.getByRole("link", { name });
+      await link.scrollIntoViewIfNeeded();
+      const box = (await link.boundingBox())!;
+      await page.mouse.move(box.x + box.width * 0.6, box.y + box.height / 2);
+      await page.mouse.move(box.x + box.width * 0.62, box.y + box.height / 2 + 1);
+      await expect(link).toHaveAttribute("data-plucked", "");
+      await expect(link).toHaveCSS("text-decoration-line", "none");
+    }
+    // A topic's line starts where its name does, past its colour.
+    const topic = foot.getByRole("link", { name: "Mechanics" });
+    const [dot, string] = [
+      (await topic.locator("i").boundingBox())!,
+      (await topic.locator(".pa-pluck-string").boundingBox())!,
+    ];
+    expect(string.x).toBeGreaterThan(dot.x + dot.width);
+  }
+});
+
+test("Back to the top in the footer still goes there", async ({ page }) => {
+  await page.goto(`${WEB}/experiments`);
+  const top = page.getByRole("contentinfo").getByRole("link", { name: "Back to the top" });
+  await top.focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5);
 });

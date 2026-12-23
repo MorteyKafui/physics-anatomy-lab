@@ -877,9 +877,16 @@ html:has(#top) {
 }
 .pa-foot li a:hover {
   color: var(--pa-text);
-  text-decoration: underline;
-  text-underline-offset: 5px;
-  text-decoration-thickness: 1px;
+}
+/* The header's plucked line (plucked-link.tsx), under the words alone, not a topic's colour. */
+.pa-foot .pa-pluck-string {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+}
+.pa-foot i ~ .pa-pluck-string {
+  left: 19px;
+  width: calc(100% - 19px);
 }
 .pa-foot li i {
   width: 9px;
@@ -910,8 +917,6 @@ html:has(#top) {
 }
 .pa-foot .end a:hover {
   color: var(--pa-text);
-  text-decoration: underline;
-  text-underline-offset: 5px;
 }
 .pa-foot a:focus-visible {
   outline: 2px solid var(--pa-accent);

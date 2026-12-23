@@ -7,6 +7,7 @@ import Link from "next/link";
 
 import { topicMenu } from "../experiments/catalogue";
 import { GlowWord } from "./glow-word";
+import { PluckedLink } from "./plucked-link";
 import { SIMULATIONS_HREF } from "./simulations";
 
 interface Place {
@@ -74,10 +75,10 @@ export function SiteFooter() {
             <ul>
               {g.links.map((l) => (
                 <li key={l.label}>
-                  <Link prefetch={false} href={l.href}>
+                  <PluckedLink href={l.href}>
                     {l.hue && <i aria-hidden="true" style={{ background: l.hue }} />}
                     {l.label}
-                  </Link>
+                  </PluckedLink>
                 </li>
               ))}
             </ul>
@@ -86,14 +87,10 @@ export function SiteFooter() {
       </div>
       <div className="end">
         <span>{t("landing.footer.copyright", { year: new Date().getFullYear() })}</span>
-        <Link prefetch={false} href="/terms">
-          {t("landing.footer.terms")}
-        </Link>
-        <Link prefetch={false} href="/privacy">
-          {t("landing.footer.privacy")}
-        </Link>
+        <PluckedLink href="/terms">{t("landing.footer.terms")}</PluckedLink>
+        <PluckedLink href="/privacy">{t("landing.footer.privacy")}</PluckedLink>
         {/* "#top" goes to the top of any page, with or without a part of that name. */}
-        <a href="#top">{t("landing.footer.top")}</a>
+        <PluckedLink href="#top">{t("landing.footer.top")}</PluckedLink>
       </div>
       <GlowWord word="Physics Anatomy" />
     </footer>
