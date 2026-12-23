@@ -50,8 +50,8 @@ apps is rebuilt from its mockup: same layout, copy, colours, spacing, states and
 | The redesign: simulations          | `redesign/sims.html`         | approved 2026-12-22    | every simulation (ADR 0061)                                  |
 | The redesign: exam mode            | `redesign/exam.html`         | approved 2026-12-22    | `/lab/<id>/exam` and the page that lists every exam          |
 | The redesign: homepage             | `redesign/home.html`         | approved 2026-12-22    | `apps/web` `/` and every public footer (ADR 0062)            |
-| Simulations page, by topic         | `redesign/simulations.html`  | draft for approval     | `apps/web` `/simulations`, in place of `Simulations.dc.html` |
-| Experiments page, by topic         | `redesign/experiments.html`  | draft for approval     | `apps/web` `/experiments`, in place of `Practicals.dc.html`  |
+| Simulations page, by topic         | `redesign/simulations.html`  | approved 2026-12-23    | `apps/web` `/simulations`, in place of `Simulations.dc.html` |
+| Experiments page, by topic         | `redesign/experiments.html`  | approved 2026-12-23    | `apps/web` `/experiments`, in place of `Practicals.dc.html`  |
 
 The redesign boards are working pages: open them in a browser. Where they differ from an older board,
 they win (ADR 0055, 0057, 0061 and 0062); what is built and what is next is in `docs/planning/redesign-plan.md`.

@@ -1,5 +1,5 @@
 /**
- * The live figure on a page of its own, laser-and-slits-light.html, which scripts/card-svg.mjs turns
+ * The live figure on a page of its own, laser-and-slits-light.html, which scripts/card-pictures.mjs turns
  * into the simulation's card picture. It is the app's own component at the simulation's opening
  * set-up with the slits at their closest, so the stripes on the card are the model's.
  *

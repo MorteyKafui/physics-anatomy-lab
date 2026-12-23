@@ -1,8 +1,8 @@
 // The Simulations page's card pictures: each figure's light page, opened in Chromium with reduced
-// motion so its live layer draws its still frame, saved as one standalone SVG with the styles it
-// uses. Run from the repository root after the figures are built with --light:
-//   bun packages/apparatus/scripts/card-svg.mjs [--only=vibrating-string]
-// Writes apps/web/public/simulations/<id>.svg and <id>.webp. The numbers in the drawing are the model's, as on
+// motion so its live layer draws its still frame, trimmed to the drawing and saved small. Run from the
+// repository root after the figures are built with --light:
+//   bun packages/apparatus/scripts/card-pictures.mjs [--only=vibrating-string]
+// Writes apps/web/public/simulations/<id>-card.webp. The numbers in the drawing are the model's, as on
 // the figure's own page. Figures whose parts carry real materials (data-material, the sonometer)
 // are captured in real colour (packages/ui materials.css), as the site draws them. The sonometer's
 // still for the landing page (<id>.png, turned into .webp) is captured from its dark page.
@@ -28,6 +28,8 @@ const OUT = join(ROOT, "apps", "web", "public", "simulations");
 const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7);
 const wanted = ({ id }) => !only || id === only;
 mkdirSync(OUT, { recursive: true });
+/** The largest a picture is, px: a card is about 400 to 700 wide and 290 tall. */
+const MOST = { width: 800, height: 580 };
 
 const MATERIALS = readFileSync(join(ROOT, "packages", "ui", "src", "materials.css"), "utf8");
 /** The landing page's stills: a PNG of the dark page's figure at this width, made a WebP after. */
@@ -75,23 +77,38 @@ for (const { id, page: file } of FIGURES.filter(wanted)) {
     clone.insertBefore(style, clone.firstChild);
     return new XMLSerializer().serializeToString(clone);
   });
-  writeFileSync(join(OUT, `${id}.svg`), `${svg}\n`);
-  console.log("wrote", `${id}.svg`, `${(svg.length / 1024).toFixed(0)} KB`);
-  // The same picture as a small WebP. The sonometer's is its landing still instead (STILLS).
-  if (!STILLS.some((s) => s.id === id)) {
-    const webp = await page.evaluate(async (text) => {
+  const webp = await page.evaluate(
+    async ({ text, most }) => {
       const image = new Image();
       image.src = URL.createObjectURL(new Blob([text], { type: "image/svg+xml" }));
       await image.decode();
-      const canvas = document.createElement("canvas");
-      canvas.width = 1448;
-      canvas.height = Math.round((1448 * image.height) / image.width);
-      canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+      const draw = (width, height, at) => {
+        const canvas = document.createElement("canvas");
+        [canvas.width, canvas.height] = [Math.round(width), Math.round(height)];
+        const pen = canvas.getContext("2d", { willReadFrequently: true });
+        pen.drawImage(image, ...at);
+        return { canvas, pen };
+      };
+      // Where the drawing is, without the empty margin round it.
+      const { width: w, height: h } = image;
+      const { data } = draw(w, h, [0, 0]).pen.getImageData(0, 0, w, h);
+      let [x0, y0, x1, y1] = [w, h, 0, 0];
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++)
+          if (data[(y * w + x) * 4 + 3] > 8) {
+            [x0, x1] = [Math.min(x0, x), Math.max(x1, x + 1)];
+            [y0, y1] = [Math.min(y0, y), Math.max(y1, y + 1)];
+          }
+      const by = Math.min(most.width / (x1 - x0), most.height / (y1 - y0));
+      const at = [-x0 * by, -y0 * by, w * by, h * by];
+      const { canvas } = draw((x1 - x0) * by, (y1 - y0) * by, at);
       return canvas.toDataURL("image/webp", 0.8).split(",")[1];
-    }, svg);
-    writeFileSync(join(OUT, `${id}.webp`), Buffer.from(webp, "base64"));
-    console.log("wrote", `${id}.webp`);
-  }
+    },
+    { text: svg, most: MOST },
+  );
+  const bytes = Buffer.from(webp, "base64");
+  writeFileSync(join(OUT, `${id}-card.webp`), bytes);
+  console.log("wrote", `${id}-card.webp`, `${(bytes.length / 1024).toFixed(0)} KB`);
   await page.close();
 }
 for (const { id, page: file, width } of STILLS.filter(wanted)) {

@@ -1,17 +1,16 @@
 /**
- * The Simulations page's cards (design/mockups/Simulations.dc.html): which simulations exist and
- * which are live.
+ * The Simulations page's cards (design/mockups/redesign/simulations.html): every simulation that is
+ * built, in the order they are listed.
  */
 import { SIMULATIONS, simulationHref, type SimulationEntry } from "../_landing/simulations";
 
 export interface Card extends SimulationEntry {
-  readonly href: string | null;
+  readonly href: string;
   readonly picture: string;
 }
 
-/** Every card, in the page's order. Only a live simulation links anywhere. */
-export const CARDS: readonly Card[] = SIMULATIONS.map((s) => ({
+export const CARDS: readonly Card[] = SIMULATIONS.filter((s) => s.live).map((s) => ({
   ...s,
-  href: s.live ? simulationHref(s.id) : null,
-  picture: `/simulations/${s.id}.svg`,
+  href: simulationHref(s.id),
+  picture: `/simulations/${s.id}-card.webp`,
 }));

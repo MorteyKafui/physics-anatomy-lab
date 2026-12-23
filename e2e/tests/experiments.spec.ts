@@ -15,14 +15,31 @@ const IDS = [
 
 const pngSize = (body: Buffer) => [body.readUInt32BE(16), body.readUInt32BE(20)];
 
-test("the practicals page lists every lab: a picture, a title and its aim; the card opens the lab and Read more its page", async ({
+/** The Experiments page's cards, in the order of its topics. */
+const BY_TOPIC = [
+  "simple-pendulum",
+  "method-of-mixtures",
+  "method-of-mixtures-solid",
+  "converging-lens",
+  "converging-lens-pins",
+  "ohms-law",
+];
+
+test("the Experiments page lists every lab by topic: a picture, a title and its aim; the card opens the lab and Read more its page", async ({
   page,
 }) => {
   await page.goto(`${WEB}/experiments`);
-  const cards = page.getByRole("list", { name: "Every experiment" }).getByRole("listitem");
+  const cards = page.locator("[data-card]");
   await expect(cards).toHaveCount(IDS.length);
-  for (const [i, id] of IDS.entries()) {
+  await expect(page.locator("main h2:visible")).toHaveText([
+    "Mechanics",
+    "Heat",
+    "Light",
+    "Electricity",
+  ]);
+  for (const [i, id] of BY_TOPIC.entries()) {
     const card = cards.nth(i);
+    await expect(card).toHaveAttribute("data-card", id);
     await expect(card.getByRole("link")).toHaveCount(2);
     await expect(card.getByRole("link").first()).toHaveAttribute("href", `/lab/${id}`);
     await expect(card.getByRole("link", { name: /^Read more about / })).toHaveAttribute(
@@ -31,56 +48,62 @@ test("the practicals page lists every lab: a picture, a title and its aim; the c
     );
     await expect(card.getByRole("img")).toHaveCount(1);
   }
-  // Read more opens the practical's own page.
+  // Read more opens the experiment's own page.
   await cards
     .first()
     .getByRole("link", { name: /^Read more about / })
     .click();
-  await expect(page).toHaveURL(`${WEB}/experiments/${IDS[0]}`, { timeout: 20_000 });
+  await expect(page).toHaveURL(`${WEB}/experiments/${BY_TOPIC[0]}`, { timeout: 20_000 });
   await page.goBack();
   // The title's link covers the rest of the card: a click on it elsewhere opens the lab.
-  await cards.first().click({ position: { x: 40, y: 120 } });
-  await expect(page).toHaveURL(`${WEB}/lab/${IDS[0]}`, { timeout: 20_000 });
+  await cards.first().click({ position: { x: 40, y: 60 } });
+  await expect(page).toHaveURL(`${WEB}/lab/${BY_TOPIC[0]}`, { timeout: 20_000 });
 });
 
-test("the topic chips show only that topic's practicals", async ({ page }) => {
+test("a topic's button shows only its experiments, and one with none yet says so", async ({
+  page,
+}) => {
   await page.goto(`${WEB}/experiments`);
   const filter = page.getByRole("group", { name: "Filter by topic" });
-  const shown = page.getByRole("list", { name: "Every experiment" }).locator("li:visible");
-  await expect(filter.getByRole("button", { name: "All 6" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await filter.getByRole("button", { name: "Light 2" }).click();
+  const topic = (name: string) => filter.getByRole("button", { name, exact: true });
+  const shown = page.locator("[data-card]:visible");
+  await expect(topic("All")).toHaveAttribute("aria-pressed", "true");
+  await topic("Light").click();
   await expect(shown).toHaveCount(2);
-  await expect(shown.first()).toHaveAttribute("data-practical", "converging-lens");
-  await expect(filter.getByRole("button", { name: "Light 2" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await filter.getByRole("button", { name: "Mechanics 1" }).click();
-  await expect(shown).toHaveCount(1);
-  await filter.getByRole("button", { name: "All 6" }).click();
-  await expect(shown).toHaveCount(IDS.length);
-  // Every topic in the plan has a chip; one with no practicals yet says so.
+  await expect(shown.first()).toHaveAttribute("data-card", "converging-lens");
+  await expect(topic("Light")).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(/\?topic=light$/);
+  // Every topic in the plan has a button, and All.
   await expect(filter.getByRole("button")).toHaveCount(8);
-  await filter.getByRole("button", { name: "Waves and sound 0" }).click();
+  await topic("Waves and sound").click();
   await expect(shown).toHaveCount(0);
-  await expect(page.getByRole("status")).toHaveText(
-    "Experiments for waves and sound are coming soon.",
-  );
+  await expect(page.getByText("Experiments for waves and sound are coming soon.")).toBeVisible();
+  await page.getByRole("button", { name: "Show them all" }).click();
+  await expect(shown).toHaveCount(IDS.length);
+  await expect(page).toHaveURL(`${WEB}/experiments`);
 });
 
-test("a topic in the address opens the practicals on that topic", async ({ page }) => {
+test("a topic in the address opens the experiments on that topic", async ({ page }) => {
   await page.goto(`${WEB}/experiments?topic=heat`);
-  const filter = page.getByRole("group", { name: "Filter by topic" });
-  await expect(filter.getByRole("button", { name: "Heat 2" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
   await expect(
-    page.getByRole("list", { name: "Every experiment" }).locator("li:visible"),
-  ).toHaveCount(2);
+    page
+      .getByRole("group", { name: "Filter by topic" })
+      .getByRole("button", { name: "Heat", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-card]:visible")).toHaveCount(2);
+});
+
+test("the search finds an experiment by a word that is not on its card", async ({ page }) => {
+  await page.goto(`${WEB}/experiments`);
+  const search = page.getByRole("searchbox", { name: "Find an experiment" });
+  await search.fill("specific heat");
+  await expect(page.locator("[data-card]:visible")).toHaveCount(1);
+  await expect(page.locator("main").getByText("1 experiment found")).toBeAttached();
+  await search.fill("parallax");
+  await expect(page.locator("[data-card]:visible")).toHaveAttribute(
+    "data-card",
+    "converging-lens-pins",
+  );
 });
 
 test("the header's topic menus list each topic's experiments", async ({ page, isMobile }) => {

@@ -64,9 +64,7 @@ test("every experiment's exam is on one page, found from the site's bar, and fil
   // As many as there are experiments, whatever that is.
   const count = await exams.getByRole("listitem").count();
   await page.goto(`${WEB}/experiments`);
-  await expect(
-    page.getByRole("list", { name: "Every experiment" }).getByRole("listitem"),
-  ).toHaveCount(count);
+  await expect(page.locator("[data-card]")).toHaveCount(count);
 
   await page.goto(`${WEB}/exam`);
   expect(await sideways(page)).toBe(0);

@@ -95,9 +95,7 @@ export default function ExamsPage() {
           </div>
         </div>
         <PracticalsGrid
-          intro={null}
           label={t("exam.page.list")}
-          withNoneYet={false}
           cards={CATALOGUE.map((e) => ({
             id: e.id,
             topic: e.topic,

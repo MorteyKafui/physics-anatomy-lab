@@ -26,10 +26,12 @@ test("every folder of a simulation is on the list, and every live one is on the 
     .sort();
   expect(folders).toEqual(SIMULATIONS.map((s) => s.id).sort() as string[]);
   for (const id of live) {
-    for (const key of [`sim.name.${id}`, `page.card.${id}.text`, `page.card.${id}.figure`])
+    for (const key of ["text", "figure", "find"].map((k) => `page.card.${id}.${k}`))
       expect(hasMessage(key), key).toBe(true);
-    for (const kind of ["svg", "webp"])
-      expect(existsSync(join(import.meta.dir, `../public/simulations/${id}.${kind}`))).toBe(true);
+    expect(hasMessage(`sim.name.${id}`)).toBe(true);
+    expect(existsSync(join(import.meta.dir, `../public/simulations/${id}-card.webp`)), id).toBe(
+      true,
+    );
   }
   for (const s of SIMULATIONS) expect(hasMessage(`page.topic.${s.topic}`)).toBe(true);
 });
