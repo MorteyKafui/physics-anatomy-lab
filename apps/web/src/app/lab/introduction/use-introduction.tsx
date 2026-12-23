@@ -18,6 +18,31 @@ export type LoadIntroduction = () => Promise<{ introduction: Introduction }>;
 /** Recorded as the student moves between its parts, so a reopened lab opens on the same one. */
 const PART = "introduction.part";
 
+/**
+ * An experiment's Introduction, asked for as its lab's code arrives, on a first visit: the lab
+ * would otherwise ask only once it had opened the attempt, and a slow connection waited twice.
+ * Someone with an attempt already may be past it, so for them it still waits for the step.
+ */
+export function introductionOf(id: string, load: LoadIntroduction): LoadIntroduction {
+  let loading: ReturnType<LoadIntroduction> | undefined;
+  // A load that fails is forgotten, so the step asks again.
+  const once = () =>
+    (loading ??= load().catch((e: unknown) => {
+      loading = undefined;
+      throw e;
+    }));
+  const firstVisit = () => {
+    try {
+      return localStorage.getItem(`pa:attempt:${id}`) === null;
+    } catch {
+      return true;
+    }
+  };
+  if (typeof window !== "undefined" && firstVisit())
+    void Promise.all([once(), import("./introduction")]).catch(() => undefined);
+  return once;
+}
+
 function lastPart(handle: AttemptHandle): number {
   // Read again later, it starts from the beginning.
   if (handle.state.completed.includes("introduction")) return 0;

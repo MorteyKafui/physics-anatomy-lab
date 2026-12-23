@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   const people = team();
   return (
-    <PeoplePage title={t("people.about.title")}>
+    <PeoplePage about title={t("people.about.title")}>
       {people.length === 0 ? (
         <Empty title={t("people.about.empty")} about={t("people.about.empty.about")} />
       ) : (

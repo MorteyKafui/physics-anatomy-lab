@@ -11,7 +11,7 @@
  * Pages render on each request, for their CSP nonce (src/proxy.ts), so Next no longer prerenders
  * them; the service worker fetches each one when it installs, exactly as before.
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { injectManifest } from "@serwist/build";
@@ -62,18 +62,6 @@ if (!bundle.success) {
 await Bun.write(BUNDLED, bundle.outputs[0]!);
 
 /**
- * The fonts come cut by alphabet, and a browser asks only for the cuts a page uses. The site is in
- * English, so the Cyrillic and Vietnamese cuts are never asked for: they stay out of the pack.
- */
-const styles = readdirSync(join(NEXT, "static"), { recursive: true, encoding: "utf8" })
-  .filter((f) => f.endsWith(".css"))
-  .map((f) => readFileSync(join(NEXT, "static", f), "utf8"))
-  .join("");
-const otherAlphabets = [...styles.matchAll(/@font-face\s*{([^}]*)}/g)]
-  .filter(([, face]) => /unicode-range:[^;}]*U\+(460-52F|400-45F|102-103)/i.test(face!))
-  .flatMap(([, face]) => /([^/()"']+\.woff2)/.exec(face!)?.[1] ?? []);
-
-/**
  * Next's polyfills are for browsers without JavaScript modules (the page marks them `nomodule`), and
  * none of those has service workers: whoever keeps this pack would never run them.
  */
@@ -86,10 +74,7 @@ const statics = await injectManifest({
   swDest: "public/sw.js",
   globDirectory: join(NEXT, "static"),
   globPatterns: ["**/*.{js,css,woff2,woff,png,svg,webp,ico,json}"],
-  globIgnores: [
-    ...[...new Set(otherAlphabets)].map((f) => `**/${f}`),
-    ...polyfillFiles.map((f) => f.replace(/^static\//, "")),
-  ],
+  globIgnores: polyfillFiles.map((f) => f.replace(/^static\//, "")),
   modifyURLPrefix: { "": "/_next/static/" },
   additionalPrecacheEntries: [
     ...routes.map((url) => ({ url, revision: buildId })),

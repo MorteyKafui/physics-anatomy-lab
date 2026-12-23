@@ -10,6 +10,15 @@ import {
 } from "react";
 
 /**
+ * The bench time after a frame, s, from the time before it and the two frames' clocks, ms.
+ * A step is at most 0.1 s, so a tab coming back from the background does not jump the swing, and
+ * never less than nothing: a frame's time is when it began, which can be before the clock was
+ * started in it, and the physics refuses a time before the start.
+ */
+export const afterFrame = (time: number, last: number, now: number) =>
+  time + Math.min(0.1, Math.max(0, (now - last) / 1000));
+
+/**
  * The bench's own time, in seconds: it runs while playing and stops when paused. The
  * stopwatch and the swing both run on it, so a pause holds both together.
  * With reduced motion preferred, the bench starts paused.
@@ -34,12 +43,8 @@ export function useBenchClock(on = true) {
     let frame = 0;
     let last = performance.now();
     const tick = (now: number) => {
-      // Cap a step at 0.1 s so a tab coming back from the background does not jump the swing.
-      // Never less than nothing: a frame's time is when it began, which can be before the clock was
-      // started in it, and the physics refuses a time before the start.
-      const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+      timeRef.current = afterFrame(timeRef.current, last, now);
       last = now;
-      timeRef.current += dt;
       notify();
       frame = requestAnimationFrame(tick);
     };

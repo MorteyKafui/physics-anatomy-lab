@@ -610,6 +610,3 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
     />
   );
 }
-
-/** "L = 16.2 cm", for the slider's value. */
-export const airColumnText = (metres: number) => `${(metres * 100).toFixed(1)} cm`;

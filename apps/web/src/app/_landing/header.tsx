@@ -63,6 +63,18 @@ export function LandingHeader({
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const menu = useId();
+  const toggle = useRef<HTMLButtonElement>(null);
+  // Escape closes the menu, wherever in it the keyboard is, and gives focus back to its button.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggle.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -114,6 +126,7 @@ export function LandingHeader({
             <div className="flex items-center gap-1.5">
               {(links.length > 0 || topics.length > 0) && (
                 <button
+                  ref={toggle}
                   type="button"
                   aria-expanded={open}
                   aria-controls={menu}

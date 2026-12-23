@@ -808,7 +808,11 @@ export function LabFrame({
                           ))}
                         </TabsList>
 
-                        <TabsContent value="instructions" className="flex flex-col gap-3.5 p-5">
+                        <TabsContent
+                          data-focus-home
+                          value="instructions"
+                          className="flex flex-col gap-3.5 p-5"
+                        >
                           {/* Read aloud: for a student who learns by listening, whether or not the
                       coach's voice is on. */}
                           {!examMode && line && (
@@ -871,10 +875,18 @@ export function LabFrame({
                         </TabsContent>
                         {!examMode && (
                           <>
-                            <TabsContent value="explanation" className="flex flex-col gap-3.5 p-5">
+                            <TabsContent
+                              data-focus-home
+                              value="explanation"
+                              className="flex flex-col gap-3.5 p-5"
+                            >
                               {explanation}
                             </TabsContent>
-                            <TabsContent value="tips" className="flex flex-col gap-3 p-5">
+                            <TabsContent
+                              data-focus-home
+                              value="tips"
+                              className="flex flex-col gap-3 p-5"
+                            >
                               {tips}
                             </TabsContent>
                           </>
@@ -888,7 +900,11 @@ export function LabFrame({
                   <div
                     role="status"
                     data-frame-notes
-                    className="pointer-events-none fixed right-4 bottom-4 z-40 flex max-w-[calc(100vw-2rem)] flex-col items-end gap-2 md:right-7"
+                    className={cn(
+                      "pointer-events-none fixed right-4 bottom-4 z-40 flex max-w-[calc(100vw-2rem)] flex-col items-end gap-2",
+                      // On the stage, above its tools: over the guide it hid the button to press next.
+                      guide ? "md:right-[396px] md:bottom-16" : "md:bottom-16",
+                    )}
                   >
                     {snapNote && (
                       <div className="flex items-center gap-3 bg-foreground px-3.5 py-3 text-sm text-background">

@@ -15,12 +15,13 @@ import { t, type MessageKey } from "@pa/i18n";
 import { cn } from "@pa/ui";
 import {
   useCallback,
-  useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
+import { BENCH_SHAPES } from "../bench-shapes";
 import { BENCH_FIT, BenchView, benchShape } from "../bench-view";
 
 const V = OHMS_LAW_LAB_VIEWBOX;
@@ -29,7 +30,7 @@ const V = OHMS_LAW_LAB_VIEWBOX;
  * terminals' 24 px buttons would come closer than a fingertip (they are at least 38 drawing
  * units apart). The dials are read in their close-ups, so the bench need not be wider.
  */
-const MIN_BENCH = 480;
+const MIN_BENCH = BENCH_SHAPES["ohms-law"].least;
 const terminalName = (x: Terminal) => t(`experiments.ohms-law.terminals.${x}` as MessageKey);
 
 /**
@@ -65,7 +66,8 @@ export function OhmsLawBenchStage({
     if (!el) return;
     setSlide({ max: Math.max(0, el.scrollWidth - el.clientWidth), at: el.scrollLeft });
   }, []);
-  useEffect(() => {
+  // Before the first paint, so the slider's row is there with the bench and pushes nothing down.
+  useLayoutEffect(() => {
     const el = scroller.current;
     if (!el) return;
     measure();

@@ -10,6 +10,7 @@ import {
   onPaper,
   plotMiss,
   scalesAround,
+  startsFor,
   SHEET,
   sheetSize,
   snapMm,
@@ -573,20 +574,7 @@ export function GraphPanel({
       (Math.max(...values, lo + 1) - lo) / divisionsOf(sheet)[which] || 1,
       9,
     );
-    const base = Math.floor(lo / axis.per2cm + 1e-9);
-    // Round before removing repeats: (base - k) × 0.2 can land a hair away from 0.6, and two
-    // options with the same value would share a React key.
-    const round = (v: number) => Number(v.toPrecision(10));
-    const start = round(axis.start);
-    const starts = [
-      ...new Set(
-        [0, ...Array.from({ length: 6 }, (_, k) => (base - k) * axis.per2cm), axis.start].map(
-          round,
-        ),
-      ),
-    ]
-      .filter((v) => v <= lo + 1e-9 || v === start)
-      .sort((a, b) => a - b);
+    const { start, starts } = startsFor(axis, lo);
     return (
       <fieldset className="flex flex-wrap items-end gap-2">
         <legend className="mb-1 text-xs text-muted-foreground">
@@ -748,7 +736,13 @@ export function GraphPanel({
               />
             )}
             {pending && (
-              <circle cx={paperOf(pending).x} cy={paperOf(pending).y} r={1.2} fill={tone("fit")} />
+              <circle
+                data-graph="begun"
+                cx={paperOf(pending).x}
+                cy={paperOf(pending).y}
+                r={1.2}
+                fill={tone("fit")}
+              />
             )}
             {guideTo && (
               <g data-graph="guide" fill="none" stroke={tone("triangle")} strokeWidth={0.7}>
@@ -995,6 +989,8 @@ export function GraphPanel({
                         className="flex min-h-9 w-full items-center pl-2 text-left focus-visible:outline-2 focus-visible:outline-ring"
                         onClick={() => {
                           setChosen("plot");
+                          // A line or triangle half drawn is let go, as the tool buttons do.
+                          setPending(undefined);
                           setTarget(d.row);
                           setMisses(0);
                           setSaid(undefined);

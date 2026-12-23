@@ -4,11 +4,15 @@ import { t } from "@pa/i18n";
 import { LogoLoader } from "@pa/ui";
 import { useEffect, useState, type ComponentType, useContext } from "react";
 
+import { BenchWaiting } from "./bench-shapes";
 import { LoaderOf } from "./loader-of";
 
 // The table, graph and analysis panels are needed only from step 6, so each lab loads them when
 // a step needs them, not with the lab: the lab stays inside its JavaScript budget (e2e
 // performance.spec.ts). The service worker keeps every chunk, so they still open offline.
+
+/** How long to wait before asking again for code that did not arrive, ms. */
+const RETRY_MS = 3000;
 
 /**
  * A component whose code loads the first time it is shown, with a line saying so until then.
@@ -17,23 +21,47 @@ import { LoaderOf } from "./loader-of";
  */
 export function lazyPanel<P extends object>(
   load: () => Promise<ComponentType<P>>,
-  placeholder = true,
+  /** What stands in for it: a loader, one the size of the bench, or nothing. */
+  placeholder: boolean | "bench" = true,
 ) {
   let loaded: ComponentType<P> | undefined;
   let loading: Promise<ComponentType<P>> | undefined;
-  const get = () => (loading ??= load().then((c) => (loaded = c)));
+  // A connection that drops for a moment must not lose the panel for good: a load that failed is
+  // forgotten, and asked for again shortly and as soon as the device is back online.
+  const get = () =>
+    (loading ??= load().then(
+      (c) => (loaded = c),
+      (error: unknown) => {
+        loading = undefined;
+        throw error;
+      },
+    ));
   function LazyPanel(props: P) {
     const [Panel, setPanel] = useState(() => loaded);
     const of = useContext(LoaderOf);
     useEffect(() => {
       if (Panel) return;
       let live = true;
-      void get().then((c) => live && setPanel(() => c));
+      let again: ReturnType<typeof setTimeout> | undefined;
+      const ask = () => {
+        clearTimeout(again);
+        get().then(
+          (c) => live && setPanel(() => c),
+          () => {
+            if (live) again = setTimeout(ask, RETRY_MS);
+          },
+        );
+      };
+      ask();
+      window.addEventListener("online", ask);
       return () => {
         live = false;
+        clearTimeout(again);
+        window.removeEventListener("online", ask);
       };
     }, [Panel]);
     if (Panel) return <Panel {...props} />;
+    if (placeholder === "bench") return <BenchWaiting />;
     return placeholder ? (
       <div className="flex justify-center p-6">
         <LogoLoader of={of} size={110} label={t("lab.panelLoading")} />
@@ -93,7 +121,10 @@ export const ReadingsTable = lazyPanel(
 );
 
 // The bench and the parts tray load when a step first shows them, keeping the lab inside its JavaScript budget.
-export const BenchStage = lazyPanel(() => import("./bench-stage").then((m) => m.BenchStage));
+export const BenchStage = lazyPanel(
+  () => import("./bench-stage").then((m) => m.BenchStage),
+  "bench",
+);
 export const PartsTray = lazyPanel(() => import("./bench-stage").then((m) => m.PartsTray), false);
 
 // The exam's clock bar and its hand-in dialog, only in exam mode.

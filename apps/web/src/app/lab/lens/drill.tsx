@@ -1,11 +1,10 @@
 "use client";
 
-import { checkDialReading, type DialCheck } from "@pa/experiments";
 import { t } from "@pa/i18n";
 import { METRE_RULE, parallaxShift } from "@pa/instruments";
-import { cn } from "@pa/ui";
-import { Button } from "@pa/ui/components/button";
-import { useId, useState } from "react";
+import { useState } from "react";
+
+import { DialQuestion, DrillFrame, EyeButtons, useDial } from "../drills/dial-drill";
 
 const P = "experiments.lens.drill";
 type Eye = "left" | "down" | "right";
@@ -27,26 +26,15 @@ export function LensScaleDrill({
   places: readonly number[];
   onDone: () => void;
 }) {
-  const id = useId();
-  const [n, setN] = useState(0);
-  const [eye, setEye] = useState<Eye>("left");
-  const [answer, setAnswer] = useState("");
-  const [result, setResult] = useState<DialCheck | "parallax">();
-  const place = places[n % places.length]!;
   const least = METRE_RULE.resolution;
+  const dial = useDial(places, least);
+  const [eye, setEye] = useState<Eye>("left");
+  const place = dial.shown;
   // The point stands a little above the scale, so from the side it seems further along (cm).
   const seem =
     eye === "down"
       ? 0
       : (eye === "left" ? 1 : -1) * parallaxShift(METRE_RULE.pointerHeight ?? 0, SIDE_ANGLE);
-  const check = () =>
-    setResult(eye === "down" ? checkDialReading(answer, place, least) : "parallax");
-  const next = () => {
-    setN((v) => v + 1);
-    setEye("left");
-    setAnswer("");
-    setResult(undefined);
-  };
 
   // The scale close up: 24 drawing units a centimetre, the place at the middle.
   const PX = 24;
@@ -70,12 +58,7 @@ export function LensScaleDrill({
   const tip = x(place + seem);
 
   return (
-    <div className="flex w-full max-w-[880px] flex-col gap-4" data-skill-drill>
-      <div>
-        <p className="text-sm text-muted-foreground">{t("lab.drill.kicker")}</p>
-        <h2 className="font-display text-2xl font-bold">{t(`${P}.title`)}</h2>
-        <p className="text-soft">{t(`${P}.text`)}</p>
-      </div>
+    <DrillFrame title={t(`${P}.title`)} text={t(`${P}.text`)} onDone={onDone}>
       <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <figure className="flex flex-col items-center gap-3 overflow-hidden border border-border bg-surface p-2">
           <svg
@@ -99,85 +82,36 @@ export function LensScaleDrill({
               />
             </g>
           </svg>
-          <div role="group" aria-label={t(`${P}.eyeLabel`)} className="flex border border-border">
-            {(["left", "down", "right"] as const).map((e) => (
-              <button
-                key={e}
-                type="button"
-                aria-pressed={eye === e}
-                onClick={() => {
-                  setEye(e);
-                  setResult(undefined);
-                }}
-                className={cn(
-                  "px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-ring",
-                  eye === e && "bg-foreground text-background",
-                )}
-              >
-                {t(`${P}.eye.${e}`)}
-              </button>
-            ))}
-          </div>
+          <EyeButtons
+            label={t(`${P}.eyeLabel`)}
+            eyes={["left", "down", "right"]}
+            eye={eye}
+            name={(e) => t(`${P}.eye.${e}`)}
+            onEye={(e) => {
+              setEye(e);
+              dial.unsay();
+            }}
+          />
         </figure>
-        <div className="flex flex-col gap-3">
-          <span className="font-mono text-xs text-muted-foreground">
-            {t("lab.drill.count", { n: (n % places.length) + 1, of: places.length })}
-          </span>
-          <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-sm text-soft">
-            <li>{t(`${P}.step1`)}</li>
-            <li>{t(`${P}.step2`, { least })}</li>
-            <li>{t(`${P}.step3`)}</li>
-          </ol>
-          <label htmlFor={id} className="text-sm">
-            {t(`${P}.ask`)}
-          </label>
-          <div className="flex items-center gap-2">
-            <input
-              id={id}
-              inputMode="decimal"
-              value={answer}
-              onChange={(e) => {
-                setAnswer(e.target.value);
-                setResult(undefined);
-              }}
-              onKeyDown={(e) => e.key === "Enter" && check()}
-              className="h-9 w-28 border border-input bg-background px-2 text-right font-mono focus-visible:outline-2 focus-visible:outline-ring"
-            />
-            <span className="font-mono text-sm text-muted-foreground">cm</span>
-            <Button variant="outline" onClick={check}>
-              {t("lab.drill.check")}
-            </Button>
-          </div>
-          {result && result !== "empty" && (
-            <div
-              role="status"
-              className={cn(
-                "flex flex-col gap-1 border p-3 text-sm",
-                result === "right" ? "border-ok" : "border-warn bg-warn-wash",
-              )}
-            >
-              <span className="font-semibold">{t(`${P}.result.${result}.title`)}</span>
-              <span>
-                {t(`${P}.result.${result}.text`, {
-                  value: place.toFixed(1),
-                  mm: (parallaxShift(METRE_RULE.pointerHeight ?? 0, SIDE_ANGLE) * 10).toFixed(1),
-                })}
-              </span>
-            </div>
-          )}
-          {result && result !== "empty" && (
-            <Button variant="outline" className="self-start" onClick={next}>
-              {t("lab.drill.another")}
-            </Button>
-          )}
-        </div>
+        <DialQuestion
+          dial={dial}
+          steps={[t(`${P}.step1`), t(`${P}.step2`, { least }), t(`${P}.step3`)]}
+          ask={t(`${P}.ask`)}
+          unit="cm"
+          said={(r) => ({
+            title: t(`${P}.result.${r}.title`),
+            text: t(`${P}.result.${r}.text`, {
+              value: place.toFixed(1),
+              mm: (parallaxShift(METRE_RULE.pointerHeight ?? 0, SIDE_ANGLE) * 10).toFixed(1),
+            }),
+          })}
+          onCheck={() => dial.check(eye === "down")}
+          onNext={() => {
+            dial.next();
+            setEye("left");
+          }}
+        />
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={onDone}>{t("lab.drill.done")}</Button>
-        <Button variant="outline" onClick={onDone}>
-          {t("lab.drill.skip")}
-        </Button>
-      </div>
-    </div>
+    </DrillFrame>
   );
 }

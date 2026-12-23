@@ -292,7 +292,7 @@ export function CheckScreen({ experiment: E }: { experiment: CheckExperiment }) 
               <span className="flex-1" />
               <button
                 type="button"
-                className="text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
+                className="py-1 text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
                 onClick={() => setTyping((v) => !v)}
               >
                 {typing ? t("labData.check.useFile") : t("labData.check.typeIn")}

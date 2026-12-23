@@ -1,6 +1,6 @@
 /**
  * The three projection helpers the live layer needs, the same maths as the Anatomy kit's
- * iso-kit (kit/iso-kit.ts, vendored unchanged and not type-checked here): a world point to the
+ * iso-kit (kit/iso-kit.mjs, vendored unchanged and not type-checked here): a world point to the
  * drawing, a polyline to path data, and a move along the world axes as an SVG transform.
  */
 export type Flat = [number, number];

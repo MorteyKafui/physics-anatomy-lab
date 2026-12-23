@@ -23,12 +23,16 @@ export interface DeletedResidual {
   t: number;
 }
 
-/** Each point's deleted residual. Needs at least 4 points and 3 distinct x values without each. */
+/**
+ * Each point's deleted residual. Needs at least 4 points. Where all the others share one x they
+ * make no line to compare the point with, so its residual is 0: nothing is known against it.
+ */
 export function deletedResiduals(points: readonly Point[]): DeletedResidual[] {
   const n = points.length;
   if (n < 4) throw new RangeError("deleted residuals need at least four points");
   return points.map((p, index) => {
     const others = points.filter((_, j) => j !== index);
+    if (others.every((o) => o.x === others[0]!.x)) return { index, t: 0 };
     const fit = fitLine(others);
     const xs = others.map((o) => o.x);
     const mx = fit.centroid.x;

@@ -11,15 +11,16 @@ import {
 } from "@pa/apparatus/mixtures-figure";
 import { t } from "@pa/i18n";
 import { cn } from "@pa/ui";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
+import { BENCH_SHAPES } from "../bench-shapes";
 import { BENCH_FIT, BenchView, benchShape } from "../bench-view";
 
 export { ThermometerTrace };
 
 const V = MIXTURES_VIEWBOX;
 /** Narrower than this (px), the workspace slides instead of shrinking the bench past reading. */
-const MIN_BENCH = 520;
+const MIN_BENCH = BENCH_SHAPES.mixtures.least;
 
 /**
  * The mixtures bench in a view that zooms and pans, in real colour (the line drawing a switch
@@ -33,7 +34,8 @@ export function MixturesBenchStage({ figure }: { figure: MixturesFigureProps }) 
     if (!el) return;
     setSlide({ max: Math.max(0, el.scrollWidth - el.clientWidth), at: el.scrollLeft });
   }, []);
-  useEffect(() => {
+  // Before the first paint, so the slider's row is there with the bench and pushes nothing down.
+  useLayoutEffect(() => {
     const el = scroller.current;
     if (!el) return;
     measure();

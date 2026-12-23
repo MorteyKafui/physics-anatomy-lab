@@ -326,6 +326,7 @@
 }
 .sim-graph-head [data-readout] {
   margin-left: auto;
+  font-variant-numeric: tabular-nums;
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   color: var(--pa-text);
 }
@@ -391,6 +392,10 @@
 }
 
 /* ---------- the panel ---------- */
+.sim-side:focus-visible {
+  outline: 2px solid var(--pa-accent);
+  outline-offset: -2px;
+}
 .sim-side {
   grid-area: side;
   display: flex;
@@ -424,6 +429,10 @@
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.05em;
+}
+/* Room for three figures, so the unit stays put as 99 becomes 100. */
+.sim-watch > span {
+  min-width: 3ch;
 }
 .sim-watch small {
   font-family: var(--font-geist), sans-serif;
@@ -462,7 +471,8 @@
   background: var(--pa-accent-soft);
 }
 .sim-said {
-  min-height: 1.5em;
+  /* Two lines, the most it says: the controls under it stay where they are. */
+  min-height: 3em;
   font-size: 14px;
   color: var(--pa-text-soft);
 }

@@ -49,7 +49,7 @@ import { createRng, METRE_RULE } from "@pa/instruments";
 import { hasMessage, t, type MessageKey } from "@pa/i18n";
 // The Ohm's law copy is kept apart from the shared messages; this lab registers it.
 import "@pa/i18n/ohms-law";
-import { LogoLoader } from "@pa/ui";
+import { cn, LogoLoader } from "@pa/ui";
 import { Button } from "@pa/ui/components/button";
 import { TriangleAlertIcon } from "@pa/ui/icons";
 import Link from "next/link";
@@ -75,9 +75,10 @@ import { useAudio } from "../use-audio";
 import { useDeviceFlag } from "../drills/use-device-flag";
 import type { OhmsLawWorkProps } from "./work";
 import { msgOrKey as msg } from "../message";
+import { introductionOf } from "../introduction/use-introduction";
 
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
-const loadIntroduction = () => import("../introduction/ohms-law");
+const loadIntroduction = introductionOf("ohms-law", () => import("../introduction/ohms-law"));
 const loadNotes = () => import("../notes/ohms-law");
 const loadPaper = () => import("../exam/papers/ohms-law");
 const loadBenchLabels = () =>
@@ -85,7 +86,7 @@ const loadBenchLabels = () =>
 
 // The bench, the part cards and the shelf carry the Anatomy art: each loads the first time a step
 // shows it, so the first screen stays inside the lab's JavaScript budget.
-const BenchStage = lazyPanel(() => import("./bench").then((m) => m.OhmsLawBenchStage));
+const BenchStage = lazyPanel(() => import("./bench").then((m) => m.OhmsLawBenchStage), "bench");
 const MeterDials = lazyPanel(() => import("./bench").then((m) => m.MeterDials), false);
 // The meter-reading drill, before the first reading only.
 const Drill = lazyPanel(() => import("./drill").then((m) => m.OhmsLawDrill));
@@ -691,28 +692,35 @@ export function OhmsLawScreen() {
   const readout = measuring && !refusal && meters && (
     <div
       data-tour="readout"
-      className="flex items-end gap-6 border border-border bg-background px-4 py-3"
+      // Three places from the start, so closing the key adds its time without moving the meters.
+      className="grid grid-cols-[7fr_7fr_5fr] items-end gap-x-3 border border-border bg-background px-4 py-3"
     >
       {(["ammeter", "voltmeter"] as const).map((m) => (
-        <div key={m} className="flex flex-col">
-          <span className="text-xs text-muted-foreground">
-            {t(`${P}.measure.${m}`, { least: world[m].resolution })}
+        <div key={m} className="flex flex-col self-stretch">
+          {/* A needle against its stop reads nothing: the warning takes the label's own place, which
+              has room for its three lines from the start. */}
+          <span
+            className={cn(
+              "min-h-12 text-xs",
+              meters[m].pinned ? "text-warn" : "text-muted-foreground",
+            )}
+          >
+            {meters[m].pinned
+              ? t(meters[m].pinned === "low" ? `${P}.measure.pinnedLow` : `${P}.measure.pinnedHigh`)
+              : t(`${P}.measure.${m}`, { least: world[m].resolution })}
           </span>
-          <span className="font-mono text-[30px] leading-tight font-medium">
+          <span className="font-mono text-[26px] leading-tight font-medium whitespace-nowrap">
             {(m === "ammeter" ? amps : volts).toFixed(2)}{" "}
             <span className="text-base text-muted-foreground">{m === "ammeter" ? "A" : "V"}</span>
           </span>
-          {meters[m].pinned && (
-            <span className="text-xs text-warn">
-              {t(meters[m].pinned === "low" ? `${P}.measure.pinnedLow` : `${P}.measure.pinnedHigh`)}
-            </span>
-          )}
         </div>
       ))}
       {keyClosed && (
-        <div className="flex flex-col">
-          <span className="text-xs text-muted-foreground">{t(`${P}.measure.keyClosedFor`)}</span>
-          <span className="font-mono text-[30px] leading-tight font-medium text-warn">
+        <div className="flex flex-col self-stretch">
+          <span className="min-h-12 text-xs text-muted-foreground">
+            {t(`${P}.measure.keyClosedFor`)}
+          </span>
+          <span className="font-mono text-[26px] leading-tight font-medium whitespace-nowrap text-warn">
             {keySeconds} <span className="text-base text-muted-foreground">s</span>
           </span>
         </div>
@@ -745,7 +753,7 @@ export function OhmsLawScreen() {
       main={main}
       instructions={
         <>
-          {benchNotes}
+          {!measuring && benchNotes}
           {building && !shelfDone && (
             <>
               <h2 className="font-display text-2xl leading-tight font-bold">
@@ -849,7 +857,7 @@ export function OhmsLawScreen() {
               {coachIsOn(state) && (
                 <p
                   data-next-reading
-                  className="border border-primary bg-accent-wash px-3.5 py-2.5 text-sm"
+                  className="min-h-[82px] border border-primary bg-accent-wash px-3.5 py-2.5 text-sm"
                 >
                   {plan === undefined
                     ? t(`${P}.measure.next.done`)
@@ -881,15 +889,22 @@ export function OhmsLawScreen() {
                     else setOver(cm);
                   }}
                 />
-                {target !== undefined && bench.jockey === undefined && (
+                {/* It keeps its place when there is nowhere to go, so the buttons under it stay put. */}
+                <div
+                  className={
+                    target !== undefined && bench.jockey === undefined
+                      ? "contents"
+                      : "invisible flex flex-col"
+                  }
+                >
                   <Button
                     variant="outline"
                     {...cue("goto")}
-                    onClick={() => setOver(Number((target * 100).toFixed(1)))}
+                    onClick={() => setOver(Number(((target ?? 0) * 100).toFixed(1)))}
                   >
-                    {t(`${P}.measure.goTo`, { pj: (target * 100).toFixed(1) })}
+                    {t(`${P}.measure.goTo`, { pj: ((target ?? 0) * 100).toFixed(1) })}
                   </Button>
-                )}
+                </div>
                 <Button
                   variant="outline"
                   {...(bench.jockey !== undefined ? cue("lift") : cue("press"))}
@@ -920,6 +935,8 @@ export function OhmsLawScreen() {
               >
                 {t(`${P}.measure.take`)}
               </Button>
+              {/* Under the controls, not over them: a correction must not move the button being pressed. */}
+              {benchNotes}
               {procedure.map((f) => findingCard(f))}
               {readings.length ? (
                 <table className="w-full border-collapse font-mono text-sm" data-readings-table>

@@ -116,9 +116,13 @@ import { useAttempt } from "../use-attempt";
 import { useAudio } from "../use-audio";
 import { useDeviceFlag } from "../drills/use-device-flag";
 import { msgOrKey as msg } from "../message";
+import { introductionOf } from "../introduction/use-introduction";
 
 /** Right and wrong on the bench, Tricky steps and step times (GoodBadLabels board): loaded after the bench. */
-const loadIntroduction = () => import("../introduction/method-of-mixtures");
+const loadIntroduction = introductionOf(
+  "method-of-mixtures",
+  () => import("../introduction/method-of-mixtures"),
+);
 const loadNotes = () => import("../notes/method-of-mixtures");
 const loadPaper = () => import("../exam/papers/method-of-mixtures");
 const loadBenchLabels = () =>
@@ -126,7 +130,10 @@ const loadBenchLabels = () =>
 
 // The bench, the part cards and the shelf carry the Anatomy art: each loads the first time a step
 // shows it, so the first screen stays inside the lab's JavaScript budget.
-const BenchStage = lazyPanel(() => import("../mixtures/bench").then((m) => m.MixturesBenchStage));
+const BenchStage = lazyPanel(
+  () => import("../mixtures/bench").then((m) => m.MixturesBenchStage),
+  "bench",
+);
 const Trace = lazyPanel(() => import("../mixtures/bench").then((m) => m.ThermometerTrace), false);
 const CloseUp = lazyPanel(
   () => import("../mixtures/bench").then((m) => m.ThermometerCloseUp),
@@ -1218,7 +1225,7 @@ export function MethodOfMixturesScreen() {
       main={main}
       instructions={
         <>
-          {benchNotes}
+          {!measuring && benchNotes}
           {building && !shelfDone && (
             <>
               <h2 className="font-display text-2xl leading-tight font-bold">
@@ -1305,7 +1312,7 @@ export function MethodOfMixturesScreen() {
               {coachOn && (
                 <p
                   data-next-reading
-                  className="border border-primary bg-accent-wash px-3.5 py-2.5 text-sm"
+                  className="min-h-[82px] border border-primary bg-accent-wash px-3.5 py-2.5 text-sm"
                 >
                   {nextNote}
                 </p>
@@ -1389,6 +1396,8 @@ export function MethodOfMixturesScreen() {
                   {t(`${P}.measure.take`)}
                 </Button>
               )}
+              {/* Under the controls, not over them: a correction must not move the button being pressed. */}
+              {benchNotes}
               {poured && measureMarks && bench.stirring && rising && second >= 2 && (
                 <div
                   role="status"

@@ -70,7 +70,6 @@ export const LENS_TEMPLATES = {
   single: withRepeats(1),
   "two-repeats": withRepeats(2),
 } as const;
-export type LensTemplate = keyof typeof LENS_TEMPLATES;
 
 /** The standard table, as the question asks: u, v, 1/u and 1/v. */
 export const LENS_STANDARD_TABLE: readonly DesignColumn[] = LENS_TEMPLATES.single;

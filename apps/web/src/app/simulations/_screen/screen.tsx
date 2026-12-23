@@ -36,6 +36,7 @@ import {
   useSyncExternalStore,
   type ComponentType,
   type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
 
@@ -83,6 +84,9 @@ function useMedia(query: string) {
     () => false,
   );
 }
+
+/** A window's first control takes focus as it opens (one function, so React calls it once). */
+const takeFocus = (el: HTMLElement | null) => el?.focus();
 
 /** The parts of the panel that open for more. */
 type Part = "see" | "readings" | "why" | "walk";
@@ -141,6 +145,15 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
   const [toast, setToast] = useState<ReactNode>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [keysOpen, setKeysOpen] = useState(false);
+  const closeHelp = () => {
+    setHelpOpen(false);
+    document.querySelector<HTMLElement>('[data-tour="help"]')?.focus();
+  };
+  const byEscape = (e: ReactKeyboardEvent) => {
+    if (e.key !== "Escape" || !helpOpen) return;
+    e.stopPropagation();
+    closeHelp();
+  };
   const [parts, setParts] = useState<Partial<Record<Part, boolean>>>({});
   const [kept, setKept] = useState<readonly S[]>([]);
   const [touring, setTouring] = useState(false);
@@ -201,7 +214,9 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     const timer = setTimeout(() => {
       const next = `${window.location.pathname}?${query}`;
       if (`${window.location.pathname}${window.location.search}` !== next)
-        window.history.replaceState(null, "", next);
+        // The browser's own, not the one Next.js puts in its place: that one drops a move to another
+        // page still on its way, so a link pressed just after a control did nothing.
+        History.prototype.replaceState.call(window.history, window.history.state, "", next);
     }, 150);
     return () => clearTimeout(timer);
   }, [query, linked]);
@@ -424,7 +439,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
         </div>
       </main>
 
-      <aside className="sim-side" aria-label={t("sim.panel")}>
+      <aside className="sim-side" tabIndex={-1} data-focus-home aria-label={t("sim.panel")}>
         <div>
           <h2>{sim.question}</h2>
           <p className="sim-lead">{sim.lead}</p>
@@ -627,6 +642,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
           aria-expanded={helpOpen}
           aria-controls="sim-help"
           onClick={() => setHelpOpen((o) => !o)}
+          onKeyDown={byEscape}
         />
       </nav>
       {helpOpen ? (
@@ -635,11 +651,10 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
           className="sim-pop"
           role="dialog"
           aria-label={t("sim.help")}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") setHelpOpen(false);
-          }}
+          onKeyDown={byEscape}
         >
           <button
+            ref={takeFocus}
             type="button"
             onClick={() => {
               setHelpOpen(false);
@@ -652,7 +667,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
             {t("sim.help.keys")}
           </button>
           {keysOpen ? <p>{t("sim.help.keysText")}</p> : null}
-          <button type="button" onClick={() => setHelpOpen(false)}>
+          <button type="button" onClick={closeHelp}>
             {t("sim.help.close")}
           </button>
         </div>

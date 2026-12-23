@@ -1,14 +1,18 @@
 import { colour } from "@pa/ui";
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import { connection } from "next/server";
+import { preload } from "react-dom";
 import "./globals.css";
+import { KeepFocus } from "./keep-focus";
 import { Offline } from "./offline";
 import { SITE_URL } from "./site";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
-const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage" });
+/** The three files every page draws with, asked for with the page itself (fonts.css). */
+const FONTS = [
+  new URL("../fonts/geist-core.woff2", import.meta.url),
+  new URL("../fonts/geist-mono-core.woff2", import.meta.url),
+  new URL("../fonts/bricolage-core.woff2", import.meta.url),
+];
 
 export const viewport: Viewport = { themeColor: colour.ink950 };
 
@@ -37,15 +41,14 @@ export const metadata: Metadata = {
  */
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   await connection();
+  for (const { pathname } of FONTS)
+    preload(pathname, { as: "font", type: "font/woff2", crossOrigin: "" });
   return (
-    <html
-      lang="en-GB"
-      data-scroll-behavior="smooth"
-      className={`${geist.variable} ${geistMono.variable} ${bricolage.variable}`}
-    >
+    <html lang="en-GB" data-scroll-behavior="smooth">
       <body className="font-sans antialiased">
         {children}
         <Offline />
+        <KeepFocus />
       </body>
     </html>
   );

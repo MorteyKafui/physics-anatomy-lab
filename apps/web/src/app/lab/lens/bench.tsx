@@ -19,12 +19,14 @@ import { cn } from "@pa/ui";
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
+import { BENCH_SHAPES } from "../bench-shapes";
 import { BENCH_FIT, BenchView, benchShape } from "../bench-view";
 
 const V = LENS_VIEWBOX;
@@ -32,7 +34,7 @@ const V = LENS_VIEWBOX;
  * Narrower than this (px), the workspace slides instead of shrinking the bench: below it the
  * holders' handles would come closer than a fingertip, and the scale could not be read.
  */
-const MIN_BENCH = 560;
+const MIN_BENCH = BENCH_SHAPES.lens.least;
 const holderName = (h: LensHolder) => t(`experiments.lens.parts.${h}.name` as MessageKey);
 /** A place on the scale to the millimetre, m. */
 const mm = (m: number) => Number((Math.round(m * 1000) / 1000).toFixed(3));
@@ -64,7 +66,8 @@ export function LensBenchStage({
     if (!el) return;
     setSlide({ max: Math.max(0, el.scrollWidth - el.clientWidth), at: el.scrollLeft });
   }, []);
-  useEffect(() => {
+  // Before the first paint, so the slider's row is there with the bench and pushes nothing down.
+  useLayoutEffect(() => {
     const el = scroller.current;
     if (!el) return;
     measure();

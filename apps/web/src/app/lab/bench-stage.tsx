@@ -307,7 +307,8 @@ export function PartsTray({
           );
         })}
       </ul>
-      <p role="status" className="min-h-5 text-sm text-soft">
+      {/* Two lines, so what it says never moves the parts or the button under them. */}
+      <p role="status" className="min-h-10 text-sm text-soft">
         {status}
       </p>
     </section>
