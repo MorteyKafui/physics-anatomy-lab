@@ -53,6 +53,9 @@ apps is rebuilt from its mockup: same layout, copy, colours, spacing, states and
 | Simulations page, by topic         | `redesign/simulations.html`  | approved 2026-12-23    | `apps/web` `/simulations`, in place of `Simulations.dc.html` |
 | Experiments page, by topic         | `redesign/experiments.html`  | approved 2026-12-23    | `apps/web` `/experiments`, in place of `Practicals.dc.html`  |
 
+The team page (`/about`) goes beyond its `People.dc.html` draft: large portraits on one background, a
+few sentences each, and how the lab is built. Its screenshots, for approval, are in `screens/about/`.
+
 The redesign boards are working pages: open them in a browser. Where they differ from an older board,
 they win (ADR 0055, 0057, 0061 and 0062); what is built and what is next is in `docs/planning/redesign-plan.md`.
 

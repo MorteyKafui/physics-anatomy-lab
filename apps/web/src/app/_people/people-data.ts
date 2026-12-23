@@ -13,6 +13,10 @@ export const TeamMember = z.object({
   name: z.string().min(2),
   role: z.string().min(2),
   photo: sitePath.optional(),
+  /** A few sentences about them, for their part of the page. */
+  bio: z.string().min(2).optional(),
+  /** Their own website. */
+  site: z.url().optional(),
   agreed: day,
 });
 
