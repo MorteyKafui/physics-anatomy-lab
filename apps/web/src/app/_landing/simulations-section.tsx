@@ -54,7 +54,7 @@ function SonometerStill() {
           defaultValue={cm}
           disabled
           aria-valuetext={t("landing.sims.lengthValue", { length: cm.toFixed(1) })}
-          className="w-full accent-[var(--pa-topic-waves)]"
+          className="h-6 w-full accent-[var(--pa-topic-waves)]"
         />
         <span className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[13px]">
           <span className="text-[var(--pa-text-muted)]">{t("landing.sims.soundHint")}</span>

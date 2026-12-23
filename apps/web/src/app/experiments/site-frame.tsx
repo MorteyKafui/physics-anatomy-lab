@@ -20,8 +20,8 @@ export function SiteFrame({
   children: ReactNode;
   /** "page" on /experiments itself; an experiment's page is inside the practicals. */
   current?: "page" | "true";
-  /** The area the page is in (ADR 0049): its header link is marked current. */
-  area?: "practicals" | "simulations" | "exam";
+  /** The area the page is in (ADR 0049): its header link is marked current, if it has one. */
+  area?: "practicals" | "simulations" | "exam" | "about" | "other";
 }) {
   return (
     <div className="bg-[var(--pa-paper)] text-[var(--pa-on-paper)]">

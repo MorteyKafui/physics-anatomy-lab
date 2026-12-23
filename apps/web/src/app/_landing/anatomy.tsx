@@ -146,7 +146,7 @@ export function Anatomy({ viewBox }: { viewBox: string }) {
             value={apart}
             aria-valuetext={t("landing.anatomy.valueText", { percent: apart })}
             onChange={(ev) => setApart(Number(ev.target.value))}
-            className="flex-[1_1_200px] accent-[var(--pa-accent)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--pa-accent)]"
+            className="h-6 flex-[1_1_200px] accent-[var(--pa-accent)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--pa-accent)]"
           />
           <span className="font-semibold" aria-hidden="true">
             {t("landing.anatomy.apart")}

@@ -81,11 +81,15 @@ function Panel<S>({
           {others ? t("sim.graph.others") : sure ? g.caption(state) : t("sim.graph.empty")}
         </span>
         <span data-readout="">{readout}</span>
-        {kept.length > 0 && (
-          <button type="button" className="sim-link" onClick={onClear}>
-            {t("sim.graph.clear")}
-          </button>
-        )}
+        {/* It keeps its place before there is anything to clear, so the reading beside it stays put. */}
+        <button
+          type="button"
+          className="sim-link"
+          style={kept.length ? undefined : { visibility: "hidden" }}
+          onClick={onClear}
+        >
+          {t("sim.graph.clear")}
+        </button>
       </div>
       <div ref={box} className="sim-graph-plot">
         <svg

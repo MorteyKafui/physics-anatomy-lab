@@ -126,7 +126,10 @@ const grams = (g: number) => `${g.toFixed(1)} g`;
 const EYE = { above: 20, level: 0, below: -20 } as const;
 // The bench, the part cards and the shelf carry the Anatomy art: each loads the first time a step
 // shows it, so the first screen stays inside the lab's JavaScript budget.
-const BenchStage = lazyPanel(() => import("../mixtures/bench").then((m) => m.MixturesBenchStage));
+const BenchStage = lazyPanel(
+  () => import("../mixtures/bench").then((m) => m.MixturesBenchStage),
+  "bench",
+);
 const CloseUp = lazyPanel(
   () => import("../mixtures/bench").then((m) => m.ThermometerCloseUp),
   false,
@@ -1159,7 +1162,7 @@ export function MethodOfMixturesSolidScreen() {
       main={main}
       instructions={
         <>
-          {benchNotes}
+          {!measuring && benchNotes}
           {building && !shelfDone && (
             <>
               <h2 className="font-display text-2xl leading-tight font-bold">
@@ -1254,7 +1257,7 @@ export function MethodOfMixturesSolidScreen() {
               {coachOn && (
                 <p
                   data-next-reading
-                  className="border border-primary bg-accent-wash px-3.5 py-2.5 text-sm"
+                  className="min-h-[82px] border border-primary bg-accent-wash px-3.5 py-2.5 text-sm"
                 >
                   {nextNote}
                 </p>
@@ -1292,6 +1295,8 @@ export function MethodOfMixturesSolidScreen() {
                   {t(`${P}.measure.take`)}
                 </Button>
               )}
+              {/* Under the controls, not over them: a correction must not move the button being pressed. */}
+              {benchNotes}
               {measureMarks && procedure.map((f) => findingCard(f))}
               {adviceCards}
               {inside && (

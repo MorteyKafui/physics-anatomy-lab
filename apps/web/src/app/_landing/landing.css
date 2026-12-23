@@ -541,6 +541,7 @@
 }
 .pa-hour input[type="range"] {
   flex: 1 1 200px;
+  height: 24px;
   accent-color: var(--pa-accent);
 }
 .pa-hour output {

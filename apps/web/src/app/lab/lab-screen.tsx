@@ -148,6 +148,9 @@ const loadBenchLabels = () =>
 
 const E = simplePendulum;
 const stepName = (s: Step) => t(`lab.steps.${s}` as MessageKey);
+/** Brings the coach's note into view as it appears (one function, so React calls it once). */
+const reveal = (el: HTMLElement | null) =>
+  el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 /** Where the magnifier starts: over the split cork, the part the mockup's callout points at. */
 const LENS_START = { x: PENDULUM_ART.anchors.cork![0], y: PENDULUM_ART.anchors.cork![1] };
@@ -1717,16 +1720,12 @@ export function LabScreen() {
                   {t("experiments.simple-pendulum.measure.title", { swings: E.swings })}
                 </h2>
                 <p className="text-soft">{t("experiments.simple-pendulum.measure.why")}</p>
-                {advice.length > 0 && (
-                  <div data-bench-coach className="flex flex-col gap-3">
-                    {adviceCards}
-                  </div>
-                )}
                 {guideOn && (
                   <div
                     role="status"
                     data-next-reading
-                    className="flex flex-col gap-1 border border-primary bg-accent-wash p-3.5"
+                    // As tall as the longest note, so the stopwatch under it stays where it is.
+                    className="flex min-h-[118px] flex-col gap-1 border border-primary bg-accent-wash p-3.5"
                   >
                     <span className="font-semibold">
                       {!plan
@@ -1754,6 +1753,12 @@ export function LabScreen() {
                 )}
                 {/* Once the drill is done or skipped: until then the bench is not on screen. */}
                 {!showDrill && stopwatch}
+                {/* Under the stopwatch, not over it: a correction must not move Start as it is pressed. */}
+                {advice.length > 0 && (
+                  <div data-bench-coach ref={reveal} className="flex flex-col gap-3">
+                    {adviceCards}
+                  </div>
+                )}
                 <div className="flex flex-col gap-2">
                   <CheckItem n={1} state={subStep(1)}>
                     {t("experiments.simple-pendulum.measure.pullAside")}

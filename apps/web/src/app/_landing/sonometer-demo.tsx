@@ -79,7 +79,7 @@ export function SonometerDemo() {
             setCm(Number(e.target.value));
             pluck();
           }}
-          className="w-full accent-[var(--pa-topic-waves)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--pa-accent)]"
+          className="h-6 w-full accent-[var(--pa-topic-waves)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--pa-accent)]"
         />
         <span className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[13px]">
           <span className="text-[var(--pa-text-muted)]">{t("landing.sims.soundHint")}</span>

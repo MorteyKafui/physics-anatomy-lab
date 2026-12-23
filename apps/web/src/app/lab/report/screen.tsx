@@ -408,7 +408,7 @@ export function ReportScreen({
                     <button
                       type="button"
                       onClick={() => open(s)}
-                      className="text-xs font-medium text-[var(--pa-accent-text)] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-[var(--pa-ring)]"
+                      className="relative text-xs font-medium text-[var(--pa-accent-text)] underline after:absolute after:-inset-2 underline-offset-2 focus-visible:outline-2 focus-visible:outline-[var(--pa-ring)]"
                     >
                       {t("report.edit", { section: s.title })}
                     </button>

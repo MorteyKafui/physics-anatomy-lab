@@ -9,7 +9,7 @@ export function CopyCitation({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <code data-citation className="font-mono text-sm">
+      <code data-citation className="min-w-0 font-mono text-sm break-words">
         {text}
       </code>
       <button

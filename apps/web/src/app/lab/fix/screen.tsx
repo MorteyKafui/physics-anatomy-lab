@@ -12,6 +12,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { benchShapeOf } from "../bench-shapes";
 import { stepPlace } from "../lab-steps";
 import { msg } from "../message";
 // The bench is drawn in the browser, not in the page's HTML: the service worker keeps every page
@@ -19,7 +20,7 @@ import { msg } from "../message";
 // past its budget (ADR 0051).
 const FixFigure = dynamic(() => import("./figure").then((m) => m.FixFigure), {
   ssr: false,
-  loading: () => <div className="aspect-[4/3] w-full" />,
+  loading: () => null,
 });
 
 /** The two lens practicals share their causes' words, and each heat practical has its own. */
@@ -54,6 +55,7 @@ export function FixScreen({ experiment, practical }: { experiment: string; pract
   }
 
   const q = questions[index]!;
+  const shape = benchShapeOf(experiment);
   const group = CAUSE_GROUP[experiment] ?? experiment;
   const choice = q.choices.find((c) => c.cause === picked);
   const solved = tried.includes(q.answer);
@@ -87,7 +89,7 @@ export function FixScreen({ experiment, practical }: { experiment: string; pract
           <span className="font-mono text-xs text-muted-foreground">{t("fix.title")}</span>
         </div>
         <span className="flex-1" />
-        <Link href={back} className="text-sm text-accent-text underline">
+        <Link href={back} className="py-2 text-sm text-accent-text underline">
           {t("fix.back")}
         </Link>
       </header>
@@ -108,12 +110,18 @@ export function FixScreen({ experiment, practical }: { experiment: string; pract
             </div>
             <Tiles experiment={experiment} question={q} shownTiles={choiceTiles(q, choice)} />
             <figure className="border border-border bg-surface p-2.5">
-              <FixFigure
-                experiment={experiment}
-                tiles={choiceTiles(q, choice)}
-                cause={choice?.cause}
-                label={msg(`fix.q.${q.id}.title`)}
-              />
+              {/* The figure's own size before it has loaded, so the causes under it stay put. */}
+              <div
+                className="max-h-[46dvh] w-full"
+                style={{ aspectRatio: `${shape.width} / ${shape.height}` }}
+              >
+                <FixFigure
+                  experiment={experiment}
+                  tiles={choiceTiles(q, choice)}
+                  cause={choice?.cause}
+                  label={msg(`fix.q.${q.id}.title`)}
+                />
+              </div>
             </figure>
           </section>
 
