@@ -26,6 +26,22 @@ describe("a run's clock", () => {
     expect([c.mode, c.time]).toEqual(["paused", 0.04]);
   });
 
+  test("one that ends by itself stops exactly there, and goes again from the start", () => {
+    const c = new RunClock();
+    c.end = 1;
+    c.go();
+    c.advance(0.8);
+    expect(c.over).toBe(false);
+    c.advance(0.8);
+    expect([c.mode, c.time, c.over]).toEqual(["paused", 1, true]);
+    c.step(0.1);
+    expect(c.time).toBe(1);
+    c.go();
+    expect([c.mode, c.time, c.over]).toEqual(["running", 0, false]);
+    c.hold();
+    expect(c.over).toBe(false);
+  });
+
   test("held again, it starts from nothing", () => {
     const c = new RunClock();
     c.step(3);

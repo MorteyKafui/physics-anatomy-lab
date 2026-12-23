@@ -110,7 +110,7 @@ export interface Graph<S> {
 export interface TrackLine<S> {
   /** In the graph's key, where there is more than one line. */
   readonly name: string;
-  /** The model's value `t` seconds after it was let go. */
+  /** The model's value `t` seconds after it was let go; NaN once the run is over. */
   readonly at: (s: S, t: number) => number;
 }
 
@@ -138,6 +138,8 @@ export interface Run<S> {
   readonly hold: string;
   /** What is said when it is let go. */
   readonly said: string;
+  /** For a run that stops by itself: when, in seconds, and what is said as it does. */
+  readonly ends?: { readonly at: (s: S) => number; readonly said: (s: S) => string };
   /** Seconds that Step moves on by, and seconds across the graph. */
   readonly step: number;
   readonly span: number;

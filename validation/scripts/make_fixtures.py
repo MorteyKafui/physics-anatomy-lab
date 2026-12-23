@@ -24,8 +24,8 @@ from pathlib import Path
 
 import numpy as np
 
+from pa_validation import projectile, spring
 from pa_validation import sonometer as sono
-from pa_validation import spring
 from pa_validation.calorimetry import Setup, air_cooled, peak, states
 from pa_validation.circuits import (
     balance_length,
@@ -878,6 +878,33 @@ def build_spring() -> dict[str, object]:
     }
 
 
+def build_projectile() -> dict[str, object]:
+    """Both balls of the simulation across its angles, speeds and heights, with and without air."""
+    cases = []
+    for name, mass, diameter in (("steel", 0.0642, 0.025), ("light", 0.0027, 0.04)):
+        for speed, height in ((2.0, 0.15), (4.0, 0.15), (5.0, 0.45), (20.0, 0.15)):
+            for degrees in (0, 20, 45, 80):
+                for air in (0.0, 1.204):
+                    args = (mass, diameter, speed, math.radians(degrees), height, 9.80665, air)
+                    cases.append(
+                        {
+                            "ball": name,
+                            "mass": mass,
+                            "diameter": diameter,
+                            "speed": speed,
+                            "angle": math.radians(degrees),
+                            "height": height,
+                            "air": air,
+                            **projectile.flight(*args, [0.05, 0.1, 0.2, 0.4, 0.8]),
+                        }
+                    )
+    return {
+        "model": "Forces added up and solved with an adaptive method (SciPy DOP853)",
+        "g": 9.80665,
+        "cases": cases,
+    }
+
+
 def build_resonance_tube() -> dict[str, object]:
     """The school forks in a 1 m tube at four room temperatures and two bores; the loudness near
     and between resonances; and the air along the column at the first two resonances."""
@@ -1137,6 +1164,7 @@ if __name__ == "__main__":
     write("uncertainty.json", build_uncertainty())
     write("diffraction.json", build_diffraction())
     write("slits-bench.json", build_slits_bench())
+    write("projectile.json", build_projectile())
     write("spring.json", build_spring())
     write("resonance-tube.json", build_resonance_tube())
     write("helmholtz.json", build_helmholtz())

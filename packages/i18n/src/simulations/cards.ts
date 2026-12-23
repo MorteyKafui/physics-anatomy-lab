@@ -8,6 +8,7 @@ export const names = {
   "sim.name.helmholtz-resonator": "Singing flask",
   "sim.name.laser-and-slits": "Laser and slits",
   "sim.name.mass-on-a-spring": "Mass on a spring",
+  "sim.name.projectile-launcher": "Projectile launcher",
 } as const;
 
 export const cards = {
@@ -42,4 +43,9 @@ export const cards = {
     "Pull a load down, let go, and watch the graph draw every bounce. Then take it to the Moon and see what changes.",
   "page.card.mass-on-a-spring.figure":
     "The Anatomy figure of a load on a spring: a retort stand on a wooden bench, a coiled steel spring hanging from its arm with brass slotted masses, and a red pointer reading a boxwood rule",
+
+  "page.card.projectile-launcher.text":
+    "Aim, launch, and watch where the ball lands. Find the best angle, then see what the air really does to it.",
+  "page.card.projectile-launcher.figure":
+    "The Anatomy figure of a projectile launcher: a red spring launcher clamped to a stand with a protractor beside it, a steel ball in flight along its curved path, and a long bench with landing paper and a tape",
 } as const;

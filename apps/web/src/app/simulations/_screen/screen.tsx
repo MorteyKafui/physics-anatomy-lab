@@ -282,6 +282,19 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     if (!sim.same(ran.current, state)) clock.hold();
     ran.current = state;
   }, [clock, sim, state]);
+  // A run that stops by itself: the clock is told when, and what it came to is said as it does.
+  const ends = sim.run?.ends;
+  useEffect(() => {
+    clock.end = ends?.at(state) ?? Infinity;
+  }, [clock, ends, state]);
+  useEffect(() => {
+    if (!ends) return;
+    let was = false;
+    return clock.hear(() => {
+      if (clock.over && !was) setSaid(ends.said(state));
+      was = clock.over;
+    });
+  }, [clock, ends, state]);
   const gone = useRef<HTMLSpanElement>(null);
   useEffect(
     () =>
