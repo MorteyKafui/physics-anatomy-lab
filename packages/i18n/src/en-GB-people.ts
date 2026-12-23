@@ -9,6 +9,24 @@ export const enGBPeople = {
   "people.about.empty": "The team's page is being written.",
   "people.about.empty.about": "Names appear here once each person has agreed to be listed.",
   "people.about.photo": "Photo of {name}",
+  "people.about.photo.none": "No photo of {name} yet",
+  "people.about.description": "The people who build Physics Anatomy, a virtual physics lab.",
+  "people.about.site": "Visit {site}",
+  "people.about.how": "How we build it",
+  "people.about.physics": "The physics is worked out, never typed in",
+  "people.about.physics.about":
+    "Every reading comes from a model of the experiment. We test each model against the exact result and against a second model, written separately.",
+  "people.about.mistakes": "You are allowed to get it wrong",
+  "people.about.mistakes.about":
+    "The coach lets you make the mistake, shows what it did to your result, and explains why.",
+  "people.about.yours": "Your work stays yours",
+  "people.about.yours.about":
+    "It is free, there is no account, and nothing you do leaves your device. The lab keeps working when the network doesn't.",
+  "people.about.help": "Help us build it",
+  "people.about.help.about":
+    "Tell us about a problem, suggest an experiment, or review the physics.",
+  "people.about.help.link": "How to contribute",
+  "people.about.start": "Browse the experiments",
 
   "people.partners.title": "Partners and sponsors",
   "people.partners.rules": "Two rules we keep",
