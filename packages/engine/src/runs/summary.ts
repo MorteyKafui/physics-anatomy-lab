@@ -43,6 +43,8 @@ export function summariseRun(attempt: Attempt, events: readonly LabEvent[]): Run
 
   let step: Step = STEPS[0];
   let arrived = first;
+  // A device's clock can be set back between two events: time spent is never less than none.
+  const since = (at: number) => Math.max(0, at - arrived) / 1000;
   /** The step just finished, until the run moves on. */
   let finishing: Step | undefined;
   const completed = new Set<Step>();
@@ -60,7 +62,7 @@ export function summariseRun(attempt: Attempt, events: readonly LabEvent[]): Run
       case "step.complete": {
         const s: Step = stepOf(e) ?? step;
         completed.add(s);
-        stepSeconds[s] = (stepSeconds[s] ?? 0) + (e.at - arrived) / 1000;
+        stepSeconds[s] = (stepSeconds[s] ?? 0) + since(e.at);
         finishing = s;
         const next: Step | undefined = STEPS[index(s) + 1];
         if (next) step = next;
@@ -103,7 +105,7 @@ export function summariseRun(attempt: Attempt, events: readonly LabEvent[]): Run
     mode: attempt.mode,
     finished: beforeReport.every((s) => completed.has(s)),
     reached: step,
-    seconds: (last - first) / 1000,
+    seconds: Math.max(0, last - first) / 1000,
     stepSeconds,
     coachHelp,
     coachHelpByLevel: byLevel,

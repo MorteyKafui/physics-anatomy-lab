@@ -748,7 +748,13 @@ export function GraphPanel({
               />
             )}
             {pending && (
-              <circle cx={paperOf(pending).x} cy={paperOf(pending).y} r={1.2} fill={tone("fit")} />
+              <circle
+                data-graph="begun"
+                cx={paperOf(pending).x}
+                cy={paperOf(pending).y}
+                r={1.2}
+                fill={tone("fit")}
+              />
             )}
             {guideTo && (
               <g data-graph="guide" fill="none" stroke={tone("triangle")} strokeWidth={0.7}>
@@ -995,6 +1001,8 @@ export function GraphPanel({
                         className="flex min-h-9 w-full items-center pl-2 text-left focus-visible:outline-2 focus-visible:outline-ring"
                         onClick={() => {
                           setChosen("plot");
+                          // A line or triangle half drawn is let go, as the tool buttons do.
+                          setPending(undefined);
                           setTarget(d.row);
                           setMisses(0);
                           setSaid(undefined);
