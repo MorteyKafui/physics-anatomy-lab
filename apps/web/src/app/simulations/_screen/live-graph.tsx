@@ -1,0 +1,168 @@
+"use client";
+
+import { t } from "@pa/i18n";
+import { memo, useEffect, useId, useRef, useState } from "react";
+
+import { niceTicks } from "./logic";
+import type { Graph } from "./types";
+
+/** The graph's own size on the page until it is measured. */
+const FIRST = { w: 900, h: 190 };
+
+/**
+ * The graph under the stage, always on screen (sims.html): the model's line, faint until the
+ * visitor records a point on it, the points they recorded, and the red point where the apparatus
+ * is now, which follows every change. Where a simulation has two graphs, a switch chooses.
+ */
+function Panel<S>({
+  graphs,
+  state,
+  kept,
+  readout,
+  onClear,
+}: {
+  graphs: readonly [Graph<S>, ...Graph<S>[]];
+  state: S;
+  /** The set-ups recorded, oldest first. */
+  kept: readonly S[];
+  readout: string;
+  onClear: () => void;
+}) {
+  const [which, setWhich] = useState(graphs[0].id);
+  const g = graphs.find((x) => x.id === which) ?? graphs[0];
+  const box = useRef<HTMLDivElement>(null);
+  const [{ w, h }, setSize] = useState(FIRST);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const seen = new ResizeObserver(() => {
+      if (el.clientWidth) setSize({ w: el.clientWidth, h: el.clientHeight });
+    });
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
+
+  const { xMin = 0, xMax, yMax } = g;
+  const frame = { left: w < 500 ? 44 : 58, right: w - 20, top: 12, bottom: h - 40 };
+  const sx = (x: number) => frame.left + ((x - xMin) / (xMax - xMin)) * (frame.right - frame.left);
+  const sy = (y: number) => frame.bottom - (y / yMax) * (frame.bottom - frame.top);
+  const xs = niceTicks(xMax, w < 500 ? 5 : 9, xMin);
+  const ys = niceTicks(yMax, 3);
+  const clip = useId().replace(/:/g, "");
+  const line = g
+    .line(state)
+    .map(([x, y], i) => `${i ? "L" : "M"}${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`)
+    .join("");
+  const [px, py] = g.point(state);
+  const on = ([x, y]: readonly [number, number]) => x >= xMin && x <= xMax && y >= 0 && y <= yMax;
+  const curve = g.curve(state);
+  const points = kept.map((s) => ({ at: g.point(s), here: g.curve(s) === curve }));
+  const sure = points.some((p) => p.here);
+  const others = points.some((p) => !p.here);
+  return (
+    <section className="sim-graph" data-tour="graph" aria-label={t("sim.graph")}>
+      <div className="sim-graph-head">
+        <b>{g.title}</b>
+        {graphs.length > 1 && (
+          <span className="sim-seg" role="group" aria-label={t("sim.graph.which")}>
+            {graphs.map((x) => (
+              <button
+                key={x.id}
+                type="button"
+                aria-pressed={x.id === g.id}
+                onClick={() => setWhich(x.id)}
+              >
+                {x.name}
+              </button>
+            ))}
+          </span>
+        )}
+        <span className="sim-graph-note">
+          {others ? t("sim.graph.others") : sure ? g.caption(state) : t("sim.graph.empty")}
+        </span>
+        <span data-readout="">{readout}</span>
+        {kept.length > 0 && (
+          <button type="button" className="sim-link" onClick={onClear}>
+            {t("sim.graph.clear")}
+          </button>
+        )}
+      </div>
+      <div ref={box} className="sim-graph-plot">
+        <svg
+          viewBox={`0 0 ${w} ${h}`}
+          role="img"
+          aria-label={
+            kept.length
+              ? `${g.label(state)}. ${t("sim.graph.kept", { n: kept.length })}`
+              : g.label(state)
+          }
+          data-kept={kept.length}
+        >
+          <defs>
+            <clipPath id={clip}>
+              <rect
+                x={frame.left}
+                y={frame.top - 4}
+                width={Math.max(0, frame.right - frame.left)}
+                height={Math.max(0, frame.bottom - frame.top + 4)}
+              />
+            </clipPath>
+          </defs>
+          <g className="grid">
+            {xs.map((v) => (
+              <path key={`x${v}`} d={`M${sx(v)} ${frame.top}V${frame.bottom}`} />
+            ))}
+            {ys.map((v) => (
+              <path key={`y${v}`} d={`M${frame.left} ${sy(v)}H${frame.right}`} />
+            ))}
+          </g>
+          <path className="axis" d={`M${frame.left} ${frame.top}V${frame.bottom}H${frame.right}`} />
+          <path
+            className="line"
+            data-sure={sure ? "" : undefined}
+            d={line}
+            clipPath={`url(#${clip})`}
+          />
+          {points.map(
+            ({ at, here }, i) =>
+              on(at) && (
+                <circle
+                  key={i}
+                  className="kept"
+                  data-here={here ? "" : undefined}
+                  cx={sx(at[0])}
+                  cy={sy(at[1])}
+                  r="5"
+                />
+              ),
+          )}
+          {on([px, py]) && (
+            <>
+              <path className="now-line" d={`M${sx(px)} ${frame.top}V${frame.bottom}`} />
+              <circle className="now" cx={sx(px)} cy={sy(py)} r="7" />
+            </>
+          )}
+          {xs.map((v) => (
+            <text key={`tx${v}`} x={sx(v)} y={frame.bottom + 17} textAnchor="middle">
+              {v}
+            </text>
+          ))}
+          {ys.map((v) => (
+            <text key={`ty${v}`} x={frame.left - 8} y={sy(v) + 4} textAnchor="end">
+              {v}
+            </text>
+          ))}
+          <text className="name" x={frame.right} y={h - 7} textAnchor="end">
+            {g.xLabel}
+          </text>
+          <text className="name" x={frame.left + 8} y={frame.top + 10}>
+            {g.yLabel}
+          </text>
+        </svg>
+      </div>
+    </section>
+  );
+}
+
+/** Redrawn when the apparatus or the recorded points change, not at every change round it. */
+export const LiveGraph = memo(Panel) as typeof Panel;

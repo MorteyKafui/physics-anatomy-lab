@@ -97,3 +97,15 @@ export function noteCurve(s: FlaskState): [number, number][] {
   }
   return out;
 }
+
+/** How loudly the flask answers each note the generator can play, Hz against 0–1. */
+export function loudnessCurve(s: FlaskState): [number, number][] {
+  const out: [number, number][] = [];
+  for (let f = FREQUENCY.min; f <= FREQUENCY.max; f += 1)
+    out.push([f, readingsOf({ ...s, frequency: f }).loudness]);
+  // Its peak, drawn at its top wherever it falls between two whole hertz.
+  const f0 = f0Of(s);
+  if (f0 > FREQUENCY.min && f0 < FREQUENCY.max)
+    out.push([f0, readingsOf({ ...s, frequency: f0 }).loudness]);
+  return out.sort((a, b) => a[0] - b[0]);
+}

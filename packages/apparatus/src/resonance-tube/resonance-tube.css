@@ -69,16 +69,6 @@
   width: 100%;
   height: auto;
 }
-/* A tall figure: held to the screen's height, so the time controls and the graph stay in view
-   beside it on a computer. On a phone it takes the width, as every figure does. */
-@media (min-width: 641px) {
-  .rt-stage {
-    height: min(78vh, 820px);
-    width: auto;
-    max-width: 100%;
-    margin-inline: auto;
-  }
-}
 
 .rt-glass {
   fill: var(--rt-glass);
@@ -122,8 +112,11 @@
   stroke-width: 1.1;
   fill: none;
 }
-.rt-air circle {
-  fill: var(--anatomy-strong);
+.rt-air {
+  fill: none;
+  stroke: var(--anatomy-strong);
+  stroke-width: 1.1;
+  stroke-linecap: round;
 }
 .rt-node {
   fill: var(--rt-void);
@@ -184,4 +177,114 @@
   .rt-svg .it {
     transition: none;
   }
+}
+
+/* ---------- inside the tube, magnified (inside.tsx) ---------- */
+.rt-in {
+  --rt-in-squeeze: var(--pa-topic-heat);
+  --rt-in-stretch: var(--pa-topic-electricity);
+  --rt-in-down: var(--pa-figure-light);
+  --rt-in-up: var(--pa-dash-chip-violet-fg);
+  --rt-in-sum: var(--pa-text);
+  --rt-in-air: #e9fffb;
+  --rt-in-water: var(--pa-figure-water);
+  --rt-in-deep: #2a6a94;
+  --rt-in-rim: #c4e9fb;
+  --rt-in-back: #0a1614;
+  --rt-in-glass: #cfeeea;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.rt-in :is(canvas, svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rt-in text {
+  font-family: var(--pa-font-sans);
+  font-size: 13px;
+  fill: var(--pa-text-soft);
+}
+.rt-in .rt-in-title {
+  font-size: 14px;
+  font-weight: 500;
+  fill: var(--pa-text);
+}
+.rt-in-squeezed {
+  fill: var(--rt-in-squeeze);
+}
+.rt-in-stretched {
+  fill: var(--rt-in-stretch);
+}
+.rt-in-down {
+  fill: var(--rt-in-down);
+}
+.rt-in-up {
+  fill: var(--rt-in-up);
+}
+.rt-in-sum {
+  fill: var(--rt-in-sum);
+}
+.rt-in-stem {
+  fill: none;
+  stroke: #d9d6cd;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.rt-in-mic {
+  fill: var(--pa-ink-900);
+  stroke: var(--pa-text);
+  stroke-width: 2;
+}
+.rt-in-mesh {
+  stroke: var(--pa-text-faint);
+}
+.rt-in-case {
+  fill: var(--pa-ink-800);
+  stroke: var(--pa-figure-clamp);
+}
+.rt-in-lcd {
+  fill: var(--pa-ink-1000);
+}
+.rt-in .rt-in-number {
+  fill: var(--pa-ok-text);
+  font: 500 27px var(--pa-font-mono);
+  text-anchor: middle;
+}
+.rt-in .rt-in-number[data-slim] {
+  font-size: 18px;
+}
+.rt-in .rt-in-here {
+  text-anchor: middle;
+}
+.rt-in-wood {
+  fill: var(--pa-figure-wood);
+}
+.rt-in-ticks {
+  stroke: #3a2c12;
+}
+.rt-in-end {
+  fill: var(--pa-accent);
+}
+.rt-in .rt-in-gap {
+  fill: var(--pa-text);
+  font: 500 18px var(--pa-font-mono);
+  text-anchor: end;
+}
+.rt-in .rt-in-gap[data-slim] {
+  font-size: 12px;
+  text-anchor: start;
+}
+.rt-in-grip {
+  position: absolute;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.rt-in-grip:focus-visible {
+  outline: 2px solid var(--pa-text);
+  outline-offset: 2px;
 }

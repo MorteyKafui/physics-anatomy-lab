@@ -13,7 +13,7 @@
  * presses the keys).
  */
 import { helmholtz } from "@pa/physics";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 
 import { iso, pathOf, type Flat, type Point3, type Projection } from "../sonometer/project";
 import { HELMHOLTZ_LAYOUT as L, HELMHOLTZ_SVG } from "./art";
@@ -394,7 +394,9 @@ export function HelmholtzFigure(props: HelmholtzFigureProps) {
         event.preventDefault();
       }}
       // The drawing is put in on mount (see above): sized from the start, so nothing moves.
-      style={{ aspectRatio: `${L.width} / ${L.height}` }}
+      style={
+        { aspectRatio: `${L.width} / ${L.height}`, "--iso-ar": L.width / L.height } as CSSProperties
+      }
     />
   );
 }

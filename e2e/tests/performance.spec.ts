@@ -321,50 +321,58 @@ for (const [name, id] of [
   });
 }
 
-test("the vibrating string answers a press within 200 ms on the benchmark phone (INP)", async ({
-  page,
-}, info) => {
-  await page.goto(`${WEB}/simulations/vibrating-string`, { waitUntil: "load" });
-  await expect(page.getByRole("tablist", { name: "Panel" })).toBeVisible();
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
-  type Seen = { seen: { at: number; ms: number }[] };
-  await page.evaluate(() => {
-    const w = window as unknown as Seen;
-    w.seen = [];
-    new PerformanceObserver((list) => {
-      for (const e of list.getEntries()) w.seen.push({ at: e.startTime, ms: e.duration });
-    }).observe({ type: "event", durationThreshold: 16 } as PerformanceObserverInit);
+// The string draws the most parts; the tube draws the most each frame, with the air inside it.
+for (const [name, id, control] of [
+  ["vibrating string", "vibrating-string", "length"],
+  ["resonance tube", "resonance-tube", "air"],
+] as const)
+  test(`the ${name} answers a press within 200 ms on the benchmark phone (INP)`, async ({
+    page,
+  }, info) => {
+    // Five rounds with the processor at a sixth of its speed take most of a minute.
+    test.setTimeout(90_000);
+    await page.goto(`${WEB}/simulations/${id}`, { waitUntil: "load" });
+    await expect(page.locator(".sim-bench .iso-stage svg").first()).toBeAttached();
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+    type Seen = { seen: { at: number; ms: number }[] };
+    await page.evaluate(() => {
+      const w = window as unknown as Seen;
+      w.seen = [];
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) w.seen.push({ at: e.startTime, ms: e.duration });
+      }).observe({ type: "event", durationThreshold: 16 } as PerformanceObserverInit);
+    });
+    // CSS locators, not role queries: at 6× a role query walks the drawing's thousands of nodes
+    // inside the very press being timed, and that is Playwright's time, not the page's.
+    // Five rounds, and the median held to the budget, as the bob's test does: one round's slowest
+    // press moves by tens of milliseconds with whatever else the computer is doing.
+    const rounds: number[] = [];
+    for (let i = 0; i < 5; i++) {
+      const from = await page.evaluate(() => performance.now());
+      await page.locator('[data-control="strike"] button').click();
+      await page.locator(`[data-control="${control}"] button[aria-label="More by 1 cm"]`).click();
+      await page.locator(".sim-tray button").last().click();
+      await page.locator('[data-more="readings"] summary').click();
+      await page.waitForTimeout(1000);
+      rounds.push(
+        await page.evaluate(
+          (since) =>
+            Math.max(
+              0,
+              ...(window as unknown as Seen).seen.filter((e) => e.at >= since).map((e) => e.ms),
+            ),
+          from,
+        ),
+      );
+      // Back to where the round began, so each round draws the same opening.
+      await page.locator('[data-more="readings"] summary').click();
+      await page.waitForTimeout(300);
+    }
+    const inp = [...rounds].sort((a, b) => a - b)[2]!;
+    info.annotations.push({
+      type: "INP",
+      description: `${Math.round(inp)} ms, the median of five rounds (${rounds.map(Math.round).join(", ")} ms)`,
+    });
+    expect(inp).toBeLessThanOrEqual(200);
   });
-  // CSS locators, not role queries: at 6× a role query walks the drawing's thousands of nodes
-  // inside the very press being timed, and that is Playwright's time, not the page's.
-  // Five rounds, and the median held to the budget, as the bob's test does: one round's slowest
-  // press moves by tens of milliseconds with whatever else the computer is doing.
-  const rounds: number[] = [];
-  for (let i = 0; i < 5; i++) {
-    const from = await page.evaluate(() => performance.now());
-    await page.locator('[data-control="strike"] button').click();
-    await page.locator('[data-control="length"] button[aria-label="More by 1 cm"]').click();
-    await page.locator("#sim-tab-readings").click();
-    await page.waitForTimeout(1000);
-    rounds.push(
-      await page.evaluate(
-        (since) =>
-          Math.max(
-            0,
-            ...(window as unknown as Seen).seen.filter((e) => e.at >= since).map((e) => e.ms),
-          ),
-        from,
-      ),
-    );
-    // Back to where the round began, so each round draws the same change of tab.
-    await page.locator('.sim-tabs [role="tab"]').first().click();
-    await page.waitForTimeout(300);
-  }
-  const inp = [...rounds].sort((a, b) => a - b)[2]!;
-  info.annotations.push({
-    type: "INP",
-    description: `${Math.round(inp)} ms, the median of five rounds (${rounds.map(Math.round).join(", ")} ms)`,
-  });
-  expect(inp).toBeLessThanOrEqual(200);
-});

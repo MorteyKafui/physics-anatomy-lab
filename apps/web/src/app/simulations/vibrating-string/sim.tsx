@@ -13,11 +13,14 @@ import type { FigureContext, Simulation } from "../_screen/types";
 import {
   answer,
   f1With,
+  FORK,
   FORKS,
   INITIAL,
   LENGTH,
   LOAD,
+  noteCurve,
   readingsOf,
+  SAME_NOTE,
   WIRES,
   type StringState,
 } from "./model";
@@ -126,11 +129,22 @@ const resonanceText = (n: number) =>
         ? t("vs.read.resonanceNode", { n })
         : t("vs.read.resonanceN", { n });
 
+/** A graph's line is for one wire and one load. */
+const curve = (s: StringState) => `${s.wire} ${s.load}`;
+
+/** The set-up the visitor had with the same wire and load at twice this length, if they had one. */
+const twiceAsLong = (s: StringState, before: readonly StringState[]) =>
+  before.find(
+    (b) => b.wire === s.wire && b.load === s.load && Math.abs(b.length / s.length - 2) < 0.03,
+  );
+
 export const VIBRATING_STRING: Simulation<StringState> = {
   id: "vibrating-string",
   name: t("vs.name"),
   subtitle: t("vs.on"),
   colour: "var(--pa-topic-waves)",
+  question: t("vs.question"),
+  lead: t("vs.lead"),
   initial: INITIAL,
   rate: 0.001,
   controls: [
@@ -167,21 +181,30 @@ export const VIBRATING_STRING: Simulation<StringState> = {
       set: (s, wire) => ({ ...s, wire }),
     },
     {
-      kind: "choice",
+      kind: "number",
       id: "fork",
       label: t("vs.fork"),
       unit: t("vs.unit.hz"),
-      options: FORKS.map((f) => ({ value: String(f), label: forkLabel(f) })),
-      get: (s) => String(s.fork),
-      set: (s, fork) => ({ ...s, fork: Number(fork) }),
+      unitName: t("vs.unit.hzName"),
+      spec: FORK,
+      presets: { label: t("vs.fork.set"), values: FORKS },
+      get: (s) => s.fork,
+      set: (s, fork) => ({ ...s, fork: snap(fork, FORK) }),
     },
-    { kind: "action", id: "strike", label: t("vs.strike") },
-    { kind: "action", id: "pluck", label: t("vs.pluck") },
+  ],
+  actions: [
+    { id: "pluck", label: t("vs.pluck") },
+    { id: "strike", label: t("vs.strike") },
   ],
   layers: [
     { id: "enlarged", label: t("vs.layer.enlarged"), on: true },
     { id: "nodes", label: t("vs.layer.nodes"), on: true },
-    { id: "travelling", label: t("vs.layer.travelling"), on: false },
+    {
+      id: "travelling",
+      label: t("vs.layer.travelling"),
+      on: false,
+      tool: { icon: "waves", does: t("vs.layer.travelling.does") },
+    },
     { id: "labels", label: t("vs.layer.labels"), on: false },
   ],
   legend: [
@@ -195,6 +218,7 @@ export const VIBRATING_STRING: Simulation<StringState> = {
     { group: "fork", letter: "H", label: t("vs.part.fork") },
     { group: "scale", letter: "I", label: t("vs.part.scale") },
   ],
+  watch: (s) => ({ value: readingsOf(s).f1.toFixed(0), unit: t("vs.watch") }),
   readings: (s) => {
     const r = readingsOf(s);
     return [
@@ -205,34 +229,69 @@ export const VIBRATING_STRING: Simulation<StringState> = {
       { id: "match", label: t("vs.read.match"), value: resonanceText(r.resonance), status: true },
     ];
   },
-  graph: (s) => {
-    const r = readingsOf(s);
-    const xMax = 10;
-    const slope = r.speed / 2;
-    const x = 100 / s.length;
-    return {
+  graphs: [
+    {
+      id: "length",
+      name: t("vs.note.name"),
+      title: t("vs.note.title"),
+      xLabel: t("vs.note.x"),
+      yLabel: t("vs.note.y"),
+      xMin: 10,
+      xMax: 70,
+      yMax: 600,
+      line: noteCurve,
+      point: (s) => [s.length, readingsOf(s).f1],
+      curve,
+      caption: () => t("vs.note.caption"),
+      label: (s) => t("vs.note.label", { x: one(s.length), y: one(readingsOf(s).f1) }),
+    },
+    {
+      // Against 1/l the line is straight, and its slope is half the wave's speed.
+      id: "inverse",
+      name: t("vs.graph.name"),
       title: t("vs.graph.title"),
-      caption: t("vs.graph.caption", { slope: one(slope) }),
-      label: t("vs.graph.label", { slope: one(slope), x: x.toFixed(2), y: one(r.f1) }),
       xLabel: t("vs.graph.x"),
       yLabel: t("vs.graph.y"),
-      xMax,
+      xMax: 10,
       // The steepest line the controls can make (5 kg on 32 SWG) still fits.
       yMax: 1800,
-      line: [
+      line: (s) => [
         [0, 0],
-        [xMax, slope * xMax],
+        [10, (readingsOf(s).speed / 2) * 10],
       ],
-      point: [x, r.f1],
-    };
-  },
+      point: (s) => [100 / s.length, readingsOf(s).f1],
+      curve,
+      caption: (s) => t("vs.graph.caption", { slope: one(readingsOf(s).speed / 2) }),
+      label: (s) =>
+        t("vs.graph.label", {
+          slope: one(readingsOf(s).speed / 2),
+          x: (100 / s.length).toFixed(2),
+          y: one(readingsOf(s).f1),
+        }),
+    },
+  ],
   walk: STRING_WALK,
   prompts: [
     {
-      id: "fork512",
-      text: t("vs.try.fork"),
-      found: (s) => s.fork === 512 && readingsOf(s).resonance === 1,
-      why: (s) => t("vs.try.fork.why", { l: one(s.length) }),
+      id: "match",
+      text: t("vs.try.match"),
+      found: (s) => Math.abs(readingsOf(s).f1 - 256) < SAME_NOTE,
+      why: (s) =>
+        t("vs.try.match.why", {
+          f: readingsOf(s).f1.toFixed(0),
+          l: one(s.length),
+          m: one(s.load),
+        }),
+    },
+    {
+      id: "half",
+      text: t("vs.try.half"),
+      found: (s, before) => twiceAsLong(s, before) !== undefined,
+      why: (s, before) =>
+        t("vs.try.half.why", {
+          f0: readingsOf(twiceAsLong(s, before) ?? s).f1.toFixed(0),
+          f: readingsOf(s).f1.toFixed(0),
+        }),
     },
     {
       id: "load4",
@@ -284,7 +343,7 @@ export const VIBRATING_STRING: Simulation<StringState> = {
       load: load === undefined ? initial.load : snap(load, LOAD),
       length: length === undefined ? initial.length : snap(length, LENGTH),
       wire: wire && WIRES.some((w) => w.id === wire) ? wire : initial.wire,
-      fork: fork !== undefined && FORKS.includes(fork) ? fork : initial.fork,
+      fork: fork === undefined ? initial.fork : snap(fork, FORK),
     };
   },
   same: (a, b) =>

@@ -44,18 +44,21 @@ function Effects({
 }
 
 /**
- * "Where the model breaks" (design/mockups/ModelBreaks.dc.html), under the live graph of every
- * simulation: a slider walks one thing from where the formula holds to where it fails, with both
+ * "Where the model breaks" (design/mockups/ModelBreaks.dc.html), at the foot of every simulation's
+ * panel: a slider walks one thing from where the formula holds to where it fails, with both
  * predictions, the gap, and what starts to matter. It keeps its own place on the walk, so moving
  * it redraws only this card; the bench does not change.
  */
 function Panel<S>({
   walk,
   state,
+  found,
   onCross,
 }: {
   walk: Walk<S>;
   state: S;
+  /** What was said when the visitor crossed, or null until they do. */
+  found: string | null;
   /** The visitor has walked from one side of the breaking point to the other. */
   onCross: (why: string) => void;
 }) {
@@ -103,11 +106,17 @@ function Panel<S>({
     .join("");
 
   return (
-    <section className="sim-walk" aria-labelledby={`${id}-h`} data-walk>
-      <div>
-        <h2 id={`${id}-h`}>{t("sim.walk.title")}</h2>
-        <p className="sim-walk-lead">{walk.lead}</p>
-      </div>
+    <section className="sim-walk" aria-label={t("sim.walk.title")} data-walk>
+      <p className="sim-walk-lead">{walk.lead}</p>
+      <p className="sim-walk-try" data-prompt="walk" data-found={found ? "" : undefined}>
+        {found ? (
+          <>
+            <b>{t("sim.try.found")}</b> {found}
+          </>
+        ) : (
+          walk.prompt.text
+        )}
+      </p>
       <div>
         <NumberField control={control} state={x} onChange={move} walk />
         <div className="sim-walk-strip" aria-hidden="true">

@@ -20,7 +20,7 @@ import {
   standingWave,
   type ResonanceTube,
 } from "@pa/physics";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 
 import {
   iso,
@@ -48,7 +48,7 @@ export interface ResonanceTubeLayers {
 export interface ResonanceTubeFigureProps {
   /** The air column, mouth to water, m. */
   readonly airColumn: number;
-  /** The fork's frequency, Hz (one of the school forks). */
+  /** The fork's frequency, Hz. The fork drawn is the school fork nearest to it. */
   readonly fork: number;
   /** The air's temperature, °C. */
   readonly temperatureC: number;
@@ -70,6 +70,19 @@ export interface ResonanceTubeFigureProps {
   readonly valueText: string;
   readonly onAirColumn: (metres: number) => void;
   readonly onStrike: () => void;
+  /** Opens with the fork already ringing (silently), so the air is moving from the first look. */
+  readonly ringing?: boolean;
+  /** Told each frame as it is drawn, for a second view of the same moment (inside.tsx). */
+  readonly onFrame?: (frame: TubeFrame) => void;
+}
+
+/** One moment on the bench: where the water is, the air's clock and when the fork was struck. */
+export interface TubeFrame {
+  /** Mouth to water as drawn, on its way to where it is set, m. */
+  readonly airColumn: number;
+  /** The air's clock, and when on it the fork was last struck, s. */
+  readonly clock: number;
+  readonly struck: number;
 }
 
 /** The figure's tube, as the model takes it, at a temperature. */
@@ -109,6 +122,12 @@ const ACROSS = (() => {
   return [L.V[1] / n, -L.V[0] / n] as const;
 })();
 const inPlane = (w: number, z: number): Flat => at3([TX + ACROSS[0] * w, TY + ACROSS[1] * w, z]);
+
+/** The forks as drawn: the school set. */
+const DRAWN = Object.keys(RESONANCE_TUBE_FORKS).map(Number);
+/** The drawn fork nearest in note: a visitor may type a note no school fork has. */
+const nearest = (f: number) =>
+  DRAWN.reduce((a, b) => (Math.abs(b - f) < Math.abs(a - f) ? b : a), DRAWN[0] ?? f);
 
 /** A ring round the tube's axis at height z, as path data. */
 function ring(r: number, z: number, steps = 48): string {
@@ -172,7 +191,7 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
     l: props.airColumn,
     clock: 0,
     shown: 0,
-    struck: -1e9,
+    struck: props.ringing ? 0 : -1e9,
     frame: 0,
     last: 0,
     visible: false,
@@ -204,10 +223,12 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
     overlay.setAttribute("class", "rt-overlay");
     overlay.setAttribute("aria-hidden", "true");
     svg.appendChild(overlay);
+    const [moving, marked] = [0, 1].map(() => wave?.appendChild(document.createElementNS(ns, "g")));
     const S = live.current;
     const drawn = {
       water: "",
       wave: "",
+      marks: "",
       sound: "",
       overlay: "",
       tip: Number.NaN,
@@ -216,7 +237,8 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
     };
     let prongs: SVGGElement[] = [];
 
-    const drawFork = (f: number) => {
+    const drawFork = (note: number) => {
+      const f = nearest(note);
       if (!fork || drawn.fork === f) return;
       fork.innerHTML = RESONANCE_TUBE_FORKS[String(f)] ?? "";
       drawn.fork = f;
@@ -316,27 +338,30 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
           const z = clamp(z0 + moved, zWater + 0.6, L.zMouth - 0.4);
           for (const w of [-3.9, -1.95, 0, 1.95, 3.9]) {
             const [x, y] = inPlane(w, z);
-            dots += `<circle cx="${f1(x)}" cy="${f1(y)}" r="0.55"/>`;
+            dots += `M${f1(x)} ${f1(y)}h0`;
           }
         }
-        html += `<g class="rt-air">${dots}</g>`;
+        // One path of round dots, not a circle each: a frame then changes one part, not hundreds.
+        html += `<path class="rt-air" d="${dots}"/>`;
       }
+      // What stays put while the air moves, kept apart so a frame does not draw it again.
+      let marks = "";
       if (sw && p.layers.nodes) {
         // Nodes and antinodes for this fork's wavelength, measured up from the water.
         for (const d of sw.nodes) {
           const [x, y] = inPlane(0, L.zMouth - d * 100 * L.U);
-          html += `<circle class="rt-node" cx="${f1(x)}" cy="${f1(y)}" r="1.6"/>`;
+          marks += `<circle class="rt-node" cx="${f1(x)}" cy="${f1(y)}" r="1.6"/>`;
         }
         for (const d of sw.antinodes) {
           const [x, y] = inPlane(0, L.zMouth - d * 100 * L.U);
-          html += `<circle class="rt-antinode" cx="${f1(x)}" cy="${f1(y)}" r="2.4"/>`;
+          marks += `<circle class="rt-antinode" cx="${f1(x)}" cy="${f1(y)}" r="2.4"/>`;
         }
         const [nx, ny] = inPlane(-L.rIn - 2, zWater);
-        html += `<text class="rt-tag" data-side="left" x="${f1(nx)}" y="${f1(ny + 3)}">N</text>`;
+        marks += `<text class="rt-tag" data-side="left" x="${f1(nx)}" y="${f1(ny + 3)}">N</text>`;
         const top = sw.antinodes[0];
         if (top !== undefined) {
           const [ax, ay] = inPlane(-L.rIn - 2, L.zMouth - top * 100 * L.U);
-          html += `<text class="rt-tag" data-side="left" x="${f1(ax)}" y="${f1(ay + 3)}">A</text>`;
+          marks += `<text class="rt-tag" data-side="left" x="${f1(ax)}" y="${f1(ay + 3)}">A</text>`;
         }
       }
       if (p.layers.endCorrection) {
@@ -346,13 +371,14 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
         const b = inPlane(-L.rIn - 9, zA);
         const tick = (pt: Flat) => `M${f1(pt[0] - 2)} ${f1(pt[1])}L${f1(pt[0] + 2)} ${f1(pt[1])}`;
         const [mx, my] = inPlane(0, zA);
-        html +=
+        marks +=
           `<path class="iso-line rt-dim" data-tone="hi" d="${pathOf([a, b])}${tick(a)}${tick(b)}"/>` +
           `<path class="iso-line rt-dim" data-tone="hi" data-dotted="" d="${pathOf([inPlane(-L.rIn - 9, zA), inPlane(L.rIn + 1, zA)])}"/>` +
           `<circle class="rt-antinode" cx="${f1(mx)}" cy="${f1(my)}" r="2.4"/>` +
           `<text class="rt-tag" data-side="left" x="${f1(a[0] - 4)}" y="${f1((a[1] + b[1]) / 2 + 3)}">e = ${(e * 100).toFixed(1)} cm</text>`;
       }
-      if (html !== drawn.wave && wave) wave.innerHTML = drawn.wave = html;
+      if (html !== drawn.wave && moving) moving.innerHTML = drawn.wave = html;
+      if (marks !== drawn.marks && marked) marked.innerHTML = drawn.marks = marks;
       // The prongs: they swing at the fork's frequency, seen only when time is slowed.
       const swing =
         blur || p.still
@@ -400,6 +426,7 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
         }
       }
       if (over !== drawn.overlay) overlay.innerHTML = drawn.overlay = over;
+      p.onFrame?.({ airColumn: l, clock: S.clock, struck: S.struck });
     };
 
     // ---------- the loop ----------
@@ -460,6 +487,8 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
       cancelAnimationFrame(S.frame);
       S.frame = 0;
       overlay.remove();
+      moving?.remove();
+      marked?.remove();
     };
   }, []);
 
@@ -575,7 +604,9 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
         event.preventDefault();
       }}
       // The drawing is put in on mount (see above): sized from the start, so nothing moves.
-      style={{ aspectRatio: `${L.width} / ${L.height}` }}
+      style={
+        { aspectRatio: `${L.width} / ${L.height}`, "--iso-ar": L.width / L.height } as CSSProperties
+      }
     />
   );
 }

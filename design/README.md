@@ -31,7 +31,7 @@ apps is rebuilt from its mockup: same layout, copy, colours, spacing, states and
 | Practicals page                    | `Practicals.dc.html`         | approved 2026-11-26    | `apps/web` `/experiments`                                   |
 | Lab, revised                       | `LabOpen.dc.html`            | draft for approval     | `apps/web` lab                                              |
 | Simulations page                   | `Simulations.dc.html`        | approved 2026-11-27    | `apps/web` `/simulations`                                   |
-| Simulation screen                  | `Simulation.dc.html`         | approved 2026-11-27    | `apps/web` `/simulations/<id>`                              |
+| Simulation screen                  | `Simulation.dc.html`         | replaced (ADR 0061)    | see `redesign/sims.html`                                    |
 | Landing page, simulations          | `LandingSimulations.dc.html` | approved 2026-11-27    | `apps/web` `/`, header, footer, topic menus                 |
 | Lab overhaul: bench with labels    | `LabLabels.dc.html`          | draft for approval     | `packages/apparatus`, lab "Labels" switch                   |
 | Lab overhaul: part card            | `PartCard.dc.html`           | draft for approval     | lab part cards, "Meet the apparatus"                        |
@@ -47,12 +47,12 @@ apps is rebuilt from its mockup: same layout, copy, colours, spacing, states and
 | Revision sheet                     | `RevisionSheet.dc.html`      | approved 2026-12-18    | every practical: a fourth print sheet, PDF and offline pack |
 | Where the model breaks             | `ModelBreaks.dc.html`        | approved 2026-12-21    | every simulation: formula against full model, two lists     |
 | **The redesign**: the lab          | `redesign/lab.html`          | approved 2026-12-22    | every experiment (ADR 0055)                                 |
-| The redesign: simulations          | `redesign/sims.html`         | approved 2026-12-22    | every simulation                                            |
+| The redesign: simulations          | `redesign/sims.html`         | approved 2026-12-22    | every simulation (ADR 0061)                                 |
 | The redesign: exam mode            | `redesign/exam.html`         | approved 2026-12-22    | `/lab/<id>/exam` and the page that lists every exam         |
 | The redesign: homepage             | `redesign/home.html`         | approved 2026-12-22    | `apps/web` `/`                                              |
 
 The redesign boards are working pages: open them in a browser. Where they differ from an older board,
-they win (ADR 0055 and 0057); what is built and what is next is in `docs/planning/redesign-plan.md`.
+they win (ADR 0055, 0057 and 0061); what is built and what is next is in `docs/planning/redesign-plan.md`.
 
 The lab overhaul boards have desktop and phone screenshots in `screens/lab-overhaul/`. Their
 apparatus is drawn with the Anatomy kit, and their example readings come from the Ohm's law

@@ -38,10 +38,29 @@ export const AIR = {
 /** A laboratory from a cold morning to a hot afternoon. */
 export const TEMPERATURE = { min: 10, max: 40, step: 1, decimals: 0, fine: 1, coarse: 5 } as const;
 
-export const INITIAL: TubeState = {
-  airColumn: Math.round(RESONANCE_TUBE_SETUP.start * 1000) / 10,
-  fork: 512,
-  temperature: 28,
+/** Any note a fork could have here can be typed; the school set is one press away. */
+export const FORK = { min: 200, max: 600, step: 0.1, decimals: 1, fine: 1, coarse: 10 } as const;
+
+/** Short of the first resonance, so there is something to find. */
+export const INITIAL: TubeState = { airColumn: 13, fork: 512, temperature: 28 };
+
+/** The set-up and the tools hung in the tube: where the sound meter is, and the ruler's ends, m. */
+export interface TubeBench extends TubeState {
+  readonly probe: number;
+  readonly ends: readonly [number, number];
+}
+export const BENCH: TubeBench = { ...INITIAL, probe: 0.05, ends: [0.02, 0.14] };
+
+/** What the ruler reads, m. */
+export const gapOf = (s: TubeBench) => Math.abs(s.ends[1] - s.ends[0]);
+/** Loud enough to say the visitor has found the boom, not only come near it. */
+export const BOOMING = 0.97;
+/** How near half a wavelength the ruler must read: a centimetre or so, m. */
+export const RULED = 0.012;
+/** The speed of sound the visitor's own ruler gives, m/s: v = 2f × the gap between two booms. */
+export const speedFromGap = (s: TubeBench) => {
+  const [top, bottom] = [Math.min(...s.ends), Math.max(...s.ends)];
+  return fromTwoResonances(s.fork, top, bottom)?.speed;
 };
 
 /** Loudness, as a share of the loudest, at or above which the tube is said to be resonating: −3 dB. */
@@ -120,13 +139,4 @@ export function loudnessCurve(s: TubeState): [number, number][] {
     .filter((x) => x >= AIR.min && x <= AIR.max)
     .sort((a, b) => a - b)
     .map((x) => [x, loudness(tube, x / 100, s.fork) ?? 0]);
-}
-
-/** v = 2f(L₂ − L₁), from the model's own two resonance lengths: no end correction needed. */
-export function speedFromTwo(s: TubeState): number | undefined {
-  const tube = tubeAt(s.temperature);
-  const a = resonanceLength(tube, s.fork, 1);
-  const b = resonanceLength(tube, s.fork, 2);
-  if (a === undefined || b === undefined) return undefined;
-  return fromTwoResonances(s.fork, a, b)?.speed;
 }

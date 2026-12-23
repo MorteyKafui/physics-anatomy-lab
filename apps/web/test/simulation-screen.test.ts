@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import {
   decodeState,
   encodeState,
-  foundPrompts,
+  foundNow,
   niceTicks,
   nudge,
   readTyped,
@@ -82,14 +82,25 @@ describe("the Try this prompts", () => {
   };
   const high: Prompt<S> = { id: "high", found: (now) => now.note > 500 };
 
-  test("each checks itself against the states before it, and stays found", () => {
+  test("each checks itself against the states before it", () => {
     const history: S[] = [{ load: 1, note: 200 }];
-    let found = foundPrompts([quadruple, high], { load: 2, note: 280 }, history, new Set());
-    expect([...found]).toEqual([]);
-    found = foundPrompts([quadruple, high], { load: 4, note: 400 }, history, found);
-    expect([...found]).toEqual(["four"]);
-    found = foundPrompts([quadruple, high], { load: 1, note: 200 }, history, found);
-    expect(found.has("four")).toBe(true);
+    const none = new Set<string>();
+    expect(foundNow([quadruple, high], { load: 2, note: 280 }, history, none)).toBeUndefined();
+    expect(foundNow([quadruple, high], { load: 4, note: 400 }, history, none)?.id).toBe("four");
+  });
+
+  test("they are offered one at a time, in order", () => {
+    const loud = { load: 2, note: 600 };
+    expect(foundNow([quadruple, high], loud, [], new Set())).toBeUndefined();
+    expect(foundNow([quadruple, high], loud, [], new Set(["four"]))?.id).toBe("high");
+    expect(foundNow([quadruple, high], loud, [], new Set(["four", "high"]))).toBeUndefined();
+  });
+
+  test("a prompt can ask for a tool to be out", () => {
+    const ruler: Prompt<S> = { id: "gap", found: (_, __, layers) => Boolean(layers.ruler) };
+    const s = { load: 1, note: 0 };
+    expect(foundNow([ruler], s, [], new Set(), { ruler: false })).toBeUndefined();
+    expect(foundNow([ruler], s, [], new Set(), { ruler: true })?.id).toBe("gap");
   });
 
   test("the history keeps the states visited, without repeats, up to a limit", () => {
@@ -109,5 +120,10 @@ describe("graph ticks", () => {
     expect(niceTicks(10)).toEqual([0, 2, 4, 6, 8, 10]);
     expect(niceTicks(1600, 4)).toEqual([0, 500, 1000, 1500]);
     expect(niceTicks(0)).toEqual([0]);
+  });
+
+  test("and between two ends that are not zero", () => {
+    expect(niceTicks(70, 5, 10)).toEqual([20, 40, 60]);
+    expect(niceTicks(300, 5, 95)).toEqual([100, 150, 200, 250, 300]);
   });
 });

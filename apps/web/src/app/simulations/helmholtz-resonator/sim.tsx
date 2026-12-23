@@ -14,6 +14,7 @@ import {
   FLASK,
   FREQUENCY,
   INITIAL,
+  loudnessCurve,
   noteCurve,
   onDial,
   readingsOf,
@@ -63,7 +64,10 @@ function Figure({ ctx }: { ctx: FigureContext<FlaskState> }) {
     say(
       r.side === 0
         ? t("hz.said.loud", { f: one(s.frequency) })
-        : t("hz.said.play", { f: one(s.frequency), f0: one(r.f0) }),
+        : t("hz.said.play", {
+            f: one(s.frequency),
+            side: t(r.side < 0 ? "hz.said.higher" : "hz.said.lower"),
+          }),
     );
   }, [plays, say]);
   const played = useRef(0);
@@ -123,6 +127,10 @@ function Figure({ ctx }: { ctx: FigureContext<FlaskState> }) {
   );
 }
 
+/** The set-up that sang before, with at least 50 cm³ more or less water in it. */
+const sangBefore = (s: FlaskState, before: readonly FlaskState[]) =>
+  before.findLast((b) => readingsOf(b).side === 0 && Math.abs(b.water - s.water) >= 50);
+
 const sideText = (side: -1 | 0 | 1) =>
   side === 0 ? t("hz.read.on") : side < 0 ? t("hz.read.below") : t("hz.read.above");
 
@@ -131,6 +139,8 @@ export const HELMHOLTZ_RESONATOR: Simulation<FlaskState> = {
   name: t("hz.name"),
   subtitle: t("hz.on"),
   colour: "var(--pa-topic-waves)",
+  question: t("hz.question"),
+  lead: t("hz.lead"),
   initial: INITIAL,
   rate: 0.001,
   controls: [
@@ -164,8 +174,11 @@ export const HELMHOLTZ_RESONATOR: Simulation<FlaskState> = {
       get: (s) => s.temperature,
       set: (s, temperature) => ({ ...s, temperature: snap(temperature, TEMPERATURE) }),
     },
-    { kind: "action", id: "play", label: t("hz.play") },
-    { kind: "action", id: "tune", label: t("hz.tune") },
+  ],
+  actions: [
+    { id: "play", label: t("hz.play") },
+    // It would give the first answer away; once that is found, it saves the visitor's time.
+    { id: "tune", label: t("hz.tune"), after: "sing" },
   ],
   layers: [
     { id: "plug", label: t("hz.layer.plug"), on: true },
@@ -182,6 +195,10 @@ export const HELMHOLTZ_RESONATOR: Simulation<FlaskState> = {
     { group: "cylinder", letter: "G", label: t("hz.part.cylinder") },
     { group: "meter", letter: "H", label: t("hz.part.meter") },
   ],
+  watch: (s) => ({
+    value: (readingsOf(s).loudness * 100).toFixed(0),
+    unit: t("hz.watch"),
+  }),
   readings: (s) => {
     const r = readingsOf(s);
     return [
@@ -205,20 +222,39 @@ export const HELMHOLTZ_RESONATOR: Simulation<FlaskState> = {
       { id: "match", label: t("hz.read.match"), value: sideText(r.side), status: true },
     ];
   },
-  graph: (s) => {
-    const r = readingsOf(s);
-    return {
+  graphs: [
+    {
+      id: "loudness",
+      name: t("hz.loud.name"),
+      title: t("hz.loud.title"),
+      xLabel: t("hz.loud.x"),
+      yLabel: t("hz.loud.y"),
+      xMin: FREQUENCY.min,
+      xMax: FREQUENCY.max,
+      yMax: 1.12,
+      line: loudnessCurve,
+      point: (s) => [s.frequency, readingsOf(s).loudness],
+      curve: (s) => `${s.water} ${s.temperature}`,
+      caption: () => t("hz.loud.caption"),
+      label: (s) =>
+        t("hz.loud.label", { x: one(s.frequency), y: readingsOf(s).loudness.toFixed(2) }),
+    },
+    {
+      id: "note",
+      name: t("hz.graph.name"),
       title: t("hz.graph.title"),
-      caption: t("hz.graph.caption", { f: one(s.frequency) }),
-      label: t("hz.graph.label", { v: whole(r.air * 1e6), f: one(r.f0) }),
       xLabel: t("hz.graph.x"),
       yLabel: t("hz.graph.y"),
       xMax: 600,
       yMax: 500,
-      line: noteCurve(s),
-      point: [r.air * 1e6, r.f0],
-    };
-  },
+      line: noteCurve,
+      point: (s) => [readingsOf(s).air * 1e6, readingsOf(s).f0],
+      curve: (s) => String(s.temperature),
+      caption: (s) => t("hz.graph.caption", { f: one(s.frequency) }),
+      label: (s) =>
+        t("hz.graph.label", { v: whole(readingsOf(s).air * 1e6), f: one(readingsOf(s).f0) }),
+    },
+  ],
   walk: FLASK_WALK,
   prompts: [
     {
@@ -226,6 +262,21 @@ export const HELMHOLTZ_RESONATOR: Simulation<FlaskState> = {
       text: t("hz.try.sing"),
       found: (s) => readingsOf(s).side === 0,
       why: () => t("hz.try.sing.why", { q: String(FLASK.q) }),
+    },
+    {
+      id: "again",
+      text: t("hz.try.again"),
+      found: (s, before) => readingsOf(s).side === 0 && sangBefore(s, before) !== undefined,
+      why: (s, before) => {
+        const was = readingsOf(sangBefore(s, before) ?? s);
+        const now = readingsOf(s);
+        return t("hz.try.again.why", {
+          f0: whole(was.f0),
+          v0: whole(was.air * 1e6),
+          f: whole(now.f0),
+          v: whole(now.air * 1e6),
+        });
+      },
     },
     {
       id: "double",
@@ -264,7 +315,7 @@ export const HELMHOLTZ_RESONATOR: Simulation<FlaskState> = {
     const r = readingsOf(s);
     return r.side === 0
       ? t("hz.readout.on", { f: one(s.frequency), f0: one(r.f0) })
-      : t("hz.readout.off", { f: one(s.frequency), f0: one(r.f0), db: dbText(r.db) });
+      : t("hz.readout.off", { f: one(s.frequency), db: dbText(r.db) });
   },
   encode: (s) => ({
     w: String(s.water),

@@ -1,0 +1,38 @@
+import { expect, type Page } from "@playwright/test";
+
+import { WEB } from "../playwright.config";
+
+// Helpers for the simulation screen (design/mockups/redesign/sims.html, ADR 0061), the same for
+// every simulation: the panel is in the page on a phone too, so nothing here asks the screen size.
+
+/** Opens a simulation with its first-run tour put away (simulation-tour.spec.ts tests the tour). */
+export async function openSim(page: Page, id: string, query = "") {
+  await page.addInitScript((i) => window.localStorage.setItem(`pa.sim.tour:${i}`, "1"), id);
+  await page.goto(`${WEB}/simulations/${id}${query}`);
+  await expect(page.locator(".sim-bench .iso-stage svg").first()).toBeAttached();
+}
+
+/** Opens one of the parts at the panel's foot, if it is closed. */
+export async function more(page: Page, id: "see" | "readings" | "why" | "walk") {
+  const part = page.locator(`[data-more="${id}"]`);
+  if ((await part.getAttribute("open")) === null) await part.locator("summary").click();
+  await expect(part).toHaveAttribute("open", "");
+}
+
+export const reading = (page: Page, id: string) => page.locator(`[data-reading="${id}"]`);
+export const readout = (page: Page) => page.locator("[data-readout]");
+
+/** A number control's box, and typing into it. */
+export const box = (page: Page, control: string) =>
+  page.locator(`[data-control="${control}"] .sim-num`);
+export async function type(page: Page, control: string, value: string) {
+  await box(page, control).fill(value);
+  await box(page, control).press("Enter");
+}
+
+/** What has just been found, by the prompt's id. */
+export const found = (page: Page, prompt: string) =>
+  page.locator(`[data-prompt="${prompt}"][data-found]`);
+export const said = (page: Page) => page.locator(".sim-said");
+export const tool = (page: Page, name: string) =>
+  page.getByRole("group", { name: "Tools" }).getByRole("button", { name });

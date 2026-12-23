@@ -1,6 +1,6 @@
 /**
  * English (en-GB) messages for Simulations (ADR 0049): the shared simulation screen
- * (design/mockups/Simulation.dc.html), its tour, and each simulation's own words. Registered by
+ * (design/mockups/redesign/sims.html), its tour, and each simulation's own words. Registered by
  * importing "@pa/i18n/simulations" in the simulations area only. Copy follows AGENTS.md rule 6:
  * plain, active, sentence case, British spelling.
  */
@@ -8,17 +8,22 @@ export const enGBSimulations = {
   // ---------- the screen, shared by every simulation ----------
   "sim.loading": "Setting up the apparatus",
   "sim.back": "Simulations",
+  "sim.free": "Nothing here is marked",
   "sim.sound.on": "Sound on",
   "sim.sound.off": "Sound off",
   "sim.sound.label": "Sound",
   "sim.snapshot": "Snapshot",
+  "sim.snapshot.does": "Saves a picture of the apparatus with its readings.",
   "sim.snapshot.saved": "Snapshot saved: {name}",
   "sim.reset": "Reset",
+  "sim.reset.does": "Puts everything back as it opened.",
   "sim.reset.done": "Back to the starting set-up.",
   "sim.share": "Share link",
+  "sim.share.does": "Copies a link that opens on this set-up.",
   "sim.share.copied": "Link copied. Whoever opens it sees this set-up.",
   "sim.share.manual": "Copy this link to share the set-up:",
   "sim.help": "Help",
+  "sim.help.does": "The tour, and the keyboard keys.",
   "sim.help.tour": "Take the tour",
   "sim.help.keys": "Keyboard keys",
   "sim.help.keysText":
@@ -27,31 +32,49 @@ export const enGBSimulations = {
   "sim.figure": "The apparatus",
   "sim.legend": "Parts",
   "sim.legend.hint": "Choose a part to pick it out in the drawing.",
-  "sim.time": "Time",
+  "sim.time": "Speed of time",
   "sim.time.pause": "Pause",
   "sim.time.play": "Play",
-  "sim.time.speed": "Speed",
   "sim.time.real": "Real time",
-  "sim.time.hundredth": "1/100",
-  "sim.time.thousandth": "1/1000",
+  "sim.time.hundredth": "100× slower",
+  "sim.time.thousandth": "1000× slower",
   "sim.time.still":
     "Your device asks for reduced motion, so the apparatus is drawn still. Each change redraws it.",
   "sim.graph": "Graph",
+  "sim.graph.which": "Which graph",
+  "sim.graph.empty": "Press Record this to drop a point here.",
+  "sim.graph.others": "Hollow points were recorded with another set-up.",
+  "sim.graph.kept": "Points recorded: {n}",
+  "sim.graph.clear": "Clear the points",
+  "sim.tray": "Tools",
+  "sim.record": "Record this",
+  "sim.record.does": "Drops a point on the graph below.",
+  "sim.record.said": "Recorded: {what}.",
+  "sim.rail": "App",
+  "sim.rail.home": "Home",
+  "sim.rail.home.does": "Back to the Physics Anatomy home page.",
+  "sim.rail.experiments": "Experiments",
+  "sim.rail.experiments.does": "Do a full experiment, with readings and a graph.",
+  "sim.rail.simulations.does": "See every simulation. You are in one now.",
+  "sim.shelf.title": "Choose a simulation",
+  "sim.shelf.close": "Close the shelf",
+  "sim.shelf.search": "Search simulations",
+  "sim.shelf.topics": "Topic",
+  "sim.shelf.none": "No simulation matches “{find}”.",
+  "sim.shelf.here": "You are here",
   "sim.panel": "Controls",
-  "sim.panel.change": "Change",
-  "sim.panel.see": "See",
-  "sim.panel.readings": "Readings, from the model",
-  "sim.panel.readingsShort": "Readings",
+  "sim.panel.see": "Show on the apparatus",
+  "sim.panel.readings": "Every reading, from the model",
   "sim.panel.try": "Try this",
   "sim.panel.why": "Why it happens",
-  "sim.panel.whyShort": "Why",
-  "sim.panel.tabs": "Panel",
   "sim.less": "Less by {step} {unit}",
   "sim.more": "More by {step} {unit}",
   "sim.typed": "{label}, in {unit}",
-  "sim.try.note": "Each one checks itself when you get there, and says why. Nothing is marked.",
   "sim.try.found": "You found it.",
-  "sim.try.open": "Not yet",
+  "sim.try.next": "Now try this",
+  "sim.try.count": "{n} of {total} found",
+  "sim.try.all": "You found them all",
+  "sim.try.free": "Change anything and see what else it does.",
   "sim.unit.mm": "mm",
   "sim.unit.mmName": "millimetres",
 
@@ -80,11 +103,6 @@ export const enGBSimulations = {
   "sim.walk.safeNone": "Nothing: everything the full model knows about matters here.",
   "sim.walk.note":
     "Something matters once it moves the answer by at least {step}. The slider starts from the set-up on the bench; the bench itself does not change.",
-  "sim.related": "Do it for real: {name}",
-  "sim.small.title": "A bigger screen shows more",
-  "sim.small.text":
-    "Everything works on a phone, but on a tablet or a computer you see the apparatus, the graph and the controls together.",
-  "sim.small.dismiss": "Got it",
 
   // ---------- the tour of the screen ----------
   "sim.tour.label": "Tour of the simulation screen",
@@ -102,7 +120,7 @@ export const enGBSimulations = {
     "Real apparatus, drawn part by part. Drag the parts that move, and click it to make it sound. Every number it shows comes from the physics model.",
   "sim.tour.change.title": "Change one thing",
   "sim.tour.change.text":
-    "Slide, type a value, or use the − and + buttons. The apparatus, the readings and the graph answer at once.",
+    "Type a value, use the − and + buttons, or slide. The apparatus, the number to watch and the graph answer at once.",
   "sim.tour.see.title": "See the hidden physics",
   "sim.tour.see.text":
     "Layers draw what your eyes can't see in a real lab, on top of the apparatus. Turn them on and off.",
@@ -110,7 +128,8 @@ export const enGBSimulations = {
   "sim.tour.time.text":
     "Some things happen too fast to see. Pause, or slow time to a hundredth or a thousandth.",
   "sim.tour.graph.title": "Watch the graph",
-  "sim.tour.graph.text": "The graph follows every change. The red point is where you are now.",
+  "sim.tour.graph.text":
+    "The graph follows every change: the red point is where you are now. Record this drops a point on it, to compare.",
   "sim.tour.help.title": "Help",
   "sim.tour.help.text": "This tour again, and the keyboard keys. Help works offline.",
   "sim.tour.vibrating-string.apparatus.title": "The sonometer",
@@ -121,26 +140,26 @@ export const enGBSimulations = {
     "More load stretches the wire harder and raises its note; so does a shorter length or a thinner wire. Strike the fork, or pluck the wire, to hear it.",
   "sim.tour.vibrating-string.see.title": "See the standing wave",
   "sim.tour.vibrating-string.see.text":
-    "Switch on the standing wave, enlarged, with its nodes (N) and antinodes (A), or the two waves running each way that make it.",
+    "Show the standing wave, enlarged, with its nodes (N) and antinodes (A). Two waves, under the stage, shows the two running each way that make it.",
   "sim.tour.vibrating-string.time.title": "Slow time down",
   "sim.tour.vibrating-string.time.text":
-    "At real time the wire is a blur, as in a lab. Choose 1/100 or 1/1000, then strike the fork and watch the standing wave form and fade.",
-  "sim.tour.vibrating-string.graph.title": "The note against 1/l",
+    "At real time the wire is a blur, as in a lab. Choose 100× or 1000× slower, then strike the fork and watch the standing wave form and fade.",
+  "sim.tour.vibrating-string.graph.title": "The note against the length",
   "sim.tour.vibrating-string.graph.text":
-    "The line is the wire's lowest note at every length, for this wire and load; the red point is your set-up. When the point's note matches the fork, the wire resonates and the rider is thrown off.",
+    "The line is the wire's lowest note at every length, for this wire and load; the red point is your set-up. Plot it against 1/l and the curve turns into a straight line.",
 
   "sim.tour.resonance-tube.apparatus.title": "The resonance tube",
   "sim.tour.resonance-tube.apparatus.text":
-    "A glass tube, closed at the bottom by water. Drag up or down to raise or lower the reservoir, and the water in the tube with it. Click to strike the fork over the mouth. The arrow keys move the water 1 mm at a time.",
+    "A glass tube, closed at the bottom by water. Drag up or down to raise or lower the reservoir, and the water in the tube with it. Click to strike the fork over the mouth. Beside it is the same air, magnified, with a sound meter and a ruler to pick up.",
   "sim.tour.resonance-tube.change.title": "Water, fork and room",
   "sim.tour.resonance-tube.change.text":
     "Change the length of the air column, the fork, or the room's temperature. Strike the fork and listen: at a resonance the tube booms.",
   "sim.tour.resonance-tube.see.title": "See the air move",
   "sim.tour.resonance-tube.see.text":
-    "Switch on the standing wave in the air column, the air itself, its nodes (N) and antinodes (A), and the end correction above the mouth.",
+    "Show the standing wave in the tube, the air itself, its nodes (N) and antinodes (A), and the end correction above the mouth.",
   "sim.tour.resonance-tube.time.title": "Slow time down",
   "sim.tour.resonance-tube.time.text":
-    "The air moves hundreds of times a second. Choose 1/1000, strike the fork and watch it move up and down the tube.",
+    "The air moves hundreds of times a second. At 1000× slower you can watch it move up and down the tube.",
   "sim.tour.resonance-tube.graph.title": "Loudness against length",
   "sim.tour.resonance-tube.graph.text":
     "The line is how loudly the tube answers this fork at every length; the red point is your water level. The peaks are the resonances.",
@@ -153,13 +172,13 @@ export const enGBSimulations = {
     "Pour water in, tune the generator, or warm the room. Play the note and listen: at resonance the flask sings loudly and the meter's needle swings up.",
   "sim.tour.helmholtz-resonator.see.title": "See the air spring",
   "sim.tour.helmholtz-resonator.see.text":
-    "Switch on the plug of air bouncing in the neck, and the bulb's air squeezed (warm) and stretched (cool) beneath it.",
+    "Show the plug of air bouncing in the neck, and the bulb's air squeezed (warm) and stretched (cool) beneath it.",
   "sim.tour.helmholtz-resonator.time.title": "Slow time down",
   "sim.tour.helmholtz-resonator.time.text":
-    "The air bounces hundreds of times a second. Choose 1/1000 to watch the plug and the speaker's cone move.",
-  "sim.tour.helmholtz-resonator.graph.title": "The note against the air",
+    "The air bounces hundreds of times a second. At 1000× slower you can watch the plug and the speaker's cone move.",
+  "sim.tour.helmholtz-resonator.graph.title": "Loudness against the note",
   "sim.tour.helmholtz-resonator.graph.text":
-    "The curve is the flask's own note for every volume of air left in the bulb; the red point is your flask. Less air, a stiffer spring, a higher note.",
+    "The curve is how loudly the flask answers each note; the red point is the generator. The other graph shows where that peak sits for every volume of air in the bulb.",
 
   // ---------- the Simulations page (Simulations.dc.html) ----------
   "page.title": "Simulations",
@@ -168,30 +187,30 @@ export const enGBSimulations = {
   "page.filter": "Filter by topic",
   "page.all": "All",
   "page.topic.waves": "Waves and sound",
-  "page.change": "You change:",
-  "page.open": "Open the simulation",
   "page.next": "Coming next",
-  "page.nextNote": "Its model and apparatus are ready; the simulation is being built.",
+  "page.card.helmholtz-resonator.name": "Singing flask",
+  "page.card.resonance-tube.name": "Resonance tube",
+  "page.card.vibrating-string.name": "Vibrating string",
   "page.card.vibrating-string.text":
     "Pull a wire tighter and its note rises. Find out by how much, and see the standing wave that makes the sound.",
-  "page.card.vibrating-string.change": "the load, the length, the wire, the tuning fork",
   "page.card.vibrating-string.figure":
     "The Anatomy figure of a sonometer: a hollow sounding box with two sound holes and a metre scale, a hitch pin, fixed and wedge bridges, the steel wire with a paper rider, a pulley with a hanger of slotted masses, and a tuning fork",
   "page.card.resonance-tube.text":
     "Lower the water under a ringing fork until the tube booms. Watch the air inside move, and measure the speed of sound.",
-  "page.card.resonance-tube.change": "the water level, the tuning fork, the room temperature",
   "page.card.resonance-tube.figure":
     "The Anatomy figure of a resonance tube: a 1 m glass tube clamped to a retort stand beside a metre rule, a reservoir on a ring joined by rubber tubing, a tuning fork over the mouth and a thermometer",
   "page.card.helmholtz-resonator.text":
     "Blow across a bottle and it hums. Add water and the note climbs. See the plug of air bouncing on the spring of air below it.",
-  "page.card.helmholtz-resonator.change":
-    "the water in the flask, the signal generator's frequency",
   "page.card.helmholtz-resonator.figure":
     "The Anatomy figure of a Helmholtz resonator: a round-bottom flask with water on a cork ring, held at the neck by a clamp, a loudspeaker above the mouth, a sound-level meter, a signal generator and a measuring cylinder",
 
   // ---------- the vibrating string ----------
   "vs.name": "Vibrating string",
   "vs.on": "on a sonometer",
+  "vs.question": "What sets a string's note?",
+  "vs.lead":
+    "Pull the wire tighter and its waves run faster, so it shakes more often. Make it shorter and they have less far to go.",
+  "vs.watch": "Hz, the wire's note",
   "vs.part.box": "Sounding box",
   "vs.part.fixed": "Fixed bridge",
   "vs.part.mover": "Movable bridge",
@@ -202,12 +221,11 @@ export const enGBSimulations = {
   "vs.part.fork": "Tuning fork and rubber pad",
   "vs.part.scale": "Metre scale",
   "vs.load": "Load on the hanger, M",
-  "vs.load.short": "Load",
   "vs.length": "Length between the bridges, l",
-  "vs.length.short": "Length",
   "vs.wire": "Wire",
   "vs.wire.note": "Steel, {swg} SWG: μ = {mu} g/m",
-  "vs.fork": "Tuning fork",
+  "vs.fork": "Note of the fork, f",
+  "vs.fork.set": "The school set of forks",
   "vs.strike": "Strike the fork",
   "vs.pluck": "Pluck the wire",
   "vs.unit.kg": "kg",
@@ -215,9 +233,12 @@ export const enGBSimulations = {
   "vs.unit.cm": "cm",
   "vs.unit.cmName": "centimetres",
   "vs.unit.hz": "Hz",
+  "vs.unit.hzName": "hertz",
   "vs.layer.enlarged": "The standing wave, enlarged",
   "vs.layer.nodes": "Nodes and antinodes",
-  "vs.layer.travelling": "Waves running each way",
+  "vs.layer.travelling": "Two waves",
+  "vs.layer.travelling.does":
+    "Shows the wave running each way along the wire. The two add up to the one you see.",
   "vs.layer.labels": "Labels on the parts",
   "vs.read.tension": "Tension, T = Mg, less 0.5% at the pulley",
   "vs.read.speed": "Wave speed, v = √(T/μ)",
@@ -230,19 +251,32 @@ export const enGBSimulations = {
   "vs.read.off": "Not in resonance",
   "vs.time.note":
     "At real time the wire blurs, as it does in a lab; slow it down to see the standing wave.",
+  "vs.graph.name": "Against 1/l",
+  "vs.note.name": "Against length",
+  "vs.note.title": "The wire's note against its length",
+  "vs.note.x": "Length between the bridges, l / cm",
+  "vs.note.y": "Note, f₁ / Hz",
+  "vs.note.caption": "Half the length, twice the note.",
+  "vs.note.label":
+    "A curve falling as one over the length: the wire's lowest note against the length between the bridges, for this wire and load; the current point is at l = {x} centimetres, f = {y} hertz",
   "vs.graph.title": "f₁ against 1/l, for this wire and load",
   "vs.graph.caption": "Slope = v/2 = {slope} m/s. Add load and the line turns steeper.",
   "vs.graph.x": "1/l / m⁻¹",
   "vs.graph.y": "f / Hz",
   "vs.graph.label":
     "A straight line through the origin: f against 1 over l, slope {slope} metres per second; the current point is at 1 over l = {x} per metre, f = {y} hertz",
-  "vs.try.fork": "Choose the 512 Hz fork. Where must the bridge go now? Predict, then slide it.",
-  "vs.try.fork.why":
-    "At l = {l} cm the wire's lowest note is 512 Hz. f₁ = v/2l, so twice the frequency needs half the length.",
+  "vs.try.match":
+    "Make the wire sound the same note as the 256 Hz fork. Change its length, or its load.",
+  "vs.try.match.why":
+    "The wire sounds {f} Hz, with {l} cm between the bridges and {m} kg on the hanger. Strike the 256 Hz fork now and the paper rider jumps: each shake of the fork lands in step with the wire.",
+  "vs.try.half": "Now halve the length. What happens to the note?",
+  "vs.try.half.why":
+    "The note went from {f0} Hz to {f} Hz: half the length, twice the note. The wave has half as far to go, so it is back twice as often.",
   "vs.try.load": "Make the load four times as big. What happens to the note?",
   "vs.try.load.why":
     "The note went up {ratio} times, not four: v = √(T/μ), so four times the tension doubles the speed, and f₁ with it.",
-  "vs.try.loops": "Find the length where the 256 Hz fork makes the wire vibrate in two loops.",
+  "vs.try.loops":
+    "Put 1 kg on the hanger and choose the 256 Hz fork. Find the length where it makes the wire shake in two loops.",
   "vs.try.loops.why":
     "At l = {l} cm the fork matches the second harmonic: two loops, twice the length of one. The rider sits on the node in the middle, so it stays on.",
   "vs.walk.lead":
@@ -277,14 +311,19 @@ export const enGBSimulations = {
   // ---------- the resonance tube ----------
   "rt.name": "Resonance tube",
   "rt.on": "closed by water",
+  "rt.question": "Where does the tube boom?",
+  "rt.lead":
+    "The fork sends sound down the tube and the water sends it back. At some lengths the two add up and the whole column of air rings.",
+  "rt.watch": "% of its loudest",
   "rt.part.tube": "Glass tube, 1 m long, 2.0 cm inside radius",
   "rt.part.reservoir": "Reservoir and rubber tubing",
   "rt.part.fork": "Tuning fork and rubber pad",
   "rt.part.rule": "Metre rule, zero at the mouth",
   "rt.part.thermometer": "Thermometer",
   "rt.part.stand": "Retort stand",
-  "rt.air": "Air column, L (mouth to water)",
-  "rt.fork": "Tuning fork",
+  "rt.air": "Air above the water, L",
+  "rt.fork": "Note of the fork, f",
+  "rt.fork.set": "The school set of forks",
   "rt.temperature": "Room temperature, θ",
   "rt.strike": "Strike the fork",
   "rt.unit.cm": "cm",
@@ -292,12 +331,34 @@ export const enGBSimulations = {
   "rt.unit.c": "°C",
   "rt.unit.cName": "degrees Celsius",
   "rt.unit.hz": "Hz",
+  "rt.unit.hzName": "hertz",
   "rt.fork.note": "Its wavelength in this air: λ = v/f = {lambda} m",
   "rt.layer.wave": "The standing wave in the air",
   "rt.layer.air": "The air, moving",
   "rt.layer.nodes": "Nodes and antinodes",
   "rt.layer.end": "The end correction, e",
   "rt.layer.labels": "Labels on the parts",
+  "rt.tool.meter": "Sound meter",
+  "rt.tool.meter.does": "Drag it down the tube to find where the air is squeezed most.",
+  "rt.tool.ruler": "Ruler",
+  "rt.tool.ruler.does": "Drag either end to measure between two places.",
+  "rt.tool.waves": "Two waves",
+  "rt.tool.waves.does": "Shows the sound going down and coming back up, and what they add up to.",
+  "rt.in.title": "Inside the tube, magnified",
+  "rt.in.squeezed": "squeezed",
+  "rt.in.stretched": "stretched",
+  "rt.in.down": "Going down",
+  "rt.in.up": "Coming back",
+  "rt.in.sum": "Both together",
+  "rt.in.downShort": "Down",
+  "rt.in.upShort": "Back",
+  "rt.in.sumShort": "Sum",
+  "rt.in.here": "squeeze, here",
+  "rt.in.meter": "Sound meter, depth down the tube",
+  "rt.in.meterValue": "{d} centimetres down: {q}% of the biggest squeeze",
+  "rt.in.top": "Ruler, first end",
+  "rt.in.bottom": "Ruler, second end",
+  "rt.in.endValue": "{d} centimetres down; the ruler reads {gap} centimetres",
   "rt.read.speed": "Speed of sound, v = √(γRT/M)",
   "rt.read.lambda": "Wavelength, λ = v/f",
   "rt.read.end": "End correction, e = 0.6r",
@@ -312,20 +373,25 @@ export const enGBSimulations = {
   "rt.read.off": "Not in resonance",
   "rt.time.note":
     "At real time the air moves too fast to see; slow time down, then strike the fork.",
-  "rt.graph.title": "Loudness against L, for this fork",
+  "rt.graph.name": "Loudness",
+  "rt.graph.title": "Loudness against the air above the water",
   "rt.graph.caption": "Peaks at {peaks} cm. Two peaks are λ/2 = {half} cm apart.",
   "rt.graph.captionOne": "One peak in the tube, at {peaks} cm.",
-  "rt.graph.x": "L / cm",
-  "rt.graph.y": "loudness",
+  "rt.graph.x": "Air above the water, L / cm",
+  "rt.graph.y": "Loudness",
   "rt.graph.label":
     "Loudness against the air column's length L for the {f} hertz fork, peaking at {peaks} centimetres; the current point is at L = {x} centimetres, loudness {y}",
-  "rt.try.first":
-    "Choose the 256 Hz fork and find its first resonance. Is it twice as far down as the 512 Hz fork's?",
+  "rt.try.first": "Find the first boom. Move the water until the tube is at its loudest.",
   "rt.try.first.why":
-    "L₁ = {low} cm for 256 Hz and {high} cm for 512 Hz: not quite twice, because L₁ + e, not L₁, is a quarter of a wavelength, and e = {e} cm.",
-  "rt.try.second": "Now find the second resonance for a fork. Is it three times the first?",
+    "The tube booms with {l} cm of air: the sound comes back from the water just in time to add to the next push of the fork.",
+  "rt.try.second": "Find the second boom, further down the tube.",
   "rt.try.second.why":
-    "L₂ = {l2} cm, not 3 × L₁ = {three} cm, because e = {e} cm counts in each. L₂ − L₁ = λ/2 has no e in it: v = 2f(L₂ − L₁) = {v} m/s.",
+    "The second boom needs {l2} cm of air: a little more than three times the first, {l1} cm, because the moving air reaches {e} cm past the mouth.",
+  "rt.try.gap":
+    "Pick up the ruler. Measure from the first boom, {a} cm down, to the second, {b} cm down.",
+  "rt.try.gap.none": "Choose a fork of 300 Hz or more, so that two booms fit in the tube.",
+  "rt.try.gap.why":
+    "Your ruler reads {gap} cm. That is half a wavelength, so sound goes 2 × {gap} cm × {f} Hz = {v} m/s.",
   "rt.try.warm":
     "Find a resonance, then warm the room by 10 °C or more. Where is the same resonance now?",
   "rt.try.warm.why":
@@ -359,6 +425,10 @@ export const enGBSimulations = {
   // ---------- the singing flask (a Helmholtz resonator) ----------
   "hz.name": "Singing flask",
   "hz.on": "a Helmholtz resonator",
+  "hz.question": "Why does a bottle hum?",
+  "hz.lead":
+    "The plug of air in the neck bounces on the air inside, like a weight on a spring. At one note it bounces most.",
+  "hz.watch": "% of its loudest",
   "hz.part.flask": "Round-bottom flask, 500 ml",
   "hz.part.water": "Water and the air above it",
   "hz.part.cork": "Cork ring",
@@ -368,7 +438,7 @@ export const enGBSimulations = {
   "hz.part.cylinder": "Measuring cylinder",
   "hz.part.meter": "Sound-level meter",
   "hz.water": "Water in the flask",
-  "hz.frequency": "Signal generator, f",
+  "hz.frequency": "Note from the loudspeaker, f",
   "hz.temperature": "Room temperature, θ",
   "hz.play": "Play the note",
   "hz.tune": "Tune to resonance",
@@ -411,16 +481,27 @@ export const enGBSimulations = {
   "hz.read.above": "Above the flask's note",
   "hz.time.note":
     "At real time the air moves too fast to see; slow time down to watch the plug bounce.",
-  "hz.graph.title": "f₀ against the air in the bulb",
+  "hz.loud.name": "Loudness",
+  "hz.loud.title": "Loudness against the note",
+  "hz.loud.x": "Note from the loudspeaker, f / Hz",
+  "hz.loud.y": "Loudness",
+  "hz.loud.caption": "The flask answers one note, and its neighbours a little.",
+  "hz.loud.label":
+    "A curve with one narrow peak: how loudly the flask answers each note, with this much water; the current point is at f = {x} hertz, loudness {y}",
+  "hz.graph.name": "The flask's note",
+  "hz.graph.title": "The flask's own note against the air inside",
   "hz.graph.caption":
     "f₀ ∝ 1/√V: a quarter of the air doubles the note. The generator is at {f} Hz.",
   "hz.graph.x": "V / cm³",
   "hz.graph.y": "f₀ / Hz",
   "hz.graph.label":
     "A curve falling as one over the square root of V: the flask's note against the air in the bulb; the current point is at V = {v} cubic centimetres, f₀ = {f} hertz",
-  "hz.try.sing": "Tune the generator until the flask sings. Watch the meter's needle.",
+  "hz.try.sing": "Move the note until the flask sings. Watch the number, and the meter's needle.",
   "hz.try.sing.why":
     "At f₀ the plug of air bounces in step with the speaker: each push lands just as the air spring sends it back, so the motion builds up about {q} times.",
+  "hz.try.again": "Pour in, or pour out, 50 cm³ of water or more. Then find the note it sings now.",
+  "hz.try.again.why":
+    "It sang at {f0} Hz with {v0} cm³ of air inside; now it sings at {f} Hz with {v} cm³. Less air is a stiffer spring, so it bounces faster.",
   "hz.try.double": "Pour in water until the flask's note is twice as high. How much air is left?",
   "hz.try.double.why":
     "A quarter of the air doubles the note: f₀ ∝ 1/√V, so the spring of air is four times as stiff. With this flask, V = {v} cm³ sings at {f} Hz.",
@@ -434,8 +515,10 @@ export const enGBSimulations = {
   "hz.figure.value": "{f} Hz; the flask sings at {f0} Hz",
   "hz.figure.hint": "Drag across to tune · Space plays the note",
   "hz.readout.on": "f {f} Hz · resonance, f₀ = {f0} Hz",
-  "hz.readout.off": "f {f} Hz · f₀ {f0} Hz · {db} dB",
-  "hz.said.play": "The generator plays {f} Hz. The flask sings at {f0} Hz.",
+  "hz.readout.off": "f {f} Hz · {db} dB",
+  "hz.said.higher": "higher",
+  "hz.said.lower": "lower",
+  "hz.said.play": "The speaker plays {f} Hz. The flask's own note is {side}.",
   "hz.said.loud": "The flask sings loudly: {f} Hz is its note.",
   "hz.said.tuned": "Tuned to the flask's note, {f} Hz.",
 } as const;

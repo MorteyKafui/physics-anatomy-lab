@@ -2,72 +2,8 @@ import { expect, test } from "@playwright/test";
 import { WEB } from "../playwright.config";
 import { openSettings, settings } from "./room";
 
-// The microinteractions taken from microinteractions.dev: the simulation's sliding tab line
-// (Tab indicator), the lab's value sliders (Edge-aware tooltip) and the headers' plucked
-// underline (Plucked underline). Each study's "What to observe", keyboard and reduced motion.
-
-const SIM = `${WEB}/simulations/resonance-tube`;
-const lineX = (page: import("@playwright/test").Page) =>
-  page.locator(".sim-tab-line").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform));
-
-test.describe("the simulation's tab line, on a phone", () => {
-  test.beforeEach(async ({ page }, info) => {
-    test.skip(info.project.name !== "phone", "The panel's tabs are a phone's");
-    await page.addInitScript(() => window.localStorage.setItem("pa.sim.tour:resonance-tube", "1"));
-    await page.goto(SIM);
-    await expect(page.locator(".sim-panel[data-ready]")).toBeAttached();
-  });
-
-  test("slides to the chosen tab, and the labels never move", async ({ page }) => {
-    const tabs = page.getByRole("tablist", { name: "Panel" }).getByRole("tab");
-    const lefts = () => tabs.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left));
-    const before = await lefts();
-    await tabs.nth(2).click();
-    await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
-    // The line ends under the chosen tab, as wide as it.
-    await expect
-      .poll(async () => {
-        const m = await lineX(page);
-        const box = await tabs.nth(2).boundingBox();
-        const list = await page.locator(".sim-tabs").boundingBox();
-        return Math.abs(m.e - (box!.x - list!.x)) < 1 && Math.abs(m.a - box!.width) < 1;
-      })
-      .toBe(true);
-    // Turning bold moved nothing: its width was reserved.
-    expect(await lefts()).toEqual(before);
-    await expect(tabs.nth(2).locator(".sim-tab-label > span")).toHaveCSS("font-weight", "600");
-  });
-
-  test("Home and End move focus, selection and line at once", async ({ page }) => {
-    const tabs = page.getByRole("tablist", { name: "Panel" }).getByRole("tab");
-    await tabs.first().focus();
-    await page.keyboard.press("End");
-    await expect(tabs.last()).toBeFocused();
-    await expect(tabs.last()).toHaveAttribute("aria-selected", "true");
-    // From the keyboard the line jumps: no transition is running.
-    expect(await page.locator(".sim-tab-line").evaluate((el) => el.getAnimations().length)).toBe(0);
-    await page.keyboard.press("Home");
-    await expect(tabs.first()).toBeFocused();
-    await expect(tabs.first()).toHaveAttribute("tabindex", "0");
-    await expect(tabs.last()).toHaveAttribute("tabindex", "-1");
-  });
-});
-
-test("with reduced motion the tab line has no transition", async ({ browser }) => {
-  const context = await browser.newContext({
-    reducedMotion: "reduce",
-    viewport: { width: 375, height: 812 },
-  });
-  const page = await context.newPage();
-  await page.addInitScript(() => window.localStorage.setItem("pa.sim.tour:resonance-tube", "1"));
-  await page.goto(SIM);
-  await expect(page.locator(".sim-panel[data-ready]")).toBeAttached();
-  const duration = await page
-    .locator(".sim-tab-line")
-    .evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration));
-  expect(duration).toBeLessThan(0.001);
-  await context.close();
-});
+// The microinteractions taken from microinteractions.dev: the lab's value sliders (Edge-aware
+// tooltip) and the headers' plucked underline (Plucked underline). Each study's "What to observe", keyboard and reduced motion.
 
 test("the lab's sound sliders show their value over the thumb, kept inside the panel", async ({
   page,

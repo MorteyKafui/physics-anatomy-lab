@@ -37,9 +37,13 @@ request that introduces it.
   `/experiments`, the footer), beside **Simulations** (Mortey, 11 December 2026). Inside a lab,
   and in the plan, the work a student does is still "the practical".
 - **Simulation.** A free, unmarked exploration of one piece of physics on real apparatus, such as the
-  vibrating string on a sonometer: sliders, layers that show the hidden physics, live readouts and
-  sound, but no steps, coach or report. Simulations are the app's second area, beside the practicals
+  vibrating string on a sonometer: numbers to change, tools to pick up, a graph that follows and
+  something to find, but no steps, coach, marks or report. Simulations are the app's second area, beside the practicals
   (ADR 0049). Not a scenario, which is a what-if variant of a practical.
+- **Stage.** Where a simulation's apparatus stands, filling the screen, with its **tray** of tools at
+  the foot (ADR 0061). A second half may show the hidden physics magnified, such as inside the tube.
+- **Record this.** Drops the set-up on the simulation's graph as a point, to compare. Not a reading:
+  nothing is marked or kept after the visit.
 - **Walk.** What a simulation declares for **Where the model breaks**: a slider that takes one thing
   on the bench (the string's swing, the tube's width) from where the simple formula holds to where
   it fails, beside the full model. The formula holds while the gap is smaller than the smallest step

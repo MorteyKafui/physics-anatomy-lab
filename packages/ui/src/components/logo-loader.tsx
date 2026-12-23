@@ -20,6 +20,26 @@ export interface LogoLoaderProps {
 const [, , VB_W, VB_H] = LOADER_VIEWBOX.split(" ").map(Number) as [number, number, number, number];
 
 /**
+ * An apparatus at work, as a small picture: the loader's own drawing, for a list of what can be
+ * opened. It is already on the device, so it shows with no connection. Decorative: name it beside.
+ */
+export function ApparatusAtWork({ of, height }: { of: string; height: number }) {
+  return (
+    <span
+      aria-hidden
+      className="pa-loader max-w-full"
+      data-loader={of}
+      style={{ width: height * 1.4 }}
+    >
+      {/* What stands behind, what moves, and what stands in front. */}
+      <i />
+      <i />
+      <i />
+    </span>
+  );
+}
+
+/**
  * The loading state across the site: the apparatus of what is opening, doing its own job (the
  * redesign plan; packages/apparatus/scripts/loaders.ts). It needs no script, so it is on screen
  * before the page's own code arrives, and reduced motion keeps it still. The pendulum's is the
@@ -35,17 +55,7 @@ export function LogoLoader({ of, label, fullScreen = false, size, className }: L
   const height = size ?? (fullScreen ? (bench ? 300 : 240) : 120);
   const mark = bench ? (
     <span role="status" aria-live="polite" className="inline-flex max-w-full">
-      <span
-        aria-hidden
-        className="pa-loader max-w-full"
-        data-loader={of}
-        style={{ width: height * 1.4 }}
-      >
-        {/* What stands behind, what moves, and what stands in front. */}
-        <i />
-        <i />
-        <i />
-      </span>
+      <ApparatusAtWork of={of} height={height} />
       <span className="sr-only">{label}</span>
     </span>
   ) : (

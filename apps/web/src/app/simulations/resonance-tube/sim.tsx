@@ -1,6 +1,11 @@
 "use client";
 
-import { RESONANCE_TUBE_SETUP, ResonanceTubeFigure } from "@pa/apparatus/resonance-tube";
+import {
+  RESONANCE_TUBE_SETUP,
+  ResonanceTubeFigure,
+  TubeFrames,
+  TubeInside,
+} from "@pa/apparatus/resonance-tube";
 import { forkPartials, type Ringing } from "@pa/audio";
 import { t } from "@pa/i18n";
 import "@pa/i18n/simulations";
@@ -11,14 +16,18 @@ import { SimulationScreen } from "../_screen/screen";
 import type { FigureContext, Simulation } from "../_screen/types";
 import {
   AIR,
+  BENCH,
+  BOOMING,
+  FORK,
   FORKS,
-  INITIAL,
+  gapOf,
   loudnessCurve,
   peaksOf,
   readingsOf,
-  speedFromTwo,
+  RULED,
+  speedFromGap,
   TEMPERATURE,
-  type TubeState,
+  type TubeBench,
 } from "./model";
 import { TUBE_WALK } from "./walk";
 
@@ -40,8 +49,11 @@ function afterPaint(work: () => void) {
   };
 }
 
+/** The bench tells the magnified view each frame it draws, so both show the same moment. */
+const FRAMES = new TubeFrames();
+
 /** The live figure, its sound and what it says. */
-function Figure({ ctx }: { ctx: FigureContext<TubeState> }) {
+function Figure({ ctx }: { ctx: FigureContext<TubeBench> }) {
   const { state, set, actions, sounds, say } = ctx;
   const column = useRef<Ringing | undefined>(undefined);
   const stateRef = useRef(state);
@@ -110,9 +122,45 @@ function Figure({ ctx }: { ctx: FigureContext<TubeState> }) {
       valueText={t("rt.figure.value", { l: one(state.airColumn) })}
       onAirColumn={(m) => set({ ...stateRef.current, airColumn: snap(m * 100, AIR) })}
       onStrike={() => ctx.act("strike")}
+      ringing
+      onFrame={FRAMES.tell}
     />
   );
 }
+
+/** Inside the tube, magnified: the moving air, with the tools the visitor has picked up. */
+const inside = (ctx: FigureContext<TubeBench>) => (
+  <TubeInside
+    airColumn={ctx.state.airColumn / 100}
+    fork={ctx.state.fork}
+    temperatureC={ctx.state.temperature}
+    rate={ctx.rate}
+    paused={ctx.paused}
+    still={ctx.still}
+    meter={Boolean(ctx.layers.meter)}
+    ruler={Boolean(ctx.layers.ruler)}
+    waves={Boolean(ctx.layers.waves)}
+    probe={ctx.state.probe}
+    ends={ctx.state.ends}
+    onProbe={(probe) => ctx.set({ ...ctx.state, probe })}
+    onEnds={(ends) => ctx.set({ ...ctx.state, ends })}
+    frames={FRAMES}
+    words={INSIDE_WORDS}
+  />
+);
+const INSIDE_WORDS = {
+  title: t("rt.in.title"),
+  squeezed: t("rt.in.squeezed"),
+  stretched: t("rt.in.stretched"),
+  down: [t("rt.in.down"), t("rt.in.downShort")] as const,
+  up: [t("rt.in.up"), t("rt.in.upShort")] as const,
+  sum: [t("rt.in.sum"), t("rt.in.sumShort")] as const,
+  here: t("rt.in.here"),
+  meter: t("rt.in.meter"),
+  meterValue: (d: string, q: string) => t("rt.in.meterValue", { d, q }),
+  ends: [t("rt.in.top"), t("rt.in.bottom")] as const,
+  endValue: (d: string, gap: string) => t("rt.in.endValue", { d, gap }),
+};
 
 const resonanceText = (n: number) =>
   n === 0
@@ -123,14 +171,16 @@ const resonanceText = (n: number) =>
         ? t("rt.read.second")
         : t("rt.read.nth", { n });
 
-const peaksText = (s: TubeState) => peaksOf(s).map(one).join(" cm, ");
+const peaksText = (s: TubeBench) => peaksOf(s).map(one).join(" cm, ");
 
-export const RESONANCE_TUBE: Simulation<TubeState> = {
+export const RESONANCE_TUBE: Simulation<TubeBench> = {
   id: "resonance-tube",
   name: t("rt.name"),
   subtitle: t("rt.on"),
   colour: "var(--pa-topic-waves)",
-  initial: INITIAL,
+  question: t("rt.question"),
+  lead: t("rt.lead"),
+  initial: BENCH,
   rate: 0.001,
   controls: [
     {
@@ -144,14 +194,16 @@ export const RESONANCE_TUBE: Simulation<TubeState> = {
       set: (s, airColumn) => ({ ...s, airColumn: snap(airColumn, AIR) }),
     },
     {
-      kind: "choice",
+      kind: "number",
       id: "fork",
       label: t("rt.fork"),
       unit: t("rt.unit.hz"),
-      options: FORKS.map((f) => ({ value: String(f), label: forkLabel(f) })),
+      unitName: t("rt.unit.hzName"),
+      spec: FORK,
+      presets: { label: t("rt.fork.set"), values: FORKS },
       note: (s) => t("rt.fork.note", { lambda: readingsOf(s).lambda.toFixed(3) }),
-      get: (s) => String(s.fork),
-      set: (s, fork) => ({ ...s, fork: Number(fork) }),
+      get: (s) => s.fork,
+      set: (s, fork) => ({ ...s, fork: snap(fork, FORK) }),
     },
     {
       kind: "number",
@@ -163,9 +215,27 @@ export const RESONANCE_TUBE: Simulation<TubeState> = {
       get: (s) => s.temperature,
       set: (s, temperature) => ({ ...s, temperature: snap(temperature, TEMPERATURE) }),
     },
-    { kind: "action", id: "strike", label: t("rt.strike") },
   ],
+  actions: [{ id: "strike", label: t("rt.strike") }],
   layers: [
+    {
+      id: "meter",
+      label: t("rt.tool.meter"),
+      on: true,
+      tool: { icon: "meter", does: t("rt.tool.meter.does") },
+    },
+    {
+      id: "ruler",
+      label: t("rt.tool.ruler"),
+      on: false,
+      tool: { icon: "ruler", does: t("rt.tool.ruler.does") },
+    },
+    {
+      id: "waves",
+      label: t("rt.tool.waves"),
+      on: false,
+      tool: { icon: "waves", does: t("rt.tool.waves.does") },
+    },
     { id: "wave", label: t("rt.layer.wave"), on: true },
     { id: "air", label: t("rt.layer.air"), on: true },
     { id: "nodes", label: t("rt.layer.nodes"), on: true },
@@ -180,6 +250,10 @@ export const RESONANCE_TUBE: Simulation<TubeState> = {
     { group: "thermometer", letter: "E", label: t("rt.part.thermometer") },
     { group: "stand", letter: "F", label: t("rt.part.stand") },
   ],
+  watch: (s) => ({
+    value: (readingsOf(s).loudness * 100).toFixed(0),
+    unit: t("rt.watch"),
+  }),
   readings: (s) => {
     const r = readingsOf(s);
     return [
@@ -200,59 +274,68 @@ export const RESONANCE_TUBE: Simulation<TubeState> = {
       { id: "match", label: t("rt.read.match"), value: resonanceText(r.resonance), status: true },
     ];
   },
-  graph: (s) => {
-    const r = readingsOf(s);
-    const peaks = peaksOf(s);
-    const xMax = 100;
-    return {
+  graphs: [
+    {
+      id: "loudness",
+      name: t("rt.graph.name"),
       title: t("rt.graph.title"),
-      caption:
-        peaks.length > 1
-          ? t("rt.graph.caption", { peaks: peaksText(s), half: cm(r.lambda / 2) })
-          : t("rt.graph.captionOne", { peaks: peaksText(s) }),
-      label: t("rt.graph.label", {
-        f: forkLabel(s.fork),
-        peaks: peaksText(s),
-        x: one(s.airColumn),
-        y: r.loudness.toFixed(2),
-      }),
       xLabel: t("rt.graph.x"),
       yLabel: t("rt.graph.y"),
-      xMax,
-      yMax: 1.2,
-      line: loudnessCurve(s),
-      point: [s.airColumn, r.loudness],
-    };
-  },
+      xMax: 100,
+      yMax: 1.12,
+      line: loudnessCurve,
+      point: (s) => [s.airColumn, readingsOf(s).loudness],
+      curve: (s) => `${s.fork} ${s.temperature}`,
+      caption: (s) =>
+        peaksOf(s).length > 1
+          ? t("rt.graph.caption", { peaks: peaksText(s), half: cm(readingsOf(s).lambda / 2) })
+          : t("rt.graph.captionOne", { peaks: peaksText(s) }),
+      label: (s) =>
+        t("rt.graph.label", {
+          f: forkLabel(s.fork),
+          peaks: peaksText(s),
+          x: one(s.airColumn),
+          y: readingsOf(s).loudness.toFixed(2),
+        }),
+    },
+  ],
   walk: TUBE_WALK,
   prompts: [
     {
       id: "first",
       text: t("rt.try.first"),
-      found: (s) => s.fork === 256 && readingsOf(s).resonance === 1,
-      why: (s) => {
-        const low = readingsOf({ ...s, fork: 256 });
-        const high = readingsOf({ ...s, fork: 512 });
-        return t("rt.try.first.why", {
-          low: cm(low.l1 ?? Number.NaN),
-          high: cm(high.l1 ?? Number.NaN),
-          e: cm(low.e),
-        });
-      },
+      found: (s) => readingsOf(s).resonance === 1 && readingsOf(s).loudness >= BOOMING,
+      why: (s) => t("rt.try.first.why", { l: one(s.airColumn) }),
     },
     {
       id: "second",
       text: t("rt.try.second"),
-      found: (s) => readingsOf(s).resonance === 2,
+      found: (s) => readingsOf(s).resonance === 2 && readingsOf(s).loudness >= BOOMING,
       why: (s) => {
         const r = readingsOf(s);
         return t("rt.try.second.why", {
-          l2: cm(r.l2 ?? Number.NaN),
-          three: cm(3 * (r.l1 ?? Number.NaN)),
+          l2: one(s.airColumn),
+          l1: cm(r.l1 ?? Number.NaN),
           e: cm(r.e),
-          v: one(speedFromTwo(s) ?? Number.NaN),
         });
       },
+    },
+    {
+      id: "gap",
+      text: (s) => {
+        const { l1, l2 } = readingsOf(s);
+        return l1 === undefined || l2 === undefined
+          ? t("rt.try.gap.none")
+          : t("rt.try.gap", { a: cm(l1), b: cm(l2) });
+      },
+      found: (s, _, layers) =>
+        Boolean(layers.ruler) && Math.abs(gapOf(s) - readingsOf(s).lambda / 2) < RULED,
+      why: (s) =>
+        t("rt.try.gap.why", {
+          gap: cm(gapOf(s)),
+          f: forkLabel(s.fork),
+          v: (speedFromGap(s) ?? Number.NaN).toFixed(0),
+        }),
     },
     {
       id: "warm",
@@ -306,14 +389,16 @@ export const RESONANCE_TUBE: Simulation<TubeState> = {
     const fork = num("fork");
     const temperature = num("t");
     return {
+      ...initial,
       airColumn: l === undefined ? initial.airColumn : snap(l, AIR),
-      fork: fork !== undefined && FORKS.includes(fork) ? fork : initial.fork,
+      fork: fork === undefined ? initial.fork : snap(fork, FORK),
       temperature: temperature === undefined ? initial.temperature : snap(temperature, TEMPERATURE),
     };
   },
   same: (a, b) =>
     a.airColumn === b.airColumn && a.fork === b.fork && a.temperature === b.temperature,
   figure: (ctx) => <Figure ctx={ctx} />,
+  inside,
 };
 
 export function ResonanceTube() {

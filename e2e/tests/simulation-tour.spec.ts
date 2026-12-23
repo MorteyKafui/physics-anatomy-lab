@@ -11,7 +11,7 @@ const STOPS = [
   "Load, length, wire and fork",
   "See the standing wave",
   "Slow time down",
-  "The note against 1/l",
+  "The note against the length",
   "Help",
 ];
 

@@ -49,7 +49,7 @@ from pa_validation.model_check import model_check, x_intercept
 from pa_validation.model_limits import build_fixture as build_model_limits
 from pa_validation.outliers import critical_value, deleted_residuals, find_outlier
 from pa_validation.pendulum import period_exact
-from pa_validation.resonance_tube import air_at, resonance_lengths, speed_of_sound
+from pa_validation.resonance_tube import air_at, air_waves, resonance_lengths, speed_of_sound
 from pa_validation.resonance_tube import loudness as tube_loudness
 from pa_validation.review import reading_error_percent, right_way
 from pa_validation.sigfigs import format_sig_figs, parse_figure
@@ -813,19 +813,24 @@ def build_resonance_tube() -> dict[str, object]:
                     }
                 )
     standing = []
+    phase = 2 * math.pi / 3
     for f, n in ((512, 1), (512, 2), (320, 1), (320, 2)):
         air = resonance_lengths(1.0, 0.02, 20.0, f)[n - 1]
         depths = [-0.012 + (air + 0.012) * j / 20 for j in range(21)]
         points = []
         for d in depths:
             disp, pres = air_at(0.02, 20.0, air, f, d)
-            points.append({"depth": d, "displacement": disp, "pressure": pres})
+            down, up = air_waves(0.02, 20.0, air, f, d, phase)
+            points.append(
+                {"depth": d, "displacement": disp, "pressure": pres, "down": down, "up": up}
+            )
         standing.append(
             {
                 "radius": 0.02,
                 "temperatureC": 20.0,
                 "frequency": f,
                 "airColumn": air,
+                "phase": phase,
                 "points": points,
             }
         )

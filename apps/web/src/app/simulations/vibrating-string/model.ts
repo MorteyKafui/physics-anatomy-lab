@@ -42,7 +42,11 @@ export const LENGTH = {
   coarse: 1,
 } as const;
 
-export const INITIAL: StringState = { load: 2.5, length: 39, wire: "steel-30", fork: 256 };
+/** Any note a fork could have here can be typed; the set is one press away. */
+export const FORK = { min: 200, max: 600, step: 0.1, decimals: 1, fine: 1, coarse: 10 } as const;
+
+/** Well below the fork's note, so there is something to find. */
+export const INITIAL: StringState = { load: 2.5, length: 60, wire: "steel-30", fork: 256 };
 
 /** How many loops the rider is shaken by, at most: the model's driven modes. */
 const MODES = 4;
@@ -102,4 +106,16 @@ export function answer(s: StringState): number {
 /** The fundamental for the same wire and length with a different load (for the "four times" prompt). */
 export function f1With(s: StringState, load: number): number {
   return readingsOf({ ...s, load }).f1;
+}
+
+/** How near the fork's note counts as the same: too close for an ear to tell, Hz. */
+export const SAME_NOTE = 2;
+
+/** The wire's lowest note at every length the bridge can reach, cm against Hz. */
+export function noteCurve(s: StringState): [number, number][] {
+  const { speed } = readingsOf(s);
+  const out: [number, number][] = [];
+  for (let l = LENGTH.min; l <= LENGTH.max; l += 1)
+    out.push([l, harmonicFrequency(1, l / 100, speed) ?? Number.NaN]);
+  return out;
 }
