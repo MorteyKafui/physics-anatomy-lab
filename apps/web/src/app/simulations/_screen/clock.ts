@@ -11,6 +11,10 @@ export class RunClock {
   mode: RunMode = "held";
   /** When it stops by itself, as a ball does when it lands. */
   end = Infinity;
+  /** The furthest it has come since it was let go: the graph's line is drawn as far as this. */
+  reached = 0;
+  /** All the time that has passed, whatever was let go or held again: a stopwatch counts by it. */
+  passed = 0;
   private readonly heard = new Set<() => void>();
 
   /** Calls `hear` now, then at every moment and change after it, until the return is called. */
@@ -20,6 +24,7 @@ export class RunClock {
     return () => void this.heard.delete(hear);
   }
   private tell() {
+    this.reached = Math.max(this.reached, this.time);
     for (const hear of this.heard) hear();
   }
 
@@ -31,7 +36,7 @@ export class RunClock {
   /** Let go: from the start if it was held or is over, or on from where it was paused. */
   go() {
     if (this.mode === "running") return;
-    if (this.mode === "held" || this.over) this.time = 0;
+    if (this.mode === "held" || this.over) this.time = this.reached = 0;
     this.mode = "running";
     this.tell();
   }
@@ -43,20 +48,32 @@ export class RunClock {
   /** Take hold of it again, back where it starts. */
   hold() {
     this.mode = "held";
-    this.time = 0;
+    this.time = this.reached = 0;
     this.tell();
   }
-  /** Move on by `seconds` of the apparatus's time; from held, that lets it go and stops it there. */
+  /**
+   * Move on by `seconds` of the apparatus's time, or back if it is less than nothing; from held, that
+   * lets it go and stops it there.
+   */
   step(seconds: number) {
-    if (this.mode === "held") this.time = 0;
+    const was = this.time;
     this.mode = "paused";
-    this.time = Math.min(this.end, this.time + seconds);
+    this.time = Math.min(this.end, Math.max(0, was + seconds));
+    this.passed += Math.max(0, this.time - was);
+    this.tell();
+  }
+  /** Go to a moment and stop there, to look at it. No time passes. */
+  seek(time: number) {
+    this.mode = "paused";
+    this.time = Math.min(this.end, Math.max(0, time));
     this.tell();
   }
   /** One frame of running. */
   advance(seconds: number) {
     if (this.mode !== "running") return;
-    this.time = Math.min(this.end, this.time + seconds);
+    const was = this.time;
+    this.time = Math.min(this.end, was + seconds);
+    this.passed += this.time - was;
     if (this.over) this.mode = "paused";
     this.tell();
   }

@@ -98,6 +98,7 @@ export const MASS_ON_A_SPRING: Simulation<SpringState> = {
     said: t("ms.said.release"),
     step: 0.02,
     span: 5,
+    stopwatch: true,
     tracks: [
       {
         id: "place",
@@ -122,6 +123,7 @@ export const MASS_ON_A_SPRING: Simulation<SpringState> = {
       },
       {
         id: "energy",
+        bars: true,
         name: t("ms.track.energy"),
         title: t("ms.track.energy.title"),
         yLabel: t("ms.track.energy.y"),

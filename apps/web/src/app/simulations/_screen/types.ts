@@ -183,6 +183,8 @@ export interface Track<S> {
   readonly range: (s: S) => readonly [number, number];
   /** The whole graph in words, for a screen reader. */
   readonly label: (s: S) => string;
+  /** Its lines are shares of one thing, such as energy, so they can be seen as bars too. */
+  readonly bars?: boolean;
 }
 
 /**
@@ -212,6 +214,8 @@ export interface Run<S> {
     readonly axis: string;
     readonly rates: readonly { readonly rate: number; readonly label: string }[];
   };
+  /** A stopwatch to pick up, where timing it by hand is how it is done in a laboratory. */
+  readonly stopwatch?: boolean;
   readonly tracks: readonly [Track<S>, ...Track<S>[]];
 }
 

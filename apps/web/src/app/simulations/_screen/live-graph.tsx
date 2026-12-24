@@ -6,6 +6,7 @@ import { memo, useEffect, useId, useRef, useState } from "react";
 import type { RunClock } from "./clock";
 import { niceTicks } from "./logic";
 import { TrackPlot } from "./track-plot";
+import { TrackBars } from "./track-read";
 import { spanOf, topOf, type Graph, type Run } from "./types";
 
 /** The graph's own size on the page until it is measured. */
@@ -39,6 +40,7 @@ function Panel<S>({
   const track = run?.tracks.find((x) => x.id === which);
   const tabs = [...(run?.tracks ?? []), ...graphs];
   const g = graphs.find((x) => x.id === which) ?? graphs[0];
+  const [bars, setBars] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const [{ w, h }, setSize] = useState(FIRST);
   useEffect(() => {
@@ -87,6 +89,20 @@ function Panel<S>({
             ))}
           </span>
         )}
+        {track?.bars && (
+          <span className="sim-seg" role="group" aria-label={t("sim.bars")}>
+            {[false, true].map((b) => (
+              <button
+                key={String(b)}
+                type="button"
+                aria-pressed={bars === b}
+                onClick={() => setBars(b)}
+              >
+                {t(b ? "sim.bars.now" : "sim.bars.time")}
+              </button>
+            ))}
+          </span>
+        )}
         <span className="sim-graph-note">
           {track
             ? t(kept.length ? "sim.graph.behind" : "sim.graph.emptyRun")
@@ -108,13 +124,17 @@ function Panel<S>({
         </button>
       </div>
       <div ref={box} className="sim-graph-plot">
-        {track && run ? (
+        {track?.bars && bars ? (
+          <TrackBars track={track} state={state} clock={clock} />
+        ) : track && run ? (
           <TrackPlot
             track={track}
             state={state}
             kept={kept}
             clock={clock}
             span={spanOf(run, state)}
+            step={run.step}
+            unit={run.time?.unit ?? "s"}
             timeLabel={run.time?.axis ?? t("sim.graph.time")}
             w={w}
             h={h}

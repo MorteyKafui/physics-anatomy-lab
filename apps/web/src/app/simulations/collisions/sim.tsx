@@ -125,6 +125,7 @@ export const COLLISIONS: Simulation<CollisionState> = {
     tracks: [
       {
         id: "momentum",
+        bars: true,
         name: t("co.track.momentum"),
         title: t("co.track.momentum.title"),
         yLabel: t("co.track.momentum.y"),
@@ -141,6 +142,7 @@ export const COLLISIONS: Simulation<CollisionState> = {
       },
       {
         id: "energy",
+        bars: true,
         name: t("co.track.energy"),
         title: t("co.track.energy.title"),
         yLabel: t("co.track.energy.y"),

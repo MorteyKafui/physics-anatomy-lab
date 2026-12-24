@@ -131,6 +131,7 @@ export const PLANETS_AND_ORBITS: Simulation<OrbitState> = {
         { rate: 1 / 12, label: t("or.rate.month") },
       ],
     },
+    stopwatch: true,
     tracks: [
       {
         id: "distance",
@@ -156,6 +157,7 @@ export const PLANETS_AND_ORBITS: Simulation<OrbitState> = {
       },
       {
         id: "energy",
+        bars: true,
         name: t("or.track.energy"),
         title: t("or.track.energy.title"),
         yLabel: t("or.track.energy.y"),

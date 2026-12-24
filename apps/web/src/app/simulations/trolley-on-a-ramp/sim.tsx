@@ -99,6 +99,7 @@ export const TROLLEY_ON_A_RAMP: Simulation<TrolleyState> = {
     },
     step: 0.05,
     span: spanOf,
+    stopwatch: true,
     tracks: [
       {
         id: "distance",
@@ -132,6 +133,7 @@ export const TROLLEY_ON_A_RAMP: Simulation<TrolleyState> = {
       },
       {
         id: "energy",
+        bars: true,
         name: t("tr.track.energy"),
         title: t("tr.track.energy.title"),
         yLabel: t("tr.track.energy.y"),

@@ -20,7 +20,9 @@ import {
   PlayIcon,
   RotateCcwIcon,
   RulerIcon,
+  StepBackIcon,
   StepForwardIcon,
+  TimerIcon,
   Volume2Icon,
   VolumeXIcon,
   WavesIcon,
@@ -49,6 +51,7 @@ import { LiveGraph } from "./live-graph";
 import { encodeState, foundNow, remember } from "./logic";
 import { pickSecret, type Puzzle } from "./puzzle";
 import { download, snapshotPng } from "./snapshot";
+import { Stopwatch } from "./stopwatch";
 import { spanOf, type Layer, type Simulation } from "./types";
 import { WalkPanel } from "./walk-panel";
 import "./screen.css";
@@ -176,6 +179,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     e.stopPropagation();
     closeHelp();
   };
+  const [timing, setTiming] = useState(false);
   const [parts, setParts] = useState<Partial<Record<Part, boolean>>>({});
   const [kept, setKept] = useState<readonly S[]>([]);
   const [touring, setTouring] = useState(false);
@@ -410,6 +414,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     setRate(sim.rate);
     setPaused(false);
     clock.hold();
+    setTiming(false);
     setKept([]);
     setSaid("");
     sounds.current?.hush();
@@ -565,6 +570,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
           <FigureViewport words={VIEW_WORDS} className="sim-view">
             <div className="sim-fit">{sim.figure(ctx)}</div>
           </FigureViewport>
+          {timing && <Stopwatch clock={clock} unit={unit} />}
           {/* The apparatus is drawn by the browser: until it is, its loader stands in. */}
           {!drawn && (
             <span className="sim-loading">
@@ -595,6 +601,14 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
               </Tip>
             );
           })}
+          {run?.stopwatch && (
+            <Tip side="top" name={t("sim.stopwatch")} does={t("sim.stopwatch.does")}>
+              <button type="button" aria-pressed={timing} onClick={() => setTiming(!timing)}>
+                <TimerIcon aria-hidden />
+                {t("sim.stopwatch")}
+              </button>
+            </Tip>
+          )}
           {!put?.graph && (
             <Tip side="top" name={t("sim.record")} does={t("sim.record.does")}>
               <button type="button" onClick={record}>
@@ -717,6 +731,22 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
                 {stopped ? <PlayIcon aria-hidden /> : <PauseIcon aria-hidden />}
               </button>
             </Tip>
+            {run && (
+              <Tip
+                side="top"
+                name={t("sim.time.back")}
+                does={t("sim.time.back.does", { s: `${run.step} ${unit}` })}
+              >
+                <button
+                  type="button"
+                  className="sim-pause"
+                  aria-label={t("sim.time.back")}
+                  onClick={() => clock.step(-run.step)}
+                >
+                  <StepBackIcon aria-hidden />
+                </button>
+              </Tip>
+            )}
             {run && (
               <Tip
                 side="top"
