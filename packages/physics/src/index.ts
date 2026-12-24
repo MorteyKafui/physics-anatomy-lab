@@ -83,6 +83,7 @@ export {
 } from "./gas";
 export type { Squeeze } from "./gas";
 export {
+  apparentDepth,
   blockShift,
   criticalAngle,
   leastDeviation,
@@ -90,6 +91,7 @@ export {
   reflectedShare,
   refractedAngle,
   refractiveIndex,
+  throughDish,
   traceThrough,
 } from "./glass";
 export type { Beam, Clear, Outline, Spot } from "./glass";

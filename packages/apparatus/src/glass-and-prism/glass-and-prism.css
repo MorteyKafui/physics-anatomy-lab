@@ -87,6 +87,54 @@
 .gp-in-glass[data-material="water"] {
   --gp-hue: #74b8e8;
 }
+/* An unmarked block says nothing by its colour. */
+[data-draw="block"][data-material="unmarked"],
+.gp-in-glass[data-material="unmarked"] {
+  --gp-hue: #c9ccd4;
+}
+.gp-dish {
+  fill: color-mix(in srgb, #cfe8f5 8%, transparent);
+}
+.gp-rim,
+.gp-in-dish {
+  fill: none;
+  stroke: #cfe8f5;
+  stroke-width: 1.2;
+  opacity: 0.75;
+}
+.gp-water,
+.gp-in-dish {
+  fill: color-mix(in srgb, #4a9fd8 20%, transparent);
+}
+.gp-pin path {
+  fill: none;
+  stroke: #cdd3da;
+  stroke-width: 1.8;
+}
+.gp-pin circle,
+.gp-in-pin {
+  fill: #e0452b;
+  stroke: #5a1409;
+  stroke-width: 0.8;
+}
+.gp-pin[data-pin="seems"] circle,
+.gp-in-pin[data-pin="seems"] {
+  fill: #5b9bff;
+  stroke: #12305f;
+}
+.gp-pin .gp-shine {
+  fill: #fff;
+  stroke: none;
+  opacity: 0.7;
+}
+.gp-eye path {
+  fill: #f4f1ea;
+  stroke: #1c1f24;
+  stroke-width: 1.2;
+}
+.gp-eye circle {
+  fill: #2b3036;
+}
 .gp-glass {
   fill: color-mix(in srgb, var(--gp-hue) calc(12% + var(--gp-lit, 0.5) * 16%), transparent);
   stroke: color-mix(in srgb, var(--gp-hue) 45%, transparent);
@@ -183,6 +231,18 @@
   to {
     stroke-dashoffset: 0;
   }
+}
+.gp-in-back {
+  fill: none;
+  stroke: #5b9bff;
+  stroke-width: 1.6;
+  stroke-dasharray: 4 4;
+}
+.gp-in .gp-in-depths text {
+  fill: var(--pa-text);
+  paint-order: stroke;
+  stroke: var(--sim-bg, #111113);
+  stroke-width: 4px;
 }
 .gp-in-lamp {
   fill: #4a4e55;

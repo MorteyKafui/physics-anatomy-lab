@@ -7,7 +7,7 @@ export const words = {
     "A ray box sends a thin ray across the paper into a clear block. Drag it round, or use the arrow keys. Beside it is the same paper seen from straight above.",
   "sim.tour.glass-and-prism.change.title": "Angle, block, light and material",
   "sim.tour.glass-and-prism.change.text":
-    "Change the angle, swap the block for a half round or a prism, choose the colour of the light, or make the block of something else.",
+    "Change the angle, swap the block for a half round, a prism, or a block with a pin behind it, put water round it, and choose the light and the material. What happens works it all out with your numbers.",
   "sim.tour.glass-and-prism.see.title": "See the angles",
   "sim.tour.glass-and-prism.see.text":
     "Under the stage, show the two angles, measured from the dashed line. Here you can put a letter on each part.",
@@ -25,6 +25,8 @@ export const words = {
     "Light is slower in glass. When a ray arrives at a slant, one side of it slows down before the other, so it swings round, like a trolley with one wheel in sand.",
   "gp.watch.glass": "° in the block",
   "gp.watch.air": "° out in the air",
+  "gp.watch.water": "° out in the water",
+  "gp.watch.depth": "mm deep, it seems",
   "gp.watch.none": "light gets out",
   "gp.part.box": "Ray box: a lamp behind a narrow slit",
   "gp.part.block": "Clear block, half round or prism",
@@ -32,11 +34,20 @@ export const words = {
   "gp.part.pack": "Power pack for the lamp",
   "gp.angle": "Angle of the ray, i",
   "gp.angle.air": "In air, from the normal",
+  "gp.angle.water": "In the water, from the normal",
+  "gp.angle.eye": "How far round your eye is, from the normal",
   "gp.angle.inside": "Inside the half round, from the normal",
   "gp.shape": "Block",
   "gp.shape.block": "Block",
   "gp.shape.half": "Half round",
   "gp.shape.prism": "Prism",
+  "gp.shape.pin": "Pin",
+  "gp.round": "Round the block",
+  "gp.round.air": "Air",
+  "gp.round.water": "Water",
+  "gp.round.none": "Light goes at almost its full speed in air: n = 1",
+  "gp.round.dish": "In a round glass dish. Refractive index, n = {n}",
+  "gp.round.pin": "Always air here: you look at the pin from outside",
   "gp.light": "Light",
   "gp.light.white": "White",
   "gp.light.650": "Red",
@@ -59,11 +70,16 @@ export const words = {
   "gp.layer.labels": "Labels on the parts",
   "gp.in.title": "From straight above",
   "gp.in.normal": "normal",
+  "gp.in.real": "really {mm} mm",
+  "gp.in.seems": "looks {mm} mm",
   "gp.read.index": "Refractive index, n",
   "gp.read.next": "Angle after bending, r",
   "gp.read.turned": "Turned from its first direction by",
   "gp.read.shift": "Moved sideways by",
-  "gp.read.critical": "Critical angle, sin c = 1/n",
+  "gp.read.depth": "The pin, 64 mm deep, looks",
+  "gp.read.onlyPin": "only with the pin",
+  "gp.read.noCritical": "none: nothing changes speed",
+  "gp.read.critical": "Critical angle, sin c = n₂/n₁",
   "gp.read.spread": "Red to violet, on leaving",
   "gp.read.reflected": "Light reflected where it bends",
   "gp.read.none": "none: all of it is reflected",
@@ -76,16 +92,18 @@ export const words = {
   "gp.bend.x": "Angle of the ray, i (°)",
   "gp.bend.y": "Angle after bending, r (°)",
   "gp.bend.caption": "Into the block it always bends toward the normal",
-  "gp.bend.captionOut": "Out into air it bends away, until none gets out",
+  "gp.bend.captionOut": "Coming out it bends away, until none gets out",
+  "gp.bend.captionSame": "Water in water: it goes straight on",
   "gp.bend.label": "Angle after bending against angle before. At {x} degrees it is {y} degrees",
   "gp.bend.none": "Angle after bending against angle before. At {x} degrees no light gets out",
   "gp.sines.name": "Straight line",
   "gp.sines.title": "The same, as sines",
   "gp.sines.x": "sin of the angle in the block",
-  "gp.sines.y": "sin of the angle in air",
+  "gp.sines.y": "sin of the angle outside",
   "gp.sines.caption": "Its slope is the refractive index, {n}",
+  "gp.sines.captionWater": "Its slope is the block's n over the water's, {n}",
   "gp.sines.label":
-    "Sine of the angle in air against sine of the angle in the block, a straight line of slope {n}",
+    "Sine of the angle outside against sine of the angle in the block, a straight line of slope {n}",
   "gp.prism.name": "Prism",
   "gp.prism.title": "How far a prism turns this light",
   "gp.prism.y": "Turned by (°)",
@@ -109,6 +127,65 @@ export const words = {
   "gp.try.least": "With the prism, find the angle at which the light is turned least of all.",
   "gp.try.least.why":
     "{by}, with the ray crossing the prism evenly, {inside} from the normal at each face. Turn it either way and the light is turned more. This is how a refractive index is measured.",
+  "gp.try.depth":
+    "Choose Pin, and look at it straight through the block, at 0°. How deep does it look?",
+  "gp.try.depth.why":
+    "It is 64 mm deep, but it looks {mm} mm deep: 64 ÷ {mm} is {n}, the refractive index. It is why a pool looks shallower than it is. Look from the side and it seems nearer still.",
+
+  "gp.happens.block": "Into a block",
+  "gp.happens.half": "Out through the flat face",
+  "gp.happens.prism": "Through a prism",
+  "gp.happens.pin": "Looking at a pin through the block",
+  "gp.happens.trapped": "All of it is reflected",
+  "gp.happens.gone": "The same on both sides",
+  "gp.happens.block.why":
+    "The waves slow down as they go in, so they bunch up and the ray swings toward the normal. As many waves arrive each second as before, so the frequency, and the colour, stay the same.",
+  "gp.happens.half.why":
+    "The waves speed up as they come out, so they spread and the ray swings away from the normal. As many leave each second as arrive, so the frequency, and the colour, stay the same.",
+  "gp.happens.prism.why":
+    "The two faces are not parallel, so the second does not undo what the first did: both turn the light the same way. Each colour has its own index, so each is turned by its own amount.",
+  "gp.happens.pin.why":
+    "Light from the pin bends away from the normal as it leaves the glass. Your eye takes light to come straight, so it sees the pin where the dashed lines cross, nearer than it is.",
+  "gp.happens.trapped.why":
+    "To get out, the light would have to bend past 90°, and there is no such angle. So none gets out, and the flat face is a perfect mirror. The numbers are for light that does get out.",
+  "gp.happens.gone.why":
+    "Light bends only where its speed changes. Here it does not, so it goes straight on, and none is reflected. That is why clear jelly beads disappear in water.",
+  "gp.formula.in":
+    "Snell's law: the refractive index times the sine of the angle is the same on both sides. Side 1 is outside, side 2 is the block.",
+  "gp.formula.out":
+    "Snell's law: the refractive index times the sine of the angle is the same on both sides. Side 1 is the block, side 2 is outside.",
+  "gp.formula.so": "so r = {r}°",
+  "gp.formula.tooBig": "but no sine is more than 1",
+  "gp.formula.critical":
+    "The critical angle: the largest angle inside at which any light still gets out",
+  "gp.formula.depth":
+    "Looked at straight on, the glass makes it seem nearer by as many times as its index",
+  "gp.formula.prism":
+    "Set to turn the light least, by D, a prism with an angle A of 60° gives the index",
+  "gp.row.speed": "Speed of the light",
+  "gp.row.wave": "Wavelength",
+  "gp.row.frequency": "Frequency",
+  "gp.row.slower": "slower",
+  "gp.row.faster": "faster",
+  "gp.row.shorter": "shorter",
+  "gp.row.longer": "longer",
+  "gp.row.same": "the same",
+
+  "gp.puzzle": "Name an unmarked block",
+  "gp.puzzle.ask":
+    "Nobody marked what this block is made of. Find its refractive index with the ray, and that will tell you: water is 1.33, acrylic 1.49, glass 1.51 and flint glass 1.78.",
+  "gp.puzzle.label": "Its refractive index, n",
+  "gp.puzzle.hint.angles":
+    "Read the two angles: i outside the block and r inside it. Angles shows them. A large angle gives a better answer.",
+  "gp.puzzle.hint.sines": "In air, n = sin i ÷ sin r. Use the sines, not the angles themselves.",
+  "gp.puzzle.hint.all":
+    "With the plain block, set i to 60°. Read r, and work out 0.866 ÷ sin r. That is n.",
+  "gp.puzzle.why": "It is {what}. sin {i}° ÷ sin {r}° gives its index.",
+  "gp.puzzle.is.water": "water, in a box with very thin walls",
+  "gp.puzzle.is.acrylic": "acrylic",
+  "gp.puzzle.is.crown": "ordinary glass",
+  "gp.puzzle.is.flint": "flint glass",
+
   "gp.walk.lead":
     "Snell's law gives a material one refractive index, measured in yellow light. Here a prism is set to turn yellow light least. Change the colour and see if one number is enough.",
   "gp.walk.label": "Colour of the light, by its wavelength",
@@ -130,11 +207,13 @@ export const words = {
   "gp.figure.label":
     "Glass block and prism. Left and right arrows turn the ray. Space changes the block.",
   "gp.figure.value": "Ray at {deg} degrees from the normal",
-  "gp.figure.hint": "Drag the ray box round",
+  "gp.figure.hint": "Drag the ray box, or the eye, round",
   "gp.readout": "{shape}: i = {i}, r = {r}",
+  "gp.readout.pin": "Pin: i = {i}, looks {mm} mm deep",
   "gp.readout.none": "{shape}: i = {i}, no light gets out",
   "gp.said.block": "A block with parallel faces is on the paper.",
   "gp.said.half": "A half round is on the paper. Light goes in through its curved side.",
+  "gp.said.pin": "A pin stands behind a wide block. Look at it through the glass.",
   "gp.said.prism": "A prism with angles of 60 degrees is on the paper.",
 } as const;
 

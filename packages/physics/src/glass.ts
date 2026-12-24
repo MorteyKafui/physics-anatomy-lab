@@ -1,7 +1,8 @@
 /**
  * Light meeting glass: Snell's law, total internal reflection, how much is reflected, and how the
  * refractive index changes with colour. Lengths in mm, angles in degrees from the normal, wavelengths
- * in nm. The air's own index is taken as 1.
+ * in nm. The air's own index is taken as 1. With something else round the glass, such as water, only the
+ * ratio of the two indices matters: it stands wherever "index" does here.
  *
  * Cross-checked against validation/pa_validation/glass.py, which finds the paths by Fermat's
  * principle, with no Snell's law in it.
@@ -79,6 +80,17 @@ export function prismDeviation(index: number, apex: number, angle: number): numb
   const inside = apex - refractedAngle(angle, 1, index)!;
   const out = refractedAngle(inside, index, 1);
   return out === undefined ? undefined : angle + out - apex;
+}
+
+/**
+ * How deep a mark `real` behind a flat face looks, seen from outside at an angle: where the ray, carried
+ * straight back, crosses the line from the mark to the face. Straight on it is real ÷ n.
+ */
+export function apparentDepth(index: number, real: number, angle: number): number {
+  if (!(real > 0)) throw new RangeError(`the depth must be positive, got ${real}`);
+  // At 0° the two tangents are nothing over nothing; their ratio is n.
+  if (Math.abs(angle) < 1e-6) return real / index;
+  return (real * Math.tan(rad(refractedAngle(angle, 1, index)!))) / Math.tan(rad(angle));
 }
 
 /** The least a prism can turn a ray, D = 2 sin⁻¹(n sin(A ⁄ 2)) − A, and the angle that does it. */
@@ -189,4 +201,25 @@ export function traceThrough(
   };
   face(entry.at, entry.normal, entry.along, 1, false, "");
   return beams;
+}
+
+/**
+ * A ray in a round dish about (0, 0), out through its thin wall into the air: where it meets the wall
+ * and the way it goes on, or undefined where it is reflected there. `index` is the liquid's.
+ */
+export function throughDish(
+  index: number,
+  radius: number,
+  [x, y]: Spot,
+  [u, v]: Spot,
+): { readonly at: Spot; readonly along: Spot } | undefined {
+  const b = x * u + y * v;
+  const far = -b + Math.sqrt(b * b - (x * x + y * y) + radius ** 2);
+  const at: Spot = [x + u * far, y + v * far];
+  const [nx, ny] = [at[0] / radius, at[1] / radius];
+  const cos = u * nx + v * ny;
+  const left = 1 - index * index * (1 - cos * cos);
+  if (left <= 0) return undefined;
+  const by = Math.sqrt(left) - index * cos;
+  return { at, along: [index * u + by * nx, index * v + by * ny] };
 }

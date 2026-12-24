@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import fixture from "../../../validation/fixtures/glass.json";
 import {
+  apparentDepth,
   blockShift,
   criticalAngle,
   leastDeviation,
@@ -9,6 +10,7 @@ import {
   reflectedShare,
   refractedAngle,
   refractiveIndex,
+  throughDish,
   traceThrough,
   type Beam,
   type Clear,
@@ -51,6 +53,7 @@ describe("a flat face", () => {
       expect(rel(refractedAngle(s.angle, 1, s.index)!, s.inside)).toBeLessThan(1e-6);
       expect(rel(reflectedShare(s.angle, 1, s.index), s.reflected)).toBeLessThan(1e-9);
       expect(rel(blockShift(s.index, 64, s.angle), s.shift)).toBeLessThan(1e-6);
+      expect(rel(apparentDepth(s.index, 64, s.angle), s.depth)).toBeLessThan(1e-6);
     }
   });
 
@@ -60,6 +63,47 @@ describe("a flat face", () => {
     expect(refractedAngle(c + 0.01, 1.5, 1)).toBeUndefined();
     expect(reflectedShare(c + 0.01, 1.5, 1)).toBe(1);
     expect(refractedAngle(c - 0.01, 1.5, 1)).toBeGreaterThan(88);
+  });
+});
+
+describe("something other than air round the glass", () => {
+  test("in water a block bends a ray by the ratio of the two indices", () => {
+    for (const s of fixture.in_water) {
+      expect(rel(refractedAngle(s.angle, s.water, s.index)!, s.inside)).toBeLessThan(1e-6);
+      expect(rel(refractedAngle(s.angle, 1, s.index / s.water)!, s.inside)).toBeLessThan(1e-6);
+    }
+    // Water in water is not there at all.
+    expect(reflectedShare(50, 1.333, 1.333)).toBeCloseTo(0, 12);
+    expect(refractedAngle(50, 1.333, 1.333)).toBeCloseTo(50, 12);
+  });
+
+  test("a round dish sends a ray on as the wave's own spacing says", () => {
+    for (const d of fixture.dish) {
+      const on = throughDish(
+        d.index,
+        d.radius,
+        d.from as unknown as Spot,
+        d.along as unknown as Spot,
+      )!;
+      expect(Math.hypot(...on.at)).toBeCloseTo(d.radius, 9);
+      expect(on.along[0]).toBeCloseTo(d.out[0]!, 9);
+      expect(on.along[1]).toBeCloseTo(d.out[1]!, 9);
+    }
+    expect(throughDish(1.333, 112, [100, 0], [0, -1])).toBeUndefined();
+  });
+});
+
+describe("a mark behind the glass", () => {
+  test("looks real ÷ n deep straight on, and nearer still from the side", () => {
+    expect(apparentDepth(1.5, 60, 0)).toBe(40);
+    expect(apparentDepth(1.5, 60, 0.01)).toBeCloseTo(40, 5);
+    let last = Infinity;
+    for (let angle = 0; angle <= 85; angle += 5) {
+      const now = apparentDepth(1.5, 60, angle);
+      expect(now).toBeLessThan(last);
+      last = now;
+    }
+    expect(() => apparentDepth(1.5, 0, 10)).toThrow(RangeError);
   });
 });
 

@@ -439,6 +439,7 @@ def build_glass() -> dict[str, object]:
                 "inside": glass.bent(1, n, i),
                 "reflected": glass.reflected(1, n, i),
                 "shift": glass.shift(n, 64, i),
+                "depth": glass.seen_depth(n, 64, i),
             }
             for n in (1.33, 1.52, 1.78)
             for i in angles
@@ -446,6 +447,27 @@ def build_glass() -> dict[str, object]:
         "prism": [
             {"index": n, "angle": i, "deviation": glass.deviation(n, 60, i)}
             for n, i in ((1.33, 30.0), (1.33, 60.0), (1.52, 35.0), (1.52, 49.0), (1.52, 75.0))
+        ],
+        # A block of acrylic, glass or flint in water, by the angle that takes the least time.
+        "in_water": [
+            {"index": n, "water": 1.333, "angle": i, "inside": glass.bent(1.333, n, i)}
+            for n in (1.49, 1.517, 1.785)
+            for i in angles
+        ],
+        "dish": [
+            {
+                "index": 1.333,
+                "radius": 112,
+                "from": at,
+                "along": way,
+                "out": glass.through_dish(1.333, 112, at, way),
+            }
+            for at, way in (
+                ((0.0, 0.0), (0.6, -0.8)),
+                ((30.0, -64.0), (0.6, -0.8)),
+                ((60.0, -64.0), (0.0, -1.0)),
+                ((-8.0, -40.0), (0.96, -0.28)),
+            )
         ],
     }
 

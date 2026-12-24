@@ -4,5 +4,5 @@ export { GlassFigure, STEEPEST } from "./live";
 export type { GlassFigureProps } from "./live";
 export { GlassInside } from "./inside";
 export type { GlassInsideProps, GlassInsideWords } from "./inside";
-export { APEX, raysOf, THICK } from "./light";
+export { APEX, raysOf, roundIndex, THICK } from "./light";
 export type { GlassSetup, Ray, Shape } from "./light";
