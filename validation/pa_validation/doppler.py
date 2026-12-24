@@ -34,3 +34,50 @@ def run(
     heard = np.interp(seconds, between, 1 / np.diff(arrives))
     left = np.interp(seconds, arrives, sent)
     return {"heard": float(heard), "ago": float(seconds - left)}
+
+
+def boom(
+    pitch: float, speed: float, start: float, aside: float, sound: float, later: float
+) -> dict[str, float]:
+    """A siren faster than sound, past a listener at 0 and `aside`: the first arrival, and after it.
+
+    Again no formula: the moment each part of the sound arrives is worked out over a fine grid of
+    moments it was sent. The earliest arrival is the boom. `later` seconds after it, sound sent at
+    two different moments is arriving, and how fast the sending moment runs gives each one's pitch.
+    """
+
+    def arrives(sent: np.ndarray) -> np.ndarray:
+        return sent + np.hypot(start + speed * sent, aside) / sound
+
+    # Look widely for the earliest arrival, then closer and closer.
+    low, high = (-1000 - start) / speed, (1000 - start) / speed
+    for _ in range(12):
+        grid = np.linspace(low, high, 2001)
+        best = int(np.argmin(arrives(grid)))
+        low, high = grid[max(best - 1, 0)], grid[min(best + 1, 2000)]
+    first_sent = float((low + high) / 2)
+    first = float(arrives(np.array([first_sent]))[0])
+
+    def heard(way: int) -> float:
+        # Step away from the boom's own moment until sound sent then arrives at `first + later`.
+        near, far = first_sent, first_sent + way
+        while arrives(np.array([far]))[0] < first + later:
+            far += way
+        for _ in range(200):
+            middle = (near + far) / 2
+            if arrives(np.array([middle]))[0] < first + later:
+                near = middle
+            else:
+                far = middle
+        gap = 1e-6
+        ends = arrives(np.array([near - gap, near + gap]))
+        return float(pitch * 2 * gap / (ends[1] - ends[0]))
+
+    # A pitch below nothing means that what was sent first arrives last: it is backwards.
+    return {
+        "time": first,
+        "past": start + speed * first,
+        "from": start + speed * first_sent,
+        "after": heard(1),
+        "before": heard(-1),
+    }

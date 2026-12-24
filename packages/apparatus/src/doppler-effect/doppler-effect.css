@@ -41,6 +41,20 @@
   stroke: #5fe3d6;
   stroke-width: 1.8;
 }
+/* What a siren faster than sound drags behind it: heard inside, not outside. */
+.dp-cone {
+  fill: #ffd166;
+  fill-opacity: 0.12;
+  stroke: #ffd166;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.dp-boom {
+  fill: none;
+  stroke: #ffd166;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
 .dp-svg [data-side] {
   fill: var(--dp-front);
   stroke: var(--dp-line);

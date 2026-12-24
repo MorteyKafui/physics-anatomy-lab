@@ -2,11 +2,15 @@ import { describe, expect, test } from "bun:test";
 
 import { isRight } from "../src/app/simulations/_screen/puzzle";
 import { judge, survey } from "../src/app/simulations/_screen/walk";
+import { happensFaster, meterOf, soundOf } from "../src/app/simulations/doppler-effect/faster";
 import { happensOf } from "../src/app/simulations/doppler-effect/happens";
 import {
   ASIDE,
+  boomOf,
   CASES,
+  coneOf,
   endOf,
+  FASTER,
   heard,
   INITIAL,
   lineOf,
@@ -14,6 +18,7 @@ import {
   PITCH,
   readingsOf,
   ridersOf,
+  sidesOf,
   SOUND,
   SPEED,
   type Case,
@@ -34,7 +39,7 @@ const found = (id: string, s: DopplerState, before: readonly DopplerState[] = [I
   DOPPLER_EFFECT.prompts.find((p) => p.id === id)!.found(s, before, {});
 const [f, c, vs, vo] = [700, SOUND, 40, 25];
 /** The formulas as a textbook prints them. */
-const BOOK: Readonly<Record<Case, number>> = {
+const BOOK: Readonly<Record<(typeof CASES)[number], number>> = {
   past: (f * c) / (c - vs),
   "siren-to": (f * c) / (c - vs),
   "siren-from": (f * c) / (c + vs),
@@ -175,13 +180,21 @@ describe("what there is to find, and where the simple rule breaks", () => {
   });
 
   test("a share link opens on its set-up, and a broken one is kept in range", () => {
-    const s: DopplerState = { which: "chase", pitch: 520, siren: 115, mic: 60, aside: 33 };
+    const s: DopplerState = {
+      which: "chase",
+      pitch: 520,
+      siren: 115,
+      mic: 60,
+      faster: 655,
+      aside: 33,
+    };
     const query = new URLSearchParams(DOPPLER_EFFECT.encode(s)).toString();
     expect(DOPPLER_EFFECT.decode(query, INITIAL)).toEqual(s);
-    expect(DOPPLER_EFFECT.decode("case=up&vs=999&vo=-1&f=cat&d=-4", INITIAL)).toEqual({
+    expect(DOPPLER_EFFECT.decode("case=up&vs=999&vo=-1&vf=9&f=cat&d=-4", INITIAL)).toEqual({
       which: "past",
       siren: 300,
       mic: 0,
+      faster: 420,
       pitch: 700,
       aside: 5,
     });
@@ -233,5 +246,82 @@ describe("the puzzles", () => {
       expect(heard(s, share * endOf(s)).pitch).toBeCloseTo(first, 9);
     // It only gets louder.
     expect(loudness(s, endOf(s))).toBeGreaterThan(loudness(s, 0));
+  });
+});
+
+describe("a siren faster than sound", () => {
+  const every = [FASTER.min, 480, 590, FASTER.max].flatMap((faster) =>
+    [ASIDE.min, 10, 27, ASIDE.max].map((aside) => as("faster", { faster, aside })),
+  );
+  /** Works a printed sum out again, its angles in degrees. */
+  const work = (sum: string) =>
+    Number(
+      new Function(
+        `return ${sum
+          .replace(/tan ([\d.]+)°/g, "Math.tan(($1 * Math.PI) / 180)")
+          .replace(/sin ([\d.]+)°/g, "Math.sin(($1 * Math.PI) / 180)")
+          .replace(/×/g, "*")
+          .replace(/÷/g, "/")
+          .replace(/−/g, "-")}`,
+      )(),
+    );
+
+  test("its waves are measured behind it, and never in front", () => {
+    for (const s of every) {
+      const [ahead, behind] = sidesOf(s);
+      expect(ahead).toBeUndefined();
+      expect(behind).toBeCloseTo((s.faster + SOUND) / s.pitch, 12);
+    }
+  });
+
+  test("its boom comes while the siren is still on the track, wherever the microphone is", () => {
+    for (const s of every) {
+      const boom = boomOf(s);
+      expect(boom.time).toBeGreaterThan(0.1);
+      expect(boom.time).toBeLessThan(endOf(s));
+      expect(meterOf(s, 0)).toBe("Quiet");
+      expect(meterOf(s, boom.time - 1e-4)).toBe("Quiet");
+      expect(meterOf(s, boom.time + 1e-4)).toBe("BOOM");
+      expect([soundOf(s, 0, boom.time - 1e-4), soundOf(s, 1, boom.time - 1e-4)]).toEqual([
+        NaN,
+        NaN,
+      ]);
+      // Two sounds after it, and the one that comes backwards is always the higher.
+      const [after, before] = [soundOf(s, 0, endOf(s)), soundOf(s, 1, endOf(s))];
+      expect(after).toBeGreaterThan(coneOf(s).forwards);
+      expect(before).toBeGreaterThan(coneOf(s).backwards);
+      expect(before).toBeGreaterThan(after);
+      expect(soundOf(s, 0, endOf(s) + 0.01)).toBeNaN();
+    }
+  });
+
+  test("the sums printed give the numbers printed", () => {
+    let sums = 0;
+    for (const s of every)
+      for (const f of happensFaster(s).formulas) {
+        const [, sum, answer] = /^= (.*?) = ([\d.]+)/.exec(f.worked)!;
+        const places = answer!.split(".")[1]?.length ?? 0;
+        // The cone's angle is printed to a tenth of a degree, and worked on with.
+        const off = Math.max(0.5000001 / 10 ** places, Number(answer) * 0.004);
+        expect(Math.abs(work(sum!) - Number(answer)), f.worked).toBeLessThanOrEqual(off);
+        sums++;
+      }
+    expect(sums).toBe(64);
+  });
+
+  test("the cone's angle, read to a tenth of a degree, gives the siren's speed", () => {
+    const cone = DOPPLER_PUZZLES[2];
+    if (cone?.kind !== "hidden") throw new Error("the third is the cone");
+    const c = Number(/Speed = (\d+) ÷ sin/.exec(cone.hints.at(-1)!)![1]);
+    for (const secret of cone.secrets) {
+      const s = cone.start(secret);
+      for (const out of [-0.1, 0, 0.1]) {
+        const angle = Number(coneOf(s).degrees.toFixed(1)) + out;
+        const said = Math.round(c / Math.sin((angle * Math.PI) / 180));
+        expect(isRight(said, secret, cone.within), `${said} for ${secret}`).toBe(true);
+      }
+      const [, sum, v] = /^(.*) = (\d+) m\/s/.exec(cone.why(s))!;
+      expect(Math.round(work(sum!))).toBe(Number(v));
+    }
   });
 });

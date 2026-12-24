@@ -47,6 +47,7 @@ export const words = {
   "dp.case.both-to": "Both come closer",
   "dp.case.both-from": "Both go away",
   "dp.case.chase": "Siren follows the microphone",
+  "dp.case.faster": "Siren faster than sound",
   "dp.case.past.title": "The source goes past an observer who stands still",
   "dp.case.siren-to.title": "The source moves toward an observer who stands still",
   "dp.case.siren-from.title": "The source moves away from an observer who stands still",
@@ -126,7 +127,8 @@ export const words = {
   "dp.tool.waves.does":
     "Draws the sound spreading over the ground: one ring for every {n} waves, each round the place it left the siren.",
   "dp.tool.gaps": "Measure the gaps",
-  "dp.tool.gaps.does": "Measures from ring to ring, on each side of the siren.",
+  "dp.tool.gaps.does":
+    "Measures from ring to ring, on each side of the siren. Faster than sound, it measures the cone's angle.",
   "dp.layer.labels": "Labels on the parts",
   "dp.read.own": "Siren's own frequency, f",
   "dp.read.heard": "Frequency heard, f′",
@@ -215,6 +217,88 @@ export const words = {
     "Speed = {c} × (high − low) ÷ (high + low), in m/s. {c} m/s is the speed of sound.",
   "dp.puzzle.trap.why":
     "{high} Hz coming and {low} Hz going give {c} × ({high} − {low}) ÷ ({high} + {low}) = {v} m/s. That is {kmh} km/h. A police speed trap works from a change of pitch too, but with radio waves that bounce off the car.",
+  "dp.meter.quiet": "Quiet",
+  "dp.meter.boom": "BOOM",
+  "dp.fast.question": "What if the siren is faster than its own sound?",
+  "dp.fast.lead":
+    "Then it leaves its sound behind. The waves pile up on a cone that trails after it, and you hear nothing until the cone sweeps over you. Then they all arrive at once: a sonic boom.",
+  "dp.fast.title": "The siren goes past faster than the sound it makes",
+  "dp.fast.says.cone":
+    "The cone's angle θ: its sine is the speed of sound divided by the siren's speed. In the time the siren goes one length, its sound spreads a shorter one.",
+  "dp.fast.worked.cone": "= {sum}, so θ = {angle}",
+  "dp.fast.says.past":
+    "How far past the siren is when the boom reaches the microphone: the microphone's distance from the track, divided by the tangent of the cone's angle.",
+  "dp.fast.says.forwards":
+    "The low note after the boom, once the siren is far away: its own frequency, times the speed of sound, divided by the siren's speed plus the speed of sound.",
+  "dp.fast.says.backwards":
+    "The note heard backwards, once the siren is far away: its own frequency, times the speed of sound, divided by the siren's speed less the speed of sound.",
+  "dp.fast.row.before": "Before the cone comes",
+  "dp.fast.row.before.value": "Nothing, though the siren goes right by",
+  "dp.fast.row.boom": "As the cone sweeps over",
+  "dp.fast.row.boom.value": "A boom, {ms} ms after the siren went by",
+  "dp.fast.row.after": "Inside the cone",
+  "dp.fast.row.after.value": "Two notes at once, one of them backwards",
+  "dp.fast.happens":
+    "Sound sent as the siren came is still on its way when the siren has gone. What it sent last, close by, reaches you before what it sent first, far away. So you hear its coming backwards, like a recording played from the end, together with the sound of it going away.",
+  "dp.fast.said.release": "Off it goes, faster than its sound. Wait for the cone.",
+  "dp.fast.said.end":
+    "It went by in silence. The boom came when the siren was already {past} m past the microphone.",
+  "dp.fast.time": "Time (s)",
+  "dp.fast.rate.10": "10× slower",
+  "dp.fast.rate.30": "30× slower",
+  "dp.fast.rate.100": "100× slower",
+  "dp.fast.track.title": "The two pitches heard, once the cone has come",
+  "dp.fast.track.forwards": "Forwards",
+  "dp.fast.track.backwards": "Backwards",
+  "dp.fast.track.label":
+    "The frequencies the microphone hears against time. Nothing until the boom at {at} ms, and then two at once, which fall to {a} forwards and {b} backwards",
+  "dp.fast.note": "{times} times the speed of sound: Mach {times}",
+  "dp.fast.aside": "The further away it is, the later the boom",
+  "dp.fast.watch": "m past you before you hear it",
+  "dp.fast.read.times": "Mach number, vₛ ÷ c",
+  "dp.fast.read.angle": "Angle of the cone, θ",
+  "dp.fast.read.past": "How far past it is at the boom, d ÷ tan θ",
+  "dp.fast.read.late": "The boom, after the siren has gone by",
+  "dp.fast.read.forwards": "Forwards, far away, f × c ÷ (vₛ + c)",
+  "dp.fast.read.backwards": "Backwards, far away, f × c ÷ (vₛ − c)",
+  "dp.fast.angle.name": "Cone",
+  "dp.fast.angle.title": "The angle of the cone",
+  "dp.fast.angle.y": "Angle, θ (degrees)",
+  "dp.fast.angle.caption": "The faster it goes, the sharper the cone",
+  "dp.fast.angle.label":
+    "The cone's angle against the siren's speed. It falls from 90 degrees at the speed of sound. At {v} m/s it is {angle}",
+  "dp.fast.late.name": "Delay",
+  "dp.fast.late.title": "How long after it goes by the boom comes",
+  "dp.fast.late.x": "Microphone's distance from the track (m)",
+  "dp.fast.late.y": "Delay (ms)",
+  "dp.fast.late.caption": "Twice as far away, twice as long to wait",
+  "dp.fast.late.label":
+    "The delay of the boom against the microphone's distance from the track, a straight line. At {m} m it is {ms} ms",
+  "dp.fast.try.thirty": "Find the speed that makes the cone's angle 30°.",
+  "dp.fast.try.thirty.why":
+    "{v} m/s, about twice the speed of sound, {c} m/s. While the sound spreads one length, the siren goes two, and the sine of 30° is one half.",
+  "dp.fast.try.far": "Make the siren go 50 m past the microphone before the boom is heard.",
+  "dp.fast.try.far.why":
+    "It is {past} m past, {ms} ms after it went by. A fast aeroplane high in the sky is kilometres past before its boom reaches the ground, so do not look for it where the sound comes from.",
+  "dp.fast.try.soon": "Make the boom come no more than {ms} ms after the siren goes by.",
+  "dp.fast.try.soon.why":
+    "{ms} ms. It takes a microphone close to the track, and a siren only a little faster than sound: its cone is wide, {angle}, so its edge is not far behind.",
+  "dp.fast.why":
+    "Each wave spreads from the place where it left the siren at the speed of sound, c. The siren goes further than that, vₛ, in the same time, so it is always ahead of its waves. The line that touches them all is the edge of the cone, with sin θ = c ÷ vₛ. All along that edge waves arrive together, which is why it is so loud. The boom is not made only as the siren passes the speed of sound: the cone trails after it for as long as it goes faster than sound, and everyone the cone sweeps over hears a boom.",
+  "dp.fast.hint":
+    "Drag the siren to set its speed, or the microphone to move it. Both are drawn large",
+  "dp.fast.readout": "{v} m/s, cone {angle}",
+  "dp.figure.hint.cone": "Pick up Measure the gaps, and read the angle of the cone",
+  "dp.puzzle.cone": "Read a speed from a cone",
+  "dp.puzzle.cone.ask":
+    "This siren goes faster than sound, but how fast? Work it out from the shape of the cone it leaves behind.",
+  "dp.puzzle.cone.hint.measure":
+    "Pick up Measure the gaps under the stage. It marks the angle between the cone's edge and the track. Read the number: the track is seen at a slant, which makes the drawn angle look smaller.",
+  "dp.puzzle.cone.hint.why":
+    "While the siren goes one length, its sound spreads a shorter one, at {c} m/s. The sine of the angle is the sound's speed divided by the siren's.",
+  "dp.puzzle.cone.hint.all": "Speed = {c} ÷ sin(angle), in m/s. Set your calculator to degrees.",
+  "dp.puzzle.cone.why":
+    "{c} ÷ sin {angle}° = {v} m/s. The speed of a bullet can be read from a photograph of its cone in just this way.",
   "dp.puzzle.nearer": "It gets nearer and nearer: what does the pitch do?",
   "dp.puzzle.nearer.ask":
     "A siren will come straight at the microphone at a steady {v} m/s. As it gets nearer, what will the pitch heard do?",

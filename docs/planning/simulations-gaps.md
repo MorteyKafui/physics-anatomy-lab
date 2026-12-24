@@ -297,11 +297,11 @@ Neither site has one. PhET's masses and springs is the nearest: the flask is a m
 
 Looked at: oPhysics Doppler effect and sonic boom. PhET has none in HTML5.
 
-| What theirs has, or ours lacks                                              | From     | Verdict                                                            |
-| --------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------ |
-| Formula, numbers, every case                                                | oPhysics | Covered: built on 24 December 2026, and theirs has fewer cases     |
-| A source faster than sound: the waves pile into a cone, and there is a boom | oPhysics | Later: ours stops at 300 m/s. It needs its own formula and drawing |
-| Puzzle: how fast was the siren? Work it out from the two pitches            | S3       | **Add:** this is how a speed trap works                            |
+| What theirs has, or ours lacks                                              | From     | Verdict                                                        |
+| --------------------------------------------------------------------------- | -------- | -------------------------------------------------------------- |
+| Formula, numbers, every case                                                | oPhysics | Covered: built on 24 December 2026, and theirs has fewer cases |
+| A source faster than sound: the waves pile into a cone, and there is a boom | oPhysics | **Add,** as a ninth case with its own controls and graphs      |
+| Puzzle: how fast was the siren? Work it out from the two pitches            | S3       | **Add:** this is how a speed trap works                        |
 
 ## The order to build in
 

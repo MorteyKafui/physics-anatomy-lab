@@ -46,8 +46,13 @@ export interface DopplerFigureProps {
   readonly aside: number;
   /** The speed of sound, m/s. */
   readonly sound: number;
-  /** The pitch at the microphone, Hz, some seconds after they are let go. */
-  readonly heard: (seconds: number) => number;
+  /** What the meter says some seconds after they are let go: the pitch at the microphone, "767 Hz". */
+  readonly heard: (seconds: number) => string;
+  /**
+   * For a siren faster than sound: the cone its waves pile up on, from its edge to the track, radians
+   * and in words; and when it reaches the microphone, s.
+   */
+  readonly cone?: { readonly angle: number; readonly words: string; readonly boom: number };
   /** From one ring to the next, along the track, on the right of the siren and on its left. */
   readonly gaps: readonly [string, string];
   /** Seconds since they were let go, or null while they are held. */
@@ -75,6 +80,12 @@ const ALONG = at(per, 0, 0)[0] - ORIGIN[0];
 const TOWARD = at(0, per, 0)[1] - ORIGIN[1];
 /** Metres of arrow for each m/s. */
 const PER_SPEED = 0.2;
+/** The same for a siren faster than sound, whose arrow would run off the board. */
+const PER_SPEED_FAST = 0.025;
+/** How long the boom is seen at the microphone, s of the apparatus's time; the meter says it so long. */
+export const BOOM_LASTS = 0.03;
+/** From the siren back to where its cone's angle is marked, m, and its edges, beyond the board. */
+const [MARK, EDGES] = [16, 400];
 /** How far from the siren's middle its sledge and horn reach, m. */
 const CLEAR = 9;
 
@@ -175,13 +186,12 @@ function arrow(from: Flat, to: Flat) {
   return `<g class="dp-arrow"><path d="${pathOf([from, [x - head, y]])}"/><path class="dp-head" d="${pathOf([to, [x - head, y - 4.5], [x - head, y + 4.5]], true)}"/></g>`;
 }
 
-/** The outline of the board's top, which the rings are kept on. */
-const EDGE = quad([
-  at(-field.long * per - 6, field.far * per, 0),
-  at(field.long * per + 6, field.far * per, 0),
-  at(field.long * per + 6, field.near * per, 0),
-  at(-field.long * per - 6, field.near * per, 0),
-]);
+/** The board's top, which the rings are kept on: seen from the front, it is a plain rectangle. */
+const EDGE = (() => {
+  const [x, y] = at(-field.long * per - 6, field.far * per, 0);
+  const [right, bottom] = at(field.long * per + 6, field.near * per, 0);
+  return `x="${f1(x)}" y="${f1(y)}" width="${f1(right - x)}" height="${f1(bottom - y)}"`;
+})();
 /** The furthest a ring can still touch the board, m. */
 const FURTHEST = Math.hypot(field.long + DOPPLER_SETUP.end + 3, field.near);
 
@@ -213,16 +223,18 @@ function draw(host: HTMLElement, p: DopplerFigureProps) {
   );
   microphone.dataset.at = ear.toFixed(2);
   const digits = svg.querySelector('[data-digits="heard"]')!;
-  const words = `${p.heard(t).toFixed(0)} Hz`;
+  const words = p.heard(t);
   if (digits.textContent !== words) digits.textContent = words;
 
   // A ring for every so many waves, each round the place the siren was when it left.
   const every = DOPPLER_SETUP.waves / p.pitch;
   const rings: { x: number; r: number }[] = [];
+  // Faster than sound, a wave leaves the board only once the siren has drawn it off the far end.
+  const furthest = p.cone ? (p.sound * (now + field.long)) / (Math.abs(speed) - p.sound) : FURTHEST;
   for (let n = Math.floor(t / every); ; n--) {
     const age = t - n * every;
     const r = p.sound * age;
-    if (r > FURTHEST) break;
+    if (r > furthest) break;
     rings.push({ x: now - speed * age, r });
   }
   let d = "";
@@ -234,11 +246,25 @@ function draw(host: HTMLElement, p: DopplerFigureProps) {
       d += `M${f1(cx - rx)} ${y}A${f1(rx)} ${f1(ry)} 0 1 1 ${f1(cx + rx)} ${y}A${f1(rx)} ${f1(ry)} 0 1 1 ${f1(cx - rx)} ${y}`;
     }
   svg.querySelector("[data-rings]")!.setAttribute("d", d);
+  /** A place on the ground so far back from the siren, at an angle to the track. */
+  const behind = (far: number, angle: number): Flat => [
+    ORIGIN[0] + (now - far * Math.cos(angle)) * ALONG,
+    ORIGIN[1] + far * Math.sin(angle) * TOWARD,
+  ];
+  svg
+    .querySelector("[data-cone]")!
+    .setAttribute(
+      "d",
+      p.cone && p.layers.waves
+        ? pathOf([behind(EDGES, p.cone.angle), behind(0, 0), behind(EDGES, -p.cone.angle)])
+        : "",
+    );
 
   // Each one's arrow, from its leading end.
   const speedOf = (place: number, v: number, z: number) => {
     const nose = place * per + Math.sign(v) * 15;
-    return arrow(at(nose, 0, z), at(nose + v * PER_SPEED * per, 0, z));
+    const scale = p.cone ? PER_SPEED_FAST : PER_SPEED;
+    return arrow(at(nose, 0, z), at(nose + v * scale * per, 0, z));
   };
   let over = speedOf(now, speed, 9) + speedOf(ear, p.microphone.speed, 9);
   if (p.layers.gaps) {
@@ -262,6 +288,28 @@ function draw(host: HTMLElement, p: DopplerFigureProps) {
         ])}"/>` +
         `<text class="dp-value" x="${f1((l[0] + r[0]) / 2)}" y="${f1(y - 5)}">${text}</text>`;
     }
+  }
+  if (p.cone && p.layers.gaps) {
+    const { angle, words: said } = p.cone;
+    const arc = Array.from({ length: 13 }, (_, i) => behind(MARK, (angle * i) / 12));
+    const [beside, y] = behind(MARK + 9, angle / 2);
+    // On the board, also while the siren waits at its left-hand end.
+    const x = Math.max(at((14 - field.long) * per, 0, 0)[0], beside);
+    over +=
+      `<path class="dp-span" d="${pathOf([behind(MARK + 4, 0), behind(0, 0), behind(MARK + 4, angle)])}${pathOf(arc)}"/>` +
+      `<text class="dp-value" data-angle="" x="${f1(x)}" y="${f1(y + (x > beside ? 26 : 5))}">${said}</text>`;
+  }
+  const since = p.cone ? t - p.cone.boom : -1;
+  if (since >= 0 && since < BOOM_LASTS && p.time() !== null) {
+    // Every wave on the cone at once: strokes that fly out from the microphone and are gone.
+    const [x, y] = at(ear * per, p.aside * per, p.aside ? 24 : 27);
+    const out = 14 + (since / BOOM_LASTS) * 16;
+    const strokes = Array.from({ length: 12 }, (_, i): string => {
+      const a = (i / 12) * Math.PI * 2;
+      const from = (far: number): Flat => [x + far * Math.cos(a), y + far * Math.sin(a)];
+      return pathOf([from(out), from(out + (i % 2 ? 9 : 15))]);
+    });
+    over += `<path class="dp-boom" data-boom="" d="${strokes.join("")}"/>`;
   }
   const spots: Record<DopplerHandle["id"], Flat> = {
     siren: at(now * per, 0, 12),
@@ -317,7 +365,7 @@ export function DopplerFigure(props: DopplerFigureProps) {
       over.setAttribute("aria-hidden", "true");
       svg.appendChild(over);
       svg.querySelector('[data-draw="waves"]')!.innerHTML =
-        `<clipPath id="${clip}"><path d="${EDGE}"/></clipPath><path class="dp-rings" data-rings="" clip-path="url(#${clip})"/>`;
+        `<clipPath id="${clip}"><rect ${EDGE}/></clipPath><g clip-path="url(#${clip})"><path class="dp-cone" data-cone=""/><path class="dp-rings" data-rings=""/></g>`;
       svg.querySelector('[data-draw="siren"]')!.innerHTML = SIREN;
       svg.querySelector('[data-draw="meter"]')!.innerHTML = METER_ART;
     }

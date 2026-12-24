@@ -79,9 +79,12 @@ function Plot<S>({
       for (let i = 0; i <= POINTS; i++) {
         const t = (page + i / POINTS) * span;
         const y = at(s, t);
-        // A run that is over has no more line.
-        if (!Number.isFinite(y)) break;
-        d += `${i ? "L" : "M"}${sx(t).toFixed(1)} ${sy(y).toFixed(1)}`;
+        // A line may start late, as a sound does that has yet to arrive; over, it has no more.
+        if (!Number.isFinite(y)) {
+          if (d) break;
+          continue;
+        }
+        d += `${d ? "L" : "M"}${sx(t).toFixed(1)} ${sy(y).toFixed(1)}`;
       }
       return d;
     };
@@ -114,8 +117,15 @@ function Plot<S>({
         cover.current?.setAttribute("width", Math.max(0, drawn - f.left).toFixed(1));
         pen.current?.setAttribute("d", `M${at.toFixed(1)} ${f.top}V${f.bottom}`);
         g.lines.forEach((l, i) => {
-          dots.current[i]?.setAttribute("cx", at.toFixed(1));
-          dots.current[i]?.setAttribute("cy", y(l.at(s, clock.time)).toFixed(1));
+          const dot = dots.current[i];
+          if (!dot) return;
+          const place = y(l.at(s, clock.time));
+          // Nothing to mark before a line starts, or while it is off the top.
+          const seen = Number.isFinite(place) && place >= f.top - 6;
+          dot.setAttribute("visibility", seen ? "visible" : "hidden");
+          if (!seen) return;
+          dot.setAttribute("cx", at.toFixed(1));
+          dot.setAttribute("cy", place.toFixed(1));
         });
       }),
     [clock, paths],

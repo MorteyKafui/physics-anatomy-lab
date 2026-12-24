@@ -401,6 +401,24 @@ for (const [what, query] of [
     expect(fps).toBeGreaterThanOrEqual(30);
   });
 
+test("a siren faster than sound, with its most waves, moves at 30 fps or more on the benchmark phone", async ({
+  page,
+}, info) => {
+  // The slowest of these and the highest note: the most waves on the track at once.
+  await openSim(page, "doppler-effect", "?case=faster&vf=420&f=1000&d=45");
+  await tool(page, "Measure the gaps").click();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: BENCHMARK_CPU });
+  await page.getByRole("button", { name: "30× slower" }).click();
+  await page.getByRole("button", { name: "Let it go", exact: true }).click();
+  // Counted near the end, when the waves fill the board.
+  await page.waitForTimeout(7000);
+  const fps = await framesPerSecond(page);
+  info.annotations.push({ type: "faster than sound", description: `${fps.toFixed(0)} fps` });
+  await expect(page.locator(".sim-said")).not.toContainText("in silence");
+  expect(fps).toBeGreaterThanOrEqual(30);
+});
+
 for (const [tube, query] of [
   ["closed by water", "?l=83.7"],
   ["open at both ends", "?end=open&l=65.5"],

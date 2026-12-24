@@ -276,6 +276,93 @@ test("every part open and running, it has no serious accessibility issues", asyn
   ).toEqual([]);
 });
 
+test("faster than sound: quiet, a boom behind the siren, then two notes at once", async ({
+  page,
+}) => {
+  await openSim(page, ID);
+  await button(page, "Siren faster than sound").click();
+  await expect(meter(page)).toHaveText("Quiet");
+  await expect(page.locator("[data-cone]")).toHaveAttribute("d", /^M/);
+  await expect(page.locator(".sim-formula").first()).toContainText(
+    "343.2 ÷ 480 = 0.715, so θ = 45.6°",
+  );
+  await tool(page, "Measure the gaps").click();
+  await expect(page.locator("[data-angle]")).toHaveText("45.6°");
+  // On the board, also at the left-hand end where it waits.
+  const [text, stage] = await Promise.all([
+    page.locator("[data-angle]").boundingBox(),
+    page.locator(".dp-stage").boundingBox(),
+  ]);
+  expect(text!.x).toBeGreaterThanOrEqual(stage!.x);
+  await button(page, "Let it go").click();
+  await expect(said(page)).toContainText("already 10 m past the microphone", { timeout: 15_000 });
+  await expect(meter(page)).toHaveText("299 Hz");
+  await expect(page.locator("[data-boom]")).toHaveCount(0);
+  // Looked back at: silence before the boom, and the graph has no line there.
+  const graph = page.locator(".sim-scrub");
+  await graph.press("Home");
+  await expect(meter(page)).toHaveText("Quiet");
+  await expect(page.locator(".sim-read")).toContainText("Forwards –");
+  // Stepped to 0.185 s it is still quiet, with the siren gone by; the cone comes at 0.187 s.
+  for (let i = 0; i < 3; i++) await graph.press("Shift+ArrowRight");
+  for (let i = 0; i < 7; i++) await graph.press("ArrowRight");
+  await expect(meter(page)).toHaveText("Quiet");
+  expect(await place(page)).toBeGreaterThan(5);
+  await graph.press("ArrowRight");
+  await expect(meter(page)).toHaveText("BOOM");
+  await expect(page.locator("[data-boom]")).toHaveCount(1);
+  // Back to a siren slower than sound, as it was.
+  await button(page, "Siren goes past").click();
+  await expect(meter(page)).toHaveText("767 Hz");
+  await expect(page.locator("[data-cone]")).toHaveAttribute("d", "");
+});
+
+test("faster than sound there are three things to find, and it is shared by its link", async ({
+  page,
+}) => {
+  await openSim(page, ID, "?case=faster&vf=500&d=10");
+  await expect(box(page, "faster")).toHaveValue("500");
+  await type(page, "faster", "685");
+  await expect(found(page, "thirty")).toBeVisible();
+  await type(page, "aside", "45");
+  await expect(page).toHaveURL(/case=faster/);
+  await expect(page).toHaveURL(/vf=685/);
+  await more(page, "readings");
+  await expect(reading(page, "times")).toContainText("2.00");
+  const siren = slider(page, "The siren's speed");
+  await siren.press("End");
+  await expect(box(page, "faster")).toHaveValue("700");
+});
+
+test("a speed read from the cone, with nothing else to say it", async ({ page }) => {
+  await openSim(page, ID);
+  await more(page, "puzzles");
+  await page.locator('[data-start="cone"]').click();
+  await expect(page.locator('[data-control="faster"]')).toHaveCount(0);
+  await expect(slider(page, "The siren's speed")).toHaveCount(0);
+  await expect(page.locator("[data-happens]")).toHaveCount(0);
+  await tool(page, "Measure the gaps").click();
+  const angle = parseFloat((await page.locator("[data-angle]").textContent())!);
+  const answer = page.getByRole("textbox", { name: /Speed of the siren/ });
+  await answer.fill((343 / Math.sin((angle * Math.PI) / 180)).toFixed(0));
+  await answer.press("Enter");
+  await expect(page.locator("[data-puzzle-said][data-right]")).toContainText("bullet");
+});
+
+test("faster than sound, every part open, it has no serious accessibility issues", async ({
+  page,
+}) => {
+  await openSim(page, ID, "?case=faster");
+  for (const part of ["see", "readings", "why", "walk", "puzzles"] as const) await more(page, part);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(
+    violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id),
+  ).toEqual([]);
+});
+
 test("on a phone the whole track is in view, and nothing runs off the side", async ({
   page,
   isMobile,
