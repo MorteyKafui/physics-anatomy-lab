@@ -28,6 +28,8 @@ export interface LensInsideWords {
   readonly picture: string;
   /** Over a picture no screen can catch. */
   readonly unreal: string;
+  /** The same where there is little room. */
+  readonly unrealShort: string;
 }
 
 export interface LensInsideProps {
@@ -203,7 +205,7 @@ export function LensInside({
                       }
                       textAnchor={image < 0 ? "end" : "middle"}
                     >
-                      {image < 0 ? words.unreal : words.picture}
+                      {image > 0 ? words.picture : w < 380 ? words.unrealShort : words.unreal}
                     </text>
                   )}
                 </>

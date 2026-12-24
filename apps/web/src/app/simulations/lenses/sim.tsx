@@ -100,6 +100,7 @@ const IN_WORDS = {
   twice: t("le.in.twice"),
   picture: t("le.in.picture"),
   unreal: t("le.in.unreal"),
+  unrealShort: t("le.in.unrealShort"),
 };
 
 /** What the screen shows, in words. */

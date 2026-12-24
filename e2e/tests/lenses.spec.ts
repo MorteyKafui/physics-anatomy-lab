@@ -209,6 +209,29 @@ test("every part open, it has no serious accessibility issues", async ({ page })
   ).toEqual([]);
 });
 
+test("the side view's words stay inside it, whichever lens and place", async ({ page }) => {
+  for (const [f, u] of [
+    ["-10", "40"],
+    ["-15", "9"],
+    ["15", "9"],
+    ["20", "12"],
+    ["15", "20"],
+  ]) {
+    await openSim(page, ID, `?u=${u}&f=${f}&s=25&open=4&half=0`);
+    await expect(page.locator(".le-in [data-side] text").first()).toBeVisible();
+    const out = await page.locator(".le-in").evaluate((box) => {
+      const b = box.getBoundingClientRect();
+      return [...box.querySelectorAll("[data-side] text")]
+        .filter((t) => {
+          const r = t.getBoundingClientRect();
+          return r.left < b.left - 0.5 || r.right > b.right + 0.5;
+        })
+        .map((t) => t.textContent);
+    });
+    expect(out, `f = ${f}, u = ${u}`).toEqual([]);
+  }
+});
+
 test("on a phone the bench and what the screen shows are both in view", async ({
   page,
   isMobile,

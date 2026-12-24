@@ -115,6 +115,7 @@ export const words = {
   "le.in.twice": "2F",
   "le.in.picture": "Picture",
   "le.in.unreal": "Seems to be here",
+  "le.in.unrealShort": "Seems here",
   "le.read.image": "Where the picture is, v = uf/(u − f)",
   "le.read.times": "Times larger, m = v/u",
   "le.read.height": "The picture's height",
