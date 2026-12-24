@@ -139,10 +139,12 @@ const lowered = (formula: string): ReactNode[] =>
 /** Named set-ups, one press away. */
 export function CasesField<S>({
   cases,
+  found,
   state,
   onChange,
 }: {
   cases: Cases<S>;
+  found: ReadonlyMap<string, string>;
   state: S;
   onChange: (next: S) => void;
 }) {
@@ -155,16 +157,18 @@ export function CasesField<S>({
         {cases.label}
       </span>
       <div className="sim-seg" data-long="" role="group" aria-labelledby={id}>
-        {cases.options.map((o) => (
-          <button
-            key={o.id}
-            type="button"
-            aria-pressed={o.id === now}
-            onClick={() => onChange(o.set(state))}
-          >
-            {o.label}
-          </button>
-        ))}
+        {cases.options.map((o) =>
+          o.after && !found.has(o.after) ? null : (
+            <button
+              key={o.id}
+              type="button"
+              aria-pressed={o.id === now}
+              onClick={() => onChange(o.set(state))}
+            >
+              {o.label}
+            </button>
+          ),
+        )}
       </div>
       {note && <span className="sim-muted">{note}</span>}
     </div>
