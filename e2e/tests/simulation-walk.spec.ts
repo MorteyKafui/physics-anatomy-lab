@@ -235,6 +235,12 @@ test("on a phone the walk fits the width of the screen, and nothing runs past th
     await expect(page.locator(".sim-graph-head")).toBeAttached();
     // A phone lays the page out for a moment at the size it had before.
     await expect.poll(wide, `${sim.id} at 360`).toBeLessThanOrEqual(360);
+    // Letters are a little wider on some machines and phones: it must not depend on ours.
+    const spread = await page.addStyleTag({
+      content: ".sim-graph-head { letter-spacing: 0.4px }",
+    });
+    await expect.poll(wide, `${sim.id} at 360, wider letters`).toBeLessThanOrEqual(360);
+    await spread.evaluate((el) => (el as Element).remove());
     await page.setViewportSize({ width: 390, height: 844 });
     await more(page, "walk");
     const box = await page.getByRole("region", { name: "Where the model breaks" }).boundingBox();
