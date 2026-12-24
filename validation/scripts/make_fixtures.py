@@ -489,13 +489,18 @@ def build_lamp() -> dict[str, object]:
         "circuits": [
             {
                 "cells": cells,
+                "internalResistance": inside,
                 "lamps": n,
-                "parallel": parallel,
-                **lamp.circuit(*label, 1.5 * cells, 0.25 * cells, n, parallel),
+                "join": join,
+                **lamp.circuit(*label, 1.5 * cells, inside * cells, n, join),
             }
-            for cells in (1, 2, 4)
-            for n in (1, 2, 3)
-            for parallel in (False, True)
+            for cells in (1, 4)
+            for inside in (0.25, 4.0)
+            for n, join in (
+                *((n, join) for n in (1, 2, 3) for join in ("series", "parallel")),
+                (3, "then"),
+                (3, "beside"),
+            )
         ],
         "light": [
             {"temperature": t, "share": lamp.visible(t, label[2])}

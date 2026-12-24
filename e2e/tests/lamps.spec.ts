@@ -13,7 +13,7 @@ const brightness = (page: Page) =>
     .evaluateAll((els) => els.map((e) => Number((e as SVGElement).dataset.bright)));
 const unscrew = (page: Page) => button(page, "Unscrew or refit lamp 1");
 
-test("the five things to find: dimmer, all out, as bright, still lit, not half", async ({
+test("the seven things to find: dimmer, all out, as bright, still lit, not half, mixed, worn", async ({
   page,
 }) => {
   test.setTimeout(60_000);
@@ -42,6 +42,94 @@ test("the five things to find: dimmer, all out, as bright, still lit, not half",
 
   await type(page, "cells", "2");
   await expect(found(page, "half")).toContainText("does not follow Ohm's law");
+
+  await type(page, "cells", "4");
+  await button(page, "One, then two side by side").click();
+  await expect(box(page, "lamps")).toHaveValue("3");
+  await expect(found(page, "mixed")).toContainText("Lamp 1 carries all of the current");
+  const [first, second, third] = await brightness(page);
+  expect(first).toBeGreaterThan(second!);
+  expect(second).toBe(third);
+
+  await button(page, "In parallel").click();
+  await type(page, "inside", "4");
+  await expect(found(page, "worn")).toContainText("A worn battery keeps more of its own push");
+});
+
+test("each way of joining has its formula, its numbers and each lamp's share", async ({ page }) => {
+  await openSim(page, ID, "?lamps=3");
+  const happens = page.locator("[data-happens]");
+  const lamp = (n: number) => happens.locator(`[data-row="lamp${n}"]`);
+  await expect(happens).toContainText("R = R1 + R2 + R3");
+  await button(page, "In parallel").click();
+  await expect(happens).toContainText("R = 1 ÷ (1/R1 + 1/R2 + 1/R3)");
+  await button(page, "Two in a row, beside one").click();
+  await expect(happens).toContainText("R = (R1 + R2) × R3 ÷ (R1 + R2 + R3)");
+  await expect(lamp(3)).toContainText("5.91 V");
+  await expect(lamp(1)).toContainText("2.96 V");
+  // The first unscrewed breaks its row, and only the third is left.
+  await unscrew(page).click();
+  await expect(said(page)).toHaveText("Lamp 1 is out. Still lit: 3.");
+  await expect(happens).toContainText("One lamp has the battery to itself");
+  // Taking one lamp away leaves an ordinary loop of two.
+  await unscrew(page).click();
+  await type(page, "lamps", "2");
+  await expect(button(page, "In series")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the switch is worked by its button, a press on it, and Enter, and shows the e.m.f.", async ({
+  page,
+}) => {
+  await openSim(page, ID, "?lamps=2&join=series&r=5&vm=battery");
+  await tool(page, "Voltmeter").click();
+  const volts = page.locator('[data-digits="voltmeter"]');
+  const lever = page.locator('[data-slot="lever"]');
+  await expect(volts).not.toHaveText("6.00 V");
+  await button(page, "Open or close the switch").click();
+  await expect(lever).toHaveAttribute("data-open", "");
+  await expect(volts).toHaveText("6.00 V");
+  await expect(page.locator('[data-digits="ammeter"]')).toHaveText("0 mA");
+  expect(await brightness(page)).toEqual([0, 0]);
+  await expect(page.locator("[data-happens]")).toContainText("The path is broken");
+  const at = (await lever.boundingBox())!;
+  await page.mouse.click(at.x + at.width / 2, at.y + at.height * 0.8);
+  await expect(lever).not.toHaveAttribute("data-open", "");
+  await expect(said(page)).toHaveText("The switch is closed.");
+  await page.getByRole("slider", { name: /^Lamps in series and parallel\./ }).press("Enter");
+  await expect(lever).toHaveAttribute("data-open", "");
+});
+
+test("a worn battery's own resistance is found with the switch and both meters", async ({
+  page,
+}) => {
+  await page.addInitScript(() => (Math.random = () => 0.99));
+  await openSim(page, ID);
+  await more(page, "puzzles");
+  await page.locator('[data-start="worn"]').click();
+  const puzzle = page.locator('[data-puzzle="worn"]');
+  await expect(page.locator('[data-control="inside"]')).toHaveCount(0);
+  await expect(page.locator("[data-happens]")).toHaveCount(0);
+  await tool(page, "Voltmeter").click();
+  const read = async (which: string) =>
+    parseFloat((await page.locator(`[data-digits="${which}"]`).textContent())!);
+  await button(page, "Open or close the switch").click();
+  const emf = await read("voltmeter");
+  await button(page, "Open or close the switch").click();
+  const inside = (emf - (await read("voltmeter"))) / ((await read("ammeter")) / 1000);
+  await puzzle.getByRole("textbox").fill(inside.toFixed(1));
+  await puzzle.getByRole("button", { name: "Check" }).click();
+  await expect(puzzle.locator("[data-puzzle-said]")).toContainText("Yes: 20.0 Ω.");
+});
+
+test("which lamp is brightest is guessed in the dark, then the switch closes", async ({ page }) => {
+  await openSim(page, ID);
+  await more(page, "puzzles");
+  await page.locator('[data-start="brightest"]').click();
+  expect(await brightness(page)).toEqual([0, 0, 0]);
+  await button(page, "Lamps 2 and 3").click();
+  await expect(page.locator("[data-puzzle-said]")).toContainText("it is only shared");
+  const [first, second] = await brightness(page);
+  expect(first).toBeGreaterThan(second!);
 });
 
 test("the readings are the model's, and a share link opens on its set-up", async ({ page }) => {

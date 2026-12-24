@@ -4,7 +4,7 @@ import { LampsFigure, type LampsFigureProps } from "../../src/lamps";
 import { nothing, type Loader, type Mounted } from "./loader";
 
 const LAMP = { volts: 6, amps: 0.06, temperature: 2300 };
-const setup = { cells: 4, lamps: 2, parallel: true, out: [] };
+const setup = { cells: 4, lamps: 2, join: "parallel", open: false, out: [] } as const;
 
 /** The bench with cells of `emf` volts: what the loader films is the lamps coming up. */
 function Bench({ emf, ...rest }: Partial<LampsFigureProps> & { emf: number }) {
@@ -17,6 +17,7 @@ function Bench({ emf, ...rest }: Partial<LampsFigureProps> & { emf: number }) {
     <LampsFigure
       {...(rest as LampsFigureProps)}
       setup={setup}
+      probe="lamp"
       glow={glow}
       amps={r.main}
       volts={r.each[0]!.volts}
@@ -35,6 +36,7 @@ export const figure: Mounted = [
     valueText: "",
     onCells: nothing,
     onLamp: nothing,
+    onSwitch: nothing,
   },
 ];
 

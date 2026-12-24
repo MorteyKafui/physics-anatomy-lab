@@ -71,7 +71,7 @@ export * from "./spring";
 export * from "./projectile";
 export * from "./orbit";
 export { filamentResistance, lampAt, lampReadings, ROOM, visibleLight } from "./lamp";
-export type { Filament, Lamp, LampCircuit, LampReadings } from "./lamp";
+export type { Filament, Lamp, LampCircuit, LampJoin, LampReadings } from "./lamp";
 export {
   averageSpeed,
   AVOGADRO,

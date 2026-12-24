@@ -2,8 +2,8 @@
 
 /**
  * The circuit with its voltage drawn as height (ADR 0061's second half of the stage). The battery
- * lifts the charge; each lamp lets it down again. In series the lamps share one drop between them;
- * in parallel each has the whole of it to itself. The heights are the model's volts and the dots
+ * lifts the charge; each lamp lets it down again. Along any path the lamps share one drop between
+ * them: in series all of them do, and in parallel each has the whole of it to itself. The heights are the model's volts and the dots
  * move as fast as its current; where paths join, there are as many more dots as there are paths.
  */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -25,6 +25,8 @@ export interface LampsInsideProps {
   readonly glow: readonly { readonly light: number; readonly temperature: number }[];
   /** Volts across the battery, and each lamp's volts and amperes. */
   readonly battery: number;
+  /** What its cells lift the charge by, V: more than that while some is lost inside it. */
+  readonly emf: number;
   readonly each: readonly { readonly volts: number; readonly current: number }[];
   /** The top of the view, V, and the current that moves the dots at full speed, A. */
   readonly most: number;
@@ -53,7 +55,19 @@ export function LampsInside(props: LampsInsideProps) {
   const slim = w < 380;
   const pad = slim ? 12 : 26;
   const n = s.lamps;
-  const side = s.parallel && n > 1;
+  /** The lamps each way round goes through, from the battery's plus to its minus. */
+  const all = each.map((_, i) => i);
+  const ways: number[][] =
+    s.join === "parallel"
+      ? all.map((i) => [i])
+      : s.join === "then"
+        ? [
+            [0, 1],
+            [0, 2],
+          ]
+        : s.join === "beside"
+          ? [[0, 1], [2]]
+          : [all];
   // The tray of tools lies over the foot of the view; under the ground line go two rows of words.
   const ground = Math.max(110, h - 64 - (slim ? 46 : 60));
   const top = slim ? 62 : 74;
@@ -63,12 +77,14 @@ export function LampsInside(props: LampsInsideProps) {
   const step = (w - pad - start) / n;
   const run = Math.min(slim ? 22 : 40, step * 0.4);
   const at = (i: number) => start + step * (i + 0.5);
-  /** The height each lamp starts from: the whole battery side by side, what is left in a row. */
+  /** The height each lamp starts from: what the lamps before it on its way have left. */
   const from: number[] = [];
-  let level = battery;
-  for (const e of each) {
-    from.push(side ? battery : level);
-    level -= e.volts;
+  for (const way of ways) {
+    let level = battery;
+    for (const i of way) {
+      from[i] = level;
+      level -= each[i]!.volts;
+    }
   }
   const f = (v: number) => v.toFixed(1);
   /** Down through a lamp; the charge's own path stops at a gap and goes on after it. */
@@ -76,19 +92,13 @@ export function LampsInside(props: LampsInsideProps) {
     `L${f(at(i) - run / 2)} ${f(y(from[i]!))}${over}${f(at(i) + run / 2)} ${f(y(from[i]! - each[i]!.volts))}`;
   const loop = (is: readonly number[], charge = false) =>
     `M${f(start)} ${f(ground)}V${f(y(battery))}${is.map((i) => slope(i, charge && s.out.includes(i) ? "M" : "L")).join("")}L${f(at(is.at(-1)!) + run / 2)} ${f(ground)}H${f(start)}`;
-  const paths = side
-    ? each.map((e, i) => ({ d: loop([i]), dots: loop([i], true), amps: e.current, i }))
-    : [
-        {
-          d: loop(each.map((_, i) => i)),
-          dots: loop(
-            each.map((_, i) => i),
-            true,
-          ),
-          amps: each[0]!.current,
-          i: 0,
-        },
-      ];
+  const paths = ways.map((way, i) => ({
+    d: loop(way),
+    dots: loop(way, true),
+    // What flows this way is what flows through its last lamp.
+    amps: each[way.at(-1)!]!.current,
+    i,
+  }));
   return (
     <div
       ref={box}
@@ -105,6 +115,16 @@ export function LampsInside(props: LampsInsideProps) {
           {paths.map((p) => (
             <path key={`t${p.i}`} className="lp-track" d={p.d} />
           ))}
+          {/* What the cells give, where the battery's own resistance keeps some of it. */}
+          {props.emf - battery > 0.1 && (
+            <rect
+              className="lp-lost"
+              x={start - cell * 0.75}
+              y={y(props.emf)}
+              width={cell * 0.5}
+              height={y(battery) - y(props.emf)}
+            />
+          )}
           {/* The battery: a step up for each cell. */}
           {Array.from({ length: s.cells }, (_, i) => {
             const high = (ground - y(battery)) / s.cells;

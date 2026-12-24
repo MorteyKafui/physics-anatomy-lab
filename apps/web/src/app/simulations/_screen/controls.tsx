@@ -120,10 +120,16 @@ export function NumberField<S>({
 }
 
 /** Unicode's small letters are too small to read in a formula, so they are set as subscripts. */
-const LOWERED: Readonly<Record<string, string>> = { ₛ: "s", ₒ: "o" };
+const LOWERED: Readonly<Record<string, string>> = {
+  ₛ: "s",
+  ₒ: "o",
+  "₁": "1",
+  "₂": "2",
+  "₃": "3",
+};
 const lowered = (formula: string): ReactNode[] =>
   formula
-    .split(/([ₛₒ])/)
+    .split(/([ₛₒ₁₂₃])/)
     .map((part, i) => (LOWERED[part] ? <sub key={i}>{LOWERED[part]}</sub> : part));
 
 /** Named set-ups, one press away. */

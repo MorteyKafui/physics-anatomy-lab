@@ -7,10 +7,10 @@ export const words = {
     "A battery lights small lamps. Press a lamp to unscrew it, and press again to put it back. Beside the bench is the same circuit with its voltage drawn as height.",
   "sim.tour.lamps.change.title": "Lamps, joining and cells",
   "sim.tour.lamps.change.text":
-    "Add lamps, join them in one loop or side by side, and choose how many cells the battery has.",
+    "Add lamps, join them in four ways, open the switch, and choose how many cells the battery has and how worn they are.",
   "sim.tour.lamps.see.title": "See the charge and the voltage",
   "sim.tour.lamps.see.text":
-    "Under the stage, show the moving charge, or clip a voltmeter across the first lamp. Here you can put a letter on each part.",
+    "Under the stage, show the moving charge, or clip a voltmeter across the first lamp or the battery. Here you can put a letter on each part.",
   "sim.tour.lamps.time.title": "Pause the charge",
   "sim.tour.lamps.time.text": "Pause to count the dots on each path: more dots, more charge.",
   "sim.tour.lamps.graph.title": "One lamp's current and voltage",
@@ -22,31 +22,45 @@ export const words = {
   "lp.question": "Why do some lamps go dim when you add another?",
   "lp.lead":
     "A battery pushes charge round a circuit. Lamps in one loop have to share the push, so each is dimmer. Side by side, each lamp has the whole push to itself.",
+  "lp.watch.lamp": "% of full brightness, lamp {n}",
   "lp.watch": "% of full brightness",
   "lp.part.battery": "Battery of 1.5 V cells",
   "lp.part.lamps": "Lamps marked 6 V, 0.06 A",
   "lp.part.ammeter": "Ammeter: the current from the battery",
-  "lp.part.voltmeter": "Voltmeter across lamp 1",
+  "lp.part.voltmeter": "Voltmeter, across lamp 1 or the battery",
+  "lp.part.switch": "Switch",
   "lp.lamps": "Lamps",
   "lp.join": "How they are joined",
   "lp.join.series": "In series",
   "lp.join.parallel": "In parallel",
+  "lp.join.then": "One, then two side by side",
+  "lp.join.beside": "Two in a row, beside one",
+  "lp.join.then.note": "All the current goes through lamp 1, then it splits between 2 and 3",
+  "lp.join.beside.note": "Lamps 1 and 2 share one path; lamp 3 has its own",
   "lp.join.one": "With one lamp there is no difference",
   "lp.join.series.note": "One loop, through every lamp in turn",
   "lp.join.parallel.note": "Side by side, each lamp on its own path",
   "lp.cells": "Cells in the battery",
   "lp.cells.note": "{v} V in all",
+  "lp.inside": "Inside each cell, its own resistance, r",
+  "lp.inside.note": "About 0.25 Ω when fresh. It climbs as the cell wears out",
+  "lp.probe": "Voltmeter across",
+  "lp.probe.lamp": "Lamp 1",
+  "lp.probe.battery": "The battery",
+  "lp.switch": "Open or close the switch",
   "lp.unscrew": "Unscrew or refit lamp 1",
   "lp.unit.lamps": "lamps",
   "lp.unit.cells": "cells",
   "lp.unit.v": "V",
   "lp.unit.vName": "volts",
+  "lp.unit.ohm": "Ω",
+  "lp.unit.ohmName": "ohms",
   "lp.unit.ma": "mA",
   "lp.tool.charge": "Moving charge",
   "lp.tool.charge.does":
     "Shows the charge going round: faster dots, or more of them, for more current.",
   "lp.tool.voltmeter": "Voltmeter",
-  "lp.tool.voltmeter.does": "Clips a voltmeter across lamp 1.",
+  "lp.tool.voltmeter.does": "Clips a voltmeter across lamp 1, or the battery.",
   "lp.layer.labels": "Labels on the parts",
   "lp.in.title": "Voltage as height",
   "lp.in.volts": "{v} V",
@@ -56,9 +70,11 @@ export const words = {
   "lp.in.gap": "out",
   "lp.read.main": "Current from the battery, I",
   "lp.read.battery": "Voltage across the battery",
-  "lp.read.volts": "Voltage across each lamp, V",
-  "lp.read.amps": "Current through each lamp",
-  "lp.read.ohms": "Each lamp's resistance, V/I",
+  "lp.read.volts": "Voltage across lamp {n}, V",
+  "lp.read.amps": "Current through lamp {n}",
+  "lp.read.ohms": "Lamp {n}'s resistance, V/I",
+  "lp.read.power": "Power of lamp {n}, P = IV",
+  "lp.read.total": "All the lamps together, R",
   "lp.read.heat": "Its filament's temperature",
   "lp.read.kind": "The circuit",
   "lp.read.none": "none",
@@ -66,6 +82,8 @@ export const words = {
   "lp.read.kind.one": "One lamp has the whole voltage",
   "lp.read.kind.series": "The lamps share the voltage; the current is the same in each",
   "lp.read.kind.parallel": "Each lamp has the whole voltage; the currents add up",
+  "lp.read.kind.then": "Lamp 1 takes all the current; the other two share it",
+  "lp.read.kind.beside": "Lamps 1 and 2 share the voltage; lamp 3 has all of it",
   "lp.read.kind.open": "The path is broken, so no charge flows",
   "lp.time.slowed": "The dots show how much charge passes, not how fast one electron moves.",
   "lp.current.name": "Current",
@@ -102,6 +120,81 @@ export const words = {
   "lp.try.half": "Halve the number of cells. Does each lamp's current halve too?",
   "lp.try.half.why":
     "No: it went from {from} mA to {to} mA, more than half. The filament is cooler, and a cooler filament resists less. So a lamp does not follow Ohm's law.",
+  "lp.try.mixed": "Light three lamps so that one is much brighter than the other two.",
+  "lp.try.mixed.why":
+    "Lamp 1 carries all of the current, {one} mA, and then it splits: {two} mA for each of the others. So lamp 1 gives {light}% of its full light and they give {dim}%.",
+  "lp.try.worn":
+    "Put three lamps in parallel. Then wear the battery out: raise the resistance inside each cell to 3 Ω or more. Why do they all go dimmer now?",
+  "lp.try.worn.why":
+    "Three lamps take three times the current, and all of it goes through the battery too. A worn battery keeps more of its own push: {v} V reaches the lamps, where one lamp alone would have {alone} V. Car headlamps dim for the same reason when the engine is started.",
+  "lp.formula.emf":
+    "With no current, nothing is lost inside the battery. So the voltage across its ends is all of its push, its e.m.f., E.",
+  "lp.formula.current":
+    "The current is the battery's e.m.f. divided by all the resistance in its way: the lamps', R, and its own, r.",
+  "lp.formula.power":
+    "The power of lamp {n}, how much energy it turns to heat and light each second: its current times its voltage.",
+  "lp.row.battery": "Battery, from its e.m.f. to what is left across its ends",
+  "lp.row.lost": "{v} V lost inside",
+  "lp.row.lamp": "Lamp {n}, now {r} Ω",
+  "lp.row.light": "{light}% light",
+  "lp.row.power": "Power given to all the lamps",
+  "lp.is.one.title": "One lamp has the battery to itself",
+  "lp.is.one.says": "The lamp's resistance is its voltage divided by its current.",
+  "lp.is.one.why":
+    "There is one path, with one lamp in it, so it gets everything but the little that is lost inside the battery.",
+  "lp.is.series.title": "One loop: the lamps are in series",
+  "lp.is.series.says":
+    "In series the resistances add up, so each lamp makes it harder to get round.",
+  "lp.is.series.why":
+    "The same current goes through every lamp, one after another. The voltage is shared between them, so each is dimmer than it would be alone.",
+  "lp.is.parallel.title": "A path for each: the lamps are in parallel",
+  "lp.is.parallel.says":
+    "In parallel, add one divided by each resistance, then divide one by that. The answer is smaller than any of them, because every path makes it easier.",
+  "lp.is.parallel.why":
+    "Each lamp is joined straight to the battery, so each has the whole voltage. The battery gives each its own current, and they add up.",
+  "lp.is.then.title": "Mixed: lamp 1, then two side by side",
+  "lp.is.then.says":
+    "Work out the two side by side first: multiply them, and divide by their sum. Then add lamp 1, which is in series with that.",
+  "lp.is.then.why":
+    "All the current goes through lamp 1, and then it splits. Lamps 2 and 3 have half each, so they are dimmer. They also share one voltage, so lamp 1 is left with most of it.",
+  "lp.is.beside.title": "Mixed: two in a row, beside a third",
+  "lp.is.beside.says":
+    "Add the two in a row first. Then they are side by side with lamp 3: multiply, and divide by the sum.",
+  "lp.is.beside.why":
+    "Lamp 3 is joined straight to the battery, so it has the whole voltage. Lamps 1 and 2 have to share it between them, so they are dimmer.",
+  "lp.is.none.title": "The path is broken, so nothing flows",
+  "lp.is.none.why":
+    "There is a gap where a lamp should be. Charge cannot cross it, so there is no current anywhere on that path.",
+  "lp.is.none.open":
+    "The switch is open. Every path starts at it, so no lamp has any current. This is how to read a battery's e.m.f.: put the voltmeter across the battery while nothing flows.",
+  "lp.puzzle.brightest": "Guess: which lamp is brightest?",
+  "lp.puzzle.brightest.ask":
+    "The switch is open. Lamp 1 is next to the battery, and after it lamps 2 and 3 are side by side. All three are the same. When the switch closes, which is brightest?",
+  "lp.puzzle.brightest.first": "Lamp 1",
+  "lp.puzzle.brightest.same": "All the same",
+  "lp.puzzle.brightest.pair": "Lamps 2 and 3",
+  "lp.puzzle.brightest.why":
+    "All the current has to go through lamp 1. Then it splits in two, so lamps 2 and 3 get half each. It is not used up on the way: it is only shared.",
+  "lp.puzzle.without": "Guess: unscrew one of the pair",
+  "lp.puzzle.without.ask":
+    "Lamps 2 and 3 are side by side, after lamp 1. Lamp 3 will be unscrewed. What will lamp 2 do?",
+  "lp.puzzle.without.out": "Go out",
+  "lp.puzzle.without.dimmer": "Get dimmer",
+  "lp.puzzle.without.brighter": "Get brighter",
+  "lp.puzzle.without.why":
+    "Lamp 2 now has all of the current instead of half of it, so it is brighter. But there is one path fewer, so the battery gives less in all, and lamp 1 is dimmer. The two are now in one loop, and just as bright as each other.",
+  "lp.puzzle.worn": "Find a worn battery's own resistance",
+  "lp.puzzle.worn.ask":
+    "This battery of four cells has been used for months. Find the resistance inside the whole battery, to within 1 Ω. You will need the switch, the voltmeter and the ammeter.",
+  "lp.puzzle.worn.label": "Resistance inside the battery, r",
+  "lp.puzzle.worn.hint.open":
+    "Pick up the voltmeter, across the battery. Open the switch and read it: that is the battery's e.m.f., E.",
+  "lp.puzzle.worn.hint.closed":
+    "Now close the switch. The voltmeter drops to V, because some voltage is lost inside the battery. Read the current, I, on the ammeter too.",
+  "lp.puzzle.worn.hint.all":
+    "The voltage lost is E − V, and all the current goes through the battery: r = (E − V) ÷ I. Turn the ammeter's mA into A first, by dividing by 1000.",
+  "lp.puzzle.worn.why":
+    "With the switch open the voltmeter shows the e.m.f., E. Closed, it shows V, and (E − V) ÷ I is what is inside: {r} Ω. The lamp would be brighter with fresh cells.",
   "lp.walk.lead":
     "The label says 6 V and 0.06 A, so the lamp's resistance is 100 Ω. Ohm's law takes it to stay at 100 Ω. Turn the voltage down and see if it does.",
   "lp.walk.label": "Voltage across one lamp",
@@ -122,12 +215,15 @@ export const words = {
   "lp.why":
     "The battery's voltage is how hard it pushes the charge. In series there is one path: the current is the same everywhere, and the lamps' voltages add up to the battery's. In parallel each lamp is on a path of its own: each has the battery's whole voltage, and the currents add up. A lamp's brightness depends steeply on its voltage, because a hotter filament gives far more light.",
   "lp.figure.label":
-    "Lamps in series and parallel. Left and right arrows change the number of cells. Space unscrews the first lamp, or puts it back.",
+    "Lamps in series and parallel. Left and right arrows change the number of cells. Space unscrews the first lamp, or puts it back. Enter opens or closes the switch.",
   "lp.figure.value": "{n} cells in the battery",
   "lp.figure.one": "1 cell in the battery",
-  "lp.figure.hint": "Press a lamp to unscrew it or put it back",
+  "lp.figure.hint": "Press a lamp to unscrew it, or the switch to open it",
   "lp.readout": "lamp 1: {v} V, battery: {i} mA",
   "lp.said.back": "Lamp {n} is back in its holder.",
+  "lp.said.some": "Lamp {n} is out. Still lit: {lit}.",
+  "lp.said.opened": "The switch is open, so nothing flows.",
+  "lp.said.closed": "The switch is closed.",
   "lp.said.others": "Lamp {n} is out. The others stay lit.",
   "lp.said.dark": "Lamp {n} is out, and no lamp is lit.",
 } as const;

@@ -1,20 +1,26 @@
 "use client";
 
 import { LampsFigure, LampsInside } from "@pa/apparatus/lamps";
-import { t } from "@pa/i18n";
+import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/simulations";
 import "@pa/i18n/simulations/lamps";
+import type { LampJoin } from "@pa/physics";
 import { useEffect, useRef } from "react";
 
-import { snap } from "../_screen/logic";
+import { snap, type NumberSpec } from "../_screen/logic";
 import { SimulationScreen } from "../_screen/screen";
 import type { FigureContext, Simulation } from "../_screen/types";
+import { happensOf } from "./happens";
 import {
   batteryCurve,
+  CELL,
   CELLS,
   currentCurve,
   firstIn,
   INITIAL,
+  INSIDE,
+  joined,
+  JOINS,
   LAMP,
   LAMPS,
   lightOf,
@@ -24,6 +30,7 @@ import {
   withLamps,
   type LampsState,
 } from "./model";
+import { LAMP_PUZZLES } from "./puzzles";
 import { LAMPS_WALK } from "./walk";
 
 const percent = (share: number) => {
@@ -47,10 +54,34 @@ function Figure({ ctx }: { ctx: FigureContext<LampsState> }) {
   const turn = (i: number) => {
     const next = toggle(latest.current, i);
     set(next);
-    const out = next.out.includes(i);
-    const lit = lightOf(next) > 0;
-    say(t(!out ? "lp.said.back" : lit ? "lp.said.others" : "lp.said.dark", { n: i + 1 }));
+    if (!next.out.includes(i)) return say(t("lp.said.back", { n: i + 1 }));
+    const { each } = readingsOf(next);
+    const inside = each.flatMap((_, k) => (next.out.includes(k) ? [] : [k]));
+    const lit = inside.filter((k) => each[k]!.current > 0);
+    say(
+      lit.length === 0
+        ? t("lp.said.dark", { n: i + 1 })
+        : lit.length === inside.length
+          ? t("lp.said.others", { n: i + 1 })
+          : t("lp.said.some", { n: i + 1, lit: lit.map((k) => k + 1).join(", ") }),
+    );
   };
+  const flip = () => {
+    const open = !latest.current.open;
+    set({ ...latest.current, open });
+    say(t(open ? "lp.said.opened" : "lp.said.closed"));
+  };
+  const doFlip = useRef(flip);
+  useEffect(() => {
+    doFlip.current = flip;
+  });
+  const flips = actions.switch ?? 0;
+  const flipped = useRef(flips);
+  useEffect(() => {
+    if (flipped.current === flips) return;
+    flipped.current = flips;
+    doFlip.current();
+  }, [flips]);
   const doTurn = useRef(turn);
   useEffect(() => {
     doTurn.current = turn;
@@ -69,7 +100,8 @@ function Figure({ ctx }: { ctx: FigureContext<LampsState> }) {
       setup={state}
       glow={glowOf(state)}
       amps={r.main}
-      volts={r.each[0]!.volts}
+      probe={state.probe}
+      volts={state.probe === "battery" ? r.battery : r.each[0]!.volts}
       layers={{ voltmeter: Boolean(ctx.layers.voltmeter), labels: Boolean(ctx.layers.labels) }}
       pick={ctx.pick}
       letters={ctx.letters}
@@ -77,6 +109,7 @@ function Figure({ ctx }: { ctx: FigureContext<LampsState> }) {
       valueText={t(state.cells === 1 ? "lp.figure.one" : "lp.figure.value", { n: state.cells })}
       onCells={(cells) => set({ ...latest.current, cells: snap(cells, CELLS) })}
       onLamp={turn}
+      onSwitch={flip}
     />
   );
 }
@@ -90,7 +123,8 @@ const IN_WORDS = {
   gap: t("lp.in.gap"),
 };
 
-const whole = (s: LampsState) => s.out.length === 0;
+/** Nothing unscrewed, the switch closed and the cells fresh. */
+const whole = (s: LampsState) => s.out.length === 0 && !s.open && s.inside === CELL.fresh;
 /** One lamp alone on the same battery, before this. */
 const alone = (s: LampsState, before: readonly LampsState[]) =>
   before.findLast((b) => b.lamps === 1 && whole(b) && b.cells === s.cells);
@@ -101,7 +135,7 @@ const twice = (s: LampsState, before: readonly LampsState[]) =>
       whole(b) &&
       b.cells === 2 * s.cells &&
       b.lamps === s.lamps &&
-      (b.lamps === 1 || b.parallel === s.parallel),
+      (b.lamps === 1 || b.join === s.join),
   );
 
 export const LAMPS_SIM: Simulation<LampsState> = {
@@ -129,20 +163,11 @@ export const LAMPS_SIM: Simulation<LampsState> = {
       kind: "choice",
       id: "join",
       label: t("lp.join"),
-      options: [
-        { value: "series", label: t("lp.join.series") },
-        { value: "parallel", label: t("lp.join.parallel") },
-      ],
-      note: (s) =>
-        t(
-          s.lamps === 1
-            ? "lp.join.one"
-            : s.parallel
-              ? "lp.join.parallel.note"
-              : "lp.join.series.note",
-        ),
-      get: (s) => (s.parallel ? "parallel" : "series"),
-      set: (s, how) => ({ ...s, parallel: how === "parallel" }),
+      options: JOINS.map((value) => ({ value, label: t(`lp.join.${value}` as MessageKey) })),
+      long: true,
+      note: (s) => t(s.lamps === 1 ? "lp.join.one" : (`lp.join.${s.join}.note` as MessageKey)),
+      get: (s) => s.join,
+      set: (s, how) => joined(s, how as LampJoin),
     },
     {
       kind: "number",
@@ -155,8 +180,33 @@ export const LAMPS_SIM: Simulation<LampsState> = {
       get: (s) => s.cells,
       set: (s, n) => ({ ...s, cells: snap(n, CELLS) }),
     },
+    {
+      kind: "number",
+      id: "inside",
+      label: t("lp.inside"),
+      unit: t("lp.unit.ohm"),
+      unitName: t("lp.unit.ohmName"),
+      spec: INSIDE,
+      note: () => t("lp.inside.note"),
+      get: (s) => s.inside,
+      set: (s, n) => ({ ...s, inside: snap(n, INSIDE) }),
+    },
+    {
+      kind: "choice",
+      id: "probe",
+      label: t("lp.probe"),
+      options: [
+        { value: "lamp", label: t("lp.probe.lamp") },
+        { value: "battery", label: t("lp.probe.battery") },
+      ],
+      get: (s) => s.probe,
+      set: (s, probe) => ({ ...s, probe: probe === "battery" ? "battery" : "lamp" }),
+    },
   ],
-  actions: [{ id: "unscrew", label: t("lp.unscrew") }],
+  actions: [
+    { id: "unscrew", label: t("lp.unscrew") },
+    { id: "switch", label: t("lp.switch") },
+  ],
   layers: [
     {
       id: "charge",
@@ -177,30 +227,47 @@ export const LAMPS_SIM: Simulation<LampsState> = {
     { group: "lamps", letter: "B", label: t("lp.part.lamps") },
     { group: "ammeter", letter: "C", label: t("lp.part.ammeter") },
     { group: "voltmeter", letter: "D", label: t("lp.part.voltmeter") },
+    { group: "switch", letter: "E", label: t("lp.part.switch") },
   ],
-  watch: (s) => ({ value: percent(lightOf(s)), unit: t("lp.watch") }),
+  watch: (s) => ({
+    value: percent(lightOf(s)),
+    unit: s.lamps === 1 ? t("lp.watch") : t("lp.watch.lamp", { n: (firstIn(s) ?? 0) + 1 }),
+  }),
+  happens: happensOf,
+  puzzles: LAMP_PUZZLES,
   readings: (s) => {
     const r = readingsOf(s);
     const i = firstIn(s);
     const lamp = i === undefined ? undefined : r.each[i]!;
     const lit = lamp !== undefined && lamp.current > 0;
+    const n = (i ?? 0) + 1;
     return [
       { id: "main", label: t("lp.read.main"), value: `${ma(r.main)} mA` },
       { id: "battery", label: t("lp.read.battery"), value: `${r.battery.toFixed(2)} V` },
       {
         id: "volts",
-        label: t("lp.read.volts"),
+        label: t("lp.read.volts", { n }),
         value: lamp ? `${lamp.volts.toFixed(2)} V` : t("lp.read.none"),
       },
       {
         id: "amps",
-        label: t("lp.read.amps"),
+        label: t("lp.read.amps", { n }),
         value: lamp ? `${ma(lamp.current)} mA` : t("lp.read.none"),
       },
       {
         id: "ohms",
-        label: t("lp.read.ohms"),
+        label: t("lp.read.ohms", { n }),
         value: lit ? `${lamp.resistance.toFixed(0)} Ω` : t("lp.read.none"),
+      },
+      {
+        id: "power",
+        label: t("lp.read.power", { n }),
+        value: lit ? `${(lamp.volts * lamp.current).toFixed(3)} W` : t("lp.read.none"),
+      },
+      {
+        id: "total",
+        label: t("lp.read.total"),
+        value: r.main > 0 ? `${(r.battery / r.main).toFixed(0)} Ω` : t("lp.read.none"),
       },
       {
         id: "heat",
@@ -215,9 +282,7 @@ export const LAMPS_SIM: Simulation<LampsState> = {
             ? "lp.read.kind.open"
             : s.lamps === 1
               ? "lp.read.kind.one"
-              : s.parallel
-                ? "lp.read.kind.parallel"
-                : "lp.read.kind.series",
+              : (`lp.read.kind.${s.join}` as MessageKey),
         ),
         status: true,
       },
@@ -279,8 +344,8 @@ export const LAMPS_SIM: Simulation<LampsState> = {
       yMax: 200,
       line: batteryCurve,
       point: (s) => [s.lamps, readingsOf(s).main * 1e3],
-      curve: (s) => `${s.cells} ${s.parallel}`,
-      caption: (s) => t(s.parallel ? "lp.battery.up" : "lp.battery.down"),
+      curve: (s) => `${s.cells} ${s.join} ${s.inside}`,
+      caption: (s) => t(s.join === "parallel" ? "lp.battery.up" : "lp.battery.down"),
       label: (s) => t("lp.battery.label", { n: s.lamps, i: ma(readingsOf(s).main) }),
     },
   ],
@@ -290,7 +355,7 @@ export const LAMPS_SIM: Simulation<LampsState> = {
       id: "row",
       text: t("lp.try.row"),
       found: (s, before) =>
-        !s.parallel && s.lamps > 1 && whole(s) && alone(s, before) !== undefined,
+        s.join === "series" && s.lamps > 1 && whole(s) && alone(s, before) !== undefined,
       why: (s) =>
         t("lp.try.row.why", {
           n: s.lamps,
@@ -301,13 +366,13 @@ export const LAMPS_SIM: Simulation<LampsState> = {
     {
       id: "loop",
       text: t("lp.try.loop"),
-      found: (s) => !s.parallel && s.lamps > 1 && s.out.length > 0,
+      found: (s) => s.join === "series" && s.lamps > 1 && s.out.length > 0,
       why: () => t("lp.try.loop.why"),
     },
     {
       id: "side",
       text: t("lp.try.side"),
-      found: (s) => s.parallel && s.lamps > 1 && whole(s) && lightOf(s) > 0.75,
+      found: (s) => s.join === "parallel" && s.lamps > 1 && whole(s) && lightOf(s) > 0.75,
       why: (s) =>
         t("lp.try.side.why", {
           v: readingsOf(s).each[0]!.volts.toFixed(1),
@@ -317,7 +382,7 @@ export const LAMPS_SIM: Simulation<LampsState> = {
     {
       id: "branch",
       text: t("lp.try.branch"),
-      found: (s) => s.parallel && s.lamps > 1 && s.out.length > 0 && lightOf(s) > 0,
+      found: (s) => s.join === "parallel" && s.lamps > 1 && s.out.length > 0 && lightOf(s) > 0,
       why: () => t("lp.try.branch.why"),
     },
     {
@@ -328,6 +393,31 @@ export const LAMPS_SIM: Simulation<LampsState> = {
         t("lp.try.half.why", {
           from: ma(readingsOf(twice(s, before) ?? s).each[0]!.current),
           to: ma(readingsOf(s).each[0]!.current),
+        }),
+    },
+    {
+      id: "mixed",
+      text: t("lp.try.mixed"),
+      found: (s) => s.join === "then" && whole(s),
+      why: (s) => {
+        const { each, light } = readingsOf(s);
+        return t("lp.try.mixed.why", {
+          one: ma(each[0]!.current),
+          two: ma(each[1]!.current),
+          light: percent(light[0]!),
+          dim: percent(light[1]!),
+        });
+      },
+    },
+    {
+      id: "worn",
+      text: t("lp.try.worn"),
+      found: (s) =>
+        s.join === "parallel" && s.lamps === 3 && s.out.length === 0 && !s.open && s.inside >= 3,
+      why: (s) =>
+        t("lp.try.worn.why", {
+          v: readingsOf(s).battery.toFixed(1),
+          alone: readingsOf({ ...s, lamps: 1 }).battery.toFixed(1),
         }),
     },
   ],
@@ -341,34 +431,47 @@ export const LAMPS_SIM: Simulation<LampsState> = {
   encode: (s) => ({
     cells: String(s.cells),
     lamps: String(s.lamps),
-    join: s.parallel ? "parallel" : "series",
+    join: s.join,
     out: s.out.map((i) => i + 1).join("") || "0",
+    sw: s.open ? "open" : "closed",
+    r: s.inside.toFixed(2),
+    vm: s.probe,
   }),
   decode: (query, initial) => {
     const p = new URLSearchParams(query);
-    const num = (key: string, spec: typeof LAMPS | typeof CELLS, or: number) => {
+    const num = (key: string, spec: NumberSpec, or: number) => {
       const raw = p.get(key);
       const v = raw === null ? Number.NaN : Number(raw);
       return Number.isFinite(v) ? snap(v, spec) : or;
     };
-    const join = p.get("join");
+    const join = JOINS.find((j) => j === p.get("join")) ?? initial.join;
     const out = p.get("out") ?? "";
-    return withLamps(
+    // The lamps first, so that a mixed way of joining can bring its third.
+    return joined(
       {
         cells: num("cells", CELLS, initial.cells),
-        lamps: initial.lamps,
-        parallel: join === "parallel" || (join !== "series" && initial.parallel),
+        lamps: num("lamps", LAMPS, initial.lamps),
+        join: initial.join,
         out: Array.from({ length: LAMPS.max }, (_, i) => i).filter(
-          (i) => /^[1-9]{1,3}$/.test(out) && out.includes(String(i + 1)),
+          (i) =>
+            i < (join === "then" || join === "beside" ? 3 : num("lamps", LAMPS, initial.lamps)) &&
+            /^[1-9]{1,3}$/.test(out) &&
+            out.includes(String(i + 1)),
         ),
+        open: p.get("sw") === "open",
+        inside: num("r", INSIDE, initial.inside),
+        probe: p.get("vm") === "battery" ? "battery" : "lamp",
       },
-      num("lamps", LAMPS, initial.lamps),
+      join,
     );
   },
   same: (a, b) =>
     a.cells === b.cells &&
     a.lamps === b.lamps &&
-    a.parallel === b.parallel &&
+    a.join === b.join &&
+    a.open === b.open &&
+    a.inside === b.inside &&
+    a.probe === b.probe &&
     a.out.join() === b.out.join(),
   figure: (ctx) => <Figure ctx={ctx} />,
   inside: (ctx) => {
@@ -378,6 +481,7 @@ export const LAMPS_SIM: Simulation<LampsState> = {
         setup={ctx.state}
         glow={glowOf(ctx.state)}
         battery={r.battery}
+        emf={ctx.state.cells * CELL.emf}
         each={r.each}
         most={LAMP.volts}
         full={LAMP.amps}

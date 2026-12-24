@@ -1,5 +1,5 @@
 /**
- * A filament lamp, and lamps joined in series or in parallel to a battery.
+ * A filament lamp, and lamps joined to a battery in series, in parallel, or in both at once.
  *
  * The filament is a tungsten wire in a vacuum. Its resistance rises with its temperature as T^1.2,
  * which fits the published resistivity of tungsten within 5% from 300 K to 2600 K (the table and its
@@ -80,6 +80,22 @@ export function visibleLight(temperature: number, rated: number): number {
   return sum(temperature) / sum(rated);
 }
 
+/**
+ * How the lamps are joined, from the battery's plus: all in one loop; each on a path of its own; the
+ * first, `then` the second and third side by side; or the first and second in a row, `beside` the
+ * third. The last two are of three lamps.
+ */
+export type LampJoin = "series" | "parallel" | "then" | "beside";
+
+/** Each lamp's two ends in a circuit of `n`, the one nearer the plus first. */
+function endsIn(join: LampJoin, n: number, i: number): readonly [string, string] {
+  if (join === "parallel") return ["in", "minus"];
+  if (join === "then") return i === 0 ? ["in", "n1"] : ["n1", "minus"];
+  if (join === "beside" && i === 2) return ["in", "minus"];
+  const last = join === "beside" ? 1 : n - 1;
+  return [i === 0 ? "in" : `n${i}`, i === last ? "minus" : `n${i + 1}`];
+}
+
 export interface LampCircuit {
   readonly lamp: Lamp;
   readonly cells: number;
@@ -87,7 +103,9 @@ export interface LampCircuit {
   readonly emf: number;
   readonly internalResistance: number;
   readonly lamps: number;
-  readonly parallel: boolean;
+  readonly join: LampJoin;
+  /** The switch next to the battery is open, so nothing flows. */
+  readonly open?: boolean;
   /** Which lamps are out of their holders, or broken: no current passes them. */
   readonly out?: readonly number[];
 }
@@ -105,11 +123,12 @@ export interface LampReadings {
 export function lampReadings(c: LampCircuit): LampReadings {
   if (!Number.isInteger(c.lamps) || c.lamps < 1)
     throw new RangeError(`a circuit has a whole number of lamps from 1, got ${c.lamps}`);
+  if ((c.join === "then" || c.join === "beside") && c.lamps !== 3)
+    throw new RangeError(`that way of joining is of three lamps, got ${c.lamps}`);
   const gone = (i: number) => c.out?.includes(i) ?? false;
-  const ends = (i: number) =>
-    c.parallel
-      ? (["plus", "minus"] as const)
-      : ([i === 0 ? "plus" : `n${i}`, i === c.lamps - 1 ? "minus" : `n${i + 1}`] as const);
+  // Closed, the switch is part of the wire; open, it is a gap as an empty holder is.
+  const node = (name: string) => (name === "in" && !c.open ? "plus" : name);
+  const ends = (i: number) => endsIn(c.join, c.lamps, i).map(node) as [string, string];
   const ohms = Array.from({ length: c.lamps }, () => c.lamp.volts / c.lamp.amps);
   // Voltmeters are taken as perfect; a very large one across each holder ties loose ends down, so
   // the gap a lamp leaves in a series circuit shows the whole of the battery's volts.
@@ -123,6 +142,9 @@ export function lampReadings(c: LampCircuit): LampReadings {
         emf: c.cells * c.emf,
         internalResistance: c.cells * c.internalResistance,
       },
+      ...(c.open
+        ? [{ kind: "resistor", id: "switch", a: "plus", b: "in", ohms: 1e12 } as const]
+        : []),
       ...ohms.map((r, i): Element => {
         const [a, b] = ends(i);
         return { kind: "resistor", id: `lamp${i}`, a, b, ohms: gone(i) ? 1e12 : r };
@@ -151,10 +173,10 @@ export function lampReadings(c: LampCircuit): LampReadings {
     const v = Math.abs(volts) < 1e-6 ? 0 : volts;
     return { volts: v, ...lampAt(c.lamp, v) };
   });
-  const main = c.parallel
-    ? each.reduce((sum, e) => sum + e.current, 0)
-    : each.some((e) => e.current === 0)
-      ? 0
-      : each[0]!.current;
+  // The battery gives what every lamp joined to its plus takes.
+  const main = each.reduce(
+    (sum, e, i) => (endsIn(c.join, c.lamps, i)[0] === "in" ? sum + e.current : sum),
+    0,
+  );
   return { main, battery: s.pd("plus", "minus"), each };
 }
