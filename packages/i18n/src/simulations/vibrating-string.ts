@@ -7,7 +7,7 @@ export const words = {
     "A steel wire over two bridges on a hollow box. Drag the movable bridge to change the length between them, or click the box to strike the fork and press it on the lid. The arrow keys move the bridge 1 mm at a time.",
   "sim.tour.vibrating-string.change.title": "Load, length, wire and fork",
   "sim.tour.vibrating-string.change.text":
-    "More load stretches the wire harder and raises its note; so does a shorter length or a thinner wire. Strike the fork, or pluck the wire, to hear it.",
+    "More load stretches the wire harder and raises its note; so does a shorter length or a thinner wire. Strike the fork, or pluck the wire, to hear it. Or let a vibrator shake the box at any note you choose.",
   "sim.tour.vibrating-string.see.title": "See the standing wave",
   "sim.tour.vibrating-string.see.text":
     "Show the standing wave, enlarged, with its nodes (N) and antinodes (A). Two waves, under the stage, shows the two running each way that make it.",
@@ -120,6 +120,111 @@ export const words = {
   "vs.said.struck":
     "The {f} Hz fork is struck and pressed on the box, with l = {l} cm. Watch the rider.",
   "vs.said.plucked": "Wire plucked: f₁ = {f} Hz.",
+  "vs.shaker": "What shakes the box",
+  "vs.shaker.fork": "Tuning fork",
+  "vs.shaker.vibrator": "Vibrator",
+  "vs.pluckAt": "Where you pluck, along the wire",
+  "vs.pluckAt.note": "{cm} cm from the fixed bridge; 50% is the middle",
+  "vs.unit.percent": "percent",
+  "vs.case": "How many loops",
+  "vs.case.1": "One loop",
+  "vs.case.2": "Two loops",
+  "vs.case.3": "Three loops",
+  "vs.case.4": "Four loops",
+  "vs.case.5": "Five loops",
+  "vs.case.note":
+    "Three loops do not fit on the box at this load, so masses come off until they do.",
+  "vs.formula.tension":
+    "The pull in the wire: the load, times gravity, less half a percent lost to friction at the pulley.",
+  "vs.formula.speed":
+    "How fast a wave runs along it. A tighter wire is faster; a heavier one, with more mass in each metre, is slower.",
+  "vs.formula.note":
+    "The note that fits n loops between the bridges. n = 1 is the lowest, and the one you hear most.",
+  "vs.row.fork": "The fork's note",
+  "vs.row.vibrator": "The vibrator's note",
+  "vs.row.lowest": "The wire in one loop",
+  "vs.row.harmonic": "The wire in {n} loops",
+  "vs.row.rings": "rings now",
+  "vs.row.loop": "Length of one loop",
+  "vs.happens.still": "The vibrator is off",
+  "vs.happens.still.why":
+    "Nothing shakes the box, so the wire is still. These are the notes it would answer.",
+  "vs.happens.off": "Not in step",
+  "vs.happens.off.why":
+    "Each shake arrives at the wrong moment, so one undoes the last and the wire hardly moves.",
+  "vs.happens.one": "One loop",
+  "vs.happens.one.why":
+    "Each shake arrives just as the wire is ready for it, so the swing builds up. The whole wire moves together, most in the middle.",
+  "vs.happens.even": "{n} loops",
+  "vs.happens.even.why":
+    "Neighbouring loops swing opposite ways, with a still point, a node, between them. One node is in the middle, so the paper rider sits still there.",
+  "vs.happens.odd": "{n} loops",
+  "vs.happens.odd.why":
+    "Neighbouring loops swing opposite ways, with a still point, a node, between them. The middle of the wire is in the middle of a loop, so the rider is thrown.",
+  "vs.mixture.name": "In a pluck",
+  "vs.mixture.title": "What a pluck there is made of",
+  "vs.mixture.x": "Harmonic, n",
+  "vs.mixture.y": "Swing beside the first",
+  "vs.mixture.caption": "One line for each harmonic: all of them sound at once",
+  "vs.mixture.label":
+    "The harmonics in a wire plucked {at}% along. The first five swing {shares} as far as the first",
+  "vs.puzzle.load": "Find an unmarked load from its note",
+  "vs.puzzle.load.ask":
+    "The masses are hidden in a can. Use the wire's note to work out how heavy the load is, in kilograms.",
+  "vs.puzzle.load.hint.rider":
+    "Strike the fork and move the bridge until the rider jumps. Now the wire's note is the fork's. Or pluck the wire, and its note is said.",
+  "vs.puzzle.load.hint.speed":
+    "The wave's speed is v = 2 × l × f, with l in metres. Then the tension is T = μ × v². The wire's μ is under Wire: divide it by 1000 to have kg/m.",
+  "vs.puzzle.load.hint.all": "M = T ÷ 9.81, with T = μ × (2 × l × f)².",
+  "vs.puzzle.load.why":
+    "At {l} cm the wire sounds {f} Hz, so v = 2lf = {v} m/s. Then T = μv² = {T} N, with μ = {mu} g/m, and M = T ÷ {g} is {m} kg.",
+  "vs.puzzle.end": "Pluck near the end: what changes?",
+  "vs.puzzle.end.ask":
+    "You pluck the wire in the middle, then close to a bridge. How does the sound change?",
+  "vs.puzzle.end.higher": "Its note goes up",
+  "vs.puzzle.end.brighter": "The same note, but brighter",
+  "vs.puzzle.end.same": "Nothing changes",
+  "vs.puzzle.end.why":
+    "The note is set by the length, the tension and the wire, so it stays. But a pluck near the end has far more of the higher harmonics in it, which sound sharp and bright. Pluck it now, and look at In a pluck.",
+  "vs.vb.on": "with a vibrator",
+  "vs.vb.question": "Which notes will a string answer?",
+  "vs.vb.lead":
+    "Shake a wire at any note and it hardly moves, except at a few. At those the waves going each way fit exactly, and it swings in loops.",
+  "vs.vb.hertz": "Note of the vibrator, f",
+  "vs.vb.switch": "Vibrator on or off",
+  "vs.vb.watch": "loops",
+  "vs.vb.watch.one": "loop",
+  "vs.vb.watch.none": "no loops: the wire hardly moves",
+  "vs.vb.part.fork": "Vibrator and its signal generator",
+  "vs.vb.read.match": "The vibrator and the wire",
+  "vs.vb.said.on": "The vibrator is on, at {f} Hz.",
+  "vs.vb.said.off": "The vibrator is off, and the wire comes to rest.",
+  "vs.vb.said.thrown": "The rider is thrown off: the wire is in step with {f} Hz.",
+  "vs.vb.said.struck": "The vibrator shakes the box at {f} Hz.",
+  "vs.vb.response.name": "How it answers",
+  "vs.vb.response.title": "How far the wire swings at each note",
+  "vs.vb.response.x": "Note of the vibrator, f / Hz",
+  "vs.vb.response.y": "Swing",
+  "vs.vb.response.caption": "Sharp peaks, evenly spaced: one for each number of loops",
+  "vs.vb.response.label":
+    "How far the wire swings against the vibrator's note, with evenly spaced peaks. At {f} Hz it swings {share}% of the most it can",
+  "vs.vb.try.one": "Turn the vibrator's note up until the wire swings in one big loop.",
+  "vs.vb.try.one.why":
+    "At {f} Hz each shake lands just as the wire swings back, so the swing grows. This is its lowest note, the one it sounds when plucked.",
+  "vs.vb.try.three": "Keep turning it up. Go past two loops, and find three.",
+  "vs.vb.try.three.why":
+    "{f} Hz is three times {f1} Hz. Two loops came at twice. A string answers only whole-number multiples of its lowest note: its harmonics.",
+  "vs.vb.try.six": "How far can you go? Find six loops or more.",
+  "vs.vb.try.six.why":
+    "{n} loops at {f} Hz, each {cm} cm long. However many there are, they always fit exactly between the bridges.",
+  "vs.vb.why":
+    "The vibrator sends a wave along the wire at every shake. It reflects at each bridge and meets the ones behind it. At most notes they arrive out of step and cancel. Only when a whole number of loops fits between the bridges does each new wave add to the last, and the wire swings widely. Those notes are f₁, 2f₁, 3f₁ and so on, with f₁ = v/2l. The still points between loops are nodes.",
+  "vs.vb.figure.label":
+    "Sonometer with a vibrator, {l} cm between the bridges. Drag the movable bridge, or use the arrow keys: 1 mm a press, 1 cm with Shift. Space or Enter switches the vibrator.",
+  "vs.vb.figure.hint": "Drag the bridge · click to switch the vibrator",
+  "vs.vb.readout.off": "l {l} cm · vibrator off",
+  "vs.vb.readout.resonance": "{f} Hz · {n} loops",
+  "vs.vb.readout.fork": "l {l} cm · vibrator {f} Hz",
 } as const;
 
 addMessages(words);

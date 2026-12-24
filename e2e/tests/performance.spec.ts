@@ -419,6 +419,32 @@ for (const [tube, query] of [
     expect(fps).toBeGreaterThanOrEqual(30);
   });
 
+test("the vibrating wire, driven in eight loops, is drawn 20 times a second or more on the benchmark phone", async ({
+  page,
+}, info) => {
+  // It is drawn 30 times a second at most, on purpose (its live.tsx): slowed 1000 times, no eye tells.
+  await openSim(page, "vibrating-string", "?by=vibrator&hz=1331.5");
+  await tool(page, "Two waves").click();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: BENCHMARK_CPU });
+  await page.waitForTimeout(3000);
+  const drawn = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        let n = 0;
+        const from = performance.now();
+        const seen = new MutationObserver(() => n++);
+        seen.observe(document.querySelector(".sn-live .sn-wire")!, { attributeFilter: ["d"] });
+        setTimeout(() => {
+          seen.disconnect();
+          resolve((n * 1000) / (performance.now() - from));
+        }, 3000);
+      }),
+  );
+  info.annotations.push({ type: "vibrator", description: `${drawn.toFixed(0)} drawings a second` });
+  expect(drawn).toBeGreaterThanOrEqual(20);
+});
+
 for (const [out, query] of [
   ["Waves meeting", "?y=1.4"],
   ["Two paths", "?s=grating&y=39"],

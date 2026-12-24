@@ -122,6 +122,10 @@
   height: auto;
 }
 /* The moving parts' drawing, exactly over the still one (live.tsx). */
+/* Each drawing on its own, so what moves does not paint the box again. */
+.sn-stage svg.sn-svg {
+  will-change: transform;
+}
 .sn-stage svg.sn-live {
   position: absolute;
   inset: 0;
@@ -165,4 +169,30 @@
   fill: var(--sn-void);
   stroke: var(--anatomy-mid);
   stroke-width: 0.8;
+}
+/* A vibrator and its generator in place of the fork and its pad; a can in place of the masses. */
+.sn-stage:not([data-vibrator]) [data-swap="vibrator"],
+.sn-stage[data-vibrator] .it[data-g="fork"]:not([data-swap] *),
+.sn-stage:not([data-can]) [data-swap="can"],
+.sn-stage[data-can] [data-mass] {
+  display: none;
+}
+.sn-lcd {
+  fill: #0d2a1c;
+  stroke: #3c4a42;
+  stroke-width: 0.6;
+}
+.sn-stage .sn-svg [data-part="hz-label"] text {
+  fill: #7dffb0;
+}
+.sn-gen-lead {
+  fill: none;
+  stroke: #b8322b;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+.sn-plectrum {
+  fill: #ffb84d;
+  stroke: #5b3a06;
+  stroke-width: 0.6;
 }

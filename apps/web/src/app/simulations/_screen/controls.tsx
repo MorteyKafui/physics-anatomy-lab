@@ -124,6 +124,7 @@ const LOWERED: Readonly<Record<string, string>> = {
   ₛ: "s",
   ₒ: "o",
   ₘ: "m",
+  ₙ: "n",
   ₓ: "x",
   // Unicode has no small y, only this gamma.
   ᵧ: "y",
@@ -133,7 +134,7 @@ const LOWERED: Readonly<Record<string, string>> = {
 };
 const lowered = (formula: string): ReactNode[] =>
   formula
-    .split(/([ₛₒₘₓᵧ₁₂₃])/)
+    .split(/([ₛₒₘₙₓᵧ₁₂₃])/)
     .map((part, i) => (LOWERED[part] ? <sub key={i}>{LOWERED[part]}</sub> : part));
 
 /** Named set-ups, one press away. */

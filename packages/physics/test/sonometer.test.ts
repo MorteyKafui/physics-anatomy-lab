@@ -4,6 +4,7 @@ import {
   antinodePositions,
   drivenDisplacement,
   drivenTravellingWaves,
+  drivenWire,
   drivenPhase,
   drivenResponse,
   forkAmplitude,
@@ -12,7 +13,10 @@ import {
   linearDensity,
   modeDisplacement,
   nodePositions,
+  loadFromNote,
   pluckedDisplacement,
+  pluckedWire,
+  pluckMixture,
   resonanceBand,
   resonantLength,
   riderExcitation,
@@ -158,6 +162,35 @@ describe("level 1: the running waves and the plucked wire", () => {
     }
   });
 
+  test("many places at once are the same as one at a time, driven or plucked", () => {
+    const places = [0, 0.01, 0.13, 0.2, 0.31, 0.39];
+    for (const frequency of [100, 256, 1331.5]) {
+      const many = { ...d, frequency, modes: 12 };
+      const wire = must(drivenWire(many, places, 2e-6));
+      for (const t of [0, 0.0007, 0.0031]) {
+        const [all, waves] = [wire.at(t), wire.waves(t)];
+        places.forEach((x, i) => {
+          expect(all[i]!).toBeCloseTo(must(drivenDisplacement(many, x, t, 2e-6)), 15);
+          expect(Math.abs(all[i]!)).toBeLessThanOrEqual(wire.swing[i]! + 1e-18);
+          const [right, left] = must(drivenTravellingWaves(many, x, t, 2e-6));
+          // At the bridges themselves the two still cancel, but neither is nothing.
+          if (x > 0 && x < d.length) {
+            expect(waves.right[i]!).toBeCloseTo(right, 15);
+            expect(waves.left[i]!).toBeCloseTo(left, 15);
+          }
+        });
+      }
+    }
+    const pluck = { length: 0.39, speed: 199.7, q: 170 };
+    const plucked = must(pluckedWire(pluck, places, 0.0002, 0.2));
+    for (const t of [0, 0.0011, 0.0157])
+      plucked(t).forEach((y, i) =>
+        expect(y).toBeCloseTo(must(pluckedDisplacement(pluck, places[i]!, t, 0.0002, 0.2)), 15),
+      );
+    expect(drivenWire({ ...d, q: 0 }, places, 1)).toBeUndefined();
+    expect(pluckedWire({ ...pluck, q: 0.4 }, places, 1)).toBeUndefined();
+  });
+
   test("each running wave moves: the right-hand one a little later is shifted to +x", () => {
     // One mode alone (far from the others' resonances, its own term dominates near resonance).
     const one = { ...d, modes: 1 };
@@ -192,6 +225,29 @@ describe("level 1: the running waves and the plucked wire", () => {
         );
       }
     }
+  });
+
+  test("a pluck is made of the harmonics the independent model finds in it", () => {
+    expect(fixtures.mixtures.length).toBe(6);
+    for (const m of fixtures.mixtures) {
+      const shares = must(pluckMixture(m.at));
+      expect(shares[0]).toBe(1);
+      for (const [i, share] of m.shares.entries())
+        expect(Math.abs(shares[i]! - share), `n = ${i + 1} at ${m.at}`).toBeLessThan(2e-5);
+    }
+    expect(pluckMixture(0)).toBeUndefined();
+    expect(pluckMixture(0.5, 0)).toBeUndefined();
+  });
+
+  test("the load comes back from the note it gives", () => {
+    for (const s of fixtures.setups)
+      expect(
+        rel(
+          must(loadFromNote(s.harmonics[0]!.frequency, s.length, s.mu, s.g, s.pulleyLoss)),
+          s.load,
+        ),
+      ).toBeLessThan(1e-7);
+    expect(loadFromNote(-1, 0.5, 0.0006)).toBeUndefined();
   });
 
   test("plucked in the middle, the shape stays symmetric: only odd harmonics", () => {

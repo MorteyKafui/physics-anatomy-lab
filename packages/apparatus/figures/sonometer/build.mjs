@@ -1,5 +1,7 @@
 // The sonometer: a vibrating string on a hollow sounding box (Simulations, ADR 0049).
 // node build.mjs [--light] [--audit] writes sonometer.html or sonometer-light.html beside this file.
+// node build.mjs --vibrator does the same with a vibrator and its signal generator in place of the fork and
+// its pad, and an unmarked can over the slotted masses; with --module it writes art-vibrator.ts.
 // Every number the figure shows comes from packages/physics/src/sonometer.ts, which the page inlines.
 import { readFileSync, writeFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
@@ -16,6 +18,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const MODEL_FILE = join(HERE, "..", "..", "..", "physics", "src", "sonometer.ts");
 const M = await import(pathToFileURL(MODEL_FILE).href);
 const THEME = process.argv.includes("--light") ? "light" : "dark";
+const VIBRATOR = process.argv.includes("--vibrator");
 
 // ---------- the set-up (inputs to the model) ----------
 const WIRE = M.sonometerWireById("steel-30");
@@ -755,7 +758,42 @@ wirePiece("wire.drop", [
     ...Array.from({ length: TENTH_KG }, (_, i) => ({ id: `t${i + 1}`, h: TENTH_H, tone: "mid" })),
   ];
   let z = stackFloor;
-  for (const mass of stack) {
+  if (VIBRATOR) {
+    // A can with a lid, as tall as the fullest stack, so it says nothing about what is in it. Like a
+    // slotted mass, it is a ring round the stem, which comes up through a hole in the lid.
+    const r = MASS_R + 0.6;
+    const tall = fullTop - stackFloor;
+    const round = (name, radius, from, h, style, bevel, extra) =>
+      put(
+        name,
+        [DROP_X, 0, from + h / 2],
+        S(k.cylinder(DROP_X, 0, radius, from, h, P, 64, bevel), { ...style, crease: "lo" }) + extra,
+        [A.ring(UP([DROP_X, 0, 0]), from, from + h, STEM.r + 0.3, radius, meta(name))],
+        { g },
+      );
+    round(
+      "hanger.can",
+      r,
+      stackFloor,
+      tall - 3,
+      { tone: "mid" },
+      0.5,
+      [6, tall - 12]
+        .map((up) => Ln(k.sideArc(DROP_X, 0, r, stackFloor + up, P, 48), { tone: "faint" }))
+        .join(""),
+    );
+    round(
+      "hanger.lid",
+      r + 0.7,
+      stackFloor + tall - 3,
+      3,
+      { tone: "hi" },
+      0.6,
+      Ln(k.ring(DROP_X, 0, r - 3, fullTop, P, 64), { tone: "lo" }) +
+        `<path class="sn-void" d="${k.ring(DROP_X, 0, STEM.r + 0.5, fullTop, P, 20)}"/>`,
+    );
+  }
+  for (const mass of VIBRATOR ? [] : stack) {
     const top = z + mass.h;
     const ring =
       mass.h === MASS_H ? Ln(k.ring(DROP_X, 0, MASS_R - 2.2, top, P, 64), { tone: "faint" }) : "";
@@ -778,9 +816,121 @@ wirePiece("wire.drop", [
   }
 }
 
+// ---------- a vibrator bolted to the lid, and its signal generator on the bench ----------
+const SHAKER = { x: 6, y: -20, z: LID };
+const GEN = { x: -150, y: -24, w: 48, d: 38, r: 2 };
+const GEN_H = 22;
+if (VIBRATOR) {
+  const g = "fork";
+  const { x, y } = SHAKER;
+  slab(
+    "vibrator.plate",
+    { x: x - 14, y: y - 10, w: 28, d: 20, r: 1 },
+    LID,
+    2,
+    { tone: "mid" },
+    {
+      g,
+      bevel: 0.4,
+      extra: Dots(
+        [-1, 1].flatMap((i) => [-1, 1].map((j) => at([x + i * 12, y + j * 8, LID + 2]))),
+        { size: 0.45, tone: "lo" },
+      ),
+    },
+  );
+  cyl(
+    "vibrator.body",
+    x,
+    y,
+    8.6,
+    LID + 2,
+    15,
+    { tone: "mid" },
+    {
+      g,
+      steps: 44,
+      bevel: 0.5,
+      extra:
+        [4, 6, 8, 10, 12]
+          .map((up) => Ln(k.sideArc(x, y, 8.6, LID + 2 + up, P, 40), { tone: "faint" }))
+          .join("") + Ln(k.ring(x, y, 6.4, LID + 17, P, 40), { tone: "lo" }),
+    },
+  );
+  cyl("vibrator.spindle", x, y, 1.1, LID + 17, 6, { tone: "hi" }, { g, steps: 16 });
+  // The weight it throws up and down, which is what shakes the box; the live layer moves it.
+  cyl(
+    "vibrator.weight",
+    x,
+    y,
+    4.2,
+    LID + 23,
+    6,
+    { tone: "hi" },
+    { g, steps: 32, bevel: 0.5, extra: Ln(k.ring(x, y, 1.6, LID + 29, P, 24), { tone: "lo" }) },
+  );
+  for (const [i, dy] of [-5, 5].entries()) {
+    cyl(
+      `vibrator.terminal.${i}`,
+      x - 11.4,
+      y + dy,
+      1.5,
+      LID + 2,
+      4,
+      { tone: "hi" },
+      { g, steps: 16, bevel: 0.3 },
+    );
+  }
+  const front = GEN.y + GEN.d;
+  const onFace = (pts) =>
+    path3(
+      pts.map(([px, pz]) => [px, front, pz]),
+      true,
+    );
+  const window = [
+    [GEN.x + 5, 8],
+    [GEN.x + 31, 8],
+    [GEN.x + 31, 17],
+    [GEN.x + 5, 17],
+  ];
+  const digits = k.faceTextSvg(k.sideMatrix([GEN.x + 29.4, front], 10.2, P, "left"), "100.0 Hz", {
+    size: 5.4,
+    tone: "hi",
+    anchor: "end",
+  });
+  slab(
+    "generator.case",
+    GEN,
+    0,
+    GEN_H,
+    { tone: "mid" },
+    {
+      g,
+      steps: 5,
+      bevel: 0.8,
+      extra:
+        `<path class="sn-lcd" d="${onFace(window)}"/>` +
+        `<g data-part="hz-label">${digits}</g>` +
+        [0, 1, 2, 3]
+          .map((i) =>
+            Ln(
+              k.lineOnTop(
+                [GEN.x + 12 + i * 5, GEN.y + 8],
+                [GEN.x + 12 + i * 5, GEN.y + 24],
+                GEN_H,
+                P,
+              ),
+              { tone: "lo", free: "both" },
+            ),
+          )
+          .join(""),
+    },
+  );
+  disc("generator.knob", ALONG_Y([GEN.x + 39.5, front, 12.5]), 0, 3, 4.6, { tone: "hi" }, { g });
+}
+
 // ---------- the tuning fork, standing on its stem on the lid, and the rubber pad ----------
 const TINES = [];
-{
+if (!VIBRATOR) {
   const g = "fork";
   const [fx, fy] = FORK_AT;
   put(
@@ -869,6 +1019,9 @@ const materialOf = (name, g) => {
   if (g === "box") return "box-wood";
   if (g === "scale") return "rule";
   if (g === "fixed") return "brass";
+  if (name === "vibrator.weight") return "brass";
+  if (name.startsWith("vibrator.body") || name.startsWith("generator")) return "black-plastic";
+  if (name === "hanger.can" || name === "hanger.lid") return "aluminium";
   if (g === "fork") return "steel";
   if (g === "hanger") return "black-iron";
   if (name.startsWith("pulley.wheel")) return "brass";
@@ -1007,7 +1160,27 @@ const DATA = {
 
 // --module writes the drawing and its data as a TypeScript module for the React live layer
 // (packages/apparatus/src/sonometer), so the app draws the same figure the audit passed.
-if (process.argv.includes("--module")) {
+if (process.argv.includes("--module") && VIBRATOR) {
+  const OUT = join(HERE, "..", "..", "src", "sonometer", "art-vibrator.ts");
+  const drawn = (start) =>
+    compactSvg(groups.filter((_, i) => R.items[i].name.startsWith(start)).join(""));
+  const places = {
+    /** From the generator's back to the vibrator's terminals, and the weight's middle. */
+    from: [GEN.x + GEN.w - 8, GEN.y + 4, GEN_H],
+    to: [-1, 1].map((i) => [SHAKER.x - 11.4, SHAKER.y + 5 * i, LID + 6]),
+    weight: [SHAKER.x, SHAKER.y, LID + 29],
+  };
+  const ts = `// Generated by packages/apparatus/figures/sonometer/build.mjs --module --vibrator. Do not edit by hand.
+// What stands in place of the fork and its pad when a vibrator drives the wire, and the can that hides
+// a load. Each is put where the drawing in art.ts has what it takes the place of.
+export const VIBRATOR_SVG = ${JSON.stringify(drawn("vibrator"))};
+export const GENERATOR_SVG = ${JSON.stringify(drawn("generator"))};
+export const CAN_SVG = ${JSON.stringify(drawn("hanger.can") + drawn("hanger.lid"))};
+export const VIBRATOR_LAYOUT = ${JSON.stringify(places, null, 2)} as const;
+`;
+  writeFileSync(OUT, ts);
+  console.log("wrote", OUT, `${(ts.length / 1024).toFixed(0)} KB`);
+} else if (process.argv.includes("--module")) {
   const OUT = join(HERE, "..", "..", "src", "sonometer", "art.ts");
   const round = (v) => (typeof v === "number" ? Math.round(v * 1e6) / 1e6 : v);
   const data = JSON.parse(JSON.stringify(DATA, (key, v) => round(v)));
@@ -1046,9 +1219,15 @@ console.log(
   `${R.solids.length} solids`,
 );
 
-// The stem runs through the slotted masses; it is drawn after them and clipped at the top of the
+// The stem runs through the slotted masses, or the can and its lid; it is drawn after them and clipped at the top of the
 // stack (sn-stem-cut), so the part inside the rings never shows. Checked at 8x in the proof shots.
-A.auditOrExit(R, P, { allow: [["hanger.stem", "hanger.mass.*"]] });
+A.auditOrExit(R, P, {
+  allow: [
+    ["hanger.stem", "hanger.mass.*"],
+    ["hanger.stem", "hanger.can"],
+    ["hanger.stem", "hanger.lid"],
+  ],
+});
 void round3;
 void ALONG_X;
 void UP;

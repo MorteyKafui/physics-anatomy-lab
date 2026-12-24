@@ -85,6 +85,13 @@
   width: 30px;
   height: 30px;
 }
+/* Each part of the screen is painted on its own: a figure that moves thirty times a second does not
+   make the browser go through the panel, the graph and the header again each time. */
+.sim-top,
+.sim-graph,
+.sim-side {
+  isolation: isolate;
+}
 .sim-top {
   grid-area: top;
   display: flex;
