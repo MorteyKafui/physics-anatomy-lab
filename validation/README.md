@@ -25,6 +25,10 @@ validation", levels 1 and 2).
   amplitude, and finds the paper rider's resonance band by root-finding with `brentq`.
   `sonometer.json` is its fixture; `packages/physics` must match fₙ to 10⁻⁸ and the rest to 10⁻¹⁰
   or better.
+- `pa_validation/ripple.py` integrates a column of water from the floor up for the length and speed of
+  its waves, and solves one gap and one flat wall exactly with SciPy's Mathieu functions, and pairs of
+  gaps and arcs with short panels taken to the limit. `ripple.json` is its fixture; `tankWaves` in
+  `packages/physics` must match every height to 4 parts in 10⁴ of the bar's own.
 - `pa_validation/fit.py` fits straight lines with SciPy's `linregress` and NumPy's least squares.
 - `pa_validation/outliers.py` computes deleted residuals from the hat matrix and the Bonferroni
   critical value from `scipy.stats.t`.

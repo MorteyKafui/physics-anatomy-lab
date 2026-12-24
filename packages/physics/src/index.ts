@@ -140,3 +140,22 @@ export {
   pitchesLeftBehind,
 } from "./doppler";
 export type { Boom, Heard, Listener, Siren } from "./doppler";
+export {
+  bendAtEdge,
+  DIPPER_AT,
+  longWaveSpeed,
+  speedWithoutSkin,
+  tankWaves,
+  wallAt,
+  waterWave,
+} from "./ripple";
+export type {
+  Bending,
+  Obstacle,
+  Picture,
+  Rows,
+  Tank,
+  WaterWave,
+  WaveAt,
+  WaveMaker,
+} from "./ripple";
