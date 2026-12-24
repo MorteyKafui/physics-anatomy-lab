@@ -16,20 +16,23 @@ export interface Projection {
 const RADIANS = Math.PI / 180;
 const UNIT = Math.sqrt(1.6);
 
-export function iso([x, y, z]: Point3, p: Projection): Flat {
-  const a = p.azimuth * RADIANS;
-  const e = p.elevation * RADIANS;
-  const k = p.scale * UNIT;
-  return [
-    p.origin[0] + (x * Math.sin(a) - y * Math.cos(a)) * k,
-    p.origin[1] + ((x * Math.cos(a) + y * Math.sin(a)) * Math.sin(e) - z * Math.cos(e)) * k,
-  ];
+/** A camera's sines and cosines, worked out once: a moving figure asks for hundreds of points a frame. */
+const cameras = new WeakMap<Projection, readonly [number, number, number, number, number]>();
+function cameraOf(p: Projection) {
+  const had = cameras.get(p);
+  if (had) return had;
+  const [a, e] = [p.azimuth * RADIANS, p.elevation * RADIANS];
+  const made = [Math.sin(a), Math.cos(a), Math.sin(e), Math.cos(e), p.scale * UNIT] as const;
+  cameras.set(p, made);
+  return made;
 }
 
-const tenth = (value: number) => {
-  const text = (Math.round(value * 10) / 10).toFixed(1).replace(/\.0$/, "");
-  return text === "-0" ? "0" : text;
-};
+export function iso([x, y, z]: Point3, p: Projection): Flat {
+  const [sa, ca, se, ce, k] = cameraOf(p);
+  return [p.origin[0] + (x * sa - y * ca) * k, p.origin[1] + ((x * ca + y * sa) * se - z * ce) * k];
+}
+
+const tenth = (value: number) => Math.round(value * 10) / 10;
 
 export function pathOf(points: Flat[], closed = false) {
   if (!points.length) return "";

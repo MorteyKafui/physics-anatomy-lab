@@ -13,17 +13,19 @@
 import {
   antinodePositions,
   drivenDisplacement,
-  drivenTravellingWaves,
+  drivenWire,
   forkAmplitude,
   harmonicFrequency,
   nodePositions,
   pluckedDisplacement,
+  pluckedWire,
   pluckMixture,
   riderExcitation,
   riderThrown,
   tensionFromLoad,
   waveSpeed,
   type DrivenSonometer,
+  type DrivenWire,
 } from "@pa/physics";
 import { useEffect, useRef, type CSSProperties } from "react";
 
@@ -242,7 +244,13 @@ export function SonometerFigure(props: SonometerFigureProps) {
         .join(""),
     );
     swaps[0]!.appendChild(leads);
+    // The weight moves at every frame, so it goes with the other moving parts.
     const weight = swaps[0]!.querySelector<SVGGElement>('[data-name="vibrator.weight"]');
+    const shaker = document.createElementNS(ns, "g");
+    shaker.setAttribute("data-swap", "vibrator");
+    if (weight) shaker.appendChild(weight);
+    topRig.insertBefore(shaker, topRig.firstChild);
+    swaps.push(shaker);
     const lead = q<SVGPathElement>('[data-part="lead"]');
     const riderG = q<SVGGElement>('[data-part="rider"]');
     const movers = [...top.querySelectorAll<SVGGElement>("[data-mover]")];
@@ -253,7 +261,51 @@ export function SonometerFigure(props: SonometerFigureProps) {
     top.appendChild(overlay);
     const S = live.current;
     // What each live part last drew, so an unchanged frame touches nothing.
-    const drawn = { span: "", overlay: "", rider: "" };
+    const drawn: {
+      overlay: string;
+      rider: string;
+      seat: number | undefined;
+      steady: string;
+      marks: string;
+    } = {
+      steady: "",
+      marks: "",
+      overlay: "",
+      rider: "",
+      seat: undefined,
+    };
+    const last = new WeakMap<Element, Record<string, string>>();
+    const write = (el: Element, name: string, value: string) => {
+      const had = last.get(el) ?? {};
+      if (had[name] === value) return;
+      last.set(el, { ...had, [name]: value });
+      el.setAttribute(name, value);
+    };
+    // The wire's own lines, in the order they are painted. They are kept, and a frame changes only
+    // their shapes: put in again as new ones thirty times a second, they took most of a slow phone's
+    // time.
+    if (span)
+      span.innerHTML =
+        `<g data-of="back"></g><path data-of="blur" class="sn-blur"/>` +
+        `<path data-of="env" class="iso-line sn-env" data-tone="lo"/>` +
+        `<path data-of="right" class="iso-line sn-run" data-tone="mid" data-dashed=""/>` +
+        `<path data-of="left" class="iso-line sn-run" data-tone="mid" data-dotted=""/>` +
+        `<path data-of="wire" class="iso-line sn-wire"/><g data-of="front"></g>`;
+    const of = Object.fromEntries(
+      [...(span?.children ?? [])].map((el) => [(el as SVGElement).dataset.of, el]),
+    ) as Record<"back" | "blur" | "env" | "right" | "left" | "wire" | "front", SVGElement>;
+    const shape = (name: keyof typeof of) => (d: string) => {
+      write(of[name], "d", d);
+      write(of[name], "display", d ? "inline" : "none");
+    };
+    const line = {
+      of,
+      blur: shape("blur"),
+      env: shape("env"),
+      right: shape("right"),
+      left: shape("left"),
+      wire: shape("wire"),
+    };
 
     const setup = () => {
       const p = latest.current;
@@ -275,6 +327,14 @@ export function SonometerFigure(props: SonometerFigureProps) {
     });
     const at = () => latest.current.pluckAt ?? 0.5;
 
+    // The wire's places and what moves them, worked out again only when the set-up changes: a frame
+    // then costs one cosine and one sine, however many harmonics there are.
+    let wireKey = "";
+    let drivenNow: DrivenWire | undefined;
+    let pluckKey = "";
+    let pluckedNow: ((t: number) => number[]) | undefined;
+    const placesOf = (l: number) => Array.from({ length: N + 1 }, (_, i) => (l * i) / N);
+
     const render = () => {
       const p = latest.current;
       const speed = setup();
@@ -289,7 +349,6 @@ export function SonometerFigure(props: SonometerFigureProps) {
         pluckT >= 0 &&
         pluckT < 40 * (SONOMETER_SETUP.q / (Math.PI * (harmonicFrequency(1, l, speed) ?? 1)));
       const pk = { length: l, speed, q: SONOMETER_SETUP.q, modes: PLUCKED };
-      const quarter = 1 / (4 * note());
       const pull = at();
       const y = (xm: number, t: number) =>
         (drivenDisplacement(d, xm, t, SONOMETER_SETUP.drive) ?? 0) * S.shown +
@@ -304,38 +363,43 @@ export function SonometerFigure(props: SonometerFigureProps) {
       const right: Point3[] = [];
       const left: Point3[] = [];
       let peak = 0;
+      const key = `${l} ${speed} ${d.frequency} ${d.modes}`;
+      if (key !== wireKey) {
+        wireKey = key;
+        drivenNow = drivenWire(d, placesOf(l), SONOMETER_SETUP.drive);
+      }
+      if (plucking && `${l} ${speed} ${pull}` !== pluckKey) {
+        pluckKey = `${l} ${speed} ${pull}`;
+        pluckedNow = pluckedWire(pk, placesOf(l), SONOMETER_SETUP.pluck, pull);
+      }
+      const shaken = drivenNow?.at(S.clock) ?? [];
+      const rung = plucking ? (pluckedNow?.(Math.max(0, pluckT)) ?? []) : [];
+      const running = p.layers.travelling ? drivenNow?.waves(S.clock) : undefined;
+      // The pluck's own envelope: its modes' amplitudes added, an upper bound.
+      const most =
+        (2 * SONOMETER_SETUP.pluck * Math.sin(Math.PI * pull)) /
+        (Math.PI * Math.PI * pull * (1 - pull));
+      const fading = shares.map(
+        (share, i) =>
+          most *
+          share *
+          Math.exp((-Math.PI * (((i + 1) * speed) / (2 * l)) * pluckT) / SONOMETER_SETUP.q),
+      );
       for (let i = 0; i <= N; i++) {
         const x = L.fixedX + ((bx - L.fixedX) * i) / N;
-        const xm = (x - L.fixedX) / L.perM;
-        const y0 = y(xm, S.clock);
-        // The envelope: the driven part's amplitude (two samples a quarter period apart), plus the
-        // pluck's (its modes' amplitudes added, an upper bound).
-        const yd0 = (drivenDisplacement(d, xm, S.clock, SONOMETER_SETUP.drive) ?? 0) * S.shown;
-        const yd1 =
-          (drivenDisplacement(d, xm, S.clock + quarter, SONOMETER_SETUP.drive) ?? 0) * S.shown;
-        let ampPluck = 0;
-        if (plucking) {
-          const most =
-            (2 * SONOMETER_SETUP.pluck * Math.sin(Math.PI * pull)) /
-            (Math.PI * Math.PI * pull * (1 - pull));
-          for (let n = 1; n <= PLUCKED; n++) {
-            const fn = (n * speed) / (2 * l);
-            ampPluck +=
-              most *
-              (shares[n - 1] ?? 0) *
-              Math.abs(Math.sin((n * Math.PI * xm) / l)) *
-              Math.exp((-Math.PI * fn * pluckT) / SONOMETER_SETUP.q);
-          }
-        }
-        const amp = (Math.hypot(yd0, yd1) + ampPluck) * toUnits;
+        const y0 = (shaken[i] ?? 0) * S.shown + (rung[i] ?? 0);
+        const ampPluck = fading.reduce(
+          (sum, v, n) => sum + v * Math.abs(Math.sin(((n + 1) * Math.PI * i) / N)),
+          0,
+        );
+        const amp = ((drivenNow?.swing[i] ?? 0) * S.shown + ampPluck) * toUnits;
         peak = Math.max(peak, amp);
         pts.push([x, 0, L.wc + (p.still ? 0 : y0 * toUnits)]);
         up.push([x, 0, L.wc + amp]);
         down.push([x, 0, L.wc - amp]);
-        if (p.layers.travelling) {
-          const [r, lf] = drivenTravellingWaves(d, xm, S.clock, SONOMETER_SETUP.drive) ?? [0, 0];
-          right.push([x, 0, L.wc + r * S.shown * toUnits]);
-          left.push([x, 0, L.wc + lf * S.shown * toUnits]);
+        if (running) {
+          right.push([x, 0, L.wc + (running.right[i] ?? 0) * S.shown * toUnits]);
+          left.push([x, 0, L.wc + (running.left[i] ?? 0) * S.shown * toUnits]);
         }
       }
       const wireZ = (x: number) => {
@@ -343,54 +407,65 @@ export function SonometerFigure(props: SonometerFigureProps) {
         return L.wc + (p.still ? 0 : y(xm, S.clock) * toUnits);
       };
       const showEnv = peak > 0.35 && (blur || p.still || p.layers.enlarged);
-      const env = showEnv
-        ? (blur || p.still
-            ? `<path class="sn-blur" d="${pathOf([...up, ...down.slice().reverse()].map(at3), true)}"/>`
-            : "") +
-          `<path class="iso-line sn-env" data-tone="lo" d="${pathOf(up.map(at3))}${pathOf(down.map(at3))}"/>`
-        : "";
-      const wire =
-        blur && peak > 0.35
-          ? `<path class="iso-line sn-wire" data-tone="faint" d="${pathOf(pts.map(at3))}"/>`
-          : `<path class="iso-line sn-wire" data-tone="lit" d="${pathOf(pts.map(at3))}"/>`;
-      const running = p.layers.travelling
-        ? `<path class="iso-line sn-run" data-tone="mid" data-dashed="" d="${pathOf(right.map(at3))}"/><path class="iso-line sn-run" data-tone="mid" data-dotted="" d="${pathOf(left.map(at3))}"/>`
-        : "";
+      const lit = !(blur && peak > 0.35);
+      // The outline of the swing, and the marks over it, are the same from frame to frame while it
+      // swings steadily.
+      const steady = `${wireKey} ${S.shown.toFixed(3)} ${exag} ${blur} ${p.still} ${showEnv}`;
+      if (plucking || steady !== drawn.steady) {
+        drawn.steady = plucking ? "" : steady;
+        line.blur(
+          showEnv && (blur || p.still)
+            ? pathOf([...up, ...down.slice().reverse()].map(at3), true)
+            : "",
+        );
+        line.env(showEnv ? `${pathOf(up.map(at3))}${pathOf(down.map(at3))}` : "");
+      }
+      line.right(p.layers.travelling ? pathOf(right.map(at3)) : "");
+      line.left(p.layers.travelling ? pathOf(left.map(at3)) : "");
+      line.wire(pathOf(pts.map(at3)));
+      write(line.of.wire, "data-tone", lit ? "lit" : "faint");
       // The rider: astride the wire, or flying, or on the lid.
-      let back = "";
-      let front = "";
       if (S.rider.mode === "seated") {
-        const legs = riderLegs(S.rider.x, wireZ(S.rider.x), 0);
-        back = legs.back;
-        front = legs.front;
+        // Drawn once where it sits, and carried up and down with the wire.
+        if (drawn.seat !== S.rider.x) {
+          const legs = riderLegs(S.rider.x, L.wc, 0);
+          line.of.back.innerHTML = legs.back;
+          line.of.front.innerHTML = legs.front;
+          drawn.seat = S.rider.x;
+        }
+        const carried = translateAlong(P, [0, 0, wireZ(S.rider.x) - L.wc]);
+        write(line.of.back, "transform", carried);
+        write(line.of.front, "transform", carried);
         if (riderG && drawn.rider) riderG.innerHTML = drawn.rider = "";
-      } else if (riderG) {
+      } else {
+        if (drawn.seat !== undefined) line.of.back.innerHTML = line.of.front.innerHTML = "";
+        drawn.seat = undefined;
         const legs = riderLegs(S.rider.x, S.rider.z, S.rider.turn, S.rider.y);
         const riderHtml = legs.back + legs.front;
-        if (riderHtml !== drawn.rider) riderG.innerHTML = drawn.rider = riderHtml;
+        if (riderG && riderHtml !== drawn.rider) riderG.innerHTML = drawn.rider = riderHtml;
       }
-      const spanHtml = back + env + running + wire + front;
-      if (span && spanHtml !== drawn.span) span.innerHTML = drawn.span = spanHtml;
-      lead?.setAttribute(
-        "d",
-        pathOf([[bx, 0, L.wc] as Point3, L.leadEnd as unknown as Point3].map(at3)),
-      );
+      if (lead)
+        write(
+          lead,
+          "d",
+          pathOf([[bx, 0, L.wc] as Point3, L.leadEnd as unknown as Point3].map(at3)),
+        );
       const shift = translateAlong(P, [bx - L.restX, 0, 0]);
-      for (const el of movers) el.setAttribute("transform", shift);
+      for (const el of movers) write(el, "transform", shift);
       const wobble = p.still ? 0 : 0.55 * S.shown * Math.cos(2 * Math.PI * p.fork * S.clock);
       // The weight goes up and down with the generator's note, drawn far bigger than it does.
-      weight?.setAttribute(
-        "transform",
-        translateAlong(P, [
-          0,
-          0,
-          p.still ? 0 : 1.6 * S.shown * Math.cos(2 * Math.PI * note() * S.clock),
-        ]),
-      );
-      tines.forEach((el, i) =>
-        el.setAttribute("transform", translateAlong(P, [(i ? 1 : -1) * wobble, 0, 0])),
-      );
+      if (weight && p.vibrator) {
+        const up = p.still ? 0 : 1.6 * S.shown * Math.cos(2 * Math.PI * note() * S.clock);
+        write(weight, "transform", translateAlong(P, [0, 0, up]));
+      }
+      if (!p.vibrator)
+        tines.forEach((el, i) =>
+          write(el, "transform", translateAlong(P, [(i ? 1 : -1) * wobble, 0, 0])),
+        );
       // Overlays: nodes and antinodes, then the letters.
+      const marks = `${steady} ${p.layers.nodes} ${p.layers.labels} ${p.plectrum} ${pull} ${p.load} ${Boolean(p.vibrator)} ${p.can} ${plucking ? peak.toFixed(1) : ""} ${p.layers.labels ? `${S.rider.x} ${S.rider.y} ${S.rider.z}` : ""}`;
+      if (marks === drawn.marks) return { wireZ };
+      drawn.marks = marks;
       let over = "";
       if (p.layers.nodes) {
         const f1 = harmonicFrequency(1, l, speed) ?? 1;

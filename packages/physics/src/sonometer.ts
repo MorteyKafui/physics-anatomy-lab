@@ -282,6 +282,66 @@ export function drivenTravellingWaves(
   return [drive * right, drive * left];
 }
 
+/** The driven wire at a row of places, ready to be drawn at any moment. */
+export interface DrivenWire {
+  /** How far each place swings, m. */
+  readonly swing: readonly number[];
+  /** Each place's displacement at time t; the same as `drivenDisplacement`. */
+  at(t: number): number[];
+  /** Each place's two running waves at time t; the same as `drivenTravellingWaves`. */
+  waves(t: number): { readonly right: number[]; readonly left: number[] };
+}
+
+/**
+ * `drivenDisplacement` for many places at once. Every place moves as A cos ωt + B sin ωt, so the modes
+ * are added up once, and a drawing that moves needs only one cosine and one sine for each moment.
+ */
+export function drivenWire(
+  d: DrivenSonometer,
+  places: readonly number[],
+  drive: number,
+): DrivenWire | undefined {
+  if (!validDriven(d) || !Number.isFinite(drive) || drive < 0) return undefined;
+  const w = 2 * Math.PI * d.frequency;
+  const modes = Array.from({ length: d.modes ?? 4 }, (_, i) => {
+    const n = i + 1;
+    const r = d.frequency / ((n * d.speed) / (2 * d.length));
+    const a = drive / Math.sqrt((1 - r * r) ** 2 + (r / d.q) ** 2);
+    const phi = Math.atan2(r / d.q, 1 - r * r);
+    return { k: (n * Math.PI) / d.length, cos: a * Math.cos(phi), sin: a * Math.sin(phi) };
+  });
+  // Each place: the standing wave's A and B, and the part the two waves have besides half of it.
+  const table = places.map((x) => {
+    let [a, b, c, e] = [0, 0, 0, 0];
+    if (x > 0 && x < d.length)
+      for (const m of modes) {
+        const [s, q] = [Math.sin(m.k * x), Math.cos(m.k * x)];
+        a += s * m.cos;
+        b += s * m.sin;
+        c += q * m.cos;
+        e += q * m.sin;
+      }
+    return [a, b, c, e] as const;
+  });
+  return {
+    swing: table.map(([a, b]) => Math.hypot(a, b)),
+    at(t) {
+      const [c, s] = [Math.cos(w * t), Math.sin(w * t)];
+      return table.map(([a, b]) => a * c + b * s);
+    },
+    waves(t) {
+      const [c, s] = [Math.cos(w * t), Math.sin(w * t)];
+      // sin(kx ∓ (ωt − φ)) taken apart: half the standing wave, and a quarter-turn wave each way.
+      const half = table.map(([a, b]) => (a * c + b * s) / 2);
+      const turn = table.map(([, , p, q]) => (p * s - q * c) / 2);
+      return {
+        right: half.map((v, i) => v - turn[i]!),
+        left: half.map((v, i) => v + turn[i]!),
+      };
+    },
+  };
+}
+
 /** A wire plucked and let go: its length, wave speed and the quality factor of its modes. */
 export interface PluckedSonometer {
   /** Vibrating length between the bridges, m. */
@@ -325,6 +385,37 @@ export function pluckedDisplacement(
     y += b * Math.sin((n * Math.PI * x) / p.length) * ring;
   }
   return y;
+}
+
+/** `pluckedDisplacement` for many places at once: each mode's shape is worked out once. */
+export function pluckedWire(
+  p: PluckedSonometer,
+  places: readonly number[],
+  height: number,
+  at = 0.5,
+): ((t: number) => number[]) | undefined {
+  // The same conditions, asked of one place.
+  if (pluckedDisplacement(p, p.length / 2, 0, height, at) === undefined) return undefined;
+  const modes = Array.from({ length: p.modes ?? 12 }, (_, i) => {
+    const n = i + 1;
+    const w = (n * Math.PI * p.speed) / p.length;
+    return {
+      share: (2 * height * Math.sin(n * Math.PI * at)) / (n * n * Math.PI ** 2 * at * (1 - at)),
+      gamma: w / (2 * p.q),
+      wd: w * Math.sqrt(1 - 1 / (4 * p.q * p.q)),
+    };
+  });
+  const shapes = places.map((x) =>
+    x <= 0 || x >= p.length
+      ? modes.map(() => 0)
+      : modes.map((m, i) => m.share * Math.sin(((i + 1) * Math.PI * x) / p.length)),
+  );
+  return (t) => {
+    const ring = modes.map(
+      (m) => Math.exp(-m.gamma * t) * (Math.cos(m.wd * t) + (m.gamma / m.wd) * Math.sin(m.wd * t)),
+    );
+    return shapes.map((shape) => shape.reduce((sum, v, i) => sum + v * ring[i]!, 0));
+  };
 }
 
 /**

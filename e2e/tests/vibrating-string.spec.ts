@@ -279,7 +279,7 @@ test("the layers, the two waves and the legend show the hidden physics and the p
   await tool(page, "Two waves").click();
   await expect(tool(page, "Two waves")).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Strike the fork" }).click();
-  await expect(page.locator(".sn-run")).toHaveCount(2);
+  await expect(page.locator(".sn-run:visible")).toHaveCount(2);
   await more(page, "see");
   await page.getByRole("checkbox", { name: "Labels on the parts" }).check();
   await expect(page.locator(".sn-overlay .sn-letter")).toHaveCount(9);

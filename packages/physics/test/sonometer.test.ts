@@ -4,6 +4,7 @@ import {
   antinodePositions,
   drivenDisplacement,
   drivenTravellingWaves,
+  drivenWire,
   drivenPhase,
   drivenResponse,
   forkAmplitude,
@@ -14,6 +15,7 @@ import {
   nodePositions,
   loadFromNote,
   pluckedDisplacement,
+  pluckedWire,
   pluckMixture,
   resonanceBand,
   resonantLength,
@@ -158,6 +160,35 @@ describe("level 1: the running waves and the plucked wire", () => {
         expect(right + left).toBeCloseTo(must(drivenDisplacement(d, x, t, 1e-6)), 18);
       }
     }
+  });
+
+  test("many places at once are the same as one at a time, driven or plucked", () => {
+    const places = [0, 0.01, 0.13, 0.2, 0.31, 0.39];
+    for (const frequency of [100, 256, 1331.5]) {
+      const many = { ...d, frequency, modes: 12 };
+      const wire = must(drivenWire(many, places, 2e-6));
+      for (const t of [0, 0.0007, 0.0031]) {
+        const [all, waves] = [wire.at(t), wire.waves(t)];
+        places.forEach((x, i) => {
+          expect(all[i]!).toBeCloseTo(must(drivenDisplacement(many, x, t, 2e-6)), 15);
+          expect(Math.abs(all[i]!)).toBeLessThanOrEqual(wire.swing[i]! + 1e-18);
+          const [right, left] = must(drivenTravellingWaves(many, x, t, 2e-6));
+          // At the bridges themselves the two still cancel, but neither is nothing.
+          if (x > 0 && x < d.length) {
+            expect(waves.right[i]!).toBeCloseTo(right, 15);
+            expect(waves.left[i]!).toBeCloseTo(left, 15);
+          }
+        });
+      }
+    }
+    const pluck = { length: 0.39, speed: 199.7, q: 170 };
+    const plucked = must(pluckedWire(pluck, places, 0.0002, 0.2));
+    for (const t of [0, 0.0011, 0.0157])
+      plucked(t).forEach((y, i) =>
+        expect(y).toBeCloseTo(must(pluckedDisplacement(pluck, places[i]!, t, 0.0002, 0.2)), 15),
+      );
+    expect(drivenWire({ ...d, q: 0 }, places, 1)).toBeUndefined();
+    expect(pluckedWire({ ...pluck, q: 0.4 }, places, 1)).toBeUndefined();
   });
 
   test("each running wave moves: the right-hand one a little later is shifted to +x", () => {

@@ -419,7 +419,7 @@ for (const [tube, query] of [
     expect(fps).toBeGreaterThanOrEqual(30);
   });
 
-test("the vibrating wire, driven in eight loops, moves at 20 fps or more on the benchmark phone", async ({
+test("the vibrating wire, driven in eight loops, is drawn 20 times a second or more on the benchmark phone", async ({
   page,
 }, info) => {
   // It is drawn 30 times a second at most, on purpose (its live.tsx): slowed 1000 times, no eye tells.
@@ -434,7 +434,7 @@ test("the vibrating wire, driven in eight loops, moves at 20 fps or more on the 
         let n = 0;
         const from = performance.now();
         const seen = new MutationObserver(() => n++);
-        seen.observe(document.querySelector('.sn-live [data-part="span"]')!, { childList: true });
+        seen.observe(document.querySelector(".sn-live .sn-wire")!, { attributeFilter: ["d"] });
         setTimeout(() => {
           seen.disconnect();
           resolve((n * 1000) / (performance.now() - from));

@@ -122,6 +122,10 @@
   height: auto;
 }
 /* The moving parts' drawing, exactly over the still one (live.tsx). */
+/* Each drawing on its own, so what moves does not paint the box again. */
+.sn-stage svg.sn-svg {
+  will-change: transform;
+}
 .sn-stage svg.sn-live {
   position: absolute;
   inset: 0;
