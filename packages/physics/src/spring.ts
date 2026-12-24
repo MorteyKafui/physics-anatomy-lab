@@ -54,8 +54,18 @@ export function springPeriodLight(load: number, stiffness: number): number {
 export const springPeriodThird = (load: number, stiffness: number, springMass: number) =>
   springPeriodLight(load + springMass / 3, stiffness);
 
+/** Each spring's rate, worked out once: a run asks for it at every moment. */
+const rates = new WeakMap<LoadedSpring, number>();
+
 /** Radians a second, before the air slows it: the root of θ tan θ = mₛ / m. */
 export function springRate(s: LoadedSpring): number {
+  const had = rates.get(s);
+  if (had !== undefined) return had;
+  const rate = solveRate(s);
+  rates.set(s, rate);
+  return rate;
+}
+function solveRate(s: LoadedSpring): number {
   const { load, stiffness, springMass } = check(s);
   if (springMass === 0) return Math.sqrt(stiffness / load);
   const ratio = springMass / load;

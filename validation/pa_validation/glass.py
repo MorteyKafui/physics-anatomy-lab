@@ -58,3 +58,32 @@ def reflected(n1: float, n2: float, angle: float) -> float:
     )
     p = np.linalg.solve(np.array([[np.cos(i), np.cos(r)], [-n1, n2]]), np.array([np.cos(i), n1]))
     return float((s[0] ** 2 + p[0] ** 2) / 2)
+
+
+def seen_depth(n: float, real: float, angle: float) -> float:
+    """Where two eyes' lines meet, carried back into the glass from either side of a mark.
+
+    Each line runs from its least-time path's place on the face, the way the light leaves it.
+    """
+    r = np.radians(bent(1, n, angle))
+    i = np.radians(angle)
+    places = [np.array([side * real * np.tan(r), 0.0]) for side in (-1, 1)]
+    ways = [np.array([side * np.sin(i), np.cos(i)]) for side in (-1, 1)]
+    # places[0] + a ways[0] = places[1] + b ways[1]
+    a, _ = np.linalg.solve(np.column_stack([ways[0], -ways[1]]), places[1] - places[0])
+    return float(-(places[0] + a * ways[0])[1])
+
+
+def through_dish(
+    n: float, radius: float, at: tuple[float, float], way: tuple[float, float]
+) -> tuple[float, float]:
+    """The way a ray goes on after a thin round wall, from a liquid of index n out into air."""
+    from_, along = np.array(at), np.array(way)
+    b = float(from_ @ along)
+    out = from_ + along * (-b + np.sqrt(b * b - from_ @ from_ + radius**2))
+    normal = out / radius
+    tangent = np.array([-normal[1], normal[0]])
+    # The wave keeps its spacing along the wall, whichever side it is on.
+    kept = n * float(along @ tangent)
+    on = kept * tangent + np.sqrt(1 - kept**2) * normal
+    return float(on[0]), float(on[1])

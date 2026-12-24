@@ -9,7 +9,7 @@ const button = (page: Page, name: string) => page.getByRole("button", { name, ex
 const choose = (page: Page, control: string, name: string) =>
   page.locator(`[data-control="${control}"]`).getByRole("button", { name, exact: true }).click();
 
-test("the five things to find: straight on, sideways, trapped, colours, turned least", async ({
+test("the six things to find: straight on, sideways, trapped, colours, turned least, depth", async ({
   page,
 }) => {
   test.setTimeout(60_000);
@@ -31,6 +31,9 @@ test("the five things to find: straight on, sideways, trapped, colours, turned l
   await expect(found(page, "colours")).toContainText("Red and violet leave");
   await type(page, "angle", "49.5");
   await expect(found(page, "least")).toContainText("30.1° from the normal at each face");
+  await choose(page, "shape", "Pin");
+  await type(page, "angle", "0");
+  await expect(found(page, "depth")).toContainText("It is 64 mm deep, but it looks");
 });
 
 test("the readings are the model's, and a share link opens on its set-up", async ({ page }) => {
@@ -77,6 +80,88 @@ test("white light is one ray until the prism, and every colour after it", async 
   await expect(colours).toHaveCount(1);
   await tool(page, "Angles").click();
   await expect(page.locator("[data-angle]")).toHaveCount(0);
+});
+
+test("water round the block: a dish, less bending, and water in water disappears", async ({
+  page,
+}) => {
+  await openSim(page, ID);
+  const happens = page.locator(".sim-happens");
+  await expect(happens).toContainText("so r = 25.1°");
+  await expect(happens).toContainText("3.00 → 1.98 × 10⁸ m/s");
+  await expect(page.locator("[data-dish]")).toHaveCount(0);
+  await choose(page, "round", "Water");
+  await expect(page.locator("[data-dish]")).toHaveCount(1);
+  await expect(page.locator(".gp-water")).toHaveCount(1);
+  await expect(happens).toContainText("so r = 34.4°");
+  await choose(page, "material", "Water");
+  await expect(happens).toContainText("The same on both sides");
+  await expect(page.locator("[data-watch]")).toContainText("40.0");
+  // Nobody looks at the pin from under water.
+  await choose(page, "shape", "Pin");
+  await expect(page.locator("[data-dish]")).toHaveCount(0);
+  await expect(page.locator('[data-control="round"]')).toContainText("Always air here");
+});
+
+test("the pin seems nearer, and nearer still from the side; the eye is turned by hand", async ({
+  page,
+}) => {
+  await openSim(page, ID, "?of=pin&i=0");
+  const places = async () => {
+    const [real, seems] = await Promise.all(
+      ["real", "seems"].map((n) => page.locator(`.gp-in [data-pin="${n}"]`).getAttribute("cy")),
+    );
+    return [Number(real), Number(seems)] as const;
+  };
+  await expect(page.locator(".gp-in-depths")).toContainText("really 64 mm");
+  const [real, straight] = await places();
+  expect(straight).toBeLessThan(real);
+  const view = (await page.locator(".gp-in").boundingBox())!;
+  const middle = { x: view.x + view.width / 2, y: view.y + (36 + view.height - 66) / 2 };
+  await page.mouse.move(middle.x - 10, middle.y - 90);
+  await page.mouse.down();
+  await page.mouse.move(middle.x - 90, middle.y - 60, { steps: 4 });
+  await page.mouse.up();
+  expect(Number(await box(page, "angle").inputValue())).toBeGreaterThan(20);
+  const [, slanted] = await places();
+  expect(slanted).toBeLessThan(straight);
+  // Its words stay in the view, on a phone too.
+  const out = await page.locator(".gp-in").evaluate((el) => {
+    const b = el.getBoundingClientRect();
+    return [...el.querySelectorAll("text")]
+      .filter((x) => {
+        const r = x.getBoundingClientRect();
+        return r.left < b.left || r.right > b.right || r.bottom > b.bottom;
+      })
+      .map((x) => x.textContent);
+  });
+  expect(out).toEqual([]);
+});
+
+test("an unmarked block is named by its index, and nothing on screen gives it away", async ({
+  page,
+}) => {
+  await page.addInitScript(() => (Math.random = () => 0.9));
+  await openSim(page, ID);
+  await more(page, "puzzles");
+  await page.locator('[data-start="unmarked"]').click();
+  await expect(page.locator('[data-draw="block"]')).toHaveAttribute("data-material", "unmarked");
+  await expect(page.locator('[data-control="material"]')).toHaveCount(0);
+  await expect(page.locator(".sim-happens")).toHaveCount(0);
+  await expect(page.locator(".sim-graph svg")).toHaveCount(0);
+  await type(page, "angle", "60");
+  await expect(page.locator("[data-watch]")).toContainText("29.");
+  const r = Number.parseFloat((await page.locator("[data-watch]").textContent())!);
+  const card = page.locator('[data-puzzle="unmarked"]');
+  const answer = async (value: string) => {
+    await card.locator("input").fill(value);
+    await card.getByRole("button", { name: "Check" }).click();
+  };
+  await answer("1.1");
+  await expect(card).toContainText("Read the two angles");
+  await answer((Math.sin(Math.PI / 3) / Math.sin((r * Math.PI) / 180)).toFixed(2));
+  await expect(card.locator("[data-right]")).toContainText("It is flint glass");
+  await expect(page.locator('[data-control="material"]')).toBeVisible();
 });
 
 test("the waves move until they are paused, and are still with motion reduced", async ({

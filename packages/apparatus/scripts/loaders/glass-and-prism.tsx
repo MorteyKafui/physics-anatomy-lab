@@ -3,7 +3,10 @@ import { nothing, type Loader, type Mounted } from "./loader";
 
 /** The prism with white light at an angle: what the loader films is the colours fanning round. */
 const Bench = ({ angle, ...rest }: Omit<GlassFigureProps, "setup"> & { angle: number }) => (
-  <GlassFigure {...rest} setup={{ shape: "prism", angle, material: "flint", light: "white" }} />
+  <GlassFigure
+    {...rest}
+    setup={{ shape: "prism", angle, material: "flint", light: "white", round: "air" }}
+  />
 );
 
 export const figure: Mounted = [

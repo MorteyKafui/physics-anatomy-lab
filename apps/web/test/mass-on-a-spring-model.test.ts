@@ -56,11 +56,14 @@ describe("mass on a spring's numbers", () => {
       expect((s.join === "series" ? 24 : 12) + r.stretch + s.pull + 8.6).toBeLessThan(55.2);
       for (const track of run.tracks) {
         const [lo, hi] = track.range(s);
+        // Every moment is looked at, and only those off the paper are kept to be reported.
+        const off: number[] = [];
         for (let t = 0; t <= (run.span as number); t += 0.037)
           for (const line of track.lines) {
             const v = line.at(s, t);
-            expect(v >= lo - 1e-9 && v <= hi + 1e-9, `${track.id} ${JSON.stringify(s)}`).toBe(true);
+            if (!(v >= lo - 1e-9 && v <= hi + 1e-9)) off.push(t);
           }
+        if (off.length) throw new Error(`${track.id} ${JSON.stringify(s)} at ${off[0]} s`);
       }
     }
   });

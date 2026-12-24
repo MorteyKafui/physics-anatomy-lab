@@ -9,21 +9,27 @@ import { useEffect, useRef } from "react";
 import { snap } from "../_screen/logic";
 import { SimulationScreen } from "../_screen/screen";
 import type { FigureContext, Simulation } from "../_screen/types";
+import { happensOf } from "./happens";
 import {
   ANGLE,
+  aroundOf,
   bendCurve,
+  fitted,
   indexOf,
   INITIAL,
   LIGHTS,
   MATERIALS,
   prismCurve,
+  ratioOf,
   readingsOf,
+  ROUNDS,
   SHAPES,
   sineCurve,
   sinesOf,
   trapped,
   type GlassState,
 } from "./model";
+import { GLASS_PUZZLES } from "./puzzles";
 import { GLASS_WALK } from "./walk";
 
 const degrees = (v: number) => `${v.toFixed(1)}°`;
@@ -43,7 +49,7 @@ function Figure({ ctx }: { ctx: FigureContext<GlassState> }) {
     if (pressed.current === presses) return;
     pressed.current = presses;
     const at = SHAPES.indexOf(latest.current.shape as (typeof SHAPES)[number]);
-    const next = { ...latest.current, shape: SHAPES[(at + 1) % SHAPES.length]! };
+    const next = fitted({ ...latest.current, shape: SHAPES[(at + 1) % SHAPES.length]! });
     set(next);
     say(t(`gp.said.${next.shape}` as MessageKey));
   }, [presses, set, say]);
@@ -62,7 +68,14 @@ function Figure({ ctx }: { ctx: FigureContext<GlassState> }) {
   );
 }
 
-const IN_WORDS = { title: t("gp.in.title"), normal: t("gp.in.normal") };
+const IN_WORDS = {
+  title: t("gp.in.title"),
+  normal: t("gp.in.normal"),
+  real: (mm: string) => t("gp.in.real", { mm }),
+  seems: (mm: string) => t("gp.in.seems", { mm }),
+};
+/** The curves depend on the block and on what is round it. */
+const stuff = (s: GlassState) => `${s.material} ${s.round} ${s.light}`;
 
 export const GLASS_AND_PRISM: Simulation<GlassState> = {
   id: "glass-and-prism",
@@ -82,7 +95,16 @@ export const GLASS_AND_PRISM: Simulation<GlassState> = {
       unit: "°",
       unitName: t("gp.unit.degName"),
       spec: ANGLE,
-      note: (s) => t(s.shape === "half" ? "gp.angle.inside" : "gp.angle.air"),
+      note: (s) =>
+        t(
+          s.shape === "half"
+            ? "gp.angle.inside"
+            : s.shape === "pin"
+              ? "gp.angle.eye"
+              : s.round === "water"
+                ? "gp.angle.water"
+                : "gp.angle.air",
+        ),
       get: (s) => s.angle,
       set: (s, angle) => ({ ...s, angle: snap(angle, ANGLE) }),
     },
@@ -92,7 +114,21 @@ export const GLASS_AND_PRISM: Simulation<GlassState> = {
       label: t("gp.shape"),
       options: SHAPES.map((v) => ({ value: v, label: t(`gp.shape.${v}` as MessageKey) })),
       get: (s) => s.shape,
-      set: (s, v) => ({ ...s, shape: SHAPES.find((x) => x === v) ?? s.shape }),
+      set: (s, v) => fitted({ ...s, shape: SHAPES.find((x) => x === v) ?? s.shape }),
+    },
+    {
+      kind: "choice",
+      id: "round",
+      label: t("gp.round"),
+      options: ROUNDS.map((v) => ({ value: v, label: t(`gp.round.${v}` as MessageKey) })),
+      note: (s) =>
+        s.shape === "pin"
+          ? t("gp.round.pin")
+          : s.round === "water"
+            ? t("gp.round.dish", { n: aroundOf(s).toFixed(3) })
+            : t("gp.round.none"),
+      get: (s) => s.round,
+      set: (s, v) => fitted({ ...s, round: ROUNDS.find((x) => x === v) ?? s.round }),
     },
     {
       kind: "choice",
@@ -119,7 +155,11 @@ export const GLASS_AND_PRISM: Simulation<GlassState> = {
           n: indexOf(s).toFixed(3),
         }),
       get: (s) => s.material,
-      set: (s, v) => ({ ...s, material: MATERIALS.find((x) => x === v) ?? s.material }),
+      set: (s, v) => ({
+        ...s,
+        unmarked: false,
+        material: MATERIALS.find((x) => x === v) ?? s.material,
+      }),
     },
   ],
   actions: [{ id: "next", label: t("gp.next") }],
@@ -139,10 +179,16 @@ export const GLASS_AND_PRISM: Simulation<GlassState> = {
     { group: "pack", letter: "D", label: t("gp.part.pack") },
   ],
   watch: (s) => {
-    const { next } = readingsOf(s);
-    return next === undefined
-      ? { value: "0", unit: t("gp.watch.none") }
-      : { value: next.toFixed(1), unit: t(s.shape === "half" ? "gp.watch.air" : "gp.watch.glass") };
+    const { next, depth } = readingsOf(s);
+    if (depth !== undefined) return { value: depth.toFixed(1), unit: t("gp.watch.depth") };
+    if (next === undefined) return { value: "0", unit: t("gp.watch.none") };
+    const unit =
+      s.shape !== "half"
+        ? "gp.watch.glass"
+        : s.round === "water"
+          ? "gp.watch.water"
+          : "gp.watch.air";
+    return { value: next.toFixed(1), unit: t(unit) };
   },
   readings: (s) => {
     const r = readingsOf(s);
@@ -163,7 +209,16 @@ export const GLASS_AND_PRISM: Simulation<GlassState> = {
         label: t("gp.read.shift"),
         value: r.shift === undefined ? t("gp.read.onlyBlock") : `${r.shift.toFixed(1)} mm`,
       },
-      { id: "critical", label: t("gp.read.critical"), value: degrees(r.critical) },
+      {
+        id: "depth",
+        label: t("gp.read.depth"),
+        value: r.depth === undefined ? t("gp.read.onlyPin") : `${r.depth.toFixed(1)} mm`,
+      },
+      {
+        id: "critical",
+        label: t("gp.read.critical"),
+        value: ratioOf(s) > 1 ? degrees(r.critical) : t("gp.read.noCritical"),
+      },
       {
         id: "spread",
         label: t("gp.read.spread"),
@@ -187,8 +242,15 @@ export const GLASS_AND_PRISM: Simulation<GlassState> = {
       yMax: 90,
       line: bendCurve,
       point: (s) => [s.angle, readingsOf(s).next ?? Number.NaN],
-      curve: (s) => `${s.shape === "half"} ${s.material} ${s.light}`,
-      caption: (s) => t(s.shape === "half" ? "gp.bend.captionOut" : "gp.bend.caption"),
+      curve: (s) => `${s.shape === "half"} ${stuff(s)}`,
+      caption: (s) =>
+        t(
+          ratioOf(s) === 1
+            ? "gp.bend.captionSame"
+            : s.shape === "half"
+              ? "gp.bend.captionOut"
+              : "gp.bend.caption",
+        ),
       label: (s) => {
         const { next } = readingsOf(s);
         return next === undefined
@@ -209,9 +271,12 @@ export const GLASS_AND_PRISM: Simulation<GlassState> = {
         const [x, y] = sinesOf(s);
         return y > 1 ? [x, Number.NaN] : [x, y];
       },
-      curve: (s) => `${s.material} ${s.light}`,
-      caption: (s) => t("gp.sines.caption", { n: indexOf(s).toFixed(3) }),
-      label: (s) => t("gp.sines.label", { n: indexOf(s).toFixed(3) }),
+      curve: stuff,
+      caption: (s) =>
+        t(s.round === "water" ? "gp.sines.captionWater" : "gp.sines.caption", {
+          n: ratioOf(s).toFixed(3),
+        }),
+      label: (s) => t("gp.sines.label", { n: ratioOf(s).toFixed(3) }),
     },
     {
       id: "prism",
@@ -224,7 +289,7 @@ export const GLASS_AND_PRISM: Simulation<GlassState> = {
       line: prismCurve,
       // Where a prism would turn the ray, whatever block is on the paper.
       point: (s) => [s.angle, readingsOf({ ...s, shape: "prism" }).turned ?? Number.NaN],
-      curve: (s) => `${s.material} ${s.light}`,
+      curve: stuff,
       caption: (s) => t("gp.prism.caption", { least: readingsOf(s).least.deviation.toFixed(1) }),
       label: (s) => {
         const { turned } = readingsOf({ ...s, shape: "prism" });
@@ -234,6 +299,8 @@ export const GLASS_AND_PRISM: Simulation<GlassState> = {
       },
     },
   ],
+  happens: happensOf,
+  puzzles: GLASS_PUZZLES,
   walk: GLASS_WALK,
   prompts: [
     {
@@ -285,12 +352,24 @@ export const GLASS_AND_PRISM: Simulation<GlassState> = {
         });
       },
     },
+    {
+      id: "depth",
+      text: t("gp.try.depth"),
+      found: (s) => s.shape === "pin" && s.angle === 0,
+      why: (s) =>
+        t("gp.try.depth.why", {
+          mm: (readingsOf(s).depth ?? 0).toFixed(1),
+          n: indexOf(s).toFixed(2),
+        }),
+    },
   ],
   why: t("gp.why"),
   timeNote: t("gp.time.slowed"),
   hint: t("gp.figure.hint"),
   readout: (s) => {
-    const { next } = readingsOf(s);
+    const { next, depth } = readingsOf(s);
+    if (depth !== undefined)
+      return t("gp.readout.pin", { i: degrees(s.angle), mm: depth.toFixed(1) });
     return next === undefined
       ? t("gp.readout.none", { shape: shapeName(s), i: degrees(s.angle) })
       : t("gp.readout", { shape: shapeName(s), i: degrees(s.angle), r: degrees(next) });
@@ -300,20 +379,27 @@ export const GLASS_AND_PRISM: Simulation<GlassState> = {
     of: s.shape,
     light: String(s.light),
     in: s.material,
+    round: s.round,
   }),
   decode: (query, initial) => {
     const p = new URLSearchParams(query);
     const raw = p.get("i");
     const angle = raw === null ? Number.NaN : Number(raw);
-    return {
+    return fitted({
       angle: Number.isFinite(angle) ? snap(angle, ANGLE) : initial.angle,
       shape: SHAPES.find((x) => x === p.get("of")) ?? initial.shape,
       light: LIGHTS.find((x) => String(x) === p.get("light")) ?? initial.light,
       material: MATERIALS.find((x) => x === p.get("in")) ?? initial.material,
-    };
+      round: ROUNDS.find((x) => x === p.get("round")) ?? initial.round,
+    });
   },
   same: (a, b) =>
-    a.angle === b.angle && a.shape === b.shape && a.light === b.light && a.material === b.material,
+    a.angle === b.angle &&
+    a.shape === b.shape &&
+    a.light === b.light &&
+    a.material === b.material &&
+    a.round === b.round &&
+    Boolean(a.unmarked) === Boolean(b.unmarked),
   figure: (ctx) => <Figure ctx={ctx} />,
   inside: (ctx) => (
     <GlassInside

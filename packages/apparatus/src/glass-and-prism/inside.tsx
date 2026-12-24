@@ -8,12 +8,27 @@
 import type { Spot } from "@pa/physics";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
-import { byColour, edgeOf, endOf, LAMP, raysOf, type GlassSetup } from "./light";
-import { angleFrom } from "./live";
+import {
+  aimAt,
+  byColour,
+  DISH,
+  edgeOf,
+  endOf,
+  EYE,
+  LAMP,
+  pinOf,
+  raysOf,
+  THICK,
+  type GlassSetup,
+} from "./light";
+import { eyeAt, STEEPEST } from "./live";
 
 export interface GlassInsideWords {
   readonly title: string;
   readonly normal: string;
+  /** Beside the pin and where it seems to be: "64.0 mm deep", "looks 42.3 mm deep". */
+  readonly real: (mm: string) => string;
+  readonly seems: (mm: string) => string;
 }
 
 export interface GlassInsideProps {
@@ -61,6 +76,8 @@ export function GlassInside({
   const line = (a: Spot, b: Spot) => `M${f1(x(a[0]))} ${f1(y(a[1]))}L${f1(x(b[0]))} ${f1(y(b[1]))}`;
   const [wide, deep] = [w / 2 / k, (foot - top) / 2 / k];
   const rays = w > 0 && k > 0 ? raysOf(s) : [];
+  const pin = s.shape === "pin" ? pinOf(s) : null;
+  const lean = (s.angle * Math.PI) / 180;
 
   /** An arc from the normal to a ray, `turn` 0 for the way back up and 180 for the way on, down. */
   const arc = (deg: number, r: number, down: boolean) => {
@@ -75,7 +92,9 @@ export function GlassInside({
     return [sign * r * Math.sin(a), -sign * r * Math.cos(a)];
   };
   const shown = (deg: number, r: number, down: boolean, name: string) => {
-    const [px, py] = word(Math.max(deg, 16), r + (slim ? 15 : 13), down);
+    // Beside the pins there is no room to the right of the normal, so r goes to its left.
+    const [px, py] =
+      pin && down ? [slim ? -26 : -24, -r] : word(Math.max(deg, 16), r + (slim ? 15 : 13), down);
     return (
       <g data-angle={name}>
         <path className="gp-arc" d={arc(deg, r, down)} />
@@ -98,15 +117,23 @@ export function GlassInside({
       onPointerMove={(e) => {
         if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
         const b = e.currentTarget.getBoundingClientRect();
-        onAngle(angleFrom([(e.clientX - b.left - cx) / k, (cy - (e.clientY - b.top)) / k]));
+        onAngle(
+          aimAt(s, [(e.clientX - b.left - cx) / k, (cy - (e.clientY - b.top)) / k], STEEPEST),
+        );
       }}
     >
       {rays.length > 0 && (
         <svg viewBox={`0 0 ${w} ${h}`} aria-hidden>
+          {s.round === "water" && (
+            <circle className="gp-in-dish" cx={cx} cy={cy} r={DISH * k} data-dish="" />
+          )}
           <path className="gp-in-normal" d={line([0, deep], [0, -deep])} />
+          {pin && pin.exit > 0 && (
+            <path className="gp-in-normal" d={line([-pin.exit, 46], [-pin.exit, -46])} />
+          )}
           <path
             className="gp-in-glass"
-            data-material={s.material}
+            data-material={s.unmarked ? "unmarked" : s.material}
             d={`${edgeOf(s.shape)
               .map(([a, b], i) => `${i ? "L" : "M"}${f1(x(a))} ${f1(y(b))}`)
               .join("")}Z`}
@@ -135,19 +162,51 @@ export function GlassInside({
               </g>
             ))}
           </g>
-          <rect
-            className="gp-in-lamp"
-            x={-9 * k}
-            y={-(LAMP + 30) * k}
-            width={18 * k}
-            height={30 * k}
-            transform={`translate(${f1(cx)} ${f1(cy)}) rotate(${-s.angle})`}
-          />
-          {angles && (
+          {pin ? (
             <>
+              {/* Carried straight back, the lines from the two eyes cross where the pin seems to be. */}
+              <path
+                className="gp-in-back"
+                d={(s.angle === 0 ? [0] : [-pin.exit, pin.exit])
+                  .map((from) => line([from, 0], [0, -pin.seems]))
+                  .join("")}
+              />
+              <circle className="gp-in-pin" data-pin="real" cx={x(0)} cy={y(-THICK)} r={5} />
+              <circle className="gp-in-pin" data-pin="seems" cx={x(0)} cy={y(-pin.seems)} r={5} />
+              <g className="gp-in-depths">
+                <text x={x(0) + 10} y={y(-THICK) + 16}>
+                  {words.real(THICK.toFixed(0))}
+                </text>
+                <text x={x(0) + 12} y={y(-pin.seems) + 4}>
+                  {words.seems(pin.seems.toFixed(slim ? 0 : 1))}
+                </text>
+              </g>
+              <g
+                dangerouslySetInnerHTML={{
+                  __html: eyeAt(
+                    [x(-pin.exit - EYE * Math.sin(lean)), y(EYE * Math.cos(lean))],
+                    [Math.sin(lean), Math.cos(lean)],
+                    slim ? 10 : 15,
+                  ),
+                }}
+              />
+            </>
+          ) : (
+            <rect
+              className="gp-in-lamp"
+              x={-9 * k}
+              y={-(LAMP + 30) * k}
+              width={18 * k}
+              height={30 * k}
+              transform={`translate(${f1(cx)} ${f1(cy)}) rotate(${-s.angle})`}
+            />
+          )}
+          {angles && (
+            // For the pin, they are where the light on its way to the eye leaves the glass.
+            <g transform={pin ? `translate(${f1(-pin.exit * k)} 0)` : undefined}>
               {shown(s.angle, 30, false, "i")}
               {next !== undefined && shown(next, 30, true, "r")}
-            </>
+            </g>
           )}
           <text className="gp-in-title" x={slim ? 12 : 22} y={24}>
             {words.title}

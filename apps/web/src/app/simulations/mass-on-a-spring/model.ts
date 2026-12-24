@@ -68,8 +68,14 @@ export const INITIAL: SpringState = {
   place: "earth",
 };
 
-/** The one spring that all of them make together, with what holds it back. */
-export const springOf = (s: SpringState): LoadedSpring =>
+const springs = new WeakMap<SpringState, LoadedSpring>();
+/** The one spring that all of them make together, with what holds it back; the same one each time. */
+export function springOf(s: SpringState): LoadedSpring {
+  const spring = springs.get(s) ?? makeSpring(s);
+  springs.set(s, spring);
+  return spring;
+}
+const makeSpring = (s: SpringState): LoadedSpring =>
   dragged(
     joinSprings(
       {

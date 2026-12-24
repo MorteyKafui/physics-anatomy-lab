@@ -14,7 +14,20 @@ import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 
 import { iso, pathOf, type Flat, type Projection } from "../sonometer/project";
 import { GLASS_LAYOUT as L, GLASS_SVG } from "./art";
-import { byColour, edgeOf, endOf, LAMP, raysOf, type GlassSetup, type Ray } from "./light";
+import {
+  aimAt,
+  byColour,
+  DISH,
+  edgeOf,
+  endOf,
+  EYE,
+  LAMP,
+  pinOf,
+  raysOf,
+  THICK,
+  type GlassSetup,
+  type Ray,
+} from "./light";
 
 export interface GlassFigureProps {
   readonly setup: GlassSetup;
@@ -145,6 +158,37 @@ function boxAt(deg: number): string {
   );
 }
 
+/** The dish of water: its far wall and the water, drawn before the block, and its near wall after it. */
+const DISH_DRAWN = (() => {
+  const ring: Spot[] = Array.from({ length: 72 }, (_, i) => {
+    const a = (i * Math.PI) / 36;
+    return [DISH * Math.cos(a), DISH * Math.sin(a)];
+  });
+  const sides = sidesOf(ring, L.sheet, 22);
+  const wall = (seen: boolean) =>
+    `<path class="gp-dish" d="${sides
+      .filter((s) => s.seen === seen)
+      .map((s) => s.d)
+      .join("")}"/>`;
+  return {
+    behind: `${wall(false)}<path class="gp-water" d="${top(ring, 14)}"/>`,
+    before: `${wall(true)}<path class="gp-rim" d="${top(ring, 22)}"/>`,
+  };
+})();
+
+/** A pin standing in the plan: its steel, and a round head. */
+function pinAt(spot: Spot, from: number, to: number, name: string) {
+  const [[x0, y0], [x1, y1]] = [at(spot, from), at(spot, to)];
+  return `<g class="gp-pin" data-pin="${name}"><path d="M${f1(x0)} ${f1(y0)}L${f1(x1)} ${f1(y1)}"/><circle cx="${f1(x1)}" cy="${f1(y1)}" r="5"/><circle class="gp-shine" cx="${f1(x1 - 1.6)}" cy="${f1(y1 - 1.8)}" r="1.4"/></g>`;
+}
+
+/** An eye, looking along a direction of the drawing. */
+export function eyeAt([x, y]: Flat, [u, v]: Flat, size: number) {
+  const turn = (Math.atan2(v, u) * 180) / Math.PI;
+  const s = size;
+  return `<g class="gp-eye" transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(turn)})"><path d="M${f1(-s)} ${f1(-s * 0.8)}Q${f1(s * 0.9)} ${f1(-s * 0.75)} ${f1(s)} 0Q${f1(s * 0.9)} ${f1(s * 0.75)} ${f1(-s)} ${f1(s * 0.8)}"/><circle cx="${f1(s * 0.42)}" cy="0" r="${f1(s * 0.4)}"/></g>`;
+}
+
 /** Everything that changes, drawn into the figure. */
 function draw(svg: SVGSVGElement, p: GlassFigureProps) {
   const { setup: s } = p;
@@ -166,7 +210,8 @@ function draw(svg: SVGSVGElement, p: GlassFigureProps) {
   q("light").innerHTML = byColour(raysOf(s))
     .map(([ink, rays]) => `<g class="gp-ray" style="stroke:${ink}">${rays.map(path).join("")}</g>`)
     .join("");
-  q("box").innerHTML = boxAt(s.angle);
+  const pin = s.shape === "pin" ? pinOf(s) : null;
+  q("box").innerHTML = pin ? "" : boxAt(s.angle);
 
   const edge = edgeOf(s.shape);
   const sides = sidesOf(edge, L.sheet, TALL);
@@ -181,25 +226,39 @@ function draw(svg: SVGSVGElement, p: GlassFigureProps) {
       )
       .join("");
   const q2 = q("block");
-  q2.dataset.material = s.material;
+  q2.dataset.material = s.unmarked ? "unmarked" : s.material;
+  const wet = s.round === "water";
   q2.innerHTML =
+    (wet ? DISH_DRAWN.behind : "") +
     glass(false) +
     glass(true) +
     `<path class="gp-glass" data-top d="${top(edge, TALL)}"/>` +
     // The bright line where two faces meet, on the corners alone.
     (s.shape === "half"
       ? ""
-      : `<path class="gp-edge" d="${edge.map((c) => pathOf([at(c, L.sheet), at(c, TALL)])).join("")}"/>`);
+      : `<path class="gp-edge" d="${edge.map((c) => pathOf([at(c, L.sheet), at(c, TALL)])).join("")}"/>`) +
+    (wet ? DISH_DRAWN.before : "");
+  if (pin) {
+    // The pin stands behind the block; another, stood on top, marks where it seems to be.
+    const a = (s.angle * Math.PI) / 180;
+    const eye: Spot = [-pin.exit - EYE * Math.sin(a), EYE * Math.cos(a)];
+    const [e, f] = [at(eye, L.sheet), at([-pin.exit, 0], L.sheet)];
+    q2.innerHTML +=
+      pinAt([0, -pin.seems], TALL, TALL + 26, "seems") +
+      pinAt([0, -THICK - 2], L.sheet, 34, "real") +
+      eyeAt(e, [f[0] - e[0], f[1] - e[1]], 15);
+  }
 
   let over = "";
   if (p.layers.labels) {
     const a = (s.angle * Math.PI) / 180;
-    const places: Record<string, Flat> = {
+    const places: Record<string, Flat | undefined> = {
       box: at([-(LAMP + 26) * Math.sin(a), (LAMP + 26) * Math.cos(a)], 24),
       block: at(s.shape === "half" ? [18, 30] : [20, -18], TALL),
       paper: at([L.anchors.paper[0], -L.anchors.paper[1]], L.anchors.paper[2]),
       pack: at([L.anchors.pack[0], -L.anchors.pack[1]], L.anchors.pack[2]),
     };
+    if (pin) places.box = undefined;
     for (const [group, letter] of Object.entries(p.letters)) {
       const spot = places[group];
       if (!spot) continue;
@@ -223,11 +282,6 @@ function planOf(x: number, y: number): Spot {
   const all = a * d - b * c;
   return [((x - ox) * d - (y - oy) * b) / all, ((y - oy) * a - (x - ox) * c) / all];
 }
-/** The angle of a ray from a place in the plan to where the light meets the glass. */
-export const angleFrom = ([x, y]: Spot) => {
-  const deg = (Math.atan2(-x, Math.max(0, y)) * 180) / Math.PI;
-  return Math.min(STEEPEST, Math.max(0, Math.round(deg * 2) / 2));
-};
 
 export function GlassFigure(props: GlassFigureProps) {
   const stage = useRef<HTMLDivElement>(null);
@@ -263,7 +317,8 @@ export function GlassFigure(props: GlassFigureProps) {
   const turn = (clientX: number, clientY: number) => {
     const b = stage.current!.getBoundingClientRect();
     const scale = L.width / (b.width || 1);
-    onAngle(angleFrom(planOf((clientX - b.left) * scale, (clientY - b.top) * scale)));
+    const spot = planOf((clientX - b.left) * scale, (clientY - b.top) * scale);
+    onAngle(aimAt(setup, spot, STEEPEST));
   };
   return (
     <div
