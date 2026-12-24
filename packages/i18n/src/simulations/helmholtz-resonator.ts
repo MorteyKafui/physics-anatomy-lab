@@ -116,6 +116,46 @@ export const words = {
   "hz.said.play": "The speaker plays {f} Hz. The flask's own note is {side}.",
   "hz.said.loud": "The flask sings loudly: {f} Hz is its note.",
   "hz.said.tuned": "Tuned to the flask's note, {f} Hz.",
+  "hz.figure.covered": "The generator plays {f} hertz. A cloth hides the water.",
+  "hz.formula.note":
+    "The flask's own note, from its sizes in metres: c is the speed of sound, A how wide the neck is inside, L′ how long, and V how much air is shut in.",
+  "hz.formula.mass":
+    "Now the same as a weight on a spring. The weight is the plug of air in the neck: how dense air is, times the plug's volume.",
+  "hz.formula.spring":
+    "The spring is the air shut in the bulb: how hard it pushes back for each metre the plug moves. p is the air's pressure. Less air makes a stiffer spring.",
+  "hz.formula.both": "The same formula as any weight on a spring. It gives the same note.",
+  "hz.row.air": "Air shut in the bulb, V",
+  "hz.row.plug": "The plug's mass, m",
+  "hz.row.speaker": "The loudspeaker plays",
+  "hz.row.matches": "the flask's own note",
+  "hz.row.off": "{f} Hz away",
+  "hz.happens.sings": "In step: the flask sings",
+  "hz.happens.sings.why":
+    "Each push from the loudspeaker comes just as the plug is ready to go with it, so its bounce builds up until the flask is loud.",
+  "hz.happens.below": "The loudspeaker plays too low",
+  "hz.happens.below.why":
+    "It pushes more slowly than the plug would bounce by itself, so the plug only follows, and barely moves.",
+  "hz.happens.above": "The loudspeaker plays too high",
+  "hz.happens.above.why":
+    "It pushes faster than the plug can answer, so the pushes work against each other, and the plug barely moves.",
+  "hz.puzzle.water": "How much water is under the cloth?",
+  "hz.puzzle.water.ask":
+    "A cloth hides the flask, and somebody has poured water in. Find the note it sings, and work out how much water there is. Empty, this flask holds {all} cm³ of air.",
+  "hz.puzzle.water.hint.sing":
+    "Move the note from the loudspeaker until the number at the top is close to 100. That is the flask's own note.",
+  "hz.puzzle.water.hint.quarter":
+    "At {t} °C the flask sings {f} Hz with {V} cm³ of air in it. The note goes as 1 ÷ √V, so half the note means four times the air.",
+  "hz.puzzle.water.hint.all": "Air = {V} × ({f} ÷ your note)². Then water = {all} − air.",
+  "hz.puzzle.water.why":
+    "It sings at {f} Hz, which takes {V} cm³ of air. The empty flask holds {all}, so {w} cm³ of it is water. Its sound can measure the inside of anything with a neck.",
+  "hz.puzzle.pour": "Pour in more water: what happens to the note?",
+  "hz.puzzle.pour.ask":
+    "The flask has 100 cm³ of water in it. You pour in 300 cm³ more. What happens to the note it sings?",
+  "hz.puzzle.pour.up": "It goes up",
+  "hz.puzzle.pour.same": "It stays the same",
+  "hz.puzzle.pour.down": "It goes down",
+  "hz.puzzle.pour.why":
+    "There is less air to squeeze, so it makes a stiffer spring, and the same plug bounces faster. You can hear it in any bottle as it fills up.",
 } as const;
 
 addMessages(words);

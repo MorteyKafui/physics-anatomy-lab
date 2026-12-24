@@ -170,6 +170,12 @@ describe("agrees with the independent lumped mass-spring model", () => {
       };
       const state = { waterVolume: c.waterVolume, temperatureC: c.temperatureC };
       expect(rel(must(H.resonantFrequency(flask, state)), c.frequency)).toBeLessThan(1e-12);
+      const spring = must(H.airSpring(flask, state));
+      expect(rel(spring.mass, c.mass)).toBeLessThan(1e-9);
+      expect(rel(spring.stiffness, c.stiffness)).toBeLessThan(1e-12);
+      expect(
+        rel(Math.sqrt(spring.stiffness / spring.mass) / (2 * Math.PI), c.frequency),
+      ).toBeLessThan(1e-9);
       const depth = must(H.waterDepth(flask, c.waterVolume));
       expect(Math.abs(depth - c.waterDepth)).toBeLessThan(1e-12);
       for (const d of c.drive) {

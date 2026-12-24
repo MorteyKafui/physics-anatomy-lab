@@ -17,6 +17,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 
 import { iso, pathOf, type Flat, type Point3, type Projection } from "../sonometer/project";
 import { HELMHOLTZ_LAYOUT as L, HELMHOLTZ_SVG } from "./art";
+import { COVER_SVG } from "./art-cover";
 
 export interface HelmholtzLayers {
   /** The bulb's air as a spring: tinted warm when squeezed, cool when stretched. */
@@ -34,6 +35,8 @@ export interface HelmholtzFigureProps {
   readonly frequency: number;
   /** The room's temperature, °C. */
   readonly temperatureC: number;
+  /** A cloth covers the flask, and the water left over has been taken away: nothing shows how much. */
+  readonly covered?: boolean;
   /** Seconds of the air's time per real second: 1, 1/100 or 1/1000. */
   readonly rate: number;
   readonly paused: boolean;
@@ -176,10 +179,19 @@ export function HelmholtzFigure(props: HelmholtzFigureProps) {
     svg.appendChild(overlay);
     const S = live.current;
     const drawn = { water: Number.NaN, overlay: "", digits: "" };
+    // The cloth goes just over the glass of the bulb, under the clamp and the neck.
+    const cover = document.createElementNS(ns, "g");
+    cover.setAttribute("class", "it");
+    cover.setAttribute("data-piece", "flask");
+    cover.setAttribute("data-cover", "");
+    cover.innerHTML = COVER_SVG;
+    q(".hz-bulb")?.closest(".it")?.after(cover);
 
     const drawWater = (water: number) => {
-      if (Math.abs(water - drawn.water) < 0.2) return;
-      drawn.water = water;
+      const { covered } = latest.current;
+      const shown = covered ? -1 : water;
+      if (Math.abs(shown - drawn.water) < 0.2) return;
+      drawn.water = shown;
       const depth = helmholtz.waterDepth(FLASK, water * 1e-6) ?? 0;
       if (waterEl)
         waterEl.innerHTML = waterSvg(
@@ -189,7 +201,7 @@ export function HelmholtzFigure(props: HelmholtzFigureProps) {
           L.zBottom + 0.02,
           L.zBottom + depth * 1000,
         );
-      const left = Math.max(0, L.supply - water);
+      const left = covered ? 0 : Math.max(0, L.supply - water);
       const c = L.cyl;
       if (cylEl)
         cylEl.innerHTML = waterSvg(
@@ -205,6 +217,7 @@ export function HelmholtzFigure(props: HelmholtzFigureProps) {
       const p = latest.current;
       const st = stateOf(S.water, p.temperatureC);
       drawWater(S.water);
+      host.toggleAttribute("data-covered", Boolean(p.covered));
       const f0 = helmholtz.resonantFrequency(FLASK, st) ?? 1;
       const loud = helmholtz.loudness(FLASK, st, S.f) ?? 0;
       // The air's motion, in the model's own time: at real time it is far too fast to see, so the
@@ -322,14 +335,15 @@ export function HelmholtzFigure(props: HelmholtzFigureProps) {
       cancelAnimationFrame(S.frame);
       S.frame = 0;
       overlay.remove();
+      cover.remove();
     };
   }, []);
 
   // ---------- props that change the drawing ----------
-  const { water, frequency, temperatureC, rate, paused, layers, still, letters } = props;
+  const { water, frequency, temperatureC, covered, rate, paused, layers, still, letters } = props;
   useEffect(
     () => kick.current(),
-    [water, frequency, temperatureC, rate, paused, layers, still, letters],
+    [water, frequency, temperatureC, covered, rate, paused, layers, still, letters],
   );
 
   // Choosing a legend entry picks its part out.

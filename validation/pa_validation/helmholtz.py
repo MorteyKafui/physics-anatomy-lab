@@ -146,6 +146,8 @@ def build_fixture() -> dict[str, object]:
                         "waterVolume": water,
                         "frequency": f0,
                         "waterDepth": water_depth(flask, water),
+                        "mass": lumped(flask, water, temp).mass,
+                        "stiffness": lumped(flask, water, temp).stiffness,
                         "drive": [
                             {"frequency": f, "loudness": loudness(flask, water, temp, f)}
                             | plug(flask, water, temp, f, 0.5)

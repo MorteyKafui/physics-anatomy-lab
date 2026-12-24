@@ -179,3 +179,20 @@
   stroke: var(--anatomy-mid);
   stroke-width: 0.8;
 }
+/* A cloth over the bulb, sewn in gores: it hides how much water is in it. */
+.hz-stage:not([data-covered]) [data-cover] {
+  display: none;
+}
+.hz-cloth .iso-fill,
+.hz-cloth .iso-top {
+  fill: #3b4a6b;
+}
+.hz-stage .hz-svg .hz-cloth .iso-shade[class] {
+  fill: #2f3b57;
+  stroke: none;
+}
+.hz-seams {
+  fill: none;
+  stroke: #222c44;
+  stroke-width: 0.9;
+}
