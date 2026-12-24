@@ -7,9 +7,9 @@
  * by how much. Every ray and the picture come from @pa/physics.
  */
 import { SPEED_OF_LIGHT } from "@pa/physics";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 
-import { CARD, LENS_WIDTH, LETTER, Picture, raysOf, type LensSetup } from "./light";
+import { CARD, LENS_WIDTH, LETTER, Picture, raysOf, type LensSetup, type Ray } from "./light";
 
 /** Light is drawn crossing the bench at 10 cm a second. */
 const DRAWN_SPEED = 0.1;
@@ -28,6 +28,8 @@ export interface LensInsideWords {
   readonly picture: string;
   /** Over a picture no screen can catch. */
   readonly unreal: string;
+  /** The same where there is little room. */
+  readonly unrealShort: string;
 }
 
 export interface LensInsideProps {
@@ -35,6 +37,8 @@ export interface LensInsideProps {
   /** Where the picture is, cm behind the lens; negative in front, undefined where there is none. */
   readonly image: number | undefined;
   readonly rays: boolean;
+  /** The three rays drawn in exams, in place of the many that light really takes. */
+  readonly drawn: boolean;
   readonly paused: boolean;
   readonly still: boolean;
   readonly words: LensInsideWords;
@@ -44,8 +48,18 @@ export interface LensInsideProps {
 const VIEW = { from: -43, to: 54, half: 5.4 };
 const DASH = 14;
 
-export function LensInside({ setup: s, image, rays, paused, still, words }: LensInsideProps) {
+export function LensInside({
+  setup: s,
+  image,
+  rays: many,
+  drawn,
+  paused,
+  still,
+  words,
+}: LensInsideProps) {
   const box = useRef<HTMLDivElement>(null);
+  const rays = many || drawn;
+  const clip = useId();
   const [{ w, h }, setSize] = useState({ w: 0, h: 0 });
   useEffect(() => {
     const el = box.current;
@@ -67,11 +81,17 @@ export function LensInside({ setup: s, image, rays, paused, still, words }: Lens
   const f1 = (v: number) => v.toFixed(1);
   const seg = (a: number, b: number, c: number, d: number) =>
     `M${f1(x(a))} ${f1(y(b))}L${f1(x(c))} ${f1(y(d))}`;
-  const all = rays ? raysOf(s, VIEW.to) : [];
+  const all = rays ? raysOf(s, VIEW.to, drawn) : [];
   const { half } = LETTER;
   const tall = image === undefined ? 0 : (-image / s.object) * half;
   const shows = image !== undefined && image > VIEW.from && image < VIEW.to;
   const r = LENS_WIDTH / 2;
+  const hollow = s.focalLength < 0;
+  /** Where a ray that left the lens spreading is traced back to: the picture, or the near focus. */
+  const back = (q: Ray, focus: boolean): [number, number] => {
+    const to = Math.max(focus ? s.focalLength : image!, VIEW.from);
+    return [to, q.lens + ((q.lens - tall * Math.sign(q.from)) * to) / -image!];
+  };
   /** An arrow from the axis: which way up the letter, or its picture, is. */
   const arrow = (cm: number, height: number) => {
     const tip = Math.sign(height) * Math.min(5, Math.abs(height) * py * 0.4);
@@ -103,37 +123,42 @@ export function LensInside({ setup: s, image, rays, paused, still, words }: Lens
                   {words.taller((py / px).toFixed(1))}
                 </text>
               )}
+              {/* The drawn rays may cross the lens's plane beyond the glass. */}
+              {drawn && <path className="le-plane" d={seg(0, -VIEW.half, 0, VIEW.half)} />}
               <path className="le-axis" d={seg(VIEW.from, 0, VIEW.to, 0)} />
-              {all.map((q, i) => (
-                <g key={i} className="le-ray" data-foot={q.from < 0 || undefined}>
-                  <path d={seg(-s.object, q.from, 0, q.lens)} />
-                  {!q.stopped && <path d={seg(0, q.lens, q.end, q.lands)} />}
-                  {/* Spreading light seems to come from behind the lamp: traced back, dotted. */}
-                  {!q.stopped && image !== undefined && image < 0 && (
-                    <path
-                      className="le-back"
-                      d={seg(
-                        0,
-                        q.lens,
-                        Math.max(image, VIEW.from),
-                        q.lens +
-                          ((q.lens - tall * Math.sign(q.from)) * Math.max(image, VIEW.from)) /
-                            -image,
-                      )}
-                    />
-                  )}
-                </g>
-              ))}
+              <clipPath id={clip}>
+                <rect x={0} y={top - 4} width={w} height={sideH + 8} />
+              </clipPath>
+              <g clipPath={`url(#${clip})`}>
+                {all.map((q, i) => (
+                  <g key={i} className="le-ray" data-foot={q.from < 0 || undefined}>
+                    <path d={seg(-s.object, q.from, 0, q.lens)} />
+                    {!q.stopped && <path d={seg(0, q.lens, q.end, q.lands)} />}
+                    {/* Spreading light seems to come from behind the lamp: traced back, dotted. A
+                      diverging lens's level ray is traced to the focus it seems to leave. */}
+                    {!q.stopped && image !== undefined && image < 0 && (
+                      <path
+                        className="le-back"
+                        d={seg(0, q.lens, ...back(q, drawn && hollow && i === 0))}
+                      />
+                    )}
+                    {/* And its last one was heading for the focus on the far side. */}
+                    {drawn && hollow && i === 2 && (
+                      <path className="le-back" d={seg(0, q.lens, -s.focalLength, 0)} />
+                    )}
+                  </g>
+                ))}
+              </g>
               {[-2, -1, 1, 2]
                 .map((n) => n * s.focalLength)
                 .map((f) => (
                   <g key={f}>
                     <circle className="le-focus" cx={x(f)} cy={mid} r={3} />
                     <text className="le-over" x={x(f)} y={mid + 17} textAnchor="middle">
-                      {Math.abs(f) !== s.focalLength
+                      {Math.abs(f) !== Math.abs(s.focalLength)
                         ? words.twice
                         : // Beside 2F there may be room for the letter only.
-                          s.focalLength * px < 44
+                          Math.abs(s.focalLength) * px < 44
                           ? words.f
                           : words.focus}
                     </text>
@@ -141,7 +166,11 @@ export function LensInside({ setup: s, image, rays, paused, still, words }: Lens
                 ))}
               <path
                 className="le-glass"
-                d={`M${f1(x(0))} ${f1(y(r))}Q${f1(x(0) + 11)} ${f1(mid)} ${f1(x(0))} ${f1(y(-r))}Q${f1(x(0) - 11)} ${f1(mid)} ${f1(x(0))} ${f1(y(r))}Z`}
+                d={
+                  hollow
+                    ? `M${f1(x(0) - 6)} ${f1(y(r))}H${f1(x(0) + 6)}Q${f1(x(0) - 3)} ${f1(mid)} ${f1(x(0) + 6)} ${f1(y(-r))}H${f1(x(0) - 6)}Q${f1(x(0) + 3)} ${f1(mid)} ${f1(x(0) - 6)} ${f1(y(r))}Z`
+                    : `M${f1(x(0))} ${f1(y(r))}Q${f1(x(0) + 11)} ${f1(mid)} ${f1(x(0))} ${f1(y(-r))}Q${f1(x(0) - 11)} ${f1(mid)} ${f1(x(0))} ${f1(y(r))}Z`
+                }
               />
               {s.opening < LENS_WIDTH && (
                 <path
@@ -160,11 +189,23 @@ export function LensInside({ setup: s, image, rays, paused, still, words }: Lens
                   />
                   {Math.abs(image - s.screen) * px > 34 && (
                     <text
-                      x={Math.min(w - pad - 26, Math.max(pad + 30, x(image)))}
-                      y={y(Math.min(VIEW.half - 0.3, Math.abs(tall) + 0.35)) - 3}
-                      textAnchor="middle"
+                      // A picture on the slide's side is named over the rays, and before the lens.
+                      x={
+                        image < 0
+                          ? Math.min(x(image) + 48, x(0) - 8)
+                          : Math.min(w - pad - 26, x(image))
+                      }
+                      y={
+                        y(
+                          Math.min(
+                            VIEW.half - 0.3,
+                            Math.max(image < 0 ? 2.5 : 0, Math.abs(tall)) + 0.35,
+                          ),
+                        ) - 3
+                      }
+                      textAnchor={image < 0 ? "end" : "middle"}
                     >
-                      {image < 0 ? words.unreal : words.picture}
+                      {image > 0 ? words.picture : w < 380 ? words.unrealShort : words.unreal}
                     </text>
                   )}
                 </>

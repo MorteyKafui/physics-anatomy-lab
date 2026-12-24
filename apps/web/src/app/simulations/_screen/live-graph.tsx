@@ -6,7 +6,7 @@ import { memo, useEffect, useId, useRef, useState } from "react";
 import type { RunClock } from "./clock";
 import { niceTicks } from "./logic";
 import { TrackPlot } from "./track-plot";
-import { spanOf, type Graph, type Run } from "./types";
+import { spanOf, topOf, type Graph, type Run } from "./types";
 
 /** The graph's own size on the page until it is measured. */
 const FIRST = { w: 900, h: 190 };
@@ -51,7 +51,8 @@ function Panel<S>({
     return () => seen.disconnect();
   }, []);
 
-  const { xMin = 0, xMax, yMax } = g;
+  const { xMin = 0, xMax } = g;
+  const yMax = topOf(g, state);
   const frame = { left: w < 500 ? 44 : 58, right: w - 20, top: 12, bottom: h - 40 };
   const sx = (x: number) => frame.left + ((x - xMin) / (xMax - xMin)) * (frame.right - frame.left);
   const sy = (y: number) => frame.bottom - (y / yMax) * (frame.bottom - frame.top);

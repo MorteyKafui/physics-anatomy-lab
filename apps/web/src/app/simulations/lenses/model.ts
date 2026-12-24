@@ -3,11 +3,12 @@
  * what it gives. Kept apart from React so it is tested on its own. Every length is in cm.
  */
 import { LENS_BENCH, LENS_WIDTH, LETTER } from "@pa/apparatus/lenses";
-import { defocusBlur, imageDistance, lightThrough, sharpRange } from "@pa/physics";
+import { defocusBlur, imageDistance, lensPower, lightThrough, sharpRange } from "@pa/physics";
 
 export interface LensState {
   /** Slide to lens. */
   readonly object: number;
+  /** Negative for a diverging lens. */
   readonly focalLength: number;
   /** Lens to screen. */
   readonly screen: number;
@@ -41,7 +42,7 @@ export const OPENING = {
   fine: 0.1,
   coarse: 0.5,
 } as const;
-/** The lenses in a school's box. */
+/** The lenses in a school's box, of each shape: converging, and diverging. */
 export const FOCAL = [10, 15, 20] as const;
 /** Each point spread over less than half a millimetre looks sharp, as in the lens experiments. */
 export const SHARP = 0.05;
@@ -64,6 +65,8 @@ export interface LensReadings {
   readonly blur: number;
   readonly sharp: boolean;
   readonly range: { from: number; to: number } | undefined;
+  /** Dioptres. */
+  readonly power: number;
   /** The share of the whole lens's light that gets through. */
   readonly light: number;
 }
@@ -78,6 +81,7 @@ export function readingsOf(s: LensState): LensReadings {
     blur,
     sharp: real && blur <= SHARP,
     range: sharpRange(s.object, s.focalLength, s.opening, SHARP),
+    power: lensPower(s.focalLength / 100),
     light: lightThrough(s.opening, LENS_WIDTH, s.half),
   };
 }
@@ -92,13 +96,16 @@ export function focused(s: LensState): number | undefined {
 /** The letter's height on the slide, cm. */
 export const LETTER_HEIGHT = 2 * LETTER.half;
 
-/** Where the picture is for each place of the slide, cm against cm. */
+/**
+ * Where the picture is for each place of the slide, cm against cm. A diverging lens's is on the
+ * slide's side, so how far it is from the lens is drawn, without the minus.
+ */
 export function placeCurve(s: LensState): [number, number][] {
-  const from = s.focalLength * 1.02;
+  const from = s.focalLength > 0 ? s.focalLength * 1.02 : 1;
   return Array.from({ length: 161 }, (_, i) => {
     // Close together where the line is steep.
     const u = from + (OBJECT.max - from) * (i / 160) ** 2;
-    return [u, imageDistance(u, s.focalLength)];
+    return [u, Math.abs(imageDistance(u, s.focalLength))];
   });
 }
 
@@ -114,11 +121,33 @@ export function blurCurve(s: LensState): [number, number][] {
   return [0.01, ...turn, 55].map(at);
 }
 
-/** 1/v against 1/u: a straight line that meets both axes at 1/f, in cm⁻¹. */
+/** The top of the blur's graph, mm: light that never meets spreads far wider than light that does. */
+export function blurTop(s: LensState): number {
+  const { image } = readingsOf(s);
+  if (image !== undefined && image > 0) return 40;
+  return Math.ceil(blurCurve(s).at(-1)![1] / 50) * 50;
+}
+
+/**
+ * 1/v against 1/u, in cm⁻¹: a straight line that meets both axes at 1/f. With a diverging lens, and
+ * no minus signs, it climbs from 1/f instead.
+ */
 export function straightCurve(s: LensState): [number, number][] {
   const p = 1 / s.focalLength;
+  if (p < 0)
+    return [
+      [0, -p],
+      [0.2, 0.2 - p],
+    ];
   return [
     [0, p],
     [p, 0],
   ];
+}
+
+/** The picture's distance as the two graphs of it draw it; none where nothing is to be drawn. */
+export function drawnImage(s: LensState): number | undefined {
+  const { image } = readingsOf(s);
+  if (image === undefined) return undefined;
+  return s.focalLength < 0 ? -image : image > 0 ? image : undefined;
 }

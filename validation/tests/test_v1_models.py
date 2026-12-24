@@ -78,6 +78,13 @@ def test_lens_formula_holds_for_every_real_image(u: float, f: float) -> None:
     assert 1 / u + 1 / v == pytest.approx(1 / f, rel=1e-9)
 
 
+@given(st.floats(0.5, 500), st.floats(1, 50))
+def test_a_diverging_lens_never_makes_a_real_image(u: float, f: float) -> None:
+    result = image(u, -f)
+    assert -f < result["imageDistance"] < 0
+    assert -1 < result["magnification"] < 0
+
+
 def test_mixture_conserves_energy_and_recovers_c() -> None:
     final = final_temperature([(0.1, 390.0, 100.0), (0.2, 4200.0, 27.0), (0.05, 390.0, 27.0)])
     assert 27 < final < 100

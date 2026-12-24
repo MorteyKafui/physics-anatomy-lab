@@ -6,16 +6,20 @@ import lens from "../../../validation/fixtures/lens.json";
 import mixtures from "../../../validation/fixtures/mixtures.json";
 import {
   balanceLength,
+  defocusBlur,
+  drawnRays,
   emfRatio,
   finalTemperature,
   focalLengthFromDistances,
   focalLengthFromIntercept,
   imageDistance,
   internalResistanceFromBalance,
+  lensPower,
   magnification,
   lightThrough,
   minimumObjectScreenDistance,
   rayOnScreen,
+  sharpRange,
   ohmsLawReadings,
   parallel,
   potentialGradient,
@@ -159,7 +163,7 @@ describe("the potentiometer", () => {
   });
 });
 
-describe("the converging lens", () => {
+describe("the lens", () => {
   test("agrees with ray-transfer matrices at every fixture, real and virtual images", () => {
     expect(lens.cases.length).toBeGreaterThan(20);
     expect(lens.cases.some((c) => c.imageDistance < 0)).toBe(true);
@@ -239,6 +243,49 @@ describe("the converging lens", () => {
   test("an object at the focal point forms no image", () => {
     expect(() => imageDistance(10, 10)).toThrow(RangeError);
     expect(() => imageDistance(-5, 10)).toThrow(RangeError);
+    expect(() => imageDistance(5, 0)).toThrow(RangeError);
+  });
+
+  test("a diverging lens always gives an upright, smaller, virtual image inside its focus", async () => {
+    await fc.assert(
+      fc.property(
+        fc.double({ min: 0.1, max: 500, noNaN: true }),
+        fc.double({ min: 1, max: 50, noNaN: true }),
+        (u, f) => {
+          const [v, m] = [imageDistance(u, -f), magnification(u, -f)];
+          return v < 0 && -v < f && m < 0 && -m < 1 && sharpRange(u, -f, 4, 0.05) === undefined;
+        },
+      ),
+    );
+    // Its patch on a screen is always wider than its opening: the light only spreads.
+    for (const s of [5, 20, 50]) expect(defocusBlur(20, -15, s, 4)).toBeGreaterThan(4);
+  });
+
+  test("the three rays drawn in exams all go to the image, and do what they are drawn for", () => {
+    for (const r of lens.leavesLevel)
+      expect(drawnRays(r.objectHeight, r.objectDistance, r.focalLength).focus!).toBeCloseTo(
+        r.lensHeight,
+        12,
+      );
+    for (const f of [15, -15])
+      for (const u of [8, 25, 40]) {
+        const v = imageDistance(u, f);
+        const rays = drawnRays(0.8, u, f);
+        const at = (h: number, s: number) => rayOnScreen(0.8, h, u, f, s);
+        for (const h of [rays.level, rays.middle, rays.focus!])
+          expect(at(h, v)).toBeCloseTo(-0.8 * (v / u), 10);
+        expect(at(rays.level, f)).toBeCloseTo(0, 12);
+        expect(at(rays.focus!, 30)).toBeCloseTo(rays.focus!, 10);
+        // Through the middle it is not bent: the line from the object goes straight on.
+        expect(at(0, u)).toBeCloseTo(-0.8, 12);
+      }
+    expect(drawnRays(1, 15, 15).focus).toBeUndefined();
+  });
+
+  test("a lens's power is one over its focal length in metres", () => {
+    for (const p of lens.powers) expect(lensPower(p.focalLength)).toBeCloseTo(p.power, 12);
+    expect(lensPower(0.2)).toBeCloseTo(5, 12);
+    expect(() => lensPower(0)).toThrow(RangeError);
   });
 });
 

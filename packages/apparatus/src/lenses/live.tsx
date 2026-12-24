@@ -10,6 +10,7 @@
  */
 import { useRef, useSyncExternalStore, type CSSProperties } from "react";
 
+import { CONCAVE_GLASS } from "../converging-lens-art";
 import {
   axisPoint,
   LENS_VIEWBOX,
@@ -121,6 +122,7 @@ export function LensesFigure(props: LensesFigureProps) {
           parts={PARTS}
           at={{ raybox: lamp, lens: LENS_AT, screen: LENS_AT + s.screen / 100 }}
           highlight={(pick as LensPart | null) ?? undefined}
+          glass={s.focalLength < 0 ? CONCAVE_GLASS : undefined}
           letters={layers.labels ? props.letters : undefined}
           draw={{
             slide: <Slide />,

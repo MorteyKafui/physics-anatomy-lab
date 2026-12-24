@@ -9,7 +9,7 @@ const button = (page: Page, name: string) => page.getByRole("button", { name, ex
 /** The picture on the screen, seen straight on: one drawing when sharp, one for each part of the lens. */
 const letters = (page: Page) => page.locator(".le-in [data-picture] .le-lit");
 
-test("the five things to find: sharp, half covered, bigger, none, a small opening", async ({
+test("the six things to find: sharp, half covered, bigger, none, a small opening, a diverging lens", async ({
   page,
 }) => {
   test.setTimeout(60_000);
@@ -44,6 +44,11 @@ test("the five things to find: sharp, half covered, bigger, none, a small openin
   await type(page, "object", "25");
   await type(page, "opening", "0.5");
   await expect(found(page, "deep")).toContainText("only 1.6% gets through");
+
+  await button(page, "Diverging").click();
+  await page.waitForTimeout(500);
+  await type(page, "object", "36");
+  await expect(found(page, "thin")).toContainText("Neither");
 });
 
 test("each place of the slide has its button, its formula and what the picture is like", async ({
@@ -71,6 +76,39 @@ test("each place of the slide has its button, its formula and what the picture i
   // Reached by hand, a place is lit too.
   await type(page, "object", "30");
   await lit("At 2F");
+});
+
+test("a diverging lens: never on the screen, and its power is minus", async ({ page }) => {
+  await openSim(page, ID);
+  const happens = page.locator("[data-happens]");
+  const glass = page.locator('[data-holder="lens"] [data-material="glass"]');
+  const convex = await glass.innerHTML();
+  await expect(happens).toContainText("P = 1 ÷ 0.15 = 6.7 D");
+  await button(page, "Diverging").click();
+  await expect(happens).toContainText("1/v = −1/15 − 1/25 = −0.1067, so v = −9.4 cm");
+  await expect(happens).toContainText("P = 1 ÷ (−0.15) = −6.7 D");
+  await expect(happens.locator('[data-row="up"]')).toContainText("The right way up");
+  expect(await glass.innerHTML()).not.toBe(convex);
+  // The place of the slide is kept, and so is the shape of the lens.
+  await button(page, "Inside F").click();
+  await expect(box(page, "object")).toHaveValue("9.0");
+  await expect(button(page, "Diverging")).toHaveAttribute("aria-pressed", "true");
+  await expect(happens.locator('[data-row="size"]')).toContainText("smaller");
+});
+
+test("three rays: from the letter's top, level, straight through, and by the focus", async ({
+  page,
+}) => {
+  await openSim(page, ID, "?u=30&f=-15&s=25&open=4&half=0");
+  const rays = page.locator("[data-side] .le-ray");
+  await expect(rays).toHaveCount(10);
+  await tool(page, "Three rays").click();
+  await expect(rays).toHaveCount(3);
+  // Each is traced back to the picture, and the last is shown heading for the far focus.
+  await expect(page.locator("[data-side] .le-back")).toHaveCount(4);
+  await button(page, "Converging").click();
+  await expect(rays).toHaveCount(3);
+  await expect(page.locator("[data-side] .le-back")).toHaveCount(0);
 });
 
 test("the readings are the model's, and a share link opens on its set-up", async ({ page }) => {
@@ -169,6 +207,29 @@ test("every part open, it has no serious accessibility issues", async ({ page })
   expect(
     violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id),
   ).toEqual([]);
+});
+
+test("the side view's words stay inside it, whichever lens and place", async ({ page }) => {
+  for (const [f, u] of [
+    ["-10", "40"],
+    ["-15", "9"],
+    ["15", "9"],
+    ["20", "12"],
+    ["15", "20"],
+  ]) {
+    await openSim(page, ID, `?u=${u}&f=${f}&s=25&open=4&half=0`);
+    await expect(page.locator(".le-in [data-side] text").first()).toBeVisible();
+    const out = await page.locator(".le-in").evaluate((box) => {
+      const b = box.getBoundingClientRect();
+      return [...box.querySelectorAll("[data-side] text")]
+        .filter((t) => {
+          const r = t.getBoundingClientRect();
+          return r.left < b.left - 0.5 || r.right > b.right + 0.5;
+        })
+        .map((t) => t.textContent);
+    });
+    expect(out, `f = ${f}, u = ${u}`).toEqual([]);
+  }
 });
 
 test("on a phone the bench and what the screen shows are both in view", async ({

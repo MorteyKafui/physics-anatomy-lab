@@ -6,7 +6,7 @@ import { join } from "node:path";
 
 import { SIMULATIONS } from "../src/app/_landing/simulations";
 import { snap } from "../src/app/simulations/_screen/logic";
-import type { Simulation } from "../src/app/simulations/_screen/types";
+import { topOf, type Simulation } from "../src/app/simulations/_screen/types";
 
 // Every simulation, now and later (ADR 0061): what the shared screen needs from each, so a new
 // one cannot be added with a part missing. Each is read from its own folder, by the site's list.
@@ -113,7 +113,9 @@ for (const sim of DEFINED)
     test("its graphs show where the apparatus is, on their line", () => {
       for (const g of sim.graphs) {
         const [x, y] = g.point(start);
-        expect(x >= (g.xMin ?? 0) && x <= g.xMax && y >= 0 && y <= g.yMax, g.id).toBe(true);
+        expect(x >= (g.xMin ?? 0) && x <= g.xMax && y >= 0 && y <= topOf(g, start), g.id).toBe(
+          true,
+        );
         const line = g.line(start);
         expect(line.length).toBeGreaterThan(1);
         for (let i = 1; i < line.length; i++)
@@ -125,7 +127,7 @@ for (const sim of DEFINED)
         );
         const [[x0, y0], [x1, y1]] = [line[after - 1]!, line[after]!];
         const there = y0 + ((y1 - y0) * (x - x0)) / (x1 - x0 || 1);
-        const off = Math.abs(there - y) / g.yMax;
+        const off = Math.abs(there - y) / topOf(g, start);
         // A line to reach is not reached yet: there is something to find.
         if (g.goal) expect(off, g.id).toBeGreaterThan(0.05);
         else expect(off, g.id).toBeLessThan(0.02);
