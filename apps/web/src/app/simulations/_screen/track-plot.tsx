@@ -188,9 +188,7 @@ function Plot<S>({
               key={i}
               className="key"
               data-line={i}
-              x={
-                frame.right - 6 - (track.lines.length - 1 - i) * apart
-              }
+              x={frame.right - 6 - (track.lines.length - 1 - i) * apart}
               y={frame.top + 10}
               textAnchor="end"
             >
