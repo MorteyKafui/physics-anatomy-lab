@@ -44,6 +44,8 @@ export interface OrbitFigureProps {
   readonly reach: number;
   /** When the planet leaves the drawing, or Infinity. */
   readonly leaves: number;
+  /** The same if gravity had been left on, where it was turned off. */
+  readonly leavesOn?: number;
   /** The clock's units since it was let go, or null while it is held. */
   readonly time: () => number | null;
   /** A moment to draw instead, for a picture. */
@@ -96,10 +98,15 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 const SKY = (() => {
   let seed = 11;
   const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  return Array.from({ length: 130 }, () => {
+  // One path for each of four brightnesses, not a circle for each star: they are painted at every frame.
+  const paths = ["", "", "", ""];
+  for (let i = 0; i < 130; i++) {
     const [x, y, r] = [next() * W, next() * H, 0.4 + next() * 0.9];
-    return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r.toFixed(2)}" opacity="${(0.2 + next() * 0.6).toFixed(2)}"/>`;
-  }).join("");
+    const d = (2 * r).toFixed(2);
+    paths[Math.floor(next() * 4)] +=
+      `M${(x - r).toFixed(1)} ${f1(y)}a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${d} 0a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 -${d} 0`;
+  }
+  return paths.map((d, i) => `<path opacity="${(0.27 + 0.15 * i).toFixed(2)}" d="${d}"/>`).join("");
 })();
 
 /** A star's kind, by its mass: orange, yellow-white or blue-white; grey where that is not told. */
@@ -158,6 +165,9 @@ interface Known {
   /** The places it passes in once round, in units of distance, and where they are drawn. */
   readonly passes: readonly (readonly [number, number])[];
   readonly places: readonly string[];
+  /** Round the Earth: where the ground is under each, and the place where it comes round in front. */
+  readonly feet: readonly string[];
+  readonly half: number;
 }
 
 function gradients(id: string) {
@@ -203,6 +213,8 @@ export function OrbitFigure(props: OrbitFigureProps) {
   );
   const svg = useRef<SVGSVGElement>(null);
   const known = useRef<Known>(undefined);
+  const ringed = useRef<number>(undefined);
+  const lands = useRef<number>(undefined);
   const latest = useRef(props);
   latest.current = props;
   const { hear, pick, speed, speeds } = props;
@@ -231,12 +243,20 @@ export function OrbitFigure(props: OrbitFigureProps) {
       CENTRE[0] + x * scale,
       CENTRE[1] - y * scale * TILT,
     ];
+    // What stays the same is drawn once at the first distance, and made smaller as a whole.
+    const first = HALF / p.reach;
+    const back = scale / first;
+    const drawn = (x: number, y: number): Flat => [
+      CENTRE[0] + x * first,
+      CENTRE[1] - y * first * TILT,
+    ];
     const turn = p.orbit.period ? p.orbit.period / p.seconds : undefined;
-    const once = Math.min(turn ?? Infinity, p.leaves);
+    const once = Math.min(turn ?? Infinity, p.leavesOn ?? p.leaves);
     const marks = Boolean(p.layers.marks);
     const veiled = Boolean(p.veiled);
     const { earth } = p;
-    const ball = earth ? earth.radius * scale : bigOf(p.star, p.veiled);
+    const globe = earth ? earth.radius * first : bigOf(p.star, p.veiled);
+    const ball = earth ? globe * back : globe;
 
     // What only a new set-up changes is drawn once for it: the rings, the star, the whole path, and
     // the places the planet passes. A frame then only adds to them, so a slow phone keeps up.
@@ -244,29 +264,19 @@ export function OrbitFigure(props: OrbitFigureProps) {
     const other = was?.orbit !== p.orbit || was.once !== once;
     const fresh =
       other ||
-      was.reach !== reach ||
+      was.reach !== p.reach ||
       was.star !== p.star ||
       was.path !== p.layers.path ||
       was.marks !== marks ||
       was.veiled !== veiled;
     if (fresh) {
-      let rings = "";
-      const step = roundStep(reach);
-      for (let r = step; r <= reach + 1e-9; r += step) {
-        const [rx, ry] = [r * scale, r * scale * TILT];
-        rings += `<ellipse cx="${CENTRE[0]}" cy="${CENTRE[1]}" rx="${f1(rx)}" ry="${f1(ry)}"/>`;
-        // Under the globe there is no room for a number.
-        if (!earth || ry > ball + 4)
-          rings += `<text x="${CENTRE[0]}" y="${f1(CENTRE[1] + ry + 13)}">${r} ${p.words.unit}</text>`;
-      }
-      q("rings").innerHTML = rings;
       const kind = kindOf(p.star, p.veiled);
       q("star").innerHTML = earth
-        ? `<g transform="translate(${CENTRE[0]} ${CENTRE[1]})"><circle r="${f1(ball * 1.08)}" fill="url(#${id}-air)"/>` +
-          `<circle r="${f1(ball)}" fill="url(#${id}-globe)"/><path class="or-land" data-land=""/>` +
-          `<path class="or-equator" d="${equatorPath(ball)}"/><circle r="${f1(ball)}" fill="url(#${id}-shade)"/></g>`
-        : `<circle cx="${CENTRE[0]}" cy="${CENTRE[1]}" r="${f1(ball * 3.4)}" fill="url(#${id}-${kind}-glow)"/>` +
-          `<circle cx="${CENTRE[0]}" cy="${CENTRE[1]}" r="${f1(ball)}" fill="url(#${id}-${kind})"/>`;
+        ? `<g transform="translate(${CENTRE[0]} ${CENTRE[1]})"><circle r="${f1(globe * 1.08)}" fill="url(#${id}-air)"/>` +
+          `<circle r="${f1(globe)}" fill="url(#${id}-globe)"/><path class="or-land" data-land=""/>` +
+          `<path class="or-equator" d="${equatorPath(globe)}"/><circle r="${f1(globe)}" fill="url(#${id}-shade)"/></g>`
+        : `<circle cx="${CENTRE[0]}" cy="${CENTRE[1]}" r="${f1(globe * 3.4)}" fill="url(#${id}-${kind}-glow)"/>` +
+          `<circle cx="${CENTRE[0]}" cy="${CENTRE[1]}" r="${f1(globe)}" fill="url(#${id}-${kind})"/>`;
       const passes = other
         ? Array.from({ length: SHARES * EACH + 1 }, (_, i) => {
             const m = p.orbit.at(((once * i) / (SHARES * EACH)) * p.seconds);
@@ -274,69 +284,166 @@ export function OrbitFigure(props: OrbitFigureProps) {
           })
         : was.passes;
       const places = passes.map(([x, y]) => {
-        const [sx, sy] = at(x, y);
+        const [sx, sy] = drawn(x, y);
         return `${f1(sx)} ${f1(sy)}`;
       });
-      const trail =
-        (p.layers.path ? `<path class="or-whole" d="M${places.join("L")}"/>` : "") +
-        `<path class="or-path"/>`;
-      q("trail").innerHTML = trail;
-      // The near half of the plane passes in front of the globe: all of it that is outside the globe.
-      q("near-trail").innerHTML = earth ? trail : "";
-      q("near")
-        .querySelector("path")!
-        .setAttribute(
-          "d",
-          `M0 ${CENTRE[1]}H${W}V${H}H0ZM${f1(CENTRE[0] - ball)} ${CENTRE[1]}A${f1(ball)} ${f1(ball * TILT)} 0 0 0 ${f1(CENTRE[0] + ball)} ${CENTRE[1]}Z`,
-        );
+      // Where each place's line to the middle comes out of the ground.
+      const feet = earth
+        ? passes.map(([x, y]) => {
+            const up = earth.radius / Math.hypot(x, y);
+            return drawn(x * up, y * up)
+              .map(f1)
+              .join(" ");
+          })
+        : [];
+      const half = earth && p.orbit.period && once === turn ? (SHARES * EACH) / 2 : Infinity;
+      const trail = (from: number, to: number, name: string) =>
+        (p.layers.path && from < places.length
+          ? `<path class="or-whole" d="M${places.slice(from, to).join("L")}"/>`
+          : "") +
+        `<path class="or-path" data-${name}-gone=""/><path class="or-path" data-${name}-on=""/>`;
+      q("trail").innerHTML = trail(0, half + 1, "far");
+      q("near-trail").innerHTML = trail(half, Infinity, "near");
+      q("areas").innerHTML = q("near-areas").innerHTML = "";
       // Over the globe, which would hide the middle of them.
-      const marked = marks ? marksOf(p, at) : "";
+      const marked = marks ? marksOf(p, drawn) : "";
       q("marks").innerHTML = earth ? "" : marked;
       q("near-marks").innerHTML = earth ? marked : "";
       known.current = {
         orbit: p.orbit,
         once,
-        reach,
+        reach: p.reach,
         star: p.star,
         path: p.layers.path,
         marks,
         veiled,
         passes,
         places,
+        feet,
+        half,
       };
     }
-    const { places } = known.current!;
+    if (fresh || ringed.current !== reach) {
+      ringed.current = reach;
+      const step = roundStep(reach);
+      const sizes = Array.from(
+        { length: Math.floor(reach / step + 1e-9) },
+        (_, i) => (i + 1) * step,
+      );
+      const group = q("rings");
+      const named = `${p.words.unit} ${sizes.join()}`;
+      if (group.dataset.rings !== named) {
+        group.dataset.rings = named;
+        group.innerHTML = sizes
+          .map(
+            (r) =>
+              `<ellipse cx="${CENTRE[0]}" cy="${CENTRE[1]}"/><text x="${CENTRE[0]}">${r} ${p.words.unit}</text>`,
+          )
+          .join("");
+      }
+      sizes.forEach((r, i) => {
+        const [ring, name] = [group.children[2 * i]!, group.children[2 * i + 1]!];
+        const ry = r * scale * TILT;
+        ring.setAttribute("rx", f1(r * scale));
+        ring.setAttribute("ry", f1(ry));
+        name.setAttribute("y", f1(CENTRE[1] + ry + 13));
+        // Under the globe there is no room for a number.
+        name.setAttribute("opacity", !earth || ry > ball + 4 ? "1" : "0");
+      });
+      const moved =
+        back === 1
+          ? ""
+          : `translate(${CENTRE[0]} ${CENTRE[1]}) scale(${back.toFixed(5)}) translate(${-CENTRE[0]} ${-CENTRE[1]})`;
+      for (const name of ["areas", "trail", "near-areas", "near-trail"])
+        q(name).setAttribute("transform", moved);
+      q("star").setAttribute("transform", earth ? moved : "");
+    }
+    // They are the old path's, which it has left.
+    q("marks").style.display = q("near-marks").style.display = straight ? "none" : "";
+    const { places, feet, half } = known.current!;
     const [px, py] = at(now.x, now.y);
-    const here = `${f1(px)} ${f1(py)}`;
+    const here = drawn(now.x, now.y).map(f1).join(" ");
     /** How many of the places it has passed since it was let go, at most the once round. */
     const passed = Math.min(1, Math.min(t, p.cut ?? Infinity) / once) * SHARES * EACH;
     const whole = passed >= SHARES * EACH;
     /** Where it left the path, once gravity is off. */
     const left = straight ? place(p.cut!) : undefined;
-    const corner = left ? at(left.x, left.y).map(f1).join(" ") : here;
+    const corner = left ? drawn(left.x, left.y).map(f1).join(" ") : here;
 
-    const trail =
-      t > 0
-        ? `M${places.slice(0, Math.floor(passed) + 1).join("L")}${whole ? "" : `L${corner}`}` +
-          (left ? `M${corner}L${here}` : "")
-        : "";
-    for (const path of el.querySelectorAll(".or-path")) path.setAttribute("d", trail);
-
-    // Equal areas: the line from star to planet, shaded for each twelfth of the time.
-    let areas = "";
-    if (p.layers.areas && !held)
-      for (let i = 0; i * EACH < passed - 1e-6; i++) {
-        const end = (i + 1) * EACH;
-        const edge = places.slice(i * EACH, Math.min(end, Math.floor(passed)) + 1).join("L");
-        areas += `<path data-share="${i % 2}" d="M${CENTRE[0]} ${CENTRE[1]}L${edge}${end <= passed ? "" : `L${corner}`}Z"/>`;
+    // Round the globe it passes behind for exactly half its time, then in front: one is drawn under
+    // the globe and the other over it. Round a star it is all drawn under.
+    const line = (from: number, to: number) => {
+      const last = Math.min(to, Math.floor(passed));
+      if (t <= 0 || passed <= from) return "";
+      const tail = whole || passed > to ? "" : `L${corner}`;
+      return `M${places.slice(from, last + 1).join("L")}${tail}`;
+    };
+    // What it has left behind stays as it is.
+    const change = (name: string, d: string) => {
+      const path = q(name);
+      if (path.getAttribute("d") !== d) path.setAttribute("d", d);
+    };
+    change("far-gone", line(0, half));
+    change("near-gone", line(half, Infinity));
+    let [farOn, nearOn] = ["", ""];
+    if (left) {
+      const side = (y: number) => earth !== undefined && y < 0;
+      const one = `M${corner}L${here}`;
+      if (side(left.y) === side(now.y)) {
+        if (side(now.y)) nearOn = one;
+        else farOn = one;
+      } else {
+        const share = left.y / (left.y - now.y);
+        const over = drawn(left.x + (now.x - left.x) * share, 0)
+          .map(f1)
+          .join(" ");
+        const [a, b] = [`M${corner}L${over}`, `M${over}L${here}`];
+        [farOn, nearOn] = side(now.y) ? [a, b] : [b, a];
       }
-    q("areas").innerHTML = areas;
-    q("near-areas").innerHTML = earth ? areas : "";
+    }
+    change("far-on", farOn);
+    change("near-on", nearOn);
+
+    // Equal areas: the line from star to planet, shaded for each twelfth of the time. Only the slice
+    // being swept changes; the ones before it stay as they are.
+    const count = p.layers.areas && !held ? Math.ceil((passed - 1e-6) / EACH) : 0;
+    const behindOnes = Math.min(SHARES, half / EACH);
+    for (const [name, from, to] of [
+      ["areas", 0, Math.min(count, behindOnes)],
+      ["near-areas", behindOnes, count],
+    ] as const) {
+      const slices = q(name);
+      const many = Math.max(0, to - from);
+      while (slices.childElementCount > many) slices.lastElementChild!.remove();
+      for (let k = Math.max(0, slices.childElementCount - 1); k < many; k++) {
+        const i = from + k;
+        const [start, end] = [i * EACH, (i + 1) * EACH];
+        const last = Math.min(end, Math.floor(passed));
+        const edge = places.slice(start, last + 1).join("L") + (end <= passed ? "" : `L${corner}`);
+        const slice =
+          slices.children[k] ??
+          slices.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "path"));
+        slice.setAttribute("data-share", String(i % 2));
+        // In front of the globe it starts at the ground, not at the middle.
+        const inner =
+          name === "areas"
+            ? `${CENTRE[0]} ${CENTRE[1]}`
+            : feet
+                .slice(start, last + 1)
+                .reverse()
+                .join("L");
+        slice.setAttribute("d", `M${edge}L${inner}Z`);
+      }
+    }
 
     if (earth) {
       // Straight up from the place that was under the satellite when it was let go.
       const spin = (2 * Math.PI * t) / earth.day;
-      q("land").setAttribute("d", landPath(ball, spin));
+      // A third of a degree is under a pixel on the largest globe.
+      const turned = Math.round((spin * 540) / Math.PI);
+      if (fresh || lands.current !== turned)
+        q("land").setAttribute("d", landPath(globe, (turned * Math.PI) / 540));
+      lands.current = turned;
       const [ux, uy] = [Math.cos(spin), Math.sin(spin)];
       const spot = facing(ux, uy, 0);
       const foot = at(ux * earth.radius, uy * earth.radius);
@@ -465,9 +572,6 @@ export function OrbitFigure(props: OrbitFigureProps) {
         >
           <defs dangerouslySetInnerHTML={{ __html: gradients(id) }} />
           <g className="or-sky" dangerouslySetInnerHTML={{ __html: SKY }} />
-          <clipPath id={`${id}-near`} data-near="">
-            <path clipRule="evenodd" />
-          </clipPath>
           <g className="or-rings" data-rings="" />
           <g className="or-areas or-part" data-picked={on("path")} data-areas="" />
           <g className="or-part" data-picked={on("path")} data-trail="" />
@@ -475,10 +579,8 @@ export function OrbitFigure(props: OrbitFigureProps) {
           <g data-up="" />
           <g>
             <g className="or-part" data-picked={on("star")} data-star="" />
-            <g clipPath={`url(#${id}-near)`} data-over-globe="">
-              <g className="or-areas or-part" data-picked={on("path")} data-near-areas="" />
-              <g className="or-part" data-picked={on("path")} data-near-trail="" />
-            </g>
+            <g className="or-areas or-part" data-picked={on("path")} data-near-areas="" />
+            <g className="or-part" data-picked={on("path")} data-near-trail="" />
             <g data-near-up="" />
             {props.earth ? (
               <g

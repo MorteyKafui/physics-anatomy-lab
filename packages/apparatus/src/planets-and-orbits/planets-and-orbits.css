@@ -18,6 +18,8 @@
 }
 /* On the dark stage the night has no edge; on a light card it needs its own ground. */
 .sim-root .or-svg {
+  /* On its own, so a frame does not paint the stage behind it again. */
+  will-change: transform;
   background: none;
   overflow: visible;
 }

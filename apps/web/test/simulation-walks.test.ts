@@ -35,7 +35,9 @@ test("the simulations are found", () => expect(sims.length).toBeGreaterThanOrEqu
 for (const id of sims)
   test(`${id} has a walk that starts, holds somewhere and breaks somewhere`, async () => {
     expect(existsSync(join(SIMS, id, "walk.ts"))).toBe(true);
-    expect(readFileSync(join(SIMS, id, "sim.tsx"), "utf8")).toMatch(/^ {2}walk: [A-Z_]+,$/m);
+    expect(readFileSync(join(SIMS, id, "sim.tsx"), "utf8")).toMatch(
+      /^ {2,4}walk: (\w+ \? [A-Z_]+ : )?[A-Z_]+,$/m,
+    );
     const { INITIAL } = await import(join(SIMS, id, "model.ts"));
     const [walk] = Object.values(await import(join(SIMS, id, "walk.ts"))) as [Walk<unknown>];
     const { min, max } = walk.spec;

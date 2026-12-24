@@ -66,7 +66,7 @@ function Figure({ ctx }: { ctx: FigureContext<OrbitState> }) {
   }, [state]);
   const hear = useCallback((draw: () => void) => clock.hear(draw), [clock]);
   const time = useCallback(() => (clock.mode === "held" ? null : clock.time), [clock]);
-  const { orbit, reach } = viewOf(state);
+  const { orbit, reach, leaves } = viewOf(state);
   const { metres, seconds } = scaleOf(state);
   const { speed } = startOf(state);
   const earth = state.round === "earth";
@@ -82,6 +82,7 @@ function Figure({ ctx }: { ctx: FigureContext<OrbitState> }) {
       cut={cutOf(state)}
       reach={reach}
       leaves={overAt(state)}
+      leavesOn={leaves}
       time={time}
       hear={hear}
       layers={{
