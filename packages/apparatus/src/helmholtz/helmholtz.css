@@ -187,11 +187,9 @@
 .hz-cloth .iso-top {
   fill: #3b4a6b;
 }
-.hz-cloth .iso-shade {
+.hz-stage .hz-svg .hz-cloth .iso-shade[class] {
   fill: #2f3b57;
-}
-.hz-cloth .iso-edge {
-  stroke: #1a2236;
+  stroke: none;
 }
 .hz-seams {
   fill: none;
