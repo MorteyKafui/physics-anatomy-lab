@@ -15,11 +15,55 @@ import {
   SHARP,
   type LensState,
 } from "../src/app/simulations/lenses/model";
+import { happensOf, placeOf, PLACES, putAt } from "../src/app/simulations/lenses/cases";
 import { LENSES } from "../src/app/simulations/lenses/sim";
 import { LENS_WALK } from "../src/app/simulations/lenses/walk";
 
 const prompt = (id: string) => LENSES.prompts.find((p) => p.id === id)!;
 const found = (id: string, s: LensState) => prompt(id).found(s, [INITIAL], {});
+
+describe("where the slide stands", () => {
+  test("every place is reached with every lens, and a real picture then lands on the bench", () => {
+    for (const focalLength of FOCAL)
+      for (const place of PLACES) {
+        // From the far side of the focus, so that every place is a move.
+        const object = place === "inside" ? OBJECT.max : OBJECT.min;
+        const s = putAt({ ...INITIAL, focalLength, object }, place);
+        expect(placeOf(s)).toBe(place);
+        expect(s.screen).toBe(INITIAL.screen);
+        if (place === "beyond" || place === "twice" || place === "between")
+          expect(focused(s), `${focalLength} ${place}`).toBeDefined();
+      }
+  });
+
+  test("the picture is the size and the way up that each place is known for", () => {
+    const at = (place: (typeof PLACES)[number]) => {
+      const rows = happensOf(putAt(INITIAL, place)).rows;
+      return Object.fromEntries(rows.map((r) => [r.id, r.change ?? r.value]));
+    };
+    expect(at("beyond")).toMatchObject({ size: "smaller", up: "Upside down" });
+    expect(at("twice")).toMatchObject({ size: "the same", up: "Upside down" });
+    expect(at("between")).toMatchObject({ size: "larger", up: "Upside down" });
+    expect(at("focus")).toMatchObject({ size: "none", up: "none" });
+    expect(at("inside")).toMatchObject({ size: "larger", up: "The right way up" });
+  });
+
+  test("the sums printed give the numbers printed", () => {
+    for (const focalLength of FOCAL)
+      for (let object: number = OBJECT.min; object <= OBJECT.max; object += 0.7) {
+        const s = { ...INITIAL, focalLength, object: Number(object.toFixed(1)) };
+        const [v, m] = happensOf(s).formulas;
+        const [, f, u, sum] = v.worked.match(/1\/(\d+) − 1\/([\d.]+) = (−?[\d.]+)/)!;
+        const said = Number(sum!.replace("−", "-"));
+        expect(1 / Number(f) - 1 / Number(u)).toBeCloseTo(said, 4);
+        if (!m) continue;
+        const image = Number(v.worked.match(/v = (−?[\d.]+) cm/)![1]!.replace("−", "-"));
+        expect(Math.abs(image - readingsOf(s).image!)).toBeLessThan(0.051);
+        const [, top, below, times] = m.worked.match(/([\d.]+) ÷ ([\d.]+) = ([\d.]+)/)!;
+        expect(Math.abs(Number(top) / Number(below) - Number(times))).toBeLessThan(0.02);
+      }
+  });
+});
 
 describe("the lenses' numbers", () => {
   test("a slide 25 cm from a 15 cm lens: the picture is 37.5 cm away and 1.5 times as tall", () => {

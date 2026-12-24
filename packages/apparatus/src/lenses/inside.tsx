@@ -21,6 +21,8 @@ export interface LensInsideWords {
   readonly taller: (times: string) => string;
   readonly front: string;
   readonly focus: string;
+  /** Twice as far: "2F". */
+  readonly twice: string;
   readonly picture: string;
   /** Over a picture no screen can catch. */
   readonly unreal: string;
@@ -120,14 +122,16 @@ export function LensInside({ setup: s, image, rays, paused, still, words }: Lens
                   )}
                 </g>
               ))}
-              {[-s.focalLength, s.focalLength].map((f) => (
-                <g key={f}>
-                  <circle className="le-focus" cx={x(f)} cy={mid} r={3} />
-                  <text className="le-over" x={x(f)} y={mid + 17} textAnchor="middle">
-                    {words.focus}
-                  </text>
-                </g>
-              ))}
+              {[-2, -1, 1, 2]
+                .map((n) => n * s.focalLength)
+                .map((f) => (
+                  <g key={f}>
+                    <circle className="le-focus" cx={x(f)} cy={mid} r={3} />
+                    <text className="le-over" x={x(f)} y={mid + 17} textAnchor="middle">
+                      {Math.abs(f) === s.focalLength ? words.focus : words.twice}
+                    </text>
+                  </g>
+                ))}
               <path
                 className="le-glass"
                 d={`M${f1(x(0))} ${f1(y(r))}Q${f1(x(0) + 11)} ${f1(mid)} ${f1(x(0))} ${f1(y(-r))}Q${f1(x(0) - 11)} ${f1(mid)} ${f1(x(0))} ${f1(y(r))}Z`}

@@ -9,6 +9,7 @@ import { useEffect, useRef } from "react";
 import { snap } from "../_screen/logic";
 import { SimulationScreen } from "../_screen/screen";
 import type { FigureContext, Simulation } from "../_screen/types";
+import { happensOf, LENS_CASES } from "./cases";
 import {
   blurCurve,
   FOCAL,
@@ -84,6 +85,7 @@ const IN_WORDS = {
   taller: (n: string) => t("le.in.taller", { n }),
   front: t("le.in.front"),
   focus: t("le.in.focus"),
+  twice: t("le.in.twice"),
   picture: t("le.in.picture"),
   unreal: t("le.in.unreal"),
 };
@@ -107,6 +109,8 @@ export const LENSES: Simulation<LensState> = {
   initial: INITIAL,
   rate: 1,
   slowed: t("le.time.slowed"),
+  cases: LENS_CASES,
+  happens: happensOf,
   controls: [
     {
       kind: "number",

@@ -46,6 +46,33 @@ test("the five things to find: sharp, half covered, bigger, none, a small openin
   await expect(found(page, "deep")).toContainText("only 1.6% gets through");
 });
 
+test("each place of the slide has its button, its formula and what the picture is like", async ({
+  page,
+}) => {
+  await openSim(page, ID);
+  const happens = page.locator("[data-happens]");
+  const lit = (name: string) => expect(button(page, name)).toHaveAttribute("aria-pressed", "true");
+  await lit("Between F and 2F");
+  await expect(happens).toContainText("1/v = 1/15 − 1/25 = 0.0267, so v = 37.5 cm");
+  for (const [name, u, up, size] of [
+    ["Beyond 2F", "34.5", "Upside down", "smaller"],
+    ["At 2F", "30.0", "Upside down", "the same"],
+    ["At F, the focus", "15.0", "none", "none"],
+    ["Inside F", "9.0", "The right way up", "larger"],
+    ["Between F and 2F", "22.5", "Upside down", "larger"],
+  ] as const) {
+    await button(page, name).click();
+    await lit(name);
+    await expect(box(page, "object")).toHaveValue(u);
+    await expect(happens.locator('[data-row="up"]')).toContainText(up);
+    await expect(happens.locator('[data-row="size"]')).toContainText(size);
+    await expect(box(page, "screen")).toHaveValue("25.0");
+  }
+  // Reached by hand, a place is lit too.
+  await type(page, "object", "30");
+  await lit("At 2F");
+});
+
 test("the readings are the model's, and a share link opens on its set-up", async ({ page }) => {
   await openSim(page, ID, "?u=30&f=10&s=20&open=2&half=1");
   await more(page, "readings");

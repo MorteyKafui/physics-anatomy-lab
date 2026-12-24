@@ -58,8 +58,8 @@ describe("every case of the Doppler effect", () => {
       expect(r.heard * r.wave).toBeCloseTo(r.meet, 6);
 
       const h = happensOf(s);
-      expect(h.worked).toContain(`${r.heard.toFixed(0)} Hz`);
-      const row = (id: string) => h.rows.find((x) => x.id === id)!.change;
+      expect(h.formulas[0].worked).toContain(`${r.heard.toFixed(0)} Hz`);
+      const row = (id: string) => h.rows.find((x) => x.id === id)!.change!;
       const word = (now: number, was: number, up: string, down: string) =>
         Math.abs(now / was - 1) < 1e-9 ? "the same" : now > was ? up : down;
       const first = (text: string) => text.split(", then ")[0];
@@ -76,7 +76,7 @@ describe("every case of the Doppler effect", () => {
         [0, 300],
         [300, 0],
       ] as const) {
-        const { worked } = happensOf(as(which, { siren, mic }));
+        const { worked } = happensOf(as(which, { siren, mic })).formulas[0];
         for (const [, sum, said] of worked.matchAll(/([\d.() ×÷+−]*\d\)?) = (\d+) Hz/g)) {
           const js = sum!.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-");
           const value = Function(`return ${js.trim()}`)() as number;

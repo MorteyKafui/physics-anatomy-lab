@@ -92,6 +92,24 @@ for (const sim of DEFINED)
         } else expect(c.options.map((o) => o.value)).toContain(c.get(start));
     });
 
+    test("a named case is lit once pressed, and what happens has its numbers in every one", () => {
+      const cases = sim.cases?.options.map((o) => ({ id: o.id, s: o.set(start) })) ?? [];
+      for (const { id, s } of cases) {
+        expect(sim.cases!.now(s)).toBe(id);
+        expect(sim.same(sim.decode(new URLSearchParams(sim.encode(s)).toString(), start), s)).toBe(
+          true,
+        );
+        // It takes nobody straight to an answer.
+        expect(sim.prompts[0]!.found(s, [start], off), id).toBe(false);
+      }
+      for (const s of [start, ...cases.map((c) => c.s)]) {
+        const h = sim.happens?.(s);
+        if (!h) continue;
+        for (const f of h.formulas) expect(f.says.length).toBeGreaterThan(20);
+        expect(JSON.stringify(h)).not.toMatch(/NaN|undefined|Infinity|\{[a-z]/);
+      }
+    });
+
     test("its graphs show where the apparatus is, on their line", () => {
       for (const g of sim.graphs) {
         const [x, y] = g.point(start);

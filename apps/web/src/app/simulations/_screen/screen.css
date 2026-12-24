@@ -668,6 +668,11 @@
 .sim-formula sub {
   font-size: 13px;
 }
+.sim-formula small {
+  color: var(--pa-text-soft);
+  font-family: var(--font-sans, inherit);
+  font-size: 13px;
+}
 .sim-happens dl {
   display: grid;
   gap: 8px;
