@@ -71,7 +71,7 @@ export function happensOf(s: LensState): Happens {
         ? []
         : [
             {
-              says: t("le.happens.m.says"),
+              says: t(image < 0 ? "le.happens.m.back" : "le.happens.m.says"),
               formula: "m = v ÷ u",
               worked: `m = ${Math.abs(image).toFixed(1)} ÷ ${short(u)} = ${times.toFixed(2)}`,
             },

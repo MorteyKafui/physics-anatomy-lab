@@ -21,6 +21,8 @@ export interface LensInsideWords {
   readonly taller: (times: string) => string;
   readonly front: string;
   readonly focus: string;
+  /** The same in one letter: "F". */
+  readonly f: string;
   /** Twice as far: "2F". */
   readonly twice: string;
   readonly picture: string;
@@ -128,7 +130,12 @@ export function LensInside({ setup: s, image, rays, paused, still, words }: Lens
                   <g key={f}>
                     <circle className="le-focus" cx={x(f)} cy={mid} r={3} />
                     <text className="le-over" x={x(f)} y={mid + 17} textAnchor="middle">
-                      {Math.abs(f) === s.focalLength ? words.focus : words.twice}
+                      {Math.abs(f) !== s.focalLength
+                        ? words.twice
+                        : // Beside 2F there may be room for the letter only.
+                          s.focalLength * px < 44
+                          ? words.f
+                          : words.focus}
                     </text>
                   </g>
                 ))}

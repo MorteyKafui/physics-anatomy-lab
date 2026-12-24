@@ -59,6 +59,8 @@ export const words = {
   "le.happens.v": "{sum}, so v = {v} cm",
   "le.happens.v.none": "{sum}, so there is no v",
   "le.happens.m.says": "How many times taller it is: the picture's distance over the slide's.",
+  "le.happens.m.back":
+    "How many times taller it is: the picture's distance over the slide's, leaving out the minus. The minus only says the picture is on the slide's side.",
   "le.happens.where": "Where the picture is",
   "le.happens.behind": "{cm} cm past the lens",
   "le.happens.front": "{cm} cm back, on the slide's side",
@@ -92,6 +94,7 @@ export const words = {
   "le.in.taller": "Heights drawn {n} times larger",
   "le.in.front": "What the screen shows",
   "le.in.focus": "focus",
+  "le.in.f": "F",
   "le.in.twice": "2F",
   "le.in.picture": "Picture",
   "le.in.unreal": "Seems to be here",

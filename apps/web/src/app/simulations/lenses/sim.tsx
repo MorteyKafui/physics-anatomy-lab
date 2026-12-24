@@ -85,6 +85,7 @@ const IN_WORDS = {
   taller: (n: string) => t("le.in.taller", { n }),
   front: t("le.in.front"),
   focus: t("le.in.focus"),
+  f: t("le.in.f"),
   twice: t("le.in.twice"),
   picture: t("le.in.picture"),
   unreal: t("le.in.unreal"),

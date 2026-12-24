@@ -277,7 +277,7 @@ export interface Simulation<S> {
   readonly graphs: readonly [Graph<S>, ...Graph<S>[]];
   /** Named set-ups, over the controls. One whose first control is itself the case needs none. */
   readonly cases?: Cases<S>;
-  /** Under the cases, or the first control where that is the choice; else after the controls. */
+  /** After the controls, or right under the first one where that is itself the choice of case. */
   readonly happens?: (s: S) => Happens;
   /** Something to find: one at a time, in this order. */
   readonly prompts: readonly TryThis<S>[];
