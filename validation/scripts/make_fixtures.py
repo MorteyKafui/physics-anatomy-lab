@@ -8,6 +8,7 @@ doppler.json   a siren that goes past (crests timed) read by packages/physics
 gas.json       air squeezed in a syringe (shells)   read by packages/physics
 glass.json     light through glass (least time)     read by packages/physics
 trolley.json   a trolley on a ramp (stepped)       read by packages/physics
+pulled-trolley.json  a trolley pulled by a hanging mass (stepped)  read by packages/physics
 lamp.json      filament lamps (warming to rest)    read by packages/physics
 lens.json      converging lens (ray-transfer matrices)    read by packages/physics
 mixtures.json  method of mixtures (SciPy brentq)          read by packages/physics
@@ -40,6 +41,7 @@ from pa_validation import (
     lamp,
     orbit,
     projectile,
+    pulled_trolley,
     spring,
     trolley,
 )
@@ -358,6 +360,39 @@ def build_collision() -> dict[str, object]:
                 (0.0, 1.0, 300.0, 0.0141),
             )
         ],
+    }
+
+
+def build_pulled_trolley() -> dict[str, object]:
+    """A trolley on a level track, on wheels or a pad, pulled by 50 to 300 g over a pulley."""
+    cases = []
+    for total in (0.8, 1.8):
+        for rubbing, holding in ((0.003, 0.003), (0.12, 0.15), (0.2, 0.3)):
+            for hanging in (0.05, 0.1, 0.3):
+                case = {
+                    "mass": round(total - hanging, 6),
+                    "wheels": 0.048,
+                    "rubbing": rubbing,
+                    "holding": holding,
+                    "hanging": hanging,
+                    "start": 0.3,
+                    "landing": 0.95,
+                    "bottom": 1.8,
+                }
+                journey = pulled_trolley.run(**case)
+                forces = pulled_trolley.solve(case["mass"], 0.048, rubbing, hanging, 9.80665)
+                found = {**journey, "tension": forces["tension"], "a": forces["acceleration"]}
+                # Stepped through to about ten figures; rounded so that it is the same everywhere.
+                cases.append(
+                    {
+                        **case,
+                        **{k: v if isinstance(v, str) else round(v, 7) for k, v in found.items()},
+                    }
+                )
+    return {
+        "model": "an equation for each body, solved for the thread's pull; stepped with events",
+        "units": {"distance": "m", "time": "s", "mass": "kg", "force": "N"},
+        "cases": cases,
     }
 
 
@@ -1682,6 +1717,7 @@ if __name__ == "__main__":
     write("glass.json", build_glass())
     write("lamp.json", build_lamp())
     write("trolley.json", build_trolley())
+    write("pulled-trolley.json", build_pulled_trolley())
     write("lens.json", build_lens())
     write("lens-exact.json", build_lens_exact())
     write("lens-parallax.json", build_lens_parallax())

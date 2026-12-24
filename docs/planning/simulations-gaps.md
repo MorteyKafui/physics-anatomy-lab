@@ -185,7 +185,7 @@ Looked at: oPhysics friction on a slope, pulley and slope, motion graphs; PhET f
 | All the forces as arrows: weight, its two parts, the ramp's push, friction | oPhysics | **Add:** the biggest gap here                                                                              |
 | Friction that holds and friction that rubs, each with its own μ            | oPhysics | **Add.** The model has both; the screen names neither                                                      |
 | A choice of surfaces                                                       | Both     | **Add:** felt, wood and rubber. Wood's and rubber's μ come from published tables; felt's has no source yet |
-| Pulled along by a hanging mass, so F = ma                                  | oPhysics | Later: it needs a pulley and a second figure                                                               |
+| Pulled along by a hanging mass, so F = ma                                  | oPhysics | **Add,** as a fifth case with a level track, a pulley and a bench of its own                               |
 | Draw a velocity graph and see the motion it means                          | oPhysics | **Add,** the other way round: change the ramp until your graph matches (S3)                                |
 | Time to roll down, energy                                                  | PhET     | Covered; bars by S5                                                                                        |
 | Tug of war, skate tracks of any shape                                      | PhET     | No: the roadmap leaves them out                                                                            |

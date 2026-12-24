@@ -177,6 +177,128 @@ export const words = {
     "Put wood under the trolley, and find the steepest slope on which it still stays put. Half a degree more must make it slip.",
   "tr.try.grip.why":
     "It holds at {deg}°, where the pull down the ramp is {tan} of the push of the ramp: that is tan θ. Wood's μ is {mu}. So tilting a surface until something slips measures its μ, with nothing to weigh.",
+  "tr.case.pulled": "Is pulled by a hanging mass",
+  "tr.pull.question": "How much faster does twice the force make it?",
+  "tr.pull.lead":
+    "The track is level now. A thread runs from the trolley over a pulley to a hanging mass, whose weight pulls it along. Move discs from the trolley to the hanger, and only the force changes.",
+  "tr.pull.watch": "m/s² along the track",
+  "tr.pull.hanging": "Mass on the thread, m",
+  "tr.pull.hanging.note": "The other {rest} g of discs ride on the trolley",
+  "tr.pull.load": "Extra load on the trolley",
+  "tr.pull.load.note": "All that moves: {kg} kg",
+  "tr.pull.start.note": "The hanging mass lands when the trolley is at {cm} cm",
+  "tr.pull.pad": "What touches the track",
+  "tr.pull.title": "The hanging mass falls, and pulls the trolley along",
+  "tr.pull.still.title": "It stays where it is: friction holds it",
+  "tr.pull.formula.weight":
+    "The force: the weight of the hanging mass, which is its mass times the strength of gravity.",
+  "tr.pull.formula.rubs":
+    "What rubs: μ, times the weight of the trolley with all that rides on it, M.",
+  "tr.pull.formula.gains":
+    "Newton's second law: the force that is left, divided by all the mass it has to move. That is the trolley, the hanging mass, and half the wheels again, because they turn.",
+  "tr.pull.formula.thread":
+    "How hard the thread pulls. It is less than the hanging weight, because part of that weight is used up in making the hanging mass itself fall faster.",
+  "tr.pull.row.weight": "Weight that hangs, F = mg",
+  "tr.pull.row.tension": "Pull of the thread, T",
+  "tr.pull.row.friction": "What rubs, R",
+  "tr.pull.row.total": "All that moves, M + m",
+  "tr.pull.row.after": "Once it has landed",
+  "tr.pull.row.after.value": "starts at {v} m/s, loses {loss} m/s each second",
+  "tr.pull.happens":
+    "The weight of the hanging mass moves both of them, so they gather speed by the same amount every second. When it lands the thread goes slack and nothing pulls. The trolley does not stop: it goes on at the speed it has, and only what rubs slows it.",
+  "tr.pull.still.why":
+    "The hanging weight is less than friction can hold, so nothing moves. Hang more on the thread, or take the pad away.",
+  "tr.pull.said.still": "Friction holds it. Hang more on the thread.",
+  "tr.pull.said.bottom":
+    "The hanging mass landed after {t} s, with the trolley at {v} m/s. Then it coasted to the end.",
+  "tr.pull.said.stopped":
+    "The hanging mass landed after {t} s, with the trolley at {v} m/s. Then friction stopped it.",
+  "tr.pull.track.velocity.title": "Velocity along the track",
+  "tr.pull.track.velocity.label":
+    "Velocity along the track against time. It rises steadily to {v} m/s at {t} s, when the hanging mass lands, and then hardly changes unless something rubs",
+  "tr.pull.track.acceleration.title": "Acceleration along the track",
+  "tr.pull.track.acceleration.label":
+    "Acceleration along the track against time. It is {a} metres per second squared until the hanging mass lands, and then it slows by {loss}",
+  "tr.pull.track.energy.title": "Energy of the trolley and the hanging mass",
+  "tr.pull.track.energy.label":
+    "Energy against time. It starts with {e} joules, stored by the height of the hanging mass. {left} are left as that lands",
+  "tr.pull.part.track": "Level track, 2 m long, with a scale in cm",
+  "tr.pull.part.pulley": "Pulley, light and free to turn",
+  "tr.pull.part.hanger": "Hanger with 50 g discs",
+  "tr.pull.part.tray": "Tray of sand for it to land in",
+  "tr.pull.read.a": "Acceleration while it is pulled",
+  "tr.pull.read.formula": "By the formula, F ÷ (M + m)",
+  "tr.pull.read.lands": "The hanging mass lands after",
+  "tr.pull.read.never": "it does not move",
+  "tr.pull.read.fastest": "Speed as it lands",
+  "tr.pull.force.name": "a and F",
+  "tr.pull.force.title": "Acceleration against the force",
+  "tr.pull.force.x": "Weight that hangs, F (N)",
+  "tr.pull.force.caption": "Twice the force, twice the acceleration",
+  "tr.pull.force.label":
+    "Acceleration against the hanging weight, as discs are moved over. At {x} newtons it is {y}",
+  "tr.pull.mass.name": "a and 1/m",
+  "tr.pull.mass.title": "Acceleration against 1 ÷ mass",
+  "tr.pull.mass.x": "1 ÷ all that moves (1/kg)",
+  "tr.pull.mass.caption": "Twice the mass, half the acceleration",
+  "tr.pull.mass.label":
+    "Acceleration against one divided by all the mass that moves, with the same weight hanging. At {x} it is {y}",
+  "tr.pull.try.force":
+    "Hang at least twice as much on the thread, and leave the load alone. What happens to the acceleration?",
+  "tr.pull.try.force.why":
+    "From {m0} g to {m1} g on the thread, and from {a0} to {a1} m/s². The discs only changed places, so the mass that moves is the same. The acceleration goes up as the force does.",
+  "tr.pull.try.mass":
+    "Without touching the hanger, load the trolley until its acceleration is half what it was, or less.",
+  "tr.pull.try.mass.why":
+    "From {m0} kg to {m1} kg in all, and from {a0} to {a1} m/s², with the same force. More mass is harder to get moving. With what you found before, that is Newton's second law: a = F ÷ m.",
+  "tr.pull.try.stops": "Make the trolley stop by itself after the hanging mass has landed.",
+  "tr.pull.try.stops.why":
+    "The pad takes {loss} m/s from its speed every second. On its wheels alone it hardly slows. With nothing to rub at all it would never stop: that is Newton's first law.",
+  "tr.pull.walk.lead":
+    "A quick way to work this out is a = mg ÷ M: the hanging weight, divided by the trolley's mass. It forgets that the hanging mass has to be moved as well. Here more and more is hung on the thread.",
+  "tr.pull.walk.label": "How much hangs on the thread",
+  "tr.pull.walk.formula": "Acceleration by the quick way, mg ÷ M",
+  "tr.pull.walk.hanging": "The hanging mass has to move too",
+  "tr.pull.walk.hanging.words":
+    "Part of the weight is used up on the hanging mass itself. That takes {by} m/s² from the acceleration.",
+  "tr.pull.walk.rubbing": "The wheels turn, and something rubs",
+  "tr.pull.walk.rubbing.words": "Together they take {by} m/s² from the acceleration.",
+  "tr.pull.walk.try":
+    "Open Where the model breaks, and hang more until the quick way is wrong by a step of the sensor.",
+  "tr.pull.walk.try.why":
+    "The edge is {edge}. The quick way is for a small mass that pulls a heavy trolley. However much you hang, the trolley can never gather speed faster than a falling stone, but the quick way says it can.",
+  "tr.pull.why":
+    "A force makes things gather speed, and Newton's second law says by how much: a = F ÷ m, where m is all the mass that has to move. Here the force is the weight of the hanging mass. The thread joins it to the trolley, so both move together and both count as mass. If you hung more without taking it from the trolley, the force and the mass would both change, and you could not tell which did what. That is why the spare discs ride on the trolley. When the hanging mass lands the force is gone, and so is the acceleration, but not the speed. Things need a force to change how they move, not to keep moving.",
+  "tr.pull.figure.label":
+    "Trolley on a level track, pulled by a hanging mass. Left and right arrows move where it starts. Space lets it go, or puts it back.",
+  "tr.pull.in.title": "Forces along the thread",
+  "tr.pull.in.pulled": "The hanging mass is falling",
+  "tr.pull.in.coasts": "The hanging mass has landed",
+  "tr.pull.in.stopped": "Everything has stopped",
+  "tr.pull.in.tension": "Pull of the thread",
+  "tr.pull.in.held": "The thread pulls both equally",
+  "tr.pull.in.landed": "The slack thread pulls nothing",
+  "tr.pull.readout": "{g} g hangs, a = {a} m/s²",
+  "tr.puzzle.parcel": "Weigh a parcel without a balance",
+  "tr.puzzle.parcel.ask":
+    "A parcel rides on the trolley. You cannot lift it, but you can pull it: the more mass there is, the more slowly it gathers speed. What is the parcel's mass? 200 g hangs from the thread.",
+  "tr.puzzle.parcel.label": "Mass of the parcel",
+  "tr.puzzle.parcel.hint.read":
+    "Let it go. You are told how fast it was when the hanging mass landed, and after how long. Divide the speed by the time: that is the acceleration.",
+  "tr.puzzle.parcel.hint.mass":
+    "The force is the weight of 200 g, which is {F} N. Force divided by acceleration is all the mass that moves.",
+  "tr.puzzle.parcel.hint.all":
+    "All of it, in kg = {F} × time ÷ speed. With no parcel that comes to {bare} kg, so take {bare} away. What is left is the parcel.",
+  "tr.puzzle.parcel.why":
+    "{F} ÷ {a} = {all} kg, and {bare} kg of it is there without the parcel. Astronauts find their mass in this way in orbit, where a balance does not work: a machine pulls them and measures how they gather speed.",
+  "tr.puzzle.coast": "Guess: the hanging mass lands. What does the trolley do?",
+  "tr.puzzle.coast.ask":
+    "150 g will pull the trolley along on its wheels. Part of the way it lands in the sand, and the thread goes slack. What will the trolley do then?",
+  "tr.puzzle.coast.stops": "Stop at once",
+  "tr.puzzle.coast.same": "Keep almost the same speed",
+  "tr.puzzle.coast.faster": "Go on getting faster",
+  "tr.puzzle.coast.why":
+    "Look at the velocity graph: it climbs while the thread pulls, and then runs almost level. No force is needed to keep it moving, only to change its speed. The little it loses is what rubs in its wheels.",
   "tr.puzzle.velocity": "Match a velocity graph",
   "tr.puzzle.velocity.ask":
     "The dashed line is another trolley's velocity on its wheels alone. Set the ramp, the start and the push so that yours does the same.",

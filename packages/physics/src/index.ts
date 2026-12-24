@@ -103,6 +103,8 @@ export {
   trolleyRun,
   trolleyStays,
 } from "./trolley";
+export { coastingLoss, pulledEnergy, pulledForces, pulledRun, pulledStays } from "./pulled-trolley";
+export type { Pull, PulledForces, PulledRun } from "./pulled-trolley";
 export type {
   Ramp,
   Trolley,

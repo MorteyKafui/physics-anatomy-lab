@@ -55,6 +55,44 @@
   --tr-end: #9a7426;
   --tr-line: #5f4714;
 }
+.tr-parcel {
+  --tr-top: #d9b98c;
+  --tr-front: #b8925f;
+  --tr-end: #947247;
+  --tr-line: #5a4327;
+}
+.tr-string,
+.tr-thread,
+.tr-hook,
+.tr-stem,
+.tr-pulley-spokes {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tr-string {
+  stroke: #f4ead8;
+  stroke-width: 1.4;
+}
+.tr-thread {
+  stroke: #ffd84d;
+  stroke-width: 1.5;
+}
+.tr-hook {
+  stroke: #cfd5db;
+  stroke-width: 2;
+}
+.tr-stem {
+  stroke: #d9b45c;
+  stroke-width: 2;
+}
+.tr-axle {
+  fill: #33373d;
+}
+.tr-pulley-spokes {
+  stroke: #4d535a;
+  stroke-width: 1.4;
+}
 .tr-felt {
   --tr-top: #c8493c;
   --tr-front: #a5362b;
@@ -221,12 +259,21 @@
 [data-force="normal"] {
   --tr-hue: #6fb7ff;
 }
+[data-force="tension"] {
+  --tr-hue: #ffd84d;
+}
 [data-force="friction"] {
   --tr-hue: #ff8f7d;
 }
 [data-force="resultant"] {
   --tr-hue: #f2c94c;
 }
-.tr-in .tr-force-name:is([data-force="normal"], [data-force="friction"], [data-force="resultant"]) {
+.tr-in
+  .tr-force-name:is(
+    [data-force="normal"],
+    [data-force="tension"],
+    [data-force="friction"],
+    [data-force="resultant"]
+  ) {
   fill: var(--tr-hue);
 }

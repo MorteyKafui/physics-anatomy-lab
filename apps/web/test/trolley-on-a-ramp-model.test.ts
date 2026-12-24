@@ -1,10 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import { topOf } from "../src/app/simulations/_screen/types";
 
+import { isRight } from "../src/app/simulations/_screen/puzzle";
 import { judge, survey } from "../src/app/simulations/_screen/walk";
 import {
   endOf,
+  G,
+  HANGING,
   INITIAL,
+  INITIAL_PULLED,
   LOAD,
   momentOf,
   PUSH,
@@ -13,6 +17,7 @@ import {
   SLOPE,
   spanOf,
   START,
+  START_PULLED,
   SURFACES,
   type TrolleyState,
 } from "../src/app/simulations/trolley-on-a-ramp/model";
@@ -23,6 +28,15 @@ import {
   putAt,
   WAYS,
 } from "../src/app/simulations/trolley-on-a-ramp/cases";
+import {
+  forceLine,
+  happensPulled,
+  massLine,
+  pulledRunOf,
+  pulledWay,
+  totalOf,
+  withPull,
+} from "../src/app/simulations/trolley-on-a-ramp/pulled";
 import { sameGraph, TROLLEY_PUZZLES } from "../src/app/simulations/trolley-on-a-ramp/puzzles";
 import { TROLLEY_ON_A_RAMP } from "../src/app/simulations/trolley-on-a-ramp/sim";
 import { TROLLEY_WALK } from "../src/app/simulations/trolley-on-a-ramp/walk";
@@ -35,7 +49,7 @@ const all: TrolleyState[] = [SLOPE.min, 4, 8, 9, SLOPE.max].flatMap((slope) =>
   [START.min, 100, START.max].flatMap((start) =>
     [PUSH.min, 0.7, PUSH.max].flatMap((push) =>
       [LOAD.min, LOAD.max].flatMap((load) =>
-        SURFACES.map((surface) => ({ slope, start, push, load, surface })),
+        SURFACES.map((surface) => ({ ...INITIAL, slope, start, push, load, surface })),
       ),
     ),
   ),
@@ -196,5 +210,122 @@ describe("what the trolley does, and its forces", () => {
     expect(sim.decode("deg=8&from=30&push=0.0&load=0&pad=1", INITIAL).surface).toBe("felt");
     expect(sim.decode("under=wood", INITIAL).surface).toBe("wood");
     expect(sim.decode("under=glue", INITIAL).surface).toBe("wheels");
+  });
+});
+
+describe("pulled along by a hanging mass", () => {
+  const form = sim.forms!.of(INITIAL_PULLED);
+  const every: TrolleyState[] = [HANGING.min, 100, HANGING.max].flatMap((hanging) =>
+    [START_PULLED.min, 30, START_PULLED.max].flatMap((start) =>
+      [LOAD.min, LOAD.max].flatMap((load) =>
+        SURFACES.map((surface) => ({ ...INITIAL_PULLED, hanging, start, load, surface })),
+      ),
+    ),
+  );
+  const work = (sum: string) =>
+    Number(
+      new Function(`return ${sum.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-")}`)(),
+    );
+
+  test("moving a disc over changes the force and nothing else", () => {
+    const [a, b] = [100, 200].map((hanging) => ({ ...INITIAL_PULLED, hanging })) as [
+      TrolleyState,
+      TrolleyState,
+    ];
+    expect(totalOf(a)).toBeCloseTo(0.8, 12);
+    expect(totalOf(b)).toBe(totalOf(a));
+    // Twice, but for the little that rubs.
+    const ratio = withPull(b).acceleration / withPull(a).acceleration;
+    expect(ratio).toBeGreaterThan(2);
+    expect(ratio).toBeLessThan(2.05);
+    expect(withPull(a).tension).toBeLessThan(withPull(a).force);
+  });
+
+  test("whatever is set, each graph holds the run, the sums are right and links open on it", () => {
+    let sums = 0;
+    const did = new Set<string>();
+    for (const s of every) {
+      expect(sim.forms!.of(s)).toBe(form);
+      const run = pulledRunOf(s);
+      did.add(pulledWay(s, run.ends + 1));
+      const end = form.run!.ends!.at(s);
+      for (const track of form.run!.tracks) {
+        const [lo, hi] = track.range(s);
+        for (const line of track.lines)
+          for (const share of [0, 0.3, 0.7, 0.999]) {
+            const y = line.at(s, end * share);
+            expect(y >= lo && y <= hi, `${track.id} ${y} in ${lo} to ${hi}`).toBe(true);
+          }
+        expect(track.label(s)).not.toMatch(/NaN|undefined|\{/);
+      }
+      expect(form.run!.ends!.said(s)).not.toMatch(/NaN|undefined|\{/);
+      for (const g of form.graphs) {
+        const [x, y] = g.point(s);
+        expect(x <= g.xMax && y >= 0 && y <= topOf(g, s), `${g.id} ${x} ${y}`).toBe(true);
+      }
+      for (const f of happensPulled(s).formulas) {
+        const [, sum, answer] = f.worked.split(" = ") as [string, string, string];
+        const places = answer.split(" ")[0]!.split(".")[1]!.length;
+        // Worked from the numbers printed, each to its last figure.
+        expect(Math.abs(work(sum) - parseFloat(answer)), f.worked).toBeLessThanOrEqual(
+          0.5000001 / 10 ** places + 0.0025 * (places === 3 ? 1 : 0) + parseFloat(answer) * 1e-3,
+        );
+        sums++;
+      }
+      const link = new URLSearchParams(form.encode(s)).toString();
+      expect(form.same(form.decode(link, INITIAL), s)).toBe(true);
+    }
+    expect(sums).toBe(198);
+    expect(did).toEqual(new Set(["still", "stopped", "coasts"]));
+  });
+
+  test("both graphs' lines go through the bench's own point", () => {
+    for (const s of every)
+      for (const [line, x, y] of [
+        [forceLine(s), withPull(s).force, withPull(s).acceleration],
+        [massLine(s), 1 / totalOf(s), withPull(s).acceleration],
+      ] as const) {
+        const i = line.findIndex(([v]) => v >= x - 1e-9);
+        const [[x0, y0], [x1, y1]] = [line[Math.max(0, i - 1)]!, line[Math.max(1, i)]!];
+        expect(Math.abs(y0 + ((y1 - y0) * (x - x0)) / (x1 - x0) - y)).toBeLessThan(0.02);
+      }
+  });
+
+  test("the parcel's mass comes from what is said as the hanging mass lands", () => {
+    const parcel = TROLLEY_PUZZLES.find((p) => p.id === "parcel");
+    if (parcel?.kind !== "hidden") throw new Error("the parcel is hidden");
+    const [, F, , away] = /= ([\d.]+) × time ÷ speed(.*)take ([\d.]+) away/.exec(
+      parcel.hints.at(-1)!,
+    )!;
+    for (const secret of parcel.secrets)
+      for (const start of [START_PULLED.min, 30, 50]) {
+        const s = { ...parcel.start(secret), start };
+        const [, t, v] = /after ([\d.]+) s, with the trolley at ([\d.]+) m\/s/.exec(
+          form.run!.ends!.said(s),
+        )!;
+        const said = (Number(F) * Number(t)) / Number(v) - Number(away);
+        expect(isRight(said * 1000, secret, parcel.within), `${said} for ${secret}`).toBe(true);
+        const [, sum, all] = /^(.*) = ([\d.]+) kg/.exec(parcel.why(s))!;
+        expect(Math.abs(work(sum!) - Number(all))).toBeLessThanOrEqual(0.0051);
+      }
+  });
+
+  test("the quick way, mg ÷ M, is good for a small mass and breaks as more hangs", () => {
+    const { walk } = form;
+    const [small, big] = [walk.at(INITIAL_PULLED, 10), walk.at(INITIAL_PULLED, 1000)];
+    expect(small.formula - small.full).toBeLessThan(0.05);
+    expect(big.formula).toBeGreaterThan(G);
+    expect(big.full).toBeLessThan(G);
+  });
+
+  test("its three things to find", () => {
+    const find = (id: string, s: TrolleyState, before = [INITIAL_PULLED]) =>
+      form.prompts.find((p) => p.id === id)!.found(s, before, {});
+    expect(find("force", { ...INITIAL_PULLED, hanging: 200 })).toBe(true);
+    expect(find("force", { ...INITIAL_PULLED, hanging: 200, load: 250 })).toBe(false);
+    expect(find("mass", { ...INITIAL_PULLED, load: 1000 })).toBe(true);
+    expect(find("mass", { ...INITIAL_PULLED, load: 250 })).toBe(false);
+    expect(find("stops", { ...INITIAL_PULLED, surface: "felt", hanging: 150 })).toBe(true);
+    expect(find("stops", INITIAL_PULLED)).toBe(false);
   });
 });
