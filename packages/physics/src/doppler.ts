@@ -81,9 +81,12 @@ export function pitchAhead(pitch: number, v: number, c: number): number {
 /** The rule for low speeds: the pitch rises by the share v is of the speed of sound. */
 export const pitchAheadIfSlow = (pitch: number, v: number, c: number) => pitch * (1 + v / c);
 
-/** From crest to crest straight ahead of the siren, for v > 0, or straight behind, for v < 0, m. */
+/**
+ * From crest to crest straight ahead of the siren, for v > 0, or straight behind, for v < 0, m. At the
+ * speed of sound or above there is nothing ahead of it; behind it, it may go as fast as it likes.
+ */
 export function crestsApart(pitch: number, v: number, c: number): number {
-  slower(v, c);
+  if (!(c > 0) || !(v < c)) slower(v, c);
   return (c - v) / pitch;
 }
 

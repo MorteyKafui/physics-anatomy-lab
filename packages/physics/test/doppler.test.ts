@@ -137,6 +137,11 @@ describe("a siren faster than sound", () => {
     expect(before.pitch).toBeCloseTo(b, 4);
   });
 
+  test("behind it the crests are further apart still, and ahead of it there are none", () => {
+    expect(crestsApart(700, -480, 343)).toBeCloseTo(823 / 700, 12);
+    expect(() => crestsApart(700, 480, 343)).toThrow(RangeError);
+  });
+
   test("a siren no faster than sound has no cone", () => {
     for (const v of [0, 300, 343]) {
       expect(() => coneAngle(v, 343)).toThrow(RangeError);

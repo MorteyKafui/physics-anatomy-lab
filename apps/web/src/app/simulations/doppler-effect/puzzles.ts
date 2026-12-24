@@ -4,7 +4,17 @@ import "@pa/i18n/simulations";
 import "@pa/i18n/simulations/doppler-effect";
 
 import type { Puzzle } from "../_screen/puzzle";
-import { ASIDE, heard, endOf, INITIAL, SOUND, SPEED, type DopplerState } from "./model";
+import {
+  ASIDE,
+  coneOf,
+  endOf,
+  FASTER,
+  heard,
+  INITIAL,
+  SOUND,
+  SPEED,
+  type DopplerState,
+} from "./model";
 
 const c = SOUND.toFixed(0);
 /** A siren that comes straight at the microphone. */
@@ -63,5 +73,33 @@ export const DOPPLER_PUZZLES: readonly Puzzle<DopplerState>[] = [
       heard: heard(COMING, 0).pitch.toFixed(0),
     }),
     go: true,
+  },
+  {
+    kind: "hidden",
+    id: "cone",
+    name: t("dp.puzzle.cone"),
+    ask: t("dp.puzzle.cone.ask"),
+    secrets: [420, 470, 530, 600, 660],
+    start: (faster) => ({ ...INITIAL, which: "faster", faster, aside: 20, trap: true }),
+    answer: (s) => s.faster,
+    label: t("dp.siren"),
+    unit: t("dp.unit.v"),
+    unitName: t("dp.unit.vName"),
+    spec: { ...FASTER, step: 1, fine: 1 },
+    within: 5,
+    hints: [
+      t("dp.puzzle.cone.hint.measure"),
+      t("dp.puzzle.cone.hint.why", { c }),
+      t("dp.puzzle.cone.hint.all", { c }),
+    ],
+    why: (s) => {
+      const angle = coneOf(s).degrees.toFixed(1);
+      return t("dp.puzzle.cone.why", {
+        c,
+        angle,
+        v: (Number(c) / Math.sin((Number(angle) * Math.PI) / 180)).toFixed(0),
+      });
+    },
+    hides: { controls: ["case", "faster"], graph: true, watch: true },
   },
 ];
