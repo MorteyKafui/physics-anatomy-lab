@@ -143,12 +143,35 @@ function barrelOf(mouth: Spot, angle: number) {
 
 const spotOf = (m: { x: number; y: number }): Spot => [m.x * S, 0, m.y * S];
 
+/** Points along a whole flight, each worked out once: they are drawn again at every frame. */
+const POINTS = 90;
+const lines = new WeakMap<Flight, readonly string[]>();
+function lineOf(flight: Flight) {
+  const had = lines.get(flight);
+  if (had) return had;
+  const line = Array.from({ length: POINTS + 1 }, (_, i) => {
+    const [x, y] = at(spotOf(flight.at((flight.landing.t * i) / POINTS)));
+    return `${f1(x)} ${f1(y)}`;
+  });
+  lines.set(flight, line);
+  return line;
+}
+
 /** The flight up to a moment, as a line. */
 function pathTo(flight: Flight, until: number) {
-  const steps = Math.max(2, Math.ceil((until / flight.landing.t) * 90));
-  return pathOf(
-    Array.from({ length: steps + 1 }, (_, i) => at(spotOf(flight.at((until * i) / steps)))),
-  );
+  const whole = Math.min(POINTS, Math.floor((until / flight.landing.t) * POINTS));
+  const [x, y] = at(spotOf(flight.at(until)));
+  return `M${lineOf(flight)
+    .slice(0, whole + 1)
+    .join("L")}L${f1(x)} ${f1(y)}`;
+}
+
+/** Puts a drawing in only when it is another one: what stands still is not drawn again. */
+const shown = new WeakMap<Element, string>();
+function put(el: Element, key: string, html: () => string) {
+  if (shown.get(el) === key) return;
+  shown.set(el, key);
+  el.innerHTML = html();
 }
 
 /** An arrow, with its letter past its tip where it has one. */
@@ -176,7 +199,7 @@ function draw(svg: SVGSVGElement, p: LauncherFigureProps) {
   const mouth: Spot = [0, 0, p.height * S];
   const [a, b] = [at([0, 0, L.ref]), at(mouth)];
   q("head").setAttribute("transform", `translate(0 ${(b[1] - a[1]).toFixed(2)})`);
-  q("barrel").innerHTML = barrelOf(mouth, angle);
+  put(q("barrel"), `${p.angle} ${p.height}`, () => barrelOf(mouth, angle));
 
   const hit = t !== null && p.met !== null && t >= p.met;
   const over = t !== null && t >= p.flight.landing.t;
@@ -195,9 +218,11 @@ function draw(svg: SVGSVGElement, p: LauncherFigureProps) {
   const [cx, cy] = at(spotOf(now));
   let ground = "";
   let flight = "";
+  // The paths that do not change as it flies are a drawing of their own, behind the rest.
+  let behind = "";
   if (p.layers.earlier)
     for (const [was, until] of p.earlier())
-      flight += `<path class="pl-earlier" d="${pathTo(was, until)}"/>`;
+      behind += `<path class="pl-earlier" d="${pathTo(was, until)}"/>`;
   if (p.target) {
     const high = p.target(hit ? p.met! : (t ?? 0));
     const [hx, hy] = at([L.hung.u, 0, high * S]);
@@ -210,7 +235,7 @@ function draw(svg: SVGSVGElement, p: LauncherFigureProps) {
     flight += `<g class="pl-target"><circle cx="${f1(hx)}" cy="${f1(hy)}" r="${f1(wide)}"/><circle class="pl-shine" cx="${f1(hx - wide * 0.35)}" cy="${f1(hy - wide * 0.4)}" r="${f1(wide * 0.26)}"/></g>`;
   }
   if (p.layers.noAir)
-    flight += `<path class="pl-no-air" d="${pathTo(p.noAir, p.noAir.landing.t)}"/>`;
+    behind += `<path class="pl-no-air" d="${pathTo(p.noAir, p.noAir.landing.t)}"/>`;
   if (t !== null) {
     const high = clamp(1 - now.y / 1.6, 0.25, 1);
     ground += `<path class="pl-shadow" style="opacity:${(0.4 * high).toFixed(2)}" d="${pathOf(ellipse(now.x * S, r * (1.5 - high * 0.4)), true)}"/>`;
@@ -260,6 +285,7 @@ function draw(svg: SVGSVGElement, p: LauncherFigureProps) {
     }
   }
   q("ground").innerHTML = ground;
+  put(q("behind"), behind, () => behind);
   q("flight").innerHTML = flight;
 
   let letters = "";
@@ -271,7 +297,7 @@ function draw(svg: SVGSVGElement, p: LauncherFigureProps) {
       const [ax, ay] = at([anchor[0], anchor[1], group === "launcher" ? p.height * S : anchor[2]]);
       letters += `<path class="iso-line" data-tone="mid" d="M${f1(ax)} ${f1(ay)}v-18"/><rect class="pl-letter-box" x="${f1(ax - 7)}" y="${f1(ay - 32)}" width="14" height="14"/><text class="pl-letter" x="${f1(ax)}" y="${f1(ay - 21.4)}">${letter}</text>`;
     }
-  q("over").innerHTML = letters;
+  put(q("over"), letters, () => letters);
 }
 
 export function LauncherFigure(props: LauncherFigureProps) {

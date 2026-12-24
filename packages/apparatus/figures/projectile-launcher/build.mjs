@@ -387,7 +387,7 @@ const svg = k.figureSvg({
   width: WIDTH,
   height: HEIGHT,
   label: LABEL,
-  body: `<g class="pl-rig">${group("bench")}${group("track")}<g data-tray>${group("tray")}</g><g data-ground></g>${group("stand")}<g data-head>${group("launcher")}</g><g class="pl-part" data-piece="launcher" data-barrel></g>${group("hanger")}<g data-flight></g></g>`,
+  body: `<g class="pl-rig">${group("bench")}${group("track")}<g data-tray>${group("tray")}</g><g data-ground></g>${group("stand")}<g data-head>${group("launcher")}</g><g class="pl-part" data-piece="launcher" data-barrel></g>${group("hanger")}<g data-behind></g><g data-flight></g></g>`,
   className: "pl-svg",
 });
 const layout = {
