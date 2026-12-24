@@ -110,6 +110,37 @@ for (const sim of DEFINED)
       }
     });
 
+    test("a puzzle starts away from its answer, hides what gives it away, and can be answered", () => {
+      const ids = new Set(sim.puzzles?.map((p) => p.id));
+      expect(ids.size).toBe(sim.puzzles?.length ?? 0);
+      for (const p of sim.puzzles ?? []) {
+        if (p.kind === "guess") {
+          expect(p.options.map((o) => o.id)).toContain(p.right);
+          expect(sim.same(p.from, p.to)).toBe(false);
+          continue;
+        }
+        const known = {
+          controls: sim.controls.map((c) => c.id),
+          actions: sim.actions.map((a) => a.id),
+          layers: sim.layers.map((l) => l.id),
+        };
+        for (const part of ["controls", "actions", "layers"] as const)
+          for (const id of p.hides[part] ?? []) expect(known[part]).toContain(id);
+        for (const secret of p.secrets) {
+          const s = p.start(secret);
+          expect(p.answer(s)).toBe(secret);
+          expect(snap(secret, p.spec)).toBe(secret);
+          // What stays in view does not say it: the number to watch, or a control's note.
+          const said = `${secret} ${p.unit}`;
+          const watch = sim.watch(s);
+          expect(`${watch.value} ${watch.unit}`).not.toBe(said);
+          for (const c of sim.controls)
+            if (!p.hides.controls?.includes(c.id)) expect(c.note?.(s) ?? "").not.toContain(said);
+          expect(p.why(s)).not.toMatch(/NaN|undefined|\{/);
+        }
+      }
+    });
+
     test("its graphs show where the apparatus is, on their line", () => {
       for (const g of sim.graphs) {
         const [x, y] = g.point(start);

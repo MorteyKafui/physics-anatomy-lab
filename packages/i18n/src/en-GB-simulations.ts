@@ -93,6 +93,23 @@ export const enGBSimulations = {
   "sim.unit.mm": "mm",
   "sim.unit.mmName": "millimetres",
 
+  // ---------- work it out (ADR 0071) ----------
+  "sim.puzzle.title": "Work it out",
+  "sim.puzzle.lead": "Puzzles for the apparatus to answer. Nothing is marked or kept.",
+  "sim.puzzle.check": "Check",
+  "sim.puzzle.number": "Type a number first.",
+  "sim.puzzle.notYet": "Not yet: it is not {said}. {hint}",
+  "sim.puzzle.yes": "Yes: {answer}.",
+  "sim.puzzle.shown": "It is {answer}.",
+  "sim.puzzle.show": "Show me",
+  "sim.puzzle.again": "Another one",
+  "sim.puzzle.guess": "What do you think?",
+  "sim.puzzle.asGuessed": "Yes, just as you said.",
+  "sim.puzzle.notGuessed": "Not this time. Look at the bench.",
+  "sim.puzzle.leave": "Back to exploring",
+  "sim.puzzle.away":
+    "The graph is put away until you have worked it out: it would give the answer.",
+
   // ---------- where the model breaks (ModelBreaks.dc.html) ----------
   "sim.walk.title": "Where the model breaks",
   "sim.walk.less": "Smaller by {step} {unit}",

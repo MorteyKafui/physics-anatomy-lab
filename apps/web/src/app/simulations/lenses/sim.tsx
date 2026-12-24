@@ -26,6 +26,7 @@ import {
   straightCurve,
   type LensState,
 } from "./model";
+import { LENS_PUZZLES } from "./puzzles";
 import { LENS_WALK } from "./walk";
 
 const cm = (v: number) => `${v.toFixed(1)} cm`;
@@ -308,6 +309,7 @@ export const LENSES: Simulation<LensState> = {
         }),
     },
   ],
+  puzzles: LENS_PUZZLES,
   walk: LENS_WALK,
   prompts: [
     {

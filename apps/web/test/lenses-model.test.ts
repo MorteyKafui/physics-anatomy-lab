@@ -17,6 +17,7 @@ import {
   type LensState,
 } from "../src/app/simulations/lenses/model";
 import { happensOf, placeOf, PLACES, putAt } from "../src/app/simulations/lenses/cases";
+import { LENS_PUZZLES } from "../src/app/simulations/lenses/puzzles";
 import { LENSES } from "../src/app/simulations/lenses/sim";
 import { LENS_WALK } from "../src/app/simulations/lenses/walk";
 
@@ -122,6 +123,47 @@ describe("where the slide stands", () => {
       expect(effects[0]!.size).toBeGreaterThan(1);
       expect(effects[0]!.words()).toContain("too near");
     }
+  });
+});
+
+describe("the lenses' puzzles", () => {
+  test("any sharp picture gives the unmarked lens to within what counts as right", () => {
+    const [p] = LENS_PUZZLES;
+    if (p?.kind !== "hidden") throw new Error("the unmarked lens comes first");
+    for (const f of p.secrets) {
+      expect(FOCAL).not.toContain(f as (typeof FOCAL)[number]);
+      const start = p.start(f);
+      expect(readingsOf(start).sharp).toBe(false);
+      expect(focused(start)).toBeDefined();
+      let tried = 0;
+      for (let object = Math.ceil(f) + 1; object <= OBJECT.max; object++)
+        for (let screen: number = SCREEN.min; screen <= SCREEN.max; screen += 0.1) {
+          const s = { ...start, object, screen };
+          if (!readingsOf(s).sharp) continue;
+          tried++;
+          const worked = (object * screen) / (object + screen);
+          expect(Math.abs(worked - f), `f ${f}, u ${object}, v ${screen}`).toBeLessThan(p.within);
+        }
+      expect(tried).toBeGreaterThan(20);
+      // Its own working is right too, wherever the slide was left.
+      for (const object of [5, f, 25]) {
+        const [, u, v, said] = p
+          .why({ ...start, object })
+          .match(/, and ([\d.]+) × ([\d.]+) ÷ .* = ([\d.]+) cm/)!;
+        expect(Number(said)).toBe(f);
+        expect(Math.abs((+u! * +v!) / (+u! + +v!) - f)).toBeLessThan(0.06);
+      }
+    }
+  });
+
+  test("the guess is what the bench then does", () => {
+    const p = LENS_PUZZLES[1]!;
+    if (p.kind !== "guess") throw new Error("the guess comes second");
+    const [from, to] = [p.from, p.to].map(readingsOf);
+    expect(from!.sharp && to!.sharp).toBe(true);
+    expect(from!.times).toBeCloseTo(1, 9);
+    expect(to!.times).toBeGreaterThan(2);
+    expect(p.to.screen).toBeGreaterThan(p.from.screen);
   });
 });
 

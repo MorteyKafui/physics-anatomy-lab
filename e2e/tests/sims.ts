@@ -22,7 +22,7 @@ export async function openSim(page: Page, id: string, query = "") {
 }
 
 /** Opens one of the parts at the panel's foot, if it is closed. */
-export async function more(page: Page, id: "see" | "readings" | "why" | "walk") {
+export async function more(page: Page, id: "puzzles" | "see" | "readings" | "why" | "walk") {
   const part = page.locator(`[data-more="${id}"]`);
   if ((await part.getAttribute("open")) === null) await part.locator("summary").click();
   await expect(part).toHaveAttribute("open", "");

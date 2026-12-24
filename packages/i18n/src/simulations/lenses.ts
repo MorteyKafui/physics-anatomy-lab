@@ -179,6 +179,25 @@ export const words = {
     "Change to a diverging lens and move the slide at least 10 cm. Can you get a picture on the screen, or one larger than the letter?",
   "le.try.thin.why":
     "Neither. With the slide {u} cm away the picture seems to be {v} cm away on the same side, and {tall} cm tall, not {whole}. Look through the lens and you see it, small and the right way up. The spy hole in a door works like this.",
+  "le.puzzle.unmarked": "Find an unmarked lens's focal length",
+  "le.puzzle.unmarked.ask":
+    "Someone has lost the label of this converging lens. Use the bench to find its focal length, to within half a centimetre.",
+  "le.puzzle.unmarked.hint.sharp":
+    "Move the screen until the letter is sharp. The number to watch is then close to 0.",
+  "le.puzzle.unmarked.hint.read":
+    "With the letter sharp, read two distances: slide to lens, u, and lens to screen, v.",
+  "le.puzzle.unmarked.hint.all":
+    "With the letter sharp, multiply u by v, then divide by u and v added together: f = u × v ÷ (u + v).",
+  "le.puzzle.unmarked.why":
+    "With the slide {u} cm from the lens, the letter is sharp {v} cm behind it, and {u} × {v} ÷ ({u} + {v}) = {f} cm.",
+  "le.puzzle.nearer": "Guess: bring the slide nearer",
+  "le.puzzle.nearer.ask":
+    "The slide stands at 2F, and its picture is sharp and as tall as the letter. The slide will move nearer the lens, to between F and 2F, and the screen will follow to keep the picture sharp. What will the picture do?",
+  "le.puzzle.nearer.shrinks": "Shrink, with the screen nearer the lens",
+  "le.puzzle.nearer.same": "Stay the same size",
+  "le.puzzle.nearer.grows": "Grow, with the screen further from the lens",
+  "le.puzzle.nearer.why":
+    "The nearer slide sends light that is spreading faster, so the lens needs longer to bring it together. The screen had to move further away, and by then the picture had grown to more than twice the letter's height.",
   "le.walk.lead":
     "1/f = 1/u + 1/v takes every ray through the lens to the same focus. A lens has round faces, and light through its edge is bent too much. Here light from far away comes in level, in one colour.",
   "le.walk.label": "How wide the lens is open",
