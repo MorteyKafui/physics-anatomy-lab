@@ -113,17 +113,17 @@ Looked at: oPhysics air columns (two) and standing waves; PhET sound waves. PhET
 
 Looked at: PhET circuit construction kit (DC); oPhysics four lamps and three switches.
 
-| What theirs has, or ours lacks                                                      | From | Verdict                                                                                    |
-| ----------------------------------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------ |
-| V = IR, total resistance and power, P = IV, with your numbers                       | Ours | **Add**                                                                                    |
-| Mixed circuits: one lamp before two side by side; two in a row beside one           | Both | **Add**                                                                                    |
-| A switch in the main path and in a branch                                           | Both | **Add.** Unscrewing a lamp does part of this                                               |
-| A battery with resistance of its own, so its voltage drops when more is asked of it | PhET | **Add:** e.m.f. and internal resistance are on the syllabus                                |
-| Charge shown as electrons, or as conventional current                               | PhET | **Add:** a small choice that answers a common muddle                                       |
-| Voltmeter and ammeter that can be put anywhere                                      | PhET | **Add** in part: a choice of lamp, battery or gap. Free probes belong to the circuit bench |
-| Real lamps whose resistance rises                                                   | PhET | Covered: ours are always real                                                              |
-| Drawing any circuit; fuses, coins, resistors, circuit symbols                       | PhET | No: this is the circuit bench, number 14 on the roadmap                                    |
-| Puzzle: guess the order of brightness in a mixed circuit                            | S3   | **Add**                                                                                    |
+| What theirs has, or ours lacks                                                                                                           | From | Verdict                                                                                                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| V = IR, total resistance and power, P = IV, with your numbers                                                                            | Ours | **Add**                                                                                                                                                     |
+| Mixed circuits: one lamp before two side by side; two in a row beside one                                                                | Both | **Add**                                                                                                                                                     |
+| A switch in the main path and in a branch                                                                                                | Both | **Add** the main one. Unscrewing a lamp opens a branch                                                                                                      |
+| A battery with resistance of its own, so its voltage drops when more is asked of it                                                      | PhET | **Add:** e.m.f. and internal resistance are on the syllabus                                                                                                 |
+| Charge shown as electrons, or as conventional current                                                                                    | PhET | Later. Our drawing shows voltage as height, where electrons would seem to climb through the lamps: it needs a drawing of its own                            |
+| Voltmeter and ammeter that can be put anywhere                                                                                           | PhET | **Add** in part: the voltmeter across a lamp or the battery. The side drawing gives every lamp's volts and current. Free probes belong to the circuit bench |
+| Real lamps whose resistance rises                                                                                                        | PhET | Covered: ours are always real                                                                                                                               |
+| Drawing any circuit; fuses, coins, resistors, circuit symbols                                                                            | PhET | No: this is the circuit bench, number 14 on the roadmap                                                                                                     |
+| Puzzles: guess the brightest lamp in a mixed circuit, guess what unscrewing one of a pair does, and find a worn battery's own resistance | S3   | **Add**                                                                                                                                                     |
 
 ### 4. Mass on a spring
 

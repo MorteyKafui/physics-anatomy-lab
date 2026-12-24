@@ -49,17 +49,45 @@ def _current(volts0: float, amps0: float, t0: float, volts: float) -> float:
 
 
 def circuit(
-    volts0: float, amps0: float, t0: float, emf: float, internal: float, lamps: int, parallel: bool
-) -> dict[str, float]:
-    """Equal lamps on one battery: the volts across each, and the battery's current."""
-    share = 1 if parallel else lamps
-    paths = lamps if parallel else 1
+    volts0: float, amps0: float, t0: float, emf: float, internal: float, lamps: int, join: str
+) -> dict[str, object]:
+    """Equal lamps on one battery: the volts across each, and the battery's current.
+
+    "then" is the first lamp followed by the other two side by side; "beside" is the first two in a
+    row, side by side with the third.
+    """
+
+    def amps(v: float) -> float:
+        return _current(volts0, amps0, t0, v)
+
+    def across(i: float) -> float:
+        """The volts that drive a current through one lamp."""
+        return float(brentq(lambda v: amps(v) - i, 0, 10 * volts0, xtol=1e-14, rtol=1e-15))
+
+    # One unknown, the volts across the last lamp, gives the rest: (volts of each, current).
+    def built(v: float) -> tuple[list[float], float]:
+        if join == "parallel":
+            return [v] * lamps, lamps * amps(v)
+        if join == "then":
+            return [across(2 * amps(v)), v, v], 2 * amps(v)
+        if join == "beside":
+            return [v / 2, v / 2, v], amps(v / 2) + amps(v)
+        return [v] * lamps, amps(v)
 
     def left(v: float) -> float:
-        return emf - internal * paths * _current(volts0, amps0, t0, v) - share * v
+        each, main = built(v)
+        along = each[0] if join == "parallel" else each[2] if join == "beside" else 0.0
+        if join == "then":
+            along = each[0] + each[1]
+        if join == "series":
+            along = sum(each)
+        return emf - internal * main - along
 
-    v = brentq(left, 0, emf / share, xtol=1e-14, rtol=1e-15)
-    return {"volts": float(v), "main": paths * _current(volts0, amps0, t0, v)}
+    # Up to the whole emf across it, short of what would ask lamp 1 for more than it can be given.
+    top = emf / lamps if join == "series" else emf / 2 if join == "then" else emf
+    v = float(brentq(left, 1e-12, top, xtol=1e-14, rtol=1e-15))
+    each, main = built(v)
+    return {"volts": each, "main": main}
 
 
 def visible(t: float, t0: float) -> float:

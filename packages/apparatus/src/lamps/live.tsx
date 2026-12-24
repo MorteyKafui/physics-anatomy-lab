@@ -11,14 +11,18 @@
  */
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 
+import type { LampJoin } from "@pa/physics";
+
 import { iso, pathOf, type Flat, type Projection } from "../sonometer/project";
-import { LAMPS_LAYOUT as L, LAMPS_SVG } from "./art";
+import { LAMPS_LAYOUT as L, LAMPS_SVG, OPEN_LEVER } from "./art";
 import { glowColour, seen } from "./glow";
 
 export interface LampsSetup {
   readonly cells: number;
   readonly lamps: number;
-  readonly parallel: boolean;
+  readonly join: LampJoin;
+  /** The switch is open. */
+  readonly open: boolean;
   /** Lamps unscrewed, from 0. */
   readonly out: readonly number[];
 }
@@ -27,7 +31,9 @@ export interface LampsFigureProps {
   readonly setup: LampsSetup;
   /** Each lamp's light, as a share of its full light, and its filament's temperature, K. */
   readonly glow: readonly { readonly light: number; readonly temperature: number }[];
-  /** What the meters show: the battery's current, A, and the volts across the first lamp. */
+  /** What the voltmeter is clipped across. */
+  readonly probe: "lamp" | "battery";
+  /** What the meters show: the battery's current, A, and the volts across that. */
   readonly amps: number;
   readonly volts: number;
   readonly layers: { readonly voltmeter: boolean; readonly labels: boolean };
@@ -37,8 +43,9 @@ export interface LampsFigureProps {
   readonly label: string;
   readonly valueText: string;
   readonly onCells: (cells: number) => void;
-  /** A lamp pressed, or Space for the first: unscrew it, or put it back. */
+  /** A lamp pressed, or Space for the first: unscrew it, or put it back. Enter works the switch. */
   readonly onLamp: (index: number) => void;
+  readonly onSwitch: () => void;
 }
 
 /** What the bench holds. */
@@ -88,6 +95,7 @@ function wires(s: LampsSetup): { floor: string; hooks: string } {
   const back = L.ammeterBack - 2;
   const n = s.lamps;
   const [left, right] = [plus[0] - 20, minus[0] + 24];
+  const [front, rear] = [X + 32, X - 38];
   let [floor, hooks] = ["", ""];
   /** To a lamp's terminal from its side, from in front, or from behind. */
   const side = (i: number, w: -1 | 1): Spot => [L.lamps[i]! + w * 24, X, FLOOR];
@@ -95,50 +103,75 @@ function wires(s: LampsSetup): { floor: string; hooks: string } {
     hooks += hook(side(i, w), post(i, w), i === 0 && w < 0);
     return side(i, w);
   };
-  const across = (i: number, w: -1 | 1, x: number): Spot => {
-    const edge: Spot = [L.lamps[i]! + w * L.terminal, x, FLOOR];
-    hooks += hook(edge, post(i, w), w < 0);
+  const across = (i: number, w: -1 | 1, red = false): Spot => {
+    const edge: Spot = [L.lamps[i]! + w * L.terminal, X + (w < 0 ? 13 : -13), FLOOR];
+    hooks += hook(edge, post(i, w), red);
     return edge;
   };
-  const home: Spot[] = [plus, [left, plus[1], FLOOR]];
-  if (s.parallel && n > 1) {
+  /** A join wherever three wires meet. */
+  const join = (spot: Spot) => {
+    const [x, y] = at(spot);
+    floor += `<circle class="lp-join" cx="${f1(x)}" cy="${f1(y)}" r="3"/>`;
+  };
+  const row = (i: number) => (floor += lead(wire([reach(i, 1), reach(i + 1, -1)])));
+  /** Behind the lamps, a rail their right ends meet, and on to the ammeter. */
+  const gather = (is: readonly number[]) => {
+    const [first, ...others] = is.map((i): Spot => [post(i, 1)[0], rear, FLOOR]);
+    floor += lead(
+      wire([across(is[0]!, 1), first!, [into[0], rear, FLOOR], [into[0], back, FLOOR]]),
+    );
+    others.forEach((spot, k) => {
+      floor += lead(wire([across(is[k + 1]!, 1), spot]));
+      join(spot);
+    });
+  };
+
+  // From the battery's plus to the switch, and from its other side on.
+  const sw = L.switch;
+  const [from, onward]: Spot[] = [
+    [left, sw.from - 3, FLOOR],
+    [left, sw.to + 3, FLOOR],
+  ];
+  floor += lead(wire([plus, [left, plus[1], FLOOR], from!]), true);
+  hooks += hook(from!, sw.in as Spot, true) + hook(sw.out as Spot, onward!, true);
+
+  if (s.join === "parallel" && n > 1) {
     // Two rails: one in front that every lamp's left end meets, one behind for the right ends.
-    const [front, rear] = [X + 32, X - 38];
     const last = n - 1;
-    floor += lead(
-      wire([
-        ...home,
-        [left, front, FLOOR],
-        [post(last, -1)[0], front, FLOOR],
-        across(last, -1, X + 13),
-      ]),
-      true,
-    );
-    for (let i = 0; i < last; i++)
-      floor += lead(wire([[post(i, -1)[0], front, FLOOR], across(i, -1, X + 13)]), true);
-    floor += lead(
-      wire([
-        across(0, 1, X - 13),
-        [post(0, 1)[0], rear, FLOOR],
-        [into[0], rear, FLOOR],
-        [into[0], back, FLOOR],
-      ]),
-    );
-    for (let i = 1; i < n; i++)
-      floor += lead(wire([across(i, 1, X - 13), [post(i, 1)[0], rear, FLOOR]]));
-    // A join wherever three wires meet: not at the far lamp in front, nor the first behind.
-    const joins: Spot[] = Array.from({ length: n }, (_, i): Spot[] => [
-      ...(i < last ? [[post(i, -1)[0], front, FLOOR] as const] : []),
-      ...(i > 0 ? [[post(i, 1)[0], rear, FLOOR] as const] : []),
-    ]).flat();
-    for (const spot of joins) {
-      const [x, y] = at(spot);
-      floor += `<circle class="lp-join" cx="${f1(x)}" cy="${f1(y)}" r="3"/>`;
+    const end: Spot = [post(last, -1)[0], front, FLOOR];
+    floor += lead(wire([onward!, [left, front, FLOOR], end, across(last, -1, true)]), true);
+    for (let i = 0; i < last; i++) {
+      const spot: Spot = [post(i, -1)[0], front, FLOOR];
+      floor += lead(wire([spot, across(i, -1, true)]), true);
+      join(spot);
     }
+    gather(Array.from({ length: n }, (_, i) => i));
+  } else if (s.join === "then") {
+    // Through the first, then from one end of the second round in front to the third.
+    floor += lead(wire([onward!, [left, X, FLOOR], reach(0, -1)]), true);
+    row(0);
+    floor += lead(
+      wire([
+        across(1, -1),
+        [post(1, -1)[0], front, FLOOR],
+        [post(2, -1)[0], front, FLOOR],
+        across(2, -1),
+      ]),
+    );
+    gather([1, 2]);
+  } else if (s.join === "beside") {
+    // The first and second in a row, and the third on a wire of its own from the plus.
+    const spot: Spot = [left, X, FLOOR];
+    const end: Spot = [post(2, -1)[0], front, FLOOR];
+    floor += lead(wire([onward!, [left, front, FLOOR], end, across(2, -1, true)]), true);
+    floor += lead(wire([spot, reach(0, -1)]), true);
+    join(spot);
+    row(0);
+    gather([1, 2]);
   } else {
     // One loop: round to the first lamp, through each in turn, and on to the ammeter.
-    floor += lead(wire([...home, [left, X, FLOOR], reach(0, -1)]), true);
-    for (let i = 1; i < n; i++) floor += lead(wire([reach(i - 1, 1), reach(i, -1)]));
+    floor += lead(wire([onward!, [left, X, FLOOR], reach(0, -1)]), true);
+    for (let i = 1; i < n; i++) row(i - 1);
     const turn = into[0] - 21;
     floor += lead(
       wire([
@@ -170,11 +203,20 @@ function filament(i: number, up: number): { coil: string; legs: string; middle: 
   return { coil, legs, middle };
 }
 
+/** The switch's lever as the drawing has it, closed; read from it the first time. */
+let closedLever: string | undefined;
+
 /** Everything that changes, drawn into the figure. */
 function draw(svg: SVGSVGElement, p: LampsFigureProps) {
   const { setup: s } = p;
   const q = (name: string) => svg.querySelector<SVGGElement>(`[data-${name}]`)!;
   for (const el of svg.querySelectorAll<SVGGElement>("[data-slot]")) {
+    if (el.dataset.slot === "lever") {
+      closedLever ??= el.innerHTML;
+      if (el.hasAttribute("data-open") !== s.open) el.innerHTML = s.open ? OPEN_LEVER : closedLever;
+      el.toggleAttribute("data-open", s.open);
+      continue;
+    }
     const [what, n] = el.dataset.slot!.split("-");
     const i = Number(n);
     el.style.display = i < (what === "cell" ? s.cells : s.lamps) ? "" : "none";
@@ -185,7 +227,18 @@ function draw(svg: SVGSVGElement, p: LampsFigureProps) {
     }
   }
   const { floor, hooks } = wires(s);
-  q("wires").innerHTML = floor;
+  const onBattery = p.layers.voltmeter && p.probe === "battery";
+  // From the battery's minus the voltmeter's black lead runs between the battery and the lamps.
+  const [vu, vx] = L.voltmeter[1] as Spot;
+  const lane: Spot[] = [
+    L.battery.minus as Spot,
+    [L.battery.minus[0], -36, FLOOR],
+    [-116, -36, FLOOR],
+    [-116, vx - 13, FLOOR],
+    [vu, vx - 13, FLOOR],
+  ];
+  q("wires").innerHTML =
+    floor + (onBattery ? `<path class="lp-wire" data-thin d="${wire(lane)}"/>` : "");
   q("hooks").innerHTML = hooks;
   // With fewer cells a wire bridges the empty places in the holder.
   const end = L.cellEnds[s.cells - 1]!;
@@ -234,7 +287,9 @@ function draw(svg: SVGSVGElement, p: LampsFigureProps) {
   // Its two leads, from the first lamp's terminals over the front wire to its own.
   q("leads").innerHTML = ([0, 1] as const)
     .map((k) => {
-      const from = post(0, k ? 1 : -1);
+      if (onBattery && k)
+        return `<path class="lp-wire" data-thin d="${wire([lane.at(-1)!, L.voltmeter[1] as Spot])}"/>`;
+      const from = onBattery ? (L.battery.plus as Spot) : post(0, k ? 1 : -1);
       const to = L.voltmeter[k] as Spot;
       const [a, b] = [at([from[0], from[1], from[2] + 4]), at(to)];
       const lift = 26;
@@ -265,7 +320,7 @@ function draw(svg: SVGSVGElement, p: LampsFigureProps) {
 
 export function LampsFigure(props: LampsFigureProps) {
   const stage = useRef<HTMLDivElement>(null);
-  const { setup, pick, onCells, onLamp } = props;
+  const { setup, pick, onCells, onLamp, onSwitch } = props;
 
   useLayoutEffect(() => {
     const host = stage.current;
@@ -293,11 +348,13 @@ export function LampsFigure(props: LampsFigureProps) {
       el.toggleAttribute("data-picked", el.dataset.piece === pick);
   }, [pick]);
 
-  /** The lamp under a press: the nearest one, if the press is on it. */
-  const lampAt = (clientX: number, clientY: number) => {
+  /** What is under a press: the switch, or the nearest lamp, if the press is on one. */
+  const under = (clientX: number, clientY: number): number | "switch" | undefined => {
     const b = stage.current!.getBoundingClientRect();
     const scale = L.width / (b.width || 1);
     const [x, y] = [(clientX - b.left) * scale, (clientY - b.top) * scale];
+    const [sx, sy] = at([L.switch.in[0], (L.switch.from + L.switch.to) / 2, 10]);
+    if (Math.hypot(sx - x, sy - y) < 34) return "switch";
     const far = Array.from({ length: setup.lamps }, (_, i) => {
       const [lx, ly] = at([L.lamps[i]!, X, L.filament - 6]);
       return Math.hypot(lx - x, (ly - y) * 0.7);
@@ -317,8 +374,9 @@ export function LampsFigure(props: LampsFigureProps) {
       aria-valuenow={setup.cells}
       aria-valuetext={props.valueText}
       onClick={(e) => {
-        const i = lampAt(e.clientX, e.clientY);
-        if (i !== undefined) onLamp(i);
+        const what = under(e.clientX, e.clientY);
+        if (what === "switch") onSwitch();
+        else if (what !== undefined) onLamp(what);
       }}
       onKeyDown={(e) => {
         const set = (n: number) => onCells(Math.min(LAMPS_BENCH.cells, Math.max(1, n)));
@@ -326,7 +384,8 @@ export function LampsFigure(props: LampsFigureProps) {
         else if (e.key === "ArrowLeft" || e.key === "ArrowDown") set(setup.cells - 1);
         else if (e.key === "Home") set(1);
         else if (e.key === "End") set(LAMPS_BENCH.cells);
-        else if (e.key === " " || e.key === "Enter") onLamp(0);
+        else if (e.key === " ") onLamp(0);
+        else if (e.key === "Enter") onSwitch();
         else return;
         e.preventDefault();
       }}

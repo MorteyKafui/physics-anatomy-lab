@@ -1,10 +1,10 @@
 // Lamps in series and parallel, drawn with the Anatomy kit (../../kit): a wooden worktop with a
 // battery holder for four dry cells, three small lamps in screw holders, an ammeter in the main wire
-// and a voltmeter for one lamp.
+// a voltmeter, and a switch in the wire from the battery's plus.
 //
 //   node build.mjs --module   writes ../../src/lamps/art.ts
 //   bun page.ts               lamps-light.html: the live figure, for its card picture
-//   node build.mjs --audit    must end "audit passed"
+//   node build.mjs --audit    must end "audit passed"; with --open too, for the switch's other place
 //
 // The figure does no physics. Which cells and lamps are there, the wires between them, how bright
 // each filament is and the meters' numbers are drawn by the app (src/lamps/live.tsx).
@@ -36,6 +36,8 @@ const TRAY = plan(-111, endOf(CELLS) + 5.5, CELL.x - 11, CELL.x + 11, 1.5);
 const LAMP = { u: [-86, -24, 38], x: 16, half: 22, deep: 11, base: 5, socket: 13, r: 7.6 };
 const TERMINAL = 17; // from the lamp's middle
 const AMM = { u0: 88, u1: 144, x0: 14, x1: 62, h: 15 };
+// The switch, in the wire that runs down the bench's left side: a lever between brass cheeks.
+const SW = { u: -131, x0: -46, x1: 6, half: 8, base: 5, hinge: -31, jaw: -13, z: 11.6, long: 26 };
 const VOLT = { u0: -114, u1: -58, x0: 66, x1: 104, h: 15 };
 
 const FIT = [...k.boxCorners(TOP, -TOP_H, 0), W(LAMP.u[0], LAMP.x, 70), W(LAMP.u[2], LAMP.x, 70)];
@@ -346,6 +348,72 @@ for (const [i, u] of LAMP.u.entries()) {
   );
 }
 
+// ---------- the switch ----------
+/** The lever: a brass rod with a red handle, from its hinge along the bench, or lifted off. */
+const OPEN = process.argv.includes("--open");
+const LEVER = {
+  rod: [
+    [0, 1.3],
+    [SW.jaw - SW.hinge + 3, 1.3],
+  ],
+  handle: [
+    [SW.jaw - SW.hinge + 3, 1.6],
+    [SW.jaw - SW.hinge + 4, 2.4],
+    [SW.long + 2, 2.4],
+    [SW.long + 3, 1.6],
+  ],
+};
+function lever(open) {
+  const a = open ? (55 * Math.PI) / 180 : 0;
+  const F = G.frameAlong(W(SW.u, SW.hinge, SW.z), [Math.cos(a), 0, Math.sin(a)]);
+  const svg =
+    M("brass", S(G.solidOf(LEVER.rod, F, P, { steps: 14 }), { tone: "hi" })) +
+    M("red-plastic", S(G.solidOf(LEVER.handle, F, P, { steps: 16 }), { tone: "mid" }));
+  return { F, svg };
+}
+{
+  const part = "switch";
+  const base = plan(SW.u - SW.half, SW.u + SW.half, SW.x0, SW.x1, 2);
+  slab(
+    part,
+    "switch.base",
+    base,
+    0,
+    SW.base,
+    { tone: "mid" },
+    { bevel: 0.7, material: "black-plastic", under: B.shade(part, base, 0, SW.base, TOP) },
+  );
+  terminal(part, "switch.in", SW.u, SW.x0 + 5, SW.base, "brass");
+  terminal(part, "switch.out", SW.u, SW.x1 - 5, SW.base, "brass");
+  // Two cheeks at the hinge and two at the jaw, with the lever's thickness between them.
+  for (const [name, x] of [
+    ["hinge", SW.hinge],
+    ["jaw", SW.jaw],
+  ])
+    for (const s of [-1, 1])
+      slab(
+        part,
+        `switch.${name}-${s}`,
+        plan(SW.u + s * 1.95 - 0.6, SW.u + s * 1.95 + 0.6, x - 2.2, x + 2.2, 0.2),
+        SW.base,
+        9,
+        { tone: "hi" },
+        { bevel: 0.2, steps: 2, material: "brass" },
+      );
+  const { F, svg } = lever(OPEN);
+  put(
+    part,
+    "switch.lever",
+    G.pointOf(F, SW.long / 2, 0, 0),
+    svg,
+    [
+      A.solid(F, LEVER.rod, { name: "switch.rod" }),
+      A.solid(F, LEVER.handle, { name: "switch.handle" }),
+    ],
+    { slot: "lever" },
+  );
+}
+
 // ---------- the meters ----------
 /** A digital meter: a black case, its window, a knob, and two terminals on a strip behind it. */
 function meter(part, m, first) {
@@ -439,7 +507,7 @@ const rig =
     .join("") +
   `</g>`;
 const LABEL =
-  "A battery and lamps on a wooden worktop. Four blue dry cells lie end to end in a black holder. In front of them stand three small glass lamps in screw holders with brass terminals, a digital ammeter and a digital voltmeter.";
+  "A battery and lamps on a wooden worktop. Four blue dry cells lie end to end in a black holder. In front of them stand three small glass lamps in screw holders with brass terminals, a lever switch, a digital ammeter and a digital voltmeter.";
 const svg = k.figureSvg({
   width: WIDTH,
   height: HEIGHT,
@@ -466,22 +534,33 @@ const layout = {
   lift: 24,
   battery: { plus: [TRAY_U0(), CELL.x, 7], minus: [TRAY_U1(), CELL.x, 7] },
   ammeter: postsOf(AMM).map((u) => [u, AMM.x0 + 6, AMM.h + 2]),
+  /** Where a wire meets the switch on each side, the way along it, and its lever's far end. */
+  switch: {
+    in: [SW.u, SW.x0 + 5, SW.base + 2],
+    out: [SW.u, SW.x1 - 5, SW.base + 2],
+    from: SW.x0,
+    to: SW.x1,
+  },
   ammeterBack: AMM.x0,
   ammeterTop: AMM.h,
   voltmeter: postsOf(VOLT).map((u) => [u, VOLT.x0 + 6, VOLT.h + 2]),
   anchors: {
     battery: [endOf(1), CELL.x, CELL.z + CELL.r],
     lamps: [LAMP.u[0], LAMP.x, LAMP.socket + 21],
+    switch: [SW.u, SW.hinge, SW.z + 4],
     ammeter: [AMM.u1 - 6, AMM.x1 - 20, AMM.h],
     voltmeter: [VOLT.u0 + 6, VOLT.x1 - 10, VOLT.h],
   },
 };
-if (process.argv.includes("--module")) {
+if (process.argv.includes("--module") && !OPEN) {
   const ts = `// Generated by packages/apparatus/figures/lamps/build.mjs --module. Do not edit by hand.
 // The bench's static drawing (the kit's audited items) and the layout the live layer needs. The
 // physics is not here: the app takes it from @pa/physics. Points are [u, x, z]: to the right, toward
 // the viewer, and up, in mm.
 export const LAMPS_SVG = ${JSON.stringify(compactSvg(svg))};
+
+/** The switch's lever lifted, for its slot: the drawing above has it closed. */
+export const OPEN_LEVER = ${JSON.stringify(compactSvg(lever(true).svg))};
 
 export const LAMPS_LAYOUT = ${JSON.stringify(layout, (key, v) => round6(v), 2)} as const;
 `;

@@ -43,129 +43,363 @@
   "circuits": [
     {
       "cells": 1,
+      "internalResistance": 0.25,
       "lamps": 1,
-      "parallel": false,
-      "volts": 1.4929107644165824,
+      "join": "series",
+      "volts": [
+        1.4929107644165824
+      ],
       "main": 0.028356942333669675
     },
     {
       "cells": 1,
+      "internalResistance": 0.25,
       "lamps": 1,
-      "parallel": true,
-      "volts": 1.4929107644165824,
+      "join": "parallel",
+      "volts": [
+        1.4929107644165824
+      ],
       "main": 0.028356942333669675
     },
     {
       "cells": 1,
+      "internalResistance": 0.25,
       "lamps": 2,
-      "parallel": false,
-      "volts": 0.7475599587884892,
+      "join": "series",
+      "volts": [
+        0.7475599587884892,
+        0.7475599587884892
+      ],
       "main": 0.019520329692086322
     },
     {
       "cells": 1,
+      "internalResistance": 0.25,
       "lamps": 2,
-      "parallel": true,
-      "volts": 1.4858576901657854,
+      "join": "parallel",
+      "volts": [
+        1.4858576901657854,
+        1.4858576901657854
+      ],
       "main": 0.05656923933685946
     },
     {
       "cells": 1,
+      "internalResistance": 0.25,
       "lamps": 3,
-      "parallel": false,
-      "volts": 0.49869359280383585,
+      "join": "series",
+      "volts": [
+        0.49869359280383585,
+        0.49869359280383585,
+        0.49869359280383585
+      ],
       "main": 0.015676886353969213
     },
     {
       "cells": 1,
+      "internalResistance": 0.25,
       "lamps": 3,
-      "parallel": true,
-      "volts": 1.4788406187996723,
+      "join": "parallel",
+      "volts": [
+        1.4788406187996723,
+        1.4788406187996723,
+        1.4788406187996723
+      ],
       "main": 0.08463752480130247
     },
     {
-      "cells": 2,
-      "lamps": 1,
-      "parallel": false,
-      "volts": 2.9794236833885273,
-      "main": 0.04115263322294481
-    },
-    {
-      "cells": 2,
-      "lamps": 1,
-      "parallel": true,
-      "volts": 2.9794236833885273,
-      "main": 0.04115263322294481
-    },
-    {
-      "cells": 2,
-      "lamps": 2,
-      "parallel": false,
-      "volts": 1.4929107644165824,
-      "main": 0.028356942333669675
-    },
-    {
-      "cells": 2,
-      "lamps": 2,
-      "parallel": true,
-      "volts": 2.958999587483465,
-      "main": 0.08200082503306942
-    },
-    {
-      "cells": 2,
+      "cells": 1,
+      "internalResistance": 0.25,
       "lamps": 3,
-      "parallel": false,
-      "volts": 0.9962006085790014,
-      "main": 0.022796348525991727
+      "join": "then",
+      "volts": [
+        1.1684913232310388,
+        0.3252971263097906,
+        0.3252971263097906
+      ],
+      "main": 0.024846201836685636
     },
     {
-      "cells": 2,
+      "cells": 1,
+      "internalResistance": 0.25,
       "lamps": 3,
-      "parallel": true,
-      "volts": 2.9387267426502923,
-      "main": 0.12254651469941605
+      "join": "beside",
+      "volts": [
+        0.744027803264159,
+        0.744027803264159,
+        1.488055606528318
+      ],
+      "main": 0.047777573886728736
+    },
+    {
+      "cells": 1,
+      "internalResistance": 4.0,
+      "lamps": 1,
+      "join": "series",
+      "volts": [
+        1.3908234132894777
+      ],
+      "main": 0.02729414667763058
+    },
+    {
+      "cells": 1,
+      "internalResistance": 4.0,
+      "lamps": 1,
+      "join": "parallel",
+      "volts": [
+        1.3908234132894777
+      ],
+      "main": 0.02729414667763058
+    },
+    {
+      "cells": 1,
+      "internalResistance": 4.0,
+      "lamps": 2,
+      "join": "series",
+      "volts": [
+        0.7119756705545018,
+        0.7119756705545018
+      ],
+      "main": 0.01901216472274911
+    },
+    {
+      "cells": 1,
+      "internalResistance": 4.0,
+      "lamps": 2,
+      "join": "parallel",
+      "volts": [
+        1.290305889760725,
+        1.290305889760725
+      ],
+      "main": 0.052423527559818744
+    },
+    {
+      "cells": 1,
+      "internalResistance": 4.0,
+      "lamps": 3,
+      "join": "series",
+      "volts": [
+        0.47953726200804336,
+        0.47953726200804336,
+        0.47953726200804336
+      ],
+      "main": 0.015347053493967472
+    },
+    {
+      "cells": 1,
+      "internalResistance": 4.0,
+      "lamps": 3,
+      "join": "parallel",
+      "volts": [
+        1.1978292646745998,
+        1.1978292646745998,
+        1.1978292646745998
+      ],
+      "main": 0.07554268383135007
+    },
+    {
+      "cells": 1,
+      "internalResistance": 4.0,
+      "lamps": 3,
+      "join": "then",
+      "volts": [
+        1.097975809401897,
+        0.3059224829353031,
+        0.3059224829353031
+      ],
+      "main": 0.024025426915701045
+    },
+    {
+      "cells": 1,
+      "internalResistance": 4.0,
+      "lamps": 3,
+      "join": "beside",
+      "volts": [
+        0.6604032676445123,
+        0.6604032676445123,
+        1.3208065352890246
+      ],
+      "main": 0.044798366177743826
     },
     {
       "cells": 4,
+      "internalResistance": 0.25,
       "lamps": 1,
-      "parallel": false,
-      "volts": 5.940322139711581,
+      "join": "series",
+      "volts": [
+        5.940322139711581
+      ],
       "main": 0.05967786028842047
     },
     {
       "cells": 4,
+      "internalResistance": 0.25,
       "lamps": 1,
-      "parallel": true,
-      "volts": 5.940322139711581,
+      "join": "parallel",
+      "volts": [
+        5.940322139711581
+      ],
       "main": 0.05967786028842047
     },
     {
       "cells": 4,
+      "internalResistance": 0.25,
       "lamps": 2,
-      "parallel": false,
-      "volts": 2.9794236833885273,
+      "join": "series",
+      "volts": [
+        2.9794236833885273,
+        2.9794236833885273
+      ],
       "main": 0.04115263322294481
     },
     {
       "cells": 4,
+      "internalResistance": 0.25,
       "lamps": 2,
-      "parallel": true,
-      "volts": 5.881284593343274,
+      "join": "parallel",
+      "volts": [
+        5.881284593343274,
+        5.881284593343274
+      ],
       "main": 0.11871540665672571
     },
     {
       "cells": 4,
+      "internalResistance": 0.25,
       "lamps": 3,
-      "parallel": false,
-      "volts": 1.9889666592364383,
+      "join": "series",
+      "volts": [
+        1.9889666592364383,
+        1.9889666592364383,
+        1.9889666592364383
+      ],
       "main": 0.033100022290684955
     },
     {
       "cells": 4,
+      "internalResistance": 0.25,
       "lamps": 3,
-      "parallel": true,
-      "volts": 5.822881430364706,
+      "join": "parallel",
+      "volts": [
+        5.822881430364706,
+        5.822881430364706,
+        5.822881430364706
+      ],
       "main": 0.1771185696352937
+    },
+    {
+      "cells": 4,
+      "internalResistance": 0.25,
+      "lamps": 3,
+      "join": "then",
+      "volts": [
+        4.660028446460151,
+        1.2876072028293175,
+        1.2876072028293175
+      ],
+      "main": 0.05236435071052985
+    },
+    {
+      "cells": 4,
+      "internalResistance": 0.25,
+      "lamps": 3,
+      "join": "beside",
+      "volts": [
+        2.949805512352335,
+        2.949805512352335,
+        5.89961102470467
+      ],
+      "main": 0.10038897529533067
+    },
+    {
+      "cells": 4,
+      "internalResistance": 4.0,
+      "lamps": 1,
+      "join": "series",
+      "volts": [
+        5.118716998893494
+      ],
+      "main": 0.055080187569156606
+    },
+    {
+      "cells": 4,
+      "internalResistance": 4.0,
+      "lamps": 1,
+      "join": "parallel",
+      "volts": [
+        5.118716998893494
+      ],
+      "main": 0.055080187569156606
+    },
+    {
+      "cells": 4,
+      "internalResistance": 4.0,
+      "lamps": 2,
+      "join": "series",
+      "volts": [
+        2.688507461967312,
+        2.688507461967312
+      ],
+      "main": 0.03893656725408577
+    },
+    {
+      "cells": 4,
+      "internalResistance": 4.0,
+      "lamps": 2,
+      "join": "parallel",
+      "volts": [
+        4.379457480438009,
+        4.379457480438009
+      ],
+      "main": 0.10128390747262447
+    },
+    {
+      "cells": 4,
+      "internalResistance": 4.0,
+      "lamps": 3,
+      "join": "series",
+      "volts": [
+        1.8311597433446605,
+        1.8311597433446605,
+        1.8311597433446605
+      ],
+      "main": 0.03165754812287625
+    },
+    {
+      "cells": 4,
+      "internalResistance": 4.0,
+      "lamps": 3,
+      "join": "parallel",
+      "volts": [
+        3.760668801910122,
+        3.760668801910122,
+        3.760668801910122
+      ],
+      "main": 0.13995819988061736
+    },
+    {
+      "cells": 4,
+      "internalResistance": 4.0,
+      "lamps": 3,
+      "join": "then",
+      "volts": [
+        4.089032261291555,
+        1.1300961330051298,
+        1.1300961330051298
+      ],
+      "main": 0.04880447535645709
+    },
+    {
+      "cells": 4,
+      "internalResistance": 4.0,
+      "lamps": 3,
+      "join": "beside",
+      "volts": [
+        2.2979669909844587,
+        2.2979669909844587,
+        4.595933981968917
+      ],
+      "main": 0.08775412612694264
     }
   ],
   "light": [

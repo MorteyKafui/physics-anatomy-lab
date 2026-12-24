@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import fixture from "../../../validation/fixtures/lamp.json";
-import { lampAt, lampReadings, visibleLight, type LampCircuit } from "../src";
+import { lampAt, lampReadings, visibleLight, type LampCircuit, type LampJoin } from "../src";
 
 const { lamp } = fixture;
 const rel = (a: number, b: number) => Math.abs(a - b) / Math.abs(b);
@@ -11,7 +11,7 @@ const on = (more: Partial<LampCircuit> = {}): LampCircuit => ({
   emf: 1.5,
   internalResistance: 0.25,
   lamps: 1,
-  parallel: false,
+  join: "series",
   ...more,
 });
 
@@ -43,40 +43,75 @@ describe("a filament lamp", () => {
   });
 });
 
+const JOINS = ["series", "parallel", "then", "beside"] as const;
+const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+
 describe("lamps on a battery", () => {
-  test("agree with the independent model, in series and in parallel", () => {
-    expect(fixture.circuits.length).toBe(18);
+  test("agree with the independent model, however they are joined, on fresh cells and worn", () => {
+    expect(fixture.circuits.length).toBe(32);
     for (const c of fixture.circuits) {
-      const r = lampReadings(on({ cells: c.cells, lamps: c.lamps, parallel: c.parallel }));
-      expect(rel(r.main, c.main)).toBeLessThan(1e-8);
-      for (const e of r.each) expect(rel(e.volts, c.volts)).toBeLessThan(1e-8);
+      const r = lampReadings(on({ ...c, join: c.join as LampJoin }));
+      const name = `${c.cells} ${c.internalResistance} ${c.lamps} ${c.join}`;
+      expect(rel(r.main, c.main), name).toBeLessThan(1e-8);
+      r.each.forEach((e, i) => expect(rel(e.volts, c.volts[i]!), name).toBeLessThan(1e-8));
     }
   });
 
-  test("Kirchhoff's laws hold whatever is joined", () => {
+  test("Kirchhoff's laws hold whatever is joined, unscrewed or worn", () => {
     for (const lamps of [1, 2, 3])
-      for (const parallel of [false, true])
-        for (const out of [[], [0]]) {
-          const r = lampReadings(on({ lamps, parallel, out }));
-          const [volts, amps] = [r.each.map((e) => e.volts), r.each.map((e) => e.current)];
-          const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
-          if (parallel) {
-            for (const v of volts) expect(v).toBeCloseTo(r.battery, 6);
-            expect(sum(amps)).toBeCloseTo(r.main, 12);
-          } else {
-            expect(sum(volts)).toBeCloseTo(r.battery, 5);
-            for (const i of amps) expect(i).toBeCloseTo(r.main, 12);
+      for (const join of JOINS)
+        for (const out of [[], [0], [1], [2]])
+          for (const internalResistance of [0.25, 5]) {
+            if ((join === "then" || join === "beside") && lamps !== 3) continue;
+            const r = lampReadings(on({ lamps, join, out, internalResistance }));
+            const v = r.each.map((e) => e.volts);
+            const i = r.each.map((e) => e.current);
+            // Every path from plus to minus, and what the battery gives to all of them.
+            const paths = {
+              series: [v],
+              parallel: v.map((x) => [x]),
+              then: [
+                [v[0]!, v[1]!],
+                [v[0]!, v[2]!],
+              ],
+              beside: [[v[0]!, v[1]!], [v[2]!]],
+            }[join];
+            for (const p of paths) expect(sum(p)).toBeCloseTo(r.battery, 5);
+            const main = {
+              series: i[0]!,
+              parallel: sum(i),
+              then: i[0]!,
+              beside: i[0]! + (i[2] ?? 0),
+            }[join];
+            expect(main).toBeCloseTo(r.main, 11);
+            if (join === "then") expect(i[1]! + i[2]!).toBeCloseTo(i[0]!, 11);
+            if (join === "beside") expect(i[0]).toBeCloseTo(i[1]!, 11);
+            expect(r.battery).toBeCloseTo(6 - r.main * 4 * internalResistance, 6);
           }
-          expect(r.battery).toBeCloseTo(6 - r.main * 1, 6);
-        }
   });
 
   test("a lamp out of a loop stops it, and the gap has the whole battery across it", () => {
     const r = lampReadings(on({ lamps: 3, out: [1] }));
     expect(r.main).toBe(0);
     expect(r.each.map((e) => Number(e.volts.toFixed(6)))).toEqual([0, 6, 0]);
-    const p = lampReadings(on({ lamps: 3, parallel: true, out: [1] }));
+    const p = lampReadings(on({ lamps: 3, join: "parallel", out: [1] }));
     expect(p.each[1]!.current).toBe(0);
     expect(p.each[0]!.current).toBeGreaterThan(0.059);
+  });
+
+  test("with the switch open nothing flows, and the battery shows its whole emf", () => {
+    for (const join of JOINS) {
+      const r = lampReadings(on({ lamps: 3, join, open: true, internalResistance: 5 }));
+      expect(r.main).toBeLessThan(1e-10);
+      expect(r.battery).toBeCloseTo(6, 8);
+      for (const e of r.each) expect(e.volts).toBeLessThan(1e-8);
+    }
+  });
+
+  test("the first of a mixed three carries both others' current, and three need a third", () => {
+    const [one, two, three] = lampReadings(on({ lamps: 3, join: "then" })).each;
+    expect(one!.current).toBeCloseTo(2 * two!.current, 11);
+    expect(two!.current).toBeCloseTo(three!.current, 12);
+    expect(() => lampReadings(on({ lamps: 2, join: "then" }))).toThrow(RangeError);
   });
 });

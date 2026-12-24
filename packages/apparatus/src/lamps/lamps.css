@@ -142,3 +142,16 @@
   stroke-width: 1.4;
   opacity: 0.7;
 }
+/* What a worn battery keeps for itself: the push its cells give and no lamp gets. */
+.lp-lost {
+  fill: none;
+  stroke: var(--pa-text-soft);
+  stroke-dasharray: 3 3;
+}
+/* An open switch: the drop from the battery's height to the lamps is all across it. */
+.lp-lever {
+  fill: none;
+  stroke: var(--pa-text);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
