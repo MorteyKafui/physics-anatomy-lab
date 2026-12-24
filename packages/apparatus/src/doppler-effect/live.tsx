@@ -186,13 +186,12 @@ function arrow(from: Flat, to: Flat) {
   return `<g class="dp-arrow"><path d="${pathOf([from, [x - head, y]])}"/><path class="dp-head" d="${pathOf([to, [x - head, y - 4.5], [x - head, y + 4.5]], true)}"/></g>`;
 }
 
-/** The outline of the board's top, which the rings are kept on. */
-const EDGE = quad([
-  at(-field.long * per - 6, field.far * per, 0),
-  at(field.long * per + 6, field.far * per, 0),
-  at(field.long * per + 6, field.near * per, 0),
-  at(-field.long * per - 6, field.near * per, 0),
-]);
+/** The board's top, which the rings are kept on: seen from the front, it is a plain rectangle. */
+const EDGE = (() => {
+  const [x, y] = at(-field.long * per - 6, field.far * per, 0);
+  const [right, bottom] = at(field.long * per + 6, field.near * per, 0);
+  return `x="${f1(x)}" y="${f1(y)}" width="${f1(right - x)}" height="${f1(bottom - y)}"`;
+})();
 /** The furthest a ring can still touch the board, m. */
 const FURTHEST = Math.hypot(field.long + DOPPLER_SETUP.end + 3, field.near);
 
@@ -366,7 +365,7 @@ export function DopplerFigure(props: DopplerFigureProps) {
       over.setAttribute("aria-hidden", "true");
       svg.appendChild(over);
       svg.querySelector('[data-draw="waves"]')!.innerHTML =
-        `<clipPath id="${clip}"><path d="${EDGE}"/></clipPath><path class="dp-cone" data-cone="" clip-path="url(#${clip})"/><path class="dp-rings" data-rings="" clip-path="url(#${clip})"/>`;
+        `<clipPath id="${clip}"><rect ${EDGE}/></clipPath><g clip-path="url(#${clip})"><path class="dp-cone" data-cone=""/><path class="dp-rings" data-rings=""/></g>`;
       svg.querySelector('[data-draw="siren"]')!.innerHTML = SIREN;
       svg.querySelector('[data-draw="meter"]')!.innerHTML = METER_ART;
     }

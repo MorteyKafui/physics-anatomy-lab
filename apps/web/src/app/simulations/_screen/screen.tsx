@@ -397,10 +397,16 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
     });
   }, [clock, ends, state]);
   const gone = useRef<HTMLSpanElement>(null);
+  const told = useRef(-Infinity);
   const unit = sim.run?.time?.unit ?? "s";
   useEffect(
     () =>
       clock.hear(() => {
+        // Each new text makes the browser lay the whole panel out again, a third of a frame on a slow
+        // phone, and nobody reads sixty a second. Stopped, it is exact.
+        const now = performance.now();
+        if (clock.mode === "running" && now - told.current < 100) return;
+        told.current = now;
         if (gone.current) gone.current.textContent = `${clock.time.toFixed(2)} ${unit}`;
       }),
     [clock, unit],
