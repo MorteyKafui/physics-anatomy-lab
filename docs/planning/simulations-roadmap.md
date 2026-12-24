@@ -4,6 +4,7 @@
   request that adds it accepts it
 - Asked for: more simulations, like those on [PhET](https://phet.colorado.edu/) and
   [oPhysics](https://ophysics.com/)
+- Since: ADR [0070](../adr/0070-every-topic-of-phet-and-ophysics.md) widens the aim to every topic; "left out" below now means "not yet"
 - Rules it keeps: ADR 0049 (real apparatus, free, unmarked, offline) and ADR 0061 (one shared
   screen)
 

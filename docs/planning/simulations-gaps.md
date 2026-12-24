@@ -1,6 +1,6 @@
 # The built simulations: what is missing, and what to add
 
-- Status: proposed, waiting for Mortey's yes on the list and the order. Nothing here is built yet
+- Status: approved by Mortey in chat, 24 December 2026, list and order
 - Asked for: Mortey, 24 December 2026, in chat: fix the gaps in the simulations already built before
   building new ones, make them more interactive, and add what PhET and oPhysics have that ours do not
 - Beside it: the [roadmap](./simulations-roadmap.md), which does not change. The 13 simulations still to
@@ -23,9 +23,8 @@ All three belong in the shared screen, so every simulation gets them, and so doe
 
 - **PhET** (read 24 December 2026): its list of 75 HTML5 physics simulations, then the labels of the
   controls and PhET's own model notes for those on our topics. Six were also opened and looked at.
-- **oPhysics** (same day): the description of every simulation on our topics. Ten were also opened and
-  looked at. Three (air columns, waves on strings, double slit) would not draw in our browser, so those
-  are judged from their descriptions alone.
+- **oPhysics** (same day): the description of every simulation on our topics. Thirteen were also
+  opened and looked at.
 - **Ours:** each one's words, model and controls. "Covered" below means ours does it now, perhaps in
   another way.
 - Features are described in our own words. No text, artwork or code was taken from either site, and none
@@ -33,14 +32,21 @@ All three belong in the shared screen, so every simulation gets them, and so doe
 
 Each gap is judged:
 
-| Mark        | Meaning                                                        |
-| ----------- | -------------------------------------------------------------- |
-| **Add**     | Worth building now                                             |
-| **Later**   | Worth having, but only once the first pass over all 15 is done |
-| **Covered** | Ours already does it, or teaches the same thing another way    |
-| **No**      | Not a fit, with the reason                                     |
+| Mark        | Meaning                                                                 |
+| ----------- | ----------------------------------------------------------------------- |
+| **Add**     | Worth building now                                                      |
+| **Later**   | Worth having, but only once the first pass over all 15 is done          |
+| **Covered** | Ours already does it, or teaches the same thing another way             |
+| **No**      | Not in this simulation, with the reason. It may still be one of its own |
 
 "Ours" in the "From" column is a gap found by reading our own screens, not on either site.
+
+## The wider aim
+
+Mortey, 24 December 2026: in time we build everything PhET and oPhysics have, and our own as well, in our
+own style (ADR [0070](../adr/0070-every-topic-of-phet-and-ophysics.md)). A syllabus does not decide what a
+simulation covers; it must explain and show the physics correctly. So a **No** below is about where a thing
+belongs, not whether we want it.
 
 ## What belongs in the shared screen
 
@@ -83,23 +89,25 @@ Looked at: PhET geometric optics; oPhysics convex and concave lenses, lens aberr
 | Curvature and refractive index of the lens, instead of its focal length                                        | Both     | Later, for university: the lens maker's formula                                        |
 | Light through the edge missing the focus                                                                       | oPhysics | Covered: Where the model breaks                                                        |
 | Colours focusing at different places                                                                           | oPhysics | Covered in part: the prism shows why                                                   |
-| Curved and flat mirrors                                                                                        | Both     | No: a different bench. Curved mirrors are already next in line on the roadmap          |
-| The eye, and glasses for short and long sight                                                                  | oPhysics | No, not here: worth being a simulation of its own. Put to Mortey for the roadmap       |
+| Curved and flat mirrors                                                                                        | Both     | No, not here: a different bench. Curved mirrors are next in line on the roadmap        |
+| The eye, and glasses for short and long sight                                                                  | oPhysics | No, not here: a simulation of its own, later                                           |
 | Puzzle: find the focal length of an unmarked lens                                                              | S3       | **Add**                                                                                |
 
 ### 2. Resonance tube
 
 Looked at: oPhysics air columns (two) and standing waves; PhET sound waves. PhET has no resonance tube.
 
-| What theirs has, or ours lacks                                                      | From     | Verdict                                                                |
-| ----------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------- |
-| L = λ/4 − e and v = fλ with your numbers                                            | Ours     | **Add**                                                                |
-| A tube open at both ends: L = λ/2 − 2e, and every harmonic instead of only odd ones | oPhysics | **Add.** Needs a second figure: a tube with a sliding sleeve, no water |
-| Go straight to the first, second or third resonance                                 | oPhysics | **Add,** as named cases, once the first has been found by hand         |
-| Why a closed end and an open end send sound back differently                        | oPhysics | **Add,** as a line in What happens                                     |
-| Air moving to and fro, pressure, and the two waves apart                            | Both     | Covered                                                                |
-| Two loudspeakers, a wall that reflects, and air pumped out of a box                 | PhET     | No: a different apparatus. The ripple tank will show the first two     |
-| Puzzle: find the note of an unmarked fork                                           | S3       | **Add**                                                                |
+| What theirs has, or ours lacks                                                                          | From     | Verdict                                                                |
+| ------------------------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------- |
+| L = λ/4 − e and v = fλ with your numbers                                                                | Ours     | **Add**                                                                |
+| A tube open at both ends: L = λ/2 − 2e, and every harmonic instead of only odd ones                     | oPhysics | **Add.** Needs a second figure: a tube with a sliding sleeve, no water |
+| Go straight to the first, second or third resonance                                                     | oPhysics | **Add,** as named cases, once the first has been found by hand         |
+| Why a closed end and an open end send sound back differently                                            | oPhysics | **Add,** as a line in What happens                                     |
+| The first echo, the next and the next drawn apart: at resonance they all agree, and the sound builds up | oPhysics | **Add,** to our Two waves tool                                         |
+| The tube's length as a share of the wavelength                                                          | oPhysics | **Add,** in What happens                                               |
+| Air moving to and fro, pressure, and the two waves apart                                                | Both     | Covered                                                                |
+| Two loudspeakers, a wall that reflects, and air pumped out of a box                                     | PhET     | No: a different apparatus. The ripple tank will show the first two     |
+| Puzzle: find the note of an unmarked fork                                                               | S3       | **Add**                                                                |
 
 ### 3. Lamps in series and parallel
 
@@ -201,30 +209,32 @@ Looked at: PhET gas properties, and gases intro. oPhysics has none.
 
 Looked at: PhET wave interference; oPhysics double slit (two) and grating lab.
 
-| What theirs has, or ours lacks                                                   | From     | Verdict                                                                                |
-| -------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------- |
-| Bright: d sin θ = nλ. Dark: d sin θ = (n + ½)λ. Spacing: λD/d. With your numbers | Ours     | **Add**                                                                                |
-| Go to a bright or dark stripe by its number, n                                   | oPhysics | **Add,** as named cases                                                                |
-| The width of each slit                                                           | PhET     | **Add:** one slit's own spread is λD/a, and today a is fixed                           |
-| A grating by its lines per millimetre                                            | oPhysics | **Add,** as a slide to choose. Today it is only in Where the model breaks              |
-| Waves seen from above between the slits and the screen                           | Both     | No, not here: the ripple tank, number 8 on the roadmap, shows it at a size you can see |
-| Water and sound in place of light                                                | PhET     | No: the ripple tank again                                                              |
-| Holes of other shapes                                                            | PhET     | Later: one round hole                                                                  |
-| Puzzle: find the colour of a hidden laser with the ruler                         | S3       | **Add**                                                                                |
+| What theirs has, or ours lacks                                                                           | From     | Verdict                                                                                |
+| -------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------- |
+| Bright: d sin θ = nλ. Dark: d sin θ = (n + ½)λ. Spacing: λD/d. With your numbers                         | Ours     | **Add**                                                                                |
+| Go to a bright or dark stripe by its number, n                                                           | oPhysics | **Add,** as named cases                                                                |
+| The light's path from each slit to the meter, with the extra part marked, and crests marked on the waves | oPhysics | **Add.** Our waves meet at the meter, but the two paths are not drawn                  |
+| The width of each slit                                                                                   | PhET     | **Add:** one slit's own spread is λD/a, and today a is fixed                           |
+| A grating by its lines per millimetre                                                                    | oPhysics | **Add,** as a slide to choose. Today it is only in Where the model breaks              |
+| Waves seen from above between the slits and the screen                                                   | Both     | No, not here: the ripple tank, number 8 on the roadmap, shows it at a size you can see |
+| Water and sound in place of light                                                                        | PhET     | No: the ripple tank again                                                              |
+| Holes of other shapes                                                                                    | PhET     | Later: one round hole                                                                  |
+| Puzzle: find the colour of a hidden laser with the ruler                                                 | S3       | **Add**                                                                                |
 
 ### 10. Vibrating string
 
 Looked at: PhET wave on a string, normal modes; oPhysics standing waves on strings, reflection of pulses.
 
-| What theirs has, or ours lacks                                | From | Verdict                                                                            |
-| ------------------------------------------------------------- | ---- | ---------------------------------------------------------------------------------- |
-| fₙ = (n/2l)√(T/μ) with your numbers                           | Ours | **Add**                                                                            |
-| Choose the harmonic: one, two, three loops                    | Both | **Add,** as named cases. Today you can only meet the second by luck or by a prompt |
-| Several harmonics at once, as a plucked wire really has       | PhET | **Add:** where you pluck sets the mixture, and you can hear it                     |
-| Tension, thickness and length                                 | Both | Covered                                                                            |
-| One pulse sent along, coming back from a fixed or a loose end | Both | Later: a sonometer has no loose end, so it needs a rope                            |
-| Damping, slow motion, ruler                                   | PhET | Covered: damping in Where the model breaks, the ruler on the bench                 |
-| Puzzle: find an unmarked load from the note                   | S3   | **Add**                                                                            |
+| What theirs has, or ours lacks                                       | From     | Verdict                                                                            |
+| -------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------- |
+| fₙ = (n/2l)√(T/μ) with your numbers                                  | Ours     | **Add**                                                                            |
+| Choose the harmonic: one, two, three loops                           | Both     | **Add,** as named cases. Today you can only meet the second by luck or by a prompt |
+| A vibrator that runs at any frequency, to walk up through many loops | oPhysics | **Add:** it can drive our wire in place of the fork                                |
+| Several harmonics at once, as a plucked wire really has              | PhET     | **Add:** where you pluck sets the mixture, and you can hear it                     |
+| Tension, thickness and length                                        | Both     | Covered                                                                            |
+| One pulse sent along, coming back from a fixed or a loose end        | Both     | Later: a sonometer has no loose end, so it needs a rope                            |
+| Damping, slow motion, ruler                                          | PhET     | Covered: damping in Where the model breaks, the ruler on the bench                 |
+| Puzzle: find an unmarked load from the note                          | S3       | **Add**                                                                            |
 
 ### 11. Collisions on an air track
 
@@ -343,5 +353,4 @@ the screen's own buttons and boxes, and each is named as a difference in its pul
   and the model notes in [its public repositories](https://github.com/phetsims).
 - oPhysics: [ophysics.com](https://ophysics.com/), waves, light, kinematics, forces, conservation,
   rotation and E & M pages.
-- Syllabus remarks ("on the syllabus", "exams ask") are our understanding, not checked against the
-  official one. The roadmap already asks for a teacher to confirm its topics.
+- What we say is on the syllabus is our understanding, and decides nothing (ADR 0070).
