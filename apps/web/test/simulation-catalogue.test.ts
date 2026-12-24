@@ -107,7 +107,10 @@ for (const sim of DEFINED)
         );
         const [[x0, y0], [x1, y1]] = [line[after - 1]!, line[after]!];
         const there = y0 + ((y1 - y0) * (x - x0)) / (x1 - x0 || 1);
-        expect(Math.abs(there - y) / g.yMax, g.id).toBeLessThan(0.02);
+        const off = Math.abs(there - y) / g.yMax;
+        // A line to reach is not reached yet: there is something to find.
+        if (g.goal) expect(off, g.id).toBeGreaterThan(0.05);
+        else expect(off, g.id).toBeLessThan(0.02);
         for (const words of [g.label(start), g.caption(start)])
           expect(words).not.toMatch(/NaN|undefined|\{/);
       }

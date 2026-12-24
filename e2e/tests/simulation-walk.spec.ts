@@ -114,6 +114,15 @@ const SIMS = [
     key: "Breaks past",
   },
   {
+    id: "metre-rule",
+    slider: /How far the knife edge is moved/,
+    start: "holds",
+    to: "10",
+    then: "breaks",
+    fresh: "The rule's own weight turns it",
+    key: "Breaks past",
+  },
+  {
     id: "planets-and-orbits",
     slider: /How heavy the planet is/,
     start: "holds",

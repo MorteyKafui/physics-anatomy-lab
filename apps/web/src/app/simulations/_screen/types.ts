@@ -96,6 +96,11 @@ export interface Graph<S> {
   readonly yMax: number;
   /** The model's line, in data units, drawn clipped to the axes. */
   readonly line: (s: S) => readonly (readonly [number, number])[];
+  /**
+   * True when the line is something to reach, such as every place a load balances: the apparatus is
+   * off it until the visitor brings it there. Otherwise the apparatus is always on the line.
+   */
+  readonly goal?: boolean;
   /** Where the apparatus is. A recorded set-up is drawn where it was. */
   readonly point: (s: S) => readonly [number, number];
   /**

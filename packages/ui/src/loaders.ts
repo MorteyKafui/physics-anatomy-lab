@@ -14,6 +14,7 @@ export const LOADERS: readonly string[] = [
   "mass-on-a-spring",
   "method-of-mixtures",
   "method-of-mixtures-solid",
+  "metre-rule",
   "ohms-law",
   "planets-and-orbits",
   "projectile-launcher",
