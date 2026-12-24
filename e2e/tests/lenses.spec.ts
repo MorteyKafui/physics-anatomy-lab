@@ -187,6 +187,10 @@ test("a guess is made first, then the bench shows it", async ({ page }) => {
   await page.locator('[data-start="nearer"]').click();
   const puzzle = page.locator('[data-puzzle="nearer"]');
   await expect(box(page, "object")).toHaveValue("30.0");
+  // One under another, each on the whole width of the card.
+  const all = await puzzle.locator(".sim-guess button").all();
+  const boxes = await Promise.all(all.map(async (b) => (await b.boundingBox())!));
+  expect(new Set(boxes.map((b) => Math.round(b.x))).size).toBe(1);
   await puzzle.getByRole("button", { name: "Stay the same size" }).click();
   await expect(puzzle.locator("[data-puzzle-said]")).toContainText("Not this time");
   await expect(box(page, "screen")).toHaveValue("47.1");
