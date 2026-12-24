@@ -9,7 +9,7 @@
  * It is controlled: the screen owns the set-up, and this reports what the visitor does to the drawing
  * (moves the cork, pulls the dippers apart, turns the wall).
  */
-import { waterWave, wallAt, type WaterPlace, type Tank } from "@pa/physics";
+import { wallAt, type WaterPlace, type Tank } from "@pa/physics";
 import { useEffect, useId, useLayoutEffect, useRef, type CSSProperties } from "react";
 
 import { iso, pathOf, type Flat, type Projection } from "../sonometer/project";
@@ -18,7 +18,7 @@ import { bracket, n1, onWater, raysOf, rulersOf, SIDES, type LineWords, type Rul
 import { painter, pictureOf, wavesOf } from "./water";
 
 /** Where the bar and the dippers touch the water, m from its middle along the tank. */
-export const MAKERS = { bar: (L.hang.u + 0) / 1000, dippers: (L.hang.u + 5) / 1000 } as const;
+export const MAKERS = { bar: L.hang.u / 1000, dippers: (L.hang.u + 5) / 1000 } as const;
 
 /** Something the visitor moves by hand on the water. */
 export interface RippleHandle {
@@ -475,6 +475,3 @@ export function RippleFigure(props: RippleFigureProps) {
     </div>
   );
 }
-
-/** The waves' length on the tank's own water, m: for a hint or a label that needs it. */
-export const lengthIn = (tank: Tank) => waterWave(tank.frequency, tank.depth).length;
