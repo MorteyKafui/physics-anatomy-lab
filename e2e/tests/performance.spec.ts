@@ -419,6 +419,23 @@ for (const [tube, query] of [
     expect(fps).toBeGreaterThanOrEqual(30);
   });
 
+for (const [out, query] of [
+  ["Waves meeting", "?y=1.4"],
+  ["Two paths", "?s=grating&y=39"],
+] as const)
+  test(`the laser's light, ${out}, moves at 30 fps or more on the benchmark phone`, async ({
+    page,
+  }, info) => {
+    await openSim(page, "laser-and-slits", query);
+    await tool(page, out).click();
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: BENCHMARK_CPU });
+    await page.waitForTimeout(3000);
+    const fps = await framesPerSecond(page);
+    info.annotations.push({ type: out, description: `${fps.toFixed(0)} fps` });
+    expect(fps).toBeGreaterThanOrEqual(30);
+  });
+
 for (const { name, id } of SIMS) {
   test(`the ${name}'s LCP over slow 4G is within budget`, async ({ page, browserName }, info) => {
     // Simulations (ADR 0049) share the lab's budget: the apparatus paints in 2.5 s on slow 4G.

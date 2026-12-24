@@ -155,7 +155,7 @@ export const words = {
     "Shows the light's way from two slits to the meter, with the extra piece marked.",
   "ls.in.extra": "Extra path: {waves} wavelengths, or {nm} nm",
   "ls.in.extraShort": "Extra: {waves} λ, {nm} nm",
-  "ls.in.angle": "Angle and waves drawn far bigger",
+  "ls.in.angle": "Not to scale: waves drawn far bigger",
   "ls.case": "Go to a stripe",
   "ls.case.middle": "The middle",
   "ls.case.dark1": "1st dark",

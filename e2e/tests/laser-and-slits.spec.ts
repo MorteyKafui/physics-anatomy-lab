@@ -88,7 +88,7 @@ test("Waves meeting shows the light arriving, moving until it is paused", async 
   await openSim(page, ID, "?y=1");
   await tool(page, "Waves meeting").click();
   await expect(page.locator("[data-path]")).toContainText("0.51 wavelengths longer");
-  const wave = page.locator('[data-row="0"] path');
+  const wave = page.locator('.ls-in [data-row="0"] .ls-in-wave');
   const first = await wave.getAttribute("d");
   await expect.poll(() => wave.getAttribute("d")).not.toBe(first);
   await page.getByRole("button", { name: "Pause" }).click();
@@ -101,16 +101,16 @@ test("Waves meeting shows the light arriving, moving until it is paused", async 
   // One slit has no other light to meet.
   await page.locator('[data-control="count"]').getByRole("button", { name: "One" }).click();
   await expect(page.locator("[data-path]")).toHaveText("One slit: no other light to meet");
-  await expect(page.locator("[data-row]")).toHaveCount(1);
+  await expect(page.locator(".ls-in [data-row]")).toHaveCount(1);
 });
 
 test("Two paths marks the extra piece, and takes the place of Waves meeting", async ({ page }) => {
   await openSim(page, ID, "?y=1");
   await tool(page, "Waves meeting").click();
-  await expect(page.locator("[data-row]")).toHaveCount(3);
+  await expect(page.locator(".ls-in [data-row]")).toHaveCount(3);
   await tool(page, "Two paths").click();
   await expect(tool(page, "Waves meeting")).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator("[data-row]")).toHaveCount(0);
+  await expect(page.locator(".ls-in [data-row]")).toHaveCount(0);
   await expect(page.locator("[data-path]")).toContainText("0.51");
   await expect(page.locator("[data-path]")).toContainText("333 nm");
   await expect(page.locator(".ls-in-extra")).toHaveCount(1);
@@ -226,7 +226,7 @@ test("with reduced motion the waves are drawn still", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openSim(page, ID);
   await tool(page, "Waves meeting").click();
-  const wave = page.locator('[data-row="0"] path');
+  const wave = page.locator('.ls-in [data-row="0"] .ls-in-wave');
   await expect(wave).toHaveAttribute("d", /^M/);
   const drawn = await wave.getAttribute("d");
   await page.waitForTimeout(300);
