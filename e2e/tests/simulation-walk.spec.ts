@@ -123,6 +123,15 @@ const SIMS = [
     key: "Breaks past",
   },
   {
+    id: "moving-siren",
+    slider: /How fast the siren comes toward you/,
+    start: "holds",
+    to: "100",
+    then: "breaks",
+    fresh: "The siren closes up its own waves",
+    key: "Breaks past",
+  },
+  {
     id: "planets-and-orbits",
     slider: /How heavy the planet is/,
     start: "holds",

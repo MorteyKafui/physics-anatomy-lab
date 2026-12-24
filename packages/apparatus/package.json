@@ -34,6 +34,8 @@
     "./collisions.css": "./src/collisions/collisions.css",
     "./metre-rule": "./src/metre-rule/index.ts",
     "./metre-rule.css": "./src/metre-rule/metre-rule.css",
+    "./moving-siren": "./src/moving-siren/index.ts",
+    "./moving-siren.css": "./src/moving-siren/moving-siren.css",
     "./exam-desk": "./src/exam-desk/index.ts",
     "./exam-desk.css": "./src/exam-desk/exam-desk.css",
     "./figure.css": "./src/figure.css",

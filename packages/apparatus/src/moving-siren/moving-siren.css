@@ -1,0 +1,189 @@
+/* A siren that goes past, live in the app (live.tsx). Real colours come from packages/ui
+   materials.css; what is here is the figure's own: its board, its siren, its waves and its meter. */
+.dp-stage {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dp-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* A painted board, dark in both themes so that the waves show on it. */
+.dp-svg .dp-board {
+  --anatomy-paper: #1f2c33;
+  --anatomy-face: #1f2c33;
+  --anatomy-top: #24333b;
+  --anatomy-shade-0: #131c21;
+  --anatomy-shade-1: #172228;
+  --anatomy-shade-2: #1a262c;
+  --anatomy-shade-3: #1f2c33;
+  --anatomy-lo: #0c1215;
+  --anatomy-faint: #33464f;
+  --anatomy-mid: #0c1215;
+}
+.dp-field {
+  fill: none;
+  stroke: #57707c;
+  stroke-width: 0.8;
+}
+.dp-field[data-bold] {
+  stroke: #46606c;
+}
+.dp-number {
+  fill: #c3d2d9;
+  font: 600 10px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+.dp-rings {
+  fill: none;
+  stroke: #5fe3d6;
+  stroke-width: 1.8;
+}
+.dp-svg [data-side] {
+  fill: var(--dp-front);
+  stroke: var(--dp-line);
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+.dp-svg [data-side="top"] {
+  fill: var(--dp-top);
+}
+.dp-red {
+  --dp-top: #ff7a6b;
+  --dp-front: #d93a2b;
+  --dp-line: #5c120b;
+}
+.dp-steel {
+  --dp-top: #eef1f4;
+  --dp-front: #b9c0c7;
+  --dp-line: #4d535a;
+}
+.dp-case {
+  --dp-top: #6a727b;
+  --dp-front: #444b53;
+  --dp-line: #14181c;
+}
+.dp-stripe {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+.dp-wheel {
+  fill: #2b2f35;
+  stroke: #0e1013;
+  stroke-width: 0.8;
+}
+.dp-hub {
+  fill: #c3c9cf;
+}
+.dp-horn {
+  fill: #e3b44b;
+  stroke: #5a4212;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+.dp-mouth {
+  fill: #7a5716;
+  stroke: #ffe09a;
+  stroke-width: 1.2;
+}
+.dp-lamp {
+  fill: #7cc4ff;
+  stroke: #174468;
+  stroke-width: 0.8;
+}
+.dp-shade {
+  fill: rgb(0 0 0 / 0.35);
+}
+.dp-legs {
+  fill: none;
+  stroke: #cfd5db;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.dp-lead {
+  fill: none;
+  stroke: #0c0e10;
+  stroke-width: 1.8;
+}
+.dp-foam {
+  fill: #30353b;
+  stroke: #cfd5db;
+  stroke-width: 1;
+}
+.dp-foam-light {
+  fill: #59616a;
+}
+.dp-screen {
+  fill: #c8d8b4;
+  stroke: #14181c;
+  stroke-width: 0.8;
+}
+.dp-digits {
+  fill: #16200e;
+  font: 700 17px var(--pa-font-mono, monospace);
+  text-anchor: middle;
+}
+.dp-arrow {
+  fill: none;
+  stroke: #57c98a;
+  stroke-width: 3;
+}
+.dp-head {
+  fill: #57c98a;
+  stroke: none;
+}
+.dp-span {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.2;
+}
+.dp-value {
+  fill: #ffffff;
+  font: 600 13px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #17222a;
+  stroke-width: 3.5px;
+}
+.dp-svg[data-pick] .dp-part:not([data-picked]) {
+  opacity: 0.35;
+}
+.dp-leader {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 0.8;
+}
+.dp-letter-box {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.6;
+}
+.dp-letter {
+  fill: var(--anatomy-hi);
+  font: 600 10px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+.dp-handle {
+  position: absolute;
+  width: max(10%, 44px);
+  height: max(18%, 44px);
+  transform: translate(-50%, -50%);
+  cursor: ew-resize;
+  touch-action: pan-y pinch-zoom;
+}
+.dp-handle[data-kind="aside"] {
+  cursor: ns-resize;
+  touch-action: none;
+}
+/* On a phone the drawing is half the size, and what is measured must still be read. */
+@media (max-width: 40rem) {
+  .dp-value {
+    font-size: 21px;
+  }
+  .dp-number {
+    font-size: 15px;
+  }
+}
