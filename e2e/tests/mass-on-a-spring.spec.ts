@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-import { box, found, more, onDevice, openSim, reading, readout, said, type } from "./sims";
+import { box, found, more, onDevice, openSim, tool, reading, readout, said, type } from "./sims";
 
 // Mass on a spring, and what it brings to the shared screen: a run, let go, paused, stepped and held
 // again, with graphs that draw themselves as it moves (Simulation.run).
@@ -17,6 +17,91 @@ const drawn = async (page: Page) =>
 const dot = async (page: Page) =>
   Number(await page.locator('[data-track] .now[data-line="0"]').getAttribute("cy"));
 const hanger = (page: Page) => page.locator("[data-hanger]").getAttribute("transform");
+
+test("the graph is taken hold of: the apparatus goes to that moment, and on from there", async ({
+  page,
+}) => {
+  await openSim(page, ID);
+  const graph = page.getByRole("slider", { name: /^Moment on the graph/ });
+  const at = (await graph.boundingBox())!;
+  const y = at.y + at.height / 2;
+  // From held, a press four fifths of the way along goes straight to 4 s of the 5.
+  await page.mouse.click(at.x + at.width * 0.8, y);
+  await expect.poll(() => time(page)).toBeCloseTo(4, 1);
+  const far = await drawn(page);
+  const low = await dot(page);
+  const card = page.locator(".sim-read");
+  await expect(card).toContainText("Position");
+  // Its values lie inside the graph, whatever the screen.
+  const [inside, plot] = [
+    await card.boundingBox(),
+    await page.locator(".sim-graph-plot").boundingBox(),
+  ];
+  expect(inside!.y).toBeGreaterThanOrEqual(plot!.y);
+  expect(inside!.x + inside!.width).toBeLessThanOrEqual(plot!.x + plot!.width);
+  // Dragged back, the load moves with it and the line stays drawn.
+  await page.mouse.move(at.x + at.width * 0.8, y);
+  await page.mouse.down();
+  await page.mouse.move(at.x + at.width * 0.33, y, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(() => time(page)).toBeCloseTo(1.65, 1);
+  expect(await drawn(page)).toBe(far);
+  expect(await dot(page)).not.toBe(low);
+  // By keys: a step, ten steps, and the start.
+  await graph.press("Home");
+  expect(await time(page)).toBe(0);
+  await graph.press("Shift+ArrowRight");
+  await graph.press("ArrowRight");
+  expect(await time(page)).toBeCloseTo(0.22, 5);
+  await expect(graph).toHaveAttribute("aria-valuetext", /^0\.22 s: Position −?[\d.]+$/);
+  await button(page, "Step back").click();
+  expect(await time(page)).toBeCloseTo(0.2, 5);
+  await button(page, "Play").first().click();
+  await expect.poll(() => time(page)).toBeGreaterThan(0.4);
+  await expect(card).toBeHidden();
+});
+
+test("energy as bars: at the bottom it is all stored, and they always add up", async ({ page }) => {
+  await openSim(page, ID);
+  await button(page, "Energy").click();
+  await button(page, "Bars").click();
+  const row = (i: number) => page.locator(`[data-bars="energy"] [data-line="${i}"]`);
+  const value = async (i: number) =>
+    Number((await row(i).locator("b").textContent())!.replace("−", "-"));
+  const width = (i: number) =>
+    row(i)
+      .locator("i")
+      .evaluate((el) => el.getBoundingClientRect().width);
+  expect(await value(0)).toBe(0);
+  expect(await value(1)).toBe(await value(2));
+  for (let n = 0; n < 8; n++) await button(page, "Step").click();
+  expect(await value(0)).toBeGreaterThan(0);
+  expect((await value(0)) + (await value(1))).toBeCloseTo(await value(2), 0);
+  expect((await width(0)) + (await width(1))).toBeCloseTo(await width(2), -0.3);
+  await button(page, "Over time").click();
+  await expect(page.locator('[data-track="energy"]')).toBeVisible();
+});
+
+test("a stopwatch times the bounce by hand, in the apparatus's own time", async ({ page }) => {
+  await openSim(page, ID);
+  await tool(page, "Stopwatch").click();
+  const watch = page.getByRole("group", { name: "Stopwatch" });
+  const reads = async () =>
+    Number((await watch.locator("[data-stopwatch]").textContent())!.replace(" s", ""));
+  await watch.getByRole("button", { name: "Start" }).click();
+  // Nothing has been let go, so no time passes.
+  expect(await reads()).toBe(0);
+  for (let n = 0; n < 5; n++) await button(page, "Step").click();
+  expect(await reads()).toBeCloseTo(0.1, 5);
+  // Looking back is not time.
+  await button(page, "Step back").click();
+  expect(await reads()).toBeCloseTo(0.1, 5);
+  await watch.getByRole("button", { name: "Stop" }).click();
+  await button(page, "Step").click();
+  expect(await reads()).toBeCloseTo(0.1, 5);
+  await watch.getByRole("button", { name: "Zero" }).click();
+  expect(await reads()).toBe(0);
+});
 
 test("let go, the load moves and the graph draws with it, until it is paused", async ({ page }) => {
   await openSim(page, ID);

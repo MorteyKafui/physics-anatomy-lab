@@ -99,6 +99,7 @@ export const PROJECTILE_LAUNCHER: Simulation<LaunchState> = {
     },
     step: 0.02,
     span: 1.2,
+    stopwatch: true,
     tracks: [
       {
         id: "height",

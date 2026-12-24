@@ -4,6 +4,7 @@ import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } fr
 
 import type { RunClock } from "./clock";
 import { niceTicks } from "./logic";
+import { Scrub } from "./track-read";
 import type { Track } from "./types";
 
 /** Points on a line across the whole window: enough for ten bounces to stay smooth. */
@@ -22,6 +23,8 @@ function Plot<S>({
   kept,
   clock,
   span,
+  step,
+  unit,
   timeLabel,
   w,
   h,
@@ -32,6 +35,9 @@ function Plot<S>({
   clock: RunClock;
   /** Seconds across the graph. */
   span: number;
+  /** What an arrow key moves along it by, and what its times are in. */
+  step: number;
+  unit: string;
   timeLabel: string;
   w: number;
   h: number;
@@ -43,7 +49,15 @@ function Plot<S>({
   const clip = useId().replace(/:/g, "");
 
   const [yMin, yMax] = track.range(state);
-  const frame = { left: w < 500 ? 44 : 58, right: w - 20, top: 12, bottom: h - 40 };
+  const ys = niceTicks(yMax, 4, yMin);
+  // Room for the longest number on the axis: "−2000".
+  const longest = Math.max(...ys.map((v) => `${v}`.length));
+  const frame = {
+    left: Math.max(w < 500 ? 44 : 58, 14 + 8 * longest),
+    right: w - 20,
+    top: 12,
+    bottom: h - 40,
+  };
   const wide = Math.max(1, frame.right - frame.left);
   const sx = (t: number) => frame.left + ((t - page * span) / span) * wide;
   const sy = (y: number) =>
@@ -88,7 +102,9 @@ function Plot<S>({
         const now = Math.floor(clock.time / across + 1e-9);
         if (now !== shown) setPage(now);
         const at = x(clock.time);
-        cover.current?.setAttribute("width", Math.max(0, at - f.left).toFixed(1));
+        // Looking back leaves the line as far as it was drawn.
+        const drawn = Math.min(f.right, x(clock.reached));
+        cover.current?.setAttribute("width", Math.max(0, drawn - f.left).toFixed(1));
         pen.current?.setAttribute("d", `M${at.toFixed(1)} ${f.top}V${f.bottom}`);
         g.lines.forEach((l, i) => {
           dots.current[i]?.setAttribute("cx", at.toFixed(1));
@@ -99,72 +115,89 @@ function Plot<S>({
   );
 
   const xs = niceTicks((page + 1) * span, w < 500 ? 5 : 10, page * span);
-  const ys = niceTicks(yMax, 4, yMin);
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={track.label(state)} data-track={track.id}>
-      <defs>
-        <clipPath id={clip}>
-          <rect ref={cover} x={frame.left} y={frame.top - 6} width="0" height={h} />
-        </clipPath>
-      </defs>
-      <g className="grid">
-        {xs.map((v) => (
-          <path key={`x${v}`} d={`M${sx(v)} ${frame.top}V${frame.bottom}`} />
+    <>
+      <svg
+        viewBox={`0 0 ${w} ${h}`}
+        role="img"
+        aria-label={track.label(state)}
+        data-track={track.id}
+      >
+        <defs>
+          <clipPath id={clip}>
+            <rect ref={cover} x={frame.left} y={frame.top - 6} width="0" height={h} />
+          </clipPath>
+        </defs>
+        <g className="grid">
+          {xs.map((v) => (
+            <path key={`x${v}`} d={`M${sx(v)} ${frame.top}V${frame.bottom}`} />
+          ))}
+          {ys.map((v) => (
+            <path key={`y${v}`} d={`M${frame.left} ${sy(v)}H${frame.right}`} />
+          ))}
+        </g>
+        <path className="axis" d={`M${frame.left} ${frame.top}V${frame.bottom}`} />
+        {yMin <= 0 && <path className="axis" d={`M${frame.left} ${sy(0)}H${frame.right}`} />}
+        {behind.map((d, i) => (
+          <path key={i} className="was" d={d} />
         ))}
-        {ys.map((v) => (
-          <path key={`y${v}`} d={`M${frame.left} ${sy(v)}H${frame.right}`} />
-        ))}
-      </g>
-      <path className="axis" d={`M${frame.left} ${frame.top}V${frame.bottom}`} />
-      {yMin <= 0 && <path className="axis" d={`M${frame.left} ${sy(0)}H${frame.right}`} />}
-      {behind.map((d, i) => (
-        <path key={i} className="was" d={d} />
-      ))}
-      <g clipPath={`url(#${clip})`}>
-        {paths.map((d, i) => (
-          <path key={i} className="line" data-sure="" data-line={i} d={d} />
-        ))}
-      </g>
-      <path ref={pen} className="now-line" />
-      {track.lines.map((l, i) => (
-        <circle
-          key={i}
-          ref={(el) => void (dots.current[i] = el)}
-          className="now"
-          data-line={i}
-          r="6"
-        />
-      ))}
-      {xs.map((v) => (
-        <text key={`tx${v}`} x={sx(v)} y={frame.bottom + 17} textAnchor="middle">
-          {v}
-        </text>
-      ))}
-      {ys.map((v) => (
-        <text key={`ty${v}`} x={frame.left - 8} y={sy(v) + 4} textAnchor="end">
-          {`${v}`.replace("-", "−")}
-        </text>
-      ))}
-      <text className="name" x={frame.right} y={h - 7} textAnchor="end">
-        {timeLabel}
-      </text>
-      <text className="name" x={frame.left + 8} y={frame.top + 10}>
-        {track.yLabel}
-      </text>
-      {track.lines.length > 1 &&
-        track.lines.map((l, i) => (
-          <text
+        <g clipPath={`url(#${clip})`}>
+          {paths.map((d, i) => (
+            <path key={i} className="line" data-sure="" data-line={i} d={d} />
+          ))}
+        </g>
+        <path ref={pen} className="now-line" />
+        {track.lines.map((l, i) => (
+          <circle
             key={i}
-            className="key"
+            ref={(el) => void (dots.current[i] = el)}
+            className="now"
             data-line={i}
-            x={frame.right - 6 - (track.lines.length - 1 - i) * (w < 500 ? 72 : 104)}
-            y={frame.top + 10}
-            textAnchor="end"
-          >
-            {l.name}
+            r="6"
+          />
+        ))}
+        {xs.map((v) => (
+          <text key={`tx${v}`} x={sx(v)} y={frame.bottom + 17} textAnchor="middle">
+            {v}
           </text>
         ))}
-    </svg>
+        {ys.map((v) => (
+          <text key={`ty${v}`} x={frame.left - 8} y={sy(v) + 4} textAnchor="end">
+            {`${v}`.replace("-", "−")}
+          </text>
+        ))}
+        <text className="name" x={frame.right} y={h - 7} textAnchor="end">
+          {timeLabel}
+        </text>
+        <text className="name" data-y="" x={frame.left + 8} y={frame.top + 10}>
+          {track.yLabel}
+        </text>
+        {track.lines.length > 1 &&
+          track.lines.map((l, i) => (
+            <text
+              key={i}
+              className="key"
+              data-line={i}
+              x={frame.right - 6 - (track.lines.length - 1 - i) * (w < 500 ? 72 : 104)}
+              y={frame.top + 10}
+              textAnchor="end"
+            >
+              {l.name}
+            </text>
+          ))}
+      </svg>
+      <Scrub
+        track={track}
+        state={state}
+        clock={clock}
+        step={step}
+        unit={unit}
+        from={page * span}
+        to={(page + 1) * span}
+        left={frame.left}
+        right={frame.right}
+      />
+    </>
   );
 }
 

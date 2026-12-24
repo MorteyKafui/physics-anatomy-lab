@@ -412,6 +412,158 @@
   .sim-graph-head {
     flex-wrap: wrap;
   }
+  /* A second row of buttons takes the set-up's row, so the graph keeps its height. */
+  .sim-graph-head:has([data-as]) [data-readout] {
+    display: none;
+  }
+}
+
+/* the graph taken hold of: it lies over the plot */
+.sim-scrub {
+  position: absolute;
+  top: 0;
+  bottom: 24px;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.sim-scrub:focus-visible {
+  outline: 2px solid var(--pa-accent-soft);
+}
+.sim-read {
+  position: absolute;
+  top: 26px;
+  display: grid;
+  padding: 5px 8px;
+  border: 1px solid var(--sim-line-strong);
+  background: var(--sim-bg);
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.sim-read[hidden] {
+  display: none;
+}
+.sim-read span:first-child {
+  color: var(--pa-text-muted);
+}
+:is(.sim-read, .sim-bars) [data-line="1"] {
+  --sim-track: var(--pa-topic-electricity);
+}
+:is(.sim-read, .sim-bars) [data-line="2"] {
+  --sim-track: var(--pa-text);
+}
+.sim-read [data-line]:not(:first-child) {
+  color: var(--sim-track, var(--sim-hue));
+}
+.sim-bars {
+  position: absolute;
+  inset: 8px 20px 12px;
+  display: grid;
+  align-content: space-evenly;
+  gap: 6px;
+  font-size: 13px;
+}
+.sim-bars > .name {
+  color: var(--pa-text-soft);
+}
+.sim-bars > div {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: 10px;
+}
+.sim-bar {
+  position: relative;
+  height: 20px;
+  background: var(--sim-bg);
+}
+.sim-bar i {
+  position: absolute;
+  inset-block: 0;
+  background: var(--sim-track, var(--sim-hue));
+}
+.sim-bar em {
+  position: absolute;
+  inset-block: -3px;
+  width: 1px;
+  background: var(--pa-figure-clamp);
+}
+.sim-bars b {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-weight: 500;
+}
+/* Little room: one strip in place of the names of the lines, which it names again. */
+@container (max-width: 500px) {
+  .sim-graph-plot:has(.sim-read:not([hidden])) :is(.key, .name[data-y]) {
+    visibility: hidden;
+  }
+  .sim-read {
+    inset: 6px 0 auto !important;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 1px 8px 3px;
+    border: 0;
+    background: none;
+    font-size: 12px;
+  }
+}
+/* the stopwatch, in the corner of the stage */
+.sim-watch-tool {
+  position: absolute;
+  z-index: 3;
+  top: 36px;
+  right: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--sim-line-strong);
+  background: var(--sim-card);
+}
+.sim-watch-tool > span {
+  grid-column: 1 / -1;
+  min-width: 132px;
+  padding: 6px 12px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 22px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sim-watch-tool button {
+  min-height: 40px;
+  border: 0;
+  border-top: 1px solid var(--sim-line-strong);
+  background: none;
+  color: var(--pa-text);
+  font-size: 14px;
+}
+.sim-watch-tool button[data-main] {
+  border-right: 1px solid var(--sim-line-strong);
+  font-weight: 600;
+}
+.sim-watch-tool button:hover {
+  background: var(--pa-ink-800);
+}
+@media (max-width: 860px) {
+  .sim-watch-tool {
+    top: 40px;
+    right: 6px;
+    grid-template-columns: auto auto auto;
+  }
+  .sim-watch-tool > span {
+    grid-column: auto;
+    min-width: 92px;
+    align-self: center;
+    padding: 0 10px;
+    font-size: 16px;
+  }
+  .sim-watch-tool button,
+  .sim-watch-tool button[data-main] {
+    padding: 0 10px;
+    border: 0;
+    border-left: 1px solid var(--sim-line-strong);
+  }
 }
 
 /* ---------- the panel ---------- */
