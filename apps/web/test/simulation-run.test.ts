@@ -113,3 +113,27 @@ describe("a run's clock", () => {
     expect(b).toEqual([0, 0, 1, 2]);
   });
 });
+
+describe("the page of the graph a run is on", () => {
+  test("a run that stops at the right-hand edge stays on the page it was drawn on", () => {
+    const clock = new RunClock();
+    clock.end = 4.58;
+    clock.go();
+    expect(clock.page(4.58)).toBe(0);
+    clock.advance(10);
+    expect(clock.over).toBe(true);
+    expect(clock.page(4.58)).toBe(0);
+    // Longer than a page: it stops part of the way along its last one, or at that one's edge.
+    expect(clock.page(4)).toBe(1);
+    expect(clock.page(2.29)).toBe(1);
+  });
+
+  test("one that goes on turns the page as it reaches the edge", () => {
+    const clock = new RunClock();
+    clock.go();
+    clock.advance(4);
+    expect(clock.page(4)).toBe(1);
+    clock.seek(3.9);
+    expect(clock.page(4)).toBe(0);
+  });
+});

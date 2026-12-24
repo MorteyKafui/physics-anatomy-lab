@@ -33,6 +33,15 @@ export class RunClock {
     return this.mode !== "held" && this.time >= this.end;
   }
 
+  /**
+   * Which page of a graph so many seconds across it is on, from 0. Where it stops by itself is the
+   * right-hand edge of the page it was on, not the start of an empty one.
+   */
+  page(across: number) {
+    const pages = this.time / across;
+    return this.over ? Math.max(0, Math.ceil(pages - 1e-9) - 1) : Math.floor(pages + 1e-9);
+  }
+
   /** Let go: from the start if it was held or is over, or on from where it was paused. */
   go() {
     if (this.mode === "running") return;

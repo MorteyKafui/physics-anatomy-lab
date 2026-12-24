@@ -228,6 +228,14 @@ test("a speed trap: the speed is nowhere to be seen, and the two pitches give it
   await button(page, "Let it go").click();
   await expect(said(page)).toContainText("The pitch heard fell from", { timeout: 20_000 });
   const low = parseFloat((await meter(page).textContent())!);
+  // The whole run is still on the graph, to be read back: the pen is at its right-hand edge.
+  const drawn = await page.locator('[data-track="heard"]').evaluate((svg) => {
+    const pen = svg.querySelector(".now-line")!.getBoundingClientRect().x;
+    const line = svg.querySelector('.line[data-line="0"]')!.getBoundingClientRect();
+    return { pen: pen - line.x, wide: line.width };
+  });
+  expect(drawn.wide).toBeGreaterThan(200);
+  expect(drawn.pen).toBeGreaterThan(drawn.wide * 0.98);
   expect(low).toBeLessThan(high);
   const answer = page.getByRole("textbox", { name: /Speed of the siren/ });
   await answer.fill("299");
