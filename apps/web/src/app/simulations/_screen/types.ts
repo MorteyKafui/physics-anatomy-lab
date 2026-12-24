@@ -142,7 +142,8 @@ export interface Graph<S> {
   readonly xMax: number;
   /** At most this many marks along it, for what comes only in whole numbers. */
   readonly xTicks?: number;
-  readonly yMax: number;
+  /** The top of the axis; a function where some set-ups go far above the rest. */
+  readonly yMax: number | ((s: S) => number);
   /** The model's line, in data units, drawn clipped to the axes. */
   readonly line: (s: S) => readonly (readonly [number, number])[];
   /**
@@ -212,6 +213,9 @@ export interface Run<S> {
   };
   readonly tracks: readonly [Track<S>, ...Track<S>[]];
 }
+
+/** The top of a graph's axis, for a set-up. */
+export const topOf = <S>(g: Graph<S>, s: S) => (typeof g.yMax === "number" ? g.yMax : g.yMax(s));
 
 /** Seconds (or the run's own unit) across the graph, for a set-up. */
 export const spanOf = <S>(run: Run<S>, s: S) =>

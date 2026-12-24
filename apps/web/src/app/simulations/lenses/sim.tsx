@@ -12,6 +12,7 @@ import type { FigureContext, Simulation } from "../_screen/types";
 import { happensOf, LENS_CASES } from "./cases";
 import {
   blurCurve,
+  blurTop,
   drawnImage,
   FOCAL,
   focused,
@@ -249,7 +250,7 @@ export const LENSES: Simulation<LensState> = {
       xLabel: t("le.blur.x"),
       yLabel: t("le.blur.y"),
       xMax: 50,
-      yMax: 40,
+      yMax: blurTop,
       line: blurCurve,
       point: (s) => [s.screen, readingsOf(s).blur * 10],
       curve: (s) => `${s.object} ${s.focalLength} ${s.opening}`,

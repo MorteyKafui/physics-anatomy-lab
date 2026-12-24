@@ -121,6 +121,13 @@ export function blurCurve(s: LensState): [number, number][] {
   return [0.01, ...turn, 55].map(at);
 }
 
+/** The top of the blur's graph, mm: light that never meets spreads far wider than light that does. */
+export function blurTop(s: LensState): number {
+  const { image } = readingsOf(s);
+  if (image !== undefined && image > 0) return 40;
+  return Math.ceil(blurCurve(s).at(-1)![1] / 50) * 50;
+}
+
 /**
  * 1/v against 1/u, in cm⁻¹: a straight line that meets both axes at 1/f. With a diverging lens, and
  * no minus signs, it climbs from 1/f instead.

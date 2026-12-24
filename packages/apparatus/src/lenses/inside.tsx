@@ -187,9 +187,21 @@ export function LensInside({
                   />
                   {Math.abs(image - s.screen) * px > 34 && (
                     <text
-                      x={Math.min(w - pad - 26, Math.max(pad + 30, x(image)))}
-                      y={y(Math.min(VIEW.half - 0.3, Math.abs(tall) + 0.35)) - 3}
-                      textAnchor="middle"
+                      // A picture on the slide's side is named over the rays, and before the lens.
+                      x={
+                        image < 0
+                          ? Math.min(x(image) + 48, x(0) - 8)
+                          : Math.min(w - pad - 26, x(image))
+                      }
+                      y={
+                        y(
+                          Math.min(
+                            VIEW.half - 0.3,
+                            Math.max(image < 0 ? 2.5 : 0, Math.abs(tall)) + 0.35,
+                          ),
+                        ) - 3
+                      }
+                      textAnchor={image < 0 ? "end" : "middle"}
                     >
                       {image < 0 ? words.unreal : words.picture}
                     </text>

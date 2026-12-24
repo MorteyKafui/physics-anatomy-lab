@@ -5,6 +5,7 @@ import { rayOnScreen } from "@pa/physics";
 import { judge, survey } from "../src/app/simulations/_screen/walk";
 import {
   blurCurve,
+  blurTop,
   FOCAL,
   focused,
   INITIAL,
@@ -88,6 +89,7 @@ describe("where the slide stands", () => {
           expect(g.label(s) + g.caption(s)).not.toMatch(/NaN|undefined|Infinity|\{/);
           for (const [x, y] of g.line(s)) expect(Number.isFinite(x + y)).toBe(true);
           expect(g.point(s).every(Number.isFinite)).toBe(true);
+          if (g.id === "blur") expect(g.point(s)[1]).toBeLessThanOrEqual(blurTop(s));
         }
         const query = new URLSearchParams(LENSES.encode(s)).toString();
         expect(LENSES.same(LENSES.decode(query, INITIAL), s)).toBe(true);

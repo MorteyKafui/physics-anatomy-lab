@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { topOf } from "../src/app/simulations/_screen/types";
 
 import { judge, survey } from "../src/app/simulations/_screen/walk";
 import {
@@ -78,9 +79,10 @@ describe("the gliders' numbers", () => {
       }
       for (const g of sim.graphs) {
         const [x, y] = g.point(s);
-        expect(x >= 0 && x <= g.xMax && y >= 0 && y <= g.yMax, `${g.id} ${x} ${y} ${name}`).toBe(
-          true,
-        );
+        expect(
+          x >= 0 && x <= g.xMax && y >= 0 && y <= topOf(g, s),
+          `${g.id} ${x} ${y} ${name}`,
+        ).toBe(true);
       }
       expect(sim.same(sim.decode(new URLSearchParams(sim.encode(s)).toString(), INITIAL), s)).toBe(
         true,
