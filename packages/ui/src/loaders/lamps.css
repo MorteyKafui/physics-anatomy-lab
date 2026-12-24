@@ -4,7 +4,7 @@
 }
 .pa-loader[data-loader="lamps"] > :nth-child(2) {
   background-image: url("./lamps-move.webp");
-  inset: 0% auto auto 27.619%;
+  inset: 0.000% auto auto 27.619%;
   width: 72.381%;
   height: 66.333%;
   background-size: 100% 800%;
