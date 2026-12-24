@@ -1,10 +1,11 @@
 /**
- * The thin converging lens, in the real-is-positive convention used for WASSCE:
+ * The thin lens, in the real-is-positive convention used for WASSCE:
  *
  *   1/f = 1/u + 1/v
  *
  * u is the object distance, v the image distance, f the focal length, all measured from the lens
- * and positive when real. A virtual image (object inside the focal length) has a negative v.
+ * and positive when real. A virtual image (object inside the focal length) has a negative v, and a
+ * diverging lens a negative f.
  * Any consistent length unit works; the lab uses cm, as on the optical bench.
  *
  * Cross-checked against paraxial ray-transfer matrices in validation/pa_validation/lens.py.
@@ -16,14 +17,21 @@ function positive(value: number, name: string): number {
   }
   return value;
 }
+/** A focal length: positive for a converging lens, negative for a diverging one. */
+function signed(value: number, name: string): number {
+  if (value === 0 || !Number.isFinite(value)) {
+    throw new RangeError(`${name} must be a number other than zero, got ${value}`);
+  }
+  return value;
+}
 
 /**
  * Image distance v = u f / (u − f). Positive for a real image (u > f), negative for a virtual
- * one (u < f). An object at the focal point forms no image: the rays leave parallel.
+ * one (u < f, and every object in front of a diverging lens). An object at the focal point forms no image: the rays leave parallel.
  */
 export function imageDistance(objectDistance: number, focalLength: number): number {
   const u = positive(objectDistance, "objectDistance");
-  const f = positive(focalLength, "focalLength");
+  const f = signed(focalLength, "focalLength");
   if (u === f) throw new RangeError("an object at the focal point forms no image");
   return (u * f) / (u - f);
 }
@@ -34,6 +42,32 @@ export function imageDistance(objectDistance: number, focalLength: number): numb
  */
 export function magnification(objectDistance: number, focalLength: number): number {
   return imageDistance(objectDistance, focalLength) / objectDistance;
+}
+
+/** A lens's power in dioptres: one over its focal length in metres. Negative when it diverges. */
+export function lensPower(focalLengthMetres: number): number {
+  return 1 / signed(focalLengthMetres, "focalLength");
+}
+
+/**
+ * The three rays used to draw an image, from a point of the object at height y: the height at which
+ * each crosses the lens. `level` arrives level with the axis and leaves through the far focus (or as
+ * if from the near one, when the lens diverges); `middle` goes straight on; `focus` arrives through
+ * the near focus (or heading for the far one) and leaves level, so its height is the image's own.
+ * That last one does not exist for an object at the focal point.
+ */
+export function drawnRays(
+  objectHeight: number,
+  objectDistance: number,
+  focalLength: number,
+): { level: number; middle: number; focus: number | undefined } {
+  const u = positive(objectDistance, "objectDistance");
+  const f = signed(focalLength, "focalLength");
+  return {
+    level: objectHeight,
+    middle: 0,
+    focus: u === f ? undefined : (-objectHeight * f) / (u - f),
+  };
 }
 
 /** Focal length from one pair of real distances: f = u v / (u + v). */
@@ -78,7 +112,7 @@ export function defocusBlur(
   aperture: number,
 ): number {
   const u = positive(objectDistance, "objectDistance");
-  const f = positive(focalLength, "focalLength");
+  const f = signed(focalLength, "focalLength");
   const s = positive(screenDistance, "screenDistance");
   const D = positive(aperture, "aperture");
   if (u === f) return D;
@@ -88,7 +122,7 @@ export function defocusBlur(
 /**
  * The screen positions where the image looks sharp: where the blur patch is no wider than c, the
  * blur the eye cannot tell from sharp. From D |1 − s ⁄ v| ≤ c, that is v (1 − c ⁄ D) to
- * v (1 + c ⁄ D). Undefined when there is no real image to catch (object at or inside f).
+ * v (1 + c ⁄ D). Undefined when there is no real image to catch (object at or inside f, or a diverging lens).
  */
 export function sharpRange(
   objectDistance: number,
@@ -97,10 +131,10 @@ export function sharpRange(
   threshold: number,
 ): { from: number; to: number } | undefined {
   const u = positive(objectDistance, "objectDistance");
-  const f = positive(focalLength, "focalLength");
+  const f = signed(focalLength, "focalLength");
   const D = positive(aperture, "aperture");
   const c = positive(threshold, "threshold");
-  if (u <= f) return undefined;
+  if (f < 0 || u <= f) return undefined;
   const v = imageDistance(u, f);
   return { from: v * Math.max(0, 1 - c / D), to: v * (1 + c / D) };
 }
@@ -118,7 +152,7 @@ export function rayOnScreen(
   screenDistance: number,
 ): number {
   const u = positive(objectDistance, "objectDistance");
-  const f = positive(focalLength, "focalLength");
+  const f = signed(focalLength, "focalLength");
   return lensHeight + screenDistance * ((lensHeight - objectHeight) / u - lensHeight / f);
 }
 
@@ -131,9 +165,10 @@ export function lightThrough(opening: number, lens: number, half = false): numbe
 // --- The exact lens: rays traced through two spherical surfaces --------------------------------
 
 /**
- * A symmetric biconvex lens of glass in air: both surfaces of radius R, centre thickness t,
+ * A symmetric lens of glass in air: both surfaces of radius R, centre thickness t,
  * refractive index n and aperture (diameter) D. Distances are measured from the lens's centre,
- * real-is-positive, as on the bench.
+ * real-is-positive, as on the bench. R is positive for a biconvex lens and negative for a
+ * biconcave one, whose faces are hollow.
  */
 export interface SphericalLens {
   radius: number;
@@ -142,7 +177,7 @@ export interface SphericalLens {
   aperture: number;
 }
 
-/** The paraxial focal length of a symmetric biconvex thick lens: 1/f = (n−1)(2/R − (n−1)t ⁄ (nR²)). */
+/** The paraxial focal length of a symmetric thick lens: 1/f = (n−1)(2/R − (n−1)t ⁄ (nR²)). */
 export function thickLensFocalLength(lens: SphericalLens): number {
   const { radius: R, thickness: t, index: n } = lens;
   return 1 / ((n - 1) * (2 / R - ((n - 1) * t) / (n * R * R)));
@@ -150,7 +185,8 @@ export function thickLensFocalLength(lens: SphericalLens): number {
 
 /**
  * The lens for a focal length: the radius whose paraxial focal length is f, with the centre as
- * thick as the two surfaces' sag over the aperture plus a thin edge. Found by fixed-point
+ * thick as the two surfaces' sag over the aperture plus a thin edge; for a diverging lens the
+ * centre is the thin place, `edge` thick. Found by fixed-point
  * iteration from the thin-lens radius 2(n−1)f, which settles in a few steps for school lenses.
  */
 export function lensForFocalLength(
@@ -159,26 +195,27 @@ export function lensForFocalLength(
   aperture: number,
   edge = 0.1,
 ): SphericalLens {
-  const f = positive(focalLength, "focalLength");
+  const f = signed(focalLength, "focalLength");
   const n = index;
   if (!(n > 1)) throw new RangeError(`index must be above 1, got ${n}`);
   const D = positive(aperture, "aperture");
   let R = 2 * (n - 1) * f;
   let t = edge;
   for (let i = 0; i < 60; i += 1) {
-    if (R <= D / 2) throw new RangeError("the aperture is too wide for this focal length");
-    t = 2 * (R - Math.sqrt(R * R - (D / 2) ** 2)) + edge;
+    if (Math.abs(R) <= D / 2)
+      throw new RangeError("the aperture is too wide for this focal length");
+    t = f > 0 ? 2 * (R - Math.sqrt(R * R - (D / 2) ** 2)) + edge : edge;
     // (n−1)(2x − (n−1)t x² ⁄ n) = 1/f, with x = 1/R and t held: the smaller root.
     const a = ((n - 1) ** 2 * t) / n;
     const b = 2 * (n - 1);
     const next = 1 / ((b - Math.sqrt(b * b - (4 * a) / f)) / (2 * a));
-    const settled = Math.abs(next - R) < 1e-14 * R;
+    const settled = Math.abs(next - R) < 1e-14 * Math.abs(R);
     R = next;
     if (settled) break;
   }
   return {
     radius: R,
-    thickness: 2 * (R - Math.sqrt(R * R - (D / 2) ** 2)) + edge,
+    thickness: f > 0 ? 2 * (R - Math.sqrt(R * R - (D / 2) ** 2)) + edge : edge,
     index: n,
     aperture: D,
   };
@@ -210,21 +247,22 @@ export function traceAxialRay(
   const { radius: R, thickness: t, index: n, aperture: D } = lens;
   const u = positive(objectDistance, "objectDistance");
   if (!(height > 0) || height > D / 2) throw new RangeError("height must be within the aperture");
-  // Front surface: centre of curvature at −t/2 + R, the glass on its −z side.
+  // Front surface: centre of curvature at −t/2 + R, behind it when convex, before it when hollow.
   const c1 = -t / 2 + R;
-  const hit1: Vec = { z: c1 - Math.sqrt(R * R - height * height), y: height };
+  const hit1: Vec = { z: c1 - Math.sign(R) * Math.sqrt(R * R - height * height), y: height };
   const len0 = Math.hypot(hit1.z + u, hit1.y);
   const d0: Vec = { z: (hit1.z + u) / len0, y: hit1.y / len0 };
   const m1: Vec = { z: (hit1.z - c1) / R, y: hit1.y / R }; // towards the object
   const d1 = refract(d0, m1, 1, n);
   if (!d1) return undefined;
-  // Back surface: centre of curvature at t/2 − R, the glass on its +z side.
+  // Back surface: centre of curvature at t/2 − R. The ray meets the far side of a convex one's
+  // sphere, and the near side of a hollow one's.
   const c2 = t / 2 - R;
   const oz = hit1.z - c2;
   const b = oz * d1.z + hit1.y * d1.y;
   const disc = b * b - (oz * oz + hit1.y * hit1.y - R * R);
   if (disc < 0) return undefined;
-  const s = -b + Math.sqrt(disc);
+  const s = -b + Math.sign(R) * Math.sqrt(disc);
   const hit2: Vec = { z: hit1.z + s * d1.z, y: hit1.y + s * d1.y };
   if (Math.abs(hit2.y) > D / 2) return undefined;
   const m2: Vec = { z: -(hit2.z - c2) / R, y: -hit2.y / R }; // towards the glass

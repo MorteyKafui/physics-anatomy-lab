@@ -4,7 +4,8 @@ The TypeScript traces meridional rays in a plane with its own 2-D refraction. He
 a 3-D vector refracted by the vector form of Snell's law at spherical surfaces, the radius for a
 focal length is found by root-finding on the thick-lens power, and the best focus is found by
 minimising the spread of rays sampled over the whole face of the lens, not ring by ring.
-Lengths in cm; distances from the lens's centre, real-is-positive.
+Lengths in cm; distances from the lens's centre, real-is-positive. A negative radius is a biconcave
+(diverging) lens, whose centre is its thinnest place.
 """
 
 import contextlib
@@ -31,12 +32,15 @@ def lens_for_focal_length(f: float, index: float, aperture: float, edge: float =
     """The radius whose thick-lens focal length is f: centre as thick as the sag plus edge."""
 
     def thickness(r: float) -> float:
+        if f < 0:
+            return edge
         return 2 * (r - np.sqrt(r * r - (aperture / 2) ** 2)) + edge
 
     def error(r: float) -> float:
         return thick_power(r, thickness(r), index) - 1 / f
 
-    r = brentq(error, aperture / 2 + 1e-9, 10 * f, xtol=1e-15, rtol=1e-15, maxiter=500)
+    nearest = np.copysign(aperture / 2 + 1e-9, f)
+    r = brentq(error, nearest, 10 * f, xtol=1e-15, rtol=1e-15, maxiter=500)
     return Lens(float(r), float(thickness(r)), index, aperture)
 
 
@@ -70,11 +74,11 @@ def trace(lens: Lens, u: float, x: float, y: float) -> tuple[np.ndarray, np.ndar
     c2 = np.array([0.0, 0.0, t / 2 - r])
     start = np.array([0.0, 0.0, -u])
     # The front surface point with these x, y.
-    z1 = c1[2] - np.sqrt(r * r - x * x - y * y)
+    z1 = c1[2] - np.sign(r) * np.sqrt(r * r - x * x - y * y)
     p1 = np.array([x, y, z1])
     d0 = (p1 - start) / np.linalg.norm(p1 - start)
     d1 = _refract(d0, (p1 - c1) / r, 1.0, n)
-    p2 = _hit_sphere(p1, d1, c2, r, far=True)
+    p2 = _hit_sphere(p1, d1, c2, r, far=r > 0)
     if np.hypot(p2[0], p2[1]) > lens.aperture / 2:
         raise ValueError("leaves past the rim")
     d2 = _refract(d1, -(p2 - c2) / r, n, 1.0)
@@ -93,9 +97,9 @@ def level_focus(lens: Lens, h: float) -> float:
     r, t, n = lens.radius, lens.thickness, lens.index
     c1 = np.array([0.0, 0.0, -t / 2 + r])
     c2 = np.array([0.0, 0.0, t / 2 - r])
-    p1 = np.array([0.0, h, c1[2] - np.sqrt(r * r - h * h)])
+    p1 = np.array([0.0, h, c1[2] - np.sign(r) * np.sqrt(r * r - h * h)])
     d1 = _refract(np.array([0.0, 0.0, 1.0]), (p1 - c1) / r, 1.0, n)
-    p2 = _hit_sphere(p1, d1, c2, r, far=True)
+    p2 = _hit_sphere(p1, d1, c2, r, far=r > 0)
     d2 = _refract(d1, -(p2 - c2) / r, n, 1.0)
     return float(p2[2] - p2[1] * d2[2] / d2[1])
 

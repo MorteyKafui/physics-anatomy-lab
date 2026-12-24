@@ -270,6 +270,81 @@
       "focalLength": 20.0,
       "height": 1.9,
       "crossing": 19.758190931510157
+    },
+    {
+      "focalLength": -10.0,
+      "height": 0.25,
+      "crossing": -9.97273787346575
+    },
+    {
+      "focalLength": -10.0,
+      "height": 0.5,
+      "crossing": -9.94232563487438
+    },
+    {
+      "focalLength": -10.0,
+      "height": 1.0,
+      "crossing": -9.819092314360859
+    },
+    {
+      "focalLength": -10.0,
+      "height": 1.5,
+      "crossing": -9.6077984877995
+    },
+    {
+      "focalLength": -10.0,
+      "height": 1.9,
+      "crossing": -9.368876021317554
+    },
+    {
+      "focalLength": -15.0,
+      "height": 0.25,
+      "crossing": -14.976137158526118
+    },
+    {
+      "focalLength": -15.0,
+      "height": 0.5,
+      "crossing": -14.955941923677374
+    },
+    {
+      "focalLength": -15.0,
+      "height": 1.0,
+      "crossing": -14.874699686831661
+    },
+    {
+      "focalLength": -15.0,
+      "height": 1.5,
+      "crossing": -14.737621872428626
+    },
+    {
+      "focalLength": -15.0,
+      "height": 1.9,
+      "crossing": -14.586027288126871
+    },
+    {
+      "focalLength": -20.0,
+      "height": 0.25,
+      "crossing": -19.977831317074873
+    },
+    {
+      "focalLength": -20.0,
+      "height": 0.5,
+      "crossing": -19.962709254807898
+    },
+    {
+      "focalLength": -20.0,
+      "height": 1.0,
+      "crossing": -19.90202763595495
+    },
+    {
+      "focalLength": -20.0,
+      "height": 1.5,
+      "crossing": -19.80019616697715
+    },
+    {
+      "focalLength": -20.0,
+      "height": 1.9,
+      "crossing": -19.688398502131513
     }
   ],
   "blur": [
@@ -440,6 +515,174 @@
       "screenDistance": 80.0,
       "aperture": 4.0,
       "diameter": 9.333333333333332
+    },
+    {
+      "objectDistance": 10.0,
+      "focalLength": -15.0,
+      "screenDistance": 20.0,
+      "aperture": 4.0,
+      "diameter": 17.333333333333336
+    },
+    {
+      "objectDistance": 10.0,
+      "focalLength": -15.0,
+      "screenDistance": 24.0,
+      "aperture": 4.0,
+      "diameter": 20.0
+    },
+    {
+      "objectDistance": 10.0,
+      "focalLength": -15.0,
+      "screenDistance": 30.0,
+      "aperture": 4.0,
+      "diameter": 24.0
+    },
+    {
+      "objectDistance": 10.0,
+      "focalLength": -15.0,
+      "screenDistance": 45.0,
+      "aperture": 4.0,
+      "diameter": 34.0
+    },
+    {
+      "objectDistance": 10.0,
+      "focalLength": -15.0,
+      "screenDistance": 60.0,
+      "aperture": 4.0,
+      "diameter": 44.0
+    },
+    {
+      "objectDistance": 10.0,
+      "focalLength": -15.0,
+      "screenDistance": 80.0,
+      "aperture": 4.0,
+      "diameter": 57.33333333333333
+    },
+    {
+      "objectDistance": 20.0,
+      "focalLength": -15.0,
+      "screenDistance": 20.0,
+      "aperture": 4.0,
+      "diameter": 13.333333333333336
+    },
+    {
+      "objectDistance": 20.0,
+      "focalLength": -15.0,
+      "screenDistance": 24.0,
+      "aperture": 4.0,
+      "diameter": 15.200000000000001
+    },
+    {
+      "objectDistance": 20.0,
+      "focalLength": -15.0,
+      "screenDistance": 30.0,
+      "aperture": 4.0,
+      "diameter": 18.0
+    },
+    {
+      "objectDistance": 20.0,
+      "focalLength": -15.0,
+      "screenDistance": 45.0,
+      "aperture": 4.0,
+      "diameter": 25.0
+    },
+    {
+      "objectDistance": 20.0,
+      "focalLength": -15.0,
+      "screenDistance": 60.0,
+      "aperture": 4.0,
+      "diameter": 32.0
+    },
+    {
+      "objectDistance": 20.0,
+      "focalLength": -15.0,
+      "screenDistance": 80.0,
+      "aperture": 4.0,
+      "diameter": 41.333333333333336
+    },
+    {
+      "objectDistance": 30.0,
+      "focalLength": -15.0,
+      "screenDistance": 20.0,
+      "aperture": 4.0,
+      "diameter": 12.0
+    },
+    {
+      "objectDistance": 30.0,
+      "focalLength": -15.0,
+      "screenDistance": 24.0,
+      "aperture": 4.0,
+      "diameter": 13.6
+    },
+    {
+      "objectDistance": 30.0,
+      "focalLength": -15.0,
+      "screenDistance": 30.0,
+      "aperture": 4.0,
+      "diameter": 16.0
+    },
+    {
+      "objectDistance": 30.0,
+      "focalLength": -15.0,
+      "screenDistance": 45.0,
+      "aperture": 4.0,
+      "diameter": 22.0
+    },
+    {
+      "objectDistance": 30.0,
+      "focalLength": -15.0,
+      "screenDistance": 60.0,
+      "aperture": 4.0,
+      "diameter": 28.0
+    },
+    {
+      "objectDistance": 30.0,
+      "focalLength": -15.0,
+      "screenDistance": 80.0,
+      "aperture": 4.0,
+      "diameter": 36.0
+    },
+    {
+      "objectDistance": 40.0,
+      "focalLength": -15.0,
+      "screenDistance": 20.0,
+      "aperture": 4.0,
+      "diameter": 11.333333333333336
+    },
+    {
+      "objectDistance": 40.0,
+      "focalLength": -15.0,
+      "screenDistance": 24.0,
+      "aperture": 4.0,
+      "diameter": 12.8
+    },
+    {
+      "objectDistance": 40.0,
+      "focalLength": -15.0,
+      "screenDistance": 30.0,
+      "aperture": 4.0,
+      "diameter": 15.0
+    },
+    {
+      "objectDistance": 40.0,
+      "focalLength": -15.0,
+      "screenDistance": 45.0,
+      "aperture": 4.0,
+      "diameter": 20.5
+    },
+    {
+      "objectDistance": 40.0,
+      "focalLength": -15.0,
+      "screenDistance": 60.0,
+      "aperture": 4.0,
+      "diameter": 26.0
+    },
+    {
+      "objectDistance": 40.0,
+      "focalLength": -15.0,
+      "screenDistance": 80.0,
+      "aperture": 4.0,
+      "diameter": 33.333333333333336
     }
   ]
 }
