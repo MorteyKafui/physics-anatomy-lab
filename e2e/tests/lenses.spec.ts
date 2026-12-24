@@ -340,5 +340,9 @@ test("after one visit it works with no connection", async ({ page, context }) =>
   await page.reload();
   await type(page, "screen", "37.5");
   await expect(found(page, "sharp")).toBeVisible();
+  // A puzzle's card loads only when one is started, so it must have been kept too.
+  await more(page, "puzzles");
+  await page.locator('[data-start="nearer"]').click();
+  await expect(page.locator('[data-puzzle="nearer"]')).toBeVisible();
   await context.setOffline(false);
 });
