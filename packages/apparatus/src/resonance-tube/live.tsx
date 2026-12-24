@@ -6,7 +6,8 @@
  * the audited drawing (art.ts); this layer draws the parts that change straight into it: the water
  * in the tube, the reservoir and its hose and boss head, the fork's prongs, the thermometer's
  * thread, and the layers that show the hidden physics (the air column's standing wave, the air
- * itself, its nodes and antinodes, and the end correction).
+ * itself, its nodes and antinodes, and the end correction). With its bottom open, the water, the
+ * reservoir and the long glass are put away, and three sliding lengths of glass take their place.
  *
  * It is controlled: the screen owns the air column, the fork and the temperature, and this layer
  * reports what the visitor does to the drawing (drags the water up or down, strikes the fork).
@@ -18,6 +19,7 @@ import {
   forkAmplitude,
   loudness,
   standingWave,
+  waveShape,
   type ResonanceTube,
 } from "@pa/physics";
 import { useEffect, useRef, type CSSProperties } from "react";
@@ -46,6 +48,8 @@ export interface ResonanceTubeLayers {
 }
 
 export interface ResonanceTubeFigureProps {
+  /** Open at the bottom too: a tube of sliding glass with no water. */
+  readonly open?: boolean;
   /** The air column, mouth to water, m. */
   readonly airColumn: number;
   /** The fork's frequency, Hz. The fork drawn is the school fork nearest to it. */
@@ -93,17 +97,23 @@ export const RESONANCE_TUBE_SETUP = {
   radius: L.radius,
   /** The air columns the reservoir can make, m (mouth to water). */
   reach: L.range,
+  /** The same for the sliding tube, open at both ends: three lengths of 30 cm. */
+  openReach: [0.3, 0.86],
   /** Where the water stands when the figure opens: the 512 Hz fork's first resonance at 28 °C. */
   start: L.start,
   /** How long a struck fork rings, s. */
   tau: FORK_TAU,
 } as const;
 
-export const tubeAt = (temperatureC: number): ResonanceTube => ({
+export const tubeAt = (temperatureC: number, open = false): ResonanceTube => ({
   length: L.length,
   radius: L.radius,
   temperatureC,
+  open,
 });
+/** The shortest and longest the air column can be, m. */
+export const reachOf = (open?: boolean): readonly [number, number] =>
+  open ? RESONANCE_TUBE_SETUP.openReach : RESONANCE_TUBE_SETUP.reach;
 
 const P = L.P as unknown as Projection;
 const at3 = (p: Point3): Flat => iso(p, P);
@@ -171,6 +181,29 @@ function column(r: number, z0: number, z1: number, steps = 48): string {
   return pathOf(pts, true);
 }
 
+/**
+ * The sliding tube, open at both ends: the top length fixed in the clamps, and two more round it that
+ * slide down, the lowest twice as far as the middle one. Each has a rubber ring at its top.
+ */
+const PIECE = 0.3;
+function slidingGlass(l: number) {
+  const more = l - PIECE;
+  const outer = L.rIn + 0.8;
+  let [glass, edges] = ["", ""];
+  [0, more / 2, more].forEach((down, i) => {
+    const r = outer + i * 0.55;
+    const [z0, z1] = [levelOf(PIECE + down), levelOf(down)];
+    glass += `<path class="rt-glass" d="${column(r, z0, z1)}"/>`;
+    if (!i) glass += `<path class="rt-bore" d="${column(L.rIn, z0, z1)}"/>`;
+    edges +=
+      `<path class="iso-line rt-glass-edge" data-tone="mid" d="${column(r, z0, z1)}"/>` +
+      `<path class="iso-line" data-tone="mid" d="${ring(r, z1)}"/>` +
+      `<path class="iso-line" data-tone="lo" d="${ring(r, z0)}"/>`;
+    if (i) edges += `<path class="rt-band" d="${column(r + 0.5, z1 - 2.4, z1)}"/>`;
+  });
+  return { glass, edges };
+}
+
 /** The moving state of one figure, kept out of React so a frame costs no render. */
 interface Live {
   l: number;
@@ -223,6 +256,10 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
     overlay.setAttribute("class", "rt-overlay");
     overlay.setAttribute("aria-hidden", "true");
     svg.appendChild(overlay);
+    // The sliding tube's edges, over the wave inside it.
+    const near = document.createElementNS(ns, "g");
+    near.setAttribute("class", "rt-near");
+    wave?.after(near);
     const [moving, marked] = [0, 1].map(() => wave?.appendChild(document.createElementNS(ns, "g")));
     const S = live.current;
     const drawn = {
@@ -266,6 +303,17 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
 
     const drawWater = (l: number) => {
       const z = levelOf(l);
+      const isOpen = Boolean(latest.current.open);
+      svg.toggleAttribute("data-open", isOpen);
+      if (isOpen) {
+        const { glass, edges } = slidingGlass(l);
+        if (glass !== drawn.water && water) {
+          water.innerHTML = drawn.water = glass;
+          near.innerHTML = edges;
+        }
+        return;
+      }
+      if (near.firstChild) near.innerHTML = "";
       const html = `<path class="rt-water" d="${column(L.rIn - 0.05, L.zBottom, z)}"/><path class="rt-water-top" d="${ring(L.rIn - 0.05, z)}"/><path class="iso-line" data-tone="hi" d="${ring(L.rIn - 0.05, z)}"/>`;
       if (html !== drawn.water && water) water.innerHTML = drawn.water = html;
     };
@@ -279,7 +327,7 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
     /** How loud the column sounds now, 0 to 1: its loudness times the struck fork's amplitude. */
     const level = () => {
       const p = latest.current;
-      const tube = tubeAt(p.temperatureC);
+      const tube = tubeAt(p.temperatureC, p.open);
       const steady = loudness(tube, S.l, p.fork) ?? 0;
       if (p.still) return S.struck > -1e8 ? steady : 0;
       return steady * (forkAmplitude(S.clock - S.struck, FORK_TAU) ?? 0);
@@ -287,7 +335,7 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
 
     const render = () => {
       const p = latest.current;
-      const tube = tubeAt(p.temperatureC);
+      const tube = tubeAt(p.temperatureC, p.open);
       const l = S.l;
       drawFork(p.fork);
       drawReservoir(l);
@@ -302,15 +350,15 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
       const half = L.rIn - 1.1;
       let html = "";
       if (sw && p.layers.wave && amp > 0.02) {
-        // The envelope: the air's largest displacement, |sin kx|, from the water up to the
-        // antinode e above the mouth, mirrored about the axis.
-        const k = (2 * Math.PI) / sw.wavelength;
-        const steps = Math.max(24, Math.round((l + e) * 400));
+        // The envelope: the air's largest displacement, from the water (or the antinode e past an
+        // open bottom) up to the antinode e above the mouth, mirrored about the axis.
+        const foot = p.open ? l + e : l;
+        const steps = Math.max(24, Math.round((foot + e) * 400));
         const left: Flat[] = [];
         const right: Flat[] = [];
         for (let i = 0; i <= steps; i++) {
-          const depth = l - ((l + e) * i) / steps;
-          const s = Math.abs(Math.sin(k * (l - depth)));
+          const depth = clamp(foot - ((foot + e) * i) / steps, -e, foot);
+          const s = Math.abs(waveShape(tube, l, p.fork, depth)?.displacement ?? 0);
           const z = L.zMouth - depth * 100 * L.U;
           left.push(inPlane(-half * s * amp, z));
           right.push(inPlane(half * s * amp, z));
@@ -356,11 +404,13 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
           const [x, y] = inPlane(0, L.zMouth - d * 100 * L.U);
           marks += `<circle class="rt-antinode" cx="${f1(x)}" cy="${f1(y)}" r="2.4"/>`;
         }
-        const [nx, ny] = inPlane(-L.rIn - 2, zWater);
+        // Named once each: the lowest node (the water, where there is any) and the top antinode.
+        const lowest = sw.nodes.at(-1);
+        const [nx, ny] = inPlane(-L.rIn - 3, levelOf(lowest ?? l));
         marks += `<text class="rt-tag" data-side="left" x="${f1(nx)}" y="${f1(ny + 3)}">N</text>`;
         const top = sw.antinodes[0];
         if (top !== undefined) {
-          const [ax, ay] = inPlane(-L.rIn - 2, L.zMouth - top * 100 * L.U);
+          const [ax, ay] = inPlane(-L.rIn - 3, L.zMouth - top * 100 * L.U);
           marks += `<text class="rt-tag" data-side="left" x="${f1(ax)}" y="${f1(ay + 3)}">A</text>`;
         }
       }
@@ -376,6 +426,16 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
           `<path class="iso-line rt-dim" data-tone="hi" data-dotted="" d="${pathOf([inPlane(-L.rIn - 9, zA), inPlane(L.rIn + 1, zA)])}"/>` +
           `<circle class="rt-antinode" cx="${f1(mx)}" cy="${f1(my)}" r="2.4"/>` +
           `<text class="rt-tag" data-side="left" x="${f1(a[0] - 4)}" y="${f1((a[1] + b[1]) / 2 + 3)}">e = ${(e * 100).toFixed(1)} cm</text>`;
+        if (p.open) {
+          // And as far again past the open bottom.
+          const [c, d] = [levelOf(l), levelOf(l + e)].map((z) => inPlane(-L.rIn - 9, z)) as [
+            Flat,
+            Flat,
+          ];
+          marks +=
+            `<path class="iso-line rt-dim" data-tone="hi" d="${pathOf([c, d])}${tick(c)}${tick(d)}"/>` +
+            `<text class="rt-tag" data-side="left" x="${f1(c[0] - 4)}" y="${f1((c[1] + d[1]) / 2 + 3)}">e</text>`;
+        }
       }
       if (html !== drawn.wave && moving) moving.innerHTML = drawn.wave = html;
       if (marks !== drawn.marks && marked) marked.innerHTML = drawn.marks = marks;
@@ -419,7 +479,7 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
         };
         for (const [g, letter] of Object.entries(p.letters)) {
           const point = anchors[g];
-          if (!point) continue;
+          if (!point || (p.open && g === "reservoir")) continue;
           const [ax, ay] = at3(point);
           const tx = ax + (g === "reservoir" || g === "thermometer" || g === "stand" ? -22 : 22);
           over += `<path class="iso-line" data-tone="mid" d="M${f1(ax)} ${f1(ay)}L${f1(tx)} ${f1(ay)}"/><rect class="rt-letter-box" x="${f1(tx - 6)}" y="${f1(ay - 6)}" width="12" height="12"/><text class="rt-letter" x="${f1(tx)}" y="${f1(ay + 3.5)}">${letter}</text>`;
@@ -489,14 +549,15 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
       overlay.remove();
       moving?.remove();
       marked?.remove();
+      near.remove();
     };
   }, []);
 
   // ---------- props that change the drawing ----------
-  const { airColumn, fork, temperatureC, rate, paused, layers, still, letters } = props;
+  const { airColumn, fork, temperatureC, rate, paused, layers, still, letters, open } = props;
   useEffect(
     () => kick.current(),
-    [airColumn, fork, temperatureC, rate, paused, layers, still, letters],
+    [airColumn, fork, temperatureC, rate, paused, layers, still, letters, open],
   );
   useEffect(() => mercuryRef.current(temperatureC), [temperatureC]);
 
@@ -530,7 +591,7 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
     moved: boolean;
     fixed: boolean;
   } | null>(null);
-  const [lo, hi] = RESONANCE_TUBE_SETUP.reach;
+  const [lo, hi] = reachOf(open);
   const set = (next: number) => props.onAirColumn(Math.round(clamp(next, lo, hi) * 1000) / 1000);
   /** Whether a point across the drawing is on the reservoir or the tube (their columns). */
   const onHandle = (clientX: number) => {

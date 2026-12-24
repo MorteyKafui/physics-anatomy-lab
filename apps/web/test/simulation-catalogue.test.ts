@@ -99,8 +99,9 @@ for (const sim of DEFINED)
         expect(sim.same(sim.decode(new URLSearchParams(sim.encode(s)).toString(), start), s)).toBe(
           true,
         );
-        // It takes nobody straight to an answer.
-        expect(sim.prompts[0]!.found(s, [start], off), id).toBe(false);
+        // It takes nobody straight to an answer: one that would is kept back until that is found.
+        if (sim.cases!.after) expect(sim.prompts.map((p) => p.id)).toContain(sim.cases!.after);
+        else expect(sim.prompts[0]!.found(s, [start], off), id).toBe(false);
       }
       for (const s of [start, ...cases.map((c) => c.s)]) {
         const h = sim.happens?.(s);

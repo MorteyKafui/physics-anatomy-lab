@@ -6,6 +6,7 @@ import {
   airAt,
   airWaves,
   columnFrequency,
+  echoes,
   endCorrection,
   FORK_TAU,
   forkAmplitude,
@@ -285,5 +286,77 @@ describe("agrees with the independent Python model (validation/pa_validation/res
         expect(Math.abs(w.up - p.up)).toBeLessThan(1e-7);
       }
     }
+  });
+});
+
+describe("a tube open at both ends", () => {
+  const open = (temperatureC: number): ResonanceTube => ({ ...TUBE, temperatureC, open: true });
+
+  test("resonates, and moves its air, as the integrated wave does", () => {
+    for (const c of fixture.open) {
+      const tube = open(c.temperatureC);
+      const lengths = resonanceLengths(tube, c.frequency);
+      expect(lengths.length).toBe(c.lengths.length);
+      lengths.forEach((l, i) => expect(l).toBeCloseTo(c.lengths[i]!, 9));
+      const loud = loudness(tube, c.airColumn, c.frequency)!;
+      for (const p of c.points) {
+        // A hair inside, so rounding does not put the ends past themselves.
+        const depth = p.depth * (1 - 1e-12);
+        const air = airAt(tube, c.airColumn, c.frequency, depth, 0)!;
+        expect(air.displacement).toBeCloseTo(loud * p.displacement, 8);
+        expect(air.pressure).toBeCloseTo(loud * p.pressure, 8);
+        const both = airWaves(tube, c.airColumn, c.frequency, depth, 0.7)!;
+        expect(both.down + both.up).toBeCloseTo(air.displacement * Math.cos(0.7), 12);
+      }
+    }
+  });
+
+  test("has every harmonic, where one closed by water has only the odd ones", () => {
+    const first = columnFrequency(open(20), 0.4, 1)!;
+    const closed = columnFrequency(TUBE, 0.4, 1)!;
+    for (const n of [2, 3, 4]) {
+      expect(columnFrequency(open(20), 0.4, n)! / first).toBeCloseTo(n, 12);
+      expect(columnFrequency(TUBE, 0.4, n)! / closed).toBeCloseTo(2 * n - 1, 12);
+    }
+    const [l1, l2] = resonanceLengths(open(20), 512);
+    const two = fromTwoResonances(512, l1!, l2!, true)!;
+    expect(two.speed).toBeCloseTo(speedOfSound(20)!, 9);
+    expect(two.endCorrection).toBeCloseTo(0.012, 12);
+  });
+
+  test("has an antinode past each end and a node between, at its first resonance", () => {
+    const [l1] = resonanceLengths(open(20), 512);
+    const wave = standingWave(open(20), l1!, 512)!;
+    expect(wave.nodes.length).toBe(1);
+    expect(wave.nodes[0]).toBeCloseTo(l1! / 2, 12);
+    expect(wave.antinodes.length).toBe(2);
+    expect(wave.antinodes[0]).toBeCloseTo(-0.012, 9);
+    expect(wave.antinodes[1]).toBeCloseTo(l1! + 0.012, 9);
+  });
+});
+
+describe("the echoes", () => {
+  test("lag, fade and add up as they do followed one at a time", () => {
+    for (const c of fixture.echoes) {
+      const now = echoes({ ...c, length: 1 }, c.airColumn, c.frequency)!;
+      expect(now.kept).toBeCloseTo(c.kept, 5);
+      expect(Math.cos(now.late - c.late)).toBeCloseTo(1, 9);
+      expect(now.builds / c.builds).toBeCloseTo(1, 4);
+    }
+  });
+
+  test("are all in step at a resonance, and there add up to what the loudness says", () => {
+    for (const open of [false, true]) {
+      const tube = { ...TUBE, open };
+      const [l1] = resonanceLengths(tube, 512);
+      const best = echoes(tube, l1!, 512)!;
+      expect(best.late).toBeCloseTo(0, 9);
+      // Near the resonance the sum of the echoes falls away as the loudness does.
+      for (const by of [-0.01, -0.004, 0.004, 0.01]) {
+        const near = echoes(tube, l1! + by, 512)!;
+        expect(near.builds / best.builds - loudness(tube, l1! + by, 512)!).toBeCloseTo(0, 1);
+      }
+    }
+    expect(echoes(TUBE, -1, 512)).toBeUndefined();
   });
 });

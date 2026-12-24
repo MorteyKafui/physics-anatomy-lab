@@ -124,3 +124,79 @@ def air_waves(
     disp, pres = air_at(radius, temperature_c, air_column, frequency, depth)
     c, s = math.cos(phase), math.sin(phase)
     return (disp * c + pres * s) / 2, (disp * c - pres * s) / 2
+
+
+def open_tube(
+    tube_length: float,
+    radius: float,
+    temperature_c: float,
+    frequency: float,
+    share: float,
+) -> dict[str, object]:
+    """A tube open at both ends: where it resonates, and the air in it at one length.
+
+    The pressure is shot from the lower end, where it is nothing a little past the opening, up to
+    the upper one. The resonances are the lengths at which it is nothing there too. The air is given
+    `share` of the way from the first resonance to the second.
+    """
+    e = END_CORRECTION_FACTOR * radius
+    k = 2 * math.pi * frequency / speed_of_sound(temperature_c)
+    sol = solve_ivp(
+        lambda _x, y: [y[1], -k * k * y[0]],
+        (0.0, tube_length + 2 * e),
+        [0.0, -k],
+        method="DOP853",
+        rtol=1e-13,
+        atol=1e-14,
+        dense_output=True,
+    )
+
+    def p(h: float) -> float:
+        return float(sol.sol(h)[0])
+
+    grid = np.linspace(1e-6, tube_length + 2 * e, 2001)
+    values = [p(h) for h in grid]
+    lengths = [
+        brentq(p, a, b, xtol=1e-15, rtol=1e-15) - 2 * e
+        for a, b, fa, fb in zip(grid[:-1], grid[1:], values[:-1], values[1:], strict=True)
+        if fa * fb < 0
+    ]
+    air = lengths[0] + share * (lengths[1] - lengths[0])
+    depths = [-e + (air + 2 * e) * j / 12 for j in range(13)]
+    return {
+        "lengths": [x for x in lengths if 0 < x <= tube_length],
+        "airColumn": air,
+        "points": [
+            {
+                "depth": d,
+                "displacement": float(-sol.sol(air + e - d)[1] / k),
+                "pressure": p(air + e - d),
+            }
+            for d in depths
+        ],
+    }
+
+
+def echo_sum(
+    radius: float, temperature_c: float, q: float, air: float, frequency: float, is_open: bool
+) -> dict[str, float]:
+    """The echoes followed one at a time down a tube and back, and added up as they set off.
+
+    Each trip is cut into short steps, in which the wave turns by its own phase and loses its own
+    small share; the end of the tube turns it over, or does not.
+    """
+    e = END_CORRECTION_FACTOR * radius
+    long = air + (2 if is_open else 1) * e
+    steps = 4000
+    small = 2 * long / steps
+    k = 2 * math.pi * frequency / speed_of_sound(temperature_c)
+    one = complex(math.cos(k * small), -math.sin(k * small)) * (1 - k * small / (2 * q))
+    wave, trip = 1 + 0j, 1 + 0j
+    for _ in range(steps):
+        trip *= one
+    trip *= 1 if is_open else -1
+    total = 0j
+    for _ in range(2000):
+        total += wave
+        wave *= trip
+    return {"kept": abs(trip), "late": -math.atan2(trip.imag, trip.real), "builds": abs(total)}

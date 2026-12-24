@@ -9,7 +9,9 @@ from hypothesis import strategies as st
 from pa_validation.resonance_tube import (
     air_at,
     air_waves,
+    echo_sum,
     loudness,
+    open_tube,
     resonance_lengths,
     speed_of_sound,
 )
@@ -86,3 +88,20 @@ def _close(old: object, new: object) -> None:
 def test_committed_fixture_is_current() -> None:
     committed = json.loads(FIXTURE.read_text(encoding="utf-8"))
     _close(committed, json.loads(json.dumps(build_resonance_tube())))
+
+
+def test_open_at_both_ends_it_resonates_at_half_wavelengths() -> None:
+    lam = speed_of_sound(20) / 512
+    out = open_tube(1.0, 0.02, 20, 512, 0.0)
+    for n, length in enumerate(out["lengths"], start=1):  # type: ignore[arg-type]
+        assert length == pytest.approx(n * lam / 2 - 0.024, rel=1e-9)
+
+
+def test_the_echoes_add_up_most_where_each_is_in_step() -> None:
+    lam = speed_of_sound(20) / 512
+    at, off = lam / 4 - 0.012, lam / 2 - 0.012
+    loud = echo_sum(0.02, 20, 30, at, 512, False)
+    quiet = echo_sum(0.02, 20, 30, off, 512, False)
+    assert abs(loud["late"]) < 1e-6 and abs(abs(quiet["late"]) - math.pi) < 1e-6
+    assert loud["builds"] == pytest.approx(1 / (1 - loud["kept"]), rel=1e-6)
+    assert quiet["builds"] < 0.6

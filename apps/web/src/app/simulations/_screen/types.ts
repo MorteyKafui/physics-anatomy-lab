@@ -129,6 +129,10 @@ export interface Cases<S> {
   }[];
   /** The case a set-up is in, if any. */
   readonly now: (s: S) => string | undefined;
+  /** Kept back until this prompt is found, where a case would find it for the visitor. */
+  readonly after?: string;
+  /** A line under them, such as why one of them cannot be had with this set-up; nothing if empty. */
+  readonly note?: (s: S) => string;
 }
 
 /** A graph under the stage. It follows the apparatus, and "Record this" drops points on it. */

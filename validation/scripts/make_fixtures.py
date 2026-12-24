@@ -69,7 +69,14 @@ from pa_validation.model_check import model_check, x_intercept
 from pa_validation.model_limits import build_fixture as build_model_limits
 from pa_validation.outliers import critical_value, deleted_residuals, find_outlier
 from pa_validation.pendulum import period_exact
-from pa_validation.resonance_tube import air_at, air_waves, resonance_lengths, speed_of_sound
+from pa_validation.resonance_tube import (
+    air_at,
+    air_waves,
+    echo_sum,
+    open_tube,
+    resonance_lengths,
+    speed_of_sound,
+)
 from pa_validation.resonance_tube import loudness as tube_loudness
 from pa_validation.review import reading_error_percent, right_way
 from pa_validation.sigfigs import format_sig_figs, parse_figure, round_sig_figs
@@ -1362,6 +1369,28 @@ def build_resonance_tube() -> dict[str, object]:
         "resonances": resonances,
         "loudness": loud,
         "standingWave": standing,
+        "open": [
+            {
+                "radius": 0.02,
+                "temperatureC": t,
+                "frequency": f,
+                **open_tube(1.0, 0.02, t, f, share),
+            }
+            for t, f, share in ((20.0, 512, 0.0), (28.0, 384, 0.3), (35.0, 480, 1.0))
+        ],
+        "echoes": [
+            {
+                "radius": 0.02,
+                "temperatureC": 28.0,
+                "q": 30.0,
+                "airColumn": air,
+                "frequency": 512,
+                "open": is_open,
+                **echo_sum(0.02, 28.0, 30.0, air, 512, is_open),
+            }
+            for is_open in (False, True)
+            for air in (0.1, 0.158, 0.25, 0.316, 0.5, 0.656)
+        ],
     }
 
 

@@ -2,8 +2,9 @@
  * The resonance tube's numbers, all from the model in @pa/physics (AGENTS.md rule 1): the set-up
  * the visitor makes, and what it gives. Kept apart from React so it is tested on its own.
  */
-import { RESONANCE_TUBE_SETUP, tubeAt } from "@pa/apparatus/resonance-tube";
+import { reachOf, RESONANCE_TUBE_SETUP, tubeAt } from "@pa/apparatus/resonance-tube";
 import {
+  echoes,
   endCorrection,
   fromTwoResonances,
   loudness,
@@ -12,7 +13,10 @@ import {
   speedOfSound,
   TUNING_FORKS,
   wavelength,
+  type Echoes,
 } from "@pa/physics";
+
+import { snap } from "../_screen/logic";
 
 export interface TubeState {
   /** The air column, mouth to water, cm. */
@@ -21,6 +25,10 @@ export interface TubeState {
   readonly fork: number;
   /** The room's (and the air's) temperature, °C. */
   readonly temperature: number;
+  /** Open at the bottom too: a sliding tube with no water. */
+  readonly open: boolean;
+  /** The fork's note is not said (a puzzle's). */
+  readonly unmarked?: boolean;
 }
 
 /** The school set of forks, as on the sonometer. */
@@ -42,7 +50,17 @@ export const TEMPERATURE = { min: 10, max: 40, step: 1, decimals: 0, fine: 1, co
 export const FORK = { min: 200, max: 600, step: 0.1, decimals: 1, fine: 1, coarse: 10 } as const;
 
 /** Short of the first resonance, so there is something to find. */
-export const INITIAL: TubeState = { airColumn: 13, fork: 512, temperature: 28 };
+export const INITIAL: TubeState = { airColumn: 13, fork: 512, temperature: 28, open: false };
+
+/** The shortest and longest column this tube can have, cm. */
+export const reachIn = (s: { readonly open: boolean }) =>
+  reachOf(s.open).map((m) => Math.round(m * 1000) / 10) as [number, number];
+/** The set-up, with its column brought within what its tube can do. */
+export function fitted<S extends TubeState>(s: S): S {
+  const [lo, hi] = reachIn(s);
+  const airColumn = Math.min(hi, Math.max(lo, s.airColumn));
+  return airColumn === s.airColumn ? s : { ...s, airColumn };
+}
 
 /** The set-up and the tools hung in the tube: where the sound meter is, and the ruler's ends, m. */
 export interface TubeBench extends TubeState {
@@ -79,14 +97,17 @@ export interface TubeReadings {
   readonly db: number;
   /** The resonance the column is at (1, 2, …), or 0. */
   readonly resonance: number;
+  readonly echoes: Echoes | undefined;
 }
 
-const inReach = (l: number | undefined) =>
-  l !== undefined && l >= REACH_LO && l <= REACH_HI ? l : undefined;
+const inReach = (s: TubeState, l: number | undefined) => {
+  const [lo, hi] = reachOf(s.open);
+  return l !== undefined && l >= lo && l <= hi ? l : undefined;
+};
 
 /** Every reading for a set-up, from the model. */
 export function readingsOf(s: TubeState): TubeReadings {
-  const tube = tubeAt(s.temperature);
+  const tube = tubeAt(s.temperature, s.open);
   const l = s.airColumn / 100;
   const a = loudness(tube, l, s.fork) ?? 0;
   let resonance = 0;
@@ -107,36 +128,43 @@ export function readingsOf(s: TubeState): TubeReadings {
     speed: speedOfSound(s.temperature) ?? Number.NaN,
     lambda: wavelength(tube, s.fork) ?? Number.NaN,
     e: endCorrection(tube) ?? Number.NaN,
-    l1: inReach(resonanceLength(tube, s.fork, 1)),
-    l2: inReach(resonanceLength(tube, s.fork, 2)),
+    l1: inReach(s, resonanceLength(tube, s.fork, 1)),
+    l2: inReach(s, resonanceLength(tube, s.fork, 2)),
     loudness: a,
     db: loudnessDb(tube, l, s.fork) ?? Number.NEGATIVE_INFINITY,
     resonance,
+    echoes: echoes(tube, l, s.fork),
   };
 }
 
-/** Every resonance the visitor can reach with this fork and air, cm, shortest first. */
-export function peaksOf(s: TubeState): number[] {
-  const tube = tubeAt(s.temperature);
-  const out: number[] = [];
-  for (let n = 1; n <= 12; n++) {
-    const l = inReach(resonanceLength(tube, s.fork, n));
-    if (l !== undefined) out.push(l * 100);
-  }
-  return out;
+/** Each resonance the visitor can reach with this fork and air, by its number, cm. */
+export function resonancesOf(s: TubeState): [n: number, cm: number][] {
+  const tube = tubeAt(s.temperature, s.open);
+  return Array.from({ length: 12 }, (_, i) => i + 1).flatMap((n): [number, number][] => {
+    const l = inReach(s, resonanceLength(tube, s.fork, n));
+    return l === undefined ? [] : [[n, l * 100]];
+  });
+}
+/** Where they are, cm, shortest first. */
+export const peaksOf = (s: TubeState) => resonancesOf(s).map(([, l]) => l);
+/** The column brought to the n-th resonance, or left alone where the tube is too short for it. */
+export function at<S extends TubeState>(s: S, n: number): S {
+  const l = resonancesOf(s).find(([m]) => m === n)?.[1];
+  return l === undefined ? s : { ...s, airColumn: snap(l, AIR) };
 }
 
 /** The loudness curve over the tube's reach, cm against 0–1, with each peak drawn at its top. */
 export function loudnessCurve(s: TubeState): [number, number][] {
-  const tube = tubeAt(s.temperature);
+  const tube = tubeAt(s.temperature, s.open);
+  const [lo, hi] = reachIn(s);
   const xs = new Set<number>();
-  for (let x = AIR.min; x <= AIR.max + 1e-9; x += 0.1) xs.add(Math.round(x * 100) / 100);
+  for (let x = lo; x <= hi + 1e-9; x += 0.1) xs.add(Math.round(x * 100) / 100);
   for (const p of peaksOf(s)) {
     xs.add(p);
     for (const d of [-0.05, 0.05]) xs.add(Math.round((p + d) * 1000) / 1000);
   }
   return [...xs]
-    .filter((x) => x >= AIR.min && x <= AIR.max)
+    .filter((x) => x >= lo && x <= hi)
     .sort((a, b) => a - b)
     .map((x) => [x, loudness(tube, x / 100, s.fork) ?? 0]);
 }

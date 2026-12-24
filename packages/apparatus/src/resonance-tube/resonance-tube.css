@@ -85,6 +85,21 @@
 .rt-glass-edge {
   fill: none;
 }
+/* Open at the bottom, there is no water: its glass, bung, tubing and reservoir are put away, and the
+   sliding lengths of glass are drawn in their place. */
+.rt-svg[data-open] {
+  & [data-part="tube"] > :not([data-live], .rt-near),
+  & .it[data-piece="tube"]:not(:has([data-live])),
+  & .it[data-piece="reservoir"],
+  & .it:has(> [data-live^="rod-"]) {
+    display: none;
+  }
+}
+.rt-band {
+  fill: #2a2c30;
+  stroke: #0e0f11;
+  stroke-width: 0.6;
+}
 .rt-shine {
   fill: var(--anatomy-hi);
   opacity: 0.16;

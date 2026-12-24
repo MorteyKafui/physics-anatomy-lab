@@ -12,7 +12,9 @@
  *
  *   L + e = (2n − 1) λ / 4,   λ = v / f,
  *
- * where L is read on the rule from the mouth down to the water surface. Its resonance is broad
+ * where L is read on the rule from the mouth down to the water surface. With the bottom open too,
+ * there is a displacement antinode a little beyond each end, and it resonates at every whole number
+ * of half wavelengths instead: L + 2e = n λ / 2. Its resonance is broad
  * (quality factor Q ≈ 25–35), so the loudest point is a judgement.
  */
 
@@ -38,7 +40,15 @@ export interface ResonanceTube {
   readonly q?: number;
   /** End correction as a fraction of the radius. Defaults to 0.6. */
   readonly endCorrectionFactor?: number;
+  /** Its far end is open to the room, not closed by water. */
+  readonly open?: boolean;
 }
+
+/** The column's length as the wave has it: past the mouth by e, and past the other end if it is open. */
+const reachOf = (tube: ResonanceTube, airColumn: number) =>
+  airColumn + (tube.open ? 2 : 1) * endCorrection(tube)!;
+/** How many quarter wavelengths the n-th resonance has: 1, 3, 5 … closed, and 2, 4, 6 … open. */
+const quarters = (tube: ResonanceTube, n: number) => (tube.open ? 2 * n : 2 * n - 1);
 
 const positive = (x: number): boolean => Number.isFinite(x) && x > 0;
 
@@ -83,7 +93,7 @@ export function wavelength(tube: ResonanceTube, frequency: number): number | und
 
 /**
  * The air column length L (mouth to water) of the n-th resonance for a fork of frequency f:
- * L = (2n − 1) v / 4f − e. Undefined when n is not a whole number of at least 1, or when the
+ * L = (2n − 1) v / 4f − e, or n v / 2f − 2e with both ends open. Undefined when n is not a whole number of at least 1, or when the
  * resonance would need the water above the mouth (L ≤ 0). It may be longer than the tube: use
  * `resonanceLengths` for the ones that can be found.
  */
@@ -95,7 +105,7 @@ export function resonanceLength(
   if (!Number.isInteger(n) || n < 1) return undefined;
   const lambda = wavelength(tube, frequency);
   if (lambda === undefined) return undefined;
-  const l = ((2 * n - 1) * lambda) / 4 - endCorrection(tube)!;
+  const l = (quarters(tube, n) * lambda) / 4 - reachOf(tube, 0);
   return l > 0 ? l : undefined;
 }
 
@@ -115,7 +125,10 @@ export function resonanceLengths(tube: ResonanceTube, frequency: number): number
   return out;
 }
 
-/** The frequency of the column's n-th mode (n = 1 is the fundamental): f = (2n − 1) v / 4(L + e). */
+/**
+ * The frequency of the column's n-th mode (n = 1 is the fundamental): f = (2n − 1) v / 4(L + e), or
+ * n v / 2(L + 2e) with both ends open.
+ */
 export function columnFrequency(
   tube: ResonanceTube,
   airColumn: number,
@@ -124,7 +137,7 @@ export function columnFrequency(
   if (!valid(tube) || !Number.isInteger(n) || n < 1) return undefined;
   if (!positive(airColumn) || airColumn > tube.length) return undefined;
   const v = speedOfSound(tube.temperatureC)!;
-  return ((2 * n - 1) * v) / (4 * (airColumn + endCorrection(tube)!));
+  return (quarters(tube, n) * v) / (4 * reachOf(tube, airColumn));
 }
 
 /**
@@ -181,6 +194,27 @@ export interface StandingWave {
 }
 
 /**
+ * The standing wave's shape at a depth below the mouth: the air's displacement (upwards positive)
+ * and its pressure change, each as a share of its largest. From the water, a node, they go as sin(kx)
+ * and cos(kx) with x measured up from it; from an open end's antinode, as cos(kx) and −sin(kx).
+ */
+export function waveShape(
+  tube: ResonanceTube,
+  airColumn: number,
+  frequency: number,
+  depth: number,
+): { displacement: number; pressure: number } | undefined {
+  const lambda = wavelength(tube, frequency);
+  if (lambda === undefined || !Number.isFinite(depth)) return undefined;
+  const foot = tube.open ? airColumn + endCorrection(tube)! : airColumn;
+  if (depth > foot || depth < -endCorrection(tube)!) return undefined;
+  const kx = ((2 * Math.PI) / lambda) * (foot - depth);
+  return tube.open
+    ? { displacement: Math.cos(kx), pressure: -Math.sin(kx) }
+    : { displacement: Math.sin(kx), pressure: Math.cos(kx) };
+}
+
+/**
  * The standing wave in the air column, for the drawing. Measured from the water surface (a
  * displacement node), the air's displacement amplitude goes as sin(kx) and the pressure change as
  * cos(kx), with k = 2π / λ. Nodes and antinodes are given as depths below the mouth, deepest last.
@@ -198,9 +232,13 @@ export function standingWave(
   const antinodes: number[] = [];
   // Heights above the water: nodes at mλ/2, antinodes at (2m + 1)λ/4, up to the antinode
   // above the mouth (height L + e, depth −e).
-  for (let m = 0; (m * lambda) / 2 <= airColumn; m++) nodes.push(airColumn - (m * lambda) / 2);
-  for (let m = 0; ((2 * m + 1) * lambda) / 4 <= airColumn + e; m++)
-    antinodes.push(airColumn - ((2 * m + 1) * lambda) / 4);
+  // With the bottom open the two change places, counted from the antinode e below it.
+  const foot = tube.open ? airColumn + e : airColumn;
+  const [halves, odd] = tube.open ? [antinodes, nodes] : [nodes, antinodes];
+  for (let m = 0; (m * lambda) / 2 <= foot + (tube.open ? e : 0) + 1e-12; m++)
+    halves.push(foot - (m * lambda) / 2);
+  for (let m = 0; ((2 * m + 1) * lambda) / 4 <= foot + e; m++)
+    odd.push(foot - ((2 * m + 1) * lambda) / 4);
   nodes.reverse();
   antinodes.reverse();
   return { wavelength: lambda, nodes, antinodes, amplitude };
@@ -209,7 +247,8 @@ export function standingWave(
 /**
  * The air at a depth below the mouth, at a phase ωt of the fork's cycle: its displacement (along
  * the tube, upwards positive) and its pressure change, both relative to their largest values at
- * resonance. Undefined below the water or above the end-corrected top of the column.
+ * resonance. Undefined below the water (or past the open end's antinode) or above the end-corrected
+ * top of the column.
  */
 export function airAt(
   tube: ResonanceTube,
@@ -219,16 +258,12 @@ export function airAt(
   phase: number,
 ): { displacement: number; pressure: number } | undefined {
   const amplitude = loudness(tube, airColumn, frequency);
-  if (amplitude === undefined || !Number.isFinite(depth) || !Number.isFinite(phase))
-    return undefined;
-  const e = endCorrection(tube)!;
-  if (depth > airColumn || depth < -e) return undefined;
-  const k = (2 * Math.PI) / wavelength(tube, frequency)!;
-  const x = airColumn - depth;
+  const shape = waveShape(tube, airColumn, frequency, depth);
+  if (amplitude === undefined || !shape || !Number.isFinite(phase)) return undefined;
   const c = Math.cos(phase);
   return {
-    displacement: amplitude * Math.sin(k * x) * c,
-    pressure: amplitude * Math.cos(k * x) * c,
+    displacement: amplitude * shape.displacement * c,
+    pressure: amplitude * shape.pressure * c,
   };
 }
 
@@ -237,6 +272,7 @@ export function airAt(
  * fork's cycle: the one going down to the water and the one coming back up from it, on the scale
  * of `airAt`. Each is half the standing wave's size, sin(kx ± ωt) with x measured up from the
  * water, and the two add to the air's displacement: ½ sin(kx + ωt) + ½ sin(kx − ωt) = sin kx cos ωt.
+ * From an open end they are cosines instead: it sends sound back without turning it over.
  */
 export function airWaves(
   tube: ResonanceTube,
@@ -246,28 +282,60 @@ export function airWaves(
   phase: number,
 ): { down: number; up: number } | undefined {
   const amplitude = loudness(tube, airColumn, frequency);
-  if (amplitude === undefined || !Number.isFinite(depth) || !Number.isFinite(phase))
-    return undefined;
-  if (depth > airColumn || depth < -endCorrection(tube)!) return undefined;
-  const kx = ((2 * Math.PI) / wavelength(tube, frequency)!) * (airColumn - depth);
+  const shape = waveShape(tube, airColumn, frequency, depth);
+  if (amplitude === undefined || !shape || !Number.isFinite(phase)) return undefined;
+  const { displacement, pressure } = shape;
+  const [c, s] = [Math.cos(phase), Math.sin(phase)];
   return {
-    down: (amplitude / 2) * Math.sin(kx + phase),
-    up: (amplitude / 2) * Math.sin(kx - phase),
+    down: (amplitude / 2) * (displacement * c + pressure * s),
+    up: (amplitude / 2) * (displacement * c - pressure * s),
   };
+}
+
+export interface Echoes {
+  /** The share of the sound's size that is left after once down the tube and back. */
+  readonly kept: number;
+  /** How far each echo is behind the one before it as it sets off down again, radians, −π to π. */
+  readonly late: number;
+  /** How many times the first sound's size they all add up to. */
+  readonly builds: number;
+}
+
+/**
+ * The echoes in the tube: sound goes down, comes back, and goes down again with what the fork is
+ * sending by then. Water turns the air's movement over as it sends it back, half a cycle; an open end
+ * does not. A column of quality factor Q keeps exp(−ωT ⁄ 2Q) of the size in a time T. The echoes add as
+ * 1 + z + z² + … = 1 ⁄ (1 − z), with z = kept × exp(−i late).
+ */
+export function echoes(
+  tube: ResonanceTube,
+  airColumn: number,
+  frequency: number,
+): Echoes | undefined {
+  if (columnFrequency(tube, airColumn, 1) === undefined || !positive(frequency)) return undefined;
+  const along = ((2 * Math.PI) / wavelength(tube, frequency)!) * reachOf(tube, airColumn);
+  const kept = Math.exp(-along / (tube.q ?? 30));
+  const turned = 2 * along + (tube.open ? 0 : Math.PI);
+  const late = turned - 2 * Math.PI * Math.round(turned / (2 * Math.PI));
+  return { kept, late, builds: 1 / Math.hypot(1 - kept * Math.cos(late), kept * Math.sin(late)) };
 }
 
 /**
  * The speed of sound found from two successive resonances, v = 2f (L₂ − L₁), which needs no end
- * correction; and e from them, e = (L₂ − 3L₁) / 2.
+ * correction; and e from them, e = (L₂ − 3L₁) / 2, or (L₂ − 2L₁) / 2 with both ends open.
  */
 export function fromTwoResonances(
   frequency: number,
   first: number,
   second: number,
+  open = false,
 ): { speed: number; endCorrection: number } | undefined {
   if (!positive(frequency) || !positive(first) || !positive(second) || second <= first)
     return undefined;
-  return { speed: 2 * frequency * (second - first), endCorrection: (second - 3 * first) / 2 };
+  return {
+    speed: 2 * frequency * (second - first),
+    endCorrection: (second - (open ? 2 : 3) * first) / 2,
+  };
 }
 
 /**
@@ -330,7 +398,7 @@ export function resonanceLengthWithWall(
   const lambda = wavelength(tube, frequency);
   const d = wallSlowing(tube, frequency);
   if (lambda === undefined || d === undefined || d >= 1) return undefined;
-  const l = ((2 * n - 1) * lambda * (1 - d)) / 4 - endCorrection(tube)!;
+  const l = (quarters(tube, n) * lambda * (1 - d)) / 4 - reachOf(tube, 0);
   return l > 0 ? l : undefined;
 }
 

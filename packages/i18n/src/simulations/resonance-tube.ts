@@ -5,9 +5,9 @@ export const words = {
   "sim.tour.resonance-tube.apparatus.title": "The resonance tube",
   "sim.tour.resonance-tube.apparatus.text":
     "A glass tube, closed at the bottom by water. Drag up or down to raise or lower the reservoir, and the water in the tube with it. Click to strike the fork over the mouth. Beside it is the same air, magnified, with a sound meter and a ruler to pick up.",
-  "sim.tour.resonance-tube.change.title": "Water, fork and room",
+  "sim.tour.resonance-tube.change.title": "Length, bottom, fork and room",
   "sim.tour.resonance-tube.change.text":
-    "Change the length of the air column, the fork, or the room's temperature. Strike the fork and listen: at a resonance the tube booms.",
+    "Change the length of the air column, open the bottom of the tube, or change the fork and the room's temperature. Strike the fork and listen: at a resonance the tube booms. What happens works it out with your numbers.",
   "sim.tour.resonance-tube.see.title": "See the air move",
   "sim.tour.resonance-tube.see.text":
     "Show the standing wave in the tube, the air itself, its nodes (N) and antinodes (A), and the end correction above the mouth.",
@@ -31,6 +31,11 @@ export const words = {
   "rt.part.thermometer": "Thermometer",
   "rt.part.stand": "Retort stand",
   "rt.air": "Air above the water, L",
+  "rt.air.closed": "Raise the reservoir and the water rises with it",
+  "rt.air.open": "Three lengths of glass slide in one another: {lo} to {hi} cm",
+  "rt.bottom": "Bottom of the tube",
+  "rt.bottom.water": "Closed by water",
+  "rt.bottom.open": "Open",
   "rt.fork": "Note of the fork, f",
   "rt.fork.set": "The school set of forks",
   "rt.temperature": "Room temperature, θ",
@@ -43,6 +48,7 @@ export const words = {
   "rt.unit.hzName": "hertz",
   "rt.fork.note": "Its wavelength in this air: λ = v/f = {lambda} m",
   "rt.layer.wave": "The standing wave in the air",
+  "rt.layer.apart": "The sound's first three trips down, apart",
   "rt.layer.air": "The air, moving",
   "rt.layer.nodes": "Nodes and antinodes",
   "rt.layer.end": "The end correction, e",
@@ -62,6 +68,12 @@ export const words = {
   "rt.in.downShort": "Down",
   "rt.in.upShort": "Back",
   "rt.in.sumShort": "Sum",
+  "rt.in.first": "First time down",
+  "rt.in.second": "Second time",
+  "rt.in.third": "Third time",
+  "rt.in.firstShort": "1st",
+  "rt.in.secondShort": "2nd",
+  "rt.in.thirdShort": "3rd",
   "rt.in.here": "squeeze, here",
   "rt.in.meter": "Sound meter, depth down the tube",
   "rt.in.meterValue": "{d} centimetres down: {q}% of the biggest squeeze",
@@ -73,7 +85,9 @@ export const words = {
   "rt.read.end": "End correction, e = 0.6r",
   "rt.read.l1": "First resonance, L₁ = λ/4 − e",
   "rt.read.l2": "Second resonance, L₂ = 3λ/4 − e",
-  "rt.read.none": "Below the tube",
+  "rt.read.l1Open": "First resonance, L₁ = λ/2 − 2e",
+  "rt.read.l2Open": "Second resonance, L₂ = λ − 2e",
+  "rt.read.none": "Not in this tube",
   "rt.read.loudness": "Loudness, from resonance",
   "rt.read.match": "The fork and the tube",
   "rt.read.first": "In resonance: the first, L₁",
@@ -83,10 +97,10 @@ export const words = {
   "rt.time.note":
     "At real time the air moves too fast to see; slow time down, then strike the fork.",
   "rt.graph.name": "Loudness",
-  "rt.graph.title": "Loudness against the air above the water",
+  "rt.graph.title": "Loudness against the length of the air",
   "rt.graph.caption": "Peaks at {peaks} cm. Two peaks are λ/2 = {half} cm apart.",
   "rt.graph.captionOne": "One peak in the tube, at {peaks} cm.",
-  "rt.graph.x": "Air above the water, L / cm",
+  "rt.graph.x": "Length of the air, L / cm",
   "rt.graph.y": "Loudness",
   "rt.graph.label":
     "Loudness against the air column's length L for the {f} hertz fork, peaking at {peaks} centimetres; the current point is at L = {x} centimetres, loudness {y}",
@@ -105,6 +119,53 @@ export const words = {
     "Find a resonance, then warm the room by 10 °C or more. Where is the same resonance now?",
   "rt.try.warm.why":
     "Sound is faster in warmer air ({v0} m/s, now {v1} m/s), so each wavelength is longer and the resonances move down the tube: L₁ from {a} cm to {b} cm.",
+  "rt.try.open": "Open the bottom of the tube, and find its first boom.",
+  "rt.try.open.why":
+    "It booms at {l} cm, about twice the {closed} cm it needed with water. Open at both ends, the air swings most at each end, so half a wavelength fits in place of a quarter.",
+
+  "rt.case": "Go to a boom",
+  "rt.case.1": "The first",
+  "rt.case.2": "The second",
+  "rt.case.3": "The third",
+  "rt.case.none": "How many of them fit in the tube with this fork: {n}",
+  "rt.happens.boom": "The tube booms",
+  "rt.happens.between": "Between two booms",
+  "rt.happens.closed.why":
+    "Water cannot be pushed, so the air by it stays still, and the sound comes back turned over: a push down comes back as a push up. With a quarter wavelength each way, that makes every echo set off in step with the next push of the fork.",
+  "rt.happens.open.why":
+    "At an open end the air is free, so it swings most there. Sound still comes back, because the room takes up the squeeze at once, but it is not turned over. So it takes half a wavelength each way for the echoes to be in step.",
+  "rt.formula.wave":
+    "The wavelength: how far the sound goes in one swing of the fork. Its speed is set by how warm the air is.",
+  "rt.formula.closed":
+    "The length for boom number n: an odd number of quarter wavelengths, less the little the air swings past the mouth",
+  "rt.formula.open":
+    "The length for boom number n: a whole number of half wavelengths, less the little the air swings past each end",
+  "rt.row.share": "The swinging air, in wavelengths",
+  "rt.row.late": "Each echo sets off",
+  "rt.row.step": "in step",
+  "rt.row.behind": "{deg}° late",
+  "rt.row.ahead": "{deg}° early",
+  "rt.row.builds": "The echoes add up to",
+  "rt.row.times": "{n} times the first",
+  "rt.row.grow": "they help",
+  "rt.row.cancel": "they cancel",
+
+  "rt.puzzle": "Find the note of an unmarked fork",
+  "rt.puzzle.ask":
+    "The number has worn off this fork. Use the tube to find how many times a second it swings.",
+  "rt.puzzle.label": "Note of the fork, f",
+  "rt.puzzle.hint.booms":
+    "Lengthen the column from the top. Note the length at the first boom, and again at the second, where the loudness is at its most.",
+  "rt.puzzle.hint.half":
+    "Two booms next to each other are half a wavelength apart. Double the difference for the wavelength, λ, and change it to metres.",
+  "rt.puzzle.hint.all":
+    "Sound goes at about 348 m/s in air at 28 °C. The note is f = 348 ÷ λ, with λ in metres.",
+  "rt.puzzle.why":
+    "Its booms are at {a} cm and {b} cm, so λ is 2 × {gap} cm, and {v} m/s ÷ λ gives its note.",
+  "rt.said.unmarked": "The unmarked fork is struck over the tube, with L = {l} cm.",
+  "rt.figure.labelOpen":
+    "Resonance tube open at both ends, air column {l} cm. Drag up or down to slide the glass, or use the arrow keys: down makes it longer, 1 mm a press, 1 cm with Shift. Space or Enter strikes the fork.",
+
   "rt.walk.lead":
     "The formula L₁ = λ/4 − e takes sound in the tube to run at its open-air speed. Narrow the tube and find where that stops being true.",
   "rt.walk.label": "How wide the tube is, d",
@@ -125,7 +186,7 @@ export const words = {
   "rt.figure.label":
     "Resonance tube, air column {l} cm. Drag up or down to move the water, or use the arrow keys: up raises the water, 1 mm a press, 1 cm with Shift. Space or Enter strikes the fork.",
   "rt.figure.value": "L = {l} cm",
-  "rt.figure.hint": "Drag to move the water · click to strike",
+  "rt.figure.hint": "Drag to change the length · click to strike",
   "rt.readout.resonance": "L {l} cm · resonance, n = {n}",
   "rt.readout.fork": "L {l} cm · fork {f} Hz · {db} dB",
   "rt.said.struck": "The {f} Hz fork is struck over the tube, with L = {l} cm.",
