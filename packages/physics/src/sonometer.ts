@@ -328,6 +328,33 @@ export function pluckedDisplacement(
 }
 
 /**
+ * What a pluck at fraction `at` of the wire is made of: how far each harmonic swings beside the
+ * first, |sin(nπa)| / (n² sin(πa)) for n = 1 to `count`. The first is always the largest. A harmonic
+ * with a node where the wire is plucked is not there at all.
+ */
+export function pluckMixture(at: number, count = 12): number[] | undefined {
+  if (!Number.isFinite(at) || at <= 0 || at >= 1 || !harmonic(count)) return undefined;
+  const first = Math.sin(Math.PI * at);
+  return Array.from({ length: count }, (_, i) => {
+    const n = i + 1;
+    return Math.abs(Math.sin(n * Math.PI * at)) / (n * n * first);
+  });
+}
+
+/** The load that gives a wire its lowest note f₁ at length l: M = 4 l² f₁² μ / g(1 − loss), kg. */
+export function loadFromNote(
+  frequency: number,
+  length: number,
+  mu: number,
+  g: number = STANDARD_GRAVITY,
+  pulleyLoss = 0,
+): number | undefined {
+  if (!positive(frequency) || !positive(length) || !positive(mu) || !positive(g)) return undefined;
+  if (!Number.isFinite(pulleyLoss) || pulleyLoss < 0 || pulleyLoss >= 1) return undefined;
+  return result(((2 * length * frequency) ** 2 * mu) / (g * (1 - pulleyLoss)));
+}
+
+/**
  * Fraction of the peak response at which a paper rider is thrown: a fresh strike on a fork must
  * bring a centred rider within half of its peak motion.
  */

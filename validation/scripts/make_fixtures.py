@@ -1632,6 +1632,10 @@ def build_sonometer() -> dict[str, object]:
         "bands": bands,
         "travelling": travelling,
         "plucked": plucked,
+        "mixtures": [
+            {"at": at, "shares": sono.pluck_mixture(at)}
+            for at in (0.5, 1 / 3, 0.25, 0.2, 0.125, 0.05)
+        ],
     }
 
 

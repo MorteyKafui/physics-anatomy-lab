@@ -9,6 +9,7 @@ root-finding (SciPy brentq) rather than from the quadratic in r².
 import math
 
 import numpy as np
+from scipy.fft import dst
 from scipy.integrate import quad
 from scipy.linalg import eigh_tridiagonal, expm
 from scipy.optimize import brentq
@@ -206,3 +207,16 @@ def plucked_displacement(
         ring = float((expm(system * t) @ np.array([1.0, 0.0]))[0])
         total += 2 / length * share * math.sin(k * x) * ring
     return total
+
+
+def pluck_mixture(at: float, count: int = 12) -> list[float]:
+    """How much of each harmonic is in a triangle pulled aside at fraction `at`, beside the first.
+
+    The triangle is sampled at 8192 points and taken apart by a discrete sine transform (SciPy),
+    which knows nothing of the closed form.
+    """
+    points = 8192
+    x = np.arange(1, points) / points
+    shape = np.where(x <= at, x / at, (1 - x) / (1 - at))
+    parts = np.abs(dst(shape, type=1))[:count]
+    return [float(v) for v in parts / parts[0]]

@@ -12,7 +12,9 @@ import {
   linearDensity,
   modeDisplacement,
   nodePositions,
+  loadFromNote,
   pluckedDisplacement,
+  pluckMixture,
   resonanceBand,
   resonantLength,
   riderExcitation,
@@ -192,6 +194,29 @@ describe("level 1: the running waves and the plucked wire", () => {
         );
       }
     }
+  });
+
+  test("a pluck is made of the harmonics the independent model finds in it", () => {
+    expect(fixtures.mixtures.length).toBe(6);
+    for (const m of fixtures.mixtures) {
+      const shares = must(pluckMixture(m.at));
+      expect(shares[0]).toBe(1);
+      for (const [i, share] of m.shares.entries())
+        expect(Math.abs(shares[i]! - share), `n = ${i + 1} at ${m.at}`).toBeLessThan(2e-5);
+    }
+    expect(pluckMixture(0)).toBeUndefined();
+    expect(pluckMixture(0.5, 0)).toBeUndefined();
+  });
+
+  test("the load comes back from the note it gives", () => {
+    for (const s of fixtures.setups)
+      expect(
+        rel(
+          must(loadFromNote(s.harmonics[0]!.frequency, s.length, s.mu, s.g, s.pulleyLoss)),
+          s.load,
+        ),
+      ).toBeLessThan(1e-7);
+    expect(loadFromNote(-1, 0.5, 0.0006)).toBeUndefined();
   });
 
   test("plucked in the middle, the shape stays symmetric: only odd harmonics", () => {

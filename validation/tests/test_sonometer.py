@@ -103,3 +103,11 @@ def test_a_pluck_starts_as_its_triangle_and_rings_down() -> None:
     period = 2 * 0.39 / v
     later = s.plucked_displacement(0.39, v, 170.0, 0.195, 40 * period, 0.002, 0.5, 12)
     assert abs(later) < peak
+
+
+def test_a_pluck_in_the_middle_has_no_even_harmonics() -> None:
+    middle = s.pluck_mixture(0.5)
+    assert middle[1::2] == pytest.approx([0.0] * 6, abs=1e-9)
+    assert middle[2] == pytest.approx(1 / 9, rel=1e-5)
+    # At a third of the way every third one has a node there.
+    assert s.pluck_mixture(1 / 3)[2] == pytest.approx(0.0, abs=1e-5)

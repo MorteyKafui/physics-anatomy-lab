@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import {
   resonantLength,
   sonometerWireById,
@@ -153,6 +154,123 @@ test("reset goes back to the starting set-up", async ({ page }) => {
   await expect(box(page, "load")).toHaveValue("2.50");
   await expect(page.locator(".sim-graph .kept")).toHaveCount(0);
 });
+
+test("a vibrator walks the wire up through its loops, with its own graph and things to find", async ({
+  page,
+}) => {
+  const f1 = speed(2.5) / 1.2;
+  await page.getByRole("button", { name: "Vibrator", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(
+    "Which notes will a string answer?",
+  );
+  await expect(page.locator(".sn-stage[data-vibrator]")).toHaveCount(1);
+  await expect(page.locator("[data-watch]")).toContainText("the wire hardly moves");
+  const graph = page.getByRole("region", { name: "Graph" });
+  await expect(graph).toContainText("How far the wire swings at each note");
+  const cases = page.locator('[data-control="cases"]');
+  await expect(cases).toHaveCount(0);
+  await type(page, "hertz", f1.toFixed(1));
+  await expect(found(page, "one")).toContainText("the swing grows");
+  await expect(said(page)).toContainText("The rider is thrown off");
+  await expect(cases.getByRole("button", { name: "One loop" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(cases.getByRole("button", { name: "Three loops" })).toHaveCount(0);
+  await type(page, "hertz", (3 * f1).toFixed(1));
+  await expect(found(page, "three")).toContainText("its harmonics");
+  await expect(page.locator("[data-watch]")).toContainText("3 loops");
+  await cases.getByRole("button", { name: "Five loops" }).click();
+  await expect(box(page, "hertz")).toHaveValue((5 * f1).toFixed(1));
+  await type(page, "hertz", (6 * f1).toFixed(1));
+  await expect(found(page, "six")).toContainText("each 10.0 cm long");
+  await expect(page.locator('[data-part="hz-label"] text')).toHaveText(`${(6 * f1).toFixed(1)} Hz`);
+  // Off, the wire is still, whatever the note.
+  await page.getByRole("button", { name: "Vibrator on or off" }).click();
+  await expect(said(page)).toContainText("The vibrator is off");
+  await expect(page.locator("[data-happens]")).toContainText("Nothing shakes the box");
+  await expect(page).toHaveURL(/by=vibrator&hz=.*&on=0/);
+  // The fork is as it was left.
+  await page.getByRole("button", { name: "Tuning fork", exact: true }).click();
+  await expect(box(page, "fork")).toHaveValue("256.0");
+});
+
+test("the fork's loops are a press away once found, and masses come off where they must", async ({
+  page,
+}) => {
+  await type(page, "length", TUNED);
+  await expect(found(page, "match")).toBeVisible();
+  const cases = page.locator('[data-control="cases"]');
+  await expect(cases.getByRole("button", { name: "One loop" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(cases.getByRole("button", { name: "Two loops" })).toHaveCount(0);
+  await expect(page.locator("[data-happens]")).toContainText("v = √(24.395 ÷ 0.0006116)");
+  await type(page, "length", (Number(TUNED) / 2).toFixed(1));
+  await expect(found(page, "half")).toBeVisible();
+  await type(page, "load", "1");
+  await type(page, "load", "4");
+  await expect(found(page, "load4")).toBeVisible();
+  await type(page, "load", "1");
+  await type(page, "length", cm(resonantLength(256, speed(1), 2)!));
+  await expect(found(page, "loops")).toBeVisible();
+  await type(page, "load", "2.5");
+  await expect(cases).toContainText("masses come off until they fit");
+  await cases.getByRole("button", { name: "Three loops" }).click();
+  expect(Number(await box(page, "load").inputValue())).toBeLessThan(1);
+  await expect(page.locator("[data-happens]")).toContainText("3 loops");
+});
+
+test("where it is plucked is marked, and sets what the pluck is made of", async ({ page }) => {
+  const graph = page.getByRole("region", { name: "Graph" });
+  await graph.getByRole("button", { name: "In a pluck" }).click();
+  const line = graph.locator("path.line");
+  const middle = await line.getAttribute("d");
+  const plectrum = page.locator(".sn-plectrum");
+  const before = await plectrum.getAttribute("d");
+  await type(page, "pluck", "10");
+  await expect(page.locator('[data-control="pluck"]')).toContainText(
+    "6.0 cm from the fixed bridge",
+  );
+  await expect.poll(() => plectrum.getAttribute("d")).not.toBe(before);
+  await expect.poll(() => line.getAttribute("d")).not.toBe(middle);
+  await page.getByRole("button", { name: "Pluck the wire" }).click();
+  await expect(said(page)).toContainText("Wire plucked");
+});
+
+test("an unmarked load hangs in a can, and only the wire's note tells of it", async ({ page }) => {
+  await more(page, "puzzles");
+  await page.locator('[data-start="load"]').click();
+  await expect(page.locator(".sn-stage[data-can]")).toHaveCount(1);
+  for (const away of ["load", "shaker", "cases"])
+    await expect(page.locator(`[data-control="${away}"]`)).toHaveCount(0);
+  await expect(page.locator("[data-watch]")).toHaveCount(0);
+  await expect(page.locator("[data-happens]")).toHaveCount(0);
+  await page.getByRole("button", { name: "Pluck the wire" }).click();
+  const f = Number(/f₁ = ([\d.]+) Hz/.exec((await said(page).textContent())!)![1]);
+  // T = μ (2lf)², at the 60 cm it opens on.
+  const load = (wireLinearDensity(wire) * (1.2 * f) ** 2) / 9.81;
+  const answer = page.getByRole("textbox", { name: /Load on the hanger/ });
+  await answer.fill(load.toFixed(1));
+  await answer.press("Enter");
+  await expect(page.getByText(/so v = 2lf/)).toBeVisible();
+});
+
+for (const query of ["", "?by=vibrator&hz=332.8"])
+  test(`every part open${query && ", with the vibrator"}, it has no serious accessibility issues`, async ({
+    page,
+  }) => {
+    await page.goto(`${SIM}${query}`);
+    for (const part of ["see", "readings", "why", "walk", "puzzles"] as const)
+      await more(page, part);
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(
+      violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id),
+    ).toEqual([]);
+  });
 
 test("the layers, the two waves and the legend show the hidden physics and the parts", async ({
   page,

@@ -18,6 +18,8 @@ import {
   harmonicFrequency,
   nodePositions,
   pluckedDisplacement,
+  pluckMixture,
+  riderExcitation,
   riderThrown,
   tensionFromLoad,
   waveSpeed,
@@ -27,6 +29,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 
 import { iso, pathOf, translateAlong, type Flat, type Point3, type Projection } from "./project";
 import { SONOMETER_LAYOUT as L, SONOMETER_SVG } from "./art";
+import { CAN_SVG, GENERATOR_SVG, VIBRATOR_LAYOUT as V, VIBRATOR_SVG } from "./art-vibrator";
 import { SONOMETER_SETUP } from "./setup";
 import { massStack } from "./stack";
 
@@ -50,6 +53,14 @@ export interface SonometerFigureProps {
   readonly length: number;
   /** The fork's frequency, Hz. */
   readonly fork: number;
+  /** A vibrator on the lid, run by a signal generator, in place of the fork: its note, and if it is on. */
+  readonly vibrator?: { readonly hertz: number; readonly on: boolean } | undefined;
+  /** Where the wire is plucked, as a share of its length from the fixed bridge. The middle if left out. */
+  readonly pluckAt?: number;
+  /** Mark that place with a plectrum. */
+  readonly plectrum?: boolean;
+  /** An unmarked can hangs in place of the slotted masses. */
+  readonly can?: boolean;
   /** Seconds of the wire's time per real second: 1, 1/100 or 1/1000. */
   readonly rate: number;
   readonly paused: boolean;
@@ -73,6 +84,9 @@ export interface SonometerFigureProps {
 }
 
 const P = L.P as unknown as Projection;
+/** How many of the wire's harmonics answer: a vibrator is taken much higher than any fork. */
+const MODES = { fork: 4, vibrator: 12 } as const;
+const PLUCKED = 12;
 const at3 = (p: Point3): Flat => iso(p, P);
 const N = 96;
 /** The shortest time between two drawings, ms: about 30 a second. */
@@ -201,6 +215,34 @@ export function SonometerFigure(props: SonometerFigureProps) {
     host.insertBefore(top, svg.nextSibling);
     const q = <T extends Element>(sel: string) => top.querySelector<T>(sel);
     const span = q<SVGGElement>('[data-part="span"]');
+    // The vibrator and the can, each after the last piece of what it takes the place of; shown or
+    // hidden below. The weight that shakes is with the moving parts.
+    const put = (after: string, html: string, kind: string) => {
+      const g = document.createElementNS(ns, "g");
+      g.setAttribute("data-swap", kind);
+      g.innerHTML = html;
+      svg.querySelector(after)?.after(g);
+      return g;
+    };
+    const swaps = [
+      put('[data-name="fork.yoke"]', VIBRATOR_SVG, "vibrator"),
+      put('[data-name="pad.rubber"]', GENERATOR_SVG, "vibrator"),
+      put(`[data-mass="t${L.tenthKg}"]`, CAN_SVG, "can"),
+    ];
+    const leads = document.createElementNS(ns, "path");
+    leads.setAttribute("class", "sn-gen-lead");
+    leads.setAttribute(
+      "d",
+      V.to
+        .map((end, i) => {
+          const [a, b] = [at3(V.from as unknown as Point3), at3(end as unknown as Point3)];
+          const x0 = a[0] + i * 5;
+          return `M${x0.toFixed(1)} ${a[1].toFixed(1)}C${(x0 + 8).toFixed(1)} ${(a[1] - 46 - i * 5).toFixed(1)} ${(b[0] - 34).toFixed(1)} ${(b[1] - 26 + i * 4).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
+        })
+        .join(""),
+    );
+    swaps[0]!.appendChild(leads);
+    const weight = swaps[0]!.querySelector<SVGGElement>('[data-name="vibrator.weight"]');
     const lead = q<SVGPathElement>('[data-part="lead"]');
     const riderG = q<SVGGElement>('[data-part="rider"]');
     const movers = [...top.querySelectorAll<SVGGElement>("[data-mover]")];
@@ -223,13 +265,15 @@ export function SonometerFigure(props: SonometerFigureProps) {
       const speed = tension === undefined ? undefined : waveSpeed(tension, p.mu);
       return speed ?? 1;
     };
+    const note = () => latest.current.vibrator?.hertz ?? latest.current.fork;
     const driven = (length: number, speed: number): DrivenSonometer => ({
       length,
       speed,
-      frequency: latest.current.fork,
+      frequency: note(),
       q: SONOMETER_SETUP.q,
-      modes: 4,
+      modes: latest.current.vibrator ? MODES.vibrator : MODES.fork,
     });
+    const at = () => latest.current.pluckAt ?? 0.5;
 
     const render = () => {
       const p = latest.current;
@@ -244,13 +288,16 @@ export function SonometerFigure(props: SonometerFigureProps) {
       const plucking =
         pluckT >= 0 &&
         pluckT < 40 * (SONOMETER_SETUP.q / (Math.PI * (harmonicFrequency(1, l, speed) ?? 1)));
-      const pk = { length: l, speed, q: SONOMETER_SETUP.q, modes: 12 };
-      const quarter = 1 / (4 * p.fork);
+      const pk = { length: l, speed, q: SONOMETER_SETUP.q, modes: PLUCKED };
+      const quarter = 1 / (4 * note());
+      const pull = at();
       const y = (xm: number, t: number) =>
         (drivenDisplacement(d, xm, t, SONOMETER_SETUP.drive) ?? 0) * S.shown +
         (plucking
-          ? (pluckedDisplacement(pk, xm, Math.max(0, t - S.plucked), SONOMETER_SETUP.pluck) ?? 0)
+          ? (pluckedDisplacement(pk, xm, Math.max(0, t - S.plucked), SONOMETER_SETUP.pluck, pull) ??
+            0)
           : 0);
+      const shares = plucking ? (pluckMixture(pull, PLUCKED) ?? []) : [];
       const pts: Point3[] = [];
       const up: Point3[] = [];
       const down: Point3[] = [];
@@ -268,13 +315,16 @@ export function SonometerFigure(props: SonometerFigureProps) {
           (drivenDisplacement(d, xm, S.clock + quarter, SONOMETER_SETUP.drive) ?? 0) * S.shown;
         let ampPluck = 0;
         if (plucking) {
-          for (let n = 1; n <= 12; n += 2) {
+          const most =
+            (2 * SONOMETER_SETUP.pluck * Math.sin(Math.PI * pull)) /
+            (Math.PI * Math.PI * pull * (1 - pull));
+          for (let n = 1; n <= PLUCKED; n++) {
             const fn = (n * speed) / (2 * l);
             ampPluck +=
-              Math.abs(
-                ((8 * SONOMETER_SETUP.pluck) / (n * n * Math.PI * Math.PI)) *
-                  Math.sin((n * Math.PI * xm) / l),
-              ) * Math.exp((-Math.PI * fn * pluckT) / SONOMETER_SETUP.q);
+              most *
+              (shares[n - 1] ?? 0) *
+              Math.abs(Math.sin((n * Math.PI * xm) / l)) *
+              Math.exp((-Math.PI * fn * pluckT) / SONOMETER_SETUP.q);
           }
         }
         const amp = (Math.hypot(yd0, yd1) + ampPluck) * toUnits;
@@ -328,6 +378,15 @@ export function SonometerFigure(props: SonometerFigureProps) {
       const shift = translateAlong(P, [bx - L.restX, 0, 0]);
       for (const el of movers) el.setAttribute("transform", shift);
       const wobble = p.still ? 0 : 0.55 * S.shown * Math.cos(2 * Math.PI * p.fork * S.clock);
+      // The weight goes up and down with the generator's note, drawn far bigger than it does.
+      weight?.setAttribute(
+        "transform",
+        translateAlong(P, [
+          0,
+          0,
+          p.still ? 0 : 1.6 * S.shown * Math.cos(2 * Math.PI * note() * S.clock),
+        ]),
+      );
       tines.forEach((el, i) =>
         el.setAttribute("transform", translateAlong(P, [(i ? 1 : -1) * wobble, 0, 0])),
       );
@@ -336,7 +395,7 @@ export function SonometerFigure(props: SonometerFigureProps) {
       if (p.layers.nodes) {
         const f1 = harmonicFrequency(1, l, speed) ?? 1;
         const n =
-          plucking && S.shown < 0.05 ? 1 : Math.max(1, Math.min(8, Math.round(p.fork / f1)));
+          plucking && S.shown < 0.05 ? 1 : Math.max(1, Math.min(12, Math.round(note() / f1)));
         const amp = Math.max(peak, 3);
         for (const xm of nodePositions(n, l) ?? []) {
           const [sx, sy] = at3([L.fixedX + xm * L.perM, 0, L.wc]);
@@ -353,6 +412,11 @@ export function SonometerFigure(props: SonometerFigureProps) {
         const [nx, ny] = at3([L.fixedX, 0, L.wc]);
         over += `<text class="sn-tag" x="${nx.toFixed(1)}" y="${(ny - 6).toFixed(1)}">N</text>`;
       }
+      if (p.plectrum) {
+        // A plectrum held over the wire where it will be plucked.
+        const [sx, sy] = at3([L.fixedX + pull * (bx - L.fixedX), 0, L.wc]);
+        over += `<path class="sn-plectrum" d="M${sx.toFixed(1)} ${(sy - 1.5).toFixed(1)}c-3.4 -4 -6 -8.4 -4.6 -11.4c1.2 -2.4 8 -2.4 9.2 0c1.4 3 -1.2 7.4 -4.6 11.4z"/>`;
+      }
       if (p.layers.labels) {
         const fixed = L.anchors as unknown as Record<string, Point3>;
         const { half, tenth } = massStack(p.load);
@@ -361,8 +425,8 @@ export function SonometerFigure(props: SonometerFigureProps) {
         const anchors: Record<string, Point3> = {
           ...fixed,
           // The fork's letter sits halfway up its tines, the hanger's on its top mass.
-          fork: [fork[0], fork[1], 128],
-          hanger: [L.dropX + 10, 0, stackTop - 2],
+          fork: p.vibrator ? [V.weight[0], V.weight[1], V.weight[2]] : [fork[0], fork[1], 128],
+          hanger: [L.dropX + 10, 0, (p.can ? L.stackFloor + 60 : stackTop) - 2],
           mover: [bx, 0, L.wc + 1],
           wire: [L.fixedX + (bx - L.fixedX) * 0.3, 0, L.wc],
           rider: [S.rider.x, S.rider.y, S.rider.mode === "seated" ? L.wc + 1 : S.rider.z],
@@ -392,6 +456,13 @@ export function SonometerFigure(props: SonometerFigureProps) {
         if (riderThrown(driven(S.l, setup()), s, S.shown)) throwRider(wireZ(r.x));
         return;
       }
+      // With the vibrator on all the time nobody strikes anything: the rider is put back once the
+      // wire has gone quiet.
+      if (r.mode === "landed" && latest.current.vibrator) {
+        const quiet = (riderExcitation(driven(S.l, setup()), 0.5, S.shown) ?? 1) < 0.35;
+        if (quiet) S.rider = seated(bridgeAt(S.l / 2));
+        return;
+      }
       if (r.mode !== "flying") return;
       r.vz -= 140 * dt;
       r.z += r.vz * dt;
@@ -419,7 +490,9 @@ export function SonometerFigure(props: SonometerFigureProps) {
       S.l += (p.length - S.l) * (1 - Math.exp(-dt / 0.28));
       if (Math.abs(p.length - S.l) < 1e-5) S.l = p.length;
       if (!p.paused) S.clock += dt * p.rate;
-      const want = forkAmplitude(S.clock - S.struck, SONOMETER_SETUP.tau) ?? 0;
+      const want = p.vibrator
+        ? Number(p.vibrator.on)
+        : (forkAmplitude(S.clock - S.struck, SONOMETER_SETUP.tau) ?? 0);
       S.shown += (want - S.shown) * (1 - Math.exp(-dt / 0.22));
       const { wireZ } = render();
       if (!p.paused) stepRider(dt, wireZ);
@@ -453,7 +526,8 @@ export function SonometerFigure(props: SonometerFigureProps) {
       // struck, and the rider already off if it would be thrown.
       const p = latest.current;
       S.l = p.length;
-      S.shown = S.struck > -1e8 ? 1 : 0;
+      S.shown = p.vibrator ? Number(p.vibrator.on) : S.struck > -1e8 ? 1 : 0;
+      if (p.vibrator && S.rider.mode !== "seated") S.rider = seated(bridgeAt(S.l / 2));
       if (S.shown && S.rider.mode === "seated") {
         const s = (S.rider.x - L.fixedX) / (S.l * L.perM);
         if (riderThrown(driven(S.l, setup()), clamp(s, 0, 1), 1)) {
@@ -479,6 +553,7 @@ export function SonometerFigure(props: SonometerFigureProps) {
       cancelAnimationFrame(S.frame);
       S.frame = 0;
       overlay.remove();
+      for (const g of swaps) g.remove();
       // Put the moving parts back where they were, so a remount starts from the same drawing. Last
       // first: a part's recorded neighbour may be another moving part, which is then already home.
       // A neighbour found anywhere else (the drawing changed) leaves the part at the end instead of
@@ -494,7 +569,37 @@ export function SonometerFigure(props: SonometerFigureProps) {
 
   // ---------- props that change the drawing ----------
   const { load, fork, mu, length, rate, paused, layers, still, letters } = props;
-  useEffect(() => kick.current(), [load, fork, mu, length, rate, paused, layers, still, letters]);
+  const { vibrator, pluckAt, plectrum, can } = props;
+  const [hertz, on] = [vibrator?.hertz, vibrator?.on];
+  useEffect(
+    () => kick.current(),
+    [
+      load,
+      fork,
+      mu,
+      length,
+      rate,
+      paused,
+      layers,
+      still,
+      letters,
+      hertz,
+      on,
+      pluckAt,
+      plectrum,
+      can,
+    ],
+  );
+
+  // The fork and its pad, or the vibrator and its generator; the masses, or a can over them.
+  useEffect(() => {
+    const host = stage.current;
+    if (!host) return;
+    host.toggleAttribute("data-vibrator", hertz !== undefined);
+    host.toggleAttribute("data-can", Boolean(can));
+    const text = host.querySelector('[data-part="hz-label"] text');
+    if (text && hertz !== undefined) text.textContent = on ? `${hertz.toFixed(1)} Hz` : "off";
+  }, [hertz, on, can]);
 
   // A strike reseats the rider in the middle and starts the fork from the pad.
   const strikes = useRef(props.strikes);
@@ -519,7 +624,7 @@ export function SonometerFigure(props: SonometerFigureProps) {
   useEffect(() => {
     const svg = stage.current?.querySelector("svg");
     if (!svg) return;
-    const { half, tenth } = massStack(load);
+    const { half, tenth } = can ? { half: L.halfKg, tenth: L.tenthKg } : massStack(load);
     for (const el of svg.querySelectorAll<SVGGElement>("[data-mass]")) {
       const id = el.dataset.mass ?? "";
       const count = Number(id.slice(1));
@@ -531,7 +636,7 @@ export function SonometerFigure(props: SonometerFigureProps) {
     const top = L.stackFloor + half * L.massH + tenth * L.tenthH;
     const cut = svg.querySelector('[data-part="stem-cut"]');
     cut?.setAttribute("height", (at3([L.dropX, 0, top])[1] + 2000).toFixed(2));
-  }, [load]);
+  }, [load, can]);
 
   // The fork's stamp.
   useEffect(() => {

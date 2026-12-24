@@ -958,8 +958,12 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
         </section>
       ) : (
         <LiveGraph
-          // A puzzle that gives a graph opens on it.
-          key={playing?.target === undefined ? `free${alone ?? ""}` : `aim-${playing.go}`}
+          // A puzzle that gives a graph opens on it; another kind of apparatus, on its own first one.
+          key={
+            playing?.target === undefined
+              ? `free${alone ?? ""}${(sim.run?.tracks[0] ?? sim.graphs[0]).id}`
+              : `aim-${playing.go}`
+          }
           only={alone}
           target={playing?.target}
           first={playing?.puzzle.kind === "match" ? playing.puzzle.track : undefined}
