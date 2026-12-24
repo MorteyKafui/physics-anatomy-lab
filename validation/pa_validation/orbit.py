@@ -73,7 +73,7 @@ EARTH_RADIUS = 6378.1
 def satellite(
     distance: float, speed: float, times: list[float], off: float | None = None
 ) -> dict[str, object]:
-    """A light satellite in km, km/s and hours: its places, and when it meets the ground, if it does.
+    """A light satellite in km, km/s and hours: its places, and when it meets the ground.
 
     Gravity stops at ``off`` hours, if given; the rest is stepped with no pull.
     """
@@ -105,7 +105,8 @@ def satellite(
             method="DOP853",
             rtol=1e-12,
             atol=1e-9,
-            first_step=1e-3 if start > 0 else None,
+            # Going straight, one long step would pass clean through the Earth and not see it.
+            max_step=120.0,
         )
         # It may land before the first of the times, and then there are no places at all.
         for t, c in zip(out.t, out.y.T if len(out.t) else (), strict=True):
