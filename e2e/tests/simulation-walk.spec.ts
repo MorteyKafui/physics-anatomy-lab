@@ -123,6 +123,15 @@ const SIMS = [
     key: "Breaks past",
   },
   {
+    id: "ripple-tank",
+    slider: /How often the motor shakes the water/,
+    start: "holds",
+    to: "10",
+    then: "breaks",
+    fresh: "The waves are not long beside the depth",
+    key: "Breaks past",
+  },
+  {
     id: "doppler-effect",
     slider: /How fast the siren comes toward you/,
     start: "holds",

@@ -414,6 +414,7 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
   const run = sim.run;
   const rates =
     run?.time?.rates ??
+    sim.rates ??
     (run ? RUN_RATES : RATES).map((r) => ({ rate: r.rate as number, label: t(r.key) }));
   // Another kind of apparatus may have none of the speed that was chosen.
   const rate = rates.some((r) => r.rate === chosenRate) ? chosenRate : sim.rate;
@@ -522,6 +523,7 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
     const blob = await snapshotPng({
       svg,
       layers: over,
+      pictures: [...plate.current!.querySelectorAll<HTMLCanvasElement>("canvas[data-picture-of]")],
       title: `${sim.name}, ${sim.subtitle}`,
       lines: sim.readings(state).map((r) => `${r.label}: ${r.value}`),
       background: styles.getPropertyValue("--pa-ink-1000").trim() || "black",

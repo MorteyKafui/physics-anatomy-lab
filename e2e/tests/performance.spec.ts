@@ -510,6 +510,55 @@ for (const [out, query] of [
     expect(fps).toBeGreaterThanOrEqual(30);
   });
 
+for (const [what, query] of [
+  // The shortest waves, which need the finest picture, with all that can be drawn over them.
+  ["two gaps", "?look=spread&n=2&a=1.5&f=20"],
+  ["a hollow wall", "?look=bounce&w=hollow&t=10&f=20"],
+] as const)
+  test(`the ripple tank with ${what} moves at 30 fps or more, and answers a press within 200 ms, on the benchmark phone`, async ({
+    page,
+  }, info) => {
+    test.setTimeout(60_000);
+    await openSim(page, "ripple-tank", query);
+    for (const name of ["Measure the waves", "Lines and angles"]) await tool(page, name).click();
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: BENCHMARK_CPU });
+    await page.waitForTimeout(3000);
+    const fps = await framesPerSecond(page);
+    // New waves are worked out after the control has answered, so that is what is timed here.
+    type Seen = { seen: { at: number; ms: number }[] };
+    await page.evaluate(() => {
+      const w = window as unknown as Seen;
+      w.seen = [];
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) w.seen.push({ at: e.startTime, ms: e.duration });
+      }).observe({ type: "event", durationThreshold: 16 } as PerformanceObserverInit);
+    });
+    const rounds: number[] = [];
+    for (let i = 0; i < 5; i++) {
+      const from = await page.evaluate(() => performance.now());
+      await page.locator('[data-control="depth"] button[aria-label="More by 0.5 mm"]').click();
+      await page.waitForTimeout(1500);
+      rounds.push(
+        await page.evaluate(
+          (since) =>
+            Math.max(
+              0,
+              ...(window as unknown as Seen).seen.filter((e) => e.at >= since).map((e) => e.ms),
+            ),
+          from,
+        ),
+      );
+    }
+    const inp = [...rounds].sort((a, b) => a - b)[2]!;
+    info.annotations.push(
+      { type: what, description: `${fps.toFixed(0)} fps` },
+      { type: "INP", description: `${inp} ms, the median of ${rounds.join(", ")} ms` },
+    );
+    expect(fps).toBeGreaterThanOrEqual(30);
+    expect(inp).toBeLessThanOrEqual(200);
+  });
+
 for (const { name, id } of SIMS) {
   test(`the ${name}'s LCP over slow 4G is within budget`, async ({ page, browserName }, info) => {
     // Simulations (ADR 0049) share the lab's budget: the apparatus paints in 2.5 s on slow 4G.

@@ -144,13 +144,13 @@ export function bessel(x: number): readonly [number, number, number, number] {
 // ---------- the tank ----------
 
 /** m, in the tank: x the way the bar's waves go, and y to their left. */
-export type Place = readonly [x: number, y: number];
+export type WaterPlace = readonly [x: number, y: number];
 
 export type WaveMaker =
   /** The bar, right across the tank at x. Its waves are 1 high there. */
   | { readonly kind: "bar"; readonly x: number }
   /** Dippers that move together, each with waves 1 high `DIPPER_AT` from it. */
-  | { readonly kind: "dippers"; readonly at: readonly Place[] };
+  | { readonly kind: "dippers"; readonly at: readonly WaterPlace[] };
 /** How far from a dipper its waves are taken to be 1 high, m. */
 export const DIPPER_AT = 0.01;
 
@@ -167,7 +167,7 @@ export type Obstacle =
    */
   | {
       readonly kind: "wall";
-      readonly middle: Place;
+      readonly middle: WaterPlace;
       readonly half: number;
       readonly faces: number;
       readonly bend: number;
@@ -179,7 +179,7 @@ export type Obstacle =
   | {
       readonly kind: "shallow";
       readonly depth: number;
-      readonly through: Place;
+      readonly through: WaterPlace;
       readonly angle: number;
     };
 
@@ -546,7 +546,10 @@ function throughGaps(
 
 type Wall = Extract<Obstacle, { kind: "wall" }>;
 /** Along a wall by p from −1 to 1: the place, and the way its face looks. */
-export function wallAt(w: Wall, p: number): { readonly at: Place; readonly faces: Place } {
+export function wallAt(
+  w: Wall,
+  p: number,
+): { readonly at: WaterPlace; readonly faces: WaterPlace } {
   const s = p * w.half;
   const turn = w.faces + s * w.bend;
   // Along the wall is a quarter turn from its face; an arc's chord is a sine.

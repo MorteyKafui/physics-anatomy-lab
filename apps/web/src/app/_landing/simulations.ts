@@ -12,6 +12,7 @@ const LIST = [
   { id: "resonance-tube", topic: "waves", live: true },
   { id: "helmholtz-resonator", topic: "waves", live: true },
   { id: "doppler-effect", topic: "waves", live: true },
+  { id: "ripple-tank", topic: "waves", live: true },
   { id: "laser-and-slits", topic: "light", live: true },
   { id: "lenses", topic: "light", live: true },
   { id: "glass-and-prism", topic: "light", live: true },

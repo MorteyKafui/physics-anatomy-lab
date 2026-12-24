@@ -13,6 +13,7 @@ export const names = {
   "sim.name.collisions": "Collisions on an air track",
   "sim.name.metre-rule": "Balancing a metre rule",
   "sim.name.doppler-effect": "Doppler effect",
+  "sim.name.ripple-tank": "Ripple tank",
   "sim.name.planets-and-orbits": "Planets and orbits",
   "sim.name.lenses": "Lenses",
   "sim.name.glass-and-prism": "Glass block and prism",
