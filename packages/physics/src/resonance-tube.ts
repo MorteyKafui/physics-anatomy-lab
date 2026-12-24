@@ -280,8 +280,9 @@ export function airWaves(
   frequency: number,
   depth: number,
   phase: number,
+  /** Its loudness, where it is known already: a drawing asks for many places at once. */
+  amplitude = loudness(tube, airColumn, frequency),
 ): { down: number; up: number } | undefined {
-  const amplitude = loudness(tube, airColumn, frequency);
   const shape = waveShape(tube, airColumn, frequency, depth);
   if (amplitude === undefined || !shape || !Number.isFinite(phase)) return undefined;
   const { displacement, pressure } = shape;

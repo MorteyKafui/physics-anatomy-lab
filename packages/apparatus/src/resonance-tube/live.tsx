@@ -13,7 +13,6 @@
  * reports what the visitor does to the drawing (drags the water up or down, strikes the fork).
  */
 import {
-  airAt,
   endCorrection,
   FORK_TAU,
   forkAmplitude,
@@ -117,6 +116,8 @@ export const reachOf = (open?: boolean): readonly [number, number] =>
 
 const P = L.P as unknown as Projection;
 const at3 = (p: Point3): Flat => iso(p, P);
+/** The most rows of air drawn in the tube. */
+const ROWS = 30;
 const FRAME_MS = 1000 / 30 - 2;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const levelOf = (l: number) => L.zMouth - l * 100 * L.U;
@@ -261,12 +262,27 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
     near.setAttribute("class", "rt-near");
     wave?.after(near);
     const [moving, marked] = [0, 1].map(() => wave?.appendChild(document.createElementNS(ns, "g")));
+    // The lines that change at every frame are made once, and only their shapes are set.
+    const line = (group: Element | null | undefined, name: string, attrs = "") => {
+      group?.insertAdjacentHTML("beforeend", `<path class="${name}" ${attrs}/>`);
+      return group?.lastElementChild ?? undefined;
+    };
+    const lines = {
+      blur: line(moving, "rt-blur"),
+      env: line(moving, "iso-line rt-env", 'data-tone="lit"'),
+      air: line(moving, "rt-air"),
+      rings: [0, 1, 2, 3].map(() => line(sound, "iso-line rt-ring", 'data-tone="hi"')),
+    };
+    const shapes = new Map<Element, string>();
+    const shape = (el: Element | undefined, d: string) => {
+      if (!el || shapes.get(el) === d) return;
+      shapes.set(el, d);
+      el.setAttribute("d", d);
+    };
     const S = live.current;
     const drawn = {
       water: "",
-      wave: "",
       marks: "",
-      sound: "",
       overlay: "",
       tip: Number.NaN,
       fork: -1,
@@ -301,9 +317,14 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
       clipHose?.setAttribute("y", at3([hx, hy, tip + L.resTipLift])[1].toFixed(2));
     };
 
+    let standsAt = "";
     const drawWater = (l: number) => {
       const z = levelOf(l);
       const isOpen = Boolean(latest.current.open);
+      // Nothing here moves with the air, only when the length changes.
+      const key = `${l} ${isOpen}`;
+      if (key === standsAt) return;
+      standsAt = key;
       svg.toggleAttribute("data-open", isOpen);
       if (isOpen) {
         const { glass, edges } = slidingGlass(l);
@@ -348,12 +369,12 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
       const zWater = levelOf(l);
       const sw = standingWave(tube, l, p.fork);
       const half = L.rIn - 1.1;
-      let html = "";
+      let [blurred, edge, dots] = ["", "", ""];
       if (sw && p.layers.wave && amp > 0.02) {
         // The envelope: the air's largest displacement, from the water (or the antinode e past an
         // open bottom) up to the antinode e above the mouth, mirrored about the axis.
         const foot = p.open ? l + e : l;
-        const steps = Math.max(24, Math.round((foot + e) * 400));
+        const steps = Math.max(24, Math.round((foot + e) * 100));
         const left: Flat[] = [];
         const right: Flat[] = [];
         for (let i = 0; i <= steps; i++) {
@@ -363,9 +384,8 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
           left.push(inPlane(-half * s * amp, z));
           right.push(inPlane(half * s * amp, z));
         }
-        html +=
-          `<path class="rt-blur" d="${pathOf([...left, ...right.slice().reverse()], true)}"/>` +
-          `<path class="iso-line rt-env" data-tone="lit" d="${pathOf(left)}${pathOf(right)}"/>`;
+        blurred = pathOf([...left, ...right.slice().reverse()], true);
+        edge = pathOf(left) + pathOf(right);
       }
       if (p.layers.air) {
         // Rows of air across the bore, each moved along the tube by the standing wave (drawn
@@ -376,21 +396,23 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
             ? 1
             : 0
           : (forkAmplitude(S.clock - S.struck, FORK_TAU) ?? 0);
-        const rows = Math.floor(Math.max(0, L.zMouth - zWater) / 5.2);
-        let dots = "";
+        // How loud the tube is does not depend on the row, so it is worked out once for them all.
+        const loud = (loudness(tube, l, p.fork) ?? 0) * Math.cos(phase);
+        // A long column's rows are further apart, so that it is no slower to draw than a short one.
+        const tall = Math.max(0, L.zMouth - zWater);
+        const apart = Math.max(5.2, tall / ROWS);
+        const rows = Math.floor(tall / apart);
         for (let r = 0; r < rows; r++) {
-          const z0 = zWater + 2.6 + r * 5.2;
+          const z0 = zWater + apart / 2 + r * apart;
           const depth = (L.zMouth - z0) / (100 * L.U);
-          const air = airAt(tube, l, p.fork, depth, phase);
-          const moved = blur || !air ? 0 : air.displacement * ringing * swing;
+          const shape = waveShape(tube, l, p.fork, depth);
+          const moved = blur || !shape ? 0 : shape.displacement * loud * ringing * swing;
           const z = clamp(z0 + moved, zWater + 0.6, L.zMouth - 0.4);
           for (const w of [-3.9, -1.95, 0, 1.95, 3.9]) {
             const [x, y] = inPlane(w, z);
             dots += `M${f1(x)} ${f1(y)}h0`;
           }
         }
-        // One path of round dots, not a circle each: a frame then changes one part, not hundreds.
-        html += `<path class="rt-air" d="${dots}"/>`;
       }
       // What stays put while the air moves, kept apart so a frame does not draw it again.
       let marks = "";
@@ -437,7 +459,10 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
             `<text class="rt-tag" data-side="left" x="${f1(c[0] - 4)}" y="${f1((c[1] + d[1]) / 2 + 3)}">e</text>`;
         }
       }
-      if (html !== drawn.wave && moving) moving.innerHTML = drawn.wave = html;
+      shape(lines.blur, blurred);
+      shape(lines.env, edge);
+      // One path of round dots, not a circle each: a frame then changes one part, not hundreds.
+      shape(lines.air, dots);
       if (marks !== drawn.marks && marked) marked.innerHTML = drawn.marks = marks;
       // The prongs: they swing at the fork's frequency, seen only when time is slowed.
       const swing =
@@ -450,7 +475,7 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
           translateAlong(P, [0, 0, Number(node.dataset.prong) * swing]),
         );
       // Sound leaving the mouth: rings that spread and fade, as bright as the column is loud.
-      let rings = "";
+      const rings = ["", "", "", ""];
       if (!p.still && amp >= 0.01) {
         const [cx, cy] = at3([TX, TY, L.zMouth + e * 100 * L.U]);
         const span = 60;
@@ -463,10 +488,11 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
             const a = Math.PI * 1.12 + (Math.PI * 0.76 * j) / 24;
             pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a) * 0.86]);
           }
-          rings += `<path class="iso-line rt-ring" data-tone="hi" style="opacity:${fade.toFixed(2)}" d="${pathOf(pts)}"/>`;
+          rings[i] = pathOf(pts);
+          lines.rings[i]?.setAttribute("style", `opacity:${fade.toFixed(2)}`);
         }
       }
-      if (rings !== drawn.sound && sound) sound.innerHTML = drawn.sound = rings;
+      rings.forEach((d, i) => shape(lines.rings[i], d));
       // Letters on the parts.
       let over = "";
       if (p.layers.labels) {
@@ -550,6 +576,7 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
       moving?.remove();
       marked?.remove();
       near.remove();
+      for (const ring of lines.rings) ring?.remove();
     };
   }, []);
 

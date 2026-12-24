@@ -16,6 +16,7 @@ import {
   endCorrection,
   FORK_TAU,
   forkAmplitude,
+  loudness,
   wavelength,
   type ResonanceTube,
 } from "@pa/physics";
@@ -94,6 +95,8 @@ export interface TubeInsideProps {
 const DEPTH = RESONANCE_TUBE_SETUP.length;
 /** How many places down the column the profile is worked out at. */
 const PLACES = 120;
+/** How many of them one strip of colour covers: a slow phone draws them all thirty times a second. */
+const STRIP = 4;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const cm = (m: number) => (m * 100).toFixed(1);
 
@@ -200,7 +203,8 @@ export function TubeInside(props: TubeInsideProps) {
       last = frame;
       const { props: p, at: g } = latest.current;
       if (!g.w || !g.h) return;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      // A small view has few pixels to a line already: past this, a slow phone pays and nobody sees.
+      const dpr = Math.min(g.slim ? 1.5 : 2, window.devicePixelRatio || 1);
       const [w, h] = [Math.round(g.w * dpr), Math.round(g.h * dpr)];
       if (cv.width !== w || cv.height !== h) {
         cv.width = w;
@@ -235,11 +239,11 @@ export function TubeInside(props: TubeInsideProps) {
       const glow = (colour: string, share: (pressure: number) => number) => {
         c.fillStyle = colour;
         // Each place's strip meets the next on a whole pixel, so no line shows between them.
-        for (let i = 0; i < PLACES; i++) {
-          const a = share(profile[i]?.pressure ?? 0);
+        for (let i = 0; i < PLACES; i += STRIP) {
+          const a = share(profile[i + STRIP / 2]?.pressure ?? 0);
           if (a < 0.004) continue;
           const from = Math.max(top, Math.round(y(-e + ((foot + e) * i) / PLACES)));
-          const to = Math.min(bottom, Math.round(y(-e + ((foot + e) * (i + 1)) / PLACES)));
+          const to = Math.min(bottom, Math.round(y(-e + ((foot + e) * (i + STRIP)) / PLACES)));
           if (to <= from) continue;
           c.globalAlpha = Math.min(0.55, a);
           c.fillRect(x, from, wide, to - from);
@@ -256,15 +260,17 @@ export function TubeInside(props: TubeInsideProps) {
       // The air: each dot moved along the tube by the wave, drawn far bigger than it really is.
       c.fillStyle = ink.air;
       const far = blur ? 0 : swing * (g.slim ? 9 : 15);
+      c.beginPath();
       // As many as the column has room for, so a short column is not a solid block of them.
       for (const [across, down] of AIR.slice(
         0,
-        Math.round((200 + 1200 * l) * (g.slim ? 0.5 : 1)),
+        g.slim ? Math.min(360, Math.round(100 + 600 * l)) : Math.round(200 + 1200 * l),
       )) {
         const m = profile[Math.round(down * PLACES)]?.displacement ?? 0;
         const q = y(down * (foot + e) - e) - m * far;
-        if (q < y(foot) - 1) c.fillRect(x + 4 + across * (wide - 8), q, 1.8, 1.8);
+        if (q < y(foot) - 1) c.rect(x + 4 + across * (wide - 8), q, 1.8, 1.8);
       }
+      c.fill();
       // The water that closes the tube.
       if (!p.open) {
         const deep = c.createLinearGradient(0, y(l), 0, bottom);
@@ -294,19 +300,35 @@ export function TubeInside(props: TubeInsideProps) {
       if (p.waves || p.apart) {
         const mid = x + wide / 2;
         const across = wide * 0.44 * ring;
+        const loud = loudness(tube, l, p.fork);
         const line = (colour: string, thick: number, of: (depth: number) => number) => {
           c.strokeStyle = colour;
           c.lineWidth = thick;
           c.lineJoin = "round";
           c.beginPath();
-          for (let i = 0; i <= PLACES; i++) {
+          for (let i = 0; i <= PLACES; i += 2) {
             const depth = -e + ((foot + e) * i) / PLACES;
             c.lineTo(mid + of(clamp(depth, -e, foot)) * across, y(depth));
           }
           c.stroke();
         };
+        // The two waves at each place, worked out once for the three lines.
+        const pairs = p.apart
+          ? []
+          : Array.from(
+              { length: PLACES + 1 },
+              (_, i) =>
+                airWaves(
+                  tube,
+                  l,
+                  p.fork,
+                  clamp(-e + ((foot + e) * i) / PLACES, -e, foot),
+                  phase,
+                  loud,
+                ) ?? { down: 0, up: 0 },
+            );
         const both = (depth: number) =>
-          airWaves(tube, l, p.fork, depth, phase) ?? { down: 0, up: 0 };
+          pairs[Math.round(((depth + e) / (foot + e)) * PLACES)] ?? { down: 0, up: 0 };
         const added = (depth: number) => both(depth).down + both(depth).up;
         if (p.apart) {
           // Each time down, a little smaller and later than the last by what the round trip took. At
