@@ -6,7 +6,7 @@
  * count over a time the visitor chooses.
  * Every speed comes from @pa/physics.
  */
-import { averageSpeed, speedShare } from "@pa/physics";
+import { averageSpeed, GASES, speedShare } from "@pa/physics";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { tintOf } from "./live";
@@ -18,7 +18,8 @@ export const SLOWED = 10_000;
 export const EACH = 1e19;
 
 export interface SyringeInsideWords {
-  readonly title: string;
+  /** On the curve of air at the same temperature, drawn beside another gas's: "air". */
+  readonly asAir: string;
   readonly dots: string;
   readonly speeds: string;
   readonly average: (v: string) => string;
@@ -37,6 +38,10 @@ export interface SyringeInsideProps {
   readonly volume: number;
   readonly most: number;
   readonly kelvin: number;
+  /** A mole of it, kg: the lighter the gas, the faster its molecules. */
+  readonly molarMass: number;
+  /** "Inside the syringe: helium". */
+  readonly title: string;
   readonly molecules: number;
   readonly hits: boolean;
   readonly paused: boolean;
@@ -51,13 +56,22 @@ interface Count {
   readonly seconds: number;
 }
 
-/** The barrel at its fullest, m long; and the fastest speed on the graph, m/s. */
-const [LONG, FASTEST] = [0.107, 1400];
-/** The tallest the speed graph gets: the coldest gas's peak. */
-const TALLEST = speedShare(273.15, averageSpeed(273.15) * 0.886);
+/** The barrel at its fullest, m long. */
+const LONG = 0.107;
+const AIR = GASES.air.molarMass;
+/** The tallest a gas's graph of speeds gets: at its coldest, at its likeliest speed. */
+const peak = (molarMass: number) =>
+  speedShare(273.15, averageSpeed(273.15, molarMass) * 0.886, molarMass);
+/** The fastest speed on the graph, m/s, and its marks: a light gas needs a longer axis. */
+const axisOf = (molarMass: number) =>
+  molarMass < 0.01
+    ? { fastest: 3500, marks: [0, 1000, 2000] }
+    : { fastest: 1400, marks: [0, 500, 1000] };
 
 export function SyringeInside(props: SyringeInsideProps) {
-  const { volume, most, kelvin, words } = props;
+  const { volume, most, kelvin, molarMass, words } = props;
+  const { fastest, marks } = axisOf(molarMass);
+  const tallest = Math.max(peak(molarMass), peak(AIR));
   const box = useRef<HTMLDivElement>(null);
   const [{ w, h }, setSize] = useState({ w: 0, h: 0 });
   useEffect(() => {
@@ -91,15 +105,15 @@ export function SyringeInside(props: SyringeInsideProps) {
   useEffect(() => {
     tally.current = null;
     setGoing(null);
-  }, [volume, kelvin, count, props.hits]);
+  }, [volume, kelvin, molarMass, count, props.hits]);
 
   // The dots, moving: each frame writes them straight into the drawing.
   const all = useMemo(() => crowd(400), []);
   const hits = useRef<Hit[]>([]);
   const dots = useRef<SVGPathElement>(null);
   const flash = useRef<SVGPathElement>(null);
-  const now = useRef({ count, long, tall, px, kelvin, hits: props.hits, pad, top });
-  now.current = { count, long, tall, px, kelvin, hits: props.hits, pad, top };
+  const now = useRef({ count, long, tall, px, kelvin, molarMass, hits: props.hits, pad, top });
+  now.current = { count, long, tall, px, kelvin, molarMass, hits: props.hits, pad, top };
   useEffect(() => {
     if (!w) return;
     const paint = () => {
@@ -125,7 +139,8 @@ export function SyringeInside(props: SyringeInsideProps) {
       last = time;
       const s = now.current;
       // One part of the velocity's spread, √(R T ⁄ M), from the average speed √(8 R T ⁄ π M).
-      const drawn = (averageSpeed(s.kelvin) * Math.sqrt(Math.PI / 8) * s.px * dt) / SLOWED;
+      const drawn =
+        (averageSpeed(s.kelvin, s.molarMass) * Math.sqrt(Math.PI / 8) * s.px * dt) / SLOWED;
       for (const hit of hits.current) hit.age += dt;
       hits.current = hits.current.filter((x) => x.age < 0.25);
       const had = hits.current.length;
@@ -146,7 +161,19 @@ export function SyringeInside(props: SyringeInsideProps) {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [all, w, h, props.paused, props.still, volume, kelvin, count, props.hits, sayCount]);
+  }, [
+    all,
+    w,
+    h,
+    props.paused,
+    props.still,
+    volume,
+    kelvin,
+    molarMass,
+    count,
+    props.hits,
+    sayCount,
+  ]);
 
   const f1 = (v: number) => v.toFixed(1);
   const face = pad + long;
@@ -157,13 +184,17 @@ export function SyringeInside(props: SyringeInsideProps) {
     bottom: base - 26,
   };
   const [older, newest] = counts.length > 1 ? counts : [undefined, counts[0]];
-  const sx = (v: number) => pad + (v / FASTEST) * (w - 2 * pad);
+  const sx = (v: number) => pad + (v / fastest) * (w - 2 * pad);
   const sy = (share: number) =>
-    chart.bottom - (share / TALLEST) * (chart.bottom - chart.top) * 0.94;
-  const curve = Array.from({ length: 71 }, (_, i) => (i / 70) * FASTEST)
-    .map((v, i) => `${i ? "L" : "M"}${f1(sx(v))} ${f1(sy(speedShare(kelvin, v)))}`)
-    .join("");
-  const mean = averageSpeed(kelvin);
+    chart.bottom - (share / tallest) * (chart.bottom - chart.top) * 0.94;
+  const curveOf = (mass: number) =>
+    Array.from({ length: 101 }, (_, i) => (i / 100) * fastest)
+      .map((v, i) => `${i ? "L" : "M"}${f1(sx(v))} ${f1(sy(speedShare(kelvin, v, mass)))}`)
+      .join("");
+  const curve = curveOf(molarMass);
+  const mean = averageSpeed(kelvin, molarMass);
+  // Air's likeliest speed, where its name goes on its curve.
+  const airPeak = averageSpeed(kelvin, AIR) * 0.886;
   const room = chart.bottom - chart.top > 34;
   return (
     <div
@@ -175,7 +206,7 @@ export function SyringeInside(props: SyringeInsideProps) {
       {w > 0 && (
         <svg viewBox={`0 0 ${w} ${h}`} aria-hidden>
           <text className="gs-in-title" x={pad} y={26}>
-            {words.title}
+            {props.title}
           </text>
           {!slim && (
             <text x={pad} y={45}>
@@ -195,17 +226,30 @@ export function SyringeInside(props: SyringeInsideProps) {
               </text>
               <path
                 className="gs-speeds"
-                d={`${curve}L${f1(sx(FASTEST))} ${f1(chart.bottom)}H${pad}Z`}
+                d={`${curve}L${f1(sx(fastest))} ${f1(chart.bottom)}H${pad}Z`}
               />
+              {molarMass !== AIR && (
+                <g data-as-air="">
+                  <path className="gs-as-air" d={curveOf(AIR)} />
+                  <text x={sx(airPeak * 1.6) + 5} y={sy(speedShare(kelvin, airPeak * 1.45, AIR))}>
+                    {words.asAir}
+                  </text>
+                </g>
+              )}
               <path className="gs-in-axis" d={`M${pad} ${f1(chart.bottom)}H${f1(w - pad)}`} />
               <path
                 className="gs-mean"
                 d={`M${f1(sx(mean))} ${f1(chart.bottom)}V${f1(chart.top + 4)}`}
               />
-              <text x={sx(mean) + 6} y={chart.top + 12}>
+              <text
+                // On a phone it goes past the curves, not over them.
+                x={slim ? w - pad : sx(mean) + 6}
+                y={chart.top + (slim ? 4 : 12)}
+                textAnchor={slim ? "end" : "start"}
+              >
                 {words.average(mean.toFixed(0))}
               </text>
-              {[0, 500, 1000].map((v) => (
+              {marks.map((v) => (
                 <text key={v} x={sx(v)} y={chart.bottom + 16} textAnchor={v ? "middle" : "start"}>
                   {v}
                 </text>

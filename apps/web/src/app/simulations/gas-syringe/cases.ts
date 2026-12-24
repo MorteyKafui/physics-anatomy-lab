@@ -2,7 +2,7 @@
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/simulations";
 import "@pa/i18n/simulations/gas-syringe";
-import { GAS_CONSTANT } from "@pa/physics";
+import { GAS_CONSTANT, GASES } from "@pa/physics";
 
 import type { Cases, Formula, Happens } from "../_screen/types";
 import { kelvin, LAWS, pressureOf, readingsOf, startOf, under, type GasState } from "./model";
@@ -53,6 +53,11 @@ export function happensOf(s: GasState): Happens {
     formula: "p = nRT ÷ V",
     worked: `p = ${n} × ${r} × ${now.k} ÷ ${now.v} = ${((n * r * now.k) / now.v).toFixed(1)} kPa`,
   };
+  const speed: Formula = {
+    says: says("speed"),
+    formula: "v = √(8RT ÷ πM)",
+    worked: `v = √(8 × ${r} × ${now.k} ÷ (π × ${GASES[s.gas].molarMass.toFixed(5)})) = ${readingsOf({ ...s, celsius: now.k - 273.15 }).speed.toFixed(0)} m/s`,
+  };
   const law = laws[s.law];
   const row = (id: string, before: number, after: number, places: number, unit: string) => {
     const shown = (v: number) => v.toFixed(places);
@@ -71,12 +76,13 @@ export function happensOf(s: GasState): Happens {
   };
   return {
     title: t(`gs.case.${s.law}.title` as MessageKey),
-    formulas: law ? [law, ideal] : [ideal],
+    formulas: law ? [law, ideal, speed] : [ideal, speed],
     rows: [
       row("volume", was.v, now.v, 1, "ml"),
       row("kelvin", was.k, now.k, 0, "K"),
       row("pressure", was.p, now.p, 1, "kPa"),
       row("amount", n, n, 3, "mmol"),
+      row("speed", readingsOf(startOf(s)).speed, readingsOf(s).speed, 0, "m/s"),
     ],
     why: t(`gs.case.${s.law}.why` as MessageKey),
   };

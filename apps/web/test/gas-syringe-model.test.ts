@@ -1,11 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { crowd, step, SYRINGE, type Hit } from "@pa/apparatus/gas-syringe";
 
+import { isRight } from "../src/app/simulations/_screen/puzzle";
 import { judge, survey } from "../src/app/simulations/_screen/walk";
 import { happensOf } from "../src/app/simulations/gas-syringe/cases";
 import {
   AIR,
   CELSIUS,
+  CHOICES,
   filled,
   heated,
   INITIAL,
@@ -13,6 +15,7 @@ import {
   moved,
   pressureOf,
   readingsOf,
+  speedCurve,
   slideRange,
   tapped,
   under,
@@ -137,10 +140,21 @@ describe("the gas laws by name", () => {
             const s = law === "boyle" ? moved(from, 41) : heated(from, celsius);
             for (const { worked } of happensOf(s).formulas) {
               const [, sum, said] = /^\S+ = (.+) = ([\d.]+) /.exec(worked)!;
-              const code = sum!.replaceAll("×", "*").replaceAll("÷", "/");
+              const code = sum!
+                .replaceAll("×", "*")
+                .replaceAll("÷", "/")
+                .replace("√", "Math.sqrt")
+                .replace("π", "Math.PI");
               const value = new Function(`return ${code}`)() as number;
-              expect(Math.abs(value - Number(said)), worked).toBeLessThanOrEqual(0.05 + 1e-9);
-              const real = worked.startsWith("V") ? s.volume : pressureOf(s);
+              const speed = worked.startsWith("v");
+              expect(Math.abs(value - Number(said)), worked).toBeLessThanOrEqual(
+                (speed ? 0.55 : 0.05) + 1e-9,
+              );
+              const real = speed
+                ? readingsOf(s).speed
+                : worked.startsWith("V")
+                  ? s.volume
+                  : pressureOf(s);
               // Worked with whole kelvins and tenths, so not to the last figure.
               expect(Math.abs(Number(said) / real - 1), worked).toBeLessThan(0.006);
               sums++;
@@ -208,5 +222,57 @@ describe("the molecules", () => {
     const usual = blows(1, 1);
     expect(blows(0.5, 1) / usual).toBeCloseTo(2, 1);
     expect(blows(1, 1.5) / usual).toBeCloseTo(1.5, 1);
+  });
+});
+
+describe("another gas in the syringe", () => {
+  test("the gauge does not move, and the lighter the gas the faster it goes", () => {
+    const speeds = CHOICES.map((gas) => {
+      const s = { ...INITIAL, gas };
+      expect(pressureOf(s)).toBe(pressureOf(INITIAL));
+      expect(readingsOf(s).molecules).toBe(readingsOf(INITIAL).molecules);
+      expect(found("swap", s)).toBe(gas !== "air");
+      return readingsOf(s).speed;
+    });
+    expect(speeds[0]!).toBeGreaterThan(speeds[1]!);
+    expect(speeds[1]!).toBeGreaterThan(speeds[2]!);
+    expect(found("swap", { ...INITIAL, gas: "helium", celsius: 21 })).toBe(false);
+  });
+
+  test("a link says which gas, and the graph's line starts at absolute zero and goes through it", () => {
+    for (const gas of CHOICES) {
+      const s: GasState = { ...INITIAL, gas };
+      const link = new URLSearchParams(GAS_SYRINGE.encode(s)).toString();
+      expect(GAS_SYRINGE.same(GAS_SYRINGE.decode(link, INITIAL), s)).toBe(true);
+      const line = speedCurve(s);
+      expect(line[0]).toEqual([-273.15, 0]);
+      const i = line.findIndex(([c]) => c >= s.celsius);
+      expect(line[i - 1]![1]).toBeLessThan(readingsOf(s).speed);
+      expect(line[i]![1]).toBeGreaterThanOrEqual(readingsOf(s).speed);
+    }
+  });
+
+  test("helium loses the heat of a squeeze soonest, so Boyle's law breaks later for it", () => {
+    const [helium, air, co2] = CHOICES.map((gas) => judge(GAS_WALK, { ...INITIAL, gas }, 5).gap);
+    expect(helium!).toBeLessThan(air! / 3);
+    expect(co2!).toBeGreaterThan(5);
+  });
+
+  test("a gas with no label is named by its average speed, to a metre a second", () => {
+    const which = GAS_PUZZLES.find((p) => p.id === "which");
+    if (which?.kind !== "hidden") throw new Error("the gas is hidden");
+    const T = Number(/8\.314 × (\d+) ÷/.exec(which.hints.at(-1)!)![1]);
+    for (const secret of which.secrets) {
+      const s = which.start(secret);
+      for (const off of [-0.5, 0, 0.5]) {
+        const v = Math.round(readingsOf(s).speed + off);
+        const grams = ((8 * 8.314 * T) / (3.142 * v * v)) * 1000;
+        expect(isRight(Math.round(grams), secret, which.within), `${grams} ${secret}`).toBe(true);
+      }
+      // No two are so near that one could be taken for the other.
+      for (const other of which.secrets)
+        if (other !== secret) expect(Math.abs(other - secret)).toBeGreaterThan(2 * which.within);
+      expect(which.why(s)).toContain(`${secret} g`);
+    }
   });
 });

@@ -78,11 +78,12 @@ export {
   gasAmount,
   gasPressure,
   gasVolume,
+  GASES,
   speedShare,
   squeeze,
   vanDerWaalsPressure,
 } from "./gas";
-export type { Squeeze } from "./gas";
+export type { Gas, GasName, Squeeze } from "./gas";
 export {
   apparentDepth,
   blockShift,

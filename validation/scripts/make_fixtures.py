@@ -485,6 +485,40 @@ def build_gas() -> dict[str, object]:
             for wall, v0 in ((293.15, 50e-6), (353.15, 60e-6))
             for seconds in (0.05, 0.5, 2.0, 10.0, 30.0, 120.0)
         ],
+        # A light gas that conducts heat well, and a heavy one that does not.
+        "others": [
+            {
+                "gas": name,
+                "average": round(gas.average_speed(293.15, molar_mass), 6),
+                "squeezes": [
+                    {
+                        "moles": moles,
+                        "wall": 293.15,
+                        "from": 50e-6,
+                        "to": 25e-6,
+                        "seconds": seconds,
+                        "temperature": round(
+                            gas.squeeze(
+                                moles,
+                                293.15,
+                                radius,
+                                50e-6,
+                                25e-6,
+                                seconds,
+                                gamma=gamma,
+                                conductivity=conductivity,
+                            )["temperature"],
+                            2,
+                        ),
+                    }
+                    for seconds in (0.05, 0.5, 2.0, 10.0)
+                ],
+            }
+            for name, molar_mass, gamma, conductivity in (
+                ("helium", 0.0040026, 5 / 3, 0.1557),
+                ("co2", 0.04401, 1.29, 0.0168),
+            )
+        ],
     }
 
 

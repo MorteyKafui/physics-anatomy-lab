@@ -6,6 +6,7 @@ import {
   gasAmount,
   gasPressure,
   gasVolume,
+  GASES,
   speedShare,
   squeeze,
   vanDerWaalsPressure,
@@ -75,5 +76,37 @@ describe("a gas squeezed", () => {
       expect(
         rel(squeeze({ ...push, seconds }).pressure, squeeze({ ...push, seconds }, 4000).pressure),
       ).toBeLessThan(1e-4);
+  });
+});
+
+describe("a light gas and a heavy one", () => {
+  test("agree with the shells and with the speeds added up, as air does", () => {
+    expect(fixture.others.map((o) => o.gas)).toEqual(["helium", "co2"]);
+    for (const o of fixture.others) {
+      const gas = GASES[o.gas as "helium" | "co2"];
+      expect(rel(averageSpeed(293.15, gas.molarMass), o.average)).toBeLessThan(1e-7);
+      for (const s of o.squeezes)
+        expect(
+          rel(squeeze({ ...s, radius: fixture.radius, gas }).temperature, s.temperature),
+          `${o.gas} ${s.seconds} s`,
+          // Hot, thin helium spreads heat faster than one conductivity says: 2% out in a twentieth of
+          // a second, and within 1% from half a second, the quickest the simulation goes.
+        ).toBeLessThan(s.seconds < 0.5 ? 0.025 : 0.01);
+    }
+  });
+
+  test("have the same energy in each molecule, so the lighter goes faster by the root of the mass", () => {
+    const [light, heavy] = [GASES.helium.molarMass, GASES.co2.molarMass];
+    const ratio = averageSpeed(300, light) / averageSpeed(300, heavy);
+    expect(ratio).toBeCloseTo(Math.sqrt(heavy / light), 12);
+  });
+
+  test("are both near an ideal gas at the room's pressure, carbon dioxide least", () => {
+    const off = (gas: keyof typeof GASES) =>
+      Math.abs(vanDerWaalsPressure(n, 293.15, 50e-6, GASES[gas]) / 101325 - 1);
+    for (const gas of Object.keys(GASES) as (keyof typeof GASES)[]) {
+      expect(off(gas)).toBeLessThan(0.006);
+      expect(off(gas)).toBeLessThanOrEqual(off("co2"));
+    }
   });
 });
