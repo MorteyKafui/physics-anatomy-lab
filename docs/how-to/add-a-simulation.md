@@ -29,7 +29,10 @@ one to copy from. Below, `<id>` is its address, such as `laser-and-slits`.
 5. `packages/physics/src/index.ts`: its model.
 6. `e2e/tests/simulation-walk.spec.ts`: where its formula breaks, as a visitor sees it.
 
-Something that is let go and moves by itself also gives a `run` (ADR 0068): copy mass on a spring.
+Something that is let go and moves by itself also gives a `run` (ADR 0068): copy mass on a spring. Draw it
+from the clock's moment alone, never from the moment before, because a visitor can go back along the graph.
+Give `bars` to a graph whose lines are shares of one thing, such as energy, and `stopwatch` where a
+laboratory would time it by hand.
 
 Every new simulation also gives `happens`: its formulas, said in words and worked out with the visitor's
 numbers, and what each quantity does. Where it has set-ups with a name, such as a slide at 2F, it gives

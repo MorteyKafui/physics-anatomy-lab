@@ -49,7 +49,15 @@ function Plot<S>({
   const clip = useId().replace(/:/g, "");
 
   const [yMin, yMax] = track.range(state);
-  const frame = { left: w < 500 ? 44 : 58, right: w - 20, top: 12, bottom: h - 40 };
+  const ys = niceTicks(yMax, 4, yMin);
+  // Room for the longest number on the axis: "−2000".
+  const longest = Math.max(...ys.map((v) => `${v}`.length));
+  const frame = {
+    left: Math.max(w < 500 ? 44 : 58, 14 + 8 * longest),
+    right: w - 20,
+    top: 12,
+    bottom: h - 40,
+  };
   const wide = Math.max(1, frame.right - frame.left);
   const sx = (t: number) => frame.left + ((t - page * span) / span) * wide;
   const sy = (y: number) =>
@@ -107,7 +115,6 @@ function Plot<S>({
   );
 
   const xs = niceTicks((page + 1) * span, w < 500 ? 5 : 10, page * span);
-  const ys = niceTicks(yMax, 4, yMin);
   return (
     <>
       <svg
@@ -162,7 +169,7 @@ function Plot<S>({
         <text className="name" x={frame.right} y={h - 7} textAnchor="end">
           {timeLabel}
         </text>
-        <text className="name" x={frame.left + 8} y={frame.top + 10}>
+        <text className="name" data-y="" x={frame.left + 8} y={frame.top + 10}>
           {track.yLabel}
         </text>
         {track.lines.length > 1 &&

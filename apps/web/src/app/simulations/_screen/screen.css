@@ -494,8 +494,11 @@
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-weight: 500;
 }
-/* Little room: one strip over the names of the lines, which it names again. */
+/* Little room: one strip in place of the names of the lines, which it names again. */
 @container (max-width: 500px) {
+  .sim-graph-plot:has(.sim-read:not([hidden])) :is(.key, .name[data-y]) {
+    visibility: hidden;
+  }
   .sim-read {
     inset: 6px 0 auto !important;
     display: flex;
@@ -503,6 +506,7 @@
     gap: 8px;
     padding: 1px 8px 3px;
     border: 0;
+    background: none;
     font-size: 12px;
   }
 }
