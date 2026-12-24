@@ -16,6 +16,9 @@ const [UP, ALONG] = [0.11, 0.08];
 export function sameGraph(a: TrolleyState, b: TrolleyState): boolean {
   const [x, y] = [runOf(a), runOf(b)];
   if (x.how !== y.how || Math.abs(x.ends - y.ends) > ALONG) return false;
+  // The two lines must also stop at the same height.
+  const stop = (s: TrolleyState, ends: number) => momentOf(s, ends * 0.999).v;
+  if (Math.abs(stop(a, x.ends) - stop(b, y.ends)) > UP) return false;
   const last = Math.min(x.ends, y.ends) * 0.999;
   return Array.from({ length: 41 }, (_, i) => (last * i) / 40).every(
     (time) => Math.abs(momentOf(a, time).v - momentOf(b, time).v) <= UP,

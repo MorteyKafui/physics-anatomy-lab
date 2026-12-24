@@ -97,6 +97,8 @@ export const words = {
   "tr.in.weight": "Weight",
   "tr.in.along": "Part along the ramp",
   "tr.in.into": "Part into the ramp",
+  "tr.in.alongShort": "Along it",
+  "tr.in.intoShort": "Into it",
   "tr.in.normal": "Push of the ramp",
   "tr.in.friction": "Friction",
   "tr.in.resultant": "All together",

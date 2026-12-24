@@ -75,6 +75,8 @@ const FORCE_WORDS = {
   weight: t("tr.in.weight"),
   along: t("tr.in.along"),
   into: t("tr.in.into"),
+  alongShort: t("tr.in.alongShort"),
+  intoShort: t("tr.in.intoShort"),
   normal: t("tr.in.normal"),
   friction: t("tr.in.friction"),
   resultant: t("tr.in.resultant"),

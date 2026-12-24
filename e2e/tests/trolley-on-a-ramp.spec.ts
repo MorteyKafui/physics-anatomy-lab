@@ -111,6 +111,30 @@ test("the forces open beside the bench, and friction turns round as the trolley 
   await expect(page.locator(".sim-inside")).toHaveCount(0);
 });
 
+test("every force's name stays inside its view, up, down and still", async ({ page }) => {
+  for (const q of [
+    "?deg=20&under=wood&load=1000",
+    "?deg=8&from=150&push=1.0",
+    "?deg=20&from=170&push=2.0&under=rubber",
+    "?deg=7&under=felt",
+    "?deg=1",
+  ]) {
+    await openSim(page, ID, q);
+    await tool(page, "Forces").click();
+    await expect(page.locator(".tr-force-name").first()).toBeVisible();
+    const out = await page.locator(".tr-in").evaluate((box) => {
+      const b = box.getBoundingClientRect();
+      return [...box.querySelectorAll("text")]
+        .filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.left < b.left || r.right > b.right || r.top < b.top;
+        })
+        .map((el) => el.textContent);
+    });
+    expect(out, q).toEqual([]);
+  }
+});
+
 test("a velocity graph is matched by setting the bench and letting it go", async ({ page }) => {
   // The first of the graphs given, 14°; motion reduced draws a whole run at once.
   await page.addInitScript(() => (Math.random = () => 0));

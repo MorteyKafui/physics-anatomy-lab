@@ -16,6 +16,9 @@ export interface TrolleyInsideWords {
   readonly weight: string;
   readonly along: string;
   readonly into: string;
+  /** The same two where there is little room. */
+  readonly alongShort: string;
+  readonly intoShort: string;
   readonly normal: string;
   readonly friction: string;
   readonly resultant: string;
@@ -114,6 +117,9 @@ export function TrolleyInside(props: TrolleyInsideProps) {
     friction: go(drag, n.friction * px, 0),
   };
   const over = at(half * 0.1, deck + slabs * long * 0.07 + long * 0.2);
+  // Its name goes after the arrow, or over it where the view ends too soon.
+  const tip = over[0] + Math.max(0, n.resultant * px);
+  const beside = Math.min(tip + 10, w - (n.resultant === 0 ? 132 : 76));
   const value = (v: number) =>
     words.newtons(Math.abs(v) < 0.0005 ? "0" : Math.abs(v).toFixed(Math.abs(v) < 0.1 ? 3 : 2));
   const label = (
@@ -177,10 +183,16 @@ export function TrolleyInside(props: TrolleyInsideProps) {
             "weight",
             "start",
           )}
-          {label([tips.into[0] - 8, tips.into[1] + 2], words.into, n.into, "part", "end")}
+          {label(
+            [tips.into[0] - 8, tips.into[1] + 2],
+            slim ? words.intoShort : words.into,
+            n.into,
+            "part",
+            "end",
+          )}
           {label(
             [Math.max(tips.along[0], at(half, 0)[0]) + 10, tips.along[1] - 8],
-            words.along,
+            slim ? words.alongShort : words.along,
             n.along,
             "part",
             "start",
@@ -194,7 +206,7 @@ export function TrolleyInside(props: TrolleyInsideProps) {
             up ? "end" : "start",
           )}
           {label(
-            [over[0] + Math.max(0, n.resultant * px) + 10, over[1] - 8],
+            [beside, over[1] - (beside < tip + 10 ? 26 : 8)],
             n.resultant === 0 ? words.none : words.resultant,
             n.resultant,
             "resultant",

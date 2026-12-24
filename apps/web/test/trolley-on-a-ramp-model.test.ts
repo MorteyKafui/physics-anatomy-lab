@@ -184,7 +184,7 @@ describe("what the trolley does, and its forces", () => {
         if (target.push)
           expect(p.near({ ...target, push: target.push + 0.2 * by }, target)).toBe(false);
       }
-      expect(p.near({ ...target, start: target.start - 20 }, target)).toBe(false);
+      expect(p.near({ ...target, start: target.start + 20 }, target)).toBe(false);
     }
     // Felt on a steeper ramp can gather speed just as wheels do on a gentle one.
     const felt = { ...INITIAL, surface: "felt", slope: 15 } as const;
