@@ -338,8 +338,8 @@ export interface Simulation<S> {
    * words. It stands in place of the three speeds; Pause stays.
    */
   readonly slowed?: string;
-  /** How to work the apparatus by hand, over the stage. */
-  readonly hint: string;
+  /** How to work the apparatus by hand, over the stage; it may depend on what can be moved. */
+  readonly hint: string | ((s: S) => string);
   /** The set-up in a few words, over the graph. */
   readonly readout: (s: S) => string;
   /** The share link: the state as text, and back (each value checked). */

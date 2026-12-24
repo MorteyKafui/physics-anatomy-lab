@@ -641,7 +641,7 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
         data-inside={inside ? "" : undefined}
       >
         <div className="sim-bench" ref={plate} data-tour="apparatus">
-          <p className="sim-hint">{sim.hint}</p>
+          <p className="sim-hint">{typeof sim.hint === "string" ? sim.hint : sim.hint(state)}</p>
           <FigureViewport words={VIEW_WORDS} className="sim-view">
             <div className="sim-fit">{sim.figure(ctx)}</div>
           </FigureViewport>
