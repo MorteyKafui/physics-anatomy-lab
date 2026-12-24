@@ -2642,5 +2642,836 @@
         }
       ]
     }
+  ],
+  "hung": {
+    "x": 1.2,
+    "y": 0.9,
+    "height": 0.15
+  },
+  "meetings": [
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.5585053606381855,
+      "falls": true,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.5585053606381855,
+      "falls": true,
+      "g": 3.71,
+      "air": 0.0,
+      "met": {
+        "t": 0.4591991330857497,
+        "x": 1.1682688517101532,
+        "y": 0.48886296992544104,
+        "target": 0.5088475697014633,
+        "ax": -0.0,
+        "ay": -3.71
+      }
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.5585053606381855,
+      "falls": false,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.5585053606381855,
+      "falls": false,
+      "g": 3.71,
+      "air": 0.0,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.6632251157578453,
+      "falls": true,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.6632251157578453,
+      "falls": true,
+      "g": 3.71,
+      "air": 0.0,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.6632251157578453,
+      "falls": false,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.6632251157578453,
+      "falls": false,
+      "g": 3.71,
+      "air": 0.0,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.767944870877505,
+      "falls": true,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.767944870877505,
+      "falls": true,
+      "g": 3.71,
+      "air": 0.0,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.767944870877505,
+      "falls": false,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.767944870877505,
+      "falls": false,
+      "g": 3.71,
+      "air": 0.0,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.5585053606381855,
+      "falls": true,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": {
+        "t": 0.27624465329006925,
+        "x": 1.169728120943286,
+        "y": 0.507167684994946,
+        "target": 0.5293005415294194,
+        "ax": -0.038689544221294433,
+        "ay": -9.803822425588816
+      }
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.5585053606381855,
+      "falls": true,
+      "g": 3.71,
+      "air": 0.0,
+      "met": {
+        "t": 0.27551947985144953,
+        "x": 1.1682688517101532,
+        "y": 0.7392005253165056,
+        "target": 0.7591851250925271,
+        "ax": -0.0,
+        "ay": -3.71
+      }
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.5585053606381855,
+      "falls": false,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.5585053606381855,
+      "falls": false,
+      "g": 3.71,
+      "air": 0.0,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.6632251157578453,
+      "falls": true,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.6632251157578453,
+      "falls": true,
+      "g": 3.71,
+      "air": 0.0,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.6632251157578453,
+      "falls": false,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.6632251157578453,
+      "falls": false,
+      "g": 3.71,
+      "air": 0.0,
+      "met": {
+        "t": 0.29508081043643125,
+        "x": 1.1626342590344734,
+        "y": 0.8968296053720137,
+        "target": 0.9,
+        "ax": -0.0,
+        "ay": -3.71
+      }
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.767944870877505,
+      "falls": true,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.767944870877505,
+      "falls": true,
+      "g": 3.71,
+      "air": 0.0,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.767944870877505,
+      "falls": false,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0642,
+        "diameter": 0.025
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.767944870877505,
+      "falls": false,
+      "g": 3.71,
+      "air": 0.0,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.5585053606381855,
+      "falls": true,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.5585053606381855,
+      "falls": true,
+      "g": 3.71,
+      "air": 0.0,
+      "met": {
+        "t": 0.4566991199915407,
+        "x": 1.161908457675423,
+        "y": 0.4891360550226638,
+        "target": 0.5130950700970559,
+        "ax": -0.0,
+        "ay": -3.71
+      }
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.5585053606381855,
+      "falls": false,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.5585053606381855,
+      "falls": false,
+      "g": 3.71,
+      "air": 0.0,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.6632251157578453,
+      "falls": true,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.6632251157578453,
+      "falls": true,
+      "g": 3.71,
+      "air": 0.0,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.6632251157578453,
+      "falls": false,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.6632251157578453,
+      "falls": false,
+      "g": 3.71,
+      "air": 0.0,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.767944870877505,
+      "falls": true,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.767944870877505,
+      "falls": true,
+      "g": 3.71,
+      "air": 0.0,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.767944870877505,
+      "falls": false,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 3.0,
+      "angle": 0.767944870877505,
+      "falls": false,
+      "g": 3.71,
+      "air": 0.0,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.5585053606381855,
+      "falls": true,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": {
+        "t": 0.2960416547530161,
+        "x": 1.1550282330861532,
+        "y": 0.47288619592346526,
+        "target": 0.47447999034139676,
+        "ax": -1.7166993061813036,
+        "ay": -9.409583033804047
+      }
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.5585053606381855,
+      "falls": true,
+      "g": 3.71,
+      "air": 0.0,
+      "met": {
+        "t": 0.2740194719949238,
+        "x": 1.1619084576754215,
+        "y": 0.7367552101605486,
+        "target": 0.7607142252349408,
+        "ax": -0.0,
+        "ay": -3.71
+      }
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.5585053606381855,
+      "falls": false,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.5585053606381855,
+      "falls": false,
+      "g": 3.71,
+      "air": 0.0,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.6632251157578453,
+      "falls": true,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.6632251157578453,
+      "falls": true,
+      "g": 3.71,
+      "air": 0.0,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.6632251157578453,
+      "falls": false,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.6632251157578453,
+      "falls": false,
+      "g": 3.71,
+      "air": 0.0,
+      "met": {
+        "t": 0.29327290981262233,
+        "x": 1.1555110333694045,
+        "y": 0.8932374673278595,
+        "target": 0.9,
+        "ax": -0.0,
+        "ay": -3.71
+      }
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.767944870877505,
+      "falls": true,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.767944870877505,
+      "falls": true,
+      "g": 3.71,
+      "air": 0.0,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.767944870877505,
+      "falls": false,
+      "g": 9.80665,
+      "air": 1.204,
+      "met": null
+    },
+    {
+      "ball": {
+        "mass": 0.0027,
+        "diameter": 0.04
+      },
+      "target": {
+        "mass": 0.02,
+        "diameter": 0.05
+      },
+      "speed": 5.0,
+      "angle": 0.767944870877505,
+      "falls": false,
+      "g": 3.71,
+      "air": 0.0,
+      "met": null
+    }
   ]
 }

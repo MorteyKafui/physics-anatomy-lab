@@ -135,6 +135,17 @@ for (const sim of DEFINED)
         };
         for (const part of ["controls", "actions", "layers"] as const)
           for (const id of p.hides[part] ?? []) expect(known[part]).toContain(id);
+        if (p.kind === "aim") {
+          for (const secret of p.secrets) {
+            const s = p.start(secret);
+            expect(p.hits(s)).toBe(false);
+            const to = p.answer(secret);
+            expect(p.hits(to)).toBe(true);
+            for (const words of [p.missed(s), p.why(to), ...p.hints])
+              expect(words).not.toMatch(/NaN|undefined|\{/);
+          }
+          continue;
+        }
         for (const secret of p.secrets) {
           const s = p.start(secret);
           expect(p.answer(s)).toBe(secret);

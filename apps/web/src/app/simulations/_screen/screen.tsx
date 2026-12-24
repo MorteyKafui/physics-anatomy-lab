@@ -231,7 +231,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
   const play = (puzzle: Puzzle<S>) => {
     const begin = () => {
       const secret =
-        puzzle.kind === "hidden"
+        puzzle.kind === "hidden" || puzzle.kind === "aim"
           ? pickSecret(puzzle.secrets, Math.random(), playing?.secret)
           : undefined;
       const target =
@@ -249,11 +249,11 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
         target,
         before: playing?.before ?? state,
         secret,
-        out: puzzle.kind !== "hidden",
+        out: puzzle.kind !== "hidden" && puzzle.kind !== "aim",
         go: (playing?.go ?? 0) + 1,
       });
       setState(
-        puzzle.kind === "hidden"
+        puzzle.kind === "hidden" || puzzle.kind === "aim"
           ? puzzle.start(secret!)
           : puzzle.kind === "guess"
             ? puzzle.from
@@ -276,7 +276,9 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     document.querySelector<HTMLElement>("[data-focus-home]")?.focus();
   };
   const hiding =
-    playing && !playing.out && playing.puzzle.kind === "hidden" ? playing.puzzle : null;
+    playing && !playing.out && (playing.puzzle.kind === "hidden" || playing.puzzle.kind === "aim")
+      ? playing.puzzle
+      : null;
   const put = hiding?.hides;
   const away = (list: readonly string[] | undefined, id: string) => Boolean(list?.includes(id));
 
@@ -696,6 +698,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
             onDone={() => setPlaying((p) => p && { ...p, out: true })}
             onAgain={() => play(playing.puzzle)}
             target={playing.target}
+            secret={playing.secret}
             clock={clock}
             span={run ? spanOf(run, playing.target ?? state) : 0}
             onSee={(to, go) => {

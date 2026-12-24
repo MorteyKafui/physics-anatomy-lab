@@ -124,13 +124,16 @@ const LOWERED: Readonly<Record<string, string>> = {
   ₛ: "s",
   ₒ: "o",
   ₘ: "m",
+  ₓ: "x",
+  // Unicode has no small y, only this gamma.
+  ᵧ: "y",
   "₁": "1",
   "₂": "2",
   "₃": "3",
 };
 const lowered = (formula: string): ReactNode[] =>
   formula
-    .split(/([ₛₒₘ₁₂₃])/)
+    .split(/([ₛₒₘₓᵧ₁₂₃])/)
     .map((part, i) => (LOWERED[part] ? <sub key={i}>{LOWERED[part]}</sub> : part));
 
 /** Named set-ups, one press away. */
@@ -174,7 +177,7 @@ export function HappensPart({ happens: h }: { happens: Happens }) {
       {h.formulas.map((f) => (
         <p className="sim-formula" key={f.formula}>
           <span>{lowered(f.formula)}</span>
-          <span>{f.worked}</span>
+          <span>{lowered(f.worked)}</span>
           <small>{f.says}</small>
         </p>
       ))}

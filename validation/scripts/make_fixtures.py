@@ -1220,10 +1220,32 @@ def build_projectile() -> dict[str, object]:
                             **projectile.flight(*args, [0.05, 0.1, 0.2, 0.4, 0.8]),
                         }
                     )
+    steel, light, hangs = (0.0642, 0.025), (0.0027, 0.04), (0.02, 0.05)
+    meetings = [
+        {
+            "ball": {"mass": ball[0], "diameter": ball[1]},
+            "target": {"mass": hangs[0], "diameter": hangs[1]},
+            "speed": speed,
+            "angle": math.radians(degrees),
+            "falls": falls,
+            "g": g,
+            "air": air,
+            "met": projectile.meeting(
+                ball, hangs, (speed, math.radians(degrees), 0.15), (1.2, 0.9), falls, g, air
+            ),
+        }
+        for ball in (steel, light)
+        for speed in (3.0, 5.0)
+        for degrees in (32, 38, 44)
+        for falls in (True, False)
+        for g, air in ((9.80665, 1.204), (3.71, 0.0))
+    ]
     return {
         "model": "Forces added up and solved with an adaptive method (SciPy DOP853)",
         "g": 9.80665,
         "cases": cases,
+        "hung": {"x": 1.2, "y": 0.9, "height": 0.15},
+        "meetings": meetings,
     }
 
 
