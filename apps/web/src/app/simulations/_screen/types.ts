@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import type { RunClock } from "./clock";
 import type { NumberSpec, Prompt } from "./logic";
+import type { Puzzle } from "./puzzle";
 import type { Walk } from "./walk";
 
 /**
@@ -285,6 +286,8 @@ export interface Simulation<S> {
   readonly happens?: (s: S) => Happens;
   /** Something to find: one at a time, in this order. */
   readonly prompts: readonly TryThis<S>[];
+  /** "Work it out", at least one where a simulation has them (ADR 0071). */
+  readonly puzzles?: readonly Puzzle<S>[];
   /** "Where the model breaks": every simulation has one, in its own walk.ts. */
   readonly walk: Walk<S>;
   /** The whole explanation, with its formula. */

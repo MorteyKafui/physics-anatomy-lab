@@ -47,6 +47,7 @@ import { RunClock, type RunMode } from "./clock";
 import { CasesField, ChoiceField, HappensPart, More, NumberField } from "./controls";
 import { LiveGraph } from "./live-graph";
 import { encodeState, foundNow, remember } from "./logic";
+import { pickSecret, type Puzzle } from "./puzzle";
 import { download, snapshotPng } from "./snapshot";
 import { spanOf, type Layer, type Simulation } from "./types";
 import { WalkPanel } from "./walk-panel";
@@ -99,7 +100,7 @@ function useMedia(query: string) {
 const takeFocus = (el: HTMLElement | null) => el?.focus();
 
 /** The parts of the panel that open for more. */
-type Part = "see" | "readings" | "why" | "walk";
+type Part = "puzzles" | "see" | "readings" | "why" | "walk";
 /** The tour's stops, in the screen's own words; each part of the screen carries a data-tour mark. */
 const TOUR: readonly { id: string; part?: Part }[] = [
   { id: "apparatus" },
@@ -134,6 +135,17 @@ function IconButton({
 }
 
 type Shelf = typeof import("./shelf").SimulationShelf;
+type PuzzleCard = typeof import("./puzzle-panel").PuzzlePanel;
+
+/** A puzzle under way: what the bench was before it, the value hidden, and whether it is out yet. */
+interface Playing<S> {
+  readonly puzzle: Puzzle<S>;
+  readonly before: S;
+  readonly secret?: number;
+  readonly out: boolean;
+  /** Another go is a fresh card. */
+  readonly go: number;
+}
 
 /**
  * The simulation screen (design/mockups/redesign/sims.html), shared by every simulation: the
@@ -207,6 +219,44 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     if (!Shelf) void import("./shelf").then((m) => setShelf(() => m.SimulationShelf));
   };
 
+  // "Work it out" (ADR 0071). Its card loads the first time a puzzle is started.
+  const [playing, setPlaying] = useState<Playing<S> | null>(null);
+  const [Card, setCard] = useState<PuzzleCard>();
+  const play = (puzzle: Puzzle<S>) => {
+    const begin = () => {
+      const secret =
+        puzzle.kind === "hidden"
+          ? pickSecret(puzzle.secrets, Math.random(), playing?.secret)
+          : undefined;
+      setPlaying({
+        puzzle,
+        before: playing?.before ?? state,
+        secret,
+        out: puzzle.kind === "guess",
+        go: (playing?.go ?? 0) + 1,
+      });
+      setState(puzzle.kind === "hidden" ? puzzle.start(secret!) : puzzle.from);
+      setSaid("");
+    };
+    if (Card) begin();
+    else
+      void import("./puzzle-panel").then((m) => {
+        setCard(() => m.PuzzlePanel);
+        begin();
+      });
+  };
+  const leavePuzzle = () => {
+    if (!playing) return;
+    setState(playing.before);
+    setPlaying(null);
+    setSaid("");
+    document.querySelector<HTMLElement>("[data-focus-home]")?.focus();
+  };
+  const hiding =
+    playing && !playing.out && playing.puzzle.kind === "hidden" ? playing.puzzle : null;
+  const put = hiding?.hides;
+  const away = (list: readonly string[] | undefined, id: string) => Boolean(list?.includes(id));
+
   // A share link opens on its set-up; the address follows every change.
   // The link is read before the address starts following the state, so nothing overwrites it.
   const [linked, setLinked] = useState(false);
@@ -219,7 +269,8 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
   }, [sim]);
   const query = encodeState(sim.encode(state));
   useEffect(() => {
-    if (!linked) return;
+    // A puzzle's set-up is not one to share: the address would give the hidden value away.
+    if (!linked || playing) return;
     const page = `/simulations/${sim.id}`;
     // After a short pause, not inside the press: a slider dragged end to end writes it once.
     const timer = setTimeout(() => {
@@ -232,7 +283,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
         History.prototype.replaceState.call(window.history, window.history.state, "", next);
     }, 150);
     return () => clearTimeout(timer);
-  }, [query, linked, sim.id]);
+  }, [query, linked, playing, sim.id]);
 
   // A press answers first with the control and the apparatus; the readings, the graph and the
   // prompts follow a moment later from this deferred copy, so a slow phone never waits for them.
@@ -241,6 +292,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
   // The prompts check themselves against what the visitor has done, once it rests: a slider or a
   // ruler swept past the answer has not found it, and what is said is about where it stopped.
   useEffect(() => {
+    if (playing) return;
     const before = history.current;
     history.current = remember(before, shownState, sim.same);
     const rest = setTimeout(() => {
@@ -251,7 +303,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
         );
     }, REST_MS);
     return () => clearTimeout(rest);
-  }, [shownState, sim, found, layers]);
+  }, [shownState, sim, found, layers, playing]);
 
   // Opened once, it is kept for when there is no connection (ADR 0066), after the page has loaded.
   useEffect(() => {
@@ -350,6 +402,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
   const clear = useCallback(() => setKept([]), []);
 
   const reset = () => {
+    setPlaying(null);
     setState(sim.initial);
     setWalkRun((n) => n + 1);
     setLayers(opening());
@@ -401,10 +454,15 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     setToast(t("sim.snapshot.saved", { name }));
   };
 
+  const shownLayers = put?.layers
+    ? Object.fromEntries(
+        Object.entries(layers).map(([id, on]) => [id, on && !away(put.layers, id)]),
+      )
+    : layers;
   const ctx = {
     state,
     set: setState,
-    layers,
+    layers: shownLayers,
     pick,
     rate,
     paused,
@@ -468,20 +526,25 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
             aria-pressed={soundOn}
             onClick={() => setSoundOn((on) => !on)}
           />
-          <IconButton
-            side="bottom"
-            name={t("sim.snapshot")}
-            does={t("sim.snapshot.does")}
-            icon={CameraIcon}
-            onClick={() => void snapshot()}
-          />
-          <IconButton
-            side="bottom"
-            name={t("sim.share")}
-            does={t("sim.share.does")}
-            icon={LinkIcon}
-            onClick={() => void share()}
-          />
+          {/* Both would give a hidden value away. */}
+          {!playing && (
+            <>
+              <IconButton
+                side="bottom"
+                name={t("sim.snapshot")}
+                does={t("sim.snapshot.does")}
+                icon={CameraIcon}
+                onClick={() => void snapshot()}
+              />
+              <IconButton
+                side="bottom"
+                name={t("sim.share")}
+                does={t("sim.share.does")}
+                icon={LinkIcon}
+                onClick={() => void share()}
+              />
+            </>
+          )}
           <IconButton
             side="bottom"
             name={t("sim.reset")}
@@ -517,7 +580,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
             </button>
           )}
           {sim.layers.map((l) => {
-            if (!l.tool) return null;
+            if (!l.tool || away(put?.layers, l.id)) return null;
             const Icon = TOOL_ICONS[l.tool.icon];
             return (
               <Tip key={l.id} side="top" name={l.label} does={l.tool.does}>
@@ -532,12 +595,14 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
               </Tip>
             );
           })}
-          <Tip side="top" name={t("sim.record")} does={t("sim.record.does")}>
-            <button type="button" onClick={record}>
-              <CircleDotIcon aria-hidden />
-              {t("sim.record")}
-            </button>
-          </Tip>
+          {!put?.graph && (
+            <Tip side="top" name={t("sim.record")} does={t("sim.record.does")}>
+              <button type="button" onClick={record}>
+                <CircleDotIcon aria-hidden />
+                {t("sim.record")}
+              </button>
+            </Tip>
+          )}
         </div>
       </main>
 
@@ -559,7 +624,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
               </div>
             )}
             {sim.actions.map((a, i) =>
-              a.after && !found.has(a.after) ? null : (
+              (a.after && !found.has(a.after)) || away(put?.actions, a.id) ? null : (
                 <div key={a.id} data-control={a.id}>
                   <button
                     type="button"
@@ -578,44 +643,60 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
           </p>
         </div>
 
-        <section
-          className="sim-try"
-          aria-label={t("sim.panel.try")}
-          data-done={next ? undefined : ""}
-        >
-          {last && (
-            <p key={last[0]} role="status" data-prompt={last[0]} data-found="">
-              <b>{t("sim.try.found")}</b> {last[1]}
+        {playing && Card ? (
+          <Card
+            key={playing.go}
+            puzzle={playing.puzzle as Puzzle<unknown>}
+            state={state}
+            onDone={() => setPlaying((p) => p && { ...p, out: true })}
+            onAgain={() => play(playing.puzzle)}
+            onSee={(to) => setState(to as S)}
+            onLeave={leavePuzzle}
+          />
+        ) : (
+          <section
+            className="sim-try"
+            aria-label={t("sim.panel.try")}
+            data-done={next ? undefined : ""}
+          >
+            {last && (
+              <p key={last[0]} role="status" data-prompt={last[0]} data-found="">
+                <b>{t("sim.try.found")}</b> {last[1]}
+              </p>
+            )}
+            <div>
+              <b>{t(next ? (last ? "sim.try.next" : "sim.panel.try") : "sim.try.all")}</b>
+              <span className="sim-muted">
+                {t("sim.try.count", { n: found.size, total: sim.prompts.length })}
+              </span>
+            </div>
+            <p data-prompt={next?.id}>
+              {!next
+                ? t("sim.try.free")
+                : typeof next.text === "string"
+                  ? next.text
+                  : next.text(shownState)}
             </p>
-          )}
-          <div>
-            <b>{t(next ? (last ? "sim.try.next" : "sim.panel.try") : "sim.try.all")}</b>
-            <span className="sim-muted">
-              {t("sim.try.count", { n: found.size, total: sim.prompts.length })}
-            </span>
-          </div>
-          <p data-prompt={next?.id}>
-            {!next
-              ? t("sim.try.free")
-              : typeof next.text === "string"
-                ? next.text
-                : next.text(shownState)}
-          </p>
-        </section>
+          </section>
+        )}
 
         <div className="sim-controls" data-tour="change">
-          {sim.cases && <CasesField cases={sim.cases} state={state} onChange={setState} />}
-          {sim.controls.map((c, i) => (
-            <Fragment key={c.id}>
-              {c.kind === "number" ? (
-                <NumberField control={c} state={state} onChange={setState} />
-              ) : (
-                <ChoiceField control={c} state={state} onChange={setState} />
-              )}
-              {i === 0 && caseFirst && happens}
-            </Fragment>
-          ))}
-          {!caseFirst && happens}
+          {sim.cases && !hiding && (
+            <CasesField cases={sim.cases} state={state} onChange={setState} />
+          )}
+          {sim.controls.map((c, i) =>
+            away(put?.controls, c.id) ? null : (
+              <Fragment key={c.id}>
+                {c.kind === "number" ? (
+                  <NumberField control={c} state={state} onChange={setState} />
+                ) : (
+                  <ChoiceField control={c} state={state} onChange={setState} />
+                )}
+                {i === 0 && caseFirst && !hiding && happens}
+              </Fragment>
+            ),
+          )}
+          {!caseFirst && !hiding && happens}
         </div>
 
         <div className="sim-ctl" data-tour="time" role="group" aria-label={t("sim.time")}>
@@ -680,11 +761,29 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
           )}
         </div>
 
+        {sim.puzzles &&
+          !playing &&
+          more("puzzles", t("sim.puzzle.title"), () => (
+            <>
+              <p className="sim-muted">{t("sim.puzzle.lead")}</p>
+              {sim.puzzles!.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className="sim-act"
+                  data-start={p.id}
+                  onClick={() => play(p)}
+                >
+                  {p.name}
+                </button>
+              ))}
+            </>
+          ))}
         {more("see", t("sim.panel.see"), () => (
           <>
             <div>
               {sim.layers.map((l) =>
-                l.tool ? null : (
+                l.tool || away(put?.layers, l.id) ? null : (
                   <label key={l.id} className="sim-check">
                     <input
                       type="checkbox"
@@ -712,41 +811,49 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
             </ol>
           </>
         ))}
-        {more("readings", t("sim.panel.readings"), () => (
-          <dl className="sim-readings">
-            {sim.readings(shownState).map((r) => (
-              <div key={r.id} className="contents">
-                <dt>{r.label}</dt>
-                <dd data-status={r.status ? "" : undefined} data-reading={r.id}>
-                  {r.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        ))}
+        {!hiding &&
+          more("readings", t("sim.panel.readings"), () => (
+            <dl className="sim-readings">
+              {sim.readings(shownState).map((r) => (
+                <div key={r.id} className="contents">
+                  <dt>{r.label}</dt>
+                  <dd data-status={r.status ? "" : undefined} data-reading={r.id}>
+                    {r.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ))}
         {more("why", t("sim.panel.why"), () => (
           <p className="sim-why">{sim.why}</p>
         ))}
-        {more("walk", t("sim.walk.title"), () => (
-          <WalkPanel
-            key={walkRun}
-            walk={sim.walk}
-            state={shownState}
-            found={walkFound}
-            onCross={crossed}
-          />
-        ))}
+        {!playing &&
+          more("walk", t("sim.walk.title"), () => (
+            <WalkPanel
+              key={walkRun}
+              walk={sim.walk}
+              state={shownState}
+              found={walkFound}
+              onCross={crossed}
+            />
+          ))}
       </aside>
 
-      <LiveGraph
-        graphs={sim.graphs}
-        run={run}
-        clock={clock}
-        state={shownState}
-        kept={kept}
-        readout={sim.readout(shownState)}
-        onClear={clear}
-      />
+      {put?.graph ? (
+        <section className="sim-graph" data-tour="graph" aria-label={t("sim.graph")}>
+          <p className="sim-away">{t("sim.puzzle.away")}</p>
+        </section>
+      ) : (
+        <LiveGraph
+          graphs={sim.graphs}
+          run={run}
+          clock={clock}
+          state={shownState}
+          kept={kept}
+          readout={hiding ? "" : sim.readout(shownState)}
+          onClear={clear}
+        />
+      )}
 
       <nav className="sim-rail" aria-label={t("sim.rail")}>
         <Tip side="right" name={t("sim.rail.home")} does={t("sim.rail.home.does")}>

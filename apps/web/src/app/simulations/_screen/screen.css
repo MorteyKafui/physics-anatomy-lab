@@ -526,6 +526,62 @@
 .sim-walk [data-found] b {
   color: var(--pa-ok-text);
 }
+.sim-puzzle h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.sim-puzzle h3:focus {
+  outline: none;
+}
+.sim-puzzle [data-puzzle-said]:empty {
+  display: none;
+}
+.sim-puzzle [data-right] b {
+  color: var(--pa-ok-text);
+}
+.sim-puzzle > .sim-link {
+  justify-self: start;
+}
+.sim-answer {
+  display: grid;
+  gap: 6px;
+}
+.sim-answer .sim-act {
+  width: auto;
+  min-height: 40px;
+  flex: 0 0 auto;
+}
+.sim-puzzle > .sim-guess {
+  display: grid;
+  gap: 6px;
+}
+.sim-guess button {
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--sim-line-strong);
+  background: var(--sim-bg);
+  color: var(--pa-text);
+  font-size: 14px;
+  text-align: left;
+}
+.sim-guess button:hover:enabled {
+  background: var(--pa-ink-800);
+}
+.sim-guess button[aria-pressed="true"] {
+  background: var(--pa-text);
+  color: var(--pa-ink-950);
+}
+.sim-guess button:disabled {
+  color: var(--pa-text-muted);
+}
+.sim-away {
+  padding: 14px 16px;
+  color: var(--pa-text-soft);
+  font-size: 14px;
+}
+.sim-more [data-start] + [data-start] {
+  margin-top: 8px;
+}
 .sim-controls {
   display: flex;
   flex-direction: column;
@@ -1004,6 +1060,7 @@
     padding: 18px 16px 24px;
   }
   /* A control reached with Tab stops clear of the held stage. */
+  .sim-puzzle,
   .sim-side :is(button, input, summary, [data-tour]) {
     scroll-margin-top: calc(var(--sim-top) + var(--sim-stage) + 16px);
   }
@@ -1039,6 +1096,7 @@
     position: relative;
     top: 0;
   }
+  .sim-puzzle,
   .sim-side :is(button, input, summary) {
     scroll-margin-top: 16px;
   }

@@ -111,6 +111,93 @@ test("three rays: from the letter's top, level, straight through, and by the foc
   await expect(page.locator("[data-side] .le-back")).toHaveCount(0);
 });
 
+test("an unmarked lens is worked out with the bench, and nothing on screen gives it away", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  // The first of the unmarked lenses: 9 cm. Then, for another go, not the same one.
+  await page.addInitScript(() => (Math.random = () => 0));
+  await openSim(page, ID, "?u=22&f=15&s=25&open=4&half=0");
+  await more(page, "puzzles");
+  await page.locator('[data-start="unmarked"]').click();
+  const puzzle = page.locator('[data-puzzle="unmarked"]');
+  await expect(puzzle.getByRole("heading")).toBeFocused();
+  // It can be read at once, clear of the stage, and its answer has room for a number.
+  await expect(puzzle.getByRole("heading")).toBeInViewport();
+  // The page scrolls there smoothly, so it is asked again until it has arrived.
+  if (page.viewportSize()!.width < 860)
+    await expect
+      .poll(async () => {
+        const stage = (await page.locator(".sim-stage").boundingBox())!;
+        return (await puzzle.boundingBox())!.y - (stage.y + stage.height);
+      })
+      .toBeGreaterThanOrEqual(0);
+  expect((await puzzle.getByRole("textbox").boundingBox())!.width).toBeGreaterThan(80);
+  for (const gone of [
+    "[data-happens]",
+    '[data-control="cases"]',
+    '[data-control="focal"]',
+    '[data-more="readings"]',
+    '[data-more="walk"]',
+    ".sim-graph svg",
+    ".le-in [data-side]",
+    ".le-stage .le-ray",
+    "[data-readout]",
+  ])
+    await expect(page.locator(gone), gone).toHaveCount(0);
+  await expect(button(page, "Share link")).toHaveCount(0);
+  expect(page.url()).toContain("f=15");
+
+  const answer = puzzle.getByRole("textbox");
+  const check = puzzle.getByRole("button", { name: "Check" });
+  const told = puzzle.locator("[data-puzzle-said]");
+  await check.click();
+  await expect(told).toHaveText("Type a number first.");
+  await answer.fill("15");
+  await check.click();
+  await expect(told).toContainText("Not yet: it is not 15.0 cm. Move the screen");
+  await answer.fill("14");
+  await answer.press("Enter");
+  await expect(told).toContainText("read two distances");
+
+  // As a visitor would: sharp at 12.9 cm with the slide at 30 cm, so 30 × 12.9 ÷ 42.9 = 9.0.
+  await type(page, "screen", "12.9");
+  await expect(page.locator("[data-watch]")).toContainText("0.1");
+  await answer.fill("9.0");
+  await check.click();
+  await expect(told).toContainText("Yes: 9.0 cm.");
+  await expect(page.locator("[data-happens]")).toContainText("P = 1 ÷ 0.09 = 11.1 D");
+  await expect(page.locator(".sim-graph svg")).toBeVisible();
+  expect(page.url()).toContain("f=15");
+
+  await puzzle.getByRole("button", { name: "Another one" }).click();
+  await expect(page.locator("[data-happens]")).toHaveCount(0);
+  await puzzle.getByRole("button", { name: "Show me" }).click();
+  await expect(told).toContainText("It is 11.0 cm.");
+  await puzzle.getByRole("button", { name: "Back to exploring" }).click();
+  // The visitor's own set-up is back, and "Try this" has found nothing meanwhile.
+  await expect(box(page, "object")).toHaveValue("22.0");
+  await expect(button(page, "15 cm")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".sim-try")).toContainText("0 of 6 found");
+});
+
+test("a guess is made first, then the bench shows it", async ({ page }) => {
+  await openSim(page, ID);
+  await more(page, "puzzles");
+  await page.locator('[data-start="nearer"]').click();
+  const puzzle = page.locator('[data-puzzle="nearer"]');
+  await expect(box(page, "object")).toHaveValue("30.0");
+  // One under another, each on the whole width of the card.
+  const all = await puzzle.locator(".sim-guess button").all();
+  const boxes = await Promise.all(all.map(async (b) => (await b.boundingBox())!));
+  expect(new Set(boxes.map((b) => Math.round(b.x))).size).toBe(1);
+  await puzzle.getByRole("button", { name: "Stay the same size" }).click();
+  await expect(puzzle.locator("[data-puzzle-said]")).toContainText("Not this time");
+  await expect(box(page, "screen")).toHaveValue("47.1");
+  await puzzle.getByRole("button", { name: "Back to exploring" }).click();
+  await expect(box(page, "object")).toHaveValue("25.0");
+});
+
 test("the readings are the model's, and a share link opens on its set-up", async ({ page }) => {
   await openSim(page, ID, "?u=30&f=10&s=20&open=2&half=1");
   await more(page, "readings");
@@ -253,5 +340,9 @@ test("after one visit it works with no connection", async ({ page, context }) =>
   await page.reload();
   await type(page, "screen", "37.5");
   await expect(found(page, "sharp")).toBeVisible();
+  // A puzzle's card loads only when one is started, so it must have been kept too.
+  await more(page, "puzzles");
+  await page.locator('[data-start="nearer"]').click();
+  await expect(page.locator('[data-puzzle="nearer"]')).toBeVisible();
   await context.setOffline(false);
 });
