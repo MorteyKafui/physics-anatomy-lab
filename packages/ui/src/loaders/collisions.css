@@ -5,8 +5,8 @@
 .pa-loader[data-loader="collisions"] > :nth-child(2) {
   background-image: url("./collisions-move.webp");
   inset: 15.667% auto auto 18.571%;
-  width: 76.905%;
-  height: 19.667%;
+  width: 75.952%;
+  height: 18.333%;
   background-size: 100% 1000%;
   animation: pa-loader-frames 1.8s steps(10, end) infinite;
   --pa-loader-end: 111.1111%;

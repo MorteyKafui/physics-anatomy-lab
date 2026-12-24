@@ -4,8 +4,8 @@
 }
 .pa-loader[data-loader="laser-and-slits"] > :nth-child(2) {
   background-image: url("./laser-and-slits-move.webp");
-  inset: 17.333% auto auto 35.238%;
-  width: 47.143%;
+  inset: 17.333% auto auto 39.762%;
+  width: 42.619%;
   height: 82.667%;
   background-size: 100% 1200%;
   animation: pa-loader-frames 1.2s steps(12, jump-none) infinite alternate;

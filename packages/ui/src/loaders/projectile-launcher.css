@@ -5,8 +5,8 @@
 .pa-loader[data-loader="projectile-launcher"] > :nth-child(2) {
   background-image: url("./projectile-launcher-move.webp");
   inset: 52.533% auto auto 32%;
-  width: 19.238%;
-  height: 27.2%;
+  width: 53.905%;
+  height: 37.867%;
   background-size: 100% 1200%;
   animation: pa-loader-frames 0.9s steps(12, jump-none) infinite alternate;
   --pa-loader-end: 100%;

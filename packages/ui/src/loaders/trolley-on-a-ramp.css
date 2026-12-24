@@ -4,8 +4,8 @@
 }
 .pa-loader[data-loader="trolley-on-a-ramp"] > :nth-child(2) {
   background-image: url("./trolley-on-a-ramp-move.webp");
-  inset: 34% auto auto 15.476%;
-  width: 75.238%;
+  inset: 34% auto auto 17.143%;
+  width: 73.571%;
   height: 20.667%;
   background-size: 100% 1000%;
   animation: pa-loader-frames 1.6s steps(10, end) infinite;
