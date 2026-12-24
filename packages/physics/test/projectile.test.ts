@@ -2,7 +2,15 @@ import { describe, expect, test } from "bun:test";
 import * as fc from "fast-check";
 
 import fixture from "../../../validation/fixtures/projectile.json";
-import { AIR_DENSITY, fly, rangeNoAir, type Launch } from "../src";
+import {
+  AIR_DENSITY,
+  dropBall,
+  firstMeeting,
+  fly,
+  forcesInFlight,
+  rangeNoAir,
+  type Launch,
+} from "../src";
 
 const STEEL = { mass: 0.0642, diameter: 0.025 };
 const LIGHT = { mass: 0.0027, diameter: 0.04 };
@@ -73,6 +81,46 @@ describe("a ball in the air", () => {
     expect(flight.landing.y).toBe(0);
     // Launched level, it is never higher than it started.
     expect(fly(of({ angle: 0 })).top.y).toBeCloseTo(0.15, 12);
+  });
+
+  test("it meets a target that drops, or hangs still, when the independent model says", () => {
+    const { hung, meetings } = fixture;
+    let hits = 0;
+    for (const c of meetings) {
+      const launch = of({ ...c, height: hung.height });
+      const flight = fly(launch);
+      const fall = dropBall({ ball: c.target, height: hung.y, g: c.g, air: c.air });
+      const t = firstMeeting(
+        flight.at,
+        (time) => ({ x: hung.x, y: c.falls ? fall.at(time).y : hung.y }),
+        (c.ball.diameter + c.target.diameter) / 2,
+        flight.landing.t,
+      );
+      expect(t === undefined).toBe(c.met === null);
+      if (t === undefined || !c.met) continue;
+      hits++;
+      expect(Math.abs(t - c.met.t)).toBeLessThan(1e-6);
+      const now = flight.at(t);
+      expect(Math.abs(now.x - c.met.x)).toBeLessThan(1e-5);
+      expect(Math.abs(now.y - c.met.y)).toBeLessThan(1e-5);
+      const { acceleration } = forcesInFlight(launch, now);
+      expect(Math.abs(acceleration.x - c.met.ax)).toBeLessThan(1e-4);
+      expect(Math.abs(acceleration.y - c.met.ay)).toBeLessThan(1e-4);
+    }
+    expect(hits).toBeGreaterThanOrEqual(8);
+    expect(hits).toBeLessThan(meetings.length);
+  });
+
+  test("the forces on it give it its acceleration, and with no air only its weight is left", () => {
+    const launch = of({ ball: LIGHT });
+    const now = fly(launch).at(0.2);
+    const f = forcesInFlight(launch, now);
+    const moved = LIGHT.mass + (AIR_DENSITY * (Math.PI / 6) * LIGHT.diameter ** 3) / 2;
+    expect(f.drag.x / moved).toBeCloseTo(f.acceleration.x, 9);
+    expect((f.lift - f.weight + f.drag.y) / moved).toBeCloseTo(f.acceleration.y, 9);
+    const free = forcesInFlight({ ...launch, air: 0 }, now);
+    expect([free.drag.x, free.drag.y, free.lift].map(Math.abs)).toEqual([0, 0, 0]);
+    expect(free.acceleration.y).toBeCloseTo(-fixture.g, 12);
   });
 
   test("what cannot be is refused", () => {

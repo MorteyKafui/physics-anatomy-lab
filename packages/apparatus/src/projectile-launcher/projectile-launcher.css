@@ -82,6 +82,45 @@
   stroke-width: 1.8;
   stroke-linejoin: round;
 }
+.pl-earlier {
+  fill: none;
+  stroke: var(--anatomy-hi);
+  stroke-width: 1.4;
+  opacity: 0.38;
+}
+.pl-sand {
+  fill: #d8b878;
+}
+.pl-target circle {
+  fill: #d94a30;
+  stroke: #54160c;
+  stroke-width: 0.8;
+}
+.pl-target .pl-shine {
+  fill: #ffc9bb;
+  stroke: none;
+}
+.pl-fell {
+  fill: none;
+  stroke: #f07a5f;
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+}
+.pl-name,
+.pl-numbers {
+  fill: var(--pl-arrow, var(--anatomy-hi));
+  stroke: var(--anatomy-paper);
+  stroke-width: 3.5;
+  paint-order: stroke;
+  font: 600 17px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+.pl-numbers {
+  text-anchor: start;
+}
+.pl-numbers[data-side="left"] {
+  text-anchor: end;
+}
 .pl-no-air {
   fill: none;
   stroke: #5b9bff;
@@ -93,6 +132,15 @@
 }
 .pl-arrow[data-arrow="up"] {
   --pl-arrow: #5b9bff;
+}
+.pl-arrow[data-arrow="weight"] {
+  --pl-arrow: #ff6f91;
+}
+.pl-arrow[data-arrow="drag"] {
+  --pl-arrow: #3fcf8e;
+}
+.pl-arrow[data-arrow="acceleration"] {
+  --pl-arrow: #e07bff;
 }
 .pl-arrow path {
   fill: none;

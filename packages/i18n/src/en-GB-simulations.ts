@@ -120,6 +120,7 @@ export const enGBSimulations = {
   "sim.puzzle.match":
     "Set the bench, then let it go. When the run is over, your line is checked against the dashed one.",
   "sim.puzzle.matched": "Yes, your line lies on it.",
+  "sim.puzzle.hit": "Yes, you hit it.",
   "sim.puzzle.matchShown": "This is how.",
   "sim.puzzle.notMatched": "Not yet: compare the two lines. {hint}",
   "sim.puzzle.leave": "Back to exploring",

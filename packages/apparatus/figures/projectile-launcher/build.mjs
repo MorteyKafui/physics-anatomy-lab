@@ -36,6 +36,10 @@ const TALLEST = 338; // the highest a ball goes
 const REF = 60; // the muzzle's height as drawn; the app moves the clamp from here
 const ROD = [-10, -19]; // u, x: behind the barrel's plane
 const ROD_TOP = 116;
+// Two targets, each shown when it is chosen. A hollow steel ball hangs under an electromagnet, on a
+// stand of its own behind the ball's plane; and a tray of sand stands on the paper, and is slid along.
+const HUNG = { u: 240, z: 180, r: 5, x: -30 };
+const TRAY = { u: 240, r: 8, h: 1.6 };
 
 const FIT = [...k.boxCorners(TOP, -TOP_H, 0), W(120, 0, TALLEST)];
 const CAMERA = { pad: 10, azimuth: 24, elevation: 22 };
@@ -282,6 +286,91 @@ slab(
   );
 }
 
+// ---------- the stand that holds a target up, and the tray ----------
+{
+  const { u, z, r, x } = HUNG;
+  const base = plan(u - 13, u + 13, x - 12, x + 12, 2);
+  slab(
+    "hanger",
+    "hanger.base",
+    base,
+    0,
+    5,
+    { tone: "mid" },
+    {
+      bevel: 0.7,
+      steps: 5,
+      material: "cast-iron",
+      inner: Ln(k.sideSeam(base, 1.8, P, 5), { tone: "faint" }),
+      extra: Ln(k.planOutline(k.insetPlan(base, 3), 5, P, 5), { tone: "faint" }),
+    },
+  );
+  const [rx, ry] = W(u, x, 0);
+  cyl(
+    "hanger",
+    "hanger.rod",
+    rx,
+    ry,
+    2.2,
+    5,
+    z + r + 6,
+    { tone: "hi" },
+    { steps: 18, material: "chrome" },
+  );
+  // The block on the rod's top carries the arm; the magnet hangs from the arm's end.
+  const top = z + r + 11;
+  const block = plan(u - 5, u + 5, x - 5, x + 5, 0.8);
+  slab(
+    "hanger",
+    "hanger.block",
+    block,
+    top,
+    9,
+    { tone: "mid" },
+    { bevel: 0.5, material: "aluminium" },
+  );
+  slab(
+    "hanger",
+    "hanger.arm",
+    plan(u - 2, u + 2, x + 5, 4, 0.4),
+    top + 2.5,
+    4,
+    { tone: "hi" },
+    { bevel: 0.3, material: "aluminium" },
+  );
+  cyl(
+    "hanger",
+    "hanger.magnet",
+    ...W(u, 0, 0).slice(0, 2),
+    4,
+    z + r,
+    top + 2.5 - z - r,
+    { tone: "mid" },
+    { steps: 26, material: "copper" },
+  );
+}
+{
+  const { u, r, h } = TRAY;
+  const [cx, cy] = W(u, 0, 0);
+  cyl(
+    "tray",
+    "tray.rim",
+    cx,
+    cy,
+    r,
+    PAPER.h,
+    h,
+    { tone: "mid" },
+    {
+      steps: 40,
+      material: "red-plastic",
+      extra:
+        `<path class="pl-sand" d="${k.ring(cx, cy, r - 1.1, PAPER.h + h, P, 40)}"/>` +
+        Ln(k.ring(cx, cy, r - 1.1, PAPER.h + h, P, 40), { tone: "lo" }),
+    },
+  );
+}
+
 // ---------- settle, then write ----------
 A.settle(R, P);
 R.items.sort((a, b) => a.key - b.key);
@@ -298,7 +387,7 @@ const svg = k.figureSvg({
   width: WIDTH,
   height: HEIGHT,
   label: LABEL,
-  body: `<g class="pl-rig">${group("bench")}${group("track")}<g data-ground></g>${group("stand")}<g data-head>${group("launcher")}</g><g class="pl-part" data-piece="launcher" data-barrel></g><g data-flight></g></g>`,
+  body: `<g class="pl-rig">${group("bench")}${group("track")}<g data-tray>${group("tray")}</g><g data-ground></g>${group("stand")}<g data-head>${group("launcher")}</g><g class="pl-part" data-piece="launcher" data-barrel></g>${group("hanger")}<g data-behind></g><g data-flight></g></g>`,
   className: "pl-svg",
 });
 const layout = {
@@ -309,7 +398,10 @@ const layout = {
   ref: REF,
   paper: PAPER.h,
   barrel: { long: 26, r: 4.6 },
+  hung: HUNG,
+  tray: TRAY,
   anchors: {
+    hanger: [HUNG.u, HUNG.x, HUNG.z + 30],
     launcher: [-14, 0, REF],
     stand: [ROD[0], ROD[1], ROD_TOP],
     track: [330, 24, 1],

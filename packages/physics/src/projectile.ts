@@ -88,6 +88,71 @@ function airOn({ ball, g, air }: Launch, drag: boolean) {
 /** Works the flight out. `drag: false` keeps the air's lift and leaves its drag out. */
 export function fly(launch: Launch, { drag = true } = {}): Flight {
   check(launch);
+  return work(launch, drag);
+}
+
+/** A ball let go from rest, so that it only falls; `height` is of its middle above where it lands. */
+export function dropBall(fall: Pick<Launch, "ball" | "height" | "g" | "air">): Flight {
+  const launch = { ...fall, speed: 0, angle: 0 };
+  // Any speed at all passes the check of the rest.
+  check({ ...launch, speed: 1 });
+  return work(launch, true);
+}
+
+export interface FlightForces {
+  /** N: gravity, the air's push upward for the room the ball takes, and its drag along and up. */
+  readonly weight: number;
+  readonly lift: number;
+  readonly drag: { readonly x: number; readonly y: number };
+  /** m/s², along and up. */
+  readonly acceleration: { readonly x: number; readonly y: number };
+}
+
+/** What acts on the ball at a moment of its flight, and how its velocity changes. */
+export function forcesInFlight(launch: Launch, { vx, vy }: FlightMoment): FlightForces {
+  check(launch);
+  const { k, g } = airOn(launch, true);
+  const { mass, diameter } = launch.ball;
+  const v = Math.hypot(vx, vy);
+  const push = 0.5 * launch.air * BALL_DRAG * Math.PI * (diameter / 2) ** 2 * v;
+  return {
+    weight: mass * launch.g,
+    lift: launch.air * (Math.PI / 6) * diameter ** 3 * launch.g,
+    drag: { x: -push * vx, y: -push * vy },
+    acceleration: { x: -k * v * vx, y: -g - k * v * vy },
+  };
+}
+
+/**
+ * The first moment two things are within `reach` of each other, s, up to `until`; undefined if they
+ * never are. `reach` is the sum of their radii, for two balls that touch.
+ */
+export function firstMeeting(
+  one: (t: number) => { readonly x: number; readonly y: number },
+  other: (t: number) => { readonly x: number; readonly y: number },
+  reach: number,
+  until: number,
+): number | undefined {
+  const apart = (t: number) => {
+    const [a, b] = [one(t), other(t)];
+    return Math.hypot(a.x - b.x, a.y - b.y) - reach;
+  };
+  const steps = Math.ceil(until / 0.001);
+  for (let i = 0; i <= steps; i++) {
+    let hi = (until * i) / steps;
+    if (apart(hi) > 0) continue;
+    let lo = Math.max(0, hi - until / steps);
+    for (let n = 0; n < 40; n++) {
+      const mid = (lo + hi) / 2;
+      if (apart(mid) > 0) lo = mid;
+      else hi = mid;
+    }
+    return hi;
+  }
+  return undefined;
+}
+
+function work(launch: Launch, drag: boolean): Flight {
   const { k, g } = airOn(launch, drag);
   type V = readonly [x: number, y: number, vx: number, vy: number];
   const rate = ([, , vx, vy]: V): V => {

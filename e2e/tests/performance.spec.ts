@@ -321,6 +321,7 @@ test.describe("the benchmark phone, emulated", () => {
 
 for (const [id, go, hold] of [
   ["mass-on-a-spring", "Let go", "Hold it again"],
+  ["projectile-launcher", "Launch", "Load it again"],
   ["planets-and-orbits", "Let it go", "Take it back"],
   ["trolley-on-a-ramp", "Let it go", "Put it back"],
   ["collisions", "Let them go", "Put them back"],
@@ -329,10 +330,19 @@ for (const [id, go, hold] of [
   test(`${id}, let go, moves at 30 fps or more on the benchmark phone`, async ({ page }, info) => {
     // ADR 0068: the apparatus is drawn again at every frame, with its graph.
     await openSim(page, id);
+    // Its longest flight, with as many earlier launches behind it as it keeps.
+    if (id === "projectile-launcher")
+      for (const angle of ["50", "60", "70", "75", "80"]) {
+        const aim = page.locator('[data-control="angle"] .sim-num');
+        await aim.fill(angle);
+        await aim.press("Enter");
+        if (angle !== "80") await page.getByRole("button", { name: "Step", exact: true }).click();
+        else await expect(page.locator(".pl-earlier")).toHaveCount(4);
+      }
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: BENCHMARK_CPU });
     // Slowed, so that a short run is still going when the frames are counted: each costs the same.
-    if (id === "trolley-on-a-ramp" || id === "collisions")
+    if (["trolley-on-a-ramp", "collisions", "projectile-launcher"].includes(id))
       await page.getByRole("button", { name: "10× slower" }).click();
     await page.getByRole("button", { name: go, exact: true }).click();
     await expect(page.getByRole("button", { name: hold, exact: true })).toBeVisible();
@@ -353,6 +363,9 @@ for (const [id, go, hold] of [
         }),
     );
     info.annotations.push({ type: id, description: `${fps.toFixed(0)} fps` });
+    // It was still going while they were counted.
+    if (id === "projectile-launcher") await expect(page.locator(".pl-ball")).toBeVisible();
+    if (id === "projectile-launcher") await expect(page.locator(".pl-mark")).toHaveCount(0);
     expect(fps).toBeGreaterThanOrEqual(30);
   });
 

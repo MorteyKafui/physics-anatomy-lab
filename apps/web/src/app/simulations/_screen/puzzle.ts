@@ -70,7 +70,26 @@ export interface MatchPuzzle<S> extends PuzzleBase {
   readonly why: (target: S) => string;
 }
 
-export type Puzzle<S> = HiddenPuzzle<S> | GuessPuzzle<S> | MatchPuzzle<S>;
+/** Something to hit: work out the set-up, let it go, and see. Any set-up that hits it is right. */
+export interface AimPuzzle<S> extends PuzzleBase {
+  readonly kind: "aim";
+  /** Where the target may be; one is taken by chance each time. */
+  readonly secrets: readonly number[];
+  /** The bench with the target there, away from hitting it. */
+  readonly start: (secret: number) => S;
+  readonly hits: (s: S) => boolean;
+  /** Where it went instead: "It landed 12 cm short of the tray." */
+  readonly missed: (s: S) => string;
+  /** A set-up that hits it, for "Show me". */
+  readonly answer: (secret: number) => S;
+  readonly hints: readonly [string, ...string[]];
+  /** Said of the set-up that hit it, or that was shown. */
+  readonly why: (s: S) => string;
+  /** What would say where it goes before it is let go, put away until it is hit. */
+  readonly hides: HiddenPuzzle<S>["hides"];
+}
+
+export type Puzzle<S> = HiddenPuzzle<S> | GuessPuzzle<S> | MatchPuzzle<S> | AimPuzzle<S>;
 
 /** Right when it is as near as the apparatus can be read (and no further off by rounding). */
 export const isRight = (said: number, answer: number, within: number) =>

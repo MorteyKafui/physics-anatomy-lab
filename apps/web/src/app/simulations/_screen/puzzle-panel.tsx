@@ -8,6 +8,7 @@ import { readTyped, shown } from "./logic";
 import {
   hintAfter,
   isRight,
+  type AimPuzzle,
   type GuessPuzzle,
   type HiddenPuzzle,
   type MatchPuzzle,
@@ -225,11 +226,88 @@ function Match<S>({
   );
 }
 
+function Aim<S>({
+  puzzle: p,
+  state,
+  secret,
+  clock,
+  onDone,
+  onAgain,
+  onSee,
+}: {
+  puzzle: AimPuzzle<S>;
+  state: S;
+  secret: number;
+  clock: RunClock;
+  onDone: () => void;
+  onAgain: () => void;
+  onSee: (to: S, go: boolean) => void;
+}) {
+  const [tries, setTries] = useState(0);
+  const [missed, setMissed] = useState("");
+  const [done, setDone] = useState<{ right: boolean; why: string } | null>(null);
+  const now = useRef({ state, done, onDone });
+  useEffect(() => {
+    now.current = { state, done, onDone };
+  });
+  // Each run is judged once, when it is over.
+  useEffect(() => {
+    let judged = false;
+    return clock.hear(() => {
+      if (!clock.over) judged = false;
+      else if (!judged) {
+        judged = true;
+        const { state: s, done: already, onDone: found } = now.current;
+        if (already) return;
+        if (p.hits(s)) {
+          setDone({ right: true, why: p.why(s) });
+          found();
+        } else {
+          setMissed(p.missed(s));
+          setTries((n) => n + 1);
+        }
+      }
+    });
+  }, [clock, p]);
+  return (
+    <>
+      <p role="status" data-puzzle-said="" data-right={done?.right ? "" : undefined}>
+        {done ? (
+          <>
+            <b>{t(done.right ? "sim.puzzle.hit" : "sim.puzzle.matchShown")}</b> {done.why}
+          </>
+        ) : tries ? (
+          `${missed} ${hintAfter(p.hints, tries)!}`
+        ) : null}
+      </p>
+      {done ? (
+        <button type="button" className="sim-act" onClick={onAgain}>
+          {t("sim.puzzle.again")}
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="sim-link"
+          onClick={() => {
+            const to = p.answer(secret);
+            setDone({ right: false, why: p.why(to) });
+            onDone();
+            onSee(to, true);
+          }}
+        >
+          {t("sim.puzzle.show")}
+        </button>
+      )}
+    </>
+  );
+}
+
 /** One puzzle, in the place of "Try this" while it lasts (ADR 0071). */
 export function PuzzlePanel<S>({
   puzzle,
   state,
   target,
+  secret,
   clock,
   span,
   onDone,
@@ -241,6 +319,8 @@ export function PuzzlePanel<S>({
   state: S;
   /** The set-up whose graph is given, for a puzzle that gives one. */
   target: S | undefined;
+  /** What was taken by chance, for a puzzle that takes something. */
+  secret: number | undefined;
   clock: RunClock;
   /** Seconds across the graph. */
   span: number;
@@ -262,6 +342,16 @@ export function PuzzlePanel<S>({
         <Hidden puzzle={puzzle} state={state} onDone={onDone} onAgain={onAgain} />
       ) : puzzle.kind === "guess" ? (
         <Guess puzzle={puzzle} onSee={onSee} />
+      ) : puzzle.kind === "aim" ? (
+        <Aim
+          puzzle={puzzle}
+          state={state}
+          secret={secret!}
+          clock={clock}
+          onDone={onDone}
+          onAgain={onAgain}
+          onSee={onSee}
+        />
       ) : (
         <Match
           puzzle={puzzle}

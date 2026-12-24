@@ -53,7 +53,7 @@ test("the graph stops drawing where the ball lands", async ({ page }) => {
   await expect(page.locator('[data-track="speeds"] .line')).toHaveCount(2);
 });
 
-test("the four things to find: furthest, a pair, level, the air", async ({ page }) => {
+test("the five things to find: furthest, a pair, level, the air, the target", async ({ page }) => {
   await openSim(page, ID);
   await type(page, "angle", "43");
   await expect(found(page, "far")).toContainText("At 43° it lands");
@@ -68,6 +68,104 @@ test("the four things to find: furthest, a pair, level, the air", async ({ page 
   await type(page, "angle", "42");
   await choose(page, "ball", "Table tennis");
   await expect(found(page, "light")).toContainText("cm short of the no-air path");
+  await choose(page, "ball", "Steel");
+  await type(page, "angle", "32");
+  await choose(page, "target", "Drops");
+  await expect(found(page, "drop")).toContainText("aimed straight at where the target hung");
+});
+
+test("the target that drops is hit by aiming straight at it; one that hangs still is not", async ({
+  page,
+}) => {
+  await openSim(page, ID, "?a=32");
+  const stand = page.locator('[data-piece="hanger"]');
+  await expect(stand).toBeHidden();
+  await choose(page, "target", "Drops");
+  await expect(stand).toBeVisible();
+  await button(page, "Real time").click();
+  await press(page, "Launch").click();
+  await expect(said(page)).toHaveText(
+    /^It hit the target after 0\.3\d s, \d+ cm above the bench\.$/,
+  );
+  await expect(page.locator("[data-hit]")).toHaveCount(1);
+  await choose(page, "target", "Hangs still");
+  await press(page, "Launch").click();
+  await expect(said(page)).toContainText("It missed the target");
+  await expect(page.locator("[data-hit]")).toHaveCount(0);
+});
+
+test("named aims light up, and what happens is worked out with the visitor's numbers", async ({
+  page,
+}) => {
+  await openSim(page, ID);
+  const happens = page.locator(".sim-happens");
+  await expect(happens).toContainText("ux = 4 × cos 20° = 3.76 m/s");
+  await button(page, "Level, 0°").click();
+  await expect(box(page, "angle")).toHaveValue("0");
+  await expect(happens).toContainText("t = √(2 × 0.15 ÷ 9.81) = 0.175 s");
+  await button(page, "Steep").click();
+  await expect(box(page, "angle")).toHaveValue("60");
+  await type(page, "speed", "5");
+  await choose(page, "place", "Moon");
+  await expect(page.locator('[data-control="speed"]')).toContainText("At most 2.1 m/s here");
+  await expect(box(page, "speed")).toHaveValue("2.1");
+});
+
+test("forces, acceleration and the numbers ride with the ball, and the last launch stays drawn", async ({
+  page,
+}) => {
+  await openSim(page, ID, "?a=42&ball=light");
+  await more(page, "see");
+  for (const name of [/^What pushes it/, /^Its acceleration/, /^Its time, distance/])
+    await page.getByRole("checkbox", { name }).check();
+  for (let n = 0; n < 5; n++) await button(page, "Step").click();
+  for (const name of ["weight", "drag", "acceleration"])
+    await expect(page.locator(`[data-arrow="${name}"]`)).toHaveCount(1);
+  await expect(page.locator(".pl-numbers")).toContainText("0.10 s");
+  await expect(page.locator(".pl-numbers")).toContainText("m along");
+  await expect(page.locator(".pl-earlier")).toHaveCount(0);
+  await type(page, "angle", "60");
+  await expect(page.locator(".pl-earlier")).toHaveCount(1);
+  // All the way along, the numbers stay in the picture.
+  const graph = page.getByRole("slider", { name: /^Moment on the graph/ });
+  for (const key of ["Home", ...Array.from({ length: 4 }, () => "Shift+ArrowRight")]) {
+    await graph.press(key);
+    const out = await page.locator(".pl-svg").evaluate((svg) => {
+      const [b, r] = [svg, svg.querySelector(".pl-numbers")!].map((el) =>
+        el.getBoundingClientRect(),
+      );
+      return r!.left < b!.left || r!.right > b!.right || r!.top < b!.top || r!.bottom > b!.bottom;
+    });
+    expect(out, key).toBe(false);
+  }
+});
+
+test("the tray puzzle: nothing says where it goes, a miss says how far off, a hit says why", async ({
+  page,
+}) => {
+  await page.addInitScript(() => (Math.random = () => 0.5));
+  await openSim(page, ID);
+  await button(page, "Real time").click();
+  await more(page, "puzzles");
+  await page.locator('[data-start="tray"]').click();
+  await expect(page.locator("[data-tray]")).toBeVisible();
+  await expect(page.locator("[data-watch]")).toHaveCount(0);
+  await expect(page.locator(".sim-happens")).toHaveCount(0);
+  await expect(button(page, "Every angle")).toHaveCount(0);
+  const card = page.locator('[data-puzzle="tray"]');
+  await press(page, "Launch").click();
+  await expect(card).toContainText("cm too far. Aiming level makes it simple");
+  await type(page, "angle", "0");
+  await type(page, "speed", "4");
+  await press(page, "Launch").click();
+  await expect(card.locator("[data-right]")).toContainText("Yes, you hit it.");
+  await expect(page.locator("[data-watch]")).toBeVisible();
+  await card.getByRole("button", { name: "Another one" }).click();
+  await card.getByRole("button", { name: "Show me" }).click();
+  await expect(card).toContainText("This is how.");
+  await expect(said(page)).toContainText("It landed");
+  await card.getByRole("button", { name: "Back to exploring" }).click();
+  await expect(page.locator("[data-tray]")).toBeHidden();
 });
 
 test("the readings are the model's, and a share link opens on its set-up", async ({ page }) => {
