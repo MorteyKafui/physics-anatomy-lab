@@ -63,6 +63,22 @@ export const words = {
   "dp.case.both-to.formula": "f′ = f × (c + vₒ) ÷ (c − vₛ)",
   "dp.case.both-from.formula": "f′ = f × (c − vₒ) ÷ (c + vₛ)",
   "dp.case.chase.formula": "f′ = f × (c − vₒ) ÷ (c − vₛ)",
+  "dp.case.past.says":
+    "The siren's frequency, times the speed of sound, divided by the speed of sound less the siren's speed as it comes, or plus it as it goes.",
+  "dp.case.siren-to.says":
+    "The siren's frequency, times the speed of sound, divided by the speed of sound less the siren's speed.",
+  "dp.case.siren-from.says":
+    "The siren's frequency, times the speed of sound, divided by the speed of sound plus the siren's speed.",
+  "dp.case.mic-to.says":
+    "The siren's frequency, times the speed of sound plus the microphone's speed, divided by the speed of sound.",
+  "dp.case.mic-from.says":
+    "The siren's frequency, times the speed of sound less the microphone's speed, divided by the speed of sound.",
+  "dp.case.both-to.says":
+    "The siren's frequency, times the speed of sound plus the microphone's speed, divided by the speed of sound less the siren's.",
+  "dp.case.both-from.says":
+    "The siren's frequency, times the speed of sound less the microphone's speed, divided by the speed of sound plus the siren's.",
+  "dp.case.chase.says":
+    "The siren's frequency, times the speed of sound less the microphone's speed, divided by the speed of sound less the siren's.",
   "dp.worked.past": "Coming: {to}. Going: {from}",
   "dp.case.past.why":
     "While it comes, the siren chases its own waves and squashes them, so the pitch is high. Once past, it runs from the waves it sends back and stretches them, so the pitch is low. In between it slides from one to the other.",

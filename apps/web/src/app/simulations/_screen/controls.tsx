@@ -4,7 +4,7 @@ import { t } from "@pa/i18n";
 import { useId, useState, type ReactNode } from "react";
 
 import { nudge, readTyped, shown } from "./logic";
-import type { ChoiceControl, Happens, NumberControl } from "./types";
+import type { Cases, ChoiceControl, Happens, NumberControl } from "./types";
 
 /**
  * A number the visitor changes four ways, as in the lab: typed into its box, the small and large
@@ -126,21 +126,57 @@ const lowered = (formula: string): ReactNode[] =>
     .split(/([ₛₒ])/)
     .map((part, i) => (LOWERED[part] ? <sub key={i}>{LOWERED[part]}</sub> : part));
 
-/** What happens in the case chosen: always open, because it is the answer to the choice. */
+/** Named set-ups, one press away. */
+export function CasesField<S>({
+  cases,
+  state,
+  onChange,
+}: {
+  cases: Cases<S>;
+  state: S;
+  onChange: (next: S) => void;
+}) {
+  const id = useId();
+  const now = cases.now(state);
+  return (
+    <div className="sim-ctl" data-control="cases">
+      <span className="sim-lab" id={id}>
+        {cases.label}
+      </span>
+      <div className="sim-seg" data-long="" role="group" aria-labelledby={id}>
+        {cases.options.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            aria-pressed={o.id === now}
+            onClick={() => onChange(o.set(state))}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** What happens with this set-up: always open, because it answers every change. */
 export function HappensPart({ happens: h }: { happens: Happens }) {
   return (
     <section className="sim-happens" aria-label={t("sim.happens")} data-happens="">
       <b>{h.title}</b>
-      <p className="sim-formula">
-        <span>{lowered(h.formula)}</span>
-        <span>{h.worked}</span>
-      </p>
+      {h.formulas.map((f) => (
+        <p className="sim-formula" key={f.formula}>
+          <span>{lowered(f.formula)}</span>
+          <span>{f.worked}</span>
+          <small>{f.says}</small>
+        </p>
+      ))}
       <dl>
         {h.rows.map((r) => (
           <div key={r.id} data-row={r.id}>
             <dt>{r.name}</dt>
             <dd>
-              <span>{r.value}</span> <small>{r.change}</small>
+              <span>{r.value}</span> {r.change && <small>{r.change}</small>}
             </dd>
           </div>
         ))}

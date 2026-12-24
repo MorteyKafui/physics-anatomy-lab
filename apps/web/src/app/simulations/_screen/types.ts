@@ -83,25 +83,51 @@ export interface Reading {
   readonly status?: boolean;
 }
 
+/** A formula, said in words, and worked out with the visitor's numbers. */
+export interface Formula {
+  /** In words anyone can follow: "Its mass, times how fast it moves". */
+  readonly says: string;
+  /** "f′ = f × c ÷ (c − vₛ)". */
+  readonly formula: string;
+  /** "= 700 × 343.2 ÷ (343.2 − 30) = 767 Hz". */
+  readonly worked: string;
+}
+
 /**
- * What happens in the case chosen, for a simulation with several (the Doppler effect's coming, going,
- * and so on): its formula, the same with the numbers in, what each quantity does, and why.
+ * What happens with the set-up as it is: its formulas, the same with the numbers in, what each
+ * quantity does, and why.
  */
 export interface Happens {
   /** The case in a few words: "Siren coming, microphone still". */
   readonly title: string;
-  readonly formula: string;
-  readonly worked: string;
+  readonly formulas: readonly [Formula, ...Formula[]];
   readonly rows: readonly {
     readonly id: string;
     /** "Wavelength, λ". */
     readonly name: string;
     /** "49.0 cm → 44.7 cm". */
     readonly value: string;
-    /** "shorter", "the same". */
-    readonly change: string;
+    /** "shorter", "the same"; left out where nothing is compared. */
+    readonly change?: string | undefined;
   }[];
   readonly why: string;
+}
+
+/**
+ * Set-ups with a name, one press away: "At 2F". The one the apparatus is in is lit, however the
+ * visitor came to it.
+ */
+export interface Cases<S> {
+  /** "Where the slide stands". */
+  readonly label: string;
+  readonly options: readonly {
+    readonly id: string;
+    readonly label: string;
+    /** Changes only what the case is about, and never finds the answer for the visitor. */
+    readonly set: (s: S) => S;
+  }[];
+  /** The case a set-up is in, if any. */
+  readonly now: (s: S) => string | undefined;
 }
 
 /** A graph under the stage. It follows the apparatus, and "Record this" drops points on it. */
@@ -249,7 +275,9 @@ export interface Simulation<S> {
   /** Every reading, for those who want them. */
   readonly readings: (s: S) => readonly Reading[];
   readonly graphs: readonly [Graph<S>, ...Graph<S>[]];
-  /** Under the first control, for a simulation whose first control chooses a case. */
+  /** Named set-ups, over the controls. One whose first control is itself the case needs none. */
+  readonly cases?: Cases<S>;
+  /** After the controls, or right under the first one where that is itself the choice of case. */
   readonly happens?: (s: S) => Happens;
   /** Something to find: one at a time, in this order. */
   readonly prompts: readonly TryThis<S>[];

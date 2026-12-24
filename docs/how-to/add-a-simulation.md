@@ -31,6 +31,11 @@ one to copy from. Below, `<id>` is its address, such as `laser-and-slits`.
 
 Something that is let go and moves by itself also gives a `run` (ADR 0068): copy mass on a spring.
 
+Every new simulation also gives `happens`: its formulas, said in words and worked out with the visitor's
+numbers, and what each quantity does. Where it has set-ups with a name, such as a slide at 2F, it gives
+`cases` too. A case moves only what it is about, and never finds the first thing to find. Copy both from
+`cases.ts` of the lenses, with its test that every sum printed gives the number printed.
+
 The menus, the Simulations page, the shelf, the offline pack, the size and speed limits, and the
 accessibility, loader, scrolling and offline tests all read the list in step 1.
 

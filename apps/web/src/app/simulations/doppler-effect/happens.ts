@@ -48,14 +48,19 @@ export function happensOf(s: DopplerState): Happens {
   });
   return {
     title: t(`dp.case.${s.which}.title` as MessageKey),
-    formula: t(`dp.case.${s.which}.formula` as MessageKey),
-    worked: past
-      ? t("dp.worked.past", {
-          to: `${s.pitch} × ${c1} ÷ (${c1} − ${s.siren}) = ${hz(r.heard)}`,
-          from: `${s.pitch} × ${c1} ÷ (${c1} + ${s.siren}) = ${hz(r.gone)}`,
-        })
-      : // Coming closer adds the microphone's speed above the line, and takes the siren's off below it.
-        `= ${s.pitch} × ${sum(mic.toward, 1, s.mic)} ÷ ${sum(siren.toward, -1, s.siren)} = ${hz(r.heard)}`,
+    formulas: [
+      {
+        says: t(`dp.case.${s.which}.says` as MessageKey),
+        formula: t(`dp.case.${s.which}.formula` as MessageKey),
+        worked: past
+          ? t("dp.worked.past", {
+              to: `${s.pitch} × ${c1} ÷ (${c1} − ${s.siren}) = ${hz(r.heard)}`,
+              from: `${s.pitch} × ${c1} ÷ (${c1} + ${s.siren}) = ${hz(r.gone)}`,
+            })
+          : // Coming closer adds the microphone's speed above the line, and takes the siren's off below it.
+            `= ${s.pitch} × ${sum(mic.toward, 1, s.mic)} ÷ ${sum(siren.toward, -1, s.siren)} = ${hz(r.heard)}`,
+      },
+    ],
     rows: [
       row(
         "wave",

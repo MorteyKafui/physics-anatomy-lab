@@ -44,7 +44,7 @@ import {
 
 import { keepSimulations } from "../kept";
 import { RunClock, type RunMode } from "./clock";
-import { ChoiceField, HappensPart, More, NumberField } from "./controls";
+import { CasesField, ChoiceField, HappensPart, More, NumberField } from "./controls";
 import { LiveGraph } from "./live-graph";
 import { encodeState, foundNow, remember } from "./logic";
 import { download, snapshotPng } from "./snapshot";
@@ -431,6 +431,9 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     run?.time?.rates ??
     (run ? RUN_RATES : RATES).map((r) => ({ rate: r.rate as number, label: t(r.key) }));
   const stopped = run ? mode !== "running" : paused;
+  // Under the first control where that is the case; else after them all, so no slider is pushed away.
+  const caseFirst = !sim.cases && sim.controls[0]?.kind === "choice";
+  const happens = sim.happens && <HappensPart happens={sim.happens(shownState)} />;
   const watch = sim.watch(shownState);
   const next = sim.prompts.find((p) => !found.has(p.id));
   const last = [...found].at(-1);
@@ -601,6 +604,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
         </section>
 
         <div className="sim-controls" data-tour="change">
+          {sim.cases && <CasesField cases={sim.cases} state={state} onChange={setState} />}
           {sim.controls.map((c, i) => (
             <Fragment key={c.id}>
               {c.kind === "number" ? (
@@ -608,9 +612,10 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
               ) : (
                 <ChoiceField control={c} state={state} onChange={setState} />
               )}
-              {i === 0 && sim.happens && <HappensPart happens={sim.happens(state)} />}
+              {i === 0 && caseFirst && happens}
             </Fragment>
           ))}
+          {!caseFirst && happens}
         </div>
 
         <div className="sim-ctl" data-tour="time" role="group" aria-label={t("sim.time")}>
