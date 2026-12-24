@@ -9,6 +9,7 @@ under one part in a million on this bench.
 
 import math
 
+import numpy as np
 from scipy.optimize import brentq
 
 from pa_validation.diffraction import intensity
@@ -51,3 +52,32 @@ def brightness(
     count: int, width: float, spacing: float, wavelength: float, y: float, distance: float
 ) -> float:
     return intensity(count, width, spacing, wavelength, math.sin(math.atan2(y, distance)))
+
+
+def grating_brightness(
+    spacing: float,
+    gap: float,
+    wavelength: float,
+    distance: float,
+    beam: float,
+    places: list[float],
+) -> list[float]:
+    """Brightness on the screen, as a share of the middle's, with nothing said about orders.
+
+    Every gap the beam lights is cut into points, and a wave from each is added up at the place on
+    the screen, over the true distance to it (Rayleigh and Sommerfeld's sum, in two dimensions). The
+    spots come out by themselves.
+    """
+    nodes, weights = np.polynomial.legendre.leggauss(6)
+    lines = np.arange(-math.ceil(3 * beam / spacing), math.ceil(3 * beam / spacing) + 1)
+    middles = lines * spacing
+    x = (middles[:, None] + nodes[None, :] * gap / 2).ravel()
+    lit = (np.exp(-((middles / beam) ** 2))[:, None] * weights[None, :]).ravel()
+
+    def light(y: float) -> float:
+        r = np.hypot(distance, y - x)
+        waves = lit * distance / r**1.5 * np.exp(2j * np.pi * (r - distance) / wavelength)
+        return float(abs(waves.sum()) ** 2)
+
+    middle = light(0.0)
+    return [light(y) / middle for y in places]

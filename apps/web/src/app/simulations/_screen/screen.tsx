@@ -547,7 +547,14 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
     act,
   };
   const inside = sim.inside?.(ctx);
-  const toggle = (id: string) => setLayers((all) => ({ ...all, [id]: !all[id] }));
+  const toggle = (id: string) => {
+    const instead = sim.layers.find((l) => l.id === id)?.instead ?? [];
+    setLayers((all) => ({
+      ...all,
+      ...(all[id] ? {} : Object.fromEntries(instead.map((other) => [other, false]))),
+      [id]: !all[id],
+    }));
+  };
   const more = (id: Part, title: string, body: () => ReactNode) => (
     <More
       id={id}

@@ -9,12 +9,13 @@
  * It is controlled: the screen owns the set-up, and this reports what the visitor does to the
  * drawing (drags the screen along the bench, presses the keys).
  */
-import { SPEED_OF_LIGHT } from "@pa/physics";
+import { brightFringe, highestOrder, SPEED_OF_LIGHT } from "@pa/physics";
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 
 import { iso, pathOf, type Flat, type Projection } from "../sonometer/project";
 import { LASER_LAYOUT as L, LASER_SVG } from "./art";
-import { brightness, inkOf, SLIT_WIDTH, strip, type Light } from "./light";
+import { WIDE_LAYOUT, WIDE_SVG } from "./art-wide";
+import { brightness, lightInk, strip, type Light } from "./light";
 
 export interface LaserFigureProps {
   readonly light: Light;
@@ -23,6 +24,8 @@ export interface LaserFigureProps {
   readonly layers: {
     /** The beam in the air, which a real one shows only in dust or smoke. */
     readonly beam: boolean;
+    /** The way from each of two slits to the light meter. */
+    readonly paths?: boolean;
     readonly labels: boolean;
   };
   /** The legend group picked out, or null. */
@@ -36,7 +39,7 @@ export interface LaserFigureProps {
 }
 
 /** What the bench allows, m. */
-export const LASER_SETUP = { near: L.near, far: L.far, slitWidth: SLIT_WIDTH } as const;
+export const LASER_SETUP = { near: L.near, far: L.far } as const;
 
 /** Light is drawn this many times slower than it is: red then waves about once in two seconds. */
 export const SLOWED = 1e15;
@@ -52,7 +55,9 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 const TALL = 1.5;
 /** Units across the bench for a metre on the screen. */
 const across = (metres: number) => metres * L.perMetre;
-const HALF = L.card.wide / L.perMetre;
+/** The screen that is up: a grating has a wide one. */
+const screenOf = (l: Light) =>
+  l.grating ? WIDE_LAYOUT : { card: L.card, carriage: L.carriage, anchor: L.anchors.screen };
 
 /** A smooth line through points (Catmull-Rom, as cubic curves). */
 function smooth(points: Flat[]) {
@@ -74,10 +79,23 @@ function smooth(points: Flat[]) {
   return d;
 }
 
+/** The narrow screen's own drawing, kept while the wide one is up. */
+let narrow = "";
+
 /** Everything that changes, drawn into the figure. */
 function draw(svg: SVGSVGElement, p: LaserFigureProps) {
   const { light: l } = p;
   const q = (name: string) => svg.querySelector<SVGGElement>(`[data-${name}]`);
+  const { card, carriage, anchor: screenAnchor } = screenOf(l);
+  const half = card.wide / L.perMetre;
+  // The two screens change places when the slide does.
+  const stand = q("screen")!;
+  const up = l.grating ? "wide" : "narrow";
+  if (stand.dataset.up !== up) {
+    if (narrow === "") narrow = stand.innerHTML;
+    stand.innerHTML = l.grating ? WIDE_SVG : narrow;
+    stand.dataset.up = up;
+  }
   const shift = (l.distance - L.near) * L.perMetre;
   const face = L.face + shift;
   const x = L.cx + across(p.probe);
@@ -87,29 +105,33 @@ function draw(svg: SVGSVGElement, p: LaserFigureProps) {
     return `translate(${(m[0] - o[0]).toFixed(2)} ${(m[1] - o[1]).toFixed(2)})`;
   };
   svg.toggleAttribute("data-on", l.on);
-  svg.style.setProperty("--ls-light", inkOf(l.wavelength));
-  q("screen")?.setAttribute("transform", moved(shift, 0));
+  svg.style.setProperty("--ls-light", lightInk(l));
+  stand.setAttribute("transform", moved(shift, 0));
   q("probe")?.setAttribute("transform", moved(0, across(p.probe)));
 
   // The light on the card, a picture laid in the card's own plane.
-  const picture = strip(l, HALF, 420);
+  const picture = strip(l, half, l.grating ? 1200 : 420);
   const [a, b, c] = [
-    at(L.face, L.cx - L.card.wide, L.axis + TALL),
-    at(L.face, L.cx + L.card.wide, L.axis + TALL),
-    at(L.face, L.cx - L.card.wide, L.axis - TALL),
+    at(L.face, L.cx - card.wide, L.axis + TALL),
+    at(L.face, L.cx + card.wide, L.axis + TALL),
+    at(L.face, L.cx - card.wide, L.axis - TALL),
   ];
   const plane = [b[0] - a[0], b[1] - a[1], c[0] - a[0], c[1] - a[1], a[0], a[1]];
   q("light")!.innerHTML = picture
     ? `<image href="${picture}" width="1" height="1" preserveAspectRatio="none" transform="matrix(${plane.map((v) => v.toFixed(3)).join(" ")})"/>`
     : "";
 
-  // The slits, drawn wide: they are a twenty-fifth of a millimetre across.
+  // The slits, drawn wide: they are a twenty-fifth of a millimetre across. A grating's lines are
+  // finer still, so a patch of them stands for them all.
+  const [many, apart] = l.grating ? [17, 0.8] : [l.count, 2.6];
+  const slitAt = (i: number) => L.cx + (i - (many - 1) / 2) * apart;
   let slits = "";
-  for (let i = 0; i < l.count; i++) {
-    const sx = L.cx + (i - (l.count - 1) / 2) * 2.6;
-    slits += pathOf([at(L.slits, sx, L.axis - 5), at(L.slits, sx, L.axis + 5)]);
-  }
-  q("slits")!.innerHTML = `<path class="ls-slit" d="${slits}"/>`;
+  for (let i = 0; i < many; i++)
+    slits += pathOf([at(L.slits, slitAt(i), L.axis - 5), at(L.slits, slitAt(i), L.axis + 5)]);
+  // Drawn as they are chosen: 0.02 to 0.08 mm, by how thick the line is.
+  const thick = l.grating ? 0.35 : 0.4 + (l.width * 1e3 - 0.02) * 20;
+  q("slits")!.innerHTML =
+    `<path class="ls-slit" style="stroke-width:${thick.toFixed(2)}" d="${slits}"/>`;
 
   // The beam: level from the laser to the slits, spreading beyond them.
   const far = svg.querySelector<SVGGElement>('[data-beam="far"]')!;
@@ -122,25 +144,53 @@ function draw(svg: SVGSVGElement, p: LaserFigureProps) {
       at(L.slits, L.cx, L.axis + TALL),
       at(L.slits, L.cx, L.axis - TALL),
     ])}"/>`;
-    // As far across as the light of one slit reaches before its first dark place.
-    const reach = Math.min(HALF, (l.wavelength * l.distance) / SLIT_WIDTH);
-    far.innerHTML = [1, 0.62, 0.3]
-      .map((s) => {
-        const w = across(reach) * s;
-        return `<path class="ls-fan" d="${quad([
-          at(L.slits + 3.2, L.cx, L.axis - TALL),
-          at(L.slits + 3.2, L.cx, L.axis + TALL),
-          at(face, L.cx - w, L.axis + TALL),
-          at(face, L.cx + w, L.axis + TALL),
-          at(face, L.cx + w, L.axis - TALL),
-          at(face, L.cx - w, L.axis - TALL),
-        ])}"/>`;
-      })
-      .join("");
+    if (l.grating) {
+      // A thin beam to each spot that reaches the screen.
+      const most = highestOrder(l.wavelength, l.spacing);
+      let beams = "";
+      for (let order = -most; order <= most; order++) {
+        const y = brightFringe(order, l.wavelength, l.distance, l.spacing)!;
+        const share = brightness(l, y);
+        if (Math.abs(y) > half || share < 0.01) continue;
+        const sx = L.cx + across(y);
+        beams += `<path class="ls-ray" style="opacity:${(0.75 * Math.sqrt(share)).toFixed(2)}" d="${quad(
+          [
+            at(L.slits + 3.2, L.cx, L.axis - TALL),
+            at(L.slits + 3.2, L.cx, L.axis + TALL),
+            at(face, sx, L.axis + TALL),
+            at(face, sx, L.axis - TALL),
+          ],
+        )}"/>`;
+      }
+      far.innerHTML = beams;
+    } else {
+      // As far across as the light of one slit reaches before its first dark place.
+      const reach = Math.min(half, (l.wavelength * l.distance) / l.width);
+      far.innerHTML = [1, 0.62, 0.3]
+        .map((s) => {
+          const w = across(reach) * s;
+          return `<path class="ls-fan" d="${quad([
+            at(L.slits + 3.2, L.cx, L.axis - TALL),
+            at(L.slits + 3.2, L.cx, L.axis + TALL),
+            at(face, L.cx - w, L.axis + TALL),
+            at(face, L.cx + w, L.axis + TALL),
+            at(face, L.cx + w, L.axis - TALL),
+            at(face, L.cx - w, L.axis - TALL),
+          ])}"/>`;
+        })
+        .join("");
+    }
   } else far.innerHTML = close.innerHTML = "";
+  if (p.layers.paths) {
+    const first = Math.floor((many - 1) / 2);
+    const ends = many > 1 ? [first, first + 1] : [0];
+    far.innerHTML += `<path class="ls-way" d="${ends
+      .map((i) => pathOf([at(L.slits + 3.2, slitAt(i), L.axis), at(face, x, L.axis)]))
+      .join("")}"/>`;
+  }
 
   // The probe's lead: over the back of the screen, down to the worktop and along to the meter.
-  const top = L.carriage[2];
+  const top = carriage[2];
   const [bu, bx, bz] = L.box;
   const lead = smooth([
     at(face + 1, x, top),
@@ -161,7 +211,10 @@ function draw(svg: SVGSVGElement, p: LaserFigureProps) {
   let over = "";
   if (p.layers.labels)
     for (const [group, letter] of Object.entries(p.letters)) {
-      const anchor = (L.anchors as Record<string, readonly [number, number, number]>)[group];
+      const anchor =
+        group === "screen"
+          ? screenAnchor
+          : (L.anchors as Record<string, readonly [number, number, number]>)[group];
       if (!anchor) continue;
       const [ax, ay] = at(anchor[0] + (group === "screen" ? shift : 0), anchor[1], anchor[2]);
       const ty = ay - 22;

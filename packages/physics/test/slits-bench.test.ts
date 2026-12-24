@@ -7,6 +7,8 @@ import {
   brightFringe,
   brightnessAt,
   fringeSpacing,
+  gratingBrightness,
+  highestOrder,
   lightFrequency,
   pathDifference,
 } from "../src";
@@ -33,6 +35,31 @@ describe("slits on an optical bench", () => {
           s.wavelength * 1e-4,
         );
       }
+  });
+
+  test("a grating's spots are where, and as bright as, thousands of added waves make them", () => {
+    expect(fixture.gratings.length).toBe(5);
+    for (const g of fixture.gratings)
+      for (const [i, y] of g.places.entries())
+        expect(
+          Math.abs(gratingBrightness(g, y) - g.brightness[i]!),
+          `${g.spacing} ${g.wavelength} at ${y}`,
+        ).toBeLessThan(0.01);
+  });
+
+  test("a grating has only so many orders", () => {
+    expect(highestOrder(650 * NM, MM / 300)).toBe(5);
+    expect(highestOrder(650 * NM, MM / 600)).toBe(2);
+    expect(highestOrder(500 * NM, 1000 * NM)).toBe(1);
+    const g = {
+      spacing: MM / 600,
+      gap: MM / 1800,
+      wavelength: 532 * NM,
+      distance: 0.4,
+      beam: 1.5 * MM,
+    };
+    expect(gratingBrightness(g, 0)).toBeCloseTo(1, 9);
+    expect(() => gratingBrightness({ ...g, gap: g.spacing }, 0)).toThrow(RangeError);
   });
 
   test("near the middle the school formula and the exact place agree", () => {

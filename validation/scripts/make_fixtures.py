@@ -80,7 +80,12 @@ from pa_validation.resonance_tube import (
 from pa_validation.resonance_tube import loudness as tube_loudness
 from pa_validation.review import reading_error_percent, right_way
 from pa_validation.sigfigs import format_sig_figs, parse_figure, round_sig_figs
-from pa_validation.slits_bench import bright_fringe, brightness, path_difference
+from pa_validation.slits_bench import (
+    bright_fringe,
+    brightness,
+    grating_brightness,
+    path_difference,
+)
 from pa_validation.uncertainty import intercept_sum, quoted, worst_case, worst_lines
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
@@ -1180,10 +1185,39 @@ def build_slits_bench() -> dict[str, object]:
                 ],
             }
         )
+    gratings = []
+    for per_mm, lam, dist in (
+        (100, 650 * nm, 0.6),
+        (300, 532 * nm, 0.85),
+        (300, 650 * nm, 0.4),
+        (600, 405 * nm, 0.4),
+        (600, 650 * nm, 0.5),
+    ):
+        d = mm / per_mm
+        spots = [bright_fringe(m, lam, dist, d) for m in (0, 1, 2)]
+        # Across each spot, and well away from any.
+        places = [
+            y + off * mm
+            for y in spots
+            if y is not None
+            for off in (-1.5, -0.7, 0.0, 0.4, 1.0, 2.0, 7.0)
+        ]
+        gratings.append(
+            {
+                "spacing": d,
+                "gap": d / 3,
+                "wavelength": lam,
+                "distance": dist,
+                "beam": 1.5 * mm,
+                "places": places,
+                "brightness": grating_brightness(d, d / 3, lam, dist, 1.5 * mm, places),
+            }
+        )
     return {
         "model": "Paths measured point to point, and waves added over the openings (SciPy)",
         "fringes": fringes,
         "screens": screens,
+        "gratings": gratings,
     }
 
 

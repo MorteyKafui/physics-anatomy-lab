@@ -104,6 +104,96 @@ test("Waves meeting shows the light arriving, moving until it is paused", async 
   await expect(page.locator("[data-row]")).toHaveCount(1);
 });
 
+test("Two paths marks the extra piece, and takes the place of Waves meeting", async ({ page }) => {
+  await openSim(page, ID, "?y=1");
+  await tool(page, "Waves meeting").click();
+  await expect(page.locator("[data-row]")).toHaveCount(3);
+  await tool(page, "Two paths").click();
+  await expect(tool(page, "Waves meeting")).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("[data-row]")).toHaveCount(0);
+  await expect(page.locator("[data-path]")).toContainText("0.51");
+  await expect(page.locator("[data-path]")).toContainText("333 nm");
+  await expect(page.locator(".ls-in-extra")).toHaveCount(1);
+  await expect(page.locator(".ls-way")).toHaveCount(1);
+  // In the middle neither is longer.
+  await type(page, "probe", "0");
+  await expect(page.locator(".ls-in-extra")).toHaveCount(0);
+  await tool(page, "Two paths").click();
+  await expect(page.locator("[data-paths]")).toHaveCount(0);
+});
+
+test("stripes are gone to by number once they have been found, with their sums", async ({
+  page,
+}) => {
+  await openSim(page, ID);
+  const cases = page.locator('[data-control="cases"]');
+  await expect(cases).toHaveCount(0);
+  await type(page, "probe", "1");
+  await expect(found(page, "dark")).toBeVisible();
+  await expect(cases.getByRole("button", { name: "1st dark" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(cases.getByRole("button", { name: "1st bright" })).toHaveCount(0);
+  await cases.getByRole("button", { name: "2nd dark" }).click();
+  await expect(box(page, "probe")).toHaveValue("2.9");
+  const happens = page.locator("[data-happens]");
+  await expect(happens).toContainText("A dark stripe");
+  await expect(happens).toContainText("Δy = 0.00065 × 600 ÷ 0.2 = 1.95 mm");
+  await type(page, "probe", "2");
+  await expect(found(page, "bright")).toBeVisible();
+  await cases.getByRole("button", { name: "2nd bright" }).click();
+  await expect(happens).toContainText("Bright stripe, n = 2");
+  // Slits half as wide as they are far apart send no light to the second.
+  await type(page, "spacing", "0.1");
+  await type(page, "width", "0.05");
+  await expect(cases).toContainText("Bright stripe 2 is missing");
+});
+
+test("a grating has its own wide screen, spots and things to find", async ({ page }) => {
+  await openSim(page, ID);
+  await page.getByRole("button", { name: "Grating", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "How can fine lines sort colours?" }),
+  ).toBeVisible();
+  await expect(page.locator('[data-screen][data-up="wide"]')).toHaveCount(1);
+  await type(page, "probe", "39");
+  await expect(found(page, "first")).toContainText("39 mm out");
+  await page.getByRole("button", { name: "300", exact: true }).click();
+  await expect(found(page, "finer")).toContainText("Out from 3.9 cm to 11.9 cm");
+  await page.getByRole("button", { name: "532", exact: true }).click();
+  await expect(found(page, "colours")).toContainText("moved in from 11.9 cm to 9.7 cm");
+  await page.locator('[data-control="cases"]').getByRole("button", { name: "1st spot" }).click();
+  await expect(box(page, "probe")).toHaveValue("97");
+  await expect(page.locator("[data-happens]")).toContainText("y = 600 × 0.1596 ÷");
+  await expect(page).toHaveURL(/s=grating&l=300&y=97/);
+  // The slits are as they were left, and their narrow screen is back.
+  await page.getByRole("button", { name: "Slits", exact: true }).click();
+  await expect(page.locator('[data-screen][data-up="narrow"]')).toHaveCount(1);
+  await expect(box(page, "probe")).toHaveValue("0.0");
+  await expect(page.locator(figure)).toHaveCount(1);
+});
+
+test("a hidden laser is grey, and nothing on the screen says its wavelength", async ({ page }) => {
+  await openSim(page, ID);
+  await more(page, "puzzles");
+  await page.locator('[data-start="colour"]').click();
+  for (const away of ["wavelength", "slide", "cases"])
+    await expect(page.locator(`[data-control="${away}"]`)).toHaveCount(0);
+  for (const name of ["Waves meeting", "Two paths"]) await expect(tool(page, name)).toHaveCount(0);
+  await expect(page.locator("[data-happens]")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Stripe to stripe" })).toHaveCount(0);
+  const ink = await page
+    .locator(".ls-in")
+    .evaluate((el) => el.style.getPropertyValue("--ls-light"));
+  const [r, g, b] = /(\d+) (\d+) (\d+)/.exec(ink)!.slice(1);
+  expect(new Set([r, g, b]).size).toBe(1);
+  const answer = page.getByRole("textbox", { name: /Laser's wavelength/ });
+  await answer.fill("1500");
+  await answer.press("Enter");
+  await expect(page.getByText(/Move the meter to a bright stripe/)).toBeVisible();
+});
+
 test("a share link opens on its set-up; nonsense in it is refused", async ({ page }) => {
   await openSim(page, ID, "?nm=450&n=3&d=0.15&cm=70&y=-2.0&on=1");
   await expect(box(page, "wavelength")).toHaveValue("450");
@@ -114,19 +204,23 @@ test("a share link opens on its set-up; nonsense in it is refused", async ({ pag
   await expect(box(page, "distance")).toHaveValue("40");
 });
 
-test("every tool out and every part open, it has no serious accessibility issues", async ({
-  page,
-}) => {
-  await openSim(page, ID);
-  await tool(page, "Waves meeting").click();
-  for (const part of ["see", "readings", "why", "walk"] as const) await more(page, part);
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .analyze();
-  expect(
-    violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id),
-  ).toEqual([]);
-});
+for (const [query, out] of [
+  ["", "Waves meeting"],
+  ["?s=grating&y=39", "Two paths"],
+] as const)
+  test(`with ${out} and every part open, it has no serious accessibility issues`, async ({
+    page,
+  }) => {
+    await openSim(page, ID, query);
+    await tool(page, out).click();
+    for (const part of ["see", "readings", "why", "walk"] as const) await more(page, part);
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(
+      violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id),
+    ).toEqual([]);
+  });
 
 test("with reduced motion the waves are drawn still", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });

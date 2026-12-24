@@ -73,6 +73,8 @@ export interface Layer {
   readonly label: string;
   /** On when the simulation opens. */
   readonly on: boolean;
+  /** Layers shown in the same place, which are put away when this one is picked up. */
+  readonly instead?: readonly string[];
   /**
    * A tool to pick up: its button is in the tray at the foot of the stage, not in the panel's
    * list. `does` is its tip.
