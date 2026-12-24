@@ -1,0 +1,189 @@
+/* A metre rule on a knife edge, live in the app (live.tsx). Real colours come from packages/ui
+   materials.css; what is here is the figure's own: its rule, its loads, and what is measured. */
+.ru-stage {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ru-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ru-svg [data-side] {
+  fill: var(--ru-front);
+  stroke: var(--ru-line);
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+.ru-svg [data-side="top"] {
+  fill: var(--ru-top);
+}
+.ru-svg [data-side="end"] {
+  fill: var(--ru-end);
+}
+.ru-wood {
+  --ru-top: #f8e9c6;
+  --ru-front: #ecd6a4;
+  --ru-end: #c7a868;
+  --ru-line: #6d5526;
+}
+.ru-brass {
+  --ru-top: #f3d98c;
+  --ru-front: #cfa54a;
+  --ru-end: #9c7629;
+  --ru-line: #5a4212;
+}
+.ru-steel {
+  --ru-top: #eef1f4;
+  --ru-front: #b9c0c7;
+  --ru-end: #8d949b;
+  --ru-line: #4d535a;
+}
+.ru-knife {
+  --ru-top: #a9b1b9;
+  --ru-front: #7d868f;
+  --ru-line: #3a4047;
+}
+.ru-scale,
+.ru-ticks {
+  fill: none;
+  stroke: #2a2110;
+  stroke-width: 0.6;
+}
+.ru-scale[data-bold] {
+  stroke-width: 1.1;
+}
+.ru-ticks {
+  stroke: #1c1d21;
+  stroke-width: 0.9;
+}
+.ru-number {
+  fill: #1f170a;
+  font: 700 7.5px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+.ru-screws {
+  fill: none;
+  stroke: #5a4212;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.ru-pointer {
+  fill: #d8342b;
+  stroke: #7c1611;
+  stroke-width: 0.5;
+}
+.ru-hub {
+  fill: #e6e9ed;
+  stroke: #4d535a;
+  stroke-width: 0.8;
+}
+.ru-thread {
+  fill: none;
+  stroke: #c9b78f;
+  stroke-width: 1.4;
+}
+.ru-hook {
+  fill: none;
+  stroke: #cfd5db;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.ru-svg [data-of="orange"] {
+  --ru-of: #f0962a;
+  --ru-lit: #ffc063;
+}
+.ru-svg [data-of="blue"] {
+  --ru-of: #3f74dc;
+  --ru-lit: #7ba6f5;
+}
+.ru-svg [data-of="rule"] {
+  --ru-of: #ecd6a4;
+}
+.ru-svg [data-of="force"] {
+  --ru-of: #57c98a;
+}
+.ru-load {
+  fill: var(--ru-of);
+  stroke: rgb(0 0 0 / 0.55);
+  stroke-width: 0.7;
+}
+.ru-load-top {
+  fill: var(--ru-lit);
+  stroke: rgb(0 0 0 / 0.55);
+  stroke-width: 0.7;
+}
+.ru-slabs {
+  fill: none;
+  stroke: rgb(0 0 0 / 0.3);
+  stroke-width: 0.5;
+}
+.ru-slabs[data-bold] {
+  stroke: rgb(0 0 0 / 0.75);
+  stroke-width: 1;
+}
+.ru-drop {
+  fill: none;
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.7;
+  stroke-dasharray: 2 3;
+}
+.ru-span {
+  fill: none;
+  stroke: var(--ru-of);
+  stroke-width: 3;
+}
+.ru-bar {
+  fill: var(--ru-of);
+}
+.ru-zero {
+  fill: none;
+  stroke: var(--anatomy-hi);
+  stroke-width: 1.4;
+}
+.ru-value {
+  fill: var(--anatomy-hi);
+  font: 600 14px var(--pa-font-sans, sans-serif);
+}
+.ru-arrow {
+  fill: none;
+  stroke: var(--ru-of);
+  stroke-width: 2.6;
+}
+.ru-head {
+  fill: var(--ru-of);
+  stroke: none;
+}
+.ru-centre {
+  fill: #57c98a;
+  stroke: #0e2a1b;
+  stroke-width: 1.2;
+}
+.ru-svg[data-pick] .ru-part:not([data-picked]) {
+  opacity: 0.35;
+}
+.ru-letter-box {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.6;
+}
+.ru-letter {
+  fill: var(--anatomy-hi);
+  font: 600 10px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+.ru-handle {
+  position: absolute;
+  width: max(7%, 44px);
+  height: max(16%, 44px);
+  transform: translate(-50%, -50%);
+  cursor: ew-resize;
+  touch-action: pan-y pinch-zoom;
+}
+/* On a phone the drawing is half the size, and what is measured must still be read. */
+@media (max-width: 40rem) {
+  .ru-value {
+    font-size: 22px;
+  }
+}

@@ -32,6 +32,8 @@
     "./trolley-on-a-ramp.css": "./src/trolley-on-a-ramp/trolley-on-a-ramp.css",
     "./collisions": "./src/collisions/index.ts",
     "./collisions.css": "./src/collisions/collisions.css",
+    "./metre-rule": "./src/metre-rule/index.ts",
+    "./metre-rule.css": "./src/metre-rule/metre-rule.css",
     "./exam-desk": "./src/exam-desk/index.ts",
     "./exam-desk.css": "./src/exam-desk/exam-desk.css",
     "./figure.css": "./src/figure.css",

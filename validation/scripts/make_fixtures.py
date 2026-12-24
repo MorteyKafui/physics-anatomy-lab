@@ -2,6 +2,7 @@
 
 pendulum.json  exact pendulum period (SciPy ellipk)        read by packages/physics
 circuits.json  Ohm's law and potentiometer (NumPy MNA)    read by packages/physics
+balance.json   a rule on a knife edge (lowest weight) read by packages/physics
 collision.json two gliders that meet (stepped)    read by packages/physics
 gas.json       air squeezed in a syringe (shells)   read by packages/physics
 glass.json     light through glass (least time)     read by packages/physics
@@ -29,7 +30,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pa_validation import collision, gas, glass, lamp, orbit, projectile, spring, trolley
+from pa_validation import balance, collision, gas, glass, lamp, orbit, projectile, spring, trolley
 from pa_validation import sonometer as sono
 from pa_validation.calorimetry import Setup, air_cooled, peak, states
 from pa_validation.circuits import (
@@ -262,6 +263,35 @@ def build_circuits() -> dict[str, object]:
         "potentiometer": balances,
         "terminalPd": terminal,
         "networks": networks,
+    }
+
+
+def build_balance() -> dict[str, object]:
+    """A 120 g metre rule, plain or with a plate, let go level on its stand."""
+    cases = []
+    for middle in (0.0, 0.1, -0.25):
+        for loads in (
+            [],
+            [(0.1, -0.2, 0.008), (0.05, 0.4, 0.008)],
+            [(0.2, -0.15, 0.008), (0.05, 0.3, 0.008)],
+            [(0.06, 0.12, 0.008)],
+            [(0.04, 0.3, 0.02), (0.02, -0.4, 0.008), (0.19, 0.03, 0.008)],
+        ):
+            for seconds in (0.15, 0.6):
+                case = {
+                    "rule": 0.12,
+                    "length": 1.0,
+                    "middle": middle,
+                    "below": 0.02,
+                    "loads": loads,
+                    "damping": 0.02,
+                    "seconds": seconds,
+                }
+                cases.append({**case, **balance.run(**case)})
+    return {
+        "model": "the tilt where all the weights lie lowest, and motion from the energy",
+        "units": {"distance": "m", "time": "s", "mass": "kg", "angle": "rad"},
+        "cases": cases,
     }
 
 
@@ -1370,6 +1400,7 @@ if __name__ == "__main__":
     write("fit.json", build_fit())
     write("sigfigs.json", build_sigfigs())
     write("circuits.json", build_circuits())
+    write("balance.json", build_balance())
     write("collision.json", build_collision())
     write("gas.json", build_gas())
     write("glass.json", build_glass())

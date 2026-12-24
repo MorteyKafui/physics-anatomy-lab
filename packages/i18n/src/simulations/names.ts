@@ -11,6 +11,7 @@ export const names = {
   "sim.name.projectile-launcher": "Projectile launcher",
   "sim.name.trolley-on-a-ramp": "Trolley on a ramp",
   "sim.name.collisions": "Collisions on an air track",
+  "sim.name.metre-rule": "Balancing a metre rule",
   "sim.name.planets-and-orbits": "Planets and orbits",
   "sim.name.lenses": "Lenses",
   "sim.name.glass-and-prism": "Glass block and prism",

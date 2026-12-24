@@ -63,6 +63,13 @@ export const cards = {
   "page.card.collisions.figure":
     "The Anatomy figure of collisions on an air track: a long aluminium track with rows of small holes, a blower at its left end, and an orange glider and a blue glider astride it, each with brass on top and marks below where it has been",
 
+  "page.card.metre-rule.text":
+    "Slide loads along a rule until it lies level, then weigh the rule with a single load.",
+  "page.card.metre-rule.find":
+    "moments principle of moments torque turning effect lever pivot fulcrum equilibrium balance centre of gravity seesaw beam knife edge",
+  "page.card.metre-rule.figure":
+    "The Anatomy figure of balancing a metre rule: a boxwood metre rule lying level on a knife edge on an iron stand, a large orange load hanging near the stand on the left and a smaller blue load twice as far out on the right",
+
   "page.card.planets-and-orbits.text":
     "Set a planet moving and see if it circles its star, swings out and back, or leaves for good.",
   "page.card.planets-and-orbits.find":
