@@ -48,10 +48,10 @@ export function wayAt(run: TrolleyRun, pushed: boolean, time: number | null): Tr
   return now.v < 0 ? "up" : "down";
 }
 
-type Pt = readonly [number, number];
+export type Pt = readonly [number, number];
 const f = (v: number) => v.toFixed(1);
 
-function Arrow({ from, to, name }: { from: Pt; to: Pt; name: string }) {
+export function Arrow({ from, to, name }: { from: Pt; to: Pt; name: string }) {
   const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
   const long = Math.hypot(dx, dy);
   // Shorter than its own head it would only be a mark.

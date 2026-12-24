@@ -1,6 +1,11 @@
 "use client";
 
-import { TrolleyFigure, TrolleyInside } from "@pa/apparatus/trolley-on-a-ramp";
+import {
+  PULL_SETUP,
+  PulledInside,
+  TrolleyFigure,
+  TrolleyInside,
+} from "@pa/apparatus/trolley-on-a-ramp";
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/simulations";
 import "@pa/i18n/simulations/trolley-on-a-ramp";
@@ -12,6 +17,7 @@ import type { FigureContext, Simulation } from "../_screen/types";
 import { forcesOf, happensOf, TROLLEY_CASES } from "./cases";
 import {
   endOf,
+  HANGING,
   INITIAL,
   LOAD,
   momentOf,
@@ -28,9 +34,11 @@ import {
   squareCurve,
   squareOf,
   START,
+  START_PULLED,
   SURFACES,
   type TrolleyState,
 } from "./model";
+import { pulledAlong, pulledRunOf, pulledWay, pullForces } from "./pulled";
 import { TROLLEY_PUZZLES } from "./puzzles";
 import { TROLLEY_WALK } from "./walk";
 
@@ -44,8 +52,13 @@ function Figure({ ctx }: { ctx: FigureContext<TrolleyState> }) {
   const time = useCallback(() => (clock.mode === "held" ? null : clock.time), [clock]);
   return (
     <TrolleyFigure
-      run={runOf(state)}
-      slope={rampOf(state).slope}
+      run={state.pulled ? pulledRunOf(state) : runOf(state)}
+      slope={state.pulled ? 0 : rampOf(state).slope}
+      pull={
+        state.pulled
+          ? { hanging: state.hanging / PULL_SETUP.disc, parcel: state.parcel !== undefined }
+          : undefined
+      }
       start={state.start / 100}
       slabs={state.load / LOAD.step}
       surface={state.surface}
@@ -58,10 +71,10 @@ function Figure({ ctx }: { ctx: FigureContext<TrolleyState> }) {
       }}
       pick={ctx.pick}
       letters={ctx.letters}
-      label={t("tr.figure.label")}
+      label={t(state.pulled ? "tr.pull.figure.label" : "tr.figure.label")}
       valueText={t("tr.figure.value", { cm: state.start })}
       onStart={(m) => {
-        const start = snap(m * 100, START);
+        const start = snap(m * 100, latest.current.pulled ? START_PULLED : START);
         if (start !== latest.current.start) set({ ...latest.current, start });
       }}
       onRelease={() => ctx.act("release")}
@@ -104,6 +117,39 @@ function Forces({ ctx }: { ctx: FigureContext<TrolleyState> }) {
   );
 }
 
+const PULL_WORDS = {
+  title: t("tr.pull.in.title"),
+  way: {
+    pulled: t("tr.pull.in.pulled"),
+    coasts: t("tr.pull.in.coasts"),
+    still: t("tr.in.still"),
+    stopped: t("tr.pull.in.stopped"),
+  },
+  tension: t("tr.pull.in.tension"),
+  friction: t("tr.in.friction"),
+  weight: t("tr.in.weight"),
+  held: t("tr.pull.in.held"),
+  landed: t("tr.pull.in.landed"),
+  newtons: (n: string) => t("tr.in.newtons", { n }),
+};
+
+/** The same, for a trolley that is pulled: on it, and on what pulls it. */
+function PullForces({ ctx }: { ctx: FigureContext<TrolleyState> }) {
+  const { state, clock } = ctx;
+  const hear = useCallback((draw: () => void) => clock.hear(draw), [clock]);
+  const time = useCallback(() => (clock.mode === "held" ? null : clock.time), [clock]);
+  const wayAt = useCallback((at: number | null) => pulledWay(state, at), [state]);
+  return (
+    <PulledInside
+      forces={pullForces(state)}
+      wayAt={wayAt}
+      time={time}
+      hear={hear}
+      words={PULL_WORDS}
+    />
+  );
+}
+
 const a2 = (v: number) => v.toFixed(2);
 const acc = (s: TrolleyState) => readingsOf(s).acceleration;
 /** The same trolley on a ramp that gave it half the acceleration or less. */
@@ -115,7 +161,7 @@ const gentler = (s: TrolleyState, before: readonly TrolleyState[]) =>
 const lighter = (s: TrolleyState, before: readonly TrolleyState[]) =>
   before.findLast((b) => b.slope === s.slope && b.surface === s.surface && s.load - b.load >= 500);
 
-export const TROLLEY_ON_A_RAMP: Simulation<TrolleyState> = {
+const ON_A_RAMP: Simulation<TrolleyState> = {
   id: "trolley-on-a-ramp",
   name: t("tr.name"),
   subtitle: t("tr.on"),
@@ -382,6 +428,7 @@ export const TROLLEY_ON_A_RAMP: Simulation<TrolleyState> = {
     push: s.push.toFixed(1),
     load: String(s.load),
     under: s.surface,
+    ...(s.pulled && { pull: String(s.hanging) }),
   }),
   decode: (query, initial) => {
     const p = new URLSearchParams(query);
@@ -390,9 +437,12 @@ export const TROLLEY_ON_A_RAMP: Simulation<TrolleyState> = {
       const v = raw === null ? Number.NaN : Number(raw);
       return Number.isFinite(v) ? snap(v, spec) : or;
     };
+    const pulled = p.has("pull") || (initial.pulled && !p.has("deg"));
     return {
+      pulled,
+      hanging: num("pull", HANGING, initial.hanging),
       slope: num("deg", SLOPE, initial.slope),
-      start: num("from", START, initial.start),
+      start: num("from", pulled ? START_PULLED : START, initial.start),
       push: num("push", PUSH, initial.push),
       load: num("load", LOAD, initial.load),
       // Links made while felt was the only pad said so with pad=1.
@@ -406,15 +456,26 @@ export const TROLLEY_ON_A_RAMP: Simulation<TrolleyState> = {
     a.start === b.start &&
     a.push === b.push &&
     a.load === b.load &&
-    a.surface === b.surface,
+    a.surface === b.surface &&
+    a.pulled === b.pulled &&
+    a.hanging === b.hanging &&
+    a.parcel === b.parcel,
   figure: (ctx) => <Figure ctx={ctx} />,
-  inside: (ctx) => (ctx.layers.forces ? <Forces ctx={ctx} /> : null),
+  inside: (ctx) =>
+    !ctx.layers.forces ? null : ctx.state.pulled ? <PullForces ctx={ctx} /> : <Forces ctx={ctx} />,
 };
 
 function energyAt(s: TrolleyState, time: number) {
   const { e } = momentOf(s, time);
   return typeof e === "number" ? undefined : e;
 }
+
+/** The same trolley on a level track, pulled by a hanging mass: Newton's second law, and his first. */
+const PULLED = pulledAlong(ON_A_RAMP);
+export const TROLLEY_ON_A_RAMP: Simulation<TrolleyState> = {
+  ...ON_A_RAMP,
+  forms: { all: [ON_A_RAMP, PULLED], of: (s) => (s.pulled ? PULLED : ON_A_RAMP) },
+};
 
 export function TrolleyOnARamp() {
   return <SimulationScreen sim={TROLLEY_ON_A_RAMP} />;

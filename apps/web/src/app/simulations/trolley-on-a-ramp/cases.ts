@@ -1,16 +1,26 @@
-/** The four things a trolley on a ramp can do, by name, and the forces and formulas of each. */
+/** The things a trolley on a ramp can do, by name, and pulled along a level track; and the forces and formulas of each. */
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/simulations";
 import "@pa/i18n/simulations/trolley-on-a-ramp";
 import { trolleyForces, type TrolleyWay } from "@pa/physics";
 
 import type { Cases, Formula, Happens } from "../_screen/types";
-import { rampOf, readingsOf, RUBBING, runOf, trolleyOf, WHEELS, type TrolleyState } from "./model";
+import {
+  rampOf,
+  readingsOf,
+  RUBBING,
+  runOf,
+  START_PULLED,
+  trolleyOf,
+  WHEELS,
+  type TrolleyState,
+} from "./model";
 
-export const WAYS = ["down", "back", "held", "stops"] as const;
+export const WAYS = ["down", "back", "held", "stops", "pulled"] as const;
 export type Doing = (typeof WAYS)[number] | "top";
 
 export function doingOf(s: TrolleyState): Doing {
+  if (s.pulled) return "pulled";
   const { how } = runOf(s);
   if (how === "top") return "top";
   if (how === "stopped") return s.push ? "stops" : "held";
@@ -18,7 +28,11 @@ export function doingOf(s: TrolleyState): Doing {
 }
 
 /** Changes no more than the case needs, and never makes the ramp steeper. */
-export function putAt(s: TrolleyState, doing: (typeof WAYS)[number]): TrolleyState {
+export function putAt(was: TrolleyState, doing: (typeof WAYS)[number]): TrolleyState {
+  if (doingOf(was) === doing) return was;
+  if (doing === "pulled")
+    return { ...was, pulled: true, push: 0, start: Math.min(was.start, START_PULLED.max) };
+  const s = { ...was, pulled: false };
   if (doingOf(s) === doing) return s;
   const felt = { ...s, surface: "felt", slope: Math.min(s.slope, 7) } as const;
   if (doing === "held") return { ...felt, push: 0 };

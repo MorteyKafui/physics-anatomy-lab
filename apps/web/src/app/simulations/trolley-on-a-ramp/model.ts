@@ -2,7 +2,7 @@
  * The trolley's numbers, all from @pa/physics (AGENTS.md rule 1): the set-up the visitor makes, and
  * what it gives. Kept apart from React so it is tested on its own.
  */
-import { TROLLEY_SETUP, type TrolleySurface } from "@pa/apparatus/trolley-on-a-ramp";
+import { PULL_SETUP, TROLLEY_SETUP, type TrolleySurface } from "@pa/apparatus/trolley-on-a-ramp";
 import {
   placeById,
   trolleyAcceleration,
@@ -24,6 +24,12 @@ export interface TrolleyState {
   readonly load: number;
   /** What touches the ramp: its wheels alone, or a pad as well. */
   readonly surface: TrolleySurface;
+  /** On a level track, pulled by a hanging mass, in place of the slope and the push (pulled.ts). */
+  readonly pulled: boolean;
+  /** What hangs, g: the hanger and its discs. The rest of the six discs ride on the trolley. */
+  readonly hanging: number;
+  /** An unmarked parcel on the trolley, g, while its mass is to be found. */
+  readonly parcel?: number;
 }
 
 export const SLOPE = { min: 1, max: 20, step: 0.5, decimals: 1, fine: 0.5, coarse: 2 } as const;
@@ -37,6 +43,20 @@ export const START = {
 } as const;
 export const PUSH = { min: 0, max: 2, step: 0.1, decimals: 1, fine: 0.1, coarse: 0.5 } as const;
 export const LOAD = { min: 0, max: 1000, step: 250, decimals: 0, fine: 250, coarse: 250 } as const;
+
+export const HANGING = {
+  min: PULL_SETUP.disc,
+  max: PULL_SETUP.disc * PULL_SETUP.discs,
+  step: PULL_SETUP.disc,
+  decimals: 0,
+  fine: PULL_SETUP.disc,
+  coarse: 100,
+} as const;
+/** The trolley must start before the hanging mass has landed. */
+export const START_PULLED = {
+  ...START,
+  max: Math.round((PULL_SETUP.landing - 0.2) * 100),
+} as const;
 
 /** The trolley with nothing on it, and its four wheels, kg. */
 export const EMPTY = 0.5;
@@ -56,7 +76,16 @@ export const RUBBING = {
 } as const;
 export const G = placeById("earth").g;
 
-export const INITIAL: TrolleyState = { slope: 8, start: 30, push: 0, load: 0, surface: "wheels" };
+export const INITIAL: TrolleyState = {
+  slope: 8,
+  start: 30,
+  push: 0,
+  load: 0,
+  surface: "wheels",
+  pulled: false,
+  hanging: 100,
+};
+export const INITIAL_PULLED: TrolleyState = { ...INITIAL, pulled: true };
 
 export const trolleyOf = (s: TrolleyState): Trolley => ({
   mass: EMPTY + s.load / 1000,

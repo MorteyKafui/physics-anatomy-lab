@@ -401,6 +401,21 @@ for (const [what, query] of [
     expect(fps).toBeGreaterThanOrEqual(30);
   });
 
+test("a trolley pulled by a hanging mass moves at 30 fps or more on the benchmark phone", async ({
+  page,
+}, info) => {
+  await openSim(page, "trolley-on-a-ramp", "?pull=50&load=1000&from=20");
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: BENCHMARK_CPU });
+  await page.getByRole("button", { name: "4× slower" }).click();
+  await page.getByRole("button", { name: "Let it go", exact: true }).click();
+  await page.waitForTimeout(3000);
+  const fps = await framesPerSecond(page);
+  info.annotations.push({ type: "pulled trolley", description: `${fps.toFixed(0)} fps` });
+  await expect(page.locator(".sim-said")).not.toContainText("landed");
+  expect(fps).toBeGreaterThanOrEqual(30);
+});
+
 test("a siren faster than sound, with its most waves, moves at 30 fps or more on the benchmark phone", async ({
   page,
 }, info) => {

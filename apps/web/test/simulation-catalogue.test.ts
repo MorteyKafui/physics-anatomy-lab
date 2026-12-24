@@ -116,8 +116,10 @@ for (const sim of SCREENS)
         if (after) expect(sim.prompts.map((p) => p.id)).toContain(after);
         else expect(sim.prompts[0]!.found(s, [start], off), id).toBe(false);
       }
+      const { forms } = DEFINED.find((d) => d.id === sim.id)!;
       for (const s of [start, ...cases.map((c) => c.s)]) {
-        const h = sim.happens?.(s);
+        // A case may be of the other kind of apparatus, whose own screen then says what happens.
+        const h = (forms?.of(s) ?? sim).happens?.(s);
         if (!h) continue;
         for (const f of h.formulas) expect(f.says.length).toBeGreaterThan(20);
         expect(JSON.stringify(h)).not.toMatch(/NaN|undefined|Infinity|\{[a-z]/);

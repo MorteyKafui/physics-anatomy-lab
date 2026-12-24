@@ -209,6 +209,109 @@ test("the trolley is dragged along the ramp and moved by keys, and Enter lets it
   await expect(button(page, "Put it back")).toBeVisible();
 });
 
+test("pulled by a hanging mass it gathers speed until that lands, and then coasts", async ({
+  page,
+}) => {
+  await openSim(page, ID);
+  await button(page, "Is pulled by a hanging mass").click();
+  const hanger = page.locator('[data-draw="hanger"]');
+  const thread = page.locator(".tr-thread");
+  await expect(hanger).toHaveAttribute("data-up", "0.650");
+  await expect(page.locator('[data-control="slope"]')).toHaveCount(0);
+  await expect(page.locator("[data-happens]")).toContainText("= 1.17 m/s²");
+  await button(page, "Let it go").click();
+  await expect(said(page)).toContainText("landed after 1.06 s, with the trolley at 1.23 m/s", {
+    timeout: 10_000,
+  });
+  await expect(hanger).toHaveAttribute("data-up", "0.000");
+  await expect(thread).toHaveAttribute("data-slack", "true");
+  // Back at the start of the run the thread is tight again.
+  await page.locator(".sim-scrub").press("Home");
+  await expect(thread).toHaveAttribute("data-slack", "false");
+  await expect(hanger).toHaveAttribute("data-up", "0.650");
+  // And back to the ramp, as it was.
+  await button(page, "Rolls down").click();
+  await expect(box(page, "slope")).toHaveValue("8.0");
+  await expect(hanger).toHaveCount(0);
+});
+
+test("twice the force, more mass, and a pad that stops it: the three things to find", async ({
+  page,
+}) => {
+  await openSim(page, ID, "?pull=100");
+  await type(page, "hanging", "200");
+  await expect(found(page, "force")).toContainText("From 100 g to 200 g");
+  await type(page, "load", "1000");
+  await expect(found(page, "mass")).toBeVisible();
+  await type(page, "load", "0");
+  await type(page, "hanging", "150");
+  await button(page, "Felt").click();
+  await expect(found(page, "stops")).toBeVisible();
+  await expect(page).toHaveURL(/pull=150/);
+  await more(page, "readings");
+  await expect(reading(page, "total")).toContainText("0.8 kg");
+});
+
+test("the forces along the thread stay in view, and go when the mass lands", async ({ page }) => {
+  await openSim(page, ID, "?pull=300");
+  await tool(page, "Forces").click();
+  const view = page.locator(".tr-in > svg");
+  await expect(view).toHaveAttribute("data-way", "pulled");
+  await expect(page.locator('.tr-force[data-force="tension"]')).toHaveCount(2);
+  const inside = async () => {
+    const all = (await view.boundingBox())!;
+    for (const text of await view.locator("text").all()) {
+      const b = (await text.boundingBox())!;
+      const name = (await text.textContent())!;
+      expect(b.x, name).toBeGreaterThanOrEqual(all.x - 1);
+      expect(b.x + b.width, name).toBeLessThanOrEqual(all.x + all.width + 1);
+    }
+  };
+  await inside();
+  await button(page, "Let it go").click();
+  await expect(said(page)).toContainText("coasted", { timeout: 10_000 });
+  await expect(view).toHaveAttribute("data-way", "coasts");
+  await expect(page.locator('.tr-force[data-force="tension"]')).toHaveCount(0);
+  await inside();
+});
+
+test("a parcel is weighed by how it gathers speed", async ({ page }) => {
+  await openSim(page, ID);
+  await more(page, "puzzles");
+  await page.locator('[data-start="parcel"]').click();
+  await expect(page.locator('.tr-parcel[data-side="front"]')).toBeVisible();
+  for (const id of ["hanging", "load", "pad"])
+    await expect(page.locator(`[data-control="${id}"]`)).toHaveCount(0);
+  await expect(page.locator("[data-happens]")).toHaveCount(0);
+  await button(page, "Let it go").click();
+  await expect(said(page)).toContainText("landed after", { timeout: 10_000 });
+  const [, t, v] = /after ([\d.]+) s, with the trolley at ([\d.]+)/.exec(
+    (await said(page).textContent())!,
+  )!;
+  const answer = page.getByRole("textbox", { name: /Mass of the parcel/ });
+  for (let i = 0; i < 3; i++) {
+    await answer.fill("5");
+    await answer.press("Enter");
+  }
+  const hint = (await page.locator("[data-puzzle-said]").textContent())!;
+  const [, F, away] = /= ([\d.]+) × time.*take ([\d.]+) away/.exec(hint)!;
+  await answer.fill((((Number(F) * Number(t)) / Number(v) - Number(away)) * 1000).toFixed(0));
+  await answer.press("Enter");
+  await expect(page.locator("[data-puzzle-said][data-right]")).toContainText("Astronauts");
+});
+
+test("pulled, with every part open, it has no serious accessibility issues", async ({ page }) => {
+  await openSim(page, ID, "?pull=100");
+  for (const part of ["see", "readings", "why", "walk", "puzzles"] as const) await more(page, part);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(
+    violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id),
+  ).toEqual([]);
+});
+
 test("every part open and running, it has no serious accessibility issues", async ({ page }) => {
   await openSim(page, ID);
   for (const part of ["see", "readings", "why", "walk"] as const) await more(page, part);

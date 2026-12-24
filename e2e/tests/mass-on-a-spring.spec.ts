@@ -286,7 +286,9 @@ test("slower time runs slower, and the paper moves on when the pen reaches its e
   await button(page, "Real time").click();
   const label = page.locator("[data-track] text").filter({ hasText: /^10$/ });
   await expect(label).toHaveCount(1, { timeout: 15_000 });
-  expect(await time(page)).toBeGreaterThanOrEqual(5);
+  // The page turns at 5 s. As it runs, the clock beside it may be up to a tenth of a second behind.
+  expect(await time(page)).toBeGreaterThanOrEqual(4.8);
+  await expect.poll(() => time(page)).toBeGreaterThanOrEqual(5);
 });
 
 test("a recorded run stays behind the next; the energy has four lines", async ({ page }) => {
