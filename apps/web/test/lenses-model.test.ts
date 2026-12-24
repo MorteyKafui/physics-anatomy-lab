@@ -48,20 +48,78 @@ describe("where the slide stands", () => {
     expect(at("inside")).toMatchObject({ size: "larger", up: "The right way up" });
   });
 
-  test("the sums printed give the numbers printed", () => {
-    for (const focalLength of FOCAL)
-      for (let object: number = OBJECT.min; object <= OBJECT.max; object += 0.7) {
-        const s = { ...INITIAL, focalLength, object: Number(object.toFixed(1)) };
-        const [v, m] = happensOf(s).formulas;
-        const [, f, u, sum] = v.worked.match(/1\/(\d+) − 1\/([\d.]+) = (−?[\d.]+)/)!;
-        const said = Number(sum!.replace("−", "-"));
-        expect(1 / Number(f) - 1 / Number(u)).toBeCloseTo(said, 4);
-        if (!m) continue;
-        const image = Number(v.worked.match(/v = (−?[\d.]+) cm/)![1]!.replace("−", "-"));
-        expect(Math.abs(image - readingsOf(s).image!)).toBeLessThan(0.051);
-        const [, top, below, times] = m.worked.match(/([\d.]+) ÷ ([\d.]+) = ([\d.]+)/)!;
+  test("the sums printed give the numbers printed, for both shapes of lens", () => {
+    const number = (text: string) => Number(text.replace("−", "-"));
+    for (const focalLength of FOCAL.flatMap((f) => [f, -f]))
+      for (let object: number = OBJECT.min; object <= OBJECT.max; object += 0.5) {
+        const s = { ...INITIAL, focalLength, object };
+        const { formulas } = happensOf(s);
+        const worked = (start: string) => formulas.find((f) => f.formula.startsWith(start))?.worked;
+        const [, minus, f, u, sum] = worked("1/v")!.match(
+          /= (−?)1\/(\d+) − 1\/([\d.]+) = (−?[\d.]+)/,
+        )!;
+        expect((minus ? -1 : 1) / Number(f) - 1 / Number(u)).toBeCloseTo(number(sum!), 4);
+        const [, metres, power] = worked("P")!.match(/1 ÷ \(?(−?[\d.]+)\)? = (−?[\d.]+) D/)!;
+        expect(Math.abs(1 / number(metres!) - number(power!))).toBeLessThan(0.051);
+        const { image } = readingsOf(s);
+        if (image === undefined) {
+          expect(worked("m")).toBeUndefined();
+          continue;
+        }
+        const v = number(worked("1/v")!.match(/v = (−?[\d.]+) cm/)![1]!);
+        expect(Math.abs(v - image)).toBeLessThan(0.051);
+        const [, top, below, times] = worked("m")!.match(/([\d.]+) ÷ ([\d.]+) = ([\d.]+)/)!;
         expect(Math.abs(Number(top) / Number(below) - Number(times))).toBeLessThan(0.02);
       }
+  });
+
+  test("a diverging lens: smaller, upright and never on a screen, wherever the slide stands", () => {
+    for (const f of FOCAL)
+      for (const place of PLACES) {
+        const s = putAt({ ...INITIAL, focalLength: -f }, place);
+        expect(s.focalLength).toBeLessThan(0);
+        expect(placeOf(s)).toBe(place);
+        const rows = Object.fromEntries(happensOf(s).rows.map((r) => [r.id, r.change ?? r.value]));
+        expect(rows).toMatchObject({ size: "smaller", up: "The right way up" });
+        expect(rows.kind).toContain("Virtual");
+        expect(focused(s)).toBeUndefined();
+        for (const r of LENSES.readings(s)) expect(r.value).not.toMatch(/NaN|undefined|Infinity/);
+        for (const g of LENSES.graphs) {
+          expect(g.label(s) + g.caption(s)).not.toMatch(/NaN|undefined|Infinity|\{/);
+          for (const [x, y] of g.line(s)) expect(Number.isFinite(x + y)).toBe(true);
+          expect(g.point(s).every(Number.isFinite)).toBe(true);
+        }
+        const query = new URLSearchParams(LENSES.encode(s)).toString();
+        expect(LENSES.same(LENSES.decode(query, INITIAL), s)).toBe(true);
+      }
+    const away = { ...INITIAL, focalLength: -15 };
+    expect(prompt("thin").found({ ...away, object: 35 }, [INITIAL, away], {})).toBe(true);
+    expect(prompt("thin").found({ ...away, object: 30 }, [INITIAL, away], {})).toBe(false);
+    expect(found("none", { ...away, object: 5 })).toBe(false);
+  });
+
+  test("the three drawn rays leave the letter's top and all point to the picture", () => {
+    for (const focalLength of [15, -15])
+      for (const object of [9, 25, 38]) {
+        const s = { ...INITIAL, focalLength, object };
+        const image = readingsOf(s).image!;
+        const rays = raysOf(s, 54, true);
+        expect(rays.length).toBeGreaterThanOrEqual(2);
+        for (const r of rays) {
+          const there = r.lens + ((r.lands - r.lens) / 54) * image;
+          expect(there).toBeCloseTo((-image / object) * LETTER.half, 9);
+        }
+      }
+  });
+
+  test("a diverging lens has an edge too: light through its rim misses the focus the other way", () => {
+    for (const f of FOCAL) {
+      const { effects, formula, full } = LENS_WALK.at({ ...INITIAL, focalLength: -f }, 3.9);
+      expect(formula).toBe(-f);
+      expect(full).toBeGreaterThan(formula);
+      expect(effects[0]!.size).toBeGreaterThan(1);
+      expect(effects[0]!.words()).toContain("too near");
+    }
   });
 });
 

@@ -118,6 +118,8 @@ export interface LensFigureProps {
    * metres: another slide in place of the gauze, a card on the lens, and the light on the screen.
    */
   draw?: { slide?: ReactNode; lens?: ReactNode; screen?: ReactNode };
+  /** Another lens's glass in place of the converging one's: CONCAVE_GLASS (converging-lens-art.ts). */
+  glass?: string | undefined;
   /** Drawn just behind a holder, in the drawing's units: light on its way past it. */
   behind?: Partial<Record<LensHolder, ReactNode>>;
   /** A part to light, as the part cards and the coach do. */
@@ -237,6 +239,7 @@ export function LensFigure({
   tips = {},
   image,
   draw = {},
+  glass,
   behind = {},
   highlight,
   marks = [],
@@ -305,7 +308,9 @@ export function LensFigure({
                   <g
                     data-slot={item.slot}
                     transform={translate(extra(item))}
-                    dangerouslySetInnerHTML={{ __html: item.svg }}
+                    dangerouslySetInnerHTML={{
+                      __html: item.tag === "glass" && glass ? glass : item.svg,
+                    }}
                   />
                 )}
                 {item.tag === "card" && draw.screen && (

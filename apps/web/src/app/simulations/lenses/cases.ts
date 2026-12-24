@@ -10,7 +10,8 @@ import { FOCAL, LETTER_HEIGHT, OBJECT, readingsOf, SCREEN, type LensState } from
 export const PLACES = ["beyond", "twice", "between", "focus", "inside"] as const;
 export type Place = (typeof PLACES)[number];
 
-export function placeOf({ object: u, focalLength: f }: LensState): Place {
+export function placeOf({ object: u, focalLength }: LensState): Place {
+  const f = Math.abs(focalLength);
   if (u > 2 * f) return "beyond";
   if (u === 2 * f) return "twice";
   if (u > f) return "between";
@@ -21,10 +22,9 @@ export function placeOf({ object: u, focalLength: f }: LensState): Place {
 export function putAt(s: LensState, place: Place): LensState {
   if (placeOf(s) === place) return s;
   // This bench ends at twice the weakest lens's focal length, so going further takes the next lens.
+  const own = Math.abs(s.focalLength);
   const f =
-    place === "beyond" && 2 * s.focalLength >= OBJECT.max
-      ? FOCAL.findLast((x) => 2 * x < OBJECT.max)!
-      : s.focalLength;
+    place === "beyond" && 2 * own >= OBJECT.max ? FOCAL.findLast((x) => 2 * x < OBJECT.max)! : own;
   // Between the two, no nearer the focus than keeps the picture on the bench.
   const nearest = 1 / (1 / f - 1 / SCREEN.max);
   const object = {
@@ -34,7 +34,7 @@ export function putAt(s: LensState, place: Place): LensState {
     focus: f,
     inside: 0.6 * f,
   }[place];
-  return { ...s, focalLength: f, object: snap(object, OBJECT) };
+  return { ...s, focalLength: Math.sign(s.focalLength) * f, object: snap(object, OBJECT) };
 }
 
 const word = (place: Place, part: string) => t(`le.case.${place}${part}` as MessageKey);
@@ -52,15 +52,16 @@ const minus = (v: string) => v.replace("-", "−");
 export function happensOf(s: LensState): Happens {
   const place = placeOf(s);
   const { object: u, focalLength: f } = s;
-  const { image } = readingsOf(s);
-  const sum = `1/v = 1/${f} − 1/${short(u)} = ${minus((1 / f - 1 / u).toFixed(4))}`;
+  const { image, power } = readingsOf(s);
+  const thin = f < 0;
+  const sum = `1/v = ${thin ? "−" : ""}1/${Math.abs(f)} − 1/${short(u)} = ${minus((1 / f - 1 / u).toFixed(4))}`;
   const times = image === undefined ? undefined : Math.abs(image) / u;
   const none = t("le.happens.none");
   return {
     title: word(place, ".title"),
     formulas: [
       {
-        says: t("le.happens.v.says"),
+        says: t(thin ? "le.happens.v.thin" : "le.happens.v.says"),
         formula: "1/v = 1/f − 1/u",
         worked:
           image === undefined
@@ -76,6 +77,14 @@ export function happensOf(s: LensState): Happens {
               worked: `m = ${Math.abs(image).toFixed(1)} ÷ ${short(u)} = ${times.toFixed(2)}`,
             },
           ]),
+      {
+        says: t(thin ? "le.happens.p.thin" : "le.happens.p.says"),
+        formula: "P = 1 ÷ f",
+        worked: t("le.happens.p", {
+          sum: `P = 1 ÷ ${thin ? "(" : ""}${minus((f / 100).toFixed(2))}${thin ? ")" : ""}`,
+          p: minus(power.toFixed(1)),
+        }),
+      },
     ],
     rows: [
       {
@@ -88,7 +97,11 @@ export function happensOf(s: LensState): Happens {
                 cm: Math.abs(image).toFixed(1),
               }),
       },
-      { id: "kind", name: t("le.happens.kind"), value: word(place, ".kind") },
+      {
+        id: "kind",
+        name: t("le.happens.kind"),
+        value: thin ? t("le.case.inside.kind") : word(place, ".kind"),
+      },
       {
         id: "up",
         name: t("le.happens.up"),
@@ -108,7 +121,7 @@ export function happensOf(s: LensState): Happens {
           times === undefined
             ? undefined
             : t(
-                place === "twice"
+                place === "twice" && !thin
                   ? "le.happens.same"
                   : times > 1
                     ? "le.happens.larger"
@@ -116,6 +129,6 @@ export function happensOf(s: LensState): Happens {
               ),
       },
     ],
-    why: word(place, ".why"),
+    why: thin ? t("le.thin.why") : word(place, ".why"),
   };
 }

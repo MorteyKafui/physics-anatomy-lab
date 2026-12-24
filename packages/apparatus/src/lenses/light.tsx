@@ -4,11 +4,12 @@
  * drawn once for each of many places on the lens, where that place's light really lands, so it is
  * sharp only where they all agree, and covering half the lens takes away half of the drawings.
  */
-import { lightThrough, rayOnScreen } from "@pa/physics";
+import { drawnRays, lightThrough, rayOnScreen } from "@pa/physics";
 
 /** The bench as it stands, in cm. */
 export interface LensSetup {
   readonly object: number;
+  /** Negative for a diverging lens. */
   readonly focalLength: number;
   readonly screen: number;
   /** The width of lens left open. */
@@ -121,8 +122,27 @@ export interface Ray {
   readonly lands: number;
 }
 
-/** Five rays from the letter's top and five from its foot, spread over what is open of the lens. */
-export function raysOf(s: LensSetup, reach: number): Ray[] {
+/** The furthest a drawn ray may cross the lens's plane from its middle, cm: the side view's edge. */
+const DRAWN = 5;
+
+/**
+ * Five rays from the letter's top and five from its foot, spread over what is open of the lens. Or
+ * the three drawn in exams, from its top: they only show where the picture is, so they are drawn
+ * even where they pass outside the glass, or the card.
+ */
+export function raysOf(s: LensSetup, reach: number, drawn = false): Ray[] {
+  if (drawn) {
+    const { level, middle, focus } = drawnRays(LETTER.half, s.object, s.focalLength);
+    return [level, middle, focus]
+      .filter((h): h is number => h !== undefined && Math.abs(h) <= DRAWN)
+      .map((lens) => ({
+        from: LETTER.half,
+        lens,
+        stopped: false,
+        end: reach,
+        lands: rayOnScreen(LETTER.half, lens, s.object, s.focalLength, reach),
+      }));
+  }
   return [LETTER.half, -LETTER.half].flatMap((from) =>
     [0.94, 0.47, 0, -0.47, -0.94].map((share) => {
       const lens = (share * s.opening) / 2;

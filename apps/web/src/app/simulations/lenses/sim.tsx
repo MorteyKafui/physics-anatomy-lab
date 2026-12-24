@@ -12,6 +12,7 @@ import type { FigureContext, Simulation } from "../_screen/types";
 import { happensOf, LENS_CASES } from "./cases";
 import {
   blurCurve,
+  drawnImage,
   FOCAL,
   focused,
   INITIAL,
@@ -27,6 +28,7 @@ import {
 import { LENS_WALK } from "./walk";
 
 const cm = (v: number) => `${v.toFixed(1)} cm`;
+const dioptres = (p: number) => `${p.toFixed(1).replace("-", "−")} D`;
 const percent = (share: number) => {
   const p = share * 100;
   return p < 10 ? p.toFixed(1) : p.toFixed(0);
@@ -58,7 +60,15 @@ function Figure({ ctx }: { ctx: FigureContext<LensState> }) {
     const screen = focused(latest.current);
     if (screen === undefined) {
       const { image } = readingsOf(latest.current);
-      say(t(image !== undefined && image > 0 ? "le.said.off" : "le.said.none"));
+      say(
+        t(
+          latest.current.focalLength < 0
+            ? "le.said.thin"
+            : image !== undefined && image > 0
+              ? "le.said.off"
+              : "le.said.none",
+        ),
+      );
       return;
     }
     set({ ...latest.current, screen });
@@ -135,12 +145,27 @@ export const LENSES: Simulation<LensState> = {
     },
     {
       kind: "choice",
+      id: "shape",
+      label: t("le.shape"),
+      options: [
+        { value: "thick", label: t("le.shape.thick") },
+        { value: "thin", label: t("le.shape.thin") },
+      ],
+      note: (s) => t(s.focalLength < 0 ? "le.shape.thin.note" : "le.shape.thick.note"),
+      get: (s) => (s.focalLength < 0 ? "thin" : "thick"),
+      set: (s, shape) => ({
+        ...s,
+        focalLength: (shape === "thin" ? -1 : 1) * Math.abs(s.focalLength),
+      }),
+    },
+    {
+      kind: "choice",
       id: "focal",
       label: t("le.focal"),
       options: FOCAL.map((f) => ({ value: String(f), label: `${f} cm` })),
-      note: () => t("le.focal.note"),
-      get: (s) => String(s.focalLength),
-      set: (s, f) => ({ ...s, focalLength: Number(f) }),
+      note: (s) => t("le.focal.note", { p: dioptres(readingsOf(s).power) }),
+      get: (s) => String(Math.abs(s.focalLength)),
+      set: (s, f) => ({ ...s, focalLength: Math.sign(s.focalLength) * Number(f) }),
     },
     {
       kind: "number",
@@ -164,6 +189,12 @@ export const LENSES: Simulation<LensState> = {
       label: t("le.tool.rays"),
       on: true,
       tool: { icon: "waves", does: t("le.tool.rays.does") },
+    },
+    {
+      id: "drawn",
+      label: t("le.tool.drawn"),
+      on: false,
+      tool: { icon: "ruler", does: t("le.tool.drawn.does") },
     },
     { id: "beam", label: t("le.layer.beam"), on: true },
     { id: "labels", label: t("le.layer.labels"), on: false },
@@ -205,6 +236,7 @@ export const LENSES: Simulation<LensState> = {
           ? t("le.read.fromTo", { from: r.range.from.toFixed(1), to: r.range.to.toFixed(1) })
           : t("le.read.none"),
       },
+      { id: "power", label: t("le.read.power"), value: dioptres(r.power) },
       { id: "light", label: t("le.read.light"), value: `${percent(r.light)}%` },
       { id: "kind", label: t("le.read.kind"), value: kindOf(s), status: true },
     ];
@@ -237,13 +269,16 @@ export const LENSES: Simulation<LensState> = {
       xMax: 42,
       yMax: 60,
       line: placeCurve,
-      point: (s) => [s.object, readingsOf(s).image ?? Number.NaN],
+      point: (s) => [s.object, drawnImage(s) ?? Number.NaN],
       curve: (s) => String(s.focalLength),
-      caption: () => t("le.place.caption"),
+      caption: (s) => t(s.focalLength < 0 ? "le.place.thin" : "le.place.caption"),
       label: (s) => {
-        const { image } = readingsOf(s);
-        return image !== undefined && image > 0
-          ? t("le.place.label", { x: s.object.toFixed(1), y: image.toFixed(1) })
+        const image = drawnImage(s);
+        return image !== undefined
+          ? t(s.focalLength < 0 ? "le.place.label.thin" : "le.place.label", {
+              x: s.object.toFixed(1),
+              y: image.toFixed(1),
+            })
           : t("le.place.none", { x: s.object.toFixed(1) });
       },
     },
@@ -257,12 +292,18 @@ export const LENSES: Simulation<LensState> = {
       yMax: 0.11,
       line: straightCurve,
       point: (s) => {
-        const { image } = readingsOf(s);
-        return [1 / s.object, image !== undefined && image > 0 ? 1 / image : Number.NaN];
+        const image = drawnImage(s);
+        return [1 / s.object, image === undefined ? Number.NaN : 1 / image];
       },
       curve: (s) => String(s.focalLength),
-      caption: (s) => t("le.straight.caption", { p: (1 / s.focalLength).toFixed(3) }),
-      label: (s) => t("le.straight.label", { p: (1 / s.focalLength).toFixed(3) }),
+      caption: (s) =>
+        t(s.focalLength < 0 ? "le.straight.thin" : "le.straight.caption", {
+          p: Math.abs(1 / s.focalLength).toFixed(3),
+        }),
+      label: (s) =>
+        t(s.focalLength < 0 ? "le.straight.label.thin" : "le.straight.label", {
+          p: Math.abs(1 / s.focalLength).toFixed(3),
+        }),
     },
   ],
   walk: LENS_WALK,
@@ -297,7 +338,7 @@ export const LENSES: Simulation<LensState> = {
     {
       id: "none",
       text: t("le.try.none"),
-      found: (s) => s.object <= s.focalLength,
+      found: (s) => s.focalLength > 0 && s.object <= s.focalLength,
       why: (s) => t("le.try.none.why", { u: s.object.toFixed(1), f: s.focalLength }),
     },
     {
@@ -313,6 +354,22 @@ export const LENSES: Simulation<LensState> = {
           from: (range?.from ?? 0).toFixed(1),
           to: (range?.to ?? 0).toFixed(1),
           light: percent(light),
+        });
+      },
+    },
+    {
+      id: "thin",
+      text: t("le.try.thin"),
+      found: (s, before) =>
+        s.focalLength < 0 &&
+        before.some((b) => b.focalLength < 0 && Math.abs(b.object - s.object) >= 10),
+      why: (s) => {
+        const { image } = readingsOf(s);
+        return t("le.try.thin.why", {
+          u: s.object.toFixed(1),
+          v: Math.abs(image ?? 0).toFixed(1),
+          tall: ((Math.abs(image ?? 0) / s.object) * LETTER_HEIGHT).toFixed(1),
+          whole: LETTER_HEIGHT.toFixed(1),
         });
       },
     },
@@ -343,7 +400,7 @@ export const LENSES: Simulation<LensState> = {
     const [u, f, s, open] = ["u", "f", "s", "open"].map(num);
     return {
       object: u === undefined ? initial.object : snap(u, OBJECT),
-      focalLength: FOCAL.find((x) => x === f) ?? initial.focalLength,
+      focalLength: FOCAL.flatMap((x) => [x, -x]).find((x) => x === f) ?? initial.focalLength,
       screen: s === undefined ? initial.screen : snap(s, SCREEN),
       opening: open === undefined ? initial.opening : snap(open, OPENING),
       half: p.get("half") === "1",
@@ -361,6 +418,7 @@ export const LENSES: Simulation<LensState> = {
       setup={ctx.state}
       image={readingsOf(ctx.state).image}
       rays={Boolean(ctx.layers.rays)}
+      drawn={Boolean(ctx.layers.drawn)}
       paused={ctx.paused}
       still={ctx.still}
       words={IN_WORDS}

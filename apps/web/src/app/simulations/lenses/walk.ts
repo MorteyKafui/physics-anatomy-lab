@@ -11,7 +11,7 @@ import { FOCAL, OPENING, type LensState } from "./model";
 /** The box's lenses, in ordinary glass (docs/content/converging-lens-brief.md). */
 const GLASS = 1.52;
 const LENSES = new Map<number, SphericalLens>(
-  FOCAL.map((f) => [f, lensForFocalLength(f, GLASS, LENS_WIDTH)]),
+  FOCAL.flatMap((f) => [f, -f]).map((f) => [f, lensForFocalLength(f, GLASS, LENS_WIDTH)]),
 );
 
 export const LENS_WALK: Walk<LensState> = {
@@ -42,13 +42,19 @@ export const LENS_WALK: Walk<LensState> = {
           id: "round",
           name: t("le.walk.round"),
           size: round,
-          words: () => t("le.walk.round.words", { mm: Math.abs(round).toFixed(1) }),
+          words: () =>
+            t(formula < 0 ? "le.walk.round.thin" : "le.walk.round.words", {
+              mm: Math.abs(round).toFixed(1),
+            }),
         },
         {
           id: "thick",
           name: t("le.walk.thick"),
           size: thick,
-          words: () => t("le.walk.thick.words", { mm: Math.abs(thick).toFixed(1) }),
+          words: () =>
+            t(formula < 0 ? "le.walk.thick.thin" : "le.walk.thick.words", {
+              mm: Math.abs(thick).toFixed(1),
+            }),
         },
       ],
     };

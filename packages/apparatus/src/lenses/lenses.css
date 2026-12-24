@@ -79,6 +79,10 @@
 .le-axis {
   stroke: var(--pa-line);
 }
+.le-plane {
+  stroke: var(--pa-line);
+  stroke-dasharray: 3 3;
+}
 .le-focus {
   fill: var(--pa-text-soft);
 }

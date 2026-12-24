@@ -25,7 +25,7 @@ export const words = {
     "Light spreads out from every point of the slide. The lens bends it so that all the light from one point meets again at one point. Put the screen there and the picture is sharp.",
   "le.watch": "mm of blur",
   "le.part.raybox": "Lamp, with a lit letter F on its slide",
-  "le.part.lens": "Converging lens, 4 cm across",
+  "le.part.lens": "The lens, 4 cm across",
   "le.part.screen": "White screen",
   "le.part.rule": "Optical bench with a metre scale",
   "le.case": "Where the slide stands",
@@ -61,6 +61,15 @@ export const words = {
   "le.happens.m.says": "How many times taller it is: the picture's distance over the slide's.",
   "le.happens.m.back":
     "How many times taller it is: the picture's distance over the slide's, leaving out the minus. The minus only says the picture is on the slide's side.",
+  "le.happens.v.thin":
+    "One divided by the picture's distance is minus one divided by the focal length, less one divided by the slide's distance.",
+  "le.happens.p": "{sum} = {p} D",
+  "le.happens.p.says":
+    "The lens's power, in dioptres (D): one divided by its focal length in metres. More power bends light more.",
+  "le.happens.p.thin":
+    "The lens's power, in dioptres (D): one divided by its focal length in metres. Minus means it spreads light out.",
+  "le.thin.why":
+    "A diverging lens is thinner in the middle, so it bends light outward. Light that was spreading spreads faster and never meets on a screen. It seems to come from a smaller letter, nearer the lens than the slide is. That is so wherever the slide stands. Glasses for short sight are lenses like this.",
   "le.happens.where": "Where the picture is",
   "le.happens.behind": "{cm} cm past the lens",
   "le.happens.front": "{cm} cm back, on the slide's side",
@@ -76,8 +85,13 @@ export const words = {
   "le.happens.none": "none",
   "le.screen": "Lens to screen",
   "le.object": "Slide to lens, u",
-  "le.focal": "Lens, by its focal length, f",
-  "le.focal.note": "A shorter focal length is a stronger lens",
+  "le.focal": "Its focal length, f",
+  "le.focal.note": "Its power is {p}. A shorter focal length is a stronger lens",
+  "le.shape": "Shape of the lens",
+  "le.shape.thick": "Converging",
+  "le.shape.thin": "Diverging",
+  "le.shape.thick.note": "Thicker in the middle: it brings light together",
+  "le.shape.thin.note": "Thinner in the middle: it spreads light out. Its f counts as minus",
   "le.opening": "How wide the lens is open",
   "le.opening.note": "{light}% of the light gets through",
   "le.cover": "Cover or uncover half",
@@ -88,6 +102,9 @@ export const words = {
   "le.tool.rays": "Follow the rays",
   "le.tool.rays.does":
     "Shows the light from the side: orange from the top of the letter, blue from its foot.",
+  "le.tool.drawn": "Three rays",
+  "le.tool.drawn.does":
+    "Draws only the three rays used in exam drawings. Where they meet, or seem to have come from, is the picture.",
   "le.layer.beam": "Rays on the bench",
   "le.layer.labels": "Labels on the parts",
   "le.in.side": "From the side",
@@ -103,6 +120,7 @@ export const words = {
   "le.read.height": "The picture's height",
   "le.read.range": "Looks sharp with the screen at",
   "le.read.fromTo": "{from} to {to} cm",
+  "le.read.power": "Power of the lens, P = 1/f",
   "le.read.light": "Light through the lens",
   "le.read.kind": "On the screen",
   "le.read.none": "none a screen can catch",
@@ -124,6 +142,9 @@ export const words = {
   "le.place.x": "Slide to lens, u (cm)",
   "le.place.y": "Lens to picture, v (cm)",
   "le.place.caption": "The nearer the slide comes to the focus, the further the picture goes",
+  "le.place.thin": "This picture is on the slide's side, always nearer than the focus",
+  "le.place.label.thin":
+    "Where the picture is. With the slide at {x} cm it is {y} cm from the lens, on the slide's side",
   "le.place.label": "Where the picture is. With the slide at {x} cm it is {y} cm from the lens",
   "le.place.none": "Where the picture is. With the slide at {x} cm no screen can catch one",
   "le.straight.name": "Straight line",
@@ -131,6 +152,9 @@ export const words = {
   "le.straight.x": "1/u (cm⁻¹)",
   "le.straight.y": "1/v (cm⁻¹)",
   "le.straight.caption": "It meets both axes at 1/f = {p} cm⁻¹",
+  "le.straight.thin": "It climbs from 1/f = {p} cm⁻¹, leaving out the minus signs",
+  "le.straight.label.thin":
+    "1/v against 1/u without the minus signs, a straight line that climbs from {p} per centimetre",
   "le.straight.label":
     "1/v against 1/u, a straight line that meets both axes at {p} per centimetre",
   "le.try.sharp": "Move the screen until the letter F is sharp. Which way up is it?",
@@ -150,19 +174,27 @@ export const words = {
     "Make the picture look sharp over at least 5 cm of the bench, without touching the screen.",
   "le.try.deep.why":
     "Sharp from {from} to {to} cm. Through a small opening the light meets in a narrow cone, so it hardly spreads on either side. The price is light: only {light}% gets through. A camera makes the same trade.",
+  "le.try.thin":
+    "Change to a diverging lens and move the slide at least 10 cm. Can you get a picture on the screen, or one larger than the letter?",
+  "le.try.thin.why":
+    "Neither. With the slide {u} cm away the picture seems to be {v} cm away on the same side, and {tall} cm tall, not {whole}. Look through the lens and you see it, small and the right way up. The spy hole in a door works like this.",
   "le.walk.lead":
     "1/f = 1/u + 1/v takes every ray through the lens to the same focus. A lens has round faces, and light through its edge is bent too much. Here light from far away comes in level, in one colour.",
   "le.walk.label": "How wide the lens is open",
-  "le.walk.formula": "Where they should all meet, f",
-  "le.walk.full": "Where light through the edge of the opening meets",
+  "le.walk.formula": "Where they should all meet, or seem to come from, f",
+  "le.walk.full": "Where light through the edge of the opening does",
   "le.walk.step": "one 1 mm mark on the bench's scale",
   "le.walk.steps": "marks on the scale",
   "le.walk.round": "The faces of the lens are round",
   "le.walk.round.words":
     "Light near the edge meets the glass at a steeper angle and is bent too much. It meets {mm} mm too soon.",
+  "le.walk.round.thin":
+    "Light near the edge meets the glass at a steeper angle and is bent too much. It seems to come from {mm} mm too near.",
   "le.walk.thick": "The lens has a thickness",
   "le.walk.thick.words":
     "The formula takes the lens to be flat. Measured from the middle of the glass, the focus is {mm} mm further away.",
+  "le.walk.thick.thin":
+    "The formula takes the lens to be flat. Measured from the middle of the glass, the focus is {mm} mm out.",
   "le.walk.try":
     "Open Where the model breaks, and open the lens until light through its edge misses the focus by a mark you can see.",
   "le.walk.try.why":
@@ -179,6 +211,7 @@ export const words = {
   "le.said.open": "The whole lens is uncovered.",
   "le.said.focus": "The screen is at {cm} cm, where the light meets.",
   "le.said.off": "The light meets where this bench does not reach. Move the slide.",
+  "le.said.thin": "A diverging lens only spreads the light, so no screen can catch a picture.",
   "le.said.none": "With the slide this close, the light never meets on a screen.",
 } as const;
 

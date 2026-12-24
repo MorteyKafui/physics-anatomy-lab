@@ -10,6 +10,7 @@
 //   node build.mjs            writes ../../src/converging-lens-art.ts and converging-lens.html
 //   node build.mjs --light    converging-lens-light.html too
 //   node build.mjs --audit    must end "audit passed"
+//   node build.mjs --concave  the page alone, with the diverging lens in place (--audit works too)
 //
 // The figure does no physics. Where each holder stands, how high the gauze and the pins' tips
 // are, and the image on the screen come from packages/experiments at run time.
@@ -23,6 +24,7 @@ import { benchWith, solidOnly } from "../bench.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const THEME = process.argv.includes("--light") ? "light" : "dark";
+const CONCAVE = process.argv.includes("--concave");
 
 // ---------- world: 1 unit = 2 mm, z up ----------
 // x runs toward the viewer (the front of the bench); y along the bench, so the screen's right is
@@ -655,15 +657,54 @@ const LENS = (() => {
     [4.6, 6, 1],
     [5.4, 0.4],
   ];
+  // A diverging lens to stand in its place: thick at the rim, thin in the middle. Seen from the
+  // front the hollow is a dish let into the glass, darkest near the rim, where the face is
+  // steepest. The app puts it in the glass's slot; it is not on this bench at rest, so
+  // the audit is run on it in the convex lens's place with --concave.
+  const rim = [
+    [-0.8, 10],
+    [-0.4, 10.4],
+    [5.2, 10.4],
+    [5.6, 10],
+  ];
+  const DEEP = 2.2; // how far the middle of each face is below its edge
+  const dish = (r) => {
+    const s = 5.6 - DEEP * (1 - (r / 9) ** 2);
+    return path3(
+      Array.from({ length: 48 }, (_, i) => G.pointOf(F, s, r, (i / 48) * 2 * Math.PI)),
+      true,
+    );
+  };
+  const front = (r) => {
+    const s = -0.8 + DEEP * (1 - (r / 9) ** 2);
+    return path3(
+      Array.from({ length: 48 }, (_, i) => G.pointOf(F, s, r, (i / 48) * 2 * Math.PI)),
+      true,
+    );
+  };
+  const seen = G.dot3(ALONG, V) > 0 ? dish : front;
+  const concave =
+    `<g data-material="glass">` +
+    S(G.solidOf(rim, F, P, { steps: 40 }), { tone: "hi" }) +
+    // The near side of the dish faces away from the light, and its floor catches it.
+    `<path class="iso-shade" data-shade="2" d="${seen(9)}"/>` +
+    `<path class="iso-shade" data-shade="1" d="${seen(7)}"/>` +
+    `<path class="iso-top" d="${seen(4.6)}"/>` +
+    Ln(seen(9), { tone: "mid" }) +
+    `</g>`;
   put(
     part,
     `${part}.glass`,
     G.pointOf(F, 2.4, 0, 0),
-    `<g data-material="glass">` + S(G.solidOf(glass, F, P, { steps: 40 }), { tone: "hi" }) + `</g>`,
-    [A.solid(F, glass, { name: `${part}.glass` })],
+    CONCAVE
+      ? concave
+      : `<g data-material="glass">` +
+          S(G.solidOf(glass, F, P, { steps: 40 }), { tone: "hi" }) +
+          `</g>`,
+    [A.solid(F, CONCAVE ? rim : glass, { name: `${part}.glass` })],
     { slot: part, slotPart: part },
   );
-  return { u, cx };
+  return { u, cx, concave };
 })();
 
 // The screen: white card in a black frame on a chrome rod, its face toward the lens.
@@ -806,7 +847,11 @@ function cardMove(name) {
  * The card is where the app draws the image; the stop at the near end of the bed is drawn over
  * the holders, which can come up to it.
  */
-const TAGS = { "screen.card": "card", [`rule.stop-${NEARER < 0 ? 0 : 1}`]: "over" };
+const TAGS = {
+  "screen.card": "card",
+  "lens.glass": "glass",
+  [`rule.stop-${NEARER < 0 ? 0 : 1}`]: "over",
+};
 const items = R.items.map((item) => {
   const move = cardMove(item.name);
   return {
@@ -857,8 +902,8 @@ export type LensArtSlot = "raybox" | "gauze" | "lens" | "screen" | "pin-object" 
 export interface LensArtItem {
   part: LensArtPart;
   slot?: LensArtSlot;
-  /** "card": the screen's card, where the image is drawn; "over": drawn over the holders. */
-  tag?: "card" | "over";
+  /** "card": the screen's card, where the image is drawn; "glass": the lens's own; "over": drawn over the holders. */
+  tag?: "card" | "glass" | "over";
   /** Its way out on a part card's taken-apart view, on screen. */
   card?: [number, number];
   /** Its painter's key at rest: larger is drawn later. */
@@ -907,8 +952,11 @@ export const LENS_ART = {
   },
   items: ${JSON.stringify(items)} as LensArtItem[],
 } as const;
+
+/** A diverging lens's glass, for the slot of the one tagged "glass": thick at its rim, hollow in the middle. */
+export const CONCAVE_GLASS = ${JSON.stringify(tidy(LENS.concave))};
 `;
-writeFileSync(join(HERE, "..", "..", "src", "converging-lens-art.ts"), ts);
+if (!CONCAVE) writeFileSync(join(HERE, "..", "..", "src", "converging-lens-art.ts"), ts);
 
 // A page to look at.
 const body = R.items
