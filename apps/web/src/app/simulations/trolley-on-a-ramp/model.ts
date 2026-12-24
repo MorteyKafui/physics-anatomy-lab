@@ -2,7 +2,7 @@
  * The trolley's numbers, all from @pa/physics (AGENTS.md rule 1): the set-up the visitor makes, and
  * what it gives. Kept apart from React so it is tested on its own.
  */
-import { TROLLEY_SETUP } from "@pa/apparatus/trolley-on-a-ramp";
+import { TROLLEY_SETUP, type TrolleySurface } from "@pa/apparatus/trolley-on-a-ramp";
 import {
   placeById,
   trolleyAcceleration,
@@ -22,8 +22,8 @@ export interface TrolleyState {
   readonly push: number;
   /** Brass on the trolley, g. */
   readonly load: number;
-  /** A felt pad rubs on the ramp. */
-  readonly pad: boolean;
+  /** What touches the ramp: its wheels alone, or a pad as well. */
+  readonly surface: TrolleySurface;
 }
 
 export const SLOPE = { min: 1, max: 20, step: 0.5, decimals: 1, fine: 0.5, coarse: 2 } as const;
@@ -41,17 +41,28 @@ export const LOAD = { min: 0, max: 1000, step: 250, decimals: 0, fine: 250, coar
 /** The trolley with nothing on it, and its four wheels, kg. */
 export const EMPTY = 0.5;
 export const WHEELS = 0.048;
-/** What rubs, as a share of the push of the ramp: good bearings, and felt on aluminium. */
-export const RUBBING = { wheels: 0.003, felt: 0.12, feltStill: 0.15 } as const;
+export const SURFACES = ["wheels", "felt", "wood", "rubber"] as const;
+/**
+ * What rubs on the ramp, as a share of its push, moving and holding still: good bearings, and pads on
+ * metal. Tables give wood on clean metal 0.2 to 0.6 holding, with 0.30 typical, and rubber on steel
+ * 0.64 to 0.86 (engineeringtoolbox.com/friction-coefficients-d_778.html, engineersedge.com and
+ * mechguru.com, read 24 December 2026). Neither gives rubber on aluminium, nor felt: felt's is ours.
+ */
+export const RUBBING = {
+  wheels: { moving: 0.003, holding: 0.003 },
+  felt: { moving: 0.12, holding: 0.15 },
+  wood: { moving: 0.2, holding: 0.3 },
+  rubber: { moving: 0.6, holding: 0.7 },
+} as const;
 export const G = placeById("earth").g;
 
-export const INITIAL: TrolleyState = { slope: 8, start: 30, push: 0, load: 0, pad: false };
+export const INITIAL: TrolleyState = { slope: 8, start: 30, push: 0, load: 0, surface: "wheels" };
 
 export const trolleyOf = (s: TrolleyState): Trolley => ({
   mass: EMPTY + s.load / 1000,
   wheels: WHEELS,
-  rubbing: s.pad ? RUBBING.felt : RUBBING.wheels,
-  holding: s.pad ? RUBBING.feltStill : RUBBING.wheels,
+  rubbing: RUBBING[s.surface].moving,
+  holding: RUBBING[s.surface].holding,
 });
 export const rampOf = (s: TrolleyState) => ({ slope: (s.slope * Math.PI) / 180, g: G });
 

@@ -49,9 +49,25 @@ export interface GuessPuzzle<S> extends PuzzleBase {
   readonly options: readonly { readonly id: string; readonly label: string }[];
   readonly right: string;
   readonly why: string;
+  /** It is let go to show the answer. */
+  readonly go?: boolean;
 }
 
-export type Puzzle<S> = HiddenPuzzle<S> | GuessPuzzle<S>;
+/** A graph is given, and the bench is set until its own graph lies on it. */
+export interface MatchPuzzle<S> extends PuzzleBase {
+  readonly kind: "match";
+  /** The graph against time that is given. */
+  readonly track: string;
+  /** The set-ups whose graph may be given; one is taken by chance each time. */
+  readonly targets: readonly [S, ...S[]];
+  readonly start: S;
+  /** Whether a set-up's graph lies on the given one, as near as an eye can tell. */
+  readonly near: (s: S, target: S) => boolean;
+  readonly hints: readonly [string, ...string[]];
+  readonly why: (target: S) => string;
+}
+
+export type Puzzle<S> = HiddenPuzzle<S> | GuessPuzzle<S> | MatchPuzzle<S>;
 
 /** Right when it is as near as the apparatus can be read (and no further off by rounding). */
 export const isRight = (said: number, answer: number, within: number) =>

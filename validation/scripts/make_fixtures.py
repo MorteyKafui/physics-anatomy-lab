@@ -470,8 +470,21 @@ def build_trolley() -> dict[str, object]:
                 cases.append({**case, **trolley.run(**case)})
     return {
         "model": "body and wheels solved together for the grip; stepped through with events",
-        "units": {"distance": "m", "time": "s", "mass": "kg", "slope": "rad"},
+        "units": {"distance": "m", "time": "s", "mass": "kg", "slope": "rad", "force": "N"},
         "cases": cases,
+        "forces": [
+            {
+                "mass": mass,
+                "wheels": 0.048,
+                "rubbing": rubbing,
+                "slope": float(np.radians(degrees)),
+                "way": way,
+                **trolley.forces(mass, 0.048, rubbing, float(np.radians(degrees)), way),
+            }
+            for mass, rubbing in ((0.5, 0.003), (1.5, 0.12), (0.75, 0.2))
+            for degrees in (1.0, 8.0, 20.0)
+            for way in ("down", "up", "still")
+        ],
     }
 
 

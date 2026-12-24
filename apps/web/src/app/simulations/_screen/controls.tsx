@@ -123,13 +123,14 @@ export function NumberField<S>({
 const LOWERED: Readonly<Record<string, string>> = {
   ₛ: "s",
   ₒ: "o",
+  ₘ: "m",
   "₁": "1",
   "₂": "2",
   "₃": "3",
 };
 const lowered = (formula: string): ReactNode[] =>
   formula
-    .split(/([ₛₒ₁₂₃])/)
+    .split(/([ₛₒₘ₁₂₃])/)
     .map((part, i) => (LOWERED[part] ? <sub key={i}>{LOWERED[part]}</sub> : part));
 
 /** Named set-ups, one press away. */

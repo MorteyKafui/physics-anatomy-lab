@@ -18,15 +18,18 @@ import { TROLLEY_LAYOUT as L, TROLLEY_SVG } from "./art";
 /** The bench, m: the ramp, how near the sensor and how far down the trolley's back can be, and a mark. */
 export const TROLLEY_SETUP = { long: 2, top: 0.15, bottom: 1.8, body: 0.15, every: 0.1 } as const;
 
+/** What touches the ramp: its wheels alone, or a pad of something under it as well. */
+export type TrolleySurface = "wheels" | "felt" | "wood" | "rubber";
+
 export interface TrolleyFigureProps {
   readonly run: TrolleyRun;
   /** The ramp's slope, radians. */
   readonly slope: number;
   /** Where the trolley's back starts, m from the sensor. */
   readonly start: number;
-  /** How many 250 g slabs it carries, and whether its felt pad is down. */
+  /** How many 250 g slabs it carries, and the pad that is down, if any. */
   readonly slabs: number;
-  readonly pad: boolean;
+  readonly surface: TrolleySurface;
   /** Seconds since it was let go, or null while it is held. */
   readonly time: () => number | null;
   /** Calls back at every frame, and gives back how to stop. */
@@ -137,7 +140,7 @@ function rampAt(at: Place, slope: number): string {
 }
 
 /** The trolley with its back at the sensor: moved from there by where it is. */
-function trolleyAt(at: Place, slabs: number, pad: boolean): string {
+function trolleyAt(at: Place, slabs: number, surface: TrolleySurface): string {
   const { body } = TROLLEY_SETUP;
   const wheel = (s: number, x: number) =>
     `<path class="tr-tyre" d="${roundOn(at, s, x, WHEEL, WHEEL)}"/>`;
@@ -146,7 +149,7 @@ function trolleyAt(at: Place, slabs: number, pad: boolean): string {
     load += boxOn(at, [0.035, 0.115], [-6.5, 6.5], [12.4 + i * 3.4, 15.4 + i * 3.4], "tr-brass");
   return (
     [0.035, 0.115].map((s) => wheel(s, -9.4)).join("") +
-    (pad ? boxOn(at, [0.06, 0.09], [-7, 9.2], [0, 5], "tr-felt") : "") +
+    (surface === "wheels" ? "" : boxOn(at, [0.06, 0.09], [-7, 9.2], [0, 5], `tr-${surface}`)) +
     boxOn(at, [0, body], [-8.6, 8.6], [5, 12.4], "tr-body") +
     load +
     [0.035, 0.115]
@@ -175,14 +178,14 @@ function arrow(from: Flat, to: Flat, cls: string) {
 interface Known {
   readonly slope: number;
   readonly slabs: number;
-  readonly pad: boolean;
+  readonly surface: TrolleySurface;
   readonly at: Place;
 }
 
 function draw(svg: SVGSVGElement, p: TrolleyFigureProps, was: Known | undefined): Known {
   const q = (name: string) => svg.querySelector<SVGGElement>(`[data-draw="${name}"]`)!;
   let known = was;
-  if (!known || known.slope !== p.slope || known.slabs !== p.slabs || known.pad !== p.pad) {
+  if (!known || known.slope !== p.slope || known.slabs !== p.slabs || known.surface !== p.surface) {
     const at = placer(p.slope);
     if (known?.slope !== p.slope) {
       q("ramp").innerHTML = rampAt(at, p.slope);
@@ -200,8 +203,8 @@ function draw(svg: SVGSVGElement, p: TrolleyFigureProps, was: Known | undefined)
         true,
       )}"/>`;
     }
-    q("trolley").innerHTML = trolleyAt(at, p.slabs, p.pad);
-    known = { slope: p.slope, slabs: p.slabs, pad: p.pad, at };
+    q("trolley").innerHTML = trolleyAt(at, p.slabs, p.surface);
+    known = { slope: p.slope, slabs: p.slabs, surface: p.surface, at };
   }
   const { at } = known;
   const time = p.time();

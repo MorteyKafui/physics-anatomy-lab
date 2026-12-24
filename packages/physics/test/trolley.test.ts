@@ -5,10 +5,12 @@ import fixture from "../../../validation/fixtures/trolley.json";
 import {
   trolleyAcceleration,
   trolleyEnergy,
+  trolleyForces,
   trolleyRun,
   trolleyStays,
   type Ramp,
   type Trolley,
+  type TrolleyWay,
 } from "../src";
 
 const G = 9.80665;
@@ -52,6 +54,26 @@ describe("a trolley on a ramp", () => {
     );
     expect(trolleyStays(pad, at(8))).toBe(true);
     expect(trolleyStays(pad, at(9))).toBe(false);
+  });
+
+  test("every force agrees with the independent model, and together they make m a", () => {
+    expect(fixture.forces).toHaveLength(27);
+    for (const f of fixture.forces) {
+      const t = { ...f, holding: 1 };
+      const got = trolleyForces(t, { slope: f.slope, g: G }, f.way as TrolleyWay);
+      for (const part of ["normal", "friction", "grip", "acceleration"] as const)
+        expect(got[part], `${f.way} ${part}`).toBeCloseTo(f[part], 10);
+      expect(got.along + got.friction + got.grip).toBeCloseTo(got.resultant, 12);
+      expect(Math.hypot(got.along, got.into)).toBeCloseTo(got.weight, 12);
+    }
+  });
+
+  test("it stays exactly as long as friction can hold the pull down the slope", () => {
+    const pad = { ...real, rubbing: 0.2, holding: 0.3 };
+    for (let deg = 1; deg <= 25; deg += 0.5) {
+      const f = trolleyForces(pad, at(deg), "still");
+      expect(trolleyStays(pad, at(deg))).toBe(-f.friction <= f.most);
+    }
   });
 
   test("its place, speed and acceleration belong together all the way", () => {

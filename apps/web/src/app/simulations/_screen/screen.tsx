@@ -145,6 +145,8 @@ interface Playing<S> {
   readonly puzzle: Puzzle<S>;
   readonly before: S;
   readonly secret?: number;
+  /** The set-up whose graph is given. */
+  readonly target?: S;
   readonly out: boolean;
   /** Another go is a fresh card. */
   readonly go: number;
@@ -232,14 +234,31 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
         puzzle.kind === "hidden"
           ? pickSecret(puzzle.secrets, Math.random(), playing?.secret)
           : undefined;
+      const target =
+        puzzle.kind === "match"
+          ? puzzle.targets[
+              pickSecret(
+                puzzle.targets.map((_, i) => i),
+                Math.random(),
+                playing?.target && puzzle.targets.indexOf(playing.target),
+              )
+            ]
+          : undefined;
       setPlaying({
         puzzle,
+        target,
         before: playing?.before ?? state,
         secret,
-        out: puzzle.kind === "guess",
+        out: puzzle.kind !== "hidden",
         go: (playing?.go ?? 0) + 1,
       });
-      setState(puzzle.kind === "hidden" ? puzzle.start(secret!) : puzzle.from);
+      setState(
+        puzzle.kind === "hidden"
+          ? puzzle.start(secret!)
+          : puzzle.kind === "guess"
+            ? puzzle.from
+            : puzzle.start,
+      );
       setSaid("");
     };
     if (Card) begin();
@@ -392,6 +411,15 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     else clock.go();
   }, [clock, run, still]);
 
+  // A puzzle's answer that is let go to be seen: once the bench has been set to it and held.
+  const goNext = useRef(false);
+  useEffect(() => {
+    if (!goNext.current) return;
+    goNext.current = false;
+    clock.hold();
+    release();
+  }, [clock, release, state]);
+
   const act = useCallback(
     (id: string) => {
       if (id === "release" && run) release();
@@ -479,6 +507,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     clock,
     act,
   };
+  const inside = sim.inside?.(ctx);
   const toggle = (id: string) => setLayers((all) => ({ ...all, [id]: !all[id] }));
   const more = (id: Part, title: string, body: () => ReactNode) => (
     <More
@@ -563,7 +592,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
       <main
         className="sim-stage"
         aria-label={t("sim.figure")}
-        data-inside={sim.inside ? "" : undefined}
+        data-inside={inside ? "" : undefined}
       >
         <div className="sim-bench" ref={plate} data-tour="apparatus">
           <p className="sim-hint">{sim.hint}</p>
@@ -578,7 +607,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
             </span>
           )}
         </div>
-        {sim.inside && <div className="sim-inside">{sim.inside(ctx)}</div>}
+        {inside && <div className="sim-inside">{inside}</div>}
         <div className="sim-tray" role="group" aria-label={t("sim.tray")}>
           {run && (
             <button type="button" className="sim-go" onClick={release}>
@@ -664,7 +693,13 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
             state={state}
             onDone={() => setPlaying((p) => p && { ...p, out: true })}
             onAgain={() => play(playing.puzzle)}
-            onSee={(to) => setState(to as S)}
+            target={playing.target}
+            clock={clock}
+            span={run ? spanOf(run, playing.target ?? state) : 0}
+            onSee={(to, go) => {
+              goNext.current = go;
+              setState(to as S);
+            }}
             onLeave={leavePuzzle}
           />
         ) : (
@@ -875,6 +910,10 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
         </section>
       ) : (
         <LiveGraph
+          // A puzzle that gives a graph opens on it.
+          key={playing?.target === undefined ? "free" : `aim-${playing.go}`}
+          target={playing?.target}
+          first={playing?.puzzle.kind === "match" ? playing.puzzle.track : undefined}
           graphs={sim.graphs}
           run={run}
           clock={clock}

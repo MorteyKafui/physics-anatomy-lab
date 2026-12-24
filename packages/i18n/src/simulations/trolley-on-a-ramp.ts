@@ -7,7 +7,7 @@ export const words = {
     "A trolley stands on a sloping ramp. Drag it to where it should start, then let it go. The black box at the top is a motion sensor: it follows the trolley and draws the graphs.",
   "sim.tour.trolley-on-a-ramp.change.title": "Slope, push, load and friction",
   "sim.tour.trolley-on-a-ramp.change.text":
-    "Tilt the ramp, push the trolley up it, load it with brass, or let a felt pad rub on the ramp.",
+    "Tilt the ramp, push the trolley up it, load it with brass, or let a pad of felt, wood or rubber rub on the ramp.",
   "sim.tour.trolley-on-a-ramp.see.title": "See the motion",
   "sim.tour.trolley-on-a-ramp.see.text":
     "Show arrows for its velocity and its acceleration, and a letter on each part. The dots, under the stage, mark where it was every tenth of a second.",
@@ -41,8 +41,67 @@ export const words = {
   "tr.start": "Where it starts, from the sensor",
   "tr.load": "Load on the trolley",
   "tr.pad": "What touches the ramp",
-  "tr.pad.wheels": "Wheels",
-  "tr.pad.felt": "Wheels and felt",
+  "tr.pad.wheels": "Wheels only",
+  "tr.pad.felt": "Felt",
+  "tr.pad.wood": "Wood",
+  "tr.pad.rubber": "Rubber",
+  "tr.pad.wheels.note": "Only its bearings rub: μ = {moving}",
+  "tr.pad.note": "A pad under it rubs too: μ = {moving} moving, {holding} holding it still",
+  "tr.case": "What it does",
+  "tr.case.down": "Rolls down",
+  "tr.case.back": "Goes up and comes back",
+  "tr.case.held": "Is held by friction",
+  "tr.case.stops": "Goes up and stays there",
+  "tr.case.down.title": "Let go, it rolls down and gathers speed",
+  "tr.case.back.title": "Pushed up, it slows, stops and comes back",
+  "tr.case.held.title": "It stays where it is: friction holds it",
+  "tr.case.stops.title": "Pushed up, it slows, stops and stays there",
+  "tr.case.top.title": "Pushed up, it reaches the stop at the top",
+  "tr.case.down.why":
+    "Part of its weight pulls it down the ramp, and friction holds it back a little. What is left makes it gather speed, by the same amount every second.",
+  "tr.case.back.why":
+    "As it goes up, friction and the pull of its weight act the same way, both down the ramp, so it slows quickly. As it comes back friction turns round and acts up the ramp, so it gathers speed more slowly than it lost it. These numbers are for the way up.",
+  "tr.case.held.why":
+    "Friction pushes only as hard as it needs to: just enough to match the pull down the ramp. Tilt the ramp and it pushes harder, up to its limit. Past that the trolley slips.",
+  "tr.case.stops.why":
+    "It slows as it goes up, because friction and the pull of its weight both act down the ramp. Once it stops, friction can hold it, so it does not come back. These numbers are for the way up.",
+  "tr.case.top.why":
+    "It was pushed so fast that it reached the top before friction and its weight could stop it. Push it less, or start it lower down. These numbers are for the way up.",
+  "tr.formula.rubs":
+    "Friction: how strongly the two surfaces rub, μ, times how hard they are pressed together, N.",
+  "tr.formula.gains":
+    "Its acceleration: the pull down the ramp less friction, divided by its mass. Half the mass of its wheels, w, counts again, because they have to be set turning.",
+  "tr.formula.slows":
+    "How quickly it slows: the pull down the ramp and friction together, divided by its mass. Half the mass of its wheels, w, counts again, because they are turning.",
+  "tr.formula.speed":
+    "Its speed at the bottom, squared, is twice its acceleration times how far it rolled.",
+  "tr.formula.rise": "How far up it goes: the speed it was pushed with, squared, over twice that.",
+  "tr.formula.needs": "Friction only has to match the pull of its weight down the ramp.",
+  "tr.formula.most":
+    "The most friction can give before it slips: μ for surfaces that are not moving, times how hard they are pressed together. While this is more than it needs, the trolley stays.",
+  "tr.row.weight": "Weight, mg, straight down",
+  "tr.row.along": "Its part along the ramp, mg sin θ",
+  "tr.row.normal": "Push of the ramp, N = mg cos θ",
+  "tr.row.friction": "Friction, F",
+  "tr.row.grip": "Grip that turns the wheels",
+  "tr.row.resultant": "All of them together, m × a",
+  "tr.toward.down": "down the ramp",
+  "tr.toward.up": "up the ramp",
+  "tr.tool.forces": "Forces",
+  "tr.tool.forces.does":
+    "Shows every force on the trolley from the side, and how they change as it moves.",
+  "tr.in.title": "Forces on the trolley",
+  "tr.in.down": "Going down",
+  "tr.in.up": "Going up",
+  "tr.in.still": "Standing still",
+  "tr.in.weight": "Weight",
+  "tr.in.along": "Part along the ramp",
+  "tr.in.into": "Part into the ramp",
+  "tr.in.normal": "Push of the ramp",
+  "tr.in.friction": "Friction",
+  "tr.in.resultant": "All together",
+  "tr.in.none": "All together: balanced",
+  "tr.in.newtons": "{n} N",
   "tr.unit.degName": "degrees",
   "tr.unit.v": "m/s",
   "tr.unit.vName": "metres per second",
@@ -112,6 +171,30 @@ export const words = {
     "Let the felt rub, and find a slope of 7° or more on which the trolley stays put.",
   "tr.try.stays.why":
     "At {deg}° friction still matches the pull down the slope. Tilt it a little more and the trolley slips, and then felt rubs less than it held. The angle where it slips tells you how good the grip is.",
+  "tr.try.grip":
+    "Put wood under the trolley, and find the steepest slope on which it still stays put. Half a degree more must make it slip.",
+  "tr.try.grip.why":
+    "It holds at {deg}°, where the pull down the ramp is {tan} of the push of the ramp: that is tan θ. Wood's μ is {mu}. So tilting a surface until something slips measures its μ, with nothing to weigh.",
+  "tr.puzzle.velocity": "Match a velocity graph",
+  "tr.puzzle.velocity.ask":
+    "The dashed line is another trolley's velocity on its wheels alone. Set the ramp, the start and the push so that yours does the same.",
+  "tr.puzzle.velocity.hint.slope":
+    "Look at how steep the dashed line is. A steeper line is more acceleration, so the ramp needs a steeper slope.",
+  "tr.puzzle.velocity.hint.push":
+    "Look at where the dashed line begins. If it begins below zero, that trolley was pushed up the ramp, at that speed.",
+  "tr.puzzle.velocity.hint.start":
+    "Match the slope and the push first. Then, if your line stops too soon, start higher up the ramp to give it further to go.",
+  "tr.puzzle.velocity.why":
+    "That trolley was let go {cm} cm from the sensor, on a slope of {deg}°. The steepness of a velocity graph is the acceleration, and that comes from the slope.",
+  "tr.puzzle.velocity.why.push":
+    "That trolley was pushed up at {push} m/s, {cm} cm from the sensor, on a slope of {deg}°. Its line begins below zero because it was going up, and it crosses zero where it turned round.",
+  "tr.puzzle.loaded": "Guess: load it with three times the weight",
+  "tr.puzzle.loaded.ask":
+    "On this slope the felt only just holds the trolley. Now it will be loaded with brass until it weighs three times as much. When it is let go, what will it do?",
+  "tr.puzzle.loaded.slips": "Slip down the ramp",
+  "tr.puzzle.loaded.stays": "Stay where it is",
+  "tr.puzzle.loaded.why":
+    "The pull down the ramp is three times as big. But the trolley is also pressed on the ramp three times as hard, so friction can hold three times as much. The weight makes no difference: only the slope and the surfaces do.",
   "tr.walk.lead":
     "g sin θ is for something that slides with nothing in its way. A trolley's wheels have to be set turning as well as moving. Here the trolley keeps its mass, but more and more of it is wheel.",
   "tr.walk.label": "How much of the trolley is wheel",

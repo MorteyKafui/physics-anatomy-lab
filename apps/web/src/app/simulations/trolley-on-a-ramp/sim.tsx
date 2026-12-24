@@ -1,6 +1,6 @@
 "use client";
 
-import { TrolleyFigure } from "@pa/apparatus/trolley-on-a-ramp";
+import { TrolleyFigure, TrolleyInside } from "@pa/apparatus/trolley-on-a-ramp";
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/simulations";
 import "@pa/i18n/simulations/trolley-on-a-ramp";
@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { snap } from "../_screen/logic";
 import { SimulationScreen } from "../_screen/screen";
 import type { FigureContext, Simulation } from "../_screen/types";
+import { forcesOf, happensOf, TROLLEY_CASES } from "./cases";
 import {
   endOf,
   INITIAL,
@@ -18,6 +19,7 @@ import {
   rampOf,
   readingsOf,
   roof,
+  RUBBING,
   runOf,
   sineOf,
   SLOPE,
@@ -26,8 +28,10 @@ import {
   squareCurve,
   squareOf,
   START,
+  SURFACES,
   type TrolleyState,
 } from "./model";
+import { TROLLEY_PUZZLES } from "./puzzles";
 import { TROLLEY_WALK } from "./walk";
 
 function Figure({ ctx }: { ctx: FigureContext<TrolleyState> }) {
@@ -44,7 +48,7 @@ function Figure({ ctx }: { ctx: FigureContext<TrolleyState> }) {
       slope={rampOf(state).slope}
       start={state.start / 100}
       slabs={state.load / LOAD.step}
-      pad={state.pad}
+      surface={state.surface}
       time={time}
       hear={hear}
       layers={{
@@ -65,16 +69,49 @@ function Figure({ ctx }: { ctx: FigureContext<TrolleyState> }) {
   );
 }
 
+const FORCE_WORDS = {
+  title: t("tr.in.title"),
+  way: { down: t("tr.in.down"), up: t("tr.in.up"), still: t("tr.in.still") },
+  weight: t("tr.in.weight"),
+  along: t("tr.in.along"),
+  into: t("tr.in.into"),
+  normal: t("tr.in.normal"),
+  friction: t("tr.in.friction"),
+  resultant: t("tr.in.resultant"),
+  none: t("tr.in.none"),
+  newtons: (n: string) => t("tr.in.newtons", { n }),
+};
+
+/** Its forces beside the bench, by the same clock. */
+function Forces({ ctx }: { ctx: FigureContext<TrolleyState> }) {
+  const { state, clock } = ctx;
+  const hear = useCallback((draw: () => void) => clock.hear(draw), [clock]);
+  const time = useCallback(() => (clock.mode === "held" ? null : clock.time), [clock]);
+  return (
+    <TrolleyInside
+      run={runOf(state)}
+      pushed={state.push > 0}
+      forces={(way) => forcesOf(state, way)}
+      slope={rampOf(state).slope}
+      slabs={state.load / LOAD.step}
+      surface={state.surface}
+      time={time}
+      hear={hear}
+      words={FORCE_WORDS}
+    />
+  );
+}
+
 const a2 = (v: number) => v.toFixed(2);
 const acc = (s: TrolleyState) => readingsOf(s).acceleration;
 /** The same trolley on a ramp that gave it half the acceleration or less. */
 const gentler = (s: TrolleyState, before: readonly TrolleyState[]) =>
   before.findLast(
-    (b) => b.pad === s.pad && b.slope < s.slope && acc(b) > 0 && acc(s) >= 2 * acc(b),
+    (b) => b.surface === s.surface && b.slope < s.slope && acc(b) > 0 && acc(s) >= 2 * acc(b),
   );
 /** The same ramp with at least 500 g less on the trolley. */
 const lighter = (s: TrolleyState, before: readonly TrolleyState[]) =>
-  before.findLast((b) => b.slope === s.slope && b.pad === s.pad && s.load - b.load >= 500);
+  before.findLast((b) => b.slope === s.slope && b.surface === s.surface && s.load - b.load >= 500);
 
 export const TROLLEY_ON_A_RAMP: Simulation<TrolleyState> = {
   id: "trolley-on-a-ramp",
@@ -151,6 +188,9 @@ export const TROLLEY_ON_A_RAMP: Simulation<TrolleyState> = {
       },
     ],
   },
+  cases: TROLLEY_CASES,
+  happens: happensOf,
+  puzzles: TROLLEY_PUZZLES,
   controls: [
     {
       kind: "number",
@@ -197,12 +237,14 @@ export const TROLLEY_ON_A_RAMP: Simulation<TrolleyState> = {
       kind: "choice",
       id: "pad",
       label: t("tr.pad"),
-      options: [
-        { value: "wheels", label: t("tr.pad.wheels") },
-        { value: "felt", label: t("tr.pad.felt") },
-      ],
-      get: (s) => (s.pad ? "felt" : "wheels"),
-      set: (s, v) => ({ ...s, pad: v === "felt" }),
+      options: SURFACES.map((value) => ({ value, label: t(`tr.pad.${value}` as MessageKey) })),
+      note: (s) =>
+        t(s.surface === "wheels" ? "tr.pad.wheels.note" : "tr.pad.note", {
+          moving: RUBBING[s.surface].moving,
+          holding: RUBBING[s.surface].holding,
+        }),
+      get: (s) => s.surface,
+      set: (s, v) => ({ ...s, surface: SURFACES.find((x) => x === v) ?? s.surface }),
     },
   ],
   actions: [],
@@ -212,6 +254,12 @@ export const TROLLEY_ON_A_RAMP: Simulation<TrolleyState> = {
       label: t("tr.tool.marks"),
       on: true,
       tool: { icon: "ruler", does: t("tr.tool.marks.does") },
+    },
+    {
+      id: "forces",
+      label: t("tr.tool.forces"),
+      on: false,
+      tool: { icon: "meter", does: t("tr.tool.forces.does") },
     },
     { id: "arrows", label: t("tr.layer.arrows"), on: true },
     { id: "labels", label: t("tr.layer.labels"), on: false },
@@ -249,7 +297,7 @@ export const TROLLEY_ON_A_RAMP: Simulation<TrolleyState> = {
       yMax: 3.5,
       line: slopeCurve,
       point: (s) => [sineOf(s), acc(s)],
-      curve: (s) => `${s.pad} ${s.load}`,
+      curve: (s) => `${s.surface} ${s.load}`,
       caption: () => t("tr.graph.caption"),
       label: (s) => t("tr.graph.label", { x: sineOf(s).toFixed(3), y: a2(acc(s)) }),
     },
@@ -263,7 +311,7 @@ export const TROLLEY_ON_A_RAMP: Simulation<TrolleyState> = {
       yMax: 12,
       line: squareCurve,
       point: squareOf,
-      curve: (s) => `${s.slope} ${s.pad} ${s.load}`,
+      curve: (s) => `${s.slope} ${s.surface} ${s.load}`,
       caption: () => t("tr.square.caption"),
       label: (s) => {
         const [x, y] = squareOf(s);
@@ -303,8 +351,23 @@ export const TROLLEY_ON_A_RAMP: Simulation<TrolleyState> = {
     {
       id: "stays",
       text: t("tr.try.stays"),
-      found: (s) => s.pad && readingsOf(s).stays && s.slope >= 7,
+      found: (s) => s.surface === "felt" && readingsOf(s).stays && s.slope >= 7,
       why: (s) => t("tr.try.stays.why", { deg: s.slope }),
+    },
+    {
+      id: "grip",
+      text: t("tr.try.grip"),
+      // The last half degree before it slips.
+      found: (s) =>
+        s.surface === "wood" &&
+        readingsOf(s).stays &&
+        !readingsOf({ ...s, slope: s.slope + SLOPE.step }).stays,
+      why: (s) =>
+        t("tr.try.grip.why", {
+          deg: s.slope,
+          tan: Math.tan(rampOf(s).slope).toFixed(2),
+          mu: RUBBING.wood.holding.toFixed(2),
+        }),
     },
   ],
   why: t("tr.why"),
@@ -316,7 +379,7 @@ export const TROLLEY_ON_A_RAMP: Simulation<TrolleyState> = {
     from: String(s.start),
     push: s.push.toFixed(1),
     load: String(s.load),
-    pad: s.pad ? "1" : "0",
+    under: s.surface,
   }),
   decode: (query, initial) => {
     const p = new URLSearchParams(query);
@@ -330,7 +393,10 @@ export const TROLLEY_ON_A_RAMP: Simulation<TrolleyState> = {
       start: num("from", START, initial.start),
       push: num("push", PUSH, initial.push),
       load: num("load", LOAD, initial.load),
-      pad: p.get("pad") === "1",
+      // Links made while felt was the only pad said so with pad=1.
+      surface:
+        SURFACES.find((x) => x === p.get("under")) ??
+        (p.get("pad") === "1" ? "felt" : initial.surface),
     };
   },
   same: (a, b) =>
@@ -338,8 +404,9 @@ export const TROLLEY_ON_A_RAMP: Simulation<TrolleyState> = {
     a.start === b.start &&
     a.push === b.push &&
     a.load === b.load &&
-    a.pad === b.pad,
+    a.surface === b.surface,
   figure: (ctx) => <Figure ctx={ctx} />,
+  inside: (ctx) => (ctx.layers.forces ? <Forces ctx={ctx} /> : null),
 };
 
 function energyAt(s: TrolleyState, time: number) {

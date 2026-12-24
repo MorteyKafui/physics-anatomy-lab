@@ -20,6 +20,7 @@ const BEHIND = 3;
 function Plot<S>({
   track,
   state,
+  target,
   kept,
   clock,
   span,
@@ -31,6 +32,8 @@ function Plot<S>({
 }: {
   track: Track<S>;
   state: S;
+  /** A set-up whose line is given, to be matched (ADR 0071). */
+  target?: S | undefined;
   kept: readonly S[];
   clock: RunClock;
   /** Seconds across the graph. */
@@ -48,7 +51,10 @@ function Plot<S>({
   const dots = useRef<(SVGCircleElement | null)[]>([]);
   const clip = useId().replace(/:/g, "");
 
-  const [yMin, yMax] = track.range(state);
+  const own = track.range(state);
+  // Both lines on one axis, whichever reaches further.
+  const given = target === undefined ? own : track.range(target);
+  const [yMin, yMax] = [Math.min(own[0], given[0]), Math.max(own[1], given[1])];
   const ys = niceTicks(yMax, 4, yMin);
   // Room for the longest number on the axis: "−2000".
   const longest = Math.max(...ys.map((v) => `${v}`.length));
@@ -67,7 +73,7 @@ function Plot<S>({
     latest.current = { track, state, page, span, sx, sy, frame };
   });
 
-  const { paths, behind } = useMemo(() => {
+  const { paths, behind, aim } = useMemo(() => {
     const draw = (s: S, at: (s: S, t: number) => number) => {
       let d = "";
       for (let i = 0; i <= POINTS; i++) {
@@ -81,11 +87,12 @@ function Plot<S>({
     };
     return {
       paths: track.lines.map((l) => draw(state, l.at)),
+      aim: target === undefined ? undefined : draw(target, track.lines[0].at),
       behind: kept.slice(-BEHIND).map((s) => draw(s, track.lines[0].at)),
     };
     // sx and sy follow from what is listed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [track, state, kept, page, span, w, h]);
+  }, [track, state, target, kept, page, span, w, h]);
 
   useEffect(
     () =>
@@ -141,6 +148,7 @@ function Plot<S>({
         {behind.map((d, i) => (
           <path key={i} className="was" d={d} />
         ))}
+        {aim && <path className="aim" data-aim="" d={aim} />}
         <g clipPath={`url(#${clip})`}>
           {paths.map((d, i) => (
             <path key={i} className="line" data-sure="" data-line={i} d={d} />

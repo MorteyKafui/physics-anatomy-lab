@@ -1,10 +1,18 @@
 "use client";
 
 import { t } from "@pa/i18n";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
+import type { RunClock } from "./clock";
 import { readTyped, shown } from "./logic";
-import { hintAfter, isRight, type GuessPuzzle, type HiddenPuzzle, type Puzzle } from "./puzzle";
+import {
+  hintAfter,
+  isRight,
+  type GuessPuzzle,
+  type HiddenPuzzle,
+  type MatchPuzzle,
+  type Puzzle,
+} from "./puzzle";
 
 /**
  * The heading takes focus as the puzzle opens, so a keyboard or a screen reader starts there, and the
@@ -107,7 +115,13 @@ function Hidden<S>({
   );
 }
 
-function Guess<S>({ puzzle: p, onSee }: { puzzle: GuessPuzzle<S>; onSee: (to: S) => void }) {
+function Guess<S>({
+  puzzle: p,
+  onSee,
+}: {
+  puzzle: GuessPuzzle<S>;
+  onSee: (to: S, go: boolean) => void;
+}) {
   const [guess, setGuess] = useState<string | null>(null);
   return (
     <>
@@ -121,7 +135,7 @@ function Guess<S>({ puzzle: p, onSee }: { puzzle: GuessPuzzle<S>; onSee: (to: S)
             onClick={() => {
               if (guess !== null) return;
               setGuess(o.id);
-              onSee(p.to);
+              onSee(p.to, Boolean(p.go));
             }}
           >
             {o.label}
@@ -139,10 +153,85 @@ function Guess<S>({ puzzle: p, onSee }: { puzzle: GuessPuzzle<S>; onSee: (to: S)
   );
 }
 
+/** How much of a run that has no end of its own must be seen before it is judged. */
+const ENOUGH = 0.6;
+
+function Match<S>({
+  puzzle: p,
+  state,
+  target,
+  clock,
+  span,
+  onSee,
+  onAgain,
+}: {
+  puzzle: MatchPuzzle<S>;
+  state: S;
+  target: S;
+  clock: RunClock;
+  span: number;
+  onSee: (to: S, go: boolean) => void;
+  onAgain: () => void;
+}) {
+  const [tries, setTries] = useState(0);
+  const [done, setDone] = useState<"right" | "shown" | null>(null);
+  const now = useRef({ state, done });
+  useEffect(() => {
+    now.current = { state, done };
+  });
+  // Each run is judged once, when it is over: the visitor sees the two lines before being told.
+  useEffect(() => {
+    let judged = false;
+    return clock.hear(() => {
+      if (clock.mode === "held") judged = false;
+      else if (!judged && (clock.over || clock.reached >= ENOUGH * span)) {
+        judged = true;
+        if (now.current.done) return;
+        if (p.near(now.current.state, target)) setDone("right");
+        else setTries((n) => n + 1);
+      }
+    });
+  }, [clock, p, span, target]);
+  return (
+    <>
+      {!done && <p className="sim-muted">{t("sim.puzzle.match")}</p>}
+      <p role="status" data-puzzle-said="" data-right={done === "right" ? "" : undefined}>
+        {done ? (
+          <>
+            <b>{t(done === "right" ? "sim.puzzle.matched" : "sim.puzzle.matchShown")}</b>{" "}
+            {p.why(target)}
+          </>
+        ) : tries ? (
+          t("sim.puzzle.notMatched", { hint: hintAfter(p.hints, tries)! })
+        ) : null}
+      </p>
+      {done ? (
+        <button type="button" className="sim-act" onClick={onAgain}>
+          {t("sim.puzzle.again")}
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="sim-link"
+          onClick={() => {
+            setDone("shown");
+            onSee(target, true);
+          }}
+        >
+          {t("sim.puzzle.show")}
+        </button>
+      )}
+    </>
+  );
+}
+
 /** One puzzle, in the place of "Try this" while it lasts (ADR 0071). */
 export function PuzzlePanel<S>({
   puzzle,
   state,
+  target,
+  clock,
+  span,
   onDone,
   onAgain,
   onSee,
@@ -150,10 +239,16 @@ export function PuzzlePanel<S>({
 }: {
   puzzle: Puzzle<S>;
   state: S;
+  /** The set-up whose graph is given, for a puzzle that gives one. */
+  target: S | undefined;
+  clock: RunClock;
+  /** Seconds across the graph. */
+  span: number;
   /** The hidden value is out: what was put away comes back. */
   onDone: () => void;
   onAgain: () => void;
-  onSee: (to: S) => void;
+  /** Sets the bench to an answer, and lets it go if that is what shows it. */
+  onSee: (to: S, go: boolean) => void;
   onLeave: () => void;
 }) {
   const id = useId();
@@ -165,8 +260,18 @@ export function PuzzlePanel<S>({
       <p>{puzzle.ask}</p>
       {puzzle.kind === "hidden" ? (
         <Hidden puzzle={puzzle} state={state} onDone={onDone} onAgain={onAgain} />
-      ) : (
+      ) : puzzle.kind === "guess" ? (
         <Guess puzzle={puzzle} onSee={onSee} />
+      ) : (
+        <Match
+          puzzle={puzzle}
+          state={state}
+          target={target!}
+          clock={clock}
+          span={span}
+          onSee={onSee}
+          onAgain={onAgain}
+        />
       )}
       <button type="button" className="sim-link" onClick={onLeave}>
         {t("sim.puzzle.leave")}

@@ -388,6 +388,12 @@
 .sim-graph .key {
   fill: var(--sim-track, var(--sim-hue));
 }
+.sim-graph .aim {
+  fill: none;
+  stroke: var(--pa-text);
+  stroke-width: 2;
+  stroke-dasharray: 7 5;
+}
 .sim-graph .now {
   fill: var(--pa-accent);
 }
