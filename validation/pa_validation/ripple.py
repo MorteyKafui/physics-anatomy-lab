@@ -80,8 +80,8 @@ def ring(k: float, r: NDArray[np.float64] | float) -> NDArray[np.complex128]:
 # ---------- one gap, one flat wall: Mathieu functions ----------
 #
 # SciPy has these, but numbers some wrongly: its mathieu_b(14, 62.84) is that of order 12, so one
-# term of a sum would be counted twice. They are built here from their Fourier series: the coefficients
-# are eigenvectors (Abramowitz and Stegun 20.2), and the radial functions are sums of
+# term of a sum would be counted twice. They are built here from their Fourier series: the
+# coefficients are eigenvectors (Abramowitz and Stegun 20.2), and the radial functions are sums of
 # products of Bessel functions (DLMF 28.24).
 
 

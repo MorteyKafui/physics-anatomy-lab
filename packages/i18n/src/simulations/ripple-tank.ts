@@ -241,12 +241,12 @@ export const words = {
   "rk.graph.x.along": "Place along the rule (cm)",
   "rk.graph.y.level": "How high (share)",
   "rk.across.name": "Across the tank",
-  "rk.across.title": "How high the water goes, across the tank at the cork",
+  "rk.across.title": "How high the water goes, across the tank",
   "rk.across.caption": "Peaks are where waves add up. Dips are the quiet places.",
   "rk.across.label":
     "How high the water goes across the tank. {x} centimetres from the middle, where the cork is, it is {y} percent.",
   "rk.alongs.name": "Along the tank",
-  "rk.alongs.title": "How high the water goes, along the tank at the cork",
+  "rk.alongs.title": "How high the water goes, along the tank",
   "rk.alongs.caption": "Before the wall the waves cross those sent back. Behind it is its shadow.",
   "rk.alongs.label":
     "How high the water goes along the tank. At {x} centimetres on the rule, where the cork is, it is {y} percent.",
@@ -279,7 +279,7 @@ export const words = {
   "rk.edges.label":
     "Angle to the first still line against the gap's width. At {x} centimetres it is {y} degrees.",
 
-  "rk.readout.level": "{f} Hz, {d} mm deep, cork at {level}%",
+  "rk.readout.level": "{f} Hz, {d} mm deep, cork {level}%",
   "rk.readout.bend": "{f} Hz, {over} mm over the glass, λ = {cm} cm",
   "rk.readout.off": "Motor off",
 
