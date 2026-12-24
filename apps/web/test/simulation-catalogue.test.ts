@@ -18,6 +18,8 @@ const DEFINED = await Promise.all(
     return sim as Simulation<never>;
   }),
 );
+/** Each kind of an apparatus that comes in more than one has a screen of its own to check. */
+const SCREENS = DEFINED.flatMap((sim) => [...(sim.forms?.all ?? [sim])]);
 
 test("every folder of a simulation is on the list, and every live one is on the shelf with a name, a line and a picture", () => {
   const live = SIMULATIONS.filter((s) => s.live).map((s) => s.id);
@@ -36,8 +38,18 @@ test("every folder of a simulation is on the list, and every live one is on the 
   for (const s of SIMULATIONS) expect(hasMessage(`page.topic.${s.topic}`)).toBe(true);
 });
 
-for (const sim of DEFINED)
-  describe(sim.name, () => {
+test("the kinds of one apparatus open on themselves and share what the screen keeps between them", () => {
+  for (const sim of DEFINED)
+    for (const form of sim.forms?.all ?? []) {
+      expect(sim.forms!.of(form.initial)).toBe(form);
+      expect([form.id, form.name]).toEqual([sim.id, sim.name]);
+      expect(form.layers.map((l) => [l.id, l.on])).toEqual(sim.layers.map((l) => [l.id, l.on]));
+      expect(form.puzzles).toBe(sim.puzzles);
+    }
+});
+
+for (const sim of SCREENS)
+  describe(`${sim.name} ${sim.subtitle}`, () => {
     const start = sim.initial;
     const off = Object.fromEntries(sim.layers.map((l) => [l.id, l.on]));
 
@@ -100,7 +112,8 @@ for (const sim of DEFINED)
           true,
         );
         // It takes nobody straight to an answer: one that would is kept back until that is found.
-        if (sim.cases!.after) expect(sim.prompts.map((p) => p.id)).toContain(sim.cases!.after);
+        const after = sim.cases!.options.find((o) => o.id === id)!.after ?? sim.cases!.after;
+        if (after) expect(sim.prompts.map((p) => p.id)).toContain(after);
         else expect(sim.prompts[0]!.found(s, [start], off), id).toBe(false);
       }
       for (const s of [start, ...cases.map((c) => c.s)]) {
@@ -112,6 +125,8 @@ for (const sim of DEFINED)
     });
 
     test("a puzzle starts away from its answer, hides what gives it away, and can be answered", () => {
+      const { forms } = DEFINED.find((d) => d.id === sim.id)!;
+      const kinds = forms ?? { all: [sim], of: () => sim };
       const ids = new Set(sim.puzzles?.map((p) => p.id));
       expect(ids.size).toBe(sim.puzzles?.length ?? 0);
       for (const p of sim.puzzles ?? []) {
@@ -130,7 +145,7 @@ for (const sim of DEFINED)
           continue;
         }
         const known = {
-          controls: sim.controls.map((c) => c.id),
+          controls: kinds.all.flatMap((k) => k.controls).map((c) => c.id),
           actions: sim.actions.map((a) => a.id),
           layers: sim.layers.map((l) => l.id),
         };
@@ -153,9 +168,10 @@ for (const sim of DEFINED)
           expect(snap(secret, p.spec)).toBe(secret);
           // What stays in view does not say it: the number to watch, or a control's note.
           const said = `${secret} ${p.unit}`;
-          const watch = sim.watch(s);
+          const own = kinds.of(s);
+          const watch = own.watch(s);
           expect(`${watch.value} ${watch.unit}`).not.toBe(said);
-          for (const c of sim.controls)
+          for (const c of own.controls)
             if (!p.hides.controls?.includes(c.id)) expect(c.note?.(s) ?? "").not.toContain(said);
           expect(p.why(s)).not.toMatch(/NaN|undefined|\{/);
         }
@@ -185,6 +201,17 @@ for (const sim of DEFINED)
         else expect(off, g.id).toBeLessThan(0.02);
         for (const words of [g.label(start), g.caption(start)])
           expect(words).not.toMatch(/NaN|undefined|\{/);
+      }
+    });
+
+    test("what is done during a run is not another set-up, and is undone when it is held again", () => {
+      for (const { during } of sim.actions) {
+        if (!during) continue;
+        const done = during.set(start, 0);
+        expect([during.done(start), during.done(done)]).toEqual([false, true]);
+        expect(sim.same(start, done)).toBe(true);
+        expect(during.done(sim.run!.again!(done))).toBe(false);
+        expect(sim.run!.again!(start)).toBe(start);
       }
     });
 

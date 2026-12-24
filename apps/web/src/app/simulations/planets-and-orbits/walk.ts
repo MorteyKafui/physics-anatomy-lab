@@ -1,11 +1,21 @@
-/** The orbit's walk: how heavy the planet is, on a circle where it starts. */
+/**
+ * The orbit's walks: how heavy the planet is, or what is put round the Earth, on a circle where it
+ * starts.
+ */
 import { t } from "@pa/i18n";
 import "@pa/i18n/simulations";
 import "@pa/i18n/simulations/planets-and-orbits";
-import { JUPITER_IN_SUNS, keplerPeriod, orbitAdvance, SUN_GM } from "@pa/physics";
+import {
+  EARTH_GM,
+  JUPITER_IN_SUNS,
+  keplerPeriod,
+  MOON_IN_EARTHS,
+  orbitAdvance,
+  SUN_GM,
+} from "@pa/physics";
 
 import type { Walk } from "../_screen/walk";
-import { METRES, type OrbitState } from "./model";
+import { SCALES, type OrbitState } from "./model";
 
 const DAY = 86400;
 
@@ -24,7 +34,7 @@ export const ORBIT_WALK: Walk<OrbitState> = {
   stepWords: () => t("or.walk.step"),
   stepsName: t("or.walk.steps"),
   at: (s, x) => {
-    const a = s.distance * METRES;
+    const a = s.distance * SCALES.star.metres;
     const star = SUN_GM * s.star;
     const both = star + SUN_GM * JUPITER_IN_SUNS * x;
     const formula = keplerPeriod(star, a) / DAY;
@@ -51,4 +61,40 @@ export const ORBIT_WALK: Walk<OrbitState> = {
     };
   },
   prompt: { text: t("or.walk.try"), why: (edge) => t("or.walk.try.why", { edge }) },
+};
+
+/** Once round in hours; a clock shows minutes. */
+export const SATELLITE_WALK: Walk<OrbitState> = {
+  lead: t("or.sat.walk.lead"),
+  label: t("or.sat.walk.label"),
+  unit: t("or.sat.walk.unit"),
+  unitName: t("or.sat.walk.unitName"),
+  spec: { min: 0.01, max: 5, step: 0.01, decimals: 2, fine: 0.01, coarse: 0.5 },
+  start: 0.01,
+  formulaLabel: t("or.walk.formula"),
+  fullLabel: t("or.walk.full"),
+  answer: { unit: t("or.unit.hours"), decimals: 3 },
+  gap: { unit: t("or.unit.minutes"), decimals: 2, scale: 60 },
+  step: () => 1,
+  stepWords: () => t("or.sat.walk.step"),
+  stepsName: t("or.unit.minutes"),
+  at: (s, x) => {
+    const a = s.out * SCALES.earth.metres;
+    const formula = keplerPeriod(EARTH_GM, a) / SCALES.earth.seconds;
+    const full = keplerPeriod(EARTH_GM * (1 + MOON_IN_EARTHS * x), a) / SCALES.earth.seconds;
+    const minutes = (full - formula) * 60;
+    return {
+      formula,
+      full,
+      effects: [
+        {
+          id: "pair",
+          name: t("or.sat.walk.pair"),
+          size: minutes,
+          words: () => t("or.sat.walk.pair.words", { minutes: Math.abs(minutes).toFixed(2) }),
+        },
+      ],
+    };
+  },
+  prompt: { text: t("or.sat.walk.try"), why: (edge) => t("or.sat.walk.try.why", { edge }) },
 };

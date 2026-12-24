@@ -661,6 +661,10 @@
   font-weight: 600;
   white-space: nowrap;
 }
+.sim-act[aria-disabled] {
+  color: var(--pa-text-muted);
+  cursor: default;
+}
 .sim-act:hover {
   background: var(--pa-ink-800);
 }

@@ -159,12 +159,14 @@ interface Playing<S> {
  * be changed. Everything more is a press away at the panel's foot. A simulation plugs in as one
  * `Simulation` definition.
  */
-export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
-  const opening = () => Object.fromEntries(sim.layers.map((l) => [l.id, l.on]));
-  const [state, setState] = useState<S>(sim.initial);
+export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
+  const opening = () => Object.fromEntries(opens.layers.map((l) => [l.id, l.on]));
+  const [state, setState] = useState<S>(opens.initial);
+  // The kind of apparatus the set-up is of, where there is more than one.
+  const sim = opens.forms?.of(state) ?? opens;
   const [layers, setLayers] = useState<Record<string, boolean>>(opening);
   const [pick, setPick] = useState<string | null>(null);
-  const [rate, setRate] = useState(sim.rate);
+  const [chosenRate, setRate] = useState(sim.rate);
   const [paused, setPaused] = useState(false);
   const [actions, setActions] = useState<Record<string, number>>({});
   const [soundOn, setSoundOn] = useState(true);
@@ -205,9 +207,14 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
   const [found, setFound] = useState<ReadonlyMap<string, string>>(new Map());
   // The walk keeps its own place; Reset starts it afresh. What it said once crossed, or null.
   const [walkRun, setWalkRun] = useState(0);
-  const [walkFound, setWalkFound] = useState<string | null>(null);
-  const crossed = useCallback((why: string) => setWalkFound((was) => was ?? why), []);
-  const history = useRef<readonly S[]>([sim.initial]);
+  const [walkFounds, setWalkFounds] = useState<ReadonlyMap<unknown, string>>(new Map());
+  const walkFound = walkFounds.get(sim.walk) ?? null;
+  const crossed = useCallback(
+    (why: string) =>
+      setWalkFounds((was) => (was.has(sim.walk) ? was : new Map(was).set(sim.walk, why))),
+    [sim.walk],
+  );
+  const history = useRef<readonly S[]>([opens.initial]);
   const still = useMedia(STILLNESS);
   // False on the server and in the first render, true in the browser after it.
   const drawn = useSyncExternalStore(
@@ -295,10 +302,10 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
   useEffect(() => {
     startTransition(() => {
       if (window.location.search)
-        setState(sim.decode(window.location.search.slice(1), sim.initial));
+        setState(opens.decode(window.location.search.slice(1), opens.initial));
       setLinked(true);
     });
-  }, [sim]);
+  }, [opens]);
   const query = encodeState(sim.encode(state));
   useEffect(() => {
     // A puzzle's set-up is not one to share: the address would give the hidden value away.
@@ -319,7 +326,9 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
 
   // A press answers first with the control and the apparatus; the readings, the graph and the
   // prompts follow a moment later from this deferred copy, so a slow phone never waits for them.
-  const shownState = useDeferredValue(state);
+  const deferred = useDeferredValue(state);
+  // Never one kind's words with the other kind's set-up, for the moment between them.
+  const shownState = opens.forms && opens.forms.of(deferred) !== sim ? state : deferred;
 
   // The prompts check themselves against what the visitor has done, once it rests: a slider or a
   // ruler swept past the answer has not found it, and what is said is about where it stopped.
@@ -374,6 +383,8 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
   const ends = sim.run?.ends;
   useEffect(() => {
     clock.end = ends?.at(state) ?? Infinity;
+    // What was done during the run may end it sooner than where it already is.
+    if (clock.time > clock.end) clock.seek(clock.end);
   }, [clock, ends, state]);
   useEffect(() => {
     if (!ends) return;
@@ -392,6 +403,12 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
       }),
     [clock, unit],
   );
+  const run = sim.run;
+  const rates =
+    run?.time?.rates ??
+    (run ? RUN_RATES : RATES).map((r) => ({ rate: r.rate as number, label: t(r.key) }));
+  // Another kind of apparatus may have none of the speed that was chosen.
+  const rate = rates.some((r) => r.rate === chosenRate) ? chosenRate : sim.rate;
   useEffect(() => {
     if (mode !== "running" || still) return;
     let last = 0;
@@ -403,7 +420,13 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
     });
     return () => cancelAnimationFrame(frame);
   }, [clock, mode, rate, still]);
-  const run = sim.run;
+  const again = run?.again;
+  useEffect(() => {
+    if (!again) return;
+    return clock.hear(() => {
+      if (clock.mode === "held") setState(again);
+    });
+  }, [again, clock]);
   const latest = useRef(state);
   useEffect(() => {
     latest.current = state;
@@ -431,10 +454,17 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
 
   const act = useCallback(
     (id: string) => {
+      const during = sim.actions.find((a) => a.id === id)?.during;
       if (id === "release" && run) release();
-      else setActions((a) => ({ ...a, [id]: (a[id] ?? 0) + 1 }));
+      else if (during) {
+        if (during.done(latest.current)) return;
+        if (clock.mode === "held") release();
+        const { time } = clock;
+        setState((s) => during.set(s, time));
+        setSaid(during.said);
+      } else setActions((a) => ({ ...a, [id]: (a[id] ?? 0) + 1 }));
     },
-    [release, run],
+    [clock, release, run, sim.actions],
   );
   const letters = useMemo(
     () => Object.fromEntries(sim.legend.map((e) => [e.group, e.letter])),
@@ -444,11 +474,11 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
 
   const reset = () => {
     setPlaying(null);
-    setState(sim.initial);
+    setState(opens.initial);
     setWalkRun((n) => n + 1);
     setLayers(opening());
     setPick(null);
-    setRate(sim.rate);
+    setRate(opens.rate);
     setPaused(false);
     clock.hold();
     setTiming(false);
@@ -528,16 +558,14 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
       {parts[id] ? body() : null}
     </More>
   );
-  const rates =
-    run?.time?.rates ??
-    (run ? RUN_RATES : RATES).map((r) => ({ rate: r.rate as number, label: t(r.key) }));
   const stopped = run ? mode !== "running" : paused;
   // Under the first control where that is the case; else after them all, so no slider is pushed away.
   const caseFirst = !sim.cases && sim.controls[0]?.kind === "choice";
   const happens = sim.happens && <HappensPart happens={sim.happens(shownState)} />;
   const watch = sim.watch(shownState);
   const next = sim.prompts.find((p) => !found.has(p.id));
-  const last = [...found].at(-1);
+  const mine = [...found].filter(([id]) => sim.prompts.some((p) => p.id === id));
+  const last = mine.at(-1);
 
   return (
     <div
@@ -684,9 +712,10 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
                     type="button"
                     className="sim-act"
                     data-main={i === 0 && !run ? "" : undefined}
+                    aria-disabled={a.during?.done(state) || undefined}
                     onClick={() => act(a.id)}
                   >
-                    {a.label}
+                    {a.during?.done(state) ? a.during.after : a.label}
                   </button>
                 </div>
               ),
@@ -728,7 +757,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
             <div>
               <b>{t(next ? (last ? "sim.try.next" : "sim.panel.try") : "sim.try.all")}</b>
               <span className="sim-muted">
-                {t("sim.try.count", { n: found.size, total: sim.prompts.length })}
+                {t("sim.try.count", { n: mine.length, total: sim.prompts.length })}
               </span>
             </div>
             <p data-prompt={next?.id}>
@@ -743,7 +772,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
 
         <div className="sim-controls" data-tour="change">
           {sim.cases && !hiding && (!sim.cases.after || found.has(sim.cases.after)) && (
-            <CasesField cases={sim.cases} state={state} onChange={setState} />
+            <CasesField cases={sim.cases} found={found} state={state} onChange={setState} />
           )}
           {sim.controls.map((c, i) =>
             away(put?.controls, c.id) ? null : (
@@ -907,7 +936,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
         {!playing &&
           more("walk", t("sim.walk.title"), () => (
             <WalkPanel
-              key={walkRun}
+              key={`${walkRun} ${sim.walk.label}`}
               walk={sim.walk}
               state={shownState}
               found={walkFound}
@@ -931,7 +960,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
           run={run}
           clock={clock}
           state={shownState}
-          kept={kept}
+          kept={opens.forms ? kept.filter((s) => opens.forms!.of(s) === sim) : kept}
           readout={hiding ? "" : sim.readout(shownState)}
           onClear={clear}
         />

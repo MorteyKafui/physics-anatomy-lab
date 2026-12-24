@@ -48,11 +48,23 @@ export interface ChoiceControl<S> {
 export type Control<S> = NumberControl<S> | ChoiceControl<S>;
 
 /** A button that does something to the apparatus: "Strike the fork". The first is the main one. */
-export interface Action {
+export interface Action<S = never> {
   readonly id: string;
   readonly label: string;
   /** Kept back until this prompt is found, where the button would give the answer away. */
   readonly after?: string;
+  /**
+   * For what is done to a run as it goes, such as turning gravity off: it changes the set-up from that
+   * moment on, and the run goes on. Pressed before, it is let go first. `Simulation.same` must take
+   * the two set-ups for one, and `Run.again` puts it back.
+   */
+  readonly during?: {
+    readonly set: (s: S, time: number) => S;
+    readonly done: (s: S) => boolean;
+    /** On the button once it is done: "Gravity is off". */
+    readonly after: string;
+    readonly said: string;
+  };
 }
 
 /** Something drawn on the apparatus that can be switched on and off. */
@@ -126,6 +138,8 @@ export interface Cases<S> {
     readonly label: string;
     /** Changes only what the case is about, and never finds the answer for the visitor. */
     readonly set: (s: S) => S;
+    /** This one alone is kept back, until this prompt is found. */
+    readonly after?: string;
   }[];
   /** The case a set-up is in, if any. */
   readonly now: (s: S) => string | undefined;
@@ -220,6 +234,8 @@ export interface Run<S> {
     readonly axis: string;
     readonly rates: readonly { readonly rate: number; readonly label: string }[];
   };
+  /** The set-up as it is before it is let go, where something done during a run changed it. */
+  readonly again?: (s: S) => S;
   /** A stopwatch to pick up, where timing it by hand is how it is done in a laboratory. */
   readonly stopwatch?: boolean;
   readonly tracks: readonly [Track<S>, ...Track<S>[]];
@@ -280,13 +296,22 @@ export interface Simulation<S> {
   readonly initial: S;
   readonly controls: readonly Control<S>[];
   /** With a run, these come after the button that lets go; without one there is at least one. */
-  readonly actions: readonly Action[];
+  readonly actions: readonly Action<S>[];
   /** For an apparatus that is let go and moves by itself. */
   readonly run?: Run<S>;
   readonly layers: readonly Layer[];
   readonly legend: readonly LegendEntry[];
   /** The one number to watch, large at the top of the panel. */
   readonly watch: (s: S) => { readonly value: string; readonly unit: string };
+  /**
+   * For one apparatus that comes in more than one kind, each with its own units, controls, graphs and
+   * things to find, such as a planet round a star and a satellite round the Earth. The set-up says
+   * which it is. They share an id, a name, layers, share links and puzzles.
+   */
+  readonly forms?: {
+    readonly all: readonly Simulation<S>[];
+    readonly of: (s: S) => Simulation<S>;
+  };
   /** Every reading, for those who want them. */
   readonly readings: (s: S) => readonly Reading[];
   readonly graphs: readonly [Graph<S>, ...Graph<S>[]];
