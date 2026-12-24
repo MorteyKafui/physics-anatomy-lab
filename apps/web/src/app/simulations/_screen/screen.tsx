@@ -280,6 +280,13 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
       ? playing.puzzle
       : null;
   const put = hiding?.hides;
+  // The one graph a puzzle leaves to be read.
+  const alone =
+    typeof put?.graph === "object"
+      ? put.graph.but
+      : put?.graph === "others"
+        ? sim.run?.tracks[0].id
+        : undefined;
   const away = (list: readonly string[] | undefined, id: string) => Boolean(list?.includes(id));
 
   // A share link opens on its set-up; the address follows every change.
@@ -916,8 +923,8 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
       ) : (
         <LiveGraph
           // A puzzle that gives a graph opens on it.
-          key={playing?.target === undefined ? `free${put?.graph ?? ""}` : `aim-${playing.go}`}
-          only={put?.graph === "others"}
+          key={playing?.target === undefined ? `free${alone ?? ""}` : `aim-${playing.go}`}
+          only={alone}
           target={playing?.target}
           first={playing?.puzzle.kind === "match" ? playing.puzzle.track : undefined}
           graphs={sim.graphs}

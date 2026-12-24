@@ -940,6 +940,20 @@
   min-height: 28px;
   font-size: 13px;
 }
+/* Many graphs on a phone: each name as wide as it needs, but never too small to press (24 px, WCAG
+   2.5.8). Where a phone's letters are wider than ours, the last name goes to a second row. */
+@container (max-width: 500px) {
+  .sim-graph-head .sim-seg:has(> :nth-child(5)) {
+    display: flex;
+    flex-wrap: wrap;
+    & button {
+      min-width: 26px;
+      margin: 0 -1px -1px 0;
+      padding: 0 3px;
+      font-size: 12px;
+    }
+  }
+}
 :is(.sim-seg, .sim-chips) button:hover {
   background: var(--pa-ink-800);
 }

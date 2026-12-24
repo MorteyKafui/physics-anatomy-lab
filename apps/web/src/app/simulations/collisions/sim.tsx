@@ -9,17 +9,21 @@ import { useCallback, useEffect, useRef } from "react";
 import { snap } from "../_screen/logic";
 import { SimulationScreen } from "../_screen/screen";
 import type { FigureContext, Simulation } from "../_screen/types";
+import { COLLISION_CASES, happensOf } from "./cases";
 import {
   axisFor,
+  centreAt,
   endOf,
   GIVES_BACK,
   INITIAL,
   LEFT_SPEED,
+  letGo,
   MASS,
   massesOf,
   momentOf,
   mostOf,
   partingOf,
+  pushOf,
   readingsOf,
   RIGHT_SPEED,
   roof,
@@ -29,6 +33,7 @@ import {
   together,
   type CollisionState,
 } from "./model";
+import { COLLISION_PUZZLES } from "./puzzles";
 import { COLLISION_WALK } from "./walk";
 
 const n2 = (v: number) => tidy(v.toFixed(2));
@@ -43,6 +48,15 @@ const going = (v: number) =>
     ? t("co.still")
     : t(v > 0 ? "co.right" : "co.left", { v: Math.abs(v).toFixed(2) });
 
+/** Given a speed, they are not tied together any more. */
+const pushed = (s: CollisionState, speed: Partial<CollisionState>): CollisionState => ({
+  ...s,
+  ...speed,
+  bumper: s.bumper === "thread" ? "spring" : s.bumper,
+});
+/** The most time across the graph of the push, ms. */
+const TOUCH_MS = 60;
+
 function Figure({ ctx }: { ctx: FigureContext<CollisionState> }) {
   const { state, set, clock } = ctx;
   const latest = useRef(state);
@@ -54,23 +68,25 @@ function Figure({ ctx }: { ctx: FigureContext<CollisionState> }) {
   return (
     <CollisionFigure
       run={runOf(state)}
-      speeds={[state.leftSpeed, state.rightSpeed]}
+      speeds={letGo(state)}
       masses={massesOf(state)}
       slabs={[(state.left - MASS.min) / MASS.step, (state.right - MASS.min) / MASS.step]}
       bumper={state.bumper}
+      boxed={Boolean(state.boxed)}
       time={time}
       hear={hear}
       layers={{
         marks: Boolean(ctx.layers.marks),
         speeds: Boolean(ctx.layers.speeds),
         momenta: Boolean(ctx.layers.momenta),
+        centre: Boolean(ctx.layers.centre),
         labels: Boolean(ctx.layers.labels),
       }}
       pick={ctx.pick}
       letters={ctx.letters}
       label={t("co.figure.label")}
       names={[t("co.figure.leftName"), t("co.figure.rightName")]}
-      words={[going(state.leftSpeed), going(state.rightSpeed)]}
+      words={[going(letGo(state)[0]), going(letGo(state)[1])]}
       limits={[
         [LEFT_SPEED.min, LEFT_SPEED.max],
         [RIGHT_SPEED.min, RIGHT_SPEED.max],
@@ -78,8 +94,8 @@ function Figure({ ctx }: { ctx: FigureContext<CollisionState> }) {
       onSpeed={(glider, speed) => {
         const now = latest.current;
         const next = glider
-          ? { ...now, rightSpeed: snap(speed, RIGHT_SPEED) }
-          : { ...now, leftSpeed: snap(speed, LEFT_SPEED) };
+          ? pushed(now, { rightSpeed: snap(speed, RIGHT_SPEED) })
+          : pushed(now, { leftSpeed: snap(speed, LEFT_SPEED) });
         if (!COLLISIONS.same(next, now)) set(next);
       }}
       onRelease={() => ctx.act("release")}
@@ -152,7 +168,10 @@ export const COLLISIONS: Simulation<CollisionState> = {
           { name: t("co.line.both"), at: during((x) => x.energy) },
         ],
         range: (s) => [0, roof(mostOf(s).energy * 1.15)],
-        label: (s) => t("co.track.energy.label", { kept: percent(readingsOf(s).kept) }),
+        label: (s) =>
+          t(s.bumper === "thread" ? "co.track.energy.apart" : "co.track.energy.label", {
+            kept: percent(readingsOf(s).kept),
+          }),
       },
       {
         id: "velocity",
@@ -177,6 +196,7 @@ export const COLLISIONS: Simulation<CollisionState> = {
         lines: [
           { name: t("co.line.left"), at: (s, time) => momentOf(s, time)?.x[0] ?? NaN },
           { name: t("co.line.right"), at: (s, time) => momentOf(s, time)?.x[1] ?? NaN },
+          { name: t("co.line.centre"), at: centreAt },
         ],
         range: () => [0, 2],
         label: (s) => {
@@ -207,7 +227,8 @@ export const COLLISIONS: Simulation<CollisionState> = {
       unitName: t("co.unit.vName"),
       spec: LEFT_SPEED,
       get: (s) => s.leftSpeed,
-      set: (s, v) => ({ ...s, leftSpeed: snap(v, LEFT_SPEED) }),
+      note: (s) => (s.bumper === "thread" ? t("co.speed.tied") : ""),
+      set: (s, v) => pushed(s, { leftSpeed: snap(v, LEFT_SPEED) }),
     },
     {
       kind: "number",
@@ -217,7 +238,7 @@ export const COLLISIONS: Simulation<CollisionState> = {
       unitName: t("co.unit.gName"),
       spec: MASS,
       get: (s) => s.right,
-      set: (s, v) => ({ ...s, right: snap(v, MASS) }),
+      set: (s, v) => ({ ...s, boxed: false, right: snap(v, MASS) }),
     },
     {
       kind: "number",
@@ -226,18 +247,19 @@ export const COLLISIONS: Simulation<CollisionState> = {
       unit: t("co.unit.v"),
       unitName: t("co.unit.vName"),
       spec: RIGHT_SPEED,
-      note: (s) => going(s.rightSpeed),
+      note: (s) => (s.bumper === "thread" ? t("co.speed.tied") : going(s.rightSpeed)),
       get: (s) => s.rightSpeed,
-      set: (s, v) => ({ ...s, rightSpeed: snap(v, RIGHT_SPEED) }),
+      set: (s, v) => pushed(s, { rightSpeed: snap(v, RIGHT_SPEED) }),
     },
     {
       kind: "choice",
       id: "bumper",
       label: t("co.bumper"),
-      options: (["spring", "rubber", "velcro"] as const).map((value) => ({
+      options: (["spring", "rubber", "velcro", "thread"] as const).map((value) => ({
         value,
         label: t(`co.bumper.${value}`),
       })),
+      note: (s) => t(`co.bumper.${s.bumper}.note`),
       get: (s) => s.bumper,
       set: (s, v) => ({ ...s, bumper: v as Bumper }),
     },
@@ -252,6 +274,7 @@ export const COLLISIONS: Simulation<CollisionState> = {
     },
     { id: "speeds", label: t("co.layer.speeds"), on: true },
     { id: "momenta", label: t("co.layer.momenta"), on: true },
+    { id: "centre", label: t("co.layer.centre"), on: false },
     { id: "labels", label: t("co.layer.labels"), on: false },
   ],
   legend: [
@@ -261,7 +284,7 @@ export const COLLISIONS: Simulation<CollisionState> = {
     { group: "blower", letter: "D", label: t("co.part.blower") },
   ],
   watch: (s) => ({
-    value: n3(together(s, [s.leftSpeed, s.rightSpeed]).momentum),
+    value: n3(together(s, letGo(s)).momentum),
     unit: t("co.watch"),
   }),
   readings: (s) => {
@@ -273,12 +296,65 @@ export const COLLISIONS: Simulation<CollisionState> = {
       { id: "rightAfter", label: t("co.read.right"), value: going(r.after[1]) },
       { id: "p0", label: t("co.read.p0"), value: `${n3(r.momentum[0])} kg m/s` },
       { id: "p1", label: t("co.read.p1"), value: `${n3(r.momentum[1])} kg m/s` },
+      { id: "push", label: t("co.read.push"), value: `${pushOf(s)!.most.toFixed(1)} N` },
+      {
+        id: "lasts",
+        label: t("co.read.lasts"),
+        value: `${(pushOf(s)!.lasts * 1000).toFixed(1)} ms`,
+      },
       { id: "e0", label: t("co.read.e0"), value: `${n3(r.energy[0])} J` },
       { id: "e1", label: t("co.read.e1"), value: `${n3(r.energy[1])} J` },
-      { id: "kept", label: t("co.read.kept"), value: `${percent(r.kept)}%` },
+      {
+        id: "kept",
+        label: t(s.bumper === "thread" ? "co.read.fromCoil" : "co.read.kept"),
+        value: `${percent(r.kept)}%`,
+      },
     ];
   },
   graphs: [
+    {
+      id: "push",
+      name: t("co.push.name"),
+      title: t("co.push.title"),
+      xLabel: t("co.push.x"),
+      yLabel: t("co.push.y"),
+      xMax: TOUCH_MS,
+      yMax: (s) => roof((pushOf(s)?.most ?? 1) * 1.15),
+      line: (s) => {
+        const push = pushOf(s);
+        if (!push)
+          return [
+            [0, 0],
+            [TOUCH_MS, 0],
+          ];
+        const [when, lasts] = [push.when * 1000, push.lasts * 1000];
+        const times = new Set([0, when, lasts]);
+        for (let i = 1; i < 60; i++) times.add((lasts * i) / 60);
+        // It ends as it lets go, however suddenly.
+        return [
+          ...[...times]
+            .sort((a, b) => a - b)
+            .map((ms): [number, number] => [ms, push.at(ms / 1000 - 1e-12 * ms)]),
+          [lasts, 0],
+          [TOUCH_MS, 0],
+        ];
+      },
+      point: (s) => {
+        const push = pushOf(s);
+        return push ? [push.when * 1000, push.most] : [0, 0];
+      },
+      curve: (s) => [s.left, s.right, ...letGo(s), s.bumper].join(" "),
+      caption: (s) => t("co.push.caption", { by: (pushOf(s)?.impulse ?? 0).toFixed(3) }),
+      label: (s) => {
+        const push = pushOf(s);
+        return push
+          ? t("co.push.label", {
+              most: push.most.toFixed(1),
+              ms: (push.lasts * 1000).toFixed(1),
+            })
+          : t("co.push.none");
+      },
+    },
     {
       id: "swap",
       name: t("co.graph.name"),
@@ -314,13 +390,19 @@ export const COLLISIONS: Simulation<CollisionState> = {
       ],
       point: partingOf,
       curve: (s) => s.bumper,
-      caption: (s) => t("co.parting.caption", { kept: percent(GIVES_BACK[s.bumper]) }),
+      caption: (s) =>
+        s.bumper === "thread"
+          ? t("co.parting.apart")
+          : t("co.parting.caption", { kept: percent(GIVES_BACK[s.bumper]) }),
       label: (s) => {
         const [x, y] = partingOf(s);
         return t("co.parting.label", { x: n2(x), y: n2(y) });
       },
     },
   ],
+  cases: COLLISION_CASES,
+  happens: happensOf,
+  puzzles: COLLISION_PUZZLES,
   walk: COLLISION_WALK,
   prompts: [
     {
@@ -335,7 +417,7 @@ export const COLLISIONS: Simulation<CollisionState> = {
     {
       id: "back",
       text: t("co.try.back"),
-      found: (s) => s.rightSpeed === 0 && readingsOf(s).after[0] < -0.02,
+      found: (s) => s.bumper !== "thread" && s.rightSpeed === 0 && readingsOf(s).after[0] < -0.02,
       why: (s) => {
         const { p } = together(s, readingsOf(s).after);
         return t("co.try.back.why", { left: n3(p[0]), right: n3(p[1]), all: n3(p[0] + p[1]) });
@@ -357,11 +439,23 @@ export const COLLISIONS: Simulation<CollisionState> = {
     {
       id: "stop",
       text: t("co.try.stop"),
-      found: (s) =>
-        s.bumper === "velcro" && Math.abs(together(s, [s.leftSpeed, s.rightSpeed]).momentum) < 1e-9,
+      found: (s) => s.bumper === "velcro" && Math.abs(together(s, letGo(s)).momentum) < 1e-9,
       why: (s) => {
-        const { p } = together(s, [s.leftSpeed, s.rightSpeed]);
+        const { p } = together(s, letGo(s));
         return t("co.try.stop.why", { left: n3(p[0]), right: n3(p[1]) });
+      },
+    },
+    {
+      id: "apart",
+      text: t("co.try.apart"),
+      found: (s) => s.bumper === "thread" && s.left !== s.right,
+      why: (s) => {
+        const { after } = readingsOf(s);
+        return t("co.try.apart.why", {
+          left: n2(Math.abs(after[0])),
+          right: n2(after[1]),
+          p: n3(Math.abs(together(s, after).p[0])),
+        });
       },
     },
   ],
@@ -402,7 +496,8 @@ export const COLLISIONS: Simulation<CollisionState> = {
     a.right === b.right &&
     a.leftSpeed === b.leftSpeed &&
     a.rightSpeed === b.rightSpeed &&
-    a.bumper === b.bumper,
+    a.bumper === b.bumper &&
+    Boolean(a.boxed) === Boolean(b.boxed),
   figure: (ctx) => <Figure ctx={ctx} />,
 };
 

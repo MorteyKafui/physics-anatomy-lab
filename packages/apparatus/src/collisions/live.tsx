@@ -9,7 +9,7 @@
  * It is controlled: the screen owns the set-up and the clock, and this reports what the visitor does
  * to the drawing (pulls a glider's arrow to set its speed, lets them go).
  */
-import type { GliderRun } from "@pa/physics";
+import { centreOfMass, type GliderRun } from "@pa/physics";
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 
 import { iso, pathOf, type Flat, type Projection } from "../sonometer/project";
@@ -21,9 +21,12 @@ export const COLLISION_SETUP = {
   glider: 0.16,
   bumper: 0.02,
   places: [0.35, 1.15],
+  /** Tied together, with a squeezed spring between them. */
+  tied: [0.92, 1.08],
   every: 0.2,
 } as const;
-export type Bumper = "spring" | "rubber" | "velcro";
+/** What they meet with; or "thread": tied together over a squeezed spring until it is burnt. */
+export type Bumper = "spring" | "rubber" | "velcro" | "thread";
 
 export interface CollisionFigureProps {
   readonly run: GliderRun;
@@ -33,6 +36,8 @@ export interface CollisionFigureProps {
   readonly masses: readonly [number, number];
   readonly slabs: readonly [number, number];
   readonly bumper: Bumper;
+  /** The right one's load is under a plain box: its mass is not to be told. */
+  readonly boxed?: boolean;
   /** Seconds since they were let go, or null while they are held. */
   readonly time: () => number | null;
   /** Calls back at every frame, and gives back how to stop. */
@@ -41,6 +46,7 @@ export interface CollisionFigureProps {
     readonly marks: boolean;
     readonly speeds: boolean;
     readonly momenta: boolean;
+    readonly centre: boolean;
     readonly labels: boolean;
   };
   readonly pick: string | null;
@@ -94,7 +100,7 @@ function bumperAt(side: -1 | 1, kind: Bumper): string {
 }
 
 /** A glider with its middle at the track's left end: moved from there by where it is. */
-function gliderAt(which: 0 | 1, slabs: number, kind: Bumper): string {
+function gliderAt(which: 0 | 1, slabs: number, kind: Bumper, boxed: boolean): string {
   const half = COLLISION_SETUP.glider / 2 - COLLISION_SETUP.bumper;
   const cls = `co-${SIDES[which]}`;
   // Its cross-section: a bent sheet astride the ridge, a little clear of it.
@@ -114,24 +120,26 @@ function gliderAt(which: 0 | 1, slabs: number, kind: Bumper): string {
     at(-half, lowX, lowZ),
   ]);
   let load = "";
-  for (let i = 0; i < slabs; i++)
-    load += box(
-      [-0.038, 0.038],
-      [-5.5, 5.5],
-      [DECK + i * SLAB, DECK + (i + 1) * SLAB - 0.4],
-      "co-slab",
-    );
+  if (boxed) load = box([-0.046, 0.046], [-7, 7], [DECK, DECK + 4 * SLAB], "co-box");
+  else
+    for (let i = 0; i < slabs; i++)
+      load += box(
+        [-0.038, 0.038],
+        [-5.5, 5.5],
+        [DECK + i * SLAB, DECK + (i + 1) * SLAB - 0.4],
+        "co-slab",
+      );
   const screws = [-0.045, 0.045]
     .map((s) => at(s, 11, 23.6))
     .map(([x, y]) => `M${f1(x)} ${f1(y)}h0`)
     .join("");
   return (
-    bumperAt(1, kind) +
+    (kind === "thread" && !which ? "" : bumperAt(1, kind)) +
     `<path class="${cls}" data-side="end" d="${chevron}"/><path class="${cls}" data-side="front" d="${front}"/>` +
     box([-half, half], [-6.5, 6.5], [36, DECK], cls) +
     `<path class="co-screws" d="${screws}"/>` +
     load +
-    bumperAt(-1, kind)
+    (kind === "thread" && which ? "" : bumperAt(-1, kind))
   );
 }
 
@@ -153,15 +161,19 @@ function draw(host: HTMLElement, p: CollisionFigureProps) {
   const time = p.time();
   const now =
     time === null
-      ? { x: COLLISION_SETUP.places, v: p.speeds }
+      ? {
+          x: p.bumper === "thread" ? COLLISION_SETUP.tied : COLLISION_SETUP.places,
+          v: p.speeds,
+        }
       : p.run.at(Math.min(time, p.run.ends));
   let over = "";
   for (const i of [0, 1] as const) {
     const el = q(SIDES[i]);
     // Only its place is worked out at a frame: its shape changes with its load and bumpers.
-    const shape = `${p.slabs[i]} ${p.bumper}`;
+    const boxed = Boolean(p.boxed && i);
+    const shape = `${p.slabs[i]} ${p.bumper} ${boxed}`;
     if (el.dataset.shape !== shape) {
-      el.innerHTML = gliderAt(i, p.slabs[i], p.bumper);
+      el.innerHTML = gliderAt(i, p.slabs[i], p.bumper, boxed);
       el.dataset.shape = shape;
     }
     const m = at(now.x[i], 0, 0);
@@ -177,15 +189,43 @@ function draw(host: HTMLElement, p: CollisionFigureProps) {
       handle.style.left = `${((hx / L.width) * 100).toFixed(2)}%`;
       handle.style.top = `${((hy / L.height) * 100).toFixed(2)}%`;
     }
-    const lift = DECK + p.slabs[i] * SLAB + 8;
+    const lift = DECK + (boxed ? 4 : p.slabs[i]) * SLAB + 8;
     const to = (length: number, z: number) =>
       arrow(at(now.x[i], 0, z), at(now.x[i] + length, 0, z), z === lift ? "co-v" : "co-p");
     if (p.layers.speeds) over += to(now.v[i] * PER_SPEED, lift);
     if (p.layers.momenta) over += to(now.v[i] * p.masses[i] * PER_MOMENTUM, lift + 9);
   }
 
+  // The thread that holds them on the squeezed spring, until it is burnt.
+  const tied = p.bumper === "thread" && (time === null || time < (p.run.meets ?? 0));
+  if (p.bumper === "thread") {
+    // The coil: squeezed between them, and afterwards slack on the left one's end.
+    const from = now.x[0] + COLLISION_SETUP.glider / 2 - COLLISION_SETUP.bumper;
+    const gap = now.x[1] - now.x[0] - COLLISION_SETUP.glider + 2 * COLLISION_SETUP.bumper;
+    const long = Math.min(0.055, gap);
+    const turns = Array.from({ length: 13 }, (_, i) =>
+      at(from + (long * i) / 12, 0, i === 0 || i === 12 ? 33 : i % 2 ? 37 : 29),
+    );
+    over += `<path class="co-coil" data-coil="${long.toFixed(3)}" d="${pathOf(turns)}"/>`;
+  }
+  if (tied) {
+    const [a, b] = [at(now.x[0] + 0.05, 7, DECK - 2), at(now.x[1] - 0.05, 7, DECK - 2)];
+    over += `<path class="co-thread" data-thread="" d="${pathOf([a, b])}"/>`;
+    if (time !== null) {
+      // The flame that burns it, held under its middle.
+      const [fx, fy] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 1];
+      over += `<path class="co-flame" d="M${f1(fx)} ${f1(fy - 5)}q4 5 0 9q-4 -4 0 -9z"/><path class="co-match" d="M${f1(fx)} ${f1(fy + 4)}l3 16"/>`;
+    }
+  }
+  // Where the two balance: a pin over the track, and its own marks on the rail.
+  if (p.layers.centre) {
+    const c = centreOfMass(p.masses, now.x);
+    const [[tx, ty], [bx, by]] = [at(c, 0, 72), at(c, L.track.wide + 0.2, 6.4)];
+    over += `<g class="co-centre" data-centre="${c.toFixed(3)}"><path d="M${f1(tx)} ${f1(ty)}L${f1(bx)} ${f1(by)}"/><path class="co-pin" d="M${f1(tx)} ${f1(ty + 5)}l-5 -5l5 -5l5 5z"/></g>`;
+  }
+
   // Where each was, every fifth of a second, on the front of the rail under it.
-  const marks = ["", ""];
+  const marks = ["", "", ""];
   if (p.layers.marks && time !== null) {
     const { every } = COLLISION_SETUP;
     for (let n = 0; n * every <= Math.min(time, p.run.ends) + 1e-9; n++) {
@@ -194,10 +234,16 @@ function draw(host: HTMLElement, p: CollisionFigureProps) {
         const [mx, my] = at(x[i], L.track.wide + 0.2, i ? 9.4 : 12.4);
         marks[i] += `M${f1(mx)} ${f1(my)}h0`;
       }
+      if (p.layers.centre) {
+        const [mx, my] = at(centreOfMass(p.masses, x), L.track.wide + 0.2, 6.4);
+        marks[2] += `M${f1(mx)} ${f1(my)}h0`;
+      }
     }
   }
   q("marks").innerHTML = marks
-    .map((d, i) => d && `<path class="co-mark" data-of="${SIDES[i]}" d="${d}"/>`)
+    .map(
+      (d, i) => d && `<path class="co-mark" data-of="${SIDES[i as 0 | 1] ?? "centre"}" d="${d}"/>`,
+    )
     .join("");
 
   if (p.layers.labels) {

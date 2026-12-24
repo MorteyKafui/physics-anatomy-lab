@@ -2,7 +2,16 @@ import { describe, expect, test } from "bun:test";
 import * as fc from "fast-check";
 
 import fixture from "../../../validation/fixtures/collision.json";
-import { afterBump, gliderRun, movingEnergy } from "../src";
+import {
+  afterBump,
+  apartRun,
+  bumpPush,
+  centreOfMass,
+  gliderRun,
+  movingEnergy,
+  pushedApart,
+  springPush,
+} from "../src";
 
 type Two = readonly [number, number];
 const G = 9.80665;
@@ -90,5 +99,63 @@ describe("two gliders that meet", () => {
     for (const v of tilted.at(2).v) expect(v).toBeCloseTo(G * 0.002 * 2, 12);
     const dragged = gliderRun({ masses: [0.2, 0.4] }, track, { ...start, speeds: [0, 0.5] });
     expect(dragged.at(5).v[1]).toBeCloseTo(0.5 * Math.exp(-0.05), 10);
+  });
+});
+
+describe("the push between them", () => {
+  test("is as hard, as long and as much as when it is followed step by step", () => {
+    expect(fixture.pushes).toHaveLength(12);
+    for (const c of fixture.pushes) {
+      const masses = two(c.masses);
+      const energy = (c.stiffness * c.squeezed ** 2) / 2;
+      const now = c.squeezed
+        ? springPush(masses, energy, c.stiffness)
+        : bumpPush(masses, c.closing, c.give_back, c.stiffness);
+      const name = JSON.stringify(c);
+      for (const key of ["most", "lasts", "impulse"] as const)
+        expect(now[key] / c[key], `${key} ${name}`).toBeCloseTo(1, 5);
+      expect(Math.abs(now.when - c.when), name).toBeLessThan(1e-7);
+      // Its size added up over its time is the momentum that changes hands.
+      const steps = 4000;
+      let sum = 0;
+      for (let i = 0; i < steps; i++) sum += now.at(((i + 0.5) * now.lasts) / steps);
+      expect((sum * now.lasts) / steps / now.impulse, name).toBeCloseTo(1, 4);
+      const after = c.squeezed
+        ? pushedApart(masses, [0, 0], energy)
+        : afterBump(masses, [c.closing, 0], c.give_back);
+      expect(after[1] * masses[1], name).toBeCloseTo(now.impulse, 9);
+    }
+  });
+
+  test("a spring let go between two at rest gives them equal and opposite momenta", () => {
+    const start = { places: [0.92, 1.08] as Two, length: 0.16, energy: 0.03, burn: 0.5 };
+    const level = { ...track, from: 0.08, to: 1.92, drag: 0 };
+    const run = apartRun({ masses: [0.6, 0.2] }, level, start);
+    expect(run.at(0.4)).toEqual({ x: [0.92, 1.08], v: [0, 0] });
+    const [v1, v2] = run.after;
+    expect(0.6 * v1 + 0.2 * v2).toBeCloseTo(0, 12);
+    expect(movingEnergy(0.6, v1) + movingEnergy(0.2, v2)).toBeCloseTo(0.03, 12);
+    expect(run.ends).toBeCloseTo(0.5 + 0.84 / v2, 6);
+    // Where they balance has not moved.
+    const { x } = run.at(run.ends);
+    expect(centreOfMass([0.6, 0.2], x)).toBeCloseTo(0.96, 9);
+  });
+
+  test("where they balance moves steadily through a bump, whatever the bumpers", () => {
+    for (const giveBack of [0, 0.5, 1]) {
+      const run = gliderRun(
+        { masses: [0.4, 0.2] },
+        { ...track, drag: 0 },
+        { places: [0.35, 1.15], speeds: [0.5, -0.1], length: 0.13, giveBack },
+      );
+      const at = (t: number) => centreOfMass([0.4, 0.2], run.at(t).x);
+      for (const t of [0.5, 1.5, 2.5]) expect(at(t) - at(0)).toBeCloseTo(0.3 * t, 9);
+    }
+  });
+
+  test("what cannot be is refused", () => {
+    expect(() => bumpPush([0.2, 0.2], -1, 1, 100)).toThrow(RangeError);
+    expect(() => springPush([0.2, 0.2], -1, 100)).toThrow(RangeError);
+    expect(() => pushedApart([0, 0.2], [0, 0], 1)).toThrow(RangeError);
   });
 });

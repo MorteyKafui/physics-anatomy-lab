@@ -4,7 +4,7 @@ import "@pa/i18n/simulations";
 import "@pa/i18n/simulations/collisions";
 
 import type { Walk } from "../_screen/walk";
-import { DRAG, runOn, together, type CollisionState } from "./model";
+import { DRAG, letGo, runOn, together, type CollisionState } from "./model";
 
 /** The momentum of the two together just after they meet, or, if they never do, at the end. */
 function later(s: CollisionState, tilt: number, drag: number) {
@@ -27,7 +27,7 @@ export const COLLISION_WALK: Walk<CollisionState> = {
   stepWords: () => t("co.walk.step"),
   stepsName: t("co.walk.steps"),
   at: (s, mm) => {
-    const formula = together(s, [s.leftSpeed, s.rightSpeed]).momentum;
+    const formula = together(s, letGo(s)).momentum;
     // First the slope alone; then the air's drag as well.
     const sloping = later(s, mm / 1000, 0);
     const full = later(s, mm / 1000, DRAG);

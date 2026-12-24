@@ -336,6 +336,23 @@ def build_collision() -> dict[str, object]:
         "model": "each glider's own motion, with damped springs for bumpers, stepped through",
         "units": {"distance": "m", "time": "s", "mass": "kg"},
         "cases": cases,
+        "pushes": [
+            {
+                "masses": masses,
+                "closing": closing,
+                "give_back": e,
+                "stiffness": k,
+                "squeezed": squeezed,
+                **collision.push(masses, closing, e, k, squeezed),
+            }
+            for masses in ((0.2, 0.2), (0.6, 0.2), (0.2, 0.5))
+            for closing, e, k, squeezed in (
+                (0.4, 0.97, 2000.0, 0.0),
+                (1.6, 0.5, 20000.0, 0.0),
+                (0.8, 0.0, 8000.0, 0.0),
+                (0.0, 1.0, 300.0, 0.0141),
+            )
+        ],
     }
 
 

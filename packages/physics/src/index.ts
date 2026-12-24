@@ -111,8 +111,18 @@ export type {
   TrolleyRun,
   TrolleyWay,
 } from "./trolley";
-export { afterBump, gliderRun, momentum, movingEnergy } from "./collision";
-export type { AirTrack, GliderRun, Pair } from "./collision";
+export {
+  afterBump,
+  apartRun,
+  bumpPush,
+  centreOfMass,
+  gliderRun,
+  momentum,
+  movingEnergy,
+  pushedApart,
+  springPush,
+} from "./collision";
+export type { AirTrack, GliderRun, Pair, Push } from "./collision";
 export { centreOfGravity, momentOf, restingTilt, rodSpin, swing } from "./balance";
 export type { Hung, Stand, Tilt } from "./balance";
 export { crestsApart, dopplerPitch, heardAt, pitchAhead, pitchAheadIfSlow } from "./doppler";

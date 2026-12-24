@@ -224,16 +224,28 @@ test("tabbing to the walk's controls on a phone never hides them under the bars"
   await expect.poll(touched).toBe(true);
 });
 
-test("on a phone the walk fits the width of the screen", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test("on a phone the walk fits the width of the screen, and nothing runs past the narrowest", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
   for (const sim of SIMS) {
+    await page.setViewportSize({ width: 360, height: 740 });
     await page.goto(`${WEB}/simulations/${sim.id}`);
+    const wide = () => page.evaluate(() => document.documentElement.scrollWidth);
+    await expect(page.locator(".sim-graph-head")).toBeAttached();
+    // A phone lays the page out for a moment at the size it had before.
+    await expect.poll(wide, `${sim.id} at 360`).toBeLessThanOrEqual(360);
+    // Letters are a little wider on some machines and phones: it must not depend on ours.
+    const spread = await page.addStyleTag({
+      content: ".sim-graph-head { letter-spacing: 0.4px }",
+    });
+    await expect.poll(wide, `${sim.id} at 360, wider letters`).toBeLessThanOrEqual(360);
+    await spread.evaluate((el) => (el as Element).remove());
+    await page.setViewportSize({ width: 390, height: 844 });
     await more(page, "walk");
     const box = await page.getByRole("region", { name: "Where the model breaks" }).boundingBox();
     expect(box!.x).toBeGreaterThanOrEqual(0);
     expect(box!.x + box!.width).toBeLessThanOrEqual(390);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-      390,
-    );
+    expect(await wide(), sim.id).toBeLessThanOrEqual(390);
   }
 });
