@@ -35,16 +35,23 @@ export interface Load {
   readonly at: number;
 }
 type Two<T> = readonly [T, T];
+type Three<T> = readonly [T, T, T];
+type Which = 0 | 1 | 2;
 
 export interface RuleFigureProps {
   readonly kind: RuleKind;
   /** The mark the knife edge is under, cm. */
   readonly pivot: number;
-  /** Orange and blue. */
-  readonly loads: Two<Load>;
-  /** Orange, blue and the rule: weights, N, and moments about the knife edge, N cm to the right. */
-  readonly weights: readonly [number, number, number];
-  readonly moments: readonly [number, number, number];
+  /** Orange, blue and green. */
+  readonly loads: Three<Load>;
+  /** Each load's weight, N, and its moment about the knife edge, N cm to the right; then the rule's. */
+  readonly weights: Three<number>;
+  readonly moments: Three<number>;
+  readonly own: { readonly weight: number; readonly moment: number };
+  /** Two props hold the rule level, whatever hangs from it. */
+  readonly held?: boolean;
+  /** The blue load has no slabs to count: a plain block, the same size whatever it weighs. */
+  readonly unmarked?: boolean;
   /** The mark the rule's own weight acts at, cm. */
   readonly centre: number;
   /** The tilt it will come to rest at, and the tilt some seconds after another. */
@@ -63,12 +70,12 @@ export interface RuleFigureProps {
   readonly pick: string | null;
   readonly letters: Readonly<Record<string, string>>;
   readonly label: string;
-  /** The stand, the orange load and the blue load: each handle's name, and where it is in words. */
-  readonly names: readonly [string, string, string];
-  readonly words: readonly [string, string, string];
+  /** The stand, then each load: each handle's name, and where it is in words. */
+  readonly names: readonly [string, string, string, string];
+  readonly words: readonly [string, string, string, string];
   readonly limits: { readonly pivot: Two<number>; readonly load: Two<number> };
   readonly onPivot: (cm: number) => void;
-  readonly onLoad: (which: 0 | 1, cm: number) => void;
+  readonly onLoad: (which: Which, cm: number) => void;
 }
 
 const P = L.P as unknown as Projection;
@@ -77,7 +84,8 @@ const f1 = (v: number) => v.toFixed(1);
 /** To the right, toward the viewer, and up. */
 const at = (u: number, x: number, z: number): Flat => iso([x, -u, z], P);
 const quad = (points: Flat[]) => pathOf(points, true);
-const LOADS = ["orange", "blue"] as const;
+const LOADS = ["orange", "blue", "green"] as const;
+const EACH: readonly Which[] = [0, 1, 2];
 /** A push, rad/s: enough to rock it well clear of its pegs. */
 const PUSH = 0.12;
 
@@ -178,12 +186,18 @@ function pointerArt(pivot: number, tilt: number): string {
 /** How far under the rule a load hangs, its radius, and how high it stands for each 10 g slab. */
 const [THREAD, ROUND, SLAB] = [15, 8.4, 1.5];
 /** The middle of a load's top, for a handle. */
-const loadAt = (p: RuleFigureProps, tilt: number, i: 0 | 1) =>
+const loadAt = (p: RuleFigureProps, tilt: number, i: Which) =>
   spot(p.pivot, tilt, p.loads[i].at, under - deep / 2);
 
-function loadArt(p: RuleFigureProps, tilt: number, i: 0 | 1): string {
-  const { grams } = p.loads[i];
-  if (!grams) return "";
+/** What an unmarked load is drawn as heavy as, g. */
+const PLAIN = 120;
+const drawnGrams = (p: RuleFigureProps, i: Which) =>
+  p.unmarked && i === 1 ? PLAIN : p.loads[i].grams;
+
+function loadArt(p: RuleFigureProps, tilt: number, i: Which): string {
+  if (!p.loads[i].grams) return "";
+  const plain = Boolean(p.unmarked) && i === 1;
+  const grams = drawnGrams(p, i);
   const [u, z] = loadAt(p, tilt, i);
   const top = z - deep - THREAD;
   const high = (grams / 10) * SLAB;
@@ -193,7 +207,7 @@ function loadArt(p: RuleFigureProps, tilt: number, i: 0 | 1): string {
       return at(u + ROUND * Math.cos(a), ROUND * Math.sin(a), h);
     });
   let [fine, bold] = ["", ""];
-  for (let n = 1; n < grams / 10; n++) {
+  for (let n = 1; !plain && n < grams / 10; n++) {
     const d = pathOf(ring(top - n * SLAB, 0, 180));
     if (n % 5 === 0) bold += d;
     else fine += d;
@@ -206,7 +220,8 @@ function loadArt(p: RuleFigureProps, tilt: number, i: 0 | 1): string {
     `<path class="ru-load" data-of="${LOADS[i]}" d="${pathOf([...ring(top, 180, 0), ...ring(top - high, 0, 180)], true)}"/>` +
     `<path class="ru-slabs" d="${fine}"/><path class="ru-slabs" data-bold="" d="${bold}"/>` +
     `<path class="ru-load-top" data-of="${LOADS[i]}" d="${quad([...ring(top, 0, 180), ...ring(top, 180, 360)])}"/>` +
-    `<path class="ru-hook" d="${pathOf([at(u, 0, top), at(u, 0, top + 4)])}"/>`
+    `<path class="ru-hook" d="${pathOf([at(u, 0, top), at(u, 0, top + 4)])}"/>` +
+    (plain ? say(at(u, ROUND, top - high / 2 - 2.4), "blank", "?") : "")
   );
 }
 
@@ -229,11 +244,12 @@ const PER_NEWTON = 24;
 
 function distances(p: RuleFigureProps, tilt: number): string {
   const knife = (p.pivot - 50) * per;
-  const on = [0, 1].filter((i) => p.loads[i]!.grams > 0) as (0 | 1)[];
-  const same = on.length === 2 && (p.loads[0].at - p.pivot) * (p.loads[1].at - p.pivot) > 0;
+  const on = EACH.filter((i) => p.loads[i].grams > 0);
+  const side = (i: Which) => Math.sign(p.loads[i].at - p.pivot);
   let out = `<path class="ru-drop" d="${pathOf([at(knife, 0, L.knife + 5), at(knife, 0, DISTANCES + 4)])}"/>`;
   for (const i of on) {
-    const z = DISTANCES - (same && i ? 15 : 0);
+    // One under another where more than one hangs on that side.
+    const z = DISTANCES - 21 * on.filter((j) => j < i && side(j) === side(i)).length;
     const [u, high] = loadAt(p, tilt, i);
     const [a, b] = [at(knife, 0, z), at(u, 0, z)];
     const cm = Math.abs(p.loads[i].at - p.pivot);
@@ -252,7 +268,8 @@ function moments(p: RuleFigureProps): string {
   const all = [
     ["orange", p.moments[0]],
     ["blue", p.moments[1]],
-    ["rule", p.moments[2]],
+    ["green", p.moments[2]],
+    ["rule", p.own.moment],
   ] as const;
   const total = (way: 1 | -1) =>
     all.reduce((sum, [, m]) => sum + (m * way > 0 ? Math.abs(m) : 0), 0);
@@ -279,13 +296,13 @@ function moments(p: RuleFigureProps): string {
 
 function weights(p: RuleFigureProps, tilt: number): string {
   let out = "";
-  for (const i of [0, 1] as const) {
+  for (const i of EACH) {
     if (!p.loads[i].grams) continue;
     const [u, z] = loadAt(p, tilt, i);
     const from = at(u, ROUND, z - deep - THREAD - 2);
     const to: Flat = [from[0], from[1] + p.weights[i] * PER_NEWTON];
     // Under the arrow and the load, whichever ends lower.
-    const foot = at(u, ROUND, z - deep - THREAD - (p.loads[i].grams / 10) * SLAB)[1];
+    const foot = at(u, ROUND, z - deep - THREAD - (drawnGrams(p, i) / 10) * SLAB)[1];
     out +=
       arrow(from, to, "force") +
       say([from[0], Math.max(foot, to[1]) + 16], "force", `${p.weights[i].toFixed(2)} N`);
@@ -294,7 +311,7 @@ function weights(p: RuleFigureProps, tilt: number): string {
   const from = onRule(p.pivot, tilt, p.centre, under, thick);
   return (
     out +
-    arrow(from, [from[0], from[1] + p.weights[2] * PER_NEWTON], "force") +
+    arrow(from, [from[0], from[1] + p.own.weight * PER_NEWTON], "force") +
     `<circle class="ru-centre" cx="${f1(from[0])}" cy="${f1(from[1])}" r="4"/>`
   );
 }
@@ -316,10 +333,11 @@ function draw(host: HTMLElement, p: RuleFigureProps, tilt: number) {
   q("pointer").innerHTML = pointerArt(p.pivot, tilt);
 
   const spots: Flat[] = [at((p.pivot - 50) * per, 24, 14)];
-  for (const i of [0, 1] as const) {
+  svg.toggleAttribute("data-held", Boolean(p.held));
+  for (const i of EACH) {
     q(LOADS[i]).innerHTML = loadArt(p, tilt, i);
     const [u, z] = loadAt(p, tilt, i);
-    spots.push(at(u, 0, z - deep - THREAD - (p.loads[i].grams / 20) * SLAB));
+    spots.push(at(u, 0, z - deep - THREAD - (drawnGrams(p, i) / 20) * SLAB));
   }
   spots.forEach(([x, y], i) => {
     const handle = host.querySelector<HTMLElement>(`[data-handle="${i}"]`);
@@ -333,12 +351,13 @@ function draw(host: HTMLElement, p: RuleFigureProps, tilt: number) {
   if (p.layers.distances) over += distances(p, tilt);
   if (p.layers.moments) over += moments(p);
   if (p.layers.labels) {
-    const [stand, orange, blue] = spots as [Flat, Flat, Flat];
+    const [stand, orange, blue, green] = spots as [Flat, Flat, Flat, Flat];
     const places: Record<string, Flat | false> = {
       rule: onRule(p.pivot, tilt, p.pivot < 50 ? 97 : 3, under),
       stand: [stand[0] + 34, stand[1]],
       orange: p.loads[0].grams > 0 && [orange[0] - 12, orange[1]],
       blue: p.loads[1].grams > 0 && [blue[0] + 12, blue[1]],
+      green: p.loads[2].grams > 0 && [green[0] + 12, green[1]],
     };
     for (const [group, letter] of Object.entries(p.letters)) {
       const place = places[group];
@@ -359,7 +378,7 @@ export function RuleFigure(props: RuleFigureProps) {
   const art = useRef<HTMLDivElement>(null);
   const latest = useRef(props);
   const tilt = useRef<Tilt>({ angle: 0, rate: 0 });
-  const { pick, pushes, paused, still, advance, rest } = props;
+  const { pick, pushes, paused, still, advance, rest, held } = props;
 
   useLayoutEffect(() => {
     latest.current = props;
@@ -374,7 +393,7 @@ export function RuleFigure(props: RuleFigureProps) {
       over.setAttribute("aria-hidden", "true");
       host.querySelector("svg")!.appendChild(over);
     }
-    const end = Math.max(-METRE_RULE.stop, Math.min(METRE_RULE.stop, props.rest));
+    const end = props.held ? 0 : Math.max(-METRE_RULE.stop, Math.min(METRE_RULE.stop, props.rest));
     if (props.still) tilt.current = { angle: end, rate: 0 };
     draw(stage.current, props, tilt.current.angle);
   });
@@ -388,13 +407,16 @@ export function RuleFigure(props: RuleFigureProps) {
       const way = tilt.current.angle > 0.01 ? -1 : 1;
       tilt.current = { ...tilt.current, rate: tilt.current.rate + way * PUSH };
     }
-    if (paused || still) return;
-    const end = Math.max(-METRE_RULE.stop, Math.min(METRE_RULE.stop, rest));
+    if (still || (paused && !held)) return;
+    const end = held ? 0 : Math.max(-METRE_RULE.stop, Math.min(METRE_RULE.stop, rest));
     let [frame, before] = [0, 0];
     const tick = (now: number) => {
       const seconds = before ? Math.min(0.05, (now - before) / 1000) : 0;
       before = now;
-      tilt.current = advance(tilt.current, seconds);
+      // Lifted on to its props, it comes level at once and smoothly; otherwise it swings.
+      tilt.current = held
+        ? { angle: tilt.current.angle * Math.exp(-seconds / 0.09), rate: 0 }
+        : advance(tilt.current, seconds);
       const { angle, rate } = tilt.current;
       const done = Math.abs(angle - end) < 2e-4 && Math.abs(rate) < 1e-3;
       if (done) tilt.current = { angle: end, rate: 0 };
@@ -403,7 +425,7 @@ export function RuleFigure(props: RuleFigureProps) {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [advance, rest, pushes, paused, still]);
+  }, [advance, rest, pushes, paused, still, held]);
 
   // Choosing a legend entry picks its part out.
   useEffect(() => {
@@ -414,11 +436,11 @@ export function RuleFigure(props: RuleFigureProps) {
       el.toggleAttribute("data-picked", el.dataset.piece === pick);
   }, [pick]);
 
-  const places = [props.pivot, props.loads[0].at, props.loads[1].at] as const;
+  const places = [props.pivot, ...props.loads.map((l) => l.at)];
   const set = (i: number, cm: number) => {
     const [lo, hi] = i ? props.limits.load : props.limits.pivot;
     const to = Math.min(hi, Math.max(lo, cm));
-    if (i) props.onLoad((i - 1) as 0 | 1, to);
+    if (i) props.onLoad((i - 1) as Which, to);
     else props.onPivot(to);
   };
   const drag = useRef<{ id: number; x: number; from: number } | null>(null);

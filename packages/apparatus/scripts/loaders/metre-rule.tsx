@@ -10,17 +10,31 @@ const G = 9.80665;
 const Bench = ({
   blue,
   ...rest
-}: Omit<RuleFigureProps, "loads" | "rest" | "moments"> & { blue: number }) => {
+}: Omit<RuleFigureProps, "loads" | "rest" | "moments" | "own"> & { blue: number }) => {
   const loads = [
     { grams: 100, at: 30 },
     { grams: 50, at: blue },
+    { grams: 0, at: 60 },
   ] as const;
   const bodies = [
     ...loads.map((l) => ({ mass: l.grams / 1000, at: (l.at - 50) / 100, below: thread })),
     { mass: wood, at: 0, below, spin: rodSpin(wood, long) },
   ];
-  const [a, b, c] = bodies.map((h) => momentOf(h, G) * 100) as [number, number, number];
-  return <RuleFigure {...rest} loads={loads} moments={[a, b, c]} rest={restingTilt(bodies)} />;
+  const [a, b, c, own] = bodies.map((h) => momentOf(h, G) * 100) as [
+    number,
+    number,
+    number,
+    number,
+  ];
+  return (
+    <RuleFigure
+      {...rest}
+      loads={loads}
+      moments={[a, b, c]}
+      own={{ weight: wood * G, moment: own }}
+      rest={restingTilt(bodies)}
+    />
+  );
 };
 
 export const figure: Mounted = [
@@ -29,7 +43,7 @@ export const figure: Mounted = [
     blue: 90,
     kind: "plain",
     pivot: 50,
-    weights: [0.1 * G, 0.05 * G, wood * G],
+    weights: [0.1 * G, 0.05 * G, 0],
     centre: 50,
     advance: (t: unknown) => t,
     pushes: 0,
@@ -40,8 +54,8 @@ export const figure: Mounted = [
     pick: null,
     letters: {},
     label: "",
-    names: ["", "", ""],
-    words: ["", "", ""],
+    names: ["", "", "", ""],
+    words: ["", "", "", ""],
     limits: { pivot: [10, 90], load: [1, 99] },
     onPivot: nothing,
     onLoad: nothing,

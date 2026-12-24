@@ -21,7 +21,15 @@ export interface RuleState {
   readonly pivot: number;
   readonly orange: Load;
   readonly blue: Load;
+  /** A third load, off the rule until it is given a mass. */
+  readonly green: Load;
+  /** Two props hold the rule level while it is loaded. */
+  readonly held: boolean;
+  /** The blue load's mass is being worked out (ADR 0071). */
+  readonly unmarked?: boolean;
 }
+export const COLOURS = ["orange", "blue", "green"] as const;
+export type Colour = (typeof COLOURS)[number];
 
 export const GRAMS = { min: 0, max: 200, step: 10, decimals: 0, fine: 10, coarse: 50 } as const;
 export const MARK = { min: 1, max: 99, step: 0.1, decimals: 1, fine: 0.1, coarse: 5 } as const;
@@ -42,6 +50,8 @@ export const INITIAL: RuleState = {
   pivot: 50,
   orange: { grams: 100, at: 30 },
   blue: { grams: 50, at: 70 },
+  green: { grams: 0, at: 60 },
+  held: false,
 };
 
 /** From the knife edge, m to the right. */
@@ -59,14 +69,16 @@ export const ruleOf = (s: RuleState): readonly Hung[] => {
     ? [rule]
     : [rule, { mass: plate.mass, at: from(s, plate.at), below: plate.below }];
 };
-const bodiesOf = (s: RuleState) => [loadOf(s, s.orange), loadOf(s, s.blue), ...ruleOf(s)];
+const bodiesOf = (s: RuleState) => [...COLOURS.map((c) => loadOf(s, s[c])), ...ruleOf(s)];
 
 /** N cm about the knife edge, to the right. */
 const moment = (b: Hung) => momentOf(b, G) * 100;
 export interface RuleReadings {
-  /** Orange, blue and the rule itself: weights, N, and moments, N cm to the right. */
+  /** Orange, blue and green: weights, N, and moments, N cm to the right. */
   readonly weights: readonly [number, number, number];
   readonly moments: readonly [number, number, number];
+  /** The rule's own. */
+  readonly own: { readonly weight: number; readonly moment: number };
   /** All that turns it left, and all that turns it right, N cm. */
   readonly left: number;
   readonly right: number;
@@ -77,18 +89,16 @@ export interface RuleReadings {
   readonly rest: number;
 }
 export function readingsOf(s: RuleState): RuleReadings {
-  const [orange, blue] = [loadOf(s, s.orange), loadOf(s, s.blue)];
+  const loads = COLOURS.map((c) => loadOf(s, s[c]));
   const rule = ruleOf(s);
   const mass = rule.reduce((sum, b) => sum + b.mass, 0);
-  const moments = [
-    moment(orange),
-    moment(blue),
-    rule.reduce((sum, b) => sum + moment(b), 0),
-  ] as const;
-  const add = (way: 1 | -1) => moments.reduce((sum, m) => sum + Math.max(0, m * way), 0);
+  const own = rule.reduce((sum, b) => sum + moment(b), 0);
+  const moments = loads.map(moment) as [number, number, number];
+  const add = (way: 1 | -1) => [...moments, own].reduce((sum, m) => sum + Math.max(0, m * way), 0);
   return {
-    weights: [orange.mass * G, blue.mass * G, mass * G],
+    weights: loads.map((l) => l.mass * G) as [number, number, number],
     moments,
+    own: { weight: mass * G, moment: own },
     left: add(-1),
     right: add(1),
     net: add(1) - add(-1),
@@ -96,7 +106,10 @@ export function readingsOf(s: RuleState): RuleReadings {
     rest: restingTilt(bodiesOf(s)),
   };
 }
-export const balanced = (s: RuleState) => Math.abs(restingTilt(bodiesOf(s))) < LEVEL;
+/** It would lie level, held or not. */
+export const wouldBalance = (s: RuleState) => Math.abs(restingTilt(bodiesOf(s))) < LEVEL;
+/** It lies level by itself: on its props any rule does. */
+export const balanced = (s: RuleState) => !s.held && wouldBalance(s);
 export const swinging = (s: RuleState) => {
   const bodies = bodiesOf(s);
   return (at: Tilt, seconds: number) => swing(bodies, STAND, at, seconds);
@@ -105,10 +118,15 @@ export const swinging = (s: RuleState) => {
 /** How far a load hangs from the knife edge, cm. */
 export const distanceOf = (s: RuleState, l: Load) => Math.abs(l.at - s.pivot);
 
+/** All that turns it but the blue load, N cm to the right. */
+const othersOf = (s: RuleState) => {
+  const { moments, own } = readingsOf(s);
+  return moments[0] + moments[2] + own.moment;
+};
+
 /** How far out a blue load must hang to balance what is there, cm, for its mass in grams. */
 export function neededFor(s: RuleState, grams: number): number {
-  const others = moment(loadOf(s, s.orange)) + ruleOf(s).reduce((sum, b) => sum + moment(b), 0);
-  return Math.abs(others) / ((grams / 1000) * G);
+  return Math.abs(othersOf(s)) / ((grams / 1000) * G);
 }
 /** That distance for every mass of the blue load, g against cm. */
 export const balanceCurve = (s: RuleState): [number, number][] =>
@@ -119,13 +137,11 @@ export const balanceCurve = (s: RuleState): [number, number][] =>
   });
 /** Where the blue load is on that graph: nothing out, if it hangs on the side that is down already. */
 export const bluePoint = (s: RuleState): [number, number] => {
-  const r = readingsOf(s);
-  const others = r.moments[0] + r.moments[2];
-  const helps = (s.blue.at - s.pivot) * others <= 0;
+  const helps = (s.blue.at - s.pivot) * othersOf(s) <= 0;
   return [s.blue.grams, helps ? distanceOf(s, s.blue) : 0];
 };
 
-export const slid = (s: RuleState, which: "orange" | "blue", at: number): RuleState => ({
+export const slid = (s: RuleState, which: Colour, at: number): RuleState => ({
   ...s,
   [which]: { ...s[which], at: snap(at, MARK) },
 });

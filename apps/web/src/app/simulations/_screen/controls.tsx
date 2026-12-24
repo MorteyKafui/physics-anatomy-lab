@@ -131,10 +131,11 @@ const LOWERED: Readonly<Record<string, string>> = {
   "₁": "1",
   "₂": "2",
   "₃": "3",
+  "₄": "4",
 };
 const lowered = (formula: string): ReactNode[] =>
   formula
-    .split(/([ₛₒₘₙₓᵧ₁₂₃])/)
+    .split(/([ₛₒₘₙₓᵧ₁₂₃₄])/)
     .map((part, i) => (LOWERED[part] ? <sub key={i}>{LOWERED[part]}</sub> : part));
 
 /** Named set-ups, one press away. */

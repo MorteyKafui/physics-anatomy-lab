@@ -445,6 +445,21 @@ test("the vibrating wire, driven in eight loops, is drawn 20 times a second or m
   expect(drawn).toBeGreaterThanOrEqual(20);
 });
 
+test("the metre rule, rocking with three loads, moves at 30 fps or more on the benchmark phone", async ({
+  page,
+}, info) => {
+  await openSim(page, "metre-rule", "?o=120_20&b=60_70&g=60_90");
+  await tool(page, "Turning effects").click();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: BENCHMARK_CPU });
+  await page.waitForTimeout(2500);
+  await page.getByRole("button", { name: "Give it a push" }).click();
+  // It rocks for longer than the frames are counted.
+  const fps = await framesPerSecond(page);
+  info.annotations.push({ type: "metre rule", description: `${fps.toFixed(0)} fps` });
+  expect(fps).toBeGreaterThanOrEqual(30);
+});
+
 for (const [out, query] of [
   ["Waves meeting", "?y=1.4"],
   ["Two paths", "?s=grating&y=39"],

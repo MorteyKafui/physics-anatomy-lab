@@ -183,6 +183,46 @@ const POINTER = { long: 56, x: 16.5 };
   );
 }
 
+// ---------- two props that hold the rule level ----------
+// One under each end, clear of where loads are mostly hung. Level, the rule always lies over the same
+// place on the bench, wherever its knife edge is, so they need not move. The app shows them.
+{
+  const foot = KNIFE - RULE.under - RULE.deep / 2;
+  for (const [name, u] of [
+    ["left", -190],
+    ["right", 190],
+  ]) {
+    const base = plan(u - 11, u + 11, -11, 11, 2);
+    slab(
+      "props",
+      `prop.base-${name}`,
+      base,
+      0,
+      4,
+      { tone: "mid" },
+      { ...iron, bevel: 0.8, under: B.shade("props", base, 0, 8, TOP) },
+    );
+    slab(
+      "props",
+      `prop.post-${name}`,
+      plan(u - 2.4, u + 2.4, -2.4, 2.4, 0.8),
+      4,
+      foot - 7,
+      { tone: "mid" },
+      { bevel: 0.4, material: "steel" },
+    );
+    slab(
+      "props",
+      `prop.pad-${name}`,
+      plan(u - 7, u + 7, -4, 4, 1),
+      foot - 3,
+      3,
+      { tone: "hi" },
+      { bevel: 0.5, material: "black-plastic" },
+    );
+  }
+}
+
 // ---------- settle, then write ----------
 A.settle(R, P);
 const ordered = [...R.items].sort((a, b) => a.key - b.key);
@@ -195,14 +235,16 @@ const some = (part) =>
 const rig =
   `<g class="ru-part" data-piece="bench" data-material="bench-wood">${some("bench")}</g>` +
   `<g class="ru-part" data-piece="stand" data-slides="">${some("stand")}</g>` +
+  `<g class="ru-part" data-piece="props">${some("props")}</g>` +
   `<g class="ru-part" data-piece="rule" data-draw="rule"></g>` +
   `<g class="ru-part" data-piece="stand" data-draw="knife"></g>` +
   `<g class="ru-part" data-piece="stand" data-slides="">${some("front")}</g>` +
   `<g class="ru-part" data-piece="stand" data-draw="pointer"></g>` +
   `<g class="ru-part" data-piece="orange" data-draw="orange"></g>` +
-  `<g class="ru-part" data-piece="blue" data-draw="blue"></g>`;
+  `<g class="ru-part" data-piece="blue" data-draw="blue"></g>` +
+  `<g class="ru-part" data-piece="green" data-draw="green"></g>`;
 const LABEL =
-  "A boxwood metre rule balanced on a knife edge, held up by an iron stand on a wooden worktop. An orange load and a blue load hang from it on threads.";
+  "A boxwood metre rule balanced on a knife edge, held up by an iron stand on a wooden worktop. Up to three loads, orange, blue and green, hang from it on threads.";
 const svg = k.figureSvg({
   width: WIDTH,
   height: HEIGHT,

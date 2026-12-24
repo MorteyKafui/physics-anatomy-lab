@@ -10,7 +10,7 @@ const slider = (page: Page, name: string) => page.getByRole("slider", { name, ex
 /** The rule's tilt now, degrees, right end down. */
 const tilt = async (page: Page) => Number(await page.locator(".ru-svg").getAttribute("data-tilt"));
 
-test("the four things to find: moments, a lever, a centre of gravity, the rule weighed", async ({
+test("the five things to find: moments, a lever, a centre of gravity, the rule weighed, three loads", async ({
   page,
 }) => {
   test.setTimeout(60_000);
@@ -38,6 +38,17 @@ test("the four things to find: moments, a lever, a centre of gravity, the rule w
   await type(page, "orange-at", "20");
   await type(page, "pivot", "40");
   await expect(found(page, "weigh")).toContainText("about 120 g");
+
+  await type(page, "pivot", "50");
+  await type(page, "orange-mass", "120");
+  await type(page, "blue-mass", "60");
+  await type(page, "blue-at", "70");
+  await type(page, "green-mass", "60");
+  await type(page, "green-at", "90");
+  await expect(found(page, "three")).toContainText(
+    "35.3 N cm to the left and 35.3 N cm to the right",
+  );
+  await expect(readout(page)).toHaveText("120 g, 60 g and 60 g, knife edge at 50.0 cm");
 });
 
 test("it falls to its peg, comes level when it balances, and rocks when it is pushed", async ({
@@ -54,6 +65,65 @@ test("it falls to its peg, comes level when it balances, and rocks when it is pu
   const held = await tilt(page);
   await page.waitForTimeout(300);
   expect(await tilt(page)).toBe(held);
+});
+
+test("held level it can be loaded, and shows which way it goes only when it is let go", async ({
+  page,
+}) => {
+  await openSim(page, ID);
+  await expect.poll(() => tilt(page)).toBe(-10);
+  await expect(page.locator('[data-piece="props"]')).toBeHidden();
+  await button(page, "Hold it or let go").click();
+  await expect(page.locator('[data-piece="props"]')).toBeVisible();
+  await expect.poll(() => tilt(page)).toBe(0);
+  await expect(page.locator("[data-watch]")).toContainText("which way will it go?");
+  await expect(page.locator("[data-happens]")).toContainText("Held level");
+  // Balanced or not, nothing is found while it is held.
+  await type(page, "blue-at", "90");
+  await page.waitForTimeout(600);
+  await expect(found(page, "half")).toHaveCount(0);
+  await button(page, "Give it a push").click();
+  await expect(said(page)).toContainText("The props hold it");
+  expect(await tilt(page)).toBe(0);
+  await expect(page).toHaveURL(/h=1/);
+  await type(page, "blue-at", "95");
+  await button(page, "Hold it or let go").click();
+  await expect(said(page)).toHaveText("Let go. The right end goes down.");
+  await expect.poll(() => tilt(page)).toBe(10);
+});
+
+test("which way will it go: a guess is made with the rule held, then it is let go", async ({
+  page,
+}) => {
+  await openSim(page, ID);
+  await more(page, "puzzles");
+  await page.locator('[data-start="three"]').click();
+  await expect.poll(() => tilt(page)).toBe(0);
+  await expect(page.locator(".ru-svg[data-held]")).toHaveCount(1);
+  // The sums wait for the guess: they would make it.
+  await expect(page.locator("[data-happens]")).toHaveCount(0);
+  await button(page, "It stays level").click();
+  await expect(page.locator("[data-happens]")).toContainText("it balances");
+  await expect(page.getByText("Two loads can share the work of one.")).toBeVisible();
+  await expect(page.locator(".ru-svg[data-held]")).toHaveCount(0);
+  await expect.poll(() => tilt(page)).toBe(0);
+});
+
+test("an unmarked load is weighed by balancing it, and nothing on the screen says its mass", async ({
+  page,
+}) => {
+  await openSim(page, ID);
+  await more(page, "puzzles");
+  await page.locator('[data-start="load"]').click();
+  await expect(page.locator('.ru-value[data-of="blank"]')).toHaveText("?");
+  await expect(page.locator('[data-control="blue-mass"]')).toHaveCount(0);
+  await expect(page.locator("[data-watch]")).toHaveCount(0);
+  await expect(page.locator("[data-happens]")).toHaveCount(0);
+  await expect(tool(page, "Turning effects")).toHaveCount(0);
+  const answer = page.getByRole("textbox", { name: /The blue load's mass/ });
+  await answer.fill("999");
+  await answer.press("Enter");
+  await expect(page.getByText(/until the rule lies level/)).toBeVisible();
 });
 
 test("with motion reduced it is drawn where it comes to rest", async ({ page }) => {
@@ -124,7 +194,8 @@ test("distances and turning effects are measured on the bench", async ({ page })
 
 test("every part open, it has no serious accessibility issues", async ({ page }) => {
   await openSim(page, ID);
-  for (const part of ["see", "readings", "why", "walk"] as const) await more(page, part);
+  await type(page, "green-mass", "50");
+  for (const part of ["see", "readings", "why", "walk", "puzzles"] as const) await more(page, part);
   await page.evaluate(() => window.scrollTo(0, 0));
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])

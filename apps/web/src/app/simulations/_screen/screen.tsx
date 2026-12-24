@@ -256,7 +256,7 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
         target,
         before: playing?.before ?? state,
         secret,
-        out: puzzle.kind !== "hidden" && puzzle.kind !== "aim",
+        out: puzzle.kind === "match",
         go: (playing?.go ?? 0) + 1,
       });
       setState(
@@ -286,6 +286,8 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
     playing && !playing.out && (playing.puzzle.kind === "hidden" || playing.puzzle.kind === "aim")
       ? playing.puzzle
       : null;
+  // The sums say what will happen, so they wait until a guess is made as well.
+  const sumsAway = Boolean(hiding) || (playing?.puzzle.kind === "guess" && !playing.out);
   const put = hiding?.hides;
   // The one graph a puzzle leaves to be read.
   const alone =
@@ -746,6 +748,7 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
             span={run ? spanOf(run, playing.target ?? state) : 0}
             onSee={(to, go) => {
               goNext.current = go;
+              setPlaying((p) => p && { ...p, out: true });
               setState(to as S);
             }}
             onLeave={leavePuzzle}
@@ -789,11 +792,11 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
                 ) : (
                   <ChoiceField control={c} state={state} onChange={setState} />
                 )}
-                {i === 0 && caseFirst && !hiding && happens}
+                {i === 0 && caseFirst && !sumsAway && happens}
               </Fragment>
             ),
           )}
-          {!caseFirst && !hiding && happens}
+          {!caseFirst && !sumsAway && happens}
         </div>
 
         <div className="sim-ctl" data-tour="time" role="group" aria-label={t("sim.time")}>
@@ -924,7 +927,7 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
             </ol>
           </>
         ))}
-        {!hiding &&
+        {!sumsAway &&
           more("readings", t("sim.panel.readings"), () => (
             <dl className="sim-readings">
               {sim.readings(shownState).map((r) => (

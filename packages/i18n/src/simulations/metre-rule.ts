@@ -2,12 +2,12 @@
 import { addMessages } from "../index";
 
 export const words = {
-  "sim.tour.metre-rule.apparatus.title": "The rule, the stand and two loads",
+  "sim.tour.metre-rule.apparatus.title": "The rule, the stand and its loads",
   "sim.tour.metre-rule.apparatus.text":
     "A metre rule rests on a knife edge. Drag a load along the rule, or drag the stand under it. The red pointer shows when the rule is level.",
   "sim.tour.metre-rule.change.title": "Loads and places",
   "sim.tour.metre-rule.change.text":
-    "Choose how heavy each load is and the mark it hangs from. Set a load to 0 g to take it off.",
+    "Choose how heavy each load is and the mark it hangs from. Set a load to 0 g to take it off, or give the green one a mass to hang a third.",
   "sim.tour.metre-rule.see.title": "Measure the turning",
   "sim.tour.metre-rule.see.text":
     "Under the stage, show how far each load is from the knife edge, and how strongly each one turns the rule.",
@@ -46,6 +46,7 @@ export const words = {
   "ru.kind.plain.note": "Evenly made, so its weight acts at its middle",
   "ru.kind.weighted.note": "A plate under one end moves the place where its weight acts",
   "ru.push": "Give it a push",
+  "ru.hold": "Hold it or let go",
   "ru.unit.g": "g",
   "ru.unit.gName": "grams",
   "ru.unit.cm": "cm",
@@ -98,7 +99,7 @@ export const words = {
   "ru.try.weigh.why":
     "The load, {m} g at {d} cm, balances the rule's own weight, which acts {c} cm away on the other side. So the rule is {m} × {d} ÷ {c}, about {g} g.",
   "ru.walk.lead":
-    "Load × distance = load × distance leaves out the rule. That is safe only while the knife edge is under the rule's centre of gravity.",
+    "Take the orange and blue loads alone. Load × distance = load × distance leaves out the rule. That is safe only while the knife edge is under the rule's centre of gravity.",
   "ru.walk.label": "How far the knife edge is moved from the rule's middle, toward blue's side",
   "ru.walk.formula": "Blue load needed, by the loads alone",
   "ru.walk.full": "Blue load that really balances it",
@@ -116,7 +117,7 @@ export const words = {
     "The edge is {edge}. So in the laboratory you balance the rule alone first and leave the knife edge there. If you must move it, count the rule as one more load, hung from its centre of gravity.",
   "ru.why":
     "A force turns things about a pivot. How strongly is its moment: the force times its distance from the pivot, W × d. Something stays level only when the moments to the left and to the right are equal. The rule has weight too, and it all acts as if from one place, its centre of gravity. With the knife edge there, the rule's own moment is nothing; anywhere else, it joins in.",
-  "ru.figure.label": "Balancing a metre rule on a knife edge, with an orange load and a blue load",
+  "ru.figure.label": "Balancing a metre rule on a knife edge, with up to three loads",
   "ru.figure.stand": "The stand's knife edge",
   "ru.figure.orange": "The orange load",
   "ru.figure.blue": "The blue load",
@@ -126,6 +127,81 @@ export const words = {
   "ru.readout": "{a} g and {b} g, knife edge at {p} cm",
   "ru.said.back": "It rocks, and comes back to level: it balances.",
   "ru.said.over": "It rocks, and goes back to where it leaned: it does not balance.",
+  "ru.is.held": "It is held level",
+  "ru.watch.held": "held level: which way will it go?",
+  "ru.part.green": "Green load",
+  "ru.green.mass": "Green load",
+  "ru.green.at": "Green hangs at the mark",
+  "ru.figure.green": "The green load",
+  "ru.read.green": "Green's moment, W × d",
+  "ru.readout.three": "{a} g, {b} g and {c} g, knife edge at {p} cm",
+  "ru.said.push-held": "The props hold it, so it does not move. Let it go first.",
+  "ru.said.held": "Held level on two props. Load it, say which way it will go, then let go.",
+  "ru.said.let-go": "Let go. {is}.",
+  "ru.sum.left": "left",
+  "ru.sum.right": "right",
+  "ru.of.orange": "the orange load",
+  "ru.of.blue": "the blue load",
+  "ru.of.green": "the green load",
+  "ru.of.rule": "the rule",
+  "ru.formula.weight":
+    "A weight is a mass times g, the pull of gravity on each kilogram. This is {of}.",
+  "ru.formula.left":
+    "All the turning to the left: each weight on that side times its distance from the knife edge, added up.",
+  "ru.formula.right":
+    "All the turning to the right, in the same way. The rule balances when the two are equal.",
+  "ru.row.orange": "Orange load, weight and distance",
+  "ru.row.blue": "Blue load, weight and distance",
+  "ru.row.green": "Green load, weight and distance",
+  "ru.row.rule": "The rule itself, from its centre of gravity",
+  "ru.row.left": "turns it left",
+  "ru.row.right": "turns it right",
+  "ru.row.none": "turns it neither way",
+  "ru.happens.held": "Held level: work it out, then let go",
+  "ru.happens.held.why":
+    "The props push up on each end, so the rule cannot turn. Compare the two sides: the larger one goes down when you let go.",
+  "ru.happens.level": "The two sides are equal: it balances",
+  "ru.happens.level.why":
+    "Each side turns the rule as strongly as the other, so nothing is left over to turn it.",
+  "ru.happens.left": "More turning to the left",
+  "ru.happens.left.why":
+    "The left side turns it more strongly, so that end goes down until a peg stops it. Move weight outwards on the right, or inwards on the left.",
+  "ru.happens.right": "More turning to the right",
+  "ru.happens.right.why":
+    "The right side turns it more strongly, so that end goes down until a peg stops it. Move weight outwards on the left, or inwards on the right.",
+  "ru.try.three":
+    "Give the green load a mass, so three loads hang from the rule, and balance them all.",
+  "ru.try.three.why":
+    "{left} N cm to the left and {right} N cm to the right. However many loads there are, only the two totals matter.",
+  "ru.puzzle.left": "The left end goes down",
+  "ru.puzzle.level": "It stays level",
+  "ru.puzzle.right": "The right end goes down",
+  "ru.puzzle.far": "Heavy and near, or light and far?",
+  "ru.puzzle.far.ask":
+    "The rule is held level. 200 g hangs 10 cm to the left, and 60 g hangs 40 cm to the right. What happens when it is let go?",
+  "ru.puzzle.far.why":
+    "200 × 10 is 2000 on the left, and 60 × 40 is 2400 on the right. The lighter load wins, because it is four times as far out.",
+  "ru.puzzle.three": "Three loads: which way?",
+  "ru.puzzle.three.ask":
+    "The rule is held level. 120 g hangs 30 cm to the left. On the right, 60 g hangs 20 cm out and another 60 g hangs 40 cm out. What happens when it is let go?",
+  "ru.puzzle.three.why":
+    "On the left, 120 × 30 is 3600. On the right, 60 × 20 and 60 × 40 add up to 3600 too. Two loads can share the work of one.",
+  "ru.puzzle.own": "The knife edge is not in the middle",
+  "ru.puzzle.own.ask":
+    "The rule is held level, with the knife edge under the 30 cm mark. 100 g hangs 20 cm to the left, and 20 g hangs 20 cm to the right. What happens when it is let go?",
+  "ru.puzzle.own.why":
+    "The rule weighs something too. It is 120 g, and its weight acts at the 50 cm mark, 20 cm to the right. With the 20 g load that makes 140 g on the right against 100 g on the left, at the same distance.",
+  "ru.puzzle.load": "Weigh an unmarked load",
+  "ru.puzzle.load.ask":
+    "The blue load has no slabs to count. Balance it against the orange load, and work out its mass.",
+  "ru.puzzle.load.label": "The blue load's mass",
+  "ru.puzzle.load.hint.balance":
+    "Slide the loads until the rule lies level. You can change the orange load too.",
+  "ru.puzzle.load.hint.middle":
+    "Keep the knife edge under the 50 cm mark, so the rule's own weight does not turn it. Then read both distances.",
+  "ru.puzzle.load.hint.all": "Blue's mass = orange's mass × orange's distance ÷ blue's distance.",
+  "ru.puzzle.load.why":
+    "With the knife edge in the middle, 100 g of orange {d1} cm out balances it at {d2} cm: 100 × {d1} ÷ {d2} is {g} g. A balance with two pans weighs things in the same way.",
 } as const;
 
 addMessages(words);

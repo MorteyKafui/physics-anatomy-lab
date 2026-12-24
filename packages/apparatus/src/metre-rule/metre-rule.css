@@ -98,6 +98,16 @@
   --ru-of: #3f74dc;
   --ru-lit: #7ba6f5;
 }
+.ru-svg [data-of="green"] {
+  --ru-of: #3fa35c;
+  --ru-lit: #7bd294;
+}
+.ru-svg:not([data-held]) [data-piece="props"] {
+  display: none;
+}
+.ru-value[data-of="blank"] {
+  fill: #ffffff;
+}
 .ru-svg [data-of="rule"] {
   --ru-of: #ecd6a4;
 }

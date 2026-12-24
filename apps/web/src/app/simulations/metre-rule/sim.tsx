@@ -9,10 +9,12 @@ import { useEffect, useMemo, useRef } from "react";
 import { snap } from "../_screen/logic";
 import { SimulationScreen } from "../_screen/screen";
 import type { Control, FigureContext, Simulation } from "../_screen/types";
+import { happensOf } from "./happens";
 import {
   balanceCurve,
   balanced,
   bluePoint,
+  COLOURS,
   distanceOf,
   G,
   GRAMS,
@@ -22,15 +24,24 @@ import {
   readingsOf,
   slid,
   swinging,
+  type Colour,
   type RuleState,
 } from "./model";
+import { RULE_PUZZLES } from "./puzzles";
 import { RULE_WALK } from "./walk";
 
-type Colour = "orange" | "blue";
 const cm = (v: number) => v.toFixed(1);
 /** What it does, in a sentence. */
 const verdict = (s: RuleState) =>
-  t(balanced(s) ? "ru.is.level" : readingsOf(s).net > 0 ? "ru.is.right" : "ru.is.left");
+  t(
+    s.held
+      ? "ru.is.held"
+      : balanced(s)
+        ? "ru.is.level"
+        : readingsOf(s).net > 0
+          ? "ru.is.right"
+          : "ru.is.left",
+  );
 
 /** The bench, with what its button does. */
 function Figure({ ctx }: { ctx: FigureContext<RuleState> }) {
@@ -45,8 +56,20 @@ function Figure({ ctx }: { ctx: FigureContext<RuleState> }) {
   useEffect(() => {
     if (pushedAt.current === pushes) return;
     pushedAt.current = pushes;
-    say(t(balanced(latest.current) ? "ru.said.back" : "ru.said.over"));
+    const s = latest.current;
+    say(t(s.held ? "ru.said.push-held" : balanced(s) ? "ru.said.back" : "ru.said.over"));
   }, [pushes, say]);
+
+  // Lifted on to its props, or let go from them.
+  const holds = actions.hold ?? 0;
+  const heldAt = useRef(holds);
+  useEffect(() => {
+    if (heldAt.current === holds) return;
+    heldAt.current = holds;
+    const next = { ...latest.current, held: !latest.current.held };
+    set(next);
+    say(next.held ? t("ru.said.held") : t("ru.said.let-go", { is: verdict(next) }));
+  }, [holds, set, say]);
 
   const r = useMemo(() => readingsOf(state), [state]);
   const advance = useMemo(() => swinging(state), [state]);
@@ -56,9 +79,12 @@ function Figure({ ctx }: { ctx: FigureContext<RuleState> }) {
     <RuleFigure
       kind={state.kind}
       pivot={state.pivot}
-      loads={[state.orange, state.blue]}
+      loads={[state.orange, state.blue, state.green]}
       weights={r.weights}
       moments={r.moments}
+      own={r.own}
+      held={state.held}
+      unmarked={Boolean(state.unmarked)}
       centre={r.centre}
       rest={r.rest}
       advance={advance}
@@ -74,15 +100,21 @@ function Figure({ ctx }: { ctx: FigureContext<RuleState> }) {
       pick={ctx.pick}
       letters={ctx.letters}
       label={t("ru.figure.label")}
-      names={[t("ru.figure.stand"), t("ru.figure.orange"), t("ru.figure.blue")]}
+      names={[
+        t("ru.figure.stand"),
+        t("ru.figure.orange"),
+        t("ru.figure.blue"),
+        t("ru.figure.green"),
+      ]}
       words={[
         t("ru.figure.pivot", { cm: cm(state.pivot), is: verdict(state) }),
         where("orange"),
         where("blue"),
+        where("green"),
       ]}
       limits={{ pivot: [PIVOT.min, PIVOT.max], load: [MARK.min, MARK.max] }}
       onPivot={(mark) => set({ ...latest.current, pivot: snap(mark, PIVOT) })}
-      onLoad={(i, mark) => set(slid(latest.current, i ? "blue" : "orange", mark))}
+      onLoad={(i, mark) => set(slid(latest.current, COLOURS[i], mark))}
     />
   );
 }
@@ -114,11 +146,18 @@ const place = (colour: Colour): Control<RuleState> => ({
 const apart = (s: RuleState) => (s.orange.at - s.pivot) * (s.blue.at - s.pivot) < 0;
 /** How many times heavier the heavier load is; nothing when one is off. */
 const ratio = (s: RuleState) => {
+  if (s.green.grams) return 0;
   const [a, b] = [s.orange.grams, s.blue.grams];
   return a && b ? Math.max(a, b) / Math.min(a, b) : 0;
 };
 const lone = (s: RuleState) =>
-  s.orange.grams && !s.blue.grams ? s.orange : s.blue.grams && !s.orange.grams ? s.blue : undefined;
+  s.green.grams
+    ? undefined
+    : s.orange.grams && !s.blue.grams
+      ? s.orange
+      : s.blue.grams && !s.orange.grams
+        ? s.blue
+        : undefined;
 /** The distances of the heavier load and the lighter one, for what was found. */
 const arms = (s: RuleState) => {
   const [heavier, lighter] =
@@ -146,6 +185,8 @@ export const METRE_RULE_SIM: Simulation<RuleState> = {
     place("orange"),
     heavy("blue"),
     place("blue"),
+    heavy("green"),
+    place("green"),
     {
       kind: "number",
       id: "pivot",
@@ -169,7 +210,12 @@ export const METRE_RULE_SIM: Simulation<RuleState> = {
       set: (s, kind) => ({ ...s, kind: kind as RuleKind }),
     },
   ],
-  actions: [{ id: "push", label: t("ru.push") }],
+  happens: happensOf,
+  puzzles: RULE_PUZZLES,
+  actions: [
+    { id: "push", label: t("ru.push") },
+    { id: "hold", label: t("ru.hold") },
+  ],
   layers: [
     {
       id: "distances",
@@ -191,13 +237,21 @@ export const METRE_RULE_SIM: Simulation<RuleState> = {
     { group: "stand", letter: "B", label: t("ru.part.stand") },
     { group: "orange", letter: "C", label: t("ru.part.orange") },
     { group: "blue", letter: "D", label: t("ru.part.blue") },
+    { group: "green", letter: "E", label: t("ru.part.green") },
   ],
-  watch: (s) => ({
-    value: Math.abs(readingsOf(s).net).toFixed(1),
-    unit: t(
-      balanced(s) ? "ru.watch.level" : readingsOf(s).net > 0 ? "ru.watch.right" : "ru.watch.left",
-    ),
-  }),
+  watch: (s) =>
+    s.held
+      ? { value: "?", unit: t("ru.watch.held") }
+      : {
+          value: Math.abs(readingsOf(s).net).toFixed(1),
+          unit: t(
+            balanced(s)
+              ? "ru.watch.level"
+              : readingsOf(s).net > 0
+                ? "ru.watch.right"
+                : "ru.watch.left",
+          ),
+        },
   readings: (s) => {
     const r = readingsOf(s);
     const turns = (m: number) =>
@@ -208,7 +262,8 @@ export const METRE_RULE_SIM: Simulation<RuleState> = {
       { id: "verdict", label: t("ru.read.verdict"), value: verdict(s), status: true },
       { id: "orange", label: t("ru.read.orange"), value: turns(r.moments[0]) },
       { id: "blue", label: t("ru.read.blue"), value: turns(r.moments[1]) },
-      { id: "rule", label: t("ru.read.rule"), value: turns(r.moments[2]) },
+      { id: "green", label: t("ru.read.green"), value: turns(r.moments[2]) },
+      { id: "rule", label: t("ru.read.rule"), value: turns(r.own.moment) },
       { id: "left", label: t("ru.read.left"), value: `${r.left.toFixed(1)} N cm` },
       { id: "right", label: t("ru.read.right"), value: `${r.right.toFixed(1)} N cm` },
     ];
@@ -225,7 +280,8 @@ export const METRE_RULE_SIM: Simulation<RuleState> = {
       line: balanceCurve,
       goal: true,
       point: bluePoint,
-      curve: (s) => `${s.kind} ${s.pivot} ${s.orange.grams} ${s.orange.at}`,
+      curve: (s) =>
+        [s.kind, s.pivot, s.orange.grams, s.orange.at, s.green.grams, s.green.at].join(" "),
       caption: () => t("ru.balance.caption"),
       label: (s) => {
         const [x, y] = bluePoint(s);
@@ -274,7 +330,7 @@ export const METRE_RULE_SIM: Simulation<RuleState> = {
     {
       id: "centre",
       text: t("ru.try.centre"),
-      found: (s) => balanced(s) && s.kind === "weighted" && !s.orange.grams && !s.blue.grams,
+      found: (s) => balanced(s) && s.kind === "weighted" && COLOURS.every((c) => !s[c].grams),
       why: (s) => t("ru.try.centre.why", { cm: cm(s.pivot) }),
     },
     {
@@ -283,13 +339,22 @@ export const METRE_RULE_SIM: Simulation<RuleState> = {
       found: (s) => balanced(s) && lone(s) !== undefined,
       why: (s) => {
         const load = lone(s) ?? s.orange;
-        const { centre, weights } = readingsOf(s);
+        const { centre, own } = readingsOf(s);
         return t("ru.try.weigh.why", {
           m: load.grams,
           d: cm(distanceOf(s, load)),
           c: cm(Math.abs(centre - s.pivot)),
-          g: ((weights[2] / G) * 1000).toFixed(0),
+          g: ((own.weight / G) * 1000).toFixed(0),
         });
+      },
+    },
+    {
+      id: "three",
+      text: t("ru.try.three"),
+      found: (s) => balanced(s) && COLOURS.every((c) => s[c].grams > 0),
+      why: (s) => {
+        const r = readingsOf(s);
+        return t("ru.try.three.why", { left: r.left.toFixed(1), right: r.right.toFixed(1) });
       },
     },
   ],
@@ -297,16 +362,19 @@ export const METRE_RULE_SIM: Simulation<RuleState> = {
   timeNote: t("ru.time"),
   hint: t("ru.figure.hint"),
   readout: (s) =>
-    t("ru.readout", {
+    t(s.green.grams ? "ru.readout.three" : "ru.readout", {
       a: s.orange.grams,
       b: s.blue.grams,
+      c: s.green.grams,
       p: cm(s.pivot),
     }),
-  encode: (s) => ({
+  encode: (s): Record<string, string> => ({
     o: `${s.orange.grams}_${cm(s.orange.at)}`,
     b: `${s.blue.grams}_${cm(s.blue.at)}`,
     p: cm(s.pivot),
     rule: s.kind,
+    ...(s.green.grams ? { g: `${s.green.grams}_${cm(s.green.at)}` } : {}),
+    ...(s.held ? { h: "1" } : {}),
   }),
   decode: (query, initial) => {
     const p = new URLSearchParams(query);
@@ -328,15 +396,15 @@ export const METRE_RULE_SIM: Simulation<RuleState> = {
       pivot: num(p.get("p") ?? undefined, PIVOT, initial.pivot),
       orange: load("o", initial.orange),
       blue: load("b", initial.blue),
+      green: load("g", initial.green),
+      held: p.get("h") === "1",
     };
   },
   same: (a, b) =>
     a.kind === b.kind &&
     a.pivot === b.pivot &&
-    a.orange.grams === b.orange.grams &&
-    a.orange.at === b.orange.at &&
-    a.blue.grams === b.blue.grams &&
-    a.blue.at === b.blue.at,
+    a.held === b.held &&
+    COLOURS.every((c) => a[c].grams === b[c].grams && a[c].at === b[c].at),
   figure: (ctx) => <Figure ctx={ctx} />,
 };
 
