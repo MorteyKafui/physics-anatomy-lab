@@ -6,8 +6,14 @@ import { useId, useState } from "react";
 import { readTyped, shown } from "./logic";
 import { hintAfter, isRight, type GuessPuzzle, type HiddenPuzzle, type Puzzle } from "./puzzle";
 
-/** The heading takes focus as the puzzle opens, so a keyboard or a screen reader starts there. */
-const takeFocus = (el: HTMLElement | null) => el?.focus();
+/**
+ * The heading takes focus as the puzzle opens, so a keyboard or a screen reader starts there, and the
+ * card comes to the top of the panel, clear of the stage held over it on a phone.
+ */
+const takeFocus = (el: HTMLElement | null) => {
+  el?.focus({ preventScroll: true });
+  el?.closest("section")?.scrollIntoView({ block: "start" });
+};
 
 function Hidden<S>({
   puzzle: p,

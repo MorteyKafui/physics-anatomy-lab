@@ -546,6 +546,11 @@
   display: grid;
   gap: 6px;
 }
+.sim-answer .sim-act {
+  width: auto;
+  min-height: 40px;
+  flex: 0 0 auto;
+}
 .sim-guess {
   display: grid;
   gap: 6px;
@@ -570,12 +575,9 @@
   color: var(--pa-text-muted);
 }
 .sim-away {
-  margin: auto;
-  padding: 16px;
-  max-width: 52ch;
+  padding: 14px 16px;
   color: var(--pa-text-soft);
   font-size: 14px;
-  text-align: center;
 }
 .sim-more [data-start] + [data-start] {
   margin-top: 8px;
@@ -1058,6 +1060,7 @@
     padding: 18px 16px 24px;
   }
   /* A control reached with Tab stops clear of the held stage. */
+  .sim-puzzle,
   .sim-side :is(button, input, summary, [data-tour]) {
     scroll-margin-top: calc(var(--sim-top) + var(--sim-stage) + 16px);
   }
@@ -1093,6 +1096,7 @@
     position: relative;
     top: 0;
   }
+  .sim-puzzle,
   .sim-side :is(button, input, summary) {
     scroll-margin-top: 16px;
   }

@@ -122,6 +122,17 @@ test("an unmarked lens is worked out with the bench, and nothing on screen gives
   await page.locator('[data-start="unmarked"]').click();
   const puzzle = page.locator('[data-puzzle="unmarked"]');
   await expect(puzzle.getByRole("heading")).toBeFocused();
+  // It can be read at once, clear of the stage, and its answer has room for a number.
+  await expect(puzzle.getByRole("heading")).toBeInViewport();
+  // The page scrolls there smoothly, so it is asked again until it has arrived.
+  if (page.viewportSize()!.width < 860)
+    await expect
+      .poll(async () => {
+        const stage = (await page.locator(".sim-stage").boundingBox())!;
+        return (await puzzle.boundingBox())!.y - (stage.y + stage.height);
+      })
+      .toBeGreaterThanOrEqual(0);
+  expect((await puzzle.getByRole("textbox").boundingBox())!.width).toBeGreaterThan(80);
   for (const gone of [
     "[data-happens]",
     '[data-control="cases"]',
