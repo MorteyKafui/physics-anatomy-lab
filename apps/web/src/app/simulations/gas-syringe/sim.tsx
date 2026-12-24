@@ -9,20 +9,28 @@ import { useEffect, useRef } from "react";
 import { snap } from "../_screen/logic";
 import { SimulationScreen } from "../_screen/screen";
 import type { FigureContext, Simulation } from "../_screen/types";
+import { GAS_CASES, happensOf } from "./cases";
 import {
   AIR,
   boyleCurve,
   CELSIUS,
+  filled,
+  heated,
   INITIAL,
   inverseCurve,
   kelvin,
+  LAWS,
+  moved,
   pressureOf,
   readingsOf,
+  slideRange,
+  spreadCurve,
   tapped,
   VOLUME,
   warmCurve,
   type GasState,
 } from "./model";
+import { GAS_PUZZLES } from "./puzzles";
 import { GAS_WALK } from "./walk";
 
 const kpa = (s: GasState) => pressureOf(s).toFixed(0);
@@ -60,7 +68,7 @@ function Figure({ ctx }: { ctx: FigureContext<GasState> }) {
       letters={ctx.letters}
       label={t("gs.figure.label")}
       valueText={t("gs.figure.value", { ml: state.volume.toFixed(1), kpa: kpa(state) })}
-      onVolume={(ml) => set({ ...latest.current, volume: snap(ml, VOLUME) })}
+      onVolume={(ml) => set(moved(latest.current, snap(ml, VOLUME)))}
       onTap={() => ctx.act("tap")}
     />
   );
@@ -72,6 +80,12 @@ const IN_WORDS = {
   speeds: t("gs.in.speeds"),
   average: (v: string) => t("gs.in.average", { v }),
   axis: t("gs.in.axis"),
+  count: t("gs.in.count"),
+  countShort: t("gs.in.countShort"),
+  seconds: (n: number) => t("gs.in.seconds", { n }),
+  counting: (n: number) => t("gs.in.counting", { n }),
+  counted: (n: number, s: number) => t("gs.in.counted", { n, s }),
+  before: (n: number, s: number) => t("gs.in.before", { n, s }),
 };
 
 const near = (a: number, b: number, share: number) => Math.abs(a / b - 1) <= share;
@@ -115,7 +129,9 @@ export const GAS_SYRINGE: Simulation<GasState> = {
       unitName: t("gs.unit.mlName"),
       spec: VOLUME,
       get: (s) => s.volume,
-      set: (s, volume) => ({ ...s, volume: snap(volume, VOLUME) }),
+      note: (s) =>
+        s.law === "charles" ? t("gs.volume.slides", { kpa: kpa(s) }) : t("gs.volume.note"),
+      set: (s, volume) => moved(s, snap(volume, VOLUME)),
     },
     {
       kind: "number",
@@ -124,9 +140,17 @@ export const GAS_SYRINGE: Simulation<GasState> = {
       unit: t("gs.unit.c"),
       unitName: t("gs.unit.cName"),
       spec: CELSIUS,
-      note: (s) => t("gs.celsius.note", { k: kelvin(s.celsius).toFixed(0) }),
+      note: (s) => {
+        if (s.unsaid) return t("gs.celsius.unsaid");
+        const [low, high] = slideRange(s);
+        if (s.law === "charles" && s.celsius === high && high < CELSIUS.max)
+          return t("gs.celsius.out", { c: high });
+        if (s.law === "charles" && s.celsius === low && low > CELSIUS.min)
+          return t("gs.celsius.in", { c: low });
+        return t("gs.celsius.note", { k: kelvin(s.celsius).toFixed(0) });
+      },
       get: (s) => s.celsius,
-      set: (s, celsius) => ({ ...s, celsius: snap(celsius, CELSIUS) }),
+      set: (s, celsius) => heated(s, snap(celsius, CELSIUS)),
     },
     {
       kind: "number",
@@ -137,7 +161,7 @@ export const GAS_SYRINGE: Simulation<GasState> = {
       spec: AIR,
       note: () => t("gs.air.note"),
       get: (s) => s.air,
-      set: (s, air) => ({ ...s, air: snap(air, AIR) }),
+      set: (s, air) => filled(s, snap(air, AIR)),
     },
   ],
   actions: [{ id: "tap", label: t("gs.tap") }],
@@ -216,7 +240,25 @@ export const GAS_SYRINGE: Simulation<GasState> = {
       caption: () => t("gs.warm.caption"),
       label: (s) => t("gs.warm.label", { x: s.celsius, y: kpa(s) }),
     },
+    {
+      id: "spread",
+      name: t("gs.spread.name"),
+      title: t("gs.spread.title"),
+      xLabel: t("gs.warm.x"),
+      yLabel: t("gs.boyle.x"),
+      xMin: -300,
+      xMax: 100,
+      yMax: 80,
+      line: spreadCurve,
+      point: (s) => [s.celsius, s.volume],
+      curve: (s) => `${pressureOf(s).toFixed(1)} ${s.air}`,
+      caption: () => t("gs.spread.caption"),
+      label: (s) => t("gs.spread.label", { x: s.celsius, y: s.volume.toFixed(1) }),
+    },
   ],
+  cases: GAS_CASES,
+  happens: happensOf,
+  puzzles: GAS_PUZZLES,
   walk: GAS_WALK,
   prompts: [
     {
@@ -265,7 +307,14 @@ export const GAS_SYRINGE: Simulation<GasState> = {
   timeNote: t("gs.time.slowed"),
   hint: t("gs.figure.hint"),
   readout: (s) => t("gs.readout", { v: s.volume.toFixed(1), c: s.celsius, p: kpa(s) }),
-  encode: (s) => ({ v: s.volume.toFixed(1), c: String(s.celsius), air: String(s.air) }),
+  encode: (s) => ({
+    v: s.volume.toFixed(1),
+    c: String(s.celsius),
+    air: String(s.air),
+    law: s.law,
+    v0: s.from.volume.toFixed(1),
+    c0: String(s.from.celsius),
+  }),
   decode: (query, initial) => {
     const p = new URLSearchParams(query);
     const num = (key: string, spec: typeof VOLUME | typeof CELSIUS | typeof AIR, or: number) => {
@@ -273,13 +322,31 @@ export const GAS_SYRINGE: Simulation<GasState> = {
       const v = raw === null ? Number.NaN : Number(raw);
       return Number.isFinite(v) ? snap(v, spec) : or;
     };
-    return {
+    const now = {
       volume: num("v", VOLUME, initial.volume),
       celsius: num("c", CELSIUS, initial.celsius),
-      air: num("air", AIR, initial.air),
     };
+    const from = {
+      volume: num("v0", VOLUME, now.volume),
+      celsius: num("c0", CELSIUS, now.celsius),
+    };
+    const s: GasState = {
+      ...now,
+      air: num("air", AIR, initial.air),
+      law: LAWS.find((x) => x === p.get("law")) ?? "free",
+      from,
+    };
+    // With the pressure kept, where the plunger is follows from the temperature.
+    return s.law === "charles" ? heated({ ...s, ...from }, now.celsius) : s;
   },
-  same: (a, b) => a.volume === b.volume && a.celsius === b.celsius && a.air === b.air,
+  same: (a, b) =>
+    a.volume === b.volume &&
+    a.celsius === b.celsius &&
+    a.air === b.air &&
+    a.law === b.law &&
+    a.from.volume === b.from.volume &&
+    a.from.celsius === b.from.celsius &&
+    Boolean(a.unsaid) === Boolean(b.unsaid),
   figure: (ctx) => <Figure ctx={ctx} />,
   inside: (ctx) => (
     <SyringeInside

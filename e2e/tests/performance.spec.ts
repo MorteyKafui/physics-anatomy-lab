@@ -148,6 +148,8 @@ test.describe("the benchmark phone, emulated", () => {
   test("the app shell and the lab download within their JavaScript budgets", async ({
     browser,
   }, info) => {
+    // Twenty-two pages, about a second each: 23 to 30 s on the development PC, and more to come.
+    test.setTimeout(90_000);
     // Each page in a fresh browser, so nothing comes from the other's cache.
     const firstVisit = async (url: string) => {
       const context = await browser.newContext({ serviceWorkers: "block" });

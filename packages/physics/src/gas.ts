@@ -29,6 +29,11 @@ export const gasPressure = (moles: number, kelvin: number, volume: number) =>
   (positive(moles, "moles") * GAS_CONSTANT * positive(kelvin, "kelvin")) /
   positive(volume, "volume");
 
+/** V = n R T ⁄ p: how much room a gas takes at a pressure. */
+export const gasVolume = (moles: number, kelvin: number, pressure: number) =>
+  (positive(moles, "moles") * GAS_CONSTANT * positive(kelvin, "kelvin")) /
+  positive(pressure, "pressure");
+
 /** n = p V ⁄ (R T). */
 export const gasAmount = (pressure: number, volume: number, kelvin: number) =>
   (positive(pressure, "pressure") * positive(volume, "volume")) /

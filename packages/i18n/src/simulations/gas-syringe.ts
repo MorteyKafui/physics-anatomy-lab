@@ -7,10 +7,10 @@ export const words = {
     "Air is shut in a glass syringe. Drag the plunger, or use the arrow keys, and watch the gauge. Beside it is the inside of the syringe, with its molecules slowed down.",
   "sim.tour.gas-syringe.change.title": "Space, temperature and air",
   "sim.tour.gas-syringe.change.text":
-    "Change how much space the air has, how hot the water round it is, or how much air is shut in.",
+    "Choose what to keep the same, then change the space, the temperature or the amount of air. With the pressure kept, the plunger slides by itself. What happens works it all out with your numbers.",
   "sim.tour.gas-syringe.see.title": "See the blows",
   "sim.tour.gas-syringe.see.text":
-    "Under the stage, show each molecule's blow on the plunger. Here you can put a letter on each part.",
+    "Under the stage, show each molecule's blow on the plunger, and count them for a few seconds. Here you can put a letter on each part.",
   "sim.tour.gas-syringe.time.title": "Pause the molecules",
   "sim.tour.gas-syringe.time.text":
     "Molecules go far too fast to follow, so here they are always slowed. Pause to count them.",
@@ -29,6 +29,12 @@ export const words = {
   "gs.part.gauge": "Pressure gauge, from 0 to 400 kPa",
   "gs.part.heater": "Heater for the water",
   "gs.volume": "Space for the air, V",
+  "gs.volume.note": "Move the plunger, and wait for the air to settle",
+  "gs.volume.slides":
+    "The plunger slides by itself to keep {kpa} kPa. Move it, and it no longer does",
+  "gs.celsius.unsaid": "An ordinary thermometer: 0 is melting ice, 100 is boiling water",
+  "gs.celsius.out": "At {c} °C the plunger is as far out as it goes",
+  "gs.celsius.in": "At {c} °C the plunger is as far in as it goes",
   "gs.celsius": "Temperature of the water and the air",
   "gs.celsius.note": "{k} K, counted from absolute zero",
   "gs.air": "Air shut in",
@@ -47,6 +53,12 @@ export const words = {
   "gs.in.title": "Inside the syringe",
   "gs.in.dots": "Each dot stands for 10¹⁹ molecules",
   "gs.in.speeds": "How fast they go",
+  "gs.in.count": "Count the blows for",
+  "gs.in.countShort": "Count for",
+  "gs.in.seconds": "{n} s",
+  "gs.in.counting": "{n} so far",
+  "gs.in.counted": "{n} blows in {s} s",
+  "gs.in.before": "before: {n} in {s} s",
   "gs.in.average": "average {v} m/s",
   "gs.in.axis": "m/s",
   "gs.read.pressure": "Pressure, p = nRT/V",
@@ -75,6 +87,65 @@ export const words = {
   "gs.warm.x": "Temperature (°C)",
   "gs.warm.caption": "It points to no pressure at all at −273 °C: absolute zero",
   "gs.warm.label": "Pressure against temperature. At {x} degrees Celsius it is {y} kPa",
+  "gs.spread.name": "Expansion",
+  "gs.spread.title": "Volume against temperature",
+  "gs.spread.caption": "At one pressure it too points to −273 °C",
+  "gs.spread.label":
+    "Volume against temperature at one pressure. At {x} degrees Celsius it is {y} ml",
+  "gs.case": "What to keep the same",
+  "gs.case.boyle": "The temperature",
+  "gs.case.charles": "The pressure",
+  "gs.case.pressure": "The space",
+  "gs.case.free": "Nothing",
+  "gs.case.boyle.title": "Boyle's law: the temperature is kept",
+  "gs.case.charles.title": "Charles's law: the pressure is kept",
+  "gs.case.pressure.title": "The pressure law: the space is kept",
+  "gs.case.free.title": "The gas law, with everything free to change",
+  "gs.case.boyle.why":
+    "Push the plunger. The molecules go no faster, but in less space they reach it more often. Half the space means twice the blows, and twice the pressure.",
+  "gs.case.charles.why":
+    "Warm the water. The molecules hit harder, so they push the plunger back until they are spread out enough for the pressure to be what it was. The space grows in step with the kelvins.",
+  "gs.case.pressure.why":
+    "Warm the water with the plunger held. The molecules go faster, so they hit harder and more often. The pressure grows in step with the kelvins.",
+  "gs.case.free.why":
+    "All three laws are parts of one. The pressure goes up with more air and with more kelvins, and down with more space.",
+  "gs.formula.boyle":
+    "While the temperature is kept, pressure times volume stays the same. 1 is where you started, 2 is now.",
+  "gs.formula.charles":
+    "While the pressure is kept, volume divided by kelvins stays the same. 1 is where you started, 2 is now.",
+  "gs.formula.pressure":
+    "While the space is kept, pressure divided by kelvins stays the same. 1 is where you started, 2 is now.",
+  "gs.formula.ideal":
+    "All of it in one: the amount of gas (here in millimoles), times 8.314, times the kelvins, divided by the volume in millilitres",
+  "gs.row.volume": "Space, V",
+  "gs.row.kelvin": "Temperature, T",
+  "gs.row.pressure": "Pressure, p",
+  "gs.row.amount": "Amount of air, n",
+  "gs.row.same": "kept the same",
+  "gs.row.more": "more",
+  "gs.row.less": "less",
+
+  "gs.puzzle.zero": "Find the coldest anything can be",
+  "gs.puzzle.zero.ask":
+    "Cool a gas and its pressure falls. Work out the temperature at which it would have none at all. The heater cannot go there, but two readings can point to it.",
+  "gs.puzzle.zero.label": "Temperature of no pressure",
+  "gs.puzzle.zero.hint.read":
+    "Leave the plunger alone. Read the pressure at 0 °C and again at 90 °C: far apart is best.",
+  "gs.puzzle.zero.hint.slope":
+    "The pressure rises by the same amount for each degree. Take one pressure from the other and divide by 90 to find how much.",
+  "gs.puzzle.zero.hint.all":
+    "Divide the pressure at 0 °C by its rise for each degree. That is how many degrees below 0 °C it runs out. Put a minus sign in front.",
+  "gs.puzzle.zero.why":
+    "Its exact value is −273.15 °C. Every gas points to the same place, however much there is of it. The Kelvin scale starts there: 0 K is absolute zero.",
+  "gs.puzzle.twice": "Twice the degrees",
+  "gs.puzzle.twice.ask":
+    "The air is at 20 °C, and the plunger is held where it is. The water will be warmed to 40 °C, which is twice the number. What will the pressure do?",
+  "gs.puzzle.twice.same": "Stay the same",
+  "gs.puzzle.twice.little": "Rise a little",
+  "gs.puzzle.twice.double": "Double",
+  "gs.puzzle.twice.why":
+    "It rises by only 7%. 0 °C is just where ice melts, so 40 °C is not twice as hot as 20 °C. Counted from absolute zero, it went from 293 K to 313 K. To double, it would have to reach 313 °C.",
+
   "gs.try.double": "Push the plunger until the pressure is twice what it is now.",
   "gs.try.double.why":
     "From {from} ml to {to} ml: half the space. The same molecules hit the plunger twice as often. This is Boyle's law: pV stays the same.",
