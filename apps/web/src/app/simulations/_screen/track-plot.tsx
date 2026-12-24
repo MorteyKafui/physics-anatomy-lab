@@ -122,6 +122,8 @@ function Plot<S>({
   );
 
   const xs = niceTicks((page + 1) * span, w < 500 ? 5 : 10, page * span);
+  // Between the names of the lines: closer on a narrow phone, so they keep clear of the axis's own.
+  const apart = w >= 500 ? 104 : w >= 380 ? 72 : track.lines.length > 3 ? 50 : 58;
   return (
     <>
       <svg
@@ -186,7 +188,9 @@ function Plot<S>({
               key={i}
               className="key"
               data-line={i}
-              x={frame.right - 6 - (track.lines.length - 1 - i) * (w < 500 ? 72 : 104)}
+              x={
+                frame.right - 6 - (track.lines.length - 1 - i) * apart
+              }
               y={frame.top + 10}
               textAnchor="end"
             >

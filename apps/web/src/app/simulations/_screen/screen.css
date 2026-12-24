@@ -940,6 +940,16 @@
   min-height: 28px;
   font-size: 13px;
 }
+/* Many graphs on a phone: each name as wide as it needs, so that all of them fit the narrowest one. */
+@container (max-width: 500px) {
+  .sim-graph-head .sim-seg:has(> :nth-child(5)) {
+    grid-auto-columns: auto;
+    & button {
+      padding: 0 4px;
+      font-size: 12px;
+    }
+  }
+}
 :is(.sim-seg, .sim-chips) button:hover {
   background: var(--pa-ink-800);
 }
