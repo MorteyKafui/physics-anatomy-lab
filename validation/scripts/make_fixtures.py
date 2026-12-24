@@ -1318,10 +1318,31 @@ def build_orbit() -> dict[str, object]:
                     "points": orbit.path(star, planet, distance, speed, times),
                 }
             )
+    satellites = [
+        {
+            "distance": distance,
+            "speed": speed,
+            "off": off,
+            **orbit.satellite(distance, speed, [0.2, 0.7, 1.5, 4.0, 11.0], off),
+        }
+        for distance, speed, off in (
+            (6800.0, 7.66, None),  # the Space Station
+            (26600.0, 3.87, None),  # a GPS satellite
+            (42200.0, 3.07, None),  # over one place
+            (20000.0, 4.0, None),
+            (6800.0, 7.0, None),  # these three meet the ground
+            (42200.0, 0.5, None),
+            (20000.0, 2.0, None),
+            (20000.0, 4.0, 0.5),  # gravity stops
+            (6800.0, 7.66, 0.3),
+            (42200.0, 0.1, 3.0),  # it stops on the way down: straight into the ground
+        )
+    ]
     return {
         "model": "Both bodies free, each pulling the other (SciPy DOP853)",
-        "units": "suns, AU, years, km/s",
+        "units": "suns, AU, years, km/s; the satellites in km, hours, km/s",
         "cases": cases,
+        "satellites": satellites,
     }
 
 

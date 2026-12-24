@@ -10,6 +10,9 @@
  * nearest or furthest point of its path. Where it is later comes from the universal form of Kepler's
  * equation (Stumpff's functions), one formula for every kind of path.
  *
+ * The same holds for a satellite round the Earth. Both end where the body in the middle has its
+ * surface; air is left out, so a satellite that comes low is not slowed by it.
+ *
  * Cross-checked against validation/pa_validation/orbit.py, which moves both bodies step by step.
  * SI units; x from the star towards where the planet starts, y the way it starts moving.
  */
@@ -23,6 +26,17 @@ export const YEAR = 365.25 * 86400;
 /** Masses in Suns, from the IAU 2015 nominal values of G M. */
 export const EARTH_IN_SUNS = 3.986004e14 / SUN_GM;
 export const JUPITER_IN_SUNS = 1.2668653e17 / SUN_GM;
+/**
+ * The Earth's mass times G, m³/s², its radius at the equator, m (IAU 2015 nominal), and how long it
+ * takes to turn once against the stars, s (IERS: 23 h 56 min 4.1 s).
+ */
+export const EARTH_GM = 3.986004e14;
+export const EARTH_RADIUS = 6.3781e6;
+export const EARTH_TURN = 86164.1;
+/** The Moon's mass in Earths, from G M = 4.9028 × 10¹² m³/s² (NASA Moon Fact Sheet). */
+export const MOON_IN_EARTHS = 4.9028e12 / EARTH_GM;
+/** The Sun's radius, m (IAU 2015 nominal). */
+export const SUN_RADIUS = 6.957e8;
 const LIGHT = 299792458;
 
 export interface OrbitStart {
@@ -130,3 +144,56 @@ export const keplerPeriod = (gm: number, halfWidth: number) =>
  */
 export const orbitAdvance = (gm: number, halfWidth: number, eccentricity: number) =>
   (6 * Math.PI * gm) / (LIGHT * LIGHT * halfWidth * (1 - eccentricity * eccentricity));
+
+/**
+ * A star's radius, m, from its mass in Suns: as M^0.8, the usual rough rule for stars near the Sun's
+ * mass. It only decides where something falling in stops.
+ */
+export const starRadius = (suns: number) => SUN_RADIUS * suns ** 0.8;
+
+/** The pull between two masses a distance apart, N. */
+export const gravityPull = (big: number, small: number, distance: number) =>
+  (GRAVITATION * big * small) / distance ** 2;
+
+/** Half the shortest way across a closed path, m, and how far its foci are apart. */
+export const halfHeightOf = (halfWidth: number, eccentricity: number) =>
+  halfWidth * Math.sqrt(1 - eccentricity ** 2);
+export const fociApart = (halfWidth: number, eccentricity: number) => 2 * halfWidth * eccentricity;
+
+/**
+ * When it first meets the surface of the body in the middle, s after the start, or undefined where it
+ * always misses. It starts outside, so it falls only from the furthest point of its path.
+ */
+export function meetsSurface(orbit: Orbit, radius: number): number | undefined {
+  if (orbit.nearest > radius || orbit.period === undefined) return undefined;
+  // From the furthest point to the nearest the distance only shrinks.
+  let [lo, hi] = [0, orbit.period / 2];
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2;
+    const m = orbit.at(mid);
+    if (Math.hypot(m.x, m.y) > radius) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/** With no pull at all it goes straight on at the speed it has: where it is t seconds later. */
+export const straightOn = (from: OrbitMoment, t: number): OrbitMoment => ({
+  ...from,
+  x: from.x + from.vx * t,
+  y: from.y + from.vy * t,
+});
+
+/** Seconds of going straight on until it is `distance` from the middle, on its way in or out. */
+export function straightTo(
+  from: OrbitMoment,
+  distance: number,
+  way: "in" | "out",
+): number | undefined {
+  const speed = from.vx ** 2 + from.vy ** 2;
+  const along = from.x * from.vx + from.y * from.vy;
+  const inside = along ** 2 - speed * (from.x ** 2 + from.y ** 2 - distance ** 2);
+  if (inside < 0) return undefined;
+  const t = (-along + (way === "out" ? 1 : -1) * Math.sqrt(inside)) / speed;
+  return t >= 0 ? t : undefined;
+}

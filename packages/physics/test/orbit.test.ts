@@ -5,14 +5,26 @@ import fixture from "../../../validation/fixtures/orbit.json";
 import {
   ASTRONOMICAL_UNIT as AU,
   circularSpeed,
+  EARTH_GM,
   EARTH_IN_SUNS,
+  EARTH_RADIUS,
+  EARTH_TURN,
   escapeSpeed,
+  fociApart,
   GRAVITATION,
+  gravityPull,
+  halfHeightOf,
   JUPITER_IN_SUNS,
   keplerPeriod,
+  meetsSurface,
+  MOON_IN_EARTHS,
   orbitAdvance,
   orbitFrom,
+  starRadius,
+  straightOn,
+  straightTo,
   SUN_GM,
+  SUN_RADIUS,
   YEAR,
 } from "../src";
 
@@ -90,6 +102,64 @@ describe("a planet and its star", () => {
     const turns = (100 * YEAR) / keplerPeriod(SUN_GM, a);
     const seconds = (orbitAdvance(SUN_GM, a, 0.20563) * turns * 180 * 3600) / Math.PI;
     expect(seconds).toBeCloseTo(42.98, 1);
+  });
+
+  test("a satellite is where the independent model puts it, until it lands or gravity stops", () => {
+    expect(fixture.satellites.length).toBe(10);
+    let landed = 0;
+    for (const c of fixture.satellites) {
+      const orbit = orbitFrom({
+        gm: EARTH_GM,
+        distance: c.distance * 1000,
+        speed: c.speed * 1000,
+      });
+      const name = JSON.stringify([c.distance, c.speed, c.off]);
+      const off = c.off === null ? Infinity : c.off * 3600;
+      const cut = c.off === null ? undefined : orbit.at(off);
+      for (const p of c.points) {
+        const t = p.t * 3600;
+        const now = cut && t > off ? straightOn(cut, t - off) : orbit.at(t);
+        expect(Math.hypot(now.x / 1000 - p.x, now.y / 1000 - p.y), name).toBeLessThan(0.01);
+        expect(Math.hypot(now.vx / 1000 - p.vx, now.vy / 1000 - p.vy), name).toBeLessThan(1e-5);
+      }
+      const ground = cut ? straightTo(cut, EARTH_RADIUS, "in") : meetsSurface(orbit, EARTH_RADIUS);
+      const lands = ground === undefined ? undefined : (ground + (cut ? off : 0)) / 3600;
+      if (c.lands === null) expect(lands, name).toBeUndefined();
+      else {
+        landed++;
+        expect(lands!, name).toBeCloseTo(c.lands, 7);
+      }
+    }
+    expect(landed).toBe(4);
+  });
+
+  test("a day out, a satellite keeps over one place: 42 164 km from the middle", () => {
+    const r = Math.cbrt(EARTH_GM * (EARTH_TURN / 2 / Math.PI) ** 2);
+    expect(r / 1000).toBeCloseTo(42164, 0);
+    expect(circularSpeed(EARTH_GM, r) / 1000).toBeCloseTo(3.075, 3);
+    expect(1 / MOON_IN_EARTHS).toBeCloseTo(81.3, 1);
+  });
+
+  test("the pull, the ellipse's axes and its foci", () => {
+    // At the ground it is the weight: 9.8 N for each kilogram.
+    expect(gravityPull(EARTH_GM / GRAVITATION, 1, EARTH_RADIUS)).toBeCloseTo(9.798, 3);
+    // 5, 4, 3: half the length, half the height, and from the middle to a focus.
+    expect(halfHeightOf(5, 0.6)).toBeCloseTo(4, 12);
+    expect(fociApart(5, 0.6)).toBeCloseTo(6, 12);
+    // The two distances from the foci always add up to the whole length.
+    const orbit = orbitFrom({ gm: SUN_GM, distance: AU, speed: 25000 });
+    const apart = fociApart(orbit.halfWidth!, orbit.eccentricity);
+    for (const share of [0, 0.1, 0.37, 0.5, 0.8]) {
+      const { x, y } = orbit.at(share * orbit.period!);
+      // It starts at the furthest point, so the empty focus is on that side.
+      const sum = Math.hypot(x, y) + Math.hypot(x - apart, y);
+      expect(sum / (2 * orbit.halfWidth!)).toBeCloseTo(1, 9);
+    }
+  });
+
+  test("a heavier star is bigger, and the Sun is its own size", () => {
+    expect(starRadius(1)).toBe(SUN_RADIUS);
+    expect(starRadius(2) / SUN_RADIUS).toBeCloseTo(1.741, 3);
   });
 
   test("what cannot be is refused", () => {
