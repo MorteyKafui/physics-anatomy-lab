@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from pa_validation.slits_bench import bright_fringe, brightness, path_difference
+from pa_validation.slits_bench import bright_fringe, brightness, grating_brightness, path_difference
 
 NM, MM = 1e-9, 1e-3
 
@@ -34,3 +34,14 @@ def test_bright_where_the_paths_differ_by_whole_waves_and_dark_between() -> None
     assert brightness(2, a, d, lam, bright, dist) == pytest.approx(
         brightness(1, a, d, lam, bright, dist), rel=1e-5
     )
+
+
+def test_a_grating_throws_spots_where_neighbours_are_whole_waves_apart() -> None:
+    lam, dist, d = 650 * NM, 0.6, MM / 300
+    y = bright_fringe(1, lam, dist, d)
+    assert y is not None
+    at, half_way, side = grating_brightness(d, d / 3, lam, dist, 1.5 * MM, [y, y / 2, y + 4 * MM])
+    # One gap, a third of the spacing wide, sends (sin(pi/3) / (pi/3))**2 of its light there.
+    assert at == pytest.approx((math.sin(math.pi / 3) / (math.pi / 3)) ** 2, abs=0.01)
+    assert half_way < 1e-3
+    assert side < 1e-3

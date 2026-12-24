@@ -12,6 +12,8 @@
  * So the m-th bright fringe is at y = D tan θ with sin θ = mλ/d, exactly. For small angles tan θ and
  * sin θ are the same and the fringes are evenly spaced, λD/d apart: the school formula.
  *
+ * A grating is the same thing with hundreds of lines in the beam; see `gratingBrightness`.
+ *
  * A laser's wavelength is quoted in a vacuum; in air of index n it is λ/n.
  *
  * Cross-checked against validation/pa_validation/slits_bench.py, which finds the bright fringes as
@@ -70,4 +72,49 @@ export const brightnessAt = (slits: Slits, y: number, distance: number) =>
 export function lightFrequency(wavelength: number) {
   if (!positive(wavelength)) throw new RangeError("wavelength must be positive");
   return SPEED_OF_LIGHT / wavelength;
+}
+
+/** A grating in a laser's beam, and the flat screen past it. Lengths in metres. */
+export interface GratingBench {
+  /** From one line to the next: one millimetre shared among its lines. */
+  readonly spacing: number;
+  /** How much of each spacing lets light through, m. */
+  readonly gap: number;
+  readonly wavelength: number;
+  readonly distance: number;
+  /** The beam's radius, where it is down to 1/e² (14%) of its middle's brightness. */
+  readonly beam: number;
+}
+
+/** The highest order there is on each side: past it the light would leave at over a right angle. */
+export const highestOrder = (wavelength: number, spacing: number) =>
+  Math.ceil(spacing / wavelength) - 1;
+
+/**
+ * Brightness at y on the screen, as a share of the middle spot's. So many lines are lit that each
+ * order is a thin beam of its own, as wide as the laser's: over a metre it hardly spreads, and a flat
+ * screen cuts it to the same width at any angle. What limits a spot is the beam, not the grating.
+ * Each order's share is what one gap sends that way, as for the slits.
+ */
+export function gratingBrightness(g: GratingBench, y: number, spots = gratingSpots(g)): number {
+  let sum = 0;
+  for (const spot of spots) {
+    const off = (y - spot.place) / g.beam;
+    if (Math.abs(off) < 5) sum += spot.share * Math.exp(-2 * off * off);
+  }
+  return sum;
+}
+
+/** Every spot of a grating: how far from the middle, m, and how bright beside the middle one. */
+export function gratingSpots(g: GratingBench): { place: number; share: number }[] {
+  if (!positive(g.spacing, g.gap, g.wavelength, g.distance, g.beam) || g.gap >= g.spacing)
+    throw new RangeError(
+      "a grating's sizes must be positive, and its gaps narrower than its lines",
+    );
+  const slit = { count: 1, width: g.gap, spacing: g.spacing, wavelength: g.wavelength };
+  const most = highestOrder(g.wavelength, g.spacing);
+  return Array.from({ length: 2 * most + 1 }, (_, i) => {
+    const place = brightFringe(i - most, g.wavelength, g.distance, g.spacing)!;
+    return { place, share: slitsIntensity(slit, sineAt(place, g.distance)) };
+  });
 }

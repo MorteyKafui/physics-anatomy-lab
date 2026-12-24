@@ -47,6 +47,14 @@
   fill: var(--ls-light);
   opacity: 0.13;
 }
+.ls-ray {
+  fill: var(--ls-light);
+}
+.ls-way {
+  fill: none;
+  stroke: var(--anatomy-hi);
+  stroke-width: 0.9;
+}
 .ls-lead,
 .ls-lead-shine {
   fill: none;
@@ -130,6 +138,38 @@
 }
 .ls-in-wave[data-sum] {
   stroke-width: 3.5;
+}
+.ls-in-crests {
+  fill: var(--pa-text);
+}
+/* The two paths, from two slits: rays, their crests, and the piece one has over the other. */
+.ls-in-slide {
+  fill: none;
+  stroke: var(--pa-text-muted);
+  stroke-width: 5;
+}
+.ls-in-ray,
+.ls-in-front {
+  fill: none;
+  stroke: var(--ls-light);
+  stroke-width: 1.8;
+}
+.ls-in-front {
+  stroke-width: 2.4;
+}
+.ls-in-square {
+  fill: none;
+  stroke: var(--pa-text-soft);
+  stroke-dasharray: 3 3;
+}
+.ls-in-extra {
+  fill: none;
+  stroke: #ffd36b;
+  stroke-width: 4.5;
+}
+.ls-in .ls-in-extra-name {
+  fill: #ffd36b;
+  font-size: 14px;
 }
 .ls-in .ls-in-path {
   fill: var(--pa-text);

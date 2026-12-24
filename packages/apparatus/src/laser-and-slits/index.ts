@@ -4,5 +4,5 @@ export { LASER_SETUP, LaserFigure, SLOWED } from "./live";
 export type { LaserFigureProps } from "./live";
 export { ScreenInside } from "./inside";
 export type { ScreenInsideProps, ScreenInsideWords } from "./inside";
-export { brightness, colourOf, SLIT_WIDTH, slitsOf } from "./light";
+export { BEAM, brightness, colourOf, GAP_SHARE, slitsOf } from "./light";
 export type { Light } from "./light";

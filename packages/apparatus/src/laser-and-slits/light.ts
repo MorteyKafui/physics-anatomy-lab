@@ -2,10 +2,12 @@
  * How the light looks: a wavelength's colour, and a strip of the screen as a picture. The brightness
  * is @pa/physics's; only its colour on a computer's screen is worked out here.
  */
-import { brightnessAt, type Slits } from "@pa/physics";
+import { brightnessAt, gratingBrightness, gratingSpots, type Slits } from "@pa/physics";
 
-/** The slits on the bench: every slide's are 0.04 mm wide. */
-export const SLIT_WIDTH = 0.04e-3;
+/** The laser's beam, m from its middle to where it is down to 1/e²: 3 mm across. */
+export const BEAM = 1.5e-3;
+/** How much of a grating's spacing lets light through: a third. */
+export const GAP_SHARE = 1 / 3;
 
 export interface Light {
   /** m, in a vacuum, as the laser's label gives it. */
@@ -13,6 +15,12 @@ export interface Light {
   /** How many slits, and how far apart their middles are, m. */
   readonly count: number;
   readonly spacing: number;
+  /** How wide each is, m. */
+  readonly width: number;
+  /** A grating in place of the slits, its lines `spacing` apart, with its wide screen. */
+  readonly grating?: boolean;
+  /** Its colour is not told, because it is being worked out: it is drawn grey. */
+  readonly veiled?: boolean;
   /** Slits to screen, m. */
   readonly distance: number;
   readonly on: boolean;
@@ -20,14 +28,27 @@ export interface Light {
 
 export const slitsOf = (l: Light): Slits => ({
   count: l.count,
-  width: SLIT_WIDTH,
+  width: l.width,
   spacing: l.spacing,
   wavelength: l.wavelength,
 });
 
+/** A grating's spots, kept until its set-up changes: a picture asks for them at every point. */
+let spots: { readonly key: string; readonly list: ReturnType<typeof gratingSpots> } | undefined;
+function spotted(l: Light) {
+  const bench = { ...l, gap: l.width, beam: BEAM };
+  const key = `${l.wavelength} ${l.spacing} ${l.width} ${l.distance}`;
+  if (spots?.key !== key) spots = { key, list: gratingSpots(bench) };
+  return { bench, list: spots.list };
+}
+function inSpots(l: Light, y: number) {
+  const { bench, list } = spotted(l);
+  return gratingBrightness(bench, y, list);
+}
+
 /** Brightness at y (m) from the middle, 0 to 1; nothing with the laser off. */
 export const brightness = (l: Light, y: number) =>
-  l.on ? brightnessAt(slitsOf(l), y, l.distance) : 0;
+  !l.on ? 0 : l.grating ? inSpots(l, y) : brightnessAt(slitsOf(l), y, l.distance);
 
 /** A lobe with its own width on each side of its peak. */
 const lobe = (x: number, peak: number, below: number, above: number) =>
@@ -65,23 +86,39 @@ export function inkOf(wavelength: number, level = 1) {
   return `rgb(${r} ${g} ${b})`;
 }
 
+const GREY = [0.62, 0.62, 0.62] as const;
+const coloursOf = (l: Light) =>
+  (l.veiled ? GREY : colourOf(l.wavelength)).map((v) => Math.round(255 * encode(v)));
+
+/** This light's colour, for CSS. */
+export const lightInk = (l: Light) => `rgb(${coloursOf(l).join(" ")})`;
+
+const pictures = new Map<string, string>();
+
 /**
  * The screen from −half to +half (m) as a picture one pixel high, `pixels` wide: the light alone,
  * see-through where it is dark, so it can lie on a white card or a black one.
  */
 export function strip(l: Light, half: number, pixels: number): string {
   if (!l.on) return "";
+  const key = JSON.stringify([l, half, pixels]);
+  const kept = pictures.get(key);
+  if (kept !== undefined) return kept;
   const canvas = document.createElement("canvas");
   canvas.width = pixels;
   canvas.height = 1;
   const c = canvas.getContext("2d");
   if (!c) return "";
   const image = c.createImageData(pixels, 1);
-  const [r, g, b] = colourOf(l.wavelength).map((v) => Math.round(255 * encode(v)));
+  const [r, g, b] = coloursOf(l);
   for (let i = 0; i < pixels; i++) {
     const y = ((i + 0.5) / pixels - 0.5) * 2 * half;
     image.data.set([r!, g!, b!, Math.round(255 * encode(brightness(l, y)))], i * 4);
   }
   c.putImageData(image, 0, 0);
-  return canvas.toDataURL("image/png");
+  const picture = canvas.toDataURL("image/png");
+  // The bench's and the magnified one, of this set-up and the one before: moving the meter paints none.
+  if (pictures.size >= 4) pictures.delete(pictures.keys().next().value!);
+  pictures.set(key, picture);
+  return picture;
 }

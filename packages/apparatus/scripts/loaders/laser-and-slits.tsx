@@ -5,6 +5,7 @@ const light = (wavelength: number) => ({
   wavelength,
   count: 2,
   spacing: 0.1e-3,
+  width: 0.04e-3,
   distance: 0.4,
   on: true,
 });
