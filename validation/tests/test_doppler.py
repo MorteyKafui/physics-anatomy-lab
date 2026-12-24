@@ -1,6 +1,6 @@
 import numpy as np
 
-from pa_validation.doppler import run
+from pa_validation.doppler import boom, run
 
 BESIDE = {"start": -80.0, "along": 0.0, "sound": 343.0}
 
@@ -29,3 +29,12 @@ def test_the_drop_is_slower_from_further_off() -> None:
     near = run(pitch=700, speed=30, aside=2, seconds=2.5, **BESIDE)
     far = run(pitch=700, speed=30, aside=50, seconds=2.5, **BESIDE)
     assert near["heard"] > far["heard"] > 700
+
+
+def test_the_first_sound_from_a_siren_faster_than_sound_comes_on_the_mach_cone() -> None:
+    now = boom(pitch=600, speed=686.4, start=-80, aside=20, sound=343.2, later=20)
+    # At twice the speed of sound the cone's half-angle is 30 degrees, whose cotangent is root 3.
+    assert abs(now["past"] - 20 * 3**0.5) < 1e-2
+    # Long after, f c / (v + c), and f c / (v - c) backwards.
+    assert abs(now["after"] - 200) < 0.1
+    assert abs(now["before"] + 600) < 0.1

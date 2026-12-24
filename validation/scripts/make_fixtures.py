@@ -392,10 +392,32 @@ def build_doppler() -> dict[str, object]:
                 "walks": walks,
             }
             cases.append({**case, **doppler.run(**case)})
+    places = {"time": 6, "past": 4, "from": 2, "after": 3, "before": 3}
+    booms = [
+        {
+            "pitch": 700,
+            "speed": speed,
+            "start": -80.0,
+            "aside": aside,
+            "sound": 343.2,
+            "later": later,
+        }
+        for speed in (400, 480, 700)
+        for aside in (5, 10, 45)
+        for later in (0.01, 0.1)
+    ]
     return {
         "model": "crests sent one by one and timed as they arrive",
         "units": {"distance": "m", "time": "s", "pitch": "Hz"},
         "cases": cases,
+        # Rounded to what a search on a grid can tell, so that it is the same on every computer.
+        "booms": [
+            {
+                **case,
+                **{key: round(v, places[key]) for key, v in doppler.boom(**case).items()},
+            }
+            for case in booms
+        ],
     }
 
 

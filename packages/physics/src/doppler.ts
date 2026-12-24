@@ -86,3 +86,71 @@ export function crestsApart(pitch: number, v: number, c: number): number {
   slower(v, c);
   return (c - v) / pitch;
 }
+
+/**
+ * A siren faster than sound, going past a listener who stands still. It outruns its own waves, so they
+ * pile up on a cone behind it, whose half-angle is asin(c/v): in one second the waves spread c while
+ * the siren goes v. Until the cone reaches the listener there is nothing to hear. It arrives when the
+ * siren is already D √((v/c)² − 1) past, and every wave on it arrives at once: the boom. The equation
+ * for what is heard, above, now has two answers, so after the boom two sounds arrive together: what
+ * was sent since the cone's own sound left, and what was sent before it, last first, so backwards.
+ */
+const faster = (v: number, c: number) => {
+  if (!(c > 0)) throw new RangeError(`the speed of sound must be positive, got ${c}`);
+  if (!(v > c)) throw new RangeError(`a siren at ${v} m/s is not faster than sound`);
+};
+
+/** Between the cone's edge and the siren's way, radians. */
+export function coneAngle(v: number, c: number): number {
+  faster(v, c);
+  return Math.asin(c / v);
+}
+
+export interface Boom {
+  /** When the cone reaches the listener, s, and how far past the siren is by then, m. */
+  readonly time: number;
+  readonly past: number;
+  /** How long the boom's own sound was on its way, s, and where the siren was as it left, m. */
+  readonly ago: number;
+  readonly from: number;
+}
+export function boomAt(siren: Siren, listener: Listener, c: number): Boom {
+  const { speed: v, start } = siren;
+  faster(v, c);
+  const steep = Math.sqrt((v / c) ** 2 - 1);
+  const past = listener.aside * steep;
+  const from = listener.along - listener.aside / steep;
+  const time = (listener.along + past - start) / v;
+  return { time, past, from, ago: (listener.along + past - from) / v };
+}
+
+/**
+ * What reaches the listener t seconds in from a siren faster than sound: nothing before the boom, and
+ * then two sounds, the one sent later first. The other is heard backwards.
+ */
+export function heardBehindCone(
+  siren: Siren,
+  listener: Listener,
+  c: number,
+  t: number,
+): readonly [Heard, Heard] | null {
+  const { speed: v, pitch, start } = siren;
+  faster(v, c);
+  const past = start + v * t - listener.along;
+  const under = (c * past) ** 2 - (v * v - c * c) * listener.aside ** 2;
+  if (past <= 0 || under < 0) return null;
+  const sent = (sign: 1 | -1): Heard => {
+    const ago = (past * v + sign * Math.sqrt(under)) / (v * v - c * c);
+    const from = start + v * (t - ago);
+    const distance = c * ago;
+    const cos = (listener.along - from) / distance;
+    return { pitch: (pitch * c) / Math.abs(c - v * cos), ago, distance, from };
+  };
+  return [sent(-1), sent(1)];
+}
+
+/** The two pitches once it is far away, Hz: sent since it passed, and backwards. */
+export function pitchesLeftBehind(pitch: number, v: number, c: number): readonly [number, number] {
+  faster(v, c);
+  return [(pitch * c) / (v + c), (pitch * c) / (v - c)];
+}

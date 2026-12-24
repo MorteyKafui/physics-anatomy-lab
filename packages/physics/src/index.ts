@@ -125,5 +125,15 @@ export {
 export type { AirTrack, GliderRun, Pair, Push } from "./collision";
 export { centreOfGravity, momentOf, restingTilt, rodSpin, swing } from "./balance";
 export type { Hung, Stand, Tilt } from "./balance";
-export { crestsApart, dopplerPitch, heardAt, pitchAhead, pitchAheadIfSlow } from "./doppler";
-export type { Heard, Listener, Siren } from "./doppler";
+export {
+  boomAt,
+  coneAngle,
+  crestsApart,
+  dopplerPitch,
+  heardAt,
+  heardBehindCone,
+  pitchAhead,
+  pitchAheadIfSlow,
+  pitchesLeftBehind,
+} from "./doppler";
+export type { Boom, Heard, Listener, Siren } from "./doppler";
