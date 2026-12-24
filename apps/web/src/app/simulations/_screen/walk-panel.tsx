@@ -148,7 +148,8 @@ function Panel<S>({
           <dd data-gap="">
             {signed(now.gap, gap.decimals)} {gap.unit}
             <small>
-              {t("sim.walk.gapNote", {
+              {/* A formula that says nought leaves nothing to take a percentage of. */}
+              {t(Number(now.formula.toFixed(9)) === 0 ? "sim.walk.gapOfNone" : "sim.walk.gapNote", {
                 percent: now.percent.toFixed(2),
                 n: now.steps.toFixed(1),
                 steps: walk.stepsName,

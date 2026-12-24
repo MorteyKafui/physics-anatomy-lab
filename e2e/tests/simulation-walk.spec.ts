@@ -105,6 +105,15 @@ const SIMS = [
     key: "Breaks past",
   },
   {
+    id: "collisions",
+    slider: /How far the track is out of level/,
+    start: "holds",
+    to: "5",
+    then: "breaks",
+    fresh: "The track slopes",
+    key: "Breaks past",
+  },
+  {
     id: "planets-and-orbits",
     slider: /How heavy the planet is/,
     start: "holds",

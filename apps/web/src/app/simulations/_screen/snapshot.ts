@@ -15,7 +15,7 @@ function figureStyles(): string {
     }
     for (const rule of Array.from(rules)) {
       const text = rule.cssText;
-      if (/\.(iso|sn-|rt-|hz-|ls-|ms-|pl-|or-|le-|lp-|gs-|gp-|tr-|pa-figure)/.test(text))
+      if (/\.(iso|sn-|rt-|hz-|ls-|ms-|pl-|or-|le-|lp-|gs-|gp-|tr-|co-|pa-figure)/.test(text))
         out.push(text);
     }
   }

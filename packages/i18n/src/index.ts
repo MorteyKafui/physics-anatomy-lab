@@ -52,6 +52,7 @@ type SimulationWords =
   | typeof import("./simulations/mass-on-a-spring").words
   | typeof import("./simulations/projectile-launcher").words
   | typeof import("./simulations/trolley-on-a-ramp").words
+  | typeof import("./simulations/collisions").words
   | typeof import("./simulations/planets-and-orbits").words;
 /** Every key of a union of word lists. */
 type KeysOf<T> = T extends unknown ? keyof T : never;

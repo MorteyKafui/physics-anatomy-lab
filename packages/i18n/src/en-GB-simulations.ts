@@ -98,6 +98,7 @@ export const enGBSimulations = {
   "sim.walk.more": "Larger by {step} {unit}",
   "sim.walk.gap": "The gap between them",
   "sim.walk.gapNote": "{percent}% · {n} {steps}",
+  "sim.walk.gapOfNone": "{n} {steps}",
   "sim.walk.holds": "Holds",
   "sim.walk.holdsAll": "Holds all the way, with this set-up",
   "sim.walk.breaksAll": "Breaks all the way, with this set-up",

@@ -56,6 +56,13 @@ export const cards = {
   "page.card.trolley-on-a-ramp.figure":
     "The Anatomy figure of a trolley on a ramp: a long aluminium ramp held up by a clamp on a stand, a blue trolley with four wheels part of the way down it, a motion sensor at the top and a row of dots where the trolley has been",
 
+  "page.card.collisions.text":
+    "Send two gliders at each other, to bounce or to stick, and see what they swap and what they lose.",
+  "page.card.collisions.find":
+    "momentum conservation kinetic energy elastic inelastic impulse Newton third law bounce collision air track glider",
+  "page.card.collisions.figure":
+    "The Anatomy figure of collisions on an air track: a long aluminium track with rows of small holes, a blower at its left end, and an orange glider and a blue glider astride it, each with brass on top and marks below where it has been",
+
   "page.card.planets-and-orbits.text":
     "Set a planet moving and see if it circles its star, swings out and back, or leaves for good.",
   "page.card.planets-and-orbits.find":
