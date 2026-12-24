@@ -62,6 +62,8 @@ export interface OrbitFigureProps {
   readonly words: {
     readonly unit: string;
     readonly scale: string;
+    /** A distance in full, where a number and the unit would not say it. */
+    readonly far?: (v: number) => string;
     readonly nearest?: string;
     readonly furthest?: string;
     readonly focus?: string;
@@ -112,7 +114,7 @@ function marksOf(p: OrbitFigureProps, at: (x: number, y: number) => Flat): strin
   const { orbit, metres, words } = p;
   const start = orbit.at(0).x / metres;
   const [near, far] = [orbit.nearest / metres, orbit.furthest / metres];
-  const said = (v: number) => `${v < 10 ? v.toFixed(2) : v.toFixed(1)} ${words.unit}`;
+  const said = words.far ?? ((v: number) => `${v.toFixed(2)} ${words.unit}`);
   // It starts at one end of its longest axis, which is the x axis.
   const [right, left] = Math.abs(start - near) <= Math.abs(start - far) ? [near, far] : [far, near];
   const tick = ([x, y]: Flat) => `M${f1(x)} ${f1(y - 7)}v14`;
@@ -127,15 +129,18 @@ function marksOf(p: OrbitFigureProps, at: (x: number, y: number) => Flat): strin
   const middle = (right - left) / 2;
   const [a, e] = [(near + far) / 2, orbit.eccentricity];
   const b = a * Math.sqrt(1 - e * e);
+  // The letter a goes on the half without the empty focus's name, clear of the body in the middle.
+  const long = middle > 0 ? l : r;
+  const along = e > 0.25 && e < 0.7 ? 0.88 : 0.5;
   const [c, top, foot, empty] = [at(middle, 0), at(middle, b), at(middle, -b), at(2 * middle, 0)];
   return (
     `<path class="or-axis" d="M${f1(l[0])} ${f1(l[1])}L${f1(r[0])} ${f1(r[1])}M${f1(top[0])} ${f1(top[1])}L${f1(foot[0])} ${f1(foot[1])}${tick(l)}${tick(r)}"/>` +
-    `<text class="or-mark-name" x="${f1((c[0] + (middle > 0 ? r[0] : l[0])) / 2)}" y="${f1(c[1] - 6)}" text-anchor="middle">a</text>` +
+    `<text class="or-mark-name" x="${f1(c[0] + (long[0] - c[0]) * along)}" y="${f1(c[1] - 6)}" text-anchor="middle">a</text>` +
     `<text class="or-mark-name" x="${f1(c[0] + 7)}" y="${f1((c[1] + top[1]) / 2)}">b</text>` +
     (e < 0.02
       ? ""
       : `<circle class="or-focus" cx="${f1(empty[0])}" cy="${f1(empty[1])}" r="4.5"/>` +
-        `<text class="or-mark-name" x="${f1(empty[0])}" y="${f1(empty[1] + 22)}" text-anchor="middle">${words.focus}</text>`) +
+        `<text class="or-mark-name" x="${f1(empty[0])}" y="${f1(empty[1] - 11)}" text-anchor="middle">${words.focus}</text>`) +
     name(l, nameOf(left), -1) +
     name(r, nameOf(right), 1)
   );
@@ -284,7 +289,10 @@ export function OrbitFigure(props: OrbitFigureProps) {
           "d",
           `M0 ${CENTRE[1]}H${W}V${H}H0ZM${f1(CENTRE[0] - ball)} ${CENTRE[1]}A${f1(ball)} ${f1(ball * TILT)} 0 0 0 ${f1(CENTRE[0] + ball)} ${CENTRE[1]}Z`,
         );
-      q("marks").innerHTML = marks ? marksOf(p, at) : "";
+      // Over the globe, which would hide the middle of them.
+      const marked = marks ? marksOf(p, at) : "";
+      q("marks").innerHTML = earth ? "" : marked;
+      q("near-marks").innerHTML = earth ? marked : "";
       known.current = {
         orbit: p.orbit,
         once,
@@ -341,7 +349,10 @@ export function OrbitFigure(props: OrbitFigureProps) {
 
     // The planet, its day side towards the star.
     const planet = q("planet");
-    planet.setAttribute("transform", `translate(${px.toFixed(2)} ${py.toFixed(2)})`);
+    planet.setAttribute(
+      "transform",
+      `translate(${px.toFixed(2)} ${py.toFixed(2)})${earth ? " scale(1.25)" : ""}`,
+    );
     if (!earth) {
       const lit = (Math.atan2(CENTRE[1] - py, CENTRE[0] - px) * 180) / Math.PI;
       planet
@@ -496,6 +507,7 @@ export function OrbitFigure(props: OrbitFigureProps) {
               </g>
             )}
           </g>
+          <g className="or-marks" data-near-marks="" />
           <g data-arrows="" />
           <text className="or-scale" x={14} y={H - 12}>
             {props.words.scale}

@@ -229,6 +229,7 @@ describe("what happens", () => {
         station: "round",
         still: "round",
         lands: "in",
+        ellipse: "round",
         leaving: "away",
       });
     expect(withSpeed(INITIAL_EARTH, 3.456).fast).toBe(3.46);

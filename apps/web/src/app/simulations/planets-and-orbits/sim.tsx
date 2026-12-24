@@ -23,6 +23,7 @@ import {
   INITIAL_EARTH,
   isCircle,
   keplerLine,
+  kmOf,
   momentOf,
   OUT,
   overAt,
@@ -48,7 +49,7 @@ const word = (round: Round, key: string, values?: Record<string, string | number
 };
 const FIGURE_WORDS = {
   star: { unit: t("or.unit.au"), scale: t("or.figure.scale") },
-  earth: { unit: t("or.unit.short"), scale: t("or.sat.figure.scale") },
+  earth: { unit: t("or.unit.short"), scale: t("or.sat.figure.scale"), far: kmOf },
 };
 const MARK_WORDS = {
   nearest: t("or.mark.nearest"),
@@ -186,13 +187,10 @@ const SATELLITE_CONTROLS: readonly Control<OrbitState>[] = [
     kind: "number",
     id: "out",
     label: t("or.sat.distance"),
-    unit: t("or.unit.short"),
+    unit: t("or.unit.times"),
     unitName: t("or.unit.thousand"),
     spec: OUT,
-    note: (s) =>
-      t("or.sat.distance.note", {
-        km: (Math.round((s.out - GROUND) * 100) * 10).toLocaleString("en-GB"),
-      }),
+    note: (s) => t("or.sat.distance.note", { km: kmOf(s.out - GROUND) }),
     get: (s) => s.out,
     set: (s, out) => ({ ...s, out: snap(out, OUT) }),
   },
@@ -300,9 +298,9 @@ const KEPLER = { star: { xMax: 12, yMax: 12 }, earth: { xMax: 125, yMax: 1000 } 
 function screenOf(form: Round): Simulation<OrbitState> {
   const w = (key: string, values?: Record<string, string | number>) => word(form, key, values);
   const earth = form === "earth";
-  const unit = t(earth ? "or.unit.short" : "or.unit.au");
   const time = t(earth ? "or.unit.hours" : "or.unit.years");
-  const far = (v: number, places = 3) => `${v.toFixed(earth ? 1 : places)} ${unit}`;
+  const far = (v: number, places = 3) =>
+    earth ? kmOf(v) : `${v.toFixed(places)} ${t("or.unit.au")}`;
   const fast = (v: number) => v.toFixed(earth ? 2 : 1);
   const long = (v: number) => (v < 100 ? n2(v) : v.toFixed(0));
   const kind = (s: OrbitState) => {

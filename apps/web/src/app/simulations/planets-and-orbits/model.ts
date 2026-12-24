@@ -107,6 +107,10 @@ export const startOf = (s: OrbitState) =>
 export const surfaceOf = (s: OrbitState) =>
   s.round === "earth" ? GROUND : starRadius(s.star) / ASTRONOMICAL_UNIT;
 
+/** Thousands of km as they are said, to the nearest ten: "13 360 km", its spaces unbreakable. */
+export const kmOf = (thousands: number) =>
+  `${String(Math.round(thousands * 100) * 10).replace(/\B(?=(\d{3})+$)/g, "\u00a0")}\u00a0km`;
+
 /** Room left round the path, and round the Earth, whose globe is drawn to scale. */
 const ROOM = 1.12;
 const GLOBE_ROOM = 1.7;

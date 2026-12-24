@@ -375,6 +375,32 @@ for (const [id, go, hold] of [
     expect(fps).toBeGreaterThanOrEqual(30);
   });
 
+for (const [what, query] of [
+  // The globe, its lands and the satellite's path drawn on both sides of it.
+  ["a satellite", "?c=earth&u=6.8&f=7.66"],
+  ["a satellite further out", "?c=earth&u=42.2&f=3.07"],
+  // With gravity off the view draws back from it at every frame.
+  ["a planet with gravity off", "?v=31"],
+] as const)
+  test(`${what} moves at 30 fps or more on the benchmark phone`, async ({ page }, info) => {
+    await openSim(page, "planets-and-orbits", query);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: BENCHMARK_CPU });
+    const off = what.endsWith("off");
+    if (off) await page.getByRole("button", { name: "1 month/s" }).click();
+    await page.getByRole("button", { name: "Let it go", exact: true }).click();
+    await page.waitForTimeout(3000);
+    if (off) {
+      await page.getByRole("button", { name: "Turn gravity off" }).click();
+      await page.waitForTimeout(1500);
+    }
+    const fps = await framesPerSecond(page);
+    info.annotations.push({ type: what, description: `${fps.toFixed(0)} fps` });
+    // It was still going while they were counted.
+    await expect(page.locator(".sim-said")).not.toContainText("It went straight on");
+    expect(fps).toBeGreaterThanOrEqual(30);
+  });
+
 for (const [tube, query] of [
   ["closed by water", "?l=83.7"],
   ["open at both ends", "?end=open&l=65.5"],

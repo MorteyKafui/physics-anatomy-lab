@@ -12,6 +12,7 @@ import {
   fateOf,
   GROUND,
   isCircle,
+  kmOf,
   momentOf,
   overAt,
   readingsOf,
@@ -100,11 +101,13 @@ export const SATELLITE_CASES: Cases<OrbitState> = {
     option("gps", (s) => ({ ...s, ...SATELLITES.gps }), "level"),
     option("still", (s) => ({ ...s, ...SATELLITES.still }), "still"),
     option("lands", (s) => withSpeed(s, readingsOf(s).circle * 0.4), "lands"),
+    // Faster than a circle, not slower: from low down a slower one would hit the ground.
+    option("ellipse", (s) => withSpeed(s, readingsOf(s).circle * 1.15)),
     option("leaving", leaving),
   ],
   now: (s) => {
     const path = pathOf(s);
-    return satelliteOf(s) ?? (path === "in" ? "lands" : path === "leaving" ? path : undefined);
+    return satelliteOf(s) ?? (path === "in" ? "lands" : path === "circle" ? undefined : path);
   },
 };
 
@@ -134,7 +137,6 @@ export function happensOf(s: OrbitState): Happens {
   const fate = fateOf(s);
   const { metres, seconds } = scaleOf(s);
   const start = startOf(s);
-  const unit = t(earth ? "or.unit.thousand" : "or.unit.au");
   const time = t(earth ? "or.unit.hours" : "or.unit.years");
   const body = earth ? "earth" : "star";
   const says = (key: string) => t(`or.formula.${key}` as MessageKey);
@@ -144,7 +146,7 @@ export function happensOf(s: OrbitState): Happens {
     value,
     change,
   });
-  const far = (v: number) => (earth ? v.toFixed(1) : v.toFixed(3));
+  const far = (v: number) => (earth ? kmOf(v) : `${v.toFixed(3)} ${t("or.unit.au")}`);
   const fast = (v: number) => (earth ? v.toFixed(2) : v.toFixed(1));
 
   const G = power(GRAVITATION);
@@ -188,13 +190,13 @@ export function happensOf(s: OrbitState): Happens {
           : "ellipse"
       : fate;
   const why = t(`or.happens.${kind}.why.${body}` as MessageKey);
-  const near = row("nearest", `${far(r.nearest)} ${unit}`, `${fast(r.nearSpeed)} km/s`);
+  const near = row("nearest", far(r.nearest), `${fast(r.nearSpeed)} km/s`);
 
   if (fate === "straight") {
     const v = Number(fast(momentOf(s, s.cut!).speed));
     const unitTime = power(seconds);
-    // A year in AU, or an hour in thousands of km.
-    const on = earth ? (v * 3600) / 1000 : (v * unitTime.v) / power(metres / 1000).v;
+    // A year in AU, or an hour in km.
+    const on = earth ? v * 3600 : (v * unitTime.v) / power(metres / 1000).v;
     return {
       title: name,
       formulas: [
@@ -202,13 +204,16 @@ export function happensOf(s: OrbitState): Happens {
           says: says("straight"),
           formula: "d = v × t",
           worked: earth
-            ? `d = ${v} × 3600 ÷ 1000 = ${on.toFixed(1)} ${unit}`
-            : `d = ${v} × ${unitTime.said} ÷ ${power(metres / 1000).said} = ${on.toFixed(2)} ${unit}`,
+            ? `d = ${v} × 3600 = ${Math.round(on)} km`
+            : `d = ${v} × ${unitTime.said} ÷ ${power(metres / 1000).said} = ${on.toFixed(2)} ${t("or.unit.au")}`,
         },
       ],
       rows: [
         row("speed", `${fast(v)} km/s`, t("or.row.same")),
-        row(earth ? "hour" : "year", `${on.toFixed(earth ? 1 : 2)} ${unit}`),
+        row(
+          earth ? "hour" : "year",
+          earth ? kmOf(on / 1000) : `${on.toFixed(2)} ${t("or.unit.au")}`,
+        ),
       ],
       why,
     };
@@ -255,14 +260,16 @@ export function happensOf(s: OrbitState): Happens {
     ],
     rows: [
       near,
-      row("furthest", `${far(r.furthest)} ${unit}`, `${fast(r.farSpeed)} km/s`),
-      row("axes", `${far(r.halfWidth!)}, ${far(r.halfHeight!)} ${unit}`),
-      row("empty", `${far(r.empty!)} ${unit}`),
+      row("furthest", far(r.furthest), `${fast(r.farSpeed)} km/s`),
+      // A circle is as wide as it is long, and its two foci are one.
+      ...(isCircle(s)
+        ? []
+        : [
+            row("axes", `${far(r.halfWidth!)}, ${far(r.halfHeight!)}`),
+            row("empty", far(r.empty!)),
+          ]),
       ...(earth
-        ? [
-            row("height", `${far(r.nearest - GROUND)} ${unit}`),
-            row("day", `${(DAY / r.turn!).toFixed(2)}`),
-          ]
+        ? [row("height", far(r.nearest - GROUND)), row("day", `${(DAY / r.turn!).toFixed(2)}`)]
         : []),
     ],
     why,
