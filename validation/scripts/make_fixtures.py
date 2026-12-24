@@ -2,6 +2,7 @@
 
 pendulum.json  exact pendulum period (SciPy ellipk)        read by packages/physics
 circuits.json  Ohm's law and potentiometer (NumPy MNA)    read by packages/physics
+collision.json two gliders that meet (stepped)    read by packages/physics
 gas.json       air squeezed in a syringe (shells)   read by packages/physics
 glass.json     light through glass (least time)     read by packages/physics
 trolley.json   a trolley on a ramp (stepped)       read by packages/physics
@@ -28,7 +29,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pa_validation import gas, glass, lamp, orbit, projectile, spring, trolley
+from pa_validation import collision, gas, glass, lamp, orbit, projectile, spring, trolley
 from pa_validation import sonometer as sono
 from pa_validation.calorimetry import Setup, air_cooled, peak, states
 from pa_validation.circuits import (
@@ -261,6 +262,31 @@ def build_circuits() -> dict[str, object]:
         "potentiometer": balances,
         "terminalPd": terminal,
         "networks": networks,
+    }
+
+
+def build_collision() -> dict[str, object]:
+    """Gliders of 100 g to 500 g, 13 cm long, on a track that drags and may tilt."""
+    cases = []
+    for masses in ((0.2, 0.2), (0.1, 0.5), (0.4, 0.15)):
+        for speeds in ((0.6, 0.0), (0.4, -0.5), (0.2, 0.5)):
+            for give_back in (0.97, 0.5, 0.0):
+                for tilt in (0.0, 0.003):
+                    case = {
+                        "masses": masses,
+                        "places": (0.35, 1.15),
+                        "speeds": speeds,
+                        "length": 0.13,
+                        "give_back": give_back,
+                        "drag": 0.004,
+                        "tilt": tilt,
+                        "seconds": 1.8,
+                    }
+                    cases.append({**case, **collision.run(**case)})
+    return {
+        "model": "each glider's own motion, with damped springs for bumpers, stepped through",
+        "units": {"distance": "m", "time": "s", "mass": "kg"},
+        "cases": cases,
     }
 
 
@@ -1344,6 +1370,7 @@ if __name__ == "__main__":
     write("fit.json", build_fit())
     write("sigfigs.json", build_sigfigs())
     write("circuits.json", build_circuits())
+    write("collision.json", build_collision())
     write("gas.json", build_gas())
     write("glass.json", build_glass())
     write("lamp.json", build_lamp())

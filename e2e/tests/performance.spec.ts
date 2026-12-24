@@ -323,6 +323,7 @@ for (const [id, go, hold] of [
   ["mass-on-a-spring", "Let go", "Hold it again"],
   ["planets-and-orbits", "Let it go", "Take it back"],
   ["trolley-on-a-ramp", "Let it go", "Put it back"],
+  ["collisions", "Let them go", "Put them back"],
 ] as const)
   test(`${id}, let go, moves at 30 fps or more on the benchmark phone`, async ({ page }, info) => {
     // ADR 0068: the apparatus is drawn again at every frame, with its graph.
@@ -330,7 +331,8 @@ for (const [id, go, hold] of [
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: BENCHMARK_CPU });
     // Slowed, so that a short run is still going when the frames are counted: each costs the same.
-    if (id === "trolley-on-a-ramp") await page.getByRole("button", { name: "10× slower" }).click();
+    if (id === "trolley-on-a-ramp" || id === "collisions")
+      await page.getByRole("button", { name: "10× slower" }).click();
     await page.getByRole("button", { name: go, exact: true }).click();
     await expect(page.getByRole("button", { name: hold, exact: true })).toBeVisible();
     // Counted once the page has settled from opening.

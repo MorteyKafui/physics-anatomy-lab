@@ -1,0 +1,141 @@
+/* Two gliders on an air track, live in the app (live.tsx). Real colours come from packages/ui
+   materials.css; what is here is the figure's own: its gliders, their bumpers, marks and arrows. */
+.co-stage {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.co-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.co-svg [data-side] {
+  fill: var(--co-front);
+  stroke: var(--co-line);
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+.co-svg [data-side="top"] {
+  fill: var(--co-top);
+}
+.co-svg [data-side="end"] {
+  fill: var(--co-end);
+}
+/* The gliders are the colours of their lines on the graphs. */
+.co-left {
+  --co-top: #ffc063;
+  --co-front: #f0962a;
+  --co-end: #b56a14;
+  --co-line: #5f3606;
+}
+.co-slab {
+  --co-top: #eef1f4;
+  --co-front: #b9c0c7;
+  --co-end: #8d949b;
+  --co-line: #4d535a;
+}
+.co-scale {
+  fill: none;
+  stroke: #333940;
+  stroke-width: 0.6;
+}
+.co-scale[data-bold] {
+  stroke-width: 1.2;
+}
+.co-number {
+  fill: #1c1d21;
+  font: 700 9px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgb(255 255 255 / 0.75);
+  stroke-width: 2.4px;
+}
+.co-v,
+.co-p {
+  fill: none;
+  stroke-width: 2.4;
+}
+.co-v {
+  stroke: #57c98a;
+  --co-tip: #57c98a;
+}
+.co-p {
+  stroke: #ffb02e;
+  --co-tip: #ffb02e;
+}
+.co-head {
+  fill: var(--co-tip);
+  stroke: none;
+}
+.co-svg[data-pick] .co-part:not([data-picked]) {
+  opacity: 0.35;
+}
+.co-letter-box {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.6;
+}
+.co-letter {
+  fill: var(--anatomy-hi);
+  font: 600 8.5px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+.co-handle {
+  position: absolute;
+  width: max(9%, 44px);
+  height: max(20%, 44px);
+  transform: translate(-50%, -50%);
+  cursor: ew-resize;
+  touch-action: pan-y pinch-zoom;
+}
+.co-right {
+  --co-top: #7ba6f5;
+  --co-front: #3f74dc;
+  --co-end: #2b529f;
+  --co-line: #152c5c;
+}
+.co-rubber {
+  --co-top: #3b3e45;
+  --co-front: #26282d;
+  --co-end: #1b1d21;
+  --co-line: #0b0c0e;
+}
+.co-velcro {
+  --co-top: #c9ccd1;
+  --co-front: #9b9fa6;
+  --co-end: #7d8188;
+  --co-line: #44474d;
+}
+.co-hoop {
+  fill: none;
+  stroke: #cfd5db;
+  stroke-width: 1.8;
+}
+.co-screws {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.6);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.co-holes {
+  fill: none;
+  stroke: #4a5058;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+.co-edge,
+.co-vents {
+  fill: none;
+  stroke: #6b737c;
+  stroke-width: 0.8;
+}
+.co-mark {
+  fill: none;
+  stroke: #d97a10;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.co-mark[data-of="right"] {
+  stroke: #2f62c9;
+}
