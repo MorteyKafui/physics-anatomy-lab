@@ -4,7 +4,7 @@ import { gzipSync } from "node:zlib";
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
 
-import { openSim, SIMS } from "./sims";
+import { openSim, SIMS, tool } from "./sims";
 import { LAB, toMeasure } from "./walk";
 
 // Each budget is measured alone, one test after another: a page measured beside another test's
@@ -321,6 +321,23 @@ test.describe("the benchmark phone, emulated", () => {
   });
 });
 
+/** The page's frames, counted for three seconds. */
+const framesPerSecond = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        const from = performance.now();
+        let frames = 0;
+        const count = () => {
+          frames++;
+          const gone = performance.now() - from;
+          if (gone < 3000) requestAnimationFrame(count);
+          else resolve((frames * 1000) / gone);
+        };
+        requestAnimationFrame(count);
+      }),
+  );
+
 for (const [id, go, hold] of [
   ["mass-on-a-spring", "Let go", "Hold it again"],
   ["projectile-launcher", "Launch", "Load it again"],
@@ -350,24 +367,29 @@ for (const [id, go, hold] of [
     await expect(page.getByRole("button", { name: hold, exact: true })).toBeVisible();
     // Counted once the page has settled from opening.
     await page.waitForTimeout(3000);
-    const fps = await page.evaluate(
-      () =>
-        new Promise<number>((resolve) => {
-          const from = performance.now();
-          let frames = 0;
-          const count = () => {
-            frames++;
-            const gone = performance.now() - from;
-            if (gone < 3000) requestAnimationFrame(count);
-            else resolve((frames * 1000) / gone);
-          };
-          requestAnimationFrame(count);
-        }),
-    );
+    const fps = await framesPerSecond(page);
     info.annotations.push({ type: id, description: `${fps.toFixed(0)} fps` });
     // It was still going while they were counted.
     if (id === "projectile-launcher") await expect(page.locator(".pl-ball")).toBeVisible();
     if (id === "projectile-launcher") await expect(page.locator(".pl-mark")).toHaveCount(0);
+    expect(fps).toBeGreaterThanOrEqual(30);
+  });
+
+for (const [tube, query] of [
+  ["closed by water", "?l=83.7"],
+  ["open at both ends", "?end=open&l=65.5"],
+] as const)
+  test(`the resonance tube, ${tube}, moves at 30 fps or more on the benchmark phone`, async ({
+    page,
+  }, info) => {
+    // Its air moves from the moment it opens, here in a long column with both waves drawn.
+    await openSim(page, "resonance-tube", query);
+    await tool(page, "Two waves").click();
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: BENCHMARK_CPU });
+    await page.waitForTimeout(3000);
+    const fps = await framesPerSecond(page);
+    info.annotations.push({ type: tube, description: `${fps.toFixed(0)} fps` });
     expect(fps).toBeGreaterThanOrEqual(30);
   });
 

@@ -735,7 +735,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
         )}
 
         <div className="sim-controls" data-tour="change">
-          {sim.cases && !hiding && (
+          {sim.cases && !hiding && (!sim.cases.after || found.has(sim.cases.after)) && (
             <CasesField cases={sim.cases} state={state} onChange={setState} />
           )}
           {sim.controls.map((c, i) =>

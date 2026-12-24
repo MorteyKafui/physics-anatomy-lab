@@ -12,9 +12,12 @@
 import {
   airAt,
   airWaves,
+  echoes,
   endCorrection,
   FORK_TAU,
   forkAmplitude,
+  loudness,
+  wavelength,
   type ResonanceTube,
 } from "@pa/physics";
 import {
@@ -53,6 +56,8 @@ export interface TubeInsideWords {
   readonly down: readonly [string, string];
   readonly up: readonly [string, string];
   readonly sum: readonly [string, string];
+  /** The key of the sound on its first, second and third way down, and in little room. */
+  readonly echoes: readonly (readonly [string, string])[];
   /** Under the meter's number: "squeeze, here". */
   readonly here: string;
   /** Names and values for a screen reader. Depths in cm, the squeeze in percent. */
@@ -63,8 +68,9 @@ export interface TubeInsideWords {
 }
 
 export interface TubeInsideProps {
-  /** Mouth to water, m. */
+  /** Mouth to water, or to the open bottom, m. */
   readonly airColumn: number;
+  readonly open?: boolean;
   readonly fork: number;
   readonly temperatureC: number;
   readonly rate: number;
@@ -74,6 +80,8 @@ export interface TubeInsideProps {
   readonly meter: boolean;
   readonly ruler: boolean;
   readonly waves: boolean;
+  /** The first three times the sound goes down the tube, drawn apart. */
+  readonly apart?: boolean;
   /** How far down the tube the meter hangs, m. */
   readonly probe: number;
   /** The ruler's two ends, m below the mouth. */
@@ -87,6 +95,8 @@ export interface TubeInsideProps {
 const DEPTH = RESONANCE_TUBE_SETUP.length;
 /** How many places down the column the profile is worked out at. */
 const PLACES = 120;
+/** How many of them one strip of colour covers: a slow phone draws them all thirty times a second. */
+const STRIP = 4;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const cm = (m: number) => (m * 100).toFixed(1);
 
@@ -100,8 +110,9 @@ const AIR: readonly (readonly [number, number])[] = (() => {
 /** The air's largest displacement and pressure at each place, mouth (and a little above) to water. */
 function profileOf(tube: ResonanceTube, l: number, fork: number) {
   const e = endCorrection(tube) ?? 0;
+  const foot = tube.open ? l + e : l;
   return Array.from({ length: PLACES + 1 }, (_, i) => {
-    const depth = clamp(-e + ((l + e) * i) / PLACES, -e, l);
+    const depth = clamp(-e + ((foot + e) * i) / PLACES, -e, foot);
     return airAt(tube, l, fork, depth, 0) ?? { displacement: 0, pressure: 0 };
   });
 }
@@ -168,7 +179,7 @@ function useSize(box: RefObject<HTMLDivElement | null>) {
 }
 
 export function TubeInside(props: TubeInsideProps) {
-  const { airColumn, probe, ends, words, onProbe, onEnds, meter, ruler, waves } = props;
+  const { airColumn, probe, ends, words, onProbe, onEnds, meter, ruler, waves, apart } = props;
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const number = useRef<SVGTextElement>(null);
@@ -192,7 +203,8 @@ export function TubeInside(props: TubeInsideProps) {
       last = frame;
       const { props: p, at: g } = latest.current;
       if (!g.w || !g.h) return;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      // A small view has few pixels to a line already: past this, a slow phone pays and nobody sees.
+      const dpr = Math.min(g.slim ? 1.5 : 2, window.devicePixelRatio || 1);
       const [w, h] = [Math.round(g.w * dpr), Math.round(g.h * dpr)];
       if (cv.width !== w || cv.height !== h) {
         cv.width = w;
@@ -201,10 +213,12 @@ export function TubeInside(props: TubeInsideProps) {
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
       c.clearRect(0, 0, g.w, g.h);
 
-      const tube = tubeAt(p.temperatureC);
+      const tube = tubeAt(p.temperatureC, p.open);
       const l = frame.airColumn;
       const e = endCorrection(tube) ?? 0;
-      const key = `${l.toFixed(5)} ${p.fork} ${p.temperatureC}`;
+      // Where the moving air ends: at the water, or a little past an open bottom.
+      const foot = p.open ? l + e : l;
+      const key = `${l.toFixed(5)} ${p.fork} ${p.temperatureC} ${p.open}`;
       if (key !== known) {
         known = key;
         profile = profileOf(tube, l, p.fork);
@@ -215,7 +229,9 @@ export function TubeInside(props: TubeInsideProps) {
       const blur = p.rate >= 1 && !p.paused && !p.still;
       const phase = blur || p.still ? 0 : 2 * Math.PI * p.fork * frame.clock;
       const swing = ring * Math.cos(phase);
-      const { x, wide, top, bottom } = g;
+      const { x, wide, top } = g;
+      // Open at the bottom, the tube is only as long as its air.
+      const bottom = p.open ? y(l) : g.bottom;
 
       c.fillStyle = ink.back;
       c.fillRect(x, top, wide, bottom - top);
@@ -223,11 +239,11 @@ export function TubeInside(props: TubeInsideProps) {
       const glow = (colour: string, share: (pressure: number) => number) => {
         c.fillStyle = colour;
         // Each place's strip meets the next on a whole pixel, so no line shows between them.
-        for (let i = 0; i < PLACES; i++) {
-          const a = share(profile[i]?.pressure ?? 0);
+        for (let i = 0; i < PLACES; i += STRIP) {
+          const a = share(profile[i + STRIP / 2]?.pressure ?? 0);
           if (a < 0.004) continue;
-          const from = Math.max(top, Math.round(y(-e + ((l + e) * i) / PLACES)));
-          const to = Math.round(y(-e + ((l + e) * (i + 1)) / PLACES));
+          const from = Math.max(top, Math.round(y(-e + ((foot + e) * i) / PLACES)));
+          const to = Math.min(bottom, Math.round(y(-e + ((foot + e) * (i + STRIP)) / PLACES)));
           if (to <= from) continue;
           c.globalAlpha = Math.min(0.55, a);
           c.fillRect(x, from, wide, to - from);
@@ -244,25 +260,29 @@ export function TubeInside(props: TubeInsideProps) {
       // The air: each dot moved along the tube by the wave, drawn far bigger than it really is.
       c.fillStyle = ink.air;
       const far = blur ? 0 : swing * (g.slim ? 9 : 15);
+      c.beginPath();
       // As many as the column has room for, so a short column is not a solid block of them.
       for (const [across, down] of AIR.slice(
         0,
-        Math.round((200 + 1200 * l) * (g.slim ? 0.5 : 1)),
+        g.slim ? Math.min(360, Math.round(100 + 600 * l)) : Math.round(200 + 1200 * l),
       )) {
         const m = profile[Math.round(down * PLACES)]?.displacement ?? 0;
-        const q = y(down * (l + e) - e) - m * far;
-        if (q < y(l) - 1) c.fillRect(x + 4 + across * (wide - 8), q, 1.8, 1.8);
+        const q = y(down * (foot + e) - e) - m * far;
+        if (q < y(foot) - 1) c.rect(x + 4 + across * (wide - 8), q, 1.8, 1.8);
       }
-      // The water that closes the tube.
-      const deep = c.createLinearGradient(0, y(l), 0, bottom);
-      deep.addColorStop(0, ink.water);
-      deep.addColorStop(1, ink.deep);
-      c.fillStyle = deep;
-      c.fillRect(x, y(l), wide, bottom - y(l));
-      c.fillStyle = ink.rim;
-      c.beginPath();
-      c.ellipse(x + wide / 2, y(l), wide / 2, Math.min(6, wide / 18), 0, 0, Math.PI * 2);
       c.fill();
+      // The water that closes the tube.
+      if (!p.open) {
+        const deep = c.createLinearGradient(0, y(l), 0, bottom);
+        deep.addColorStop(0, ink.water);
+        deep.addColorStop(1, ink.deep);
+        c.fillStyle = deep;
+        c.fillRect(x, y(l), wide, bottom - y(l));
+        c.fillStyle = ink.rim;
+        c.beginPath();
+        c.ellipse(x + wide / 2, y(l), wide / 2, Math.min(6, wide / 18), 0, 0, Math.PI * 2);
+        c.fill();
+      }
       // The glass, clear in the middle and bright at its two edges.
       for (const [from, to, a] of [
         [x - 9, x - 5, 0.8],
@@ -277,24 +297,53 @@ export function TubeInside(props: TubeInsideProps) {
       }
       c.globalAlpha = 1;
 
-      if (p.waves) {
+      if (p.waves || p.apart) {
         const mid = x + wide / 2;
         const across = wide * 0.44 * ring;
+        const loud = loudness(tube, l, p.fork);
         const line = (colour: string, thick: number, of: (depth: number) => number) => {
           c.strokeStyle = colour;
           c.lineWidth = thick;
           c.lineJoin = "round";
           c.beginPath();
-          for (let i = 0; i <= PLACES; i++) {
-            const depth = -e + ((l + e) * i) / PLACES;
-            c.lineTo(mid + of(clamp(depth, -e, l)) * across, y(depth));
+          for (let i = 0; i <= PLACES; i += 2) {
+            const depth = -e + ((foot + e) * i) / PLACES;
+            c.lineTo(mid + of(clamp(depth, -e, foot)) * across, y(depth));
           }
           c.stroke();
         };
+        // The two waves at each place, worked out once for the three lines.
+        const pairs = p.apart
+          ? []
+          : Array.from(
+              { length: PLACES + 1 },
+              (_, i) =>
+                airWaves(
+                  tube,
+                  l,
+                  p.fork,
+                  clamp(-e + ((foot + e) * i) / PLACES, -e, foot),
+                  phase,
+                  loud,
+                ) ?? { down: 0, up: 0 },
+            );
         const both = (depth: number) =>
-          airWaves(tube, l, p.fork, depth, phase) ?? { down: 0, up: 0 };
+          pairs[Math.round(((depth + e) / (foot + e)) * PLACES)] ?? { down: 0, up: 0 };
         const added = (depth: number) => both(depth).down + both(depth).up;
-        if (blur) {
+        if (p.apart) {
+          // Each time down, a little smaller and later than the last by what the round trip took. At
+          // a resonance they lie on one another, which is why the sound builds up.
+          const all = echoes(tube, l, p.fork);
+          const k = (2 * Math.PI) / (wavelength(tube, p.fork) ?? 1);
+          if (all && !blur)
+            [ink.down, ink.sum, ink.up].forEach((colour, n) =>
+              line(
+                colour,
+                3 - n * 0.7,
+                (depth) => 0.8 * all.kept ** n * Math.cos(phase - k * (depth + e) - n * all.late),
+              ),
+            );
+        } else if (blur) {
           // Too fast to follow: only how far the air swings each way.
           line(ink.sum, 1.5, added);
           line(ink.sum, 1.5, (depth) => -added(depth));
@@ -394,13 +443,18 @@ export function TubeInside(props: TubeInsideProps) {
                 {words.stretched}
               </text>
             </g>
-            {waves &&
-              (
-                [
-                  ["down", words.down],
-                  ["up", words.up],
-                  ["sum", words.sum],
-                ] as const
+            {(waves || apart) &&
+              (apart
+                ? ([
+                    ["down", words.echoes[0]!],
+                    ["sum", words.echoes[1]!],
+                    ["up", words.echoes[2]!],
+                  ] as const)
+                : ([
+                    ["down", words.down],
+                    ["up", words.up],
+                    ["sum", words.sum],
+                  ] as const)
               ).map(([which, name], i) => (
                 <g
                   key={which}

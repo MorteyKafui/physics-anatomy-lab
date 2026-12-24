@@ -39,7 +39,7 @@ test("opens short of the 512 Hz fork's first resonance, every reading from the m
   await expect(readout(page)).toContainText("L 13.0 cm · fork 512 Hz");
 });
 
-test("the four things to find: two booms, the ruler between them, and a warmer room", async ({
+test("the five things to find: two booms, the ruler between them, a warmer room, an open end", async ({
   page,
 }) => {
   const card = page.getByRole("region", { name: "Try this" });
@@ -78,6 +78,10 @@ test("the four things to find: two booms, the ruler between them, and a warmer r
   await expect(reading(page, "l2")).toHaveText(`${cm(l2(512, 38))} cm`);
   await type(page, "air", cm(l2(512, 38)));
   await expect(found(page, "warm")).toBeVisible();
+  await type(page, "temperature", "28");
+  await page.locator('[data-control="bottom"]').getByRole("button", { name: "Open" }).click();
+  await type(page, "air", "31.6");
+  await expect(found(page, "open")).toContainText("about twice the 15.8 cm");
   await expect(card).toContainText("You found them all");
 });
 
@@ -213,6 +217,79 @@ test("the layers and the legend pick out the hidden physics and the parts", asyn
   await part.click();
   await expect(part).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("svg.rt-svg[data-pick='reservoir']")).toHaveCount(1);
+});
+
+test("open at the bottom: no water, sliding glass, and its first boom at twice the length", async ({
+  page,
+}) => {
+  await openSim(page, "resonance-tube");
+  const reservoir = page.locator('.rt-svg .it[data-piece="reservoir"]').first();
+  await expect(reservoir).toBeVisible();
+  await page.locator('[data-control="bottom"]').getByRole("button", { name: "Open" }).click();
+  await expect(reservoir).toBeHidden();
+  await expect(page.locator(".rt-band")).toHaveCount(2);
+  // Three lengths of 30 cm slide no shorter and no longer than this.
+  await expect(box(page, "air")).toHaveValue("30.0");
+  await type(page, "air", "99");
+  await expect(box(page, "air")).toHaveValue("86.0");
+  await type(page, "air", "31.6");
+  await expect(page.locator("[data-watch]")).toContainText("100");
+  const happens = page.locator(".sim-happens");
+  await expect(happens).toContainText("L = 1 × 0.6795 ÷ 2 − 2 × 0.012 = 0.316 m");
+  await expect(happens).toContainText("in step");
+  await page.locator('[data-control="bottom"]').getByRole("button", { name: "water" }).click();
+  await expect(reservoir).toBeVisible();
+  await expect(page.locator(".rt-band")).toHaveCount(0);
+});
+
+test("the booms can be gone to by number, once the first is found by hand", async ({ page }) => {
+  await openSim(page, "resonance-tube");
+  const cases = page.locator('[data-control="cases"]');
+  await expect(cases).toHaveCount(0);
+  await type(page, "air", "15.8");
+  await expect(found(page, "first")).toBeVisible();
+  await expect(cases.getByRole("button", { name: "The first" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await cases.getByRole("button", { name: "The third" }).click();
+  await expect(box(page, "air")).toHaveValue("83.7");
+  // The lowest fork has only one boom in the tube.
+  await type(page, "fork", "256");
+  await expect(cases).toContainText("fit in the tube with this fork: 1");
+});
+
+test("the echoes drawn apart have a key of their own", async ({ page }) => {
+  await openSim(page, "resonance-tube");
+  await more(page, "see");
+  await page.getByRole("checkbox", { name: "The sound's first three trips down, apart" }).check();
+  await expect(
+    page.locator(".rt-in svg text").filter({ hasText: /^(Second time|2nd)$/ }),
+  ).toHaveCount(1);
+});
+
+test("the unmarked fork's note is found from two booms, and nothing says it before", async ({
+  page,
+}) => {
+  await page.addInitScript(() => (Math.random = () => 0.5));
+  await openSim(page, "resonance-tube");
+  await more(page, "puzzles");
+  await page.locator('[data-start="fork"]').click();
+  await expect(page.locator('[data-control="fork"]')).toHaveCount(0);
+  await expect(page.locator(".sim-happens")).toHaveCount(0);
+  await expect(page.locator(".sim-graph svg")).toHaveCount(0);
+  await page.getByRole("button", { name: "Strike the fork" }).first().click();
+  await expect(said(page)).toContainText("The unmarked fork is struck");
+  const card = page.locator('[data-puzzle="fork"]');
+  const answer = async (value: string) => {
+    await card.locator("input").fill(value);
+    await card.getByRole("button", { name: "Check" }).click();
+  };
+  await answer("512");
+  await expect(card).toContainText("Note the length at the first boom");
+  await answer("452");
+  await expect(card.locator("[data-right]")).toContainText("450 Hz");
+  await expect(box(page, "fork")).toHaveValue("450.0");
 });
 
 test("the parts are drawn in their real materials", async ({ page }) => {

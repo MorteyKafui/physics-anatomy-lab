@@ -148,6 +148,7 @@ export function CasesField<S>({
 }) {
   const id = useId();
   const now = cases.now(state);
+  const note = cases.note?.(state);
   return (
     <div className="sim-ctl" data-control="cases">
       <span className="sim-lab" id={id}>
@@ -165,6 +166,7 @@ export function CasesField<S>({
           </button>
         ))}
       </div>
+      {note && <span className="sim-muted">{note}</span>}
     </div>
   );
 }
