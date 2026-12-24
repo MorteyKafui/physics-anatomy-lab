@@ -129,18 +129,18 @@ Looked at: PhET circuit construction kit (DC); oPhysics four lamps and three swi
 
 Looked at: PhET masses and springs, and Hooke's law; oPhysics mass on a spring, its energy, dropping a mass on it, harmonic motion.
 
-| What theirs has, or ours lacks                                        | From     | Verdict                                                          |
-| --------------------------------------------------------------------- | -------- | ---------------------------------------------------------------- |
-| F = kx, T = 2π√(m/k) and ½kA² with your numbers                       | Ours     | **Add**                                                          |
-| Two springs in series and in parallel, with their joint stiffness     | PhET     | **Add**                                                          |
-| Velocity and acceleration as arrows                                   | Both     | **Add.** We draw the two forces only                             |
-| The spring's unstretched length marked, and the stretch from it       | Both     | **Add**                                                          |
-| Energy split into moving, spring, height and lost to heat, as bars    | Both     | **Add** (S5). We draw moving, stored and their total             |
-| More or less damping                                                  | PhET     | **Add:** air, or a card on the load that catches more of it      |
-| Gravity on other worlds, two springs compared, slow motion            | PhET     | Covered: three places, and Record this keeps the last run behind |
-| The link with going round in a circle                                 | oPhysics | Later: a small wheel turning beside the load                     |
-| A second mass dropped on as it moves                                  | oPhysics | No: hard to do with a real hanger, and it asks too much at once  |
-| Puzzle: weigh an unmarked mass; then find gravity on an unnamed world | S3       | **Add**                                                          |
+| What theirs has, or ours lacks                                        | From     | Verdict                                                                                                                                            |
+| --------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F = kx, T = 2π√(m/k) and ½kA² with your numbers                       | Ours     | **Add**                                                                                                                                            |
+| Two springs in series and in parallel, with their joint stiffness     | PhET     | **Add**                                                                                                                                            |
+| Velocity and acceleration as arrows                                   | Both     | **Add.** We draw the two forces only                                                                                                               |
+| The spring's unstretched length marked, and the stretch from it       | Both     | **Add**                                                                                                                                            |
+| Energy split into moving, spring, height and lost to heat, as bars    | Both     | **Add** (S5). We draw moving, stored and their total                                                                                               |
+| More or less damping                                                  | PhET     | **Add:** a magnet on the hanger beside an aluminium strip, far or near. Not a card: worked out, one small enough to clear the rule hardly slows it |
+| Gravity on other worlds, two springs compared, slow motion            | PhET     | Covered: three places, and Record this keeps the last run behind                                                                                   |
+| The link with going round in a circle                                 | oPhysics | Later: a small wheel turning beside the load                                                                                                       |
+| A second mass dropped on as it moves                                  | oPhysics | No: hard to do with a real hanger, and it asks too much at once                                                                                    |
+| Puzzle: weigh an unmarked mass; then find gravity on an unnamed world | S3       | **Add**                                                                                                                                            |
 
 ### 5. Glass block and prism
 

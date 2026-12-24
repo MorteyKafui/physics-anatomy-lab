@@ -1158,10 +1158,34 @@ def build_spring() -> dict[str, object]:
                 )
     times = [round(0.05 * i, 2) for i in range(101)]
     natural = spring.rate(0.1, 25.0, 0.02)
+    joined = [
+        {
+            "load": load,
+            "stiffness": stiffness,
+            "springMass": 0.02,
+            "join": join,
+            "drag": drag,
+            "pull": 0.03,
+            **spring.chain(
+                load,
+                stiffness,
+                0.02,
+                join,
+                drag,
+                9.80665,
+                0.03,
+                [round(0.1 * i, 1) for i in range(16)],
+            ),
+        }
+        for join in ("series", "parallel")
+        for load, stiffness in ((0.05, 15.0), (0.1, 25.0), (0.4, 40.0))
+        for drag in (0.0, 0.05, 0.4)
+    ]
     return {
         "model": "A chain of 2,000 masses (SciPy eigenvalues), and the motion integrated (DOP853)",
         "g": 9.80665,
         "cases": cases,
+        "joined": joined,
         "motion": {
             "load": 0.1,
             "stiffness": 25.0,

@@ -22,7 +22,8 @@ export const SPRING_WALK: Walk<SpringState> = {
   stepWords: () => t("ms.walk.step"),
   stepsName: t("ms.walk.steps"),
   at: (s, x) => {
-    const spring = { ...springOf(s), springMass: x / 1000 };
+    // The model that breaks is the formula's: the strip has no part in it.
+    const spring = { ...springOf({ ...s, brake: "none" }), springMass: x / 1000 };
     const formula = springPeriodLight(spring.load, spring.stiffness);
     const third = springPeriodThird(spring.load, spring.stiffness, spring.springMass);
     const exact = springPeriod({ ...spring, decay: Infinity });

@@ -638,7 +638,7 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
               </button>
             </Tip>
           )}
-          {!put?.graph && (
+          {put?.graph !== true && (
             <Tip side="top" name={t("sim.record")} does={t("sim.record.does")}>
               <button type="button" onClick={record}>
                 <CircleDotIcon aria-hidden />
@@ -654,9 +654,11 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
           <h2>{sim.question}</h2>
           <p className="sim-lead">{sim.lead}</p>
         </div>
-        <p className="sim-watch" data-watch>
-          <span>{watch.value}</span> <small>{watch.unit}</small>
-        </p>
+        {!put?.watch && (
+          <p className="sim-watch" data-watch>
+            <span>{watch.value}</span> <small>{watch.unit}</small>
+          </p>
+        )}
         <div>
           <div className="sim-acts">
             {run && (
@@ -904,14 +906,15 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
           ))}
       </aside>
 
-      {put?.graph ? (
+      {put?.graph === true ? (
         <section className="sim-graph" data-tour="graph" aria-label={t("sim.graph")}>
           <p className="sim-away">{t("sim.puzzle.away")}</p>
         </section>
       ) : (
         <LiveGraph
           // A puzzle that gives a graph opens on it.
-          key={playing?.target === undefined ? "free" : `aim-${playing.go}`}
+          key={playing?.target === undefined ? `free${put?.graph ?? ""}` : `aim-${playing.go}`}
+          only={put?.graph === "others"}
           target={playing?.target}
           first={playing?.puzzle.kind === "match" ? playing.puzzle.track : undefined}
           graphs={sim.graphs}

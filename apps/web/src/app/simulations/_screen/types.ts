@@ -185,6 +185,8 @@ export interface Track<S> {
   readonly label: (s: S) => string;
   /** Its lines are shares of one thing, such as energy, so they can be seen as bars too. */
   readonly bars?: boolean;
+  /** Under the bars, what they add up to: "Together". Left out where a line of its own says so. */
+  readonly sum?: string;
 }
 
 /**

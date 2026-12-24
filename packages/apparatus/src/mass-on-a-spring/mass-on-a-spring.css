@@ -40,10 +40,42 @@
 .ms-force[data-force="weight"] {
   --ms-force: #ff9a3d;
 }
+.ms-force[data-force="velocity"] {
+  --ms-force: #3fcf8e;
+}
+.ms-force[data-force="acceleration"] {
+  --ms-force: #e07bff;
+}
+.ms-name {
+  fill: var(--ms-force, var(--anatomy-hi));
+  stroke: var(--anatomy-paper);
+  stroke-width: 3;
+  paint-order: stroke;
+  font: 600 21px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+/* with nothing on the spring, and how far it has stretched from there */
+.ms-none,
+.ms-span {
+  fill: none;
+  stroke: var(--anatomy-mid);
+  stroke-width: 1.4;
+}
+.ms-reach {
+  fill: none;
+  stroke: var(--anatomy-mid);
+  stroke-width: 1.2;
+}
+.ms-none {
+  stroke-dasharray: 2 4;
+}
+.ms-tip {
+  fill: var(--anatomy-mid);
+}
 .ms-force path {
   fill: none;
   stroke: var(--ms-force);
-  stroke-width: 3;
+  stroke-width: 4;
 }
 .ms-force .ms-head {
   fill: var(--ms-force);

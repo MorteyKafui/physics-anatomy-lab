@@ -13,6 +13,12 @@
  * The air takes the bounce away slowly: its height falls as e^(−t/τ). Hanging still, the spring is
  * stretched by its load and by half its own weight, (m + mₛ/2) g / k.
  *
+ * Two springs alike, end to end, are one uniform spring twice as long: half as stiff, twice as heavy.
+ * Side by side they are twice as stiff and twice as heavy. So everything above holds for them too.
+ *
+ * A magnet that moves along a strip of metal is held back by a force −b v (eddy currents). On what
+ * moves, k / ω², that makes the bounce fall as e^(−bt / (2k / ω²)), on top of the air.
+ *
  * Cross-checked against validation/pa_validation/spring.py, which builds the spring from many small
  * masses. SI units; x is upward from where the load hangs still. Inputs outside the physical range
  * throw a RangeError.
@@ -74,12 +80,43 @@ function dampedRate(s: LoadedSpring) {
 /** One bounce, s, with the spring's mass and the air. */
 export const springPeriod = (s: LoadedSpring) => (2 * Math.PI) / dampedRate(s);
 
-/** How far the spring stretches with the load hanging still, m. */
-export function springStretch(s: LoadedSpring, g: number): number {
+/** Two springs alike, joined: end to end ("series") or side by side ("parallel"). */
+export type SpringJoin = "one" | "series" | "parallel";
+
+/** The one uniform spring that two alike make together. The load and the air are not changed. */
+export function joinSprings(s: LoadedSpring, join: SpringJoin): LoadedSpring {
+  const { stiffness, springMass } = check(s);
+  if (join === "one") return s;
+  return {
+    ...s,
+    stiffness: join === "series" ? stiffness / 2 : stiffness * 2,
+    springMass: springMass * 2,
+  };
+}
+
+/** The spring with a drag of −b v on its load as well, b in N s/m. */
+export function dragged(s: LoadedSpring, drag: number): LoadedSpring {
+  if (!(drag >= 0) || !Number.isFinite(drag))
+    throw new RangeError(`drag must be zero or more, got ${drag}`);
+  const moving = s.stiffness / springRate(s) ** 2;
+  return { ...s, decay: 1 / (1 / s.decay + drag / (2 * moving)) };
+}
+
+/** How far a point `part` of the way down the spring moves, for each metre the load does. */
+export function springFollows(s: LoadedSpring, part: number): number {
+  const angle = springRate(s) * Math.sqrt(s.springMass / s.stiffness);
+  return angle === 0 ? part : Math.sin(angle * part) / Math.sin(angle);
+}
+
+/**
+ * How far the spring stretches with the load hanging still, m; or how much of that is in the top
+ * `part` of it, which carries the coils below as well.
+ */
+export function springStretch(s: LoadedSpring, g: number, part = 1): number {
   const { load, stiffness, springMass } = check(s);
   if (!(g > 0) || !Number.isFinite(g))
     throw new RangeError(`g must be a positive number, got ${g}`);
-  return ((load + springMass / 2) * g) / stiffness;
+  return ((load * part + springMass * (part - part ** 2 / 2)) * g) / stiffness;
 }
 
 export interface SpringMotion {
@@ -102,6 +139,13 @@ export function springMotion(s: LoadedSpring, pull: number, t: number): SpringMo
 }
 
 /**
+ * How hard the spring's bottom end pulls the load up, N: the load's weight while it hangs still, and
+ * otherwise what gives it its acceleration and overcomes what holds it back.
+ */
+export const springPull = (s: LoadedSpring, g: number, { v, a }: SpringMotion) =>
+  check(s).load * (g + a + (2 * v) / s.decay);
+
+/**
  * The bounce's energy, J: of movement, and stored by moving away from rest (in the spring and
  * against gravity together, ½ k x²). What moves is the load and its share of the spring, k / ω².
  */
@@ -110,4 +154,48 @@ export function springEnergy(s: LoadedSpring, { x, v }: SpringMotion) {
   const moving = (0.5 * s.stiffness * v * v) / (w * w);
   const stored = 0.5 * s.stiffness * x * x;
   return { moving, stored, total: moving + stored };
+}
+
+export interface SpringShares {
+  /** J: of movement, in the stretched spring, of height above the lowest point, and lost as heat. */
+  readonly moving: number;
+  readonly spring: number;
+  readonly height: number;
+  readonly heat: number;
+  /** All four, which never changes. */
+  readonly total: number;
+}
+
+/**
+ * Where all the energy is, once let go from `pull` metres below rest. Height is counted from there,
+ * for the load and the coils that move with it. The spring's own is that of its stretch, coil by
+ * coil: at rest each carries the load and the coils below it, g²(m² + m mₛ + mₛ²/3) / 2k.
+ * As it moves, coil by coil, it acts as if it were stiffer than k by θ(θ + sin θ cos θ) / 2 sin² θ,
+ * about one part in a hundred for a spring nearly as heavy as its load, and with that no share is ever less than nothing.
+ */
+export function springShares(
+  s: LoadedSpring,
+  g: number,
+  pull: number,
+  now: SpringMotion,
+): SpringShares {
+  const { load: m, stiffness: k, springMass: own } = check(s);
+  const angle = springRate(s) * Math.sqrt(own / k);
+  const [sin, cos] = [Math.sin(angle), Math.cos(angle)];
+  const follows = angle === 0 ? 0.5 : (1 - cos) / (angle * sin);
+  const weight = g * (m + own * follows);
+  const rest = (g * g * (m * m + m * own + (own * own) / 3)) / (2 * k);
+  const shape = angle === 0 ? 1 : (angle * (angle + sin * cos)) / (2 * sin * sin);
+  const energy = springEnergy(s, now);
+  const [moving, stored] = [energy.moving * shape, energy.stored * shape];
+  const height = weight * (now.x + pull);
+  const spring = rest + stored - weight * now.x;
+  const first = 0.5 * k * shape * pull * pull;
+  return {
+    moving,
+    spring,
+    height,
+    heat: first - moving - stored,
+    total: rest + first + weight * pull,
+  };
 }

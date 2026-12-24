@@ -40,7 +40,7 @@ numbers, and what each quantity does. Where it has set-ups with a name, such as 
 `cases.ts` of the lenses, with its test that every sum printed gives the number printed.
 
 And it gives at least one of `puzzles` (ADR 0071): a hidden value the apparatus can find, or a guess about
-what it will do. Hide whatever would give the value away. Copy `puzzles.ts` of the lenses, with its test
+what it will do. Hide whatever would give the value away. `graph: "others"` leaves the run's first graph to be read. Copy `puzzles.ts` of the lenses, with its test
 that a careful reading always gives the right answer.
 
 The menus, the Simulations page, the shelf, the offline pack, the size and speed limits, and the

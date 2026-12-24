@@ -3,14 +3,20 @@ import * as fc from "fast-check";
 
 import fixture from "../../../validation/fixtures/spring.json";
 import {
+  dragged,
+  joinSprings,
   springEnergy,
+  springFollows,
   springMotion,
   springPeriod,
   springPeriodLight,
   springPeriodThird,
+  springPull,
   springRate,
+  springShares,
   springStretch,
   type LoadedSpring,
+  type SpringJoin,
 } from "../src";
 
 const of = (over: Partial<LoadedSpring> = {}): LoadedSpring => ({
@@ -87,9 +93,51 @@ describe("a load on a spring", () => {
     }
   });
 
+  test("two springs, joined either way and held back or not, go as they do link by link", () => {
+    expect(fixture.joined.length).toBe(18);
+    for (const c of fixture.joined) {
+      const one = of({ ...c, decay: Infinity });
+      const s = dragged(joinSprings(one, c.join as SpringJoin), c.drag);
+      expect(springStretch(s, fixture.g)).toBeCloseTo(c.stretch, 9);
+      expect(springStretch(s, fixture.g, 0.5)).toBeCloseTo(c.half, 9);
+      const whole = springShares(s, fixture.g, c.pull, springMotion(s, c.pull, 0)).total;
+      for (const p of c.points) {
+        const now = springMotion(s, c.pull, p.t);
+        // The chain's coils also shiver in quicker ways, which the model leaves out.
+        expect(Math.abs(now.x - p.x) / c.pull).toBeLessThan(0.04);
+        expect(Math.abs(now.x * springFollows(s, 0.5) - p.middle) / c.pull).toBeLessThan(0.08);
+        const e = springShares(s, fixture.g, c.pull, now);
+        for (const part of ["moving", "spring", "height", "heat"] as const)
+          expect(Math.abs(e[part] - p[part]) / whole, `${part} ${p.t}`).toBeLessThan(0.02);
+      }
+    }
+  });
+
+  test("the spring pulls the load with its weight at rest, and by k times the way from there for a light one", () => {
+    expect(springPull(of(), 9.8, { x: 0, v: 0, a: 0 })).toBeCloseTo(0.98, 12);
+    const light = dragged(of({ springMass: 0, decay: Infinity }), 0.4);
+    for (const t of [0, 0.1, 0.33]) {
+      const now = springMotion(light, 0.03, t);
+      expect(springPull(light, 9.8, now)).toBeCloseTo(0.98 - 25 * now.x, 9);
+    }
+  });
+
+  test("the four shares of its energy always add up, and none is less than nothing", () => {
+    for (const join of ["one", "series", "parallel"] as const)
+      for (const drag of [0, 0.05, 0.4]) {
+        const s = dragged(joinSprings(of(), join), drag);
+        for (let t = 0; t < 5; t += 0.03) {
+          const e = springShares(s, 9.80665, 0.05, springMotion(s, 0.05, t));
+          expect(e.moving + e.spring + e.height + e.heat).toBeCloseTo(e.total, 12);
+          for (const v of [e.moving, e.spring, e.height, e.heat]) expect(v).toBeGreaterThan(-1e-12);
+        }
+      }
+  });
+
   test("what cannot be is refused", () => {
     expect(() => springRate(of({ load: 0 }))).toThrow(RangeError);
     expect(() => springStretch(of(), -1)).toThrow(RangeError);
     expect(() => springPeriod(of({ decay: 0.01 }))).toThrow(RangeError);
+    expect(() => dragged(of(), -1)).toThrow(RangeError);
   });
 });

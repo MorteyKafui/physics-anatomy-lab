@@ -61,25 +61,129 @@ test("the graph is taken hold of: the apparatus goes to that moment, and on from
   await expect(card).toBeHidden();
 });
 
-test("energy as bars: at the bottom it is all stored, and they always add up", async ({ page }) => {
-  await openSim(page, ID);
+test("energy as bars: moving, spring, height and heat, and they always add up", async ({
+  page,
+}) => {
+  await openSim(page, ID, "?slow=near");
   await button(page, "Energy").click();
   await button(page, "Bars").click();
   const row = (i: number) => page.locator(`[data-bars="energy"] [data-line="${i}"]`);
   const value = async (i: number) =>
     Number((await row(i).locator("b").textContent())!.replace("−", "-"));
-  const width = (i: number) =>
-    row(i)
-      .locator("i")
-      .evaluate((el) => el.getBoundingClientRect().width);
-  expect(await value(0)).toBe(0);
-  expect(await value(1)).toBe(await value(2));
+  await expect(row(4)).toContainText("Together");
+  const [last, plot] = [
+    await row(4).boundingBox(),
+    await page.locator(".sim-graph-plot").boundingBox(),
+  ];
+  expect(last!.y + last!.height).toBeLessThanOrEqual(plot!.y + plot!.height);
+  // Held at the bottom it is all in the spring.
+  expect([await value(0), await value(2), await value(3)]).toEqual([0, 0, 0]);
+  const all = await value(4);
+  expect(await value(1)).toBe(all);
   for (let n = 0; n < 8; n++) await button(page, "Step").click();
-  expect(await value(0)).toBeGreaterThan(0);
-  expect((await value(0)) + (await value(1))).toBeCloseTo(await value(2), 0);
-  expect((await width(0)) + (await width(1))).toBeCloseTo(await width(2), -0.3);
+  const now = await Promise.all([0, 1, 2, 3].map(value));
+  for (const v of now) expect(v).toBeGreaterThan(0);
+  expect(now.reduce((x, y) => x + y)).toBeCloseTo(all, 0);
+  expect(await value(4)).toBe(all);
   await button(page, "Over time").click();
-  await expect(page.locator('[data-track="energy"]')).toBeVisible();
+  await expect(page.locator('[data-track="energy"] .line')).toHaveCount(4);
+});
+
+test("two springs: end to end and side by side, worked out, and never through the stand's foot", async ({
+  page,
+}) => {
+  await openSim(page, ID);
+  const happens = page.locator(".sim-happens");
+  await expect(happens).toContainText("T = 2π√(0.1 ÷ 25) = 0.397 s");
+  await button(page, "Two, side by side").click();
+  await expect(found(page, "second")).toHaveCount(0);
+  await expect(happens).toContainText("K = 25 + 25 = 50 N/m");
+  await expect(happens).toContainText("half of the load");
+  await expect(page.locator("[data-spring] .ms-wire")).toHaveCount(2);
+  await button(page, "One spring").click();
+  await type(page, "load", "400");
+  await button(page, "Two, end to end").click();
+  await expect(happens).toContainText("K = 25 ÷ 2 = 12.5 N/m");
+  // 400 g would pull it into the foot.
+  await expect(box(page, "load")).toHaveValue("200");
+  await expect(page.locator('[data-control="load"]')).toContainText("At most 200 g here");
+  const base = (await page.locator('[data-disc="1"]').boundingBox())!;
+  const bench = (await page.locator('[data-piece="bench"]').boundingBox())!;
+  expect(base.y + base.height).toBeLessThan(bench.y + bench.height);
+});
+
+test("a magnet by a strip slows it, and the arrows and the stretch are there to see", async ({
+  page,
+}) => {
+  await openSim(page, ID);
+  const strip = page.locator('[data-piece="brake"]');
+  await expect(strip).toBeHidden();
+  await page
+    .locator('[data-control="brake"]')
+    .getByRole("button", { name: "Magnet, near" })
+    .click();
+  await expect(strip).toBeVisible();
+  await more(page, "see");
+  for (const name of [/^How far it has/, /^The two forces/, /^Its velocity/, /^Its acceleration/])
+    await page.getByRole("checkbox", { name }).check();
+  await expect(page.locator("[data-stretch]")).toBeVisible();
+  // Held, it has no velocity; its acceleration is upward.
+  await expect(page.locator('[data-force="velocity"]')).toHaveCount(0);
+  await expect(page.locator('[data-force="acceleration"]')).toHaveCount(1);
+  for (let n = 0; n < 4; n++) await button(page, "Step").click();
+  await expect(page.locator(".ms-force")).toHaveCount(4);
+  // Every letter is inside the drawing, on a phone too.
+  const out = await page.locator(".ms-svg").evaluate((svg) => {
+    const b = svg.getBoundingClientRect();
+    return [...svg.querySelectorAll(".ms-name")]
+      .filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.left < b.left || r.right > b.right || r.top < b.top || r.bottom > b.bottom;
+      })
+      .map((el) => el.textContent);
+  });
+  expect(out).toEqual([]);
+});
+
+test("the unmarked can is weighed by timing it, with nothing on screen that says so", async ({
+  page,
+}) => {
+  await page.addInitScript(() => (Math.random = () => 0.5));
+  await openSim(page, ID);
+  await more(page, "puzzles");
+  await page.locator('[data-start="can"]').click();
+  await expect(page.locator("[data-can]")).toBeVisible();
+  await expect(page.locator('[data-disc="1"]')).toBeHidden();
+  await expect(page.locator('[data-control="load"]')).toHaveCount(0);
+  await expect(page.locator("[data-watch]")).toHaveCount(0);
+  await expect(button(page, "Energy")).toHaveCount(0);
+  await expect(page.locator('[data-track="place"]')).toBeVisible();
+  const card = page.locator('[data-puzzle="can"]');
+  const answer = async (value: string) => {
+    await card.locator("input").fill(value);
+    await card.getByRole("button", { name: "Check" }).click();
+  };
+  await answer("100");
+  await expect(card).toContainText("time ten bounces");
+  // 170 g: one bounce is 0.53 s, so 25 × 0.53² ÷ 39.5 is 178 g with the spring's share.
+  await answer("171");
+  await expect(card.locator("[data-right]")).toContainText("170 g");
+  await expect(box(page, "load")).toHaveValue("170");
+  await expect(page.locator("[data-watch]")).toBeVisible();
+});
+
+test("an unnamed world is known by the stretch, not by the time", async ({ page }) => {
+  await page.addInitScript(() => (Math.random = () => 0.5));
+  await openSim(page, ID);
+  const at = await page.locator("[data-watch]").textContent();
+  await more(page, "puzzles");
+  await page.locator('[data-start="world"]').click();
+  await expect(page.locator('[data-control="place"]')).toHaveCount(0);
+  await expect(page.locator("[data-watch]")).toHaveText(at!);
+  const card = page.locator('[data-puzzle="world"]');
+  await card.locator("input").fill("8.9");
+  await card.getByRole("button", { name: "Check" }).click();
+  await expect(card.locator("[data-right]")).toContainText("This is Venus");
 });
 
 test("a stopwatch times the bounce by hand, in the apparatus's own time", async ({ page }) => {
@@ -185,13 +289,13 @@ test("slower time runs slower, and the paper moves on when the pen reaches its e
   expect(await time(page)).toBeGreaterThanOrEqual(5);
 });
 
-test("a recorded run stays behind the next; the energy has three lines", async ({ page }) => {
+test("a recorded run stays behind the next; the energy has four lines", async ({ page }) => {
   await openSim(page, ID);
   await button(page, "Record this").click();
   await type(page, "load", "300");
   await expect(page.locator("[data-track] .was")).toHaveCount(1);
   await button(page, "Energy").click();
-  await expect(page.locator('[data-track="energy"] .line')).toHaveCount(3);
+  await expect(page.locator('[data-track="energy"] .line')).toHaveCount(4);
   await button(page, "Clear the points").click();
   await expect(page.locator("[data-track] .was")).toHaveCount(0);
   // The graphs that are not against time are still there.
