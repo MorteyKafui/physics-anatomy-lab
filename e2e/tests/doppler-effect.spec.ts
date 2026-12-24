@@ -295,7 +295,6 @@ test("faster than sound: quiet, a boom behind the siren, then two notes at once"
   ]);
   expect(text!.x).toBeGreaterThanOrEqual(stage!.x);
   await button(page, "Let it go").click();
-  await expect(meter(page)).toHaveText("BOOM");
   await expect(said(page)).toContainText("already 10 m past the microphone", { timeout: 15_000 });
   await expect(meter(page)).toHaveText("299 Hz");
   await expect(page.locator("[data-boom]")).toHaveCount(0);
@@ -304,6 +303,14 @@ test("faster than sound: quiet, a boom behind the siren, then two notes at once"
   await graph.press("Home");
   await expect(meter(page)).toHaveText("Quiet");
   await expect(page.locator(".sim-read")).toContainText("Forwards –");
+  // Stepped to 0.185 s it is still quiet, with the siren gone by; the cone comes at 0.187 s.
+  for (let i = 0; i < 3; i++) await graph.press("Shift+ArrowRight");
+  for (let i = 0; i < 7; i++) await graph.press("ArrowRight");
+  await expect(meter(page)).toHaveText("Quiet");
+  expect(await place(page)).toBeGreaterThan(5);
+  await graph.press("ArrowRight");
+  await expect(meter(page)).toHaveText("BOOM");
+  await expect(page.locator("[data-boom]")).toHaveCount(1);
   // Back to a siren slower than sound, as it was.
   await button(page, "Siren goes past").click();
   await expect(meter(page)).toHaveText("767 Hz");
