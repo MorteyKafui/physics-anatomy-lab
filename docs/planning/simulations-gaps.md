@@ -194,16 +194,16 @@ Looked at: oPhysics friction on a slope, pulley and slope, motion graphs; PhET f
 
 Looked at: PhET gas properties, and gases intro. oPhysics has none.
 
-| What theirs has, or ours lacks                                                 | From | Verdict                                                                      |
-| ------------------------------------------------------------------------------ | ---- | ---------------------------------------------------------------------------- |
-| p₁V₁ = p₂V₂, V₁/T₁ = V₂/T₂, p₁/T₁ = p₂/T₂ and pV = nRT with your numbers       | Ours | **Add**                                                                      |
-| Named cases that keep one thing fixed: Boyle's, Charles's and the pressure law | PhET | **Add:** with pressure held, the plunger slides by itself as the water warms |
-| A volume against temperature graph                                             | Ours | **Add,** to go with Charles's law                                            |
-| Counting blows on the wall over a time you choose                              | PhET | **Add:** we mark each blow but do not count                                  |
-| Heavy and light molecules, and their speeds                                    | PhET | Later: helium or carbon dioxide in place of air                              |
-| Pumping gas in, a lid that comes off                                           | PhET | Covered in part: the amount of air can be changed, and there is a tap        |
-| Two gases mixing                                                               | PhET | No: diffusion is a different experiment                                      |
-| Puzzle: find absolute zero from two readings                                   | S3   | **Add**                                                                      |
+| What theirs has, or ours lacks                                                 | From | Verdict                                                                              |
+| ------------------------------------------------------------------------------ | ---- | ------------------------------------------------------------------------------------ |
+| p₁V₁ = p₂V₂, V₁/T₁ = V₂/T₂, p₁/T₁ = p₂/T₂ and pV = nRT with your numbers       | Ours | **Add**                                                                              |
+| Named cases that keep one thing fixed: Boyle's, Charles's and the pressure law | PhET | **Add:** with pressure held, the plunger slides by itself as the water warms         |
+| A volume against temperature graph                                             | Ours | **Add,** to go with Charles's law                                                    |
+| Counting blows on the wall over a time you choose                              | PhET | **Add:** we mark each blow but do not count                                          |
+| Heavy and light molecules, and their speeds                                    | PhET | **Add:** helium or carbon dioxide in place of air, and air's own curve beside theirs |
+| Pumping gas in, a lid that comes off                                           | PhET | Covered in part: the amount of air can be changed, and there is a tap                |
+| Two gases mixing                                                               | PhET | No: diffusion is a different experiment                                              |
+| Puzzle: find absolute zero from two readings                                   | S3   | **Add**                                                                              |
 
 ### 9. Laser and slits
 

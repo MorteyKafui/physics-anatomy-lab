@@ -31,12 +31,20 @@ def average_speed(kelvin: float, molar_mass: float = 0.0289647) -> float:
 
 
 def squeeze(
-    moles: float, wall: float, radius: float, v0: float, v1: float, seconds: float, shells: int = 60
+    moles: float,
+    wall: float,
+    radius: float,
+    v0: float,
+    v1: float,
+    seconds: float,
+    shells: int = 60,
+    gamma: float = GAMMA,
+    conductivity: float = CONDUCTIVITY,
 ) -> dict[str, float]:
     # Shells thinner towards the wall, where the temperature changes fastest.
     edge = radius * (1 - (1 - np.linspace(0, 1, shells + 1)) ** 1.5)
     n = moles * np.diff(edge**2) / radius**2
-    cp = R * GAMMA / (GAMMA - 1)
+    cp = R * gamma / (gamma - 1)
     rate = (v1 - v0) / seconds
 
     def slope(t: float, temp: np.ndarray) -> np.ndarray:
@@ -48,7 +56,7 @@ def squeeze(
         mid = np.sqrt((inner**2 + outer**2) / 2)
         area = 2 * np.pi * outer * length
         gap = np.append(np.diff(mid), radius - mid[-1])
-        flow = CONDUCTIVITY * area * (np.append(temp[1:], wall) - temp) / gap
+        flow = conductivity * area * (np.append(temp[1:], wall) - temp) / gap
         heat = flow - np.concatenate(([0.0], flow[:-1]))
         # The sum of n cp dT = V_shell dp + heat, with p V = R sum(n T), fixes dp/dt.
         dp = (R * float(np.sum(heat)) / cp - p * rate) / (v - R * v / cp)

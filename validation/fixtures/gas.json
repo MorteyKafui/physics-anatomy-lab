@@ -180,5 +180,83 @@
       "temperature": 354.5651988629411,
       "pressure": 204254.47026429872
     }
+  ],
+  "others": [
+    {
+      "gas": "helium",
+      "average": 1245.262768,
+      "squeezes": [
+        {
+          "moles": 0.0020785598455917136,
+          "wall": 293.15,
+          "from": 5e-05,
+          "to": 2.5e-05,
+          "seconds": 0.05,
+          "temperature": 399.55
+        },
+        {
+          "moles": 0.0020785598455917136,
+          "wall": 293.15,
+          "from": 5e-05,
+          "to": 2.5e-05,
+          "seconds": 0.5,
+          "temperature": 331.49
+        },
+        {
+          "moles": 0.0020785598455917136,
+          "wall": 293.15,
+          "from": 5e-05,
+          "to": 2.5e-05,
+          "seconds": 2.0,
+          "temperature": 305.63
+        },
+        {
+          "moles": 0.0020785598455917136,
+          "wall": 293.15,
+          "from": 5e-05,
+          "to": 2.5e-05,
+          "seconds": 10.0,
+          "temperature": 295.94
+        }
+      ]
+    },
+    {
+      "gas": "co2",
+      "average": 375.540184,
+      "squeezes": [
+        {
+          "moles": 0.0020785598455917136,
+          "wall": 293.15,
+          "from": 5e-05,
+          "to": 2.5e-05,
+          "seconds": 0.05,
+          "temperature": 353.06
+        },
+        {
+          "moles": 0.0020785598455917136,
+          "wall": 293.15,
+          "from": 5e-05,
+          "to": 2.5e-05,
+          "seconds": 0.5,
+          "temperature": 342.65
+        },
+        {
+          "moles": 0.0020785598455917136,
+          "wall": 293.15,
+          "from": 5e-05,
+          "to": 2.5e-05,
+          "seconds": 2.0,
+          "temperature": 330.08
+        },
+        {
+          "moles": 0.0020785598455917136,
+          "wall": 293.15,
+          "from": 5e-05,
+          "to": 2.5e-05,
+          "seconds": 10.0,
+          "temperature": 310.25
+        }
+      ]
+    }
   ]
 }

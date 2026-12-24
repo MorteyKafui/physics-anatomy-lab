@@ -2,6 +2,7 @@
 
 import { SYRINGE, SyringeFigure, SyringeInside } from "@pa/apparatus/gas-syringe";
 import { t } from "@pa/i18n";
+import { GASES } from "@pa/physics";
 import "@pa/i18n/simulations";
 import "@pa/i18n/simulations/gas-syringe";
 import { useEffect, useRef } from "react";
@@ -14,16 +15,19 @@ import {
   AIR,
   boyleCurve,
   CELSIUS,
+  CHOICES,
   filled,
   heated,
   INITIAL,
   inverseCurve,
   kelvin,
   LAWS,
+  molarOf,
   moved,
   pressureOf,
   readingsOf,
   slideRange,
+  speedCurve,
   spreadCurve,
   tapped,
   VOLUME,
@@ -74,8 +78,15 @@ function Figure({ ctx }: { ctx: FigureContext<GasState> }) {
   );
 }
 
+const gasName = (s: GasState) => t(`gs.gas.${s.gas}`);
+/** Before this, another gas under the very same conditions. */
+const swapped = (s: GasState, before: readonly GasState[]) =>
+  before.findLast(
+    (b) => b.gas !== s.gas && b.volume === s.volume && b.celsius === s.celsius && b.air === s.air,
+  );
+
 const IN_WORDS = {
-  title: t("gs.in.title"),
+  asAir: t("gs.in.asAir"),
   dots: t("gs.in.dots"),
   speeds: t("gs.in.speeds"),
   average: (v: string) => t("gs.in.average", { v }),
@@ -122,6 +133,15 @@ export const GAS_SYRINGE: Simulation<GasState> = {
   slowed: t("gs.time.slowed"),
   controls: [
     {
+      kind: "choice",
+      id: "gas",
+      label: t("gs.gas"),
+      options: CHOICES.map((value) => ({ value, label: t(`gs.gas.${value}`) })),
+      note: (s) => t("gs.gas.note", { g: molarOf(s).toFixed(0) }),
+      get: (s) => s.gas,
+      set: (s, gas) => ({ ...s, gas: CHOICES.find((x) => x === gas) ?? s.gas }),
+    },
+    {
       kind: "number",
       id: "volume",
       label: t("gs.volume"),
@@ -159,7 +179,7 @@ export const GAS_SYRINGE: Simulation<GasState> = {
       unit: t("gs.unit.ml"),
       unitName: t("gs.unit.mlName"),
       spec: AIR,
-      note: () => t("gs.air.note"),
+      note: (s) => t(s.gas === "air" ? "gs.air.note" : "gs.air.bag"),
       get: (s) => s.air,
       set: (s, air) => filled(s, snap(air, AIR)),
     },
@@ -193,6 +213,7 @@ export const GAS_SYRINGE: Simulation<GasState> = {
         value: t("gs.read.count", { n: (r.molecules / 1e21).toFixed(2) }),
       },
       { id: "product", label: t("gs.read.product"), value: `${r.product.toFixed(2)} J` },
+      { id: "molar", label: t("gs.read.molar"), value: `${molarOf(s).toFixed(1)} g/mol` },
       { id: "speed", label: t("gs.read.speed"), value: `${r.speed.toFixed(0)} m/s` },
     ];
   },
@@ -255,6 +276,21 @@ export const GAS_SYRINGE: Simulation<GasState> = {
       caption: () => t("gs.spread.caption"),
       label: (s) => t("gs.spread.label", { x: s.celsius, y: s.volume.toFixed(1) }),
     },
+    {
+      id: "speed",
+      name: t("gs.speed.name"),
+      title: t("gs.speed.title"),
+      xLabel: t("gs.warm.x"),
+      yLabel: t("gs.speed.y"),
+      xMin: -300,
+      xMax: 100,
+      yMax: (s) => (s.gas === "helium" || s.gas === "neon" ? 1500 : 600),
+      line: speedCurve,
+      point: (s) => [s.celsius, readingsOf(s).speed],
+      curve: (s) => s.gas,
+      caption: () => t("gs.speed.caption"),
+      label: (s) => t("gs.speed.label", { x: s.celsius, y: readingsOf(s).speed.toFixed(0) }),
+    },
   ],
   cases: GAS_CASES,
   happens: happensOf,
@@ -302,6 +338,21 @@ export const GAS_SYRINGE: Simulation<GasState> = {
       found: (s, before) => emptied(s, before) !== undefined,
       why: (s, before) => t("gs.try.less.why", { from: kpa(emptied(s, before) ?? s), to: kpa(s) }),
     },
+    {
+      id: "swap",
+      text: t("gs.try.swap"),
+      found: (s, before) => swapped(s, before) !== undefined,
+      why: (s, before) => {
+        const b = swapped(s, before) ?? s;
+        return t("gs.try.swap.why", {
+          kpa: kpa(s),
+          was: gasName(b),
+          now: gasName(s),
+          v0: readingsOf(b).speed.toFixed(0),
+          v1: readingsOf(s).speed.toFixed(0),
+        });
+      },
+    },
   ],
   why: t("gs.why"),
   timeNote: t("gs.time.slowed"),
@@ -311,6 +362,7 @@ export const GAS_SYRINGE: Simulation<GasState> = {
     v: s.volume.toFixed(1),
     c: String(s.celsius),
     air: String(s.air),
+    gas: s.gas,
     law: s.law,
     v0: s.from.volume.toFixed(1),
     c0: String(s.from.celsius),
@@ -333,6 +385,7 @@ export const GAS_SYRINGE: Simulation<GasState> = {
     const s: GasState = {
       ...now,
       air: num("air", AIR, initial.air),
+      gas: CHOICES.find((x) => x === p.get("gas")) ?? initial.gas,
       law: LAWS.find((x) => x === p.get("law")) ?? "free",
       from,
     };
@@ -343,6 +396,8 @@ export const GAS_SYRINGE: Simulation<GasState> = {
     a.volume === b.volume &&
     a.celsius === b.celsius &&
     a.air === b.air &&
+    a.gas === b.gas &&
+    Boolean(a.unnamed) === Boolean(b.unnamed) &&
     a.law === b.law &&
     a.from.volume === b.from.volume &&
     a.from.celsius === b.from.celsius &&
@@ -353,6 +408,8 @@ export const GAS_SYRINGE: Simulation<GasState> = {
       volume={ctx.state.volume}
       most={SYRINGE.most}
       kelvin={kelvin(ctx.state.celsius)}
+      molarMass={GASES[ctx.state.gas].molarMass}
+      title={ctx.state.unnamed ? t("gs.in.unnamed") : t("gs.in.title", { gas: gasName(ctx.state) })}
       molecules={readingsOf(ctx.state).molecules}
       hits={Boolean(ctx.layers.hits)}
       paused={ctx.paused}

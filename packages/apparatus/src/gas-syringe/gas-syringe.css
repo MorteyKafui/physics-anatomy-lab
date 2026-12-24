@@ -149,6 +149,12 @@
   stroke-width: 6;
   stroke-linecap: round;
 }
+.gs-as-air {
+  fill: none;
+  stroke: var(--pa-text-soft);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
 .gs-in-piston {
   fill: #4a4d54;
   stroke: var(--pa-text-soft);

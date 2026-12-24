@@ -3,7 +3,7 @@ import { SYRINGE } from "@pa/apparatus/gas-syringe";
 import { t } from "@pa/i18n";
 import "@pa/i18n/simulations";
 import "@pa/i18n/simulations/gas-syringe";
-import { squeeze, vanDerWaalsPressure } from "@pa/physics";
+import { GASES, squeeze, vanDerWaalsPressure } from "@pa/physics";
 
 import type { Prediction, Walk } from "../_screen/walk";
 import { amountOf, kelvin, pressureOf, type GasState } from "./model";
@@ -12,10 +12,11 @@ const known = new Map<string, Prediction>();
 function predict(s: GasState, seconds: number): Prediction {
   const [wall, from, to] = [kelvin(s.celsius), s.volume * 1e-6, (s.volume / 2) * 1e-6];
   const moles = amountOf(s);
+  const gas = GASES[s.gas];
   const formula = 2 * pressureOf(s);
-  const pushed = squeeze({ moles, wall, radius: SYRINGE.radius, from, to, seconds }, 200);
+  const pushed = squeeze({ moles, wall, radius: SYRINGE.radius, from, to, seconds, gas }, 200);
   const warm = pushed.pressure / 1e3 - formula;
-  const pull = vanDerWaalsPressure(moles, wall, to) / 1e3 - formula;
+  const pull = vanDerWaalsPressure(moles, wall, to, gas) / 1e3 - formula;
   return {
     formula,
     full: formula + warm + pull,
@@ -56,7 +57,7 @@ export const GAS_WALK: Walk<GasState> = {
   stepsName: t("gs.walk.steps"),
   // Worked out once for each set-up and time: the whole slider is asked for at once.
   at: (s, seconds) => {
-    const key = `${s.volume} ${s.celsius} ${s.air} ${seconds}`;
+    const key = `${s.gas} ${s.volume} ${s.celsius} ${s.air} ${seconds}`;
     let p = known.get(key);
     if (!p) {
       if (known.size > 2000) known.clear();

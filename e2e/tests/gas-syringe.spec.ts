@@ -54,7 +54,7 @@ test("the plunger is dragged and moved by keys, and the tap lets the pressure go
   await page.keyboard.press("Home");
   await expect(bench).toHaveAttribute("aria-valuetext", "20.0 millilitres, 253 kilopascals");
   await page.keyboard.press("Space");
-  await expect(said(page)).toContainText("Air went out");
+  await expect(said(page)).toContainText("Gas went out");
   await expect(box(page, "air")).toHaveValue("20");
   await expect(needle(page)).toHaveAttribute("data-kpa", "101");
 
@@ -64,8 +64,8 @@ test("the plunger is dragged and moved by keys, and the tap lets the pressure go
   await page.mouse.move(at.x + at.width * 0.75, at.y + at.height * 0.35, { steps: 4 });
   await page.mouse.up();
   expect(Number(await box(page, "volume").inputValue())).toBeGreaterThan(35);
-  await button(page, "Open the tap to the room").click();
-  await expect(said(page)).toContainText("Air came in");
+  await button(page, "Open the tap").click();
+  await expect(said(page)).toContainText("Gas came in");
 });
 
 test("the molecules move until they are paused, one dot for each 10¹⁹", async ({ page }) => {
@@ -166,6 +166,45 @@ test("absolute zero is worked out from two readings, with nothing on screen that
   await expect(card).toContainText("Read the pressure at 0 °C");
   await answer((-cold / ((hot - cold) / 90)).toFixed(0));
   await expect(card.locator("[data-right]")).toContainText("absolute zero");
+});
+
+test("helium and carbon dioxide leave the gauge alone, and change how fast the molecules go", async ({
+  page,
+}) => {
+  await openSim(page, ID);
+  const inside = page.locator(".gs-in");
+  const watch = page.locator("[data-watch]");
+  await expect(inside).toContainText("Inside the syringe: Air");
+  await expect(inside).toContainText("average 463 m/s");
+  await expect(page.locator("[data-as-air]")).toHaveCount(0);
+  const gauge = await watch.textContent();
+  await button(page, "Helium").click();
+  await expect(inside).toContainText("Inside the syringe: Helium");
+  await expect(inside).toContainText("average 1245 m/s");
+  await expect(page.locator("[data-as-air]")).toBeVisible();
+  expect(await watch.textContent()).toBe(gauge);
+  await expect(inside).toHaveAttribute("data-dots", "125");
+  await button(page, "Carbon dioxide").click();
+  await expect(inside).toContainText("average 376 m/s");
+  await expect(page).toHaveURL(/gas=co2/);
+  expect(await watch.textContent()).toBe(gauge);
+});
+
+test("a gas with no label is found from how fast its molecules go", async ({ page }) => {
+  await openSim(page, ID);
+  await more(page, "puzzles");
+  await page.locator('[data-start="which"]').click();
+  const inside = page.locator(".gs-in");
+  await expect(page.locator('[data-control="gas"]')).toHaveCount(0);
+  await expect(page.locator("[data-happens]")).toHaveCount(0);
+  await expect(inside).not.toContainText(/Helium|Neon|Oxygen|Argon|Carbon/);
+  const v = Number(/average (\d+) m/.exec((await inside.textContent())!)![1]);
+  const answer = page.getByRole("textbox", { name: /Mass of a mole/ });
+  await answer.fill((((8 * 8.314 * 293) / (3.142 * v * v)) * 1000).toFixed(0));
+  await answer.press("Enter");
+  await expect(page.locator("[data-puzzle-said][data-right]")).toContainText(
+    /This is (Helium|Neon|Oxygen|Argon|Carbon dioxide)/,
+  );
 });
 
 test("with motion reduced the molecules are drawn still", async ({ page }) => {

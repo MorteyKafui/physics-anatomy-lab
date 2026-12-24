@@ -4,10 +4,10 @@ import { addMessages } from "../index";
 export const words = {
   "sim.tour.gas-syringe.apparatus.title": "The syringe, the gauge and the heater",
   "sim.tour.gas-syringe.apparatus.text":
-    "Air is shut in a glass syringe. Drag the plunger, or use the arrow keys, and watch the gauge. Beside it is the inside of the syringe, with its molecules slowed down.",
-  "sim.tour.gas-syringe.change.title": "Space, temperature and air",
+    "A gas is shut in a glass syringe. Drag the plunger, or use the arrow keys, and watch the gauge. Beside it is the inside of the syringe, with its molecules slowed down.",
+  "sim.tour.gas-syringe.change.title": "Which gas, how much, and how hot",
   "sim.tour.gas-syringe.change.text":
-    "Choose what to keep the same, then change the space, the temperature or the amount of air. With the pressure kept, the plunger slides by itself. What happens works it all out with your numbers.",
+    "Choose what to keep the same and which gas is shut in. Then change the space, the temperature or the amount of gas. With the pressure kept, the plunger slides by itself. What happens works it all out with your numbers.",
   "sim.tour.gas-syringe.see.title": "See the blows",
   "sim.tour.gas-syringe.see.text":
     "Under the stage, show each molecule's blow on the plunger, and count them for a few seconds. Here you can put a letter on each part.",
@@ -28,29 +28,42 @@ export const words = {
   "gs.part.plunger": "Plunger",
   "gs.part.gauge": "Pressure gauge, from 0 to 400 kPa",
   "gs.part.heater": "Heater for the water",
-  "gs.volume": "Space for the air, V",
-  "gs.volume.note": "Move the plunger, and wait for the air to settle",
+  "gs.volume": "Space for the gas, V",
+  "gs.volume.note": "Move the plunger, and wait for the gas to settle",
   "gs.volume.slides":
     "The plunger slides by itself to keep {kpa} kPa. Move it, and it no longer does",
   "gs.celsius.unsaid": "An ordinary thermometer: 0 is melting ice, 100 is boiling water",
   "gs.celsius.out": "At {c} °C the plunger is as far out as it goes",
   "gs.celsius.in": "At {c} °C the plunger is as far in as it goes",
-  "gs.celsius": "Temperature of the water and the air",
+  "gs.celsius": "Temperature of the water and the gas",
   "gs.celsius.note": "{k} K, counted from absolute zero",
-  "gs.air": "Air shut in",
+  "gs.air": "Gas shut in",
   "gs.air.note": "Measured by the space it takes up in the room",
-  "gs.tap": "Open the tap to the room",
+  "gs.air.bag": "From a bag at the room's pressure, by the space it takes up there",
+  "gs.gas": "Which gas",
+  "gs.gas.helium": "Helium",
+  "gs.gas.air": "Air",
+  "gs.gas.co2": "Carbon dioxide",
+  "gs.gas.neon": "Neon",
+  "gs.gas.oxygen": "Oxygen",
+  "gs.gas.argon": "Argon",
+  "gs.gas.note": "6 × 10²³ of its molecules, one mole, have a mass of {g} g",
+  "gs.tap": "Open the tap",
   "gs.unit.ml": "ml",
   "gs.unit.mlName": "millilitres",
   "gs.unit.c": "°C",
   "gs.unit.cName": "degrees Celsius",
+  "gs.unit.gmol": "g",
+  "gs.unit.gmolName": "grams",
   "gs.unit.s": "s",
   "gs.unit.sName": "seconds",
   "gs.unit.kpa": "kPa",
   "gs.tool.hits": "Blows on the plunger",
   "gs.tool.hits.does": "Marks each molecule's blow on the plunger. Together they are the pressure.",
   "gs.layer.labels": "Labels on the parts",
-  "gs.in.title": "Inside the syringe",
+  "gs.in.title": "Inside the syringe: {gas}",
+  "gs.in.unnamed": "Inside the syringe",
+  "gs.in.asAir": "air",
   "gs.in.dots": "Each dot stands for 10¹⁹ molecules",
   "gs.in.speeds": "How fast they go",
   "gs.in.count": "Count the blows for",
@@ -63,10 +76,11 @@ export const words = {
   "gs.in.axis": "m/s",
   "gs.read.pressure": "Pressure, p = nRT/V",
   "gs.read.kelvin": "Temperature, T",
-  "gs.read.amount": "Amount of air, n",
+  "gs.read.amount": "Amount of gas, n",
   "gs.read.molecules": "Molecules",
   "gs.read.count": "{n} × 10²¹",
   "gs.read.product": "Pressure × volume, pV",
+  "gs.read.molar": "Mass of a mole of it, M",
   "gs.read.speed": "Molecules' average speed",
   "gs.time.slowed":
     "Drawn 10,000 times slower than molecules really go. They also bump into each other, which is not drawn.",
@@ -92,6 +106,12 @@ export const words = {
   "gs.spread.caption": "At one pressure it too points to −273 °C",
   "gs.spread.label":
     "Volume against temperature at one pressure. At {x} degrees Celsius it is {y} ml",
+  "gs.speed.name": "Speed",
+  "gs.speed.title": "How fast the molecules go",
+  "gs.speed.y": "Average speed (m/s)",
+  "gs.speed.caption": "Four times the kelvins, twice the speed",
+  "gs.speed.label":
+    "The molecules' average speed against temperature, a curve that starts at absolute zero. At {x} degrees Celsius it is {y} metres per second",
   "gs.case": "What to keep the same",
   "gs.case.boyle": "The temperature",
   "gs.case.charles": "The pressure",
@@ -108,7 +128,7 @@ export const words = {
   "gs.case.pressure.why":
     "Warm the water with the plunger held. The molecules go faster, so they hit harder and more often. The pressure grows in step with the kelvins.",
   "gs.case.free.why":
-    "All three laws are parts of one. The pressure goes up with more air and with more kelvins, and down with more space.",
+    "All three laws are parts of one. The pressure goes up with more gas and with more kelvins, and down with more space.",
   "gs.formula.boyle":
     "While the temperature is kept, pressure times volume stays the same. 1 is where you started, 2 is now.",
   "gs.formula.charles":
@@ -117,10 +137,13 @@ export const words = {
     "While the space is kept, pressure divided by kelvins stays the same. 1 is where you started, 2 is now.",
   "gs.formula.ideal":
     "All of it in one: the amount of gas (here in millimoles), times 8.314, times the kelvins, divided by the volume in millilitres",
+  "gs.formula.speed":
+    "How fast the molecules go on average: more with more kelvins, and less the heavier they are. M is the mass of a mole of the gas, in kilograms.",
   "gs.row.volume": "Space, V",
   "gs.row.kelvin": "Temperature, T",
   "gs.row.pressure": "Pressure, p",
-  "gs.row.amount": "Amount of air, n",
+  "gs.row.amount": "Amount of gas, n",
+  "gs.row.speed": "Molecules' average speed, v",
   "gs.row.same": "kept the same",
   "gs.row.more": "more",
   "gs.row.less": "less",
@@ -146,6 +169,19 @@ export const words = {
   "gs.puzzle.twice.why":
     "It rises by only 7%. 0 °C is just where ice melts, so 40 °C is not twice as hot as 20 °C. Counted from absolute zero, it went from 293 K to 313 K. To double, it would have to reach 313 °C.",
 
+  "gs.puzzle.which": "Which gas is it?",
+  "gs.puzzle.which.ask":
+    "Somebody has filled the syringe with one gas and left no label. The gauge cannot tell you: every gas pushes alike. But the molecules give it away. What is the mass of a mole of it?",
+  "gs.puzzle.which.label": "Mass of a mole, M",
+  "gs.puzzle.which.hint.read":
+    "Look at how fast they go, inside the syringe. The dashed line is air at the same temperature. Slower than air means heavier, and faster means lighter.",
+  "gs.puzzle.which.hint.why":
+    "At one temperature every gas has the same energy in each molecule. So four times the mass goes with half the speed. Air's mole is 29 g.",
+  "gs.puzzle.which.hint.all":
+    "M = 8 × 8.314 × {T} ÷ (3.142 × v × v), with v the average speed. That is in kilograms: multiply by 1000 for grams.",
+  "gs.puzzle.which.why":
+    "At {T} K an average of {v} m/s means {M} g in a mole. This is {gas}. Tables of the elements give the mass of a mole of each, so its mass gives a gas its name.",
+
   "gs.try.double": "Push the plunger until the pressure is twice what it is now.",
   "gs.try.double.why":
     "From {from} ml to {to} ml: half the space. The same molecules hit the plunger twice as often. This is Boyle's law: pV stays the same.",
@@ -160,6 +196,10 @@ export const words = {
     "Halve the air shut in, with the plunger and the temperature left alone. What does the gauge do?",
   "gs.try.less.why":
     "It halves too, from {from} to {to} kPa. Half as many molecules make half as many blows.",
+  "gs.try.swap":
+    "Change the gas and nothing else. What does the gauge do, and what do the molecules do?",
+  "gs.try.swap.why":
+    "The gauge still shows {kpa} kPa. {was} molecules go at {v0} m/s on average, and {now} molecules at {v1} m/s. Light ones hit more often and heavy ones hit harder, and it comes out exactly the same. So pV = nRT is for any gas.",
   "gs.walk.lead":
     "pV stays the same only if the temperature does. Pushing the plunger does work on the air and warms it, and the heat needs time to leave through the glass.",
   "gs.walk.label": "Time taken to push the plunger to half the space",
@@ -180,12 +220,12 @@ export const words = {
   "gs.why":
     "The pressure is the steady push of countless blows. It depends on how crowded the molecules are, n/V, and on how hard and how often each one hits, which goes with the temperature counted from absolute zero, T. Together: pV = nRT. Half the volume doubles the pressure; half the air halves it; and a gas heated from 300 K to 330 K gains a tenth.",
   "gs.figure.label":
-    "Gas in a syringe. Left and right arrows push and pull the plunger. Space opens the tap to the room for a moment.",
+    "Gas in a syringe. Left and right arrows push and pull the plunger. Space opens the tap for a moment.",
   "gs.figure.value": "{ml} millilitres, {kpa} kilopascals",
   "gs.figure.hint": "Drag the plunger in or out",
   "gs.readout": "{v} ml, {c} °C, {p} kPa",
-  "gs.said.in": "Air came in until the gauge showed the room's pressure, {kpa} kPa.",
-  "gs.said.out": "Air went out until the gauge showed the room's pressure, {kpa} kPa.",
+  "gs.said.in": "Gas came in until the gauge showed the room's pressure, {kpa} kPa.",
+  "gs.said.out": "Gas went out until the gauge showed the room's pressure, {kpa} kPa.",
   "gs.said.same": "It was already at the room's pressure, so nothing moved.",
 } as const;
 

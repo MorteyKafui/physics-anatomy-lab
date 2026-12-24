@@ -3,7 +3,15 @@
  * it gives. Kept apart from React so it is tested on its own.
  */
 import { SYRINGE } from "@pa/apparatus/gas-syringe";
-import { averageSpeed, AVOGADRO, gasAmount, gasPressure, gasVolume } from "@pa/physics";
+import {
+  averageSpeed,
+  AVOGADRO,
+  gasAmount,
+  GASES,
+  gasPressure,
+  gasVolume,
+  type GasName,
+} from "@pa/physics";
 
 import { snap } from "../_screen/logic";
 
@@ -18,12 +26,19 @@ export interface GasState {
   readonly celsius: number;
   /** How much air is shut in, by the space it takes up in the room, ml. */
   readonly air: number;
+  /** Which gas is shut in. */
+  readonly gas: GasName;
   readonly law: Law;
   /** Where that law was taken up, which its first p, V and T are read from. */
   readonly from: { readonly volume: number; readonly celsius: number };
   /** Nothing on screen counts from absolute zero: a puzzle asks for it. */
   readonly unsaid?: boolean;
+  /** Nothing on screen says which gas it is: a puzzle asks for it. */
+  readonly unnamed?: boolean;
 }
+
+/** The gases to choose from, lightest first. A puzzle has others. */
+export const CHOICES = ["helium", "air", "co2"] as const satisfies readonly GasName[];
 
 export const VOLUME = {
   min: SYRINGE.least,
@@ -45,6 +60,7 @@ export const INITIAL: GasState = {
   volume: 50,
   celsius: 20,
   air: 50,
+  gas: "air",
   law: "boyle",
   from: { volume: 50, celsius: 20 },
 };
@@ -87,6 +103,8 @@ export function heated(s: GasState, celsius: number): GasState {
   const held = pressureOf(startOf(s)) * 1e3;
   return { ...s, celsius: now, volume: gasVolume(amountOf(s), kelvin(now), held) * 1e6 };
 }
+/** Its molecules' mass, g for each mole. */
+export const molarOf = (s: GasState) => GASES[s.gas].molarMass * 1e3;
 /** Air let in or out: whatever law was being kept starts again with the new amount. */
 export const filled = (s: GasState, air: number): GasState =>
   air === s.air ? s : under({ ...s, air }, s.law);
@@ -107,7 +125,7 @@ export function readingsOf(s: GasState): GasReadings {
     pressure,
     amount,
     molecules: amount * AVOGADRO,
-    speed: averageSpeed(kelvin(s.celsius)),
+    speed: averageSpeed(kelvin(s.celsius), GASES[s.gas].molarMass),
     product: pressure * s.volume * 1e-3,
   };
 }
@@ -137,3 +155,10 @@ export const spreadCurve = (s: GasState): [number, number][] => [
   [-273.15, 0],
   [100, (s.volume * kelvin(100)) / kelvin(s.celsius)],
 ];
+/** The molecules' average speed against temperature, °C against m/s: from nothing at absolute zero. */
+export const speedCurve = (s: GasState): [number, number][] =>
+  Array.from({ length: 94 }, (_, i): [number, number] => {
+    // Close together at first, where it is steepest.
+    const k = (i / 93) ** 2 * kelvin(100);
+    return [k - kelvin(0), k ? averageSpeed(k, GASES[s.gas].molarMass) : 0];
+  });
