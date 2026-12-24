@@ -65,7 +65,7 @@ export const enGBSimulations = {
   "sim.graph": "Graph",
   "sim.graph.which": "Which graph",
   "sim.graph.empty": "Press Record this to drop a point here.",
-  "sim.graph.emptyRun": "Drag along the graph to go to any moment.",
+  "sim.graph.emptyRun": "Drag along it to go to any moment.",
   "sim.graph.behind": "The faint lines are the set-ups you recorded.",
   "sim.graph.time": "Time (s)",
   "sim.graph.others": "Hollow points were recorded with another set-up.",

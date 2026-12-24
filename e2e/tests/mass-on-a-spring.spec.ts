@@ -32,6 +32,13 @@ test("the graph is taken hold of: the apparatus goes to that moment, and on from
   const low = await dot(page);
   const card = page.locator(".sim-read");
   await expect(card).toContainText("Position");
+  // Its values lie inside the graph, whatever the screen.
+  const [inside, plot] = [
+    await card.boundingBox(),
+    await page.locator(".sim-graph-plot").boundingBox(),
+  ];
+  expect(inside!.y).toBeGreaterThanOrEqual(plot!.y);
+  expect(inside!.x + inside!.width).toBeLessThanOrEqual(plot!.x + plot!.width);
   // Dragged back, the load moves with it and the line stays drawn.
   await page.mouse.move(at.x + at.width * 0.8, y);
   await page.mouse.down();

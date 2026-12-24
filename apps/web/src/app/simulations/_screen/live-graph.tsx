@@ -90,7 +90,7 @@ function Panel<S>({
           </span>
         )}
         {track?.bars && (
-          <span className="sim-seg" role="group" aria-label={t("sim.bars")}>
+          <span className="sim-seg" role="group" aria-label={t("sim.bars")} data-as="">
             {[false, true].map((b) => (
               <button
                 key={String(b)}
