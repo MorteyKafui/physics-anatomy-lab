@@ -36,6 +36,8 @@
     "./metre-rule.css": "./src/metre-rule/metre-rule.css",
     "./doppler-effect": "./src/doppler-effect/index.ts",
     "./doppler-effect.css": "./src/doppler-effect/doppler-effect.css",
+    "./ripple-tank": "./src/ripple-tank/index.ts",
+    "./ripple-tank.css": "./src/ripple-tank/ripple-tank.css",
     "./exam-desk": "./src/exam-desk/index.ts",
     "./exam-desk.css": "./src/exam-desk/exam-desk.css",
     "./figure.css": "./src/figure.css",

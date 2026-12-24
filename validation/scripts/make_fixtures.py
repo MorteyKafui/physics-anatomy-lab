@@ -5,6 +5,7 @@ circuits.json  Ohm's law and potentiometer (NumPy MNA)    read by packages/physi
 balance.json   a rule on a knife edge (lowest weight) read by packages/physics
 collision.json two gliders that meet (stepped)    read by packages/physics
 doppler.json   a siren that goes past (crests timed) read by packages/physics
+ripple.json    waves in a ripple tank (Mathieu, panels) read by packages/physics
 gas.json       air squeezed in a syringe (shells)   read by packages/physics
 glass.json     light through glass (least time)     read by packages/physics
 trolley.json   a trolley on a ramp (stepped)       read by packages/physics
@@ -42,6 +43,7 @@ from pa_validation import (
     orbit,
     projectile,
     pulled_trolley,
+    ripple,
     spring,
     trolley,
 )
@@ -453,6 +455,39 @@ def build_doppler() -> dict[str, object]:
             }
             for case in booms
         ],
+    }
+
+
+def build_ripple() -> dict[str, object]:
+    """A 36 cm by 24 cm ripple tank: its waves, and what barriers, walls and an edge do to them."""
+    waves = [
+        {
+            "frequency": f,
+            "depth": h,
+            # The group speed is a difference of frequencies, and the fading rests on it.
+            **{key: float(f"{v:.6g}") for key, v in ripple.wave(f, h).items()},
+        }
+        for f in (1, 5, 10, 20)
+        for h in (0.001, 0.0025, 0.005, 0.008, 0.015)
+    ]
+    edges = [
+        {
+            "frequency": f,
+            "depth": 0.008,
+            "shallow": h,
+            "angle": angle,
+            **{key: float(f"{v:.6g}") for key, v in ripple.over_edge(f, 0.008, h, angle).items()},
+        }
+        for f in (5, 10, 20)
+        for h in (0.0015, 0.004)
+        for angle in (0.0, 0.5, 1.0)
+    ]
+    return {
+        "model": "a column of water integrated; Mathieu functions; panels taken to the limit",
+        "units": {"length": "m", "speed": "m/s", "k": "rad/m", "fade": "1/m", "angle": "rad"},
+        "waves": waves,
+        "edges": edges,
+        "tanks": ripple.tanks(),
     }
 
 
@@ -1747,6 +1782,7 @@ if __name__ == "__main__":
     write("balance.json", build_balance())
     write("collision.json", build_collision())
     write("doppler.json", build_doppler())
+    write("ripple.json", build_ripple())
     write("gas.json", build_gas())
     write("glass.json", build_glass())
     write("lamp.json", build_lamp())

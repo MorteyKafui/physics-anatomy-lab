@@ -16,7 +16,9 @@ function figureStyles(): string {
     for (const rule of Array.from(rules)) {
       const text = rule.cssText;
       if (
-        /\.(iso|sn-|rt-|hz-|ls-|ms-|pl-|or-|le-|lp-|gs-|gp-|tr-|co-|ru-|dp-|pa-figure)/.test(text)
+        /\.(iso|sn-|rt-|hz-|ls-|ms-|pl-|or-|le-|lp-|gs-|gp-|tr-|co-|ru-|dp-|rk-|pa-figure)/.test(
+          text,
+        )
       )
         out.push(text);
     }
@@ -33,6 +35,7 @@ const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").rep
 export async function snapshotPng({
   svg,
   layers = [],
+  pictures = [],
   title,
   lines,
   background,
@@ -41,6 +44,8 @@ export async function snapshotPng({
   svg: SVGSVGElement;
   /** Drawings laid over `svg` with the same viewBox (a figure's moving parts). */
   layers?: readonly SVGSVGElement[];
+  /** Pictures painted behind `svg`, each of which has an empty image in it by the same name. */
+  pictures?: readonly HTMLCanvasElement[];
   title: string;
   lines: readonly string[];
   background: string;
@@ -54,6 +59,10 @@ export async function snapshotPng({
   // A figure may draw its moving parts in a second drawing laid over the first: add them on top.
   for (const layer of layers)
     for (const child of layer.children) clone.appendChild(child.cloneNode(true));
+  for (const picture of pictures)
+    clone
+      .querySelector(`[data-picture="${picture.dataset.pictureOf}"]`)
+      ?.setAttribute("href", picture.toDataURL());
   clone.setAttribute("width", String(width));
   clone.setAttribute("height", String(height));
   clone.setAttribute("class", `${clone.getAttribute("class") ?? ""} iso`);

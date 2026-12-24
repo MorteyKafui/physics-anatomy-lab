@@ -20,6 +20,7 @@ export const LOADERS: readonly string[] = [
   "planets-and-orbits",
   "projectile-launcher",
   "resonance-tube",
+  "ripple-tank",
   "trolley-on-a-ramp",
   "vibrating-string",
 ];

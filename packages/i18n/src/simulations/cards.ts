@@ -77,6 +77,13 @@ export const cards = {
   "page.card.doppler-effect.figure":
     "The Anatomy figure of the Doppler effect: a red siren on a sledge riding along a straight track on a dark board, rings of sound close together in front of it and far apart behind, a microphone beside the track, and a meter for the pitch it hears",
 
+  "page.card.ripple-tank.text":
+    "Make waves on water and watch them meet, bounce, bend and squeeze through gaps. Find the places where the water stays still.",
+  "page.card.ripple-tank.find":
+    "water waves interference diffraction refraction reflection wavelength frequency dippers barrier slit standing wave shallow dispersion Huygens",
+  "page.card.ripple-tank.figure":
+    "The Anatomy figure of a ripple tank: a shallow white tray of blue water with grey foam round its edge, two red dippers under a brass bar sending out rings that cross, a red motor on a bridge, and a strip lamp and a speed box behind",
+
   "page.card.planets-and-orbits.text":
     "Set a planet moving and see if it circles its star, swings out and back, or leaves for good.",
   "page.card.planets-and-orbits.find":

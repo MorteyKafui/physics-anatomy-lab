@@ -1,0 +1,259 @@
+/* The ripple tank, live in the app (live.tsx). Real colours come from packages/ui materials.css; what
+   is here is the figure's own: its foam, what stands in the water, and what is drawn over it. */
+.rk-stage {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* A little water past its own edges, under the foam's: no line shows where the two are rounded. */
+.rk-stage canvas {
+  position: absolute;
+  display: block;
+  box-shadow: 0 0 0 1px #6cb7cb;
+}
+.rk-art {
+  position: relative;
+}
+.rk-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.rk-foam {
+  fill: #7d858c;
+  stroke: #4c5258;
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+.rk-foam[data-side="far"] {
+  fill: #a0a8af;
+}
+.rk-foam[data-side="left"] {
+  fill: #8d959c;
+}
+.rk-foam[data-side="near"] {
+  fill: #5f666d;
+}
+.rk-cells {
+  --anatomy-dot: #565d64;
+  --anatomy-lo: #565d64;
+}
+.rk-rule {
+  fill: #1f170a;
+  font: 600 12px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+.rk-glow {
+  fill: #fff8dc;
+  stroke: #b9a565;
+  stroke-width: 0.6;
+}
+.rk-digits {
+  fill: #16200e;
+  font: 700 21px var(--pa-font-mono, monospace);
+  text-anchor: end;
+}
+.rk-svg [data-side] {
+  stroke-linejoin: round;
+}
+.rk-bar,
+.rk-steel,
+.rk-block {
+  fill: var(--rk-front);
+  stroke: var(--rk-line);
+  stroke-width: 0.8;
+}
+.rk-bar[data-side="top"],
+.rk-steel[data-side="top"],
+.rk-block[data-side="top"] {
+  fill: var(--rk-top);
+}
+.rk-bar {
+  --rk-top: #f0c56a;
+  --rk-front: #b98329;
+  --rk-line: #553a0c;
+}
+.rk-steel {
+  --rk-top: #e6eaee;
+  --rk-front: #9aa3ab;
+  --rk-line: #4b535a;
+}
+.rk-block {
+  --rk-top: #4a5058;
+  --rk-front: #24282d;
+  --rk-line: #0f1215;
+}
+.rk-thread {
+  fill: none;
+  stroke: #4b535a;
+  stroke-width: 1.1;
+}
+.rk-rod {
+  fill: none;
+  stroke: #6c757d;
+  stroke-width: 2.4;
+}
+.rk-ball {
+  fill: #d93a2b;
+  stroke: #5c120b;
+  stroke-width: 0.8;
+}
+.rk-shine {
+  fill: #ffffff;
+  opacity: 0.7;
+}
+.rk-glass {
+  fill: #ffffff;
+  fill-opacity: 0.2;
+}
+.rk-edge {
+  fill: none;
+  stroke: #0f4a5e;
+  stroke-width: 1.8;
+}
+.rk-edge-light {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.2;
+}
+.rk-cork {
+  fill: #a8713c;
+  stroke: #4a2d12;
+  stroke-width: 0.8;
+}
+.rk-cork[data-side="top"] {
+  fill: #dca768;
+}
+.rk-cork-shade {
+  fill: #0d3a4a;
+  opacity: 0.35;
+}
+.rk-pin {
+  fill: none;
+  stroke: #22272c;
+  stroke-width: 1.4;
+}
+.rk-flag {
+  fill: #ffd166;
+  stroke: #5a4212;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+.rk-weight {
+  fill: #e6eaee;
+  stroke: #2b3036;
+  stroke-width: 0.8;
+}
+.rk-axle {
+  fill: #c9cfd5;
+  stroke: #2b3036;
+  stroke-width: 0.8;
+}
+.rk-cable {
+  fill: none;
+  stroke: #1c2024;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+.rk-cable-shine {
+  fill: none;
+  stroke: #59616a;
+  stroke-width: 0.9;
+}
+/* Over the water: dark lines with a light edge, so they show on crests and on troughs. */
+.rk-lines path,
+.rk-span {
+  fill: none;
+  stroke-linejoin: round;
+}
+.rk-lines .rk-quiet {
+  stroke: #7a1230;
+  stroke-width: 1.8;
+  stroke-dasharray: 7 4;
+}
+.rk-lines .rk-way,
+.rk-lines .rk-ray {
+  stroke: #10242d;
+  stroke-width: 2;
+}
+.rk-lines .rk-head {
+  fill: #10242d;
+  stroke: none;
+}
+.rk-lines .rk-normal {
+  stroke: #10242d;
+  stroke-width: 1.3;
+  stroke-dasharray: 3 3;
+}
+.rk-lines .rk-angle {
+  stroke: #7a1230;
+  stroke-width: 2;
+}
+.rk-span {
+  stroke: #7a1230;
+  stroke-width: 2.6;
+}
+.rk-value {
+  fill: #10242d;
+  font: 700 15px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #f4feff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.rk-svg[data-pick] .rk-part:not([data-picked]) {
+  opacity: 0.35;
+}
+.rk-leader {
+  fill: none;
+  stroke: #10242d;
+  stroke-width: 1.2;
+}
+.rk-letter-box {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.8;
+}
+.rk-letter {
+  fill: var(--anatomy-hi);
+  font: 600 13px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+.rk-handle {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  touch-action: none;
+}
+.rk-handle:active {
+  cursor: grabbing;
+}
+/* What is moved by hand besides the cork carries a grip: a ring, so what is in it is seen. */
+.rk-handle > span {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 3px solid #ffd166;
+  outline: 1.5px solid #10242d;
+  box-shadow: inset 0 0 0 1px #10242d;
+}
+/* On a phone the drawing is half the size, and what is measured must still be read. */
+@media (max-width: 40rem) {
+  .rk-value {
+    font-size: 25px;
+    stroke-width: 6px;
+  }
+  .rk-rule {
+    font-size: 18px;
+  }
+  .rk-lines .rk-ray,
+  .rk-lines .rk-way,
+  .rk-lines .rk-quiet {
+    stroke-width: 2.3;
+  }
+}

@@ -334,6 +334,11 @@ export interface Simulation<S> {
   /** How fast time runs when it opens: 1, 1/100 or 1/1000. */
   readonly rate: number;
   /**
+   * Its own speeds of time in place of the three, such as for ripples, which would flash at the eye if
+   * they were drawn as fast as they are.
+   */
+  readonly rates?: readonly { readonly rate: number; readonly label: string }[];
+  /**
    * For what is too fast for any of those, such as light: how much slower it is always drawn, in
    * words. It stands in place of the three speeds; Pause stays.
    */
