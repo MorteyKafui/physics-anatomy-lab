@@ -31,6 +31,8 @@ export interface DopplerState {
   readonly mic: number;
   /** How far the microphone is from the track, m, when the siren goes past it. */
   readonly aside: number;
+  /** Set while its speed is to be found from the pitches: nothing on the stage says or sets it. */
+  readonly trap?: boolean;
 }
 
 export const PITCH = { min: 400, max: 1000, step: 10, decimals: 0, fine: 10, coarse: 100 } as const;

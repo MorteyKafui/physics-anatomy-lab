@@ -203,6 +203,26 @@ export const words = {
   "dp.figure.aside": "{m} metres",
   "dp.figure.gap": "{m} m",
   "dp.figure.hint": "Drag the siren or the microphone to set its speed. Both are drawn large",
+  "dp.figure.hint.trap": "Let it go, and read the meter as it comes and once it has gone",
+  "dp.puzzle.trap": "Speed trap: how fast was the siren?",
+  "dp.puzzle.trap.ask":
+    "A siren goes past the microphone, and its speed is not shown. Work it out from the pitches you hear. You may change the siren's own frequency: does it matter?",
+  "dp.puzzle.trap.hint.read":
+    "Let it go. Read the meter as it comes, and again once it has gone past. The graph keeps both.",
+  "dp.puzzle.trap.hint.why":
+    "The faster it goes, the further apart the two pitches are. The siren's own frequency raises or lowers both by the same share, so divide the gap between them by their sum, and it cancels.",
+  "dp.puzzle.trap.hint.all":
+    "Speed = {c} × (high − low) ÷ (high + low), in m/s. {c} m/s is the speed of sound.",
+  "dp.puzzle.trap.why":
+    "{high} Hz coming and {low} Hz going give {c} × ({high} − {low}) ÷ ({high} + {low}) = {v} m/s. That is {kmh} km/h. A police speed trap works from a change of pitch too, but with radio waves that bounce off the car.",
+  "dp.puzzle.nearer": "It gets nearer and nearer: what does the pitch do?",
+  "dp.puzzle.nearer.ask":
+    "A siren will come straight at the microphone at a steady {v} m/s. As it gets nearer, what will the pitch heard do?",
+  "dp.puzzle.nearer.rises": "Rise all the way",
+  "dp.puzzle.nearer.steady": "Stay the same",
+  "dp.puzzle.nearer.falls": "Fall all the way",
+  "dp.puzzle.nearer.why":
+    "It is {heard} Hz all the way, higher than the siren's own {f} Hz, but steady. The pitch depends on how fast the siren comes, not on how near it is. What grows is the loudness, and that is easy to mistake for a rising pitch.",
   "dp.readout": "{f} Hz sent, {a} Hz heard",
   "dp.readout.past": "{v} m/s: {a} Hz, then {b} Hz",
 } as const;

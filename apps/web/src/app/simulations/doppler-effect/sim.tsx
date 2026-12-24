@@ -36,6 +36,7 @@ import {
   type Case,
   type DopplerState,
 } from "./model";
+import { DOPPLER_PUZZLES } from "./puzzles";
 import { DOPPLER_WALK } from "./walk";
 
 const hz = (v: number) => v.toFixed(0);
@@ -116,7 +117,7 @@ function Figure({ ctx }: { ctx: FigureContext<DopplerState> }) {
       pick={ctx.pick}
       letters={ctx.letters}
       label={t("dp.figure.label")}
-      handles={handles}
+      handles={state.trap ? [] : handles}
       onHandle={(id, value) => {
         const was = latest.current;
         const next =
@@ -267,6 +268,7 @@ export const DOPPLER_EFFECT: Simulation<DopplerState> = {
       set: (s, aside) => ({ ...s, aside: snap(aside, ASIDE) }),
     },
   ],
+  puzzles: DOPPLER_PUZZLES,
   actions: [],
   layers: [
     {
@@ -390,7 +392,7 @@ export const DOPPLER_EFFECT: Simulation<DopplerState> = {
   ],
   why: t("dp.why"),
   timeNote: "",
-  hint: t("dp.figure.hint"),
+  hint: (s) => t(s.trap ? "dp.figure.hint.trap" : "dp.figure.hint"),
   readout: (s) =>
     s.which === "past"
       ? t("dp.readout.past", { v: s.siren, a: hz(readingsOf(s).heard), b: hz(readingsOf(s).gone) })

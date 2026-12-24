@@ -106,7 +106,7 @@ function Plot<S>({
           sy: y,
           frame: f,
         } = latest.current;
-        const now = Math.floor(clock.time / across + 1e-9);
+        const now = clock.page(across);
         if (now !== shown) setPage(now);
         const at = x(clock.time);
         // Looking back leaves the line as far as it was drawn.

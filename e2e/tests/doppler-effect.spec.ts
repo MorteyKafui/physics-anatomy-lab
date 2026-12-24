@@ -213,6 +213,53 @@ test("the readings are the model's, and a share link opens on its set-up", async
   await expect(box(page, "aside")).toHaveValue("5");
 });
 
+test("a speed trap: the speed is nowhere to be seen, and the two pitches give it", async ({
+  page,
+}) => {
+  await openSim(page, ID);
+  await more(page, "puzzles");
+  await page.locator('[data-start="trap"]').click();
+  for (const id of ["case", "siren", "mic", "aside"])
+    await expect(page.locator(`[data-control="${id}"]`)).toHaveCount(0);
+  await expect(slider(page, "The siren's speed")).toHaveCount(0);
+  await expect(page.locator("[data-happens]")).toHaveCount(0);
+  await expect(page.locator(".sim-hint")).toContainText("read the meter");
+  const high = parseFloat((await meter(page).textContent())!);
+  await button(page, "Let it go").click();
+  await expect(said(page)).toContainText("The pitch heard fell from", { timeout: 20_000 });
+  const low = parseFloat((await meter(page).textContent())!);
+  // The whole run is still on the graph, to be read back: the pen is at its right-hand edge.
+  const drawn = await page.locator('[data-track="heard"]').evaluate((svg) => {
+    const pen = svg.querySelector(".now-line")!.getBoundingClientRect().x;
+    const line = svg.querySelector('.line[data-line="0"]')!.getBoundingClientRect();
+    return { pen: pen - line.x, wide: line.width };
+  });
+  expect(drawn.wide).toBeGreaterThan(200);
+  expect(drawn.pen).toBeGreaterThan(drawn.wide * 0.98);
+  expect(low).toBeLessThan(high);
+  const answer = page.getByRole("textbox", { name: /Speed of the siren/ });
+  await answer.fill("299");
+  await answer.press("Enter");
+  await expect(page.locator("[data-puzzle-said]")).toContainText("Read the meter as it comes");
+  await answer.fill(((343 * (high - low)) / (high + low)).toFixed(0));
+  await answer.press("Enter");
+  await expect(page.locator("[data-puzzle-said][data-right]")).toContainText("km/h");
+  await button(page, "Back to exploring").click();
+  await expect(slider(page, "The siren's speed")).toHaveCount(1);
+});
+
+test("a guess about a siren that comes nearer lets it go, and the pitch holds", async ({
+  page,
+}) => {
+  await openSim(page, ID);
+  await more(page, "puzzles");
+  await page.locator('[data-start="nearer"]').click();
+  await button(page, "Rise all the way").click();
+  await expect(page.locator("[data-puzzle-said]")).toContainText("steady");
+  await expect.poll(() => place(page)).toBeGreaterThan(-60);
+  await expect(meter(page)).toHaveText("767 Hz");
+});
+
 test("every part open and running, it has no serious accessibility issues", async ({ page }) => {
   await openSim(page, ID);
   for (const part of ["see", "readings", "why", "walk"] as const) await more(page, part);

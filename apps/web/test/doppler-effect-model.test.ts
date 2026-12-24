@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
+import { isRight } from "../src/app/simulations/_screen/puzzle";
 import { judge, survey } from "../src/app/simulations/_screen/walk";
 import { happensOf } from "../src/app/simulations/doppler-effect/happens";
 import {
@@ -18,6 +19,7 @@ import {
   type Case,
   type DopplerState,
 } from "../src/app/simulations/doppler-effect/model";
+import { DOPPLER_PUZZLES } from "../src/app/simulations/doppler-effect/puzzles";
 import { DOPPLER_EFFECT } from "../src/app/simulations/doppler-effect/sim";
 import { DOPPLER_WALK } from "../src/app/simulations/doppler-effect/walk";
 
@@ -184,5 +186,52 @@ describe("what there is to find, and where the simple rule breaks", () => {
       aside: 5,
     });
     expect(heard(s, 0).ago).toBeGreaterThan(0);
+  });
+});
+
+describe("the puzzles", () => {
+  test("the two pitches on the meter give the siren's speed, whatever note it makes", () => {
+    const [trap] = DOPPLER_PUZZLES;
+    if (trap?.kind !== "hidden") throw new Error("the first is the speed trap");
+    // The way its last hint gives, with the number printed in it.
+    const c = Number(
+      /Speed = (\d+) × \(high − low\) ÷ \(high \+ low\)/.exec(trap.hints.at(-1)!)![1],
+    );
+    for (const secret of trap.secrets)
+      for (const pitch of [PITCH.min, 700, PITCH.max]) {
+        const s = { ...trap.start(secret), pitch };
+        // As the meter shows them, to a hertz, and each a hertz out at worst.
+        for (const [a, b] of [
+          [0, 0],
+          [1, -1],
+          [-1, 1],
+        ] as const) {
+          const high = Math.round(heard(s, 0).pitch) + a;
+          const low = Math.round(heard(s, endOf(s)).pitch) + b;
+          const said = Math.round((c * (high - low)) / (high + low));
+          expect(isRight(said, secret, trap.within), `${said} for ${secret} at ${pitch}`).toBe(
+            true,
+          );
+        }
+        expect(trap.hints.join(" ") + trap.ask).not.toContain(`${secret} m/s`);
+        const [, sum, v] = /give (.*) = (\d+) m\/s/.exec(trap.why(s))!;
+        const worked = Number(
+          new Function(`return ${sum!.replace("×", "*").replace("÷", "/").replace("−", "-")}`)(),
+        );
+        expect(Math.round(worked)).toBe(Number(v));
+        expect(Math.abs(Number(v) - secret)).toBeLessThanOrEqual(1);
+      }
+  });
+
+  test("a siren that comes straight at the microphone is heard at one steady pitch", () => {
+    const nearer = DOPPLER_PUZZLES[1];
+    if (nearer?.kind !== "guess") throw new Error("the second is a guess");
+    const s = nearer.to;
+    const first = heard(s, 0).pitch;
+    expect(first).toBeGreaterThan(s.pitch);
+    for (const share of [0.3, 0.6, 1])
+      expect(heard(s, share * endOf(s)).pitch).toBeCloseTo(first, 9);
+    // It only gets louder.
+    expect(loudness(s, endOf(s))).toBeGreaterThan(loudness(s, 0));
   });
 });
