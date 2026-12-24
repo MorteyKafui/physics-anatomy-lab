@@ -382,6 +382,9 @@
 .sim-graph :is(.line, .now, .key)[data-line="2"] {
   --sim-track: var(--pa-text);
 }
+.sim-graph :is(.line, .now, .key)[data-line="3"] {
+  --sim-track: var(--pa-topic-modern);
+}
 .sim-graph .line[data-line] {
   stroke: var(--sim-track, var(--sim-hue));
 }
@@ -460,6 +463,12 @@
 :is(.sim-read, .sim-bars) [data-line="2"] {
   --sim-track: var(--pa-text);
 }
+:is(.sim-read, .sim-bars) [data-line="3"] {
+  --sim-track: var(--pa-topic-modern);
+}
+.sim-bars [data-sum] {
+  --sim-track: var(--pa-text-muted);
+}
 .sim-read [data-line]:not(:first-child) {
   color: var(--sim-track, var(--sim-hue));
 }
@@ -499,6 +508,18 @@
 .sim-bars b {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-weight: 500;
+}
+/* Little room for five bars: thinner ones. */
+@container (max-width: 500px) {
+  .sim-bars:has([data-sum]) {
+    inset-block: 2px 4px;
+    gap: 2px;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .sim-bars:has([data-sum]) .sim-bar {
+    height: 12px;
+  }
 }
 /* Little room: one strip in place of the names of the lines, which it names again. */
 @container (max-width: 500px) {

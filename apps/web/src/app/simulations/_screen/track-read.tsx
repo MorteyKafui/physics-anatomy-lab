@@ -1,7 +1,7 @@
 "use client";
 
 import { t } from "@pa/i18n";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 import type { RunClock } from "./clock";
 import type { Track } from "./types";
@@ -136,13 +136,27 @@ export function TrackBars<S>({
   clock: RunClock;
 }) {
   const rows = useRef<(HTMLDivElement | null)[]>([]);
+  // What they add up to is one more bar.
+  const bars = useMemo(
+    () =>
+      track.sum === undefined
+        ? track.lines
+        : [
+            ...track.lines,
+            {
+              name: track.sum,
+              at: (s: S, time: number) => track.lines.reduce((all, l) => all + l.at(s, time), 0),
+            },
+          ],
+    [track],
+  );
   const [lo, hi] = track.range(state);
   const min = Math.min(0, lo);
   const zero = ((0 - min) / (hi - min)) * 100;
   useEffect(
     () =>
       clock.hear(() =>
-        track.lines.forEach((l, i) => {
+        bars.forEach((l, i) => {
           const row = rows.current[i];
           if (!row) return;
           const v = l.at(state, clock.time);
@@ -153,13 +167,18 @@ export function TrackBars<S>({
           row.querySelector("b")!.textContent = readOff(v, [min, hi]);
         }),
       ),
-    [clock, track, state, hi, min, zero],
+    [clock, bars, state, hi, min, zero],
   );
   return (
     <div className="sim-bars" role="img" aria-label={track.label(state)} data-bars={track.id}>
       <span className="name">{track.yLabel}</span>
-      {track.lines.map((l, i) => (
-        <div key={l.name} data-line={i} ref={(el) => void (rows.current[i] = el)}>
+      {bars.map((l, i) => (
+        <div
+          key={l.name}
+          data-line={i}
+          data-sum={i === track.lines.length ? "" : undefined}
+          ref={(el) => void (rows.current[i] = el)}
+        >
           <span>{l.name}</span>
           <span className="sim-bar">
             <i />

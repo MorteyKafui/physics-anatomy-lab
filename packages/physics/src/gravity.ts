@@ -6,7 +6,7 @@
  */
 
 export interface Place {
-  readonly id: "earth" | "moon" | "mars" | "jupiter";
+  readonly id: "earth" | "moon" | "mars" | "jupiter" | "mercury" | "venus" | "neptune";
   /** Acceleration of free fall at the surface, m s⁻². */
   readonly g: number;
   readonly source: string;
@@ -24,6 +24,13 @@ export const PLACES: readonly Place[] = [
     id: "jupiter",
     g: 24.79,
     source: "NASA Jupiter Fact Sheet, gravity at the 1 bar level (equatorial)",
+  },
+  { id: "mercury", g: 3.7, source: "NASA Planetary Fact Sheet, gravity" },
+  { id: "venus", g: 8.87, source: "NASA Venus Fact Sheet, surface gravity (mean)" },
+  {
+    id: "neptune",
+    g: 11,
+    source: "NASA Neptune Fact Sheet, acceleration at the 1 bar level (equatorial)",
   },
 ];
 

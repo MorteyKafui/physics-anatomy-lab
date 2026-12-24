@@ -34,6 +34,12 @@ const RULE = { x: 14, y: 44, w: 5, d: 26, z0: BASE_H, z1: 574 };
 const EYE_Z = 300; // the hanger's eye as drawn; the app moves it
 const STEM = 80;
 const DISC = { r: 19, base: 6, h: 7, n: 7 };
+// What slows the load, when it is chosen: a tall aluminium strip on a foot, and a small magnet on the
+// hanger that passes `gap` in front of it. The app slides the strip back for the weaker drag.
+const STRIP = { x: HANG[0] - 11, y: -36, w: 22, d: 4, r: 0.4, top: 506 };
+const MAGNET = { d: 7, h: 12, gap: 3 };
+/** An unmarked can on the hanger, as tall as so many slotted masses. */
+const CAN = { r: 17, discs: 5 };
 
 const WIDTH = 460;
 const HEIGHT = 760;
@@ -309,6 +315,33 @@ cyl(
   );
 }
 
+// ---------- the strip the magnet drags along ----------
+{
+  const foot = { x: STRIP.x - 5, y: STRIP.y - 10, w: STRIP.w + 10, d: STRIP.d + 14, r: 1.5 };
+  slab(
+    "brake",
+    "brake.foot",
+    foot,
+    BASE_H,
+    12,
+    { tone: "mid" },
+    {
+      bevel: 0.8,
+      material: "black-iron",
+      inner: Ln(k.sideSeam(foot, BASE_H + 6, P, 3), { tone: "faint" }),
+    },
+  );
+  slab(
+    "brake",
+    "brake.strip",
+    { x: STRIP.x, y: STRIP.y, w: STRIP.w, d: STRIP.d, r: STRIP.r },
+    BASE_H + 12,
+    STRIP.top - BASE_H - 12,
+    { tone: "hi", crease: "none" },
+    { bevel: 0.4, steps: 2, material: "aluminium" },
+  );
+}
+
 // ---------- the hanger, drawn with its eye at EYE_Z ----------
 {
   const [x, y] = HANG;
@@ -402,6 +435,27 @@ cyl(
       material: "red-plastic",
     },
   );
+  // The magnet: a small block on an arm of its own, reaching back to the strip.
+  const face = STRIP.y + STRIP.d + MAGNET.gap;
+  const arm = { x: x - 1.2, y: face + MAGNET.d, w: 2.4, d: y - 1.8 - face - MAGNET.d, r: 0.3 };
+  slab(
+    "magnet",
+    "magnet.arm",
+    arm,
+    pz,
+    1.8,
+    { tone: "hi" },
+    { bevel: 0, steps: 2, material: "brass" },
+  );
+  slab(
+    "magnet",
+    "magnet.block",
+    { x: x - 6, y: face, w: 12, d: MAGNET.d, r: 0.6 },
+    pz + 0.9 - MAGNET.h / 2,
+    MAGNET.h,
+    { tone: "mid" },
+    { bevel: 0.5, steps: 2, material: "steel" },
+  );
 }
 // The spring is drawn by the app; here it is as it hangs, for the audit to hang the hanger from.
 R.put({
@@ -415,6 +469,38 @@ R.put({
 
 // ---------- settle, then write ----------
 A.settle(R, P);
+// The can stands where the slotted masses do, so it is recorded, and audited, on a hanger of its own.
+const C = A.recorder(P, {});
+{
+  const [x, y] = HANG;
+  const floor = EYE_Z - STEM;
+  const high = CAN.discs * DISC.h;
+  C.put({
+    name: "can.base",
+    at: [x, y, floor - DISC.base / 2],
+    svg: "",
+    part: "base",
+    piece: "base",
+    shapes: [
+      C.solid(A.cylinder(x, y, DISC.r, floor - DISC.base, DISC.base, { name: "b", ground: true })),
+    ],
+  });
+  const ring = (z, r = CAN.r) => k.ring(x, y, r, z, P, 48);
+  C.put({
+    name: "can.body",
+    at: [x, y, floor + high / 2],
+    part: "can",
+    piece: "can",
+    shapes: [C.solid(A.cylinder(x, y, CAN.r, floor, high, { name: "can" }))],
+    svg: M(
+      "black-plastic",
+      S(k.cylinder(x, y, CAN.r, floor, high, P, 48), { tone: "mid" }) +
+        Ln(ring(floor + high, CAN.r - 2.2) + ring(floor + high, CAN.r - 3.6), { tone: "lo" }),
+    ),
+  });
+}
+A.settle(C, P);
+A.auditOrExit(C, P, { quiet: true });
 R.items.sort((a, b) => a.key - b.key);
 const group = (part) =>
   `<g class="ms-part" data-piece="${part}">` +
@@ -429,7 +515,7 @@ const svg = k.figureSvg({
   width: WIDTH,
   height: HEIGHT,
   label: LABEL,
-  body: `<g class="ms-rig">${group("bench")}${group("stand")}${group("rule")}<g data-rest></g><g class="ms-part" data-piece="spring" data-spring></g><g data-hanger>${group("hanger")}<g data-stem></g></g><g data-forces></g></g>`,
+  body: `<g class="ms-rig">${group("bench")}${group("stand")}${group("rule")}${group("brake")}<g data-rest></g><g class="ms-part" data-piece="spring" data-spring></g><g data-hanger>${group("magnet")}${group("hanger")}<g data-can>${C.items.map((i) => i.svg).join("")}</g><g data-stem></g></g><g data-forces></g></g>`,
   className: "ms-svg",
 });
 const layout = {
@@ -438,15 +524,18 @@ const layout = {
   height: HEIGHT,
   hang: HANG,
   hook: HOOK_Z,
+  base: BASE_H,
   eye: EYE_Z,
   stem: STEM,
   disc: DISC,
+  can: CAN,
   rule: RULE,
   anchors: {
     spring: [HANG[0] + 9, 0, HOOK_Z - 60],
     hanger: [HANG[0] + DISC.r, 0, EYE_Z - STEM],
     stand: [ROD[0], ROD[1], ROD_TOP],
     rule: [RULE.x + 5, RULE.y + 13, RULE.z1],
+    brake: [STRIP.x + STRIP.w, STRIP.y + STRIP.d, STRIP.top - 60],
   },
 };
 if (process.argv.includes("--module")) {

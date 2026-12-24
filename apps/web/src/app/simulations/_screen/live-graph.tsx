@@ -24,6 +24,7 @@ function Panel<S>({
   state,
   target,
   first,
+  only,
   kept,
   readout,
   onClear,
@@ -36,6 +37,8 @@ function Panel<S>({
   /** A set-up whose line is given, on the graph that opens first. */
   target?: S | undefined;
   first?: string | undefined;
+  /** The run's first graph alone: the others would give a puzzle's answer away. */
+  only: boolean;
   /** The set-ups recorded, oldest first. */
   kept: readonly S[];
   readout: string;
@@ -43,7 +46,7 @@ function Panel<S>({
 }) {
   const [which, setWhich] = useState(first ?? (run?.tracks[0] ?? graphs[0]).id);
   const track = run?.tracks.find((x) => x.id === which);
-  const tabs = [...(run?.tracks ?? []), ...graphs];
+  const tabs = only ? [] : [...(run?.tracks ?? []), ...graphs];
   const g = graphs.find((x) => x.id === which) ?? graphs[0];
   const [bars, setBars] = useState(false);
   const box = useRef<HTMLDivElement>(null);

@@ -4,19 +4,36 @@
  * A load on a spring, live (Simulations, ADR 0049): the Anatomy figure from
  * figures/mass-on-a-spring/build.mjs, bouncing by the model in @pa/physics. The static parts are the
  * audited drawing (art.ts); this layer draws the spring at its length, moves the hanger with it, and
- * shows the masses that are on, where the load hangs still, and the two forces.
+ * shows the masses that are on, where the load hangs still, how far the spring has stretched, and
+ * the load's forces, velocity and acceleration as arrows.
  *
  * It keeps no clock: the screen's run clock tells it each moment (`hear`), so the graph shows the same
  * one. It reports what the visitor does: drag the masses down and let go.
  */
-import { springMotion, springStretch, type LoadedSpring } from "@pa/physics";
+import {
+  springFollows,
+  springMotion,
+  springPull,
+  springStretch,
+  type LoadedSpring,
+  type SpringJoin,
+} from "@pa/physics";
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 
 import { iso, pathOf, type Flat, type Projection } from "../sonometer/project";
 import { SPRING_LAYOUT as L, SPRING_SVG } from "./art";
 
+/** What holds the load back besides the air: a strip its magnet passes, near or a little way off. */
+export type SpringBrake = "none" | "far" | "near";
+
 export interface SpringFigureProps {
+  /** The one spring that all of them together make. */
   readonly spring: LoadedSpring;
+  /** One spring, or two alike end to end or side by side. */
+  readonly join: SpringJoin;
+  readonly brake: SpringBrake;
+  /** An unmarked can hangs in place of the slotted masses. */
+  readonly can: boolean;
   /** Acceleration of free fall where the bench stands, m/s². */
   readonly g: number;
   /** How far below its rest the load is held, m. */
@@ -25,7 +42,14 @@ export interface SpringFigureProps {
   readonly time: () => number | null;
   /** Calls back at every moment that has to be drawn; returns how to stop. */
   readonly hear: (draw: () => void) => () => void;
-  readonly layers: { readonly rest: boolean; readonly forces: boolean; readonly labels: boolean };
+  readonly layers: {
+    readonly rest: boolean;
+    readonly stretch: boolean;
+    readonly forces: boolean;
+    readonly velocity: boolean;
+    readonly acceleration: boolean;
+    readonly labels: boolean;
+  };
   readonly pick: string | null;
   readonly letters: Readonly<Record<string, string>>;
   readonly label: string;
@@ -44,6 +68,8 @@ export const SPRING_SETUP = {
   /** Loop to loop with nothing on it, m. */
   natural: 0.12,
   turns: 14,
+  /** From the hook to where the load's eye can be before its foot is on the stand's, m. */
+  room: (L.hook - L.base - L.stem - L.disc.base) / 1000,
 } as const;
 
 const P = L.P as unknown as Projection;
@@ -53,8 +79,15 @@ const f1 = (v: number) => v.toFixed(1);
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const RADIUS = 9;
 const LOOP = 9;
-/** Units of drawing for a newton. */
-const NEWTON = 15;
+/** Units of drawing for a newton, and for the most a velocity or an acceleration can be. */
+const NEWTON = 20;
+const FASTEST = 130;
+/** Clear of the rule on one side and the strip on the other, across the drawing. */
+const CLEAR = { stretch: -78, velocity: -106, acceleration: -132, forces: 66 };
+/** How far each of two springs side by side is from the middle, across the drawing. */
+const ASIDE = 13;
+/** How far back the strip is slid for the weaker drag, mm. */
+const BACK = 12;
 const TURN = (P.azimuth * Math.PI) / 180;
 
 /** How far up the drawing a unit of height goes. */
@@ -71,11 +104,14 @@ const COIL = Array.from({ length: TOTAL + 1 }, (_, i) => {
   return { x: f1(x), y, front: Math.cos(a + Math.PI / STEPS - TURN) >= -1e-9 };
 });
 
-/** The coil from its top loop to its bottom one: the halves behind the axis, and those in front. */
-function coil(top: number, bottom: number) {
+/**
+ * The coil from its top loop to its bottom one: the halves behind the axis, and those in front.
+ * `aside` moves the coil across the drawing, with its two ends still on the hook and the eye.
+ */
+function coil(top: number, bottom: number, aside = 0) {
   const [from, to] = [top - LOOP, bottom + LOOP];
   const spot = (i: number) =>
-    `${COIL[i]!.x} ${f1(COIL[i]!.y + (from + ((to - from) * i) / TOTAL) * RISE)}`;
+    `${aside ? f1(Number(COIL[i]!.x) + aside) : COIL[i]!.x} ${f1(COIL[i]!.y + (from + ((to - from) * i) / TOTAL) * RISE)}`;
   let [back, front] = ["", ""];
   for (let i = 0; i < TOTAL; i++) {
     const near = COIL[i]!.front;
@@ -86,7 +122,9 @@ function coil(top: number, bottom: number) {
   }
   const [x, y] = at(HX, HY, 0);
   const up = (z: number) => `${f1(x)} ${f1(y + z * RISE)}`;
-  front += `M${up(top)}L${up(from + 2)}L${spot(0)}` + `M${spot(TOTAL)}L${up(to - 2)}L${up(bottom)}`;
+  front += aside
+    ? `M${up(top)}L${spot(0)}M${spot(TOTAL)}L${up(bottom)}`
+    : `M${up(top)}L${up(from + 2)}L${spot(0)}M${spot(TOTAL)}L${up(to - 2)}L${up(bottom)}`;
   return { back, front };
 }
 
@@ -98,26 +136,37 @@ function put(el: Element, html: string) {
   el.innerHTML = html;
 }
 
-function arrow(from: Flat, to: Flat, name: string) {
+/** An upright arrow, with its letter past its tip. */
+function arrow(from: Flat, to: Flat, name: string, letter: string) {
   const down = Math.sign(to[1] - from[1]) || 1;
   const [x, y] = to;
   const long = Math.abs(to[1] - from[1]);
   if (long < 1) return "";
-  const head = Math.min(9, long);
-  return `<g class="ms-force" data-force="${name}"><path d="M${f1(from[0])} ${f1(from[1])}V${f1(y - down * head * 0.7)}"/><path class="ms-head" d="M${f1(x)} ${f1(y)}l-5 ${f1(-down * head)}h10z"/></g>`;
+  const head = Math.min(12, long);
+  return `<g class="ms-force" data-force="${name}"><path d="M${f1(from[0])} ${f1(from[1])}V${f1(y - down * head * 0.7)}"/><path class="ms-head" d="M${f1(x)} ${f1(y)}l-6.5 ${f1(-down * head)}h13z"/><text class="ms-name" x="${f1(x)}" y="${f1(y + (down > 0 ? 21 : -7))}">${letter}</text></g>`;
 }
 
 /** Everything that changes, at one moment. */
 function draw(svg: SVGSVGElement, p: SpringFigureProps) {
   const q = (name: string) => svg.querySelector<SVGGElement>(`[data-${name}]`)!;
   const t = p.time();
-  const x = t === null ? -p.pull : springMotion(p.spring, p.pull, t).x;
+  const now = springMotion(p.spring, p.pull, t ?? 0);
+  const { x } = now;
   const stretch = springStretch(p.spring, p.g);
-  const length = (SPRING_SETUP.natural + stretch - x) * 1000;
-  const eye = L.hook - length;
-  const { back, front } = coil(L.hook, eye);
+  const natural = SPRING_SETUP.natural * (p.join === "series" ? 2 : 1);
+  const eye = L.hook - (natural + stretch - x) * 1000;
+  let coils = [coil(L.hook, eye)];
+  if (p.join === "parallel") coils = [coil(L.hook, eye, -ASIDE), coil(L.hook, eye, ASIDE)];
+  else if (p.join === "series") {
+    // The upper one carries the lower one too, so they meet a little under half way.
+    const met = natural / 2 + springStretch(p.spring, p.g, 0.5) - x * springFollows(p.spring, 0.5);
+    coils = [coil(L.hook, L.hook - met * 1000), coil(L.hook - met * 1000, eye)];
+  }
+  const back = coils.map((c) => c.back).join("");
+  const front = coils.map((c) => c.front).join("");
   // Stiffer wire is thicker.
-  const wire = (1.1 + p.spring.stiffness / 32).toFixed(2);
+  const own = p.spring.stiffness * (p.join === "series" ? 2 : p.join === "parallel" ? 0.5 : 1);
+  const wire = (1.1 + own / 32).toFixed(2);
   put(
     q("spring"),
     `<path class="ms-wire" data-behind="" style="stroke-width:${wire}" d="${back}"/>` +
@@ -127,9 +176,18 @@ function draw(svg: SVGSVGElement, p: SpringFigureProps) {
   const [a, b] = [at(HX, HY, L.eye), at(HX, HY, eye)];
   q("hanger").setAttribute("transform", `translate(0 ${(b[1] - a[1]).toFixed(2)})`);
 
-  const discs = Math.round(p.spring.load / SPRING_SETUP.each) - 1;
+  // The can is as tall as so many slotted masses, and hides none of them: they are off.
+  const discs = p.can ? L.can.discs : Math.round(p.spring.load / SPRING_SETUP.each) - 1;
   for (const el of svg.querySelectorAll<SVGGElement>("[data-disc]"))
-    el.style.display = Number(el.dataset.disc) <= discs ? "" : "none";
+    el.style.display = !p.can && Number(el.dataset.disc) <= discs ? "" : "none";
+  q("can").style.display = p.can ? "" : "none";
+  for (const part of ["brake", "magnet"])
+    svg.querySelector<SVGGElement>(`[data-piece="${part}"]`)!.style.display =
+      p.brake === "none" ? "none" : "";
+  const [far, near] = [at(0, p.brake === "far" ? -BACK : 0, 0), at(0, 0, 0)];
+  svg
+    .querySelector('[data-piece="brake"]')!
+    .setAttribute("transform", `translate(${f1(far[0] - near[0])} ${f1(far[1] - near[1])})`);
 
   // The stem above the masses that are on, down to the topmost: the drawing's own starts above them all.
   const steel = pathOf([
@@ -144,31 +202,62 @@ function draw(svg: SVGSVGElement, p: SpringFigureProps) {
   );
 
   // The height of the pointer where the load hangs still.
-  const rest = L.hook - (SPRING_SETUP.natural + stretch) * 1000 - 11;
-  put(
-    q("rest"),
-    p.layers.rest
-      ? `<path class="ms-rest" d="${pathOf([at(HX, HY - 34, rest), at(HX, HY + 80, rest)])}"/>`
-      : "",
-  );
+  const rest = L.hook - (natural + stretch) * 1000 - 11;
+  let marks = "";
+  if (p.layers.rest)
+    marks += `<path class="ms-rest" d="${pathOf([at(HX, HY - 34, rest), at(HX, HY + 80, rest)])}"/>`;
+  if (p.layers.stretch) {
+    // Where the pointer would be with nothing on the spring, and how far down it is from there.
+    const none = L.hook - natural * 1000 - 11;
+    const along = at(HX, HY, 0)[0] + CLEAR.stretch;
+    const from: Flat = [along, at(HX, HY + 80, none)[1]];
+    const to: Flat = [along, at(HX, HY + 80, eye - 11)[1]];
+    const long = to[1] - from[1];
+    const tip = (y: number, way: number) =>
+      `<path class="ms-tip" d="M${f1(from[0])} ${f1(y)}l-3.5 ${way * 7}h7z"/>`;
+    marks +=
+      `<path class="ms-none" d="${pathOf([at(HX, HY - 34, none), at(HX, HY + 80, none), from])}"/>` +
+      `<path class="ms-none" d="${pathOf([at(HX, HY + 80, eye - 11), to])}"/>` +
+      (Math.abs(long) > 16
+        ? `<path class="ms-span" d="M${f1(from[0])} ${f1(from[1])}V${f1(to[1])}"/>${tip(from[1], Math.sign(long))}${tip(to[1], -Math.sign(long))}`
+        : "") +
+      `<text class="ms-name" data-stretch="" style="text-anchor:start" x="${f1(from[0] - 18)}" y="${f1((from[1] + to[1]) / 2 + 6)}">x</text>`;
+  }
+  put(q("rest"), marks);
 
   const floor = eye - L.stem;
   const middle = floor + Math.max(1, discs) * L.disc.h * 0.5;
   let forces = "";
   if (p.layers.forces) {
     const weight = p.spring.load * p.g;
-    const pullUp = p.spring.stiffness * (stretch - x);
-    const side = at(HX, HY - 34, middle);
-    const upSide = at(HX, HY - 34, middle + 4);
+    const pullUp = springPull(p.spring, p.g, now);
+    const [mx, my] = at(HX, HY, middle);
+    const side = mx + CLEAR.forces;
     forces =
-      arrow(side, [side[0], side[1] + weight * NEWTON], "weight") +
-      arrow(upSide, [upSide[0], upSide[1] - pullUp * NEWTON], "spring");
+      `<path class="ms-reach" d="M${f1(mx + 22)} ${f1(my)}H${f1(side + 8)}"/>` +
+      arrow([side, my + 2], [side, my + 2 + weight * NEWTON], "weight", "mg") +
+      arrow([side, my - 2], [side, my - 2 - pullUp * NEWTON], "spring", "F");
   }
+  // Beside the load, the other way from the forces. The longest each can be is for the most it can
+  // be pulled, so a gentler pull has shorter arrows.
+  const fastest = (p.pullMax * p.spring.stiffness) / p.spring.load;
+  const quick = Math.sqrt(fastest * p.pullMax);
+  const beside = at(HX, HY, middle);
+  const shows = [
+    ["velocity", "v", now.v / quick],
+    ["acceleration", "a", now.a / fastest],
+  ] as const;
+  for (const [name, letter, share] of shows)
+    if (p.layers[name]) {
+      const foot: Flat = [beside[0] + CLEAR[name], beside[1]];
+      forces += arrow(foot, [foot[0], foot[1] - share * FASTEST], name, letter);
+    }
   put(q("forces"), forces);
 
   let over = "";
   if (p.layers.labels)
     for (const [group, letter] of Object.entries(p.letters)) {
+      if (group === "brake" && p.brake === "none") continue;
       const anchor = (L.anchors as Record<string, readonly [number, number, number]>)[group];
       if (!anchor) continue;
       const lift = group === "hanger" ? eye - L.eye : 0;

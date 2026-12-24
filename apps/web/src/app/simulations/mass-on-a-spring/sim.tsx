@@ -9,10 +9,15 @@ import { useCallback, useEffect, useRef } from "react";
 import { snap } from "../_screen/logic";
 import { SimulationScreen } from "../_screen/screen";
 import type { FigureContext, Simulation } from "../_screen/types";
+import { happensOf, SPRING_CASES } from "./cases";
 import {
+  BRAKES,
+  fitted,
   gOf,
   INITIAL,
+  JOINS,
   LOAD,
+  mostOf,
   motionOf,
   periodCurve,
   PLACES,
@@ -25,6 +30,7 @@ import {
   stretchCurve,
   type SpringState,
 } from "./model";
+import { SPRING_PUZZLES } from "./puzzles";
 import { SPRING_WALK } from "./walk";
 
 const placeName = (id: string) => t(`ms.place.${id}` as MessageKey);
@@ -40,6 +46,9 @@ function Figure({ ctx }: { ctx: FigureContext<SpringState> }) {
   return (
     <SpringFigure
       spring={springOf(state)}
+      join={state.join}
+      brake={state.brake}
+      can={state.can}
       g={gOf(state)}
       pull={state.pull / 100}
       pullMax={PULL.max / 100}
@@ -47,7 +56,10 @@ function Figure({ ctx }: { ctx: FigureContext<SpringState> }) {
       hear={hear}
       layers={{
         rest: Boolean(ctx.layers.rest),
+        stretch: Boolean(ctx.layers.stretch),
         forces: Boolean(ctx.layers.forces),
+        velocity: Boolean(ctx.layers.velocity),
+        acceleration: Boolean(ctx.layers.acceleration),
         labels: Boolean(ctx.layers.labels),
       }}
       pick={ctx.pick}
@@ -64,22 +76,26 @@ function Figure({ ctx }: { ctx: FigureContext<SpringState> }) {
 }
 
 const periodRatio = (a: SpringState, b: SpringState) => readingsOf(a).period / readingsOf(b).period;
+/** How stiff all its springs are together. */
+const joint = (s: SpringState) => readingsOf(s).joint;
 /** The same load on the same spring in the same place, pulled at most half as far. */
 const gentler = (s: SpringState, before: readonly SpringState[]) =>
   before.findLast(
     (b) =>
-      b.load === s.load &&
-      b.stiffness === s.stiffness &&
-      b.place === s.place &&
-      s.pull >= 2 * b.pull,
+      b.load === s.load && joint(b) === joint(s) && b.place === s.place && s.pull >= 2 * b.pull,
   );
 const slower = (s: SpringState, before: readonly SpringState[]) =>
-  before.findLast((b) => b.stiffness === s.stiffness && periodRatio(s, b) >= 1.9);
+  before.findLast((b) => joint(b) === joint(s) && periodRatio(s, b) >= 1.9);
 const matched = (s: SpringState, before: readonly SpringState[]) =>
   before.findLast(
-    (b) =>
-      b.stiffness !== s.stiffness && b.load !== s.load && Math.abs(periodRatio(s, b) - 1) < 0.05,
+    (b) => joint(b) !== joint(s) && b.load !== s.load && Math.abs(periodRatio(s, b) - 1) < 0.05,
   );
+
+/** One of the same springs with the same load, before a second was hung beside it. */
+const single = (s: SpringState, before: readonly SpringState[]) =>
+  s.join === "parallel"
+    ? before.findLast((b) => b.join === "one" && b.load === s.load && b.stiffness === s.stiffness)
+    : undefined;
 
 const T = (s: SpringState) => readingsOf(s).period.toFixed(2);
 
@@ -129,10 +145,12 @@ export const MASS_ON_A_SPRING: Simulation<SpringState> = {
         yLabel: t("ms.track.energy.y"),
         lines: [
           { name: t("ms.track.moving"), at: (s, time) => motionOf(s, time).moving },
-          { name: t("ms.track.stored"), at: (s, time) => motionOf(s, time).stored },
-          { name: t("ms.track.total"), at: (s, time) => motionOf(s, time).total },
+          { name: t("ms.track.spring"), at: (s, time) => motionOf(s, time).spring },
+          { name: t("ms.track.height"), at: (s, time) => motionOf(s, time).height },
+          { name: t("ms.track.heat"), at: (s, time) => motionOf(s, time).heat },
         ],
-        range: (s) => [0, roof(readingsOf(s).energy * 1.1)],
+        sum: t("ms.track.total"),
+        range: (s) => [0, roof(motionOf(s, 0).total * 1.1)],
         label: (s) => t("ms.track.energy.label", { e: readingsOf(s).energy.toFixed(1) }),
       },
     ],
@@ -146,7 +164,11 @@ export const MASS_ON_A_SPRING: Simulation<SpringState> = {
       unitName: t("ms.unit.gName"),
       spec: LOAD,
       get: (s) => s.load,
-      set: (s, load) => ({ ...s, load: snap(load, LOAD) }),
+      note: (s) => {
+        const most = mostOf(s);
+        return most < LOAD.max ? t("ms.load.most", { g: most }) : t("ms.load.note");
+      },
+      set: (s, load) => fitted({ ...s, can: false, load: snap(load, LOAD) }),
     },
     {
       kind: "choice",
@@ -158,7 +180,7 @@ export const MASS_ON_A_SPRING: Simulation<SpringState> = {
       })),
       note: (s) => t("ms.spring.note", { k: s.stiffness }),
       get: (s) => String(s.stiffness),
-      set: (s, k) => ({ ...s, stiffness: Number(k) }),
+      set: (s, k) => fitted({ ...s, stiffness: Number(k) }),
     },
     {
       kind: "number",
@@ -177,13 +199,25 @@ export const MASS_ON_A_SPRING: Simulation<SpringState> = {
       options: PLACES.map((id) => ({ value: id, label: placeName(id) })),
       note: (s) => t("ms.place.note", { g: gOf(s).toFixed(2) }),
       get: (s) => s.place,
-      set: (s, place) => ({ ...s, place: PLACES.find((p) => p === place) ?? s.place }),
+      set: (s, place) => fitted({ ...s, place: PLACES.find((p) => p === place) ?? s.place }),
+    },
+    {
+      kind: "choice",
+      id: "brake",
+      label: t("ms.brake"),
+      options: BRAKES.map((id) => ({ value: id, label: t(`ms.brake.${id}` as MessageKey) })),
+      note: (s) => t(s.brake === "none" ? "ms.brake.air" : "ms.brake.note"),
+      get: (s) => s.brake,
+      set: (s, brake) => ({ ...s, brake: BRAKES.find((b) => b === brake) ?? s.brake }),
     },
   ],
   actions: [],
   layers: [
     { id: "rest", label: t("ms.layer.rest"), on: true },
+    { id: "stretch", label: t("ms.layer.stretch"), on: false },
     { id: "forces", label: t("ms.layer.forces"), on: false },
+    { id: "velocity", label: t("ms.layer.velocity"), on: false },
+    { id: "acceleration", label: t("ms.layer.acceleration"), on: false },
     { id: "labels", label: t("ms.layer.labels"), on: false },
   ],
   legend: [
@@ -191,11 +225,13 @@ export const MASS_ON_A_SPRING: Simulation<SpringState> = {
     { group: "hanger", letter: "B", label: t("ms.part.hanger") },
     { group: "rule", letter: "C", label: t("ms.part.rule") },
     { group: "stand", letter: "D", label: t("ms.part.stand") },
+    { group: "brake", letter: "E", label: t("ms.part.brake") },
   ],
   watch: (s) => ({ value: T(s), unit: t("ms.watch") }),
   readings: (s) => {
     const r = readingsOf(s);
     return [
+      { id: "joint", label: t("ms.read.joint"), value: `${r.joint} N/m` },
       { id: "period", label: t("ms.read.period"), value: `${r.period.toFixed(3)} s` },
       { id: "frequency", label: t("ms.read.frequency"), value: `${r.frequency.toFixed(2)} Hz` },
       { id: "light", label: t("ms.read.light"), value: `${r.light.toFixed(3)} s` },
@@ -213,10 +249,10 @@ export const MASS_ON_A_SPRING: Simulation<SpringState> = {
       xLabel: t("ms.graph.x"),
       yLabel: t("ms.graph.y"),
       xMax: 420,
-      yMax: 1.2,
+      yMax: (s) => (s.join === "series" ? 2.4 : 1.2),
       line: periodCurve,
       point: (s) => [s.load, readingsOf(s).period ** 2],
-      curve: (s) => String(s.stiffness),
+      curve: (s) => String(joint(s)),
       caption: () => t("ms.graph.caption"),
       label: (s) => t("ms.graph.label", { x: s.load, y: (readingsOf(s).period ** 2).toFixed(3) }),
     },
@@ -227,14 +263,17 @@ export const MASS_ON_A_SPRING: Simulation<SpringState> = {
       xLabel: t("ms.graph.x"),
       yLabel: t("ms.hang.y"),
       xMax: 420,
-      yMax: 30,
+      yMax: (s) => (s.join === "series" ? 60 : 30),
       line: stretchCurve,
       point: (s) => [s.load, readingsOf(s).stretch],
-      curve: (s) => `${s.stiffness} ${s.place}`,
+      curve: (s) => `${joint(s)} ${s.place}`,
       caption: () => t("ms.hang.caption"),
       label: (s) => t("ms.hang.label", { x: s.load, y: readingsOf(s).stretch.toFixed(1) }),
     },
   ],
+  cases: SPRING_CASES,
+  happens: happensOf,
+  puzzles: SPRING_PUZZLES,
   walk: SPRING_WALK,
   prompts: [
     {
@@ -270,12 +309,24 @@ export const MASS_ON_A_SPRING: Simulation<SpringState> = {
         const was = matched(s, before) ?? s;
         return t("ms.try.match.why", {
           a: was.load,
-          j: was.stiffness,
+          j: joint(was),
           b: s.load,
-          k: s.stiffness,
+          k: joint(s),
           period: T(s),
         });
       },
+    },
+    {
+      id: "second",
+      text: t("ms.try.second"),
+      found: (s, before) => single(s, before) !== undefined,
+      why: (s, before) =>
+        t("ms.try.second.why", {
+          j: s.stiffness,
+          k: joint(s),
+          from: T(single(s, before) ?? { ...s, join: "one" }),
+          to: T(s),
+        }),
     },
   ],
   why: t("ms.why", { g: SPRING_GRAMS }),
@@ -285,6 +336,8 @@ export const MASS_ON_A_SPRING: Simulation<SpringState> = {
   encode: (s) => ({
     m: String(s.load),
     k: String(s.stiffness),
+    by: s.join,
+    slow: s.brake,
     a: s.pull.toFixed(1),
     at: s.place,
   }),
@@ -296,15 +349,24 @@ export const MASS_ON_A_SPRING: Simulation<SpringState> = {
       return Number.isFinite(v) ? v : undefined;
     };
     const [m, k, a] = ["m", "k", "a"].map(num);
-    return {
+    return fitted({
       load: m === undefined ? initial.load : snap(m, LOAD),
+      join: JOINS.find((x) => x === p.get("by")) ?? initial.join,
+      brake: BRAKES.find((x) => x === p.get("slow")) ?? initial.brake,
+      can: false,
       stiffness: STIFFNESSES.find((x) => x === k) ?? initial.stiffness,
       pull: a === undefined ? initial.pull : snap(a, PULL),
       place: PLACES.find((x) => x === p.get("at")) ?? initial.place,
-    };
+    });
   },
   same: (a, b) =>
-    a.load === b.load && a.stiffness === b.stiffness && a.pull === b.pull && a.place === b.place,
+    a.load === b.load &&
+    a.stiffness === b.stiffness &&
+    a.join === b.join &&
+    a.brake === b.brake &&
+    a.can === b.can &&
+    a.pull === b.pull &&
+    a.place === b.place,
   figure: (ctx) => <Figure ctx={ctx} />,
 };
 

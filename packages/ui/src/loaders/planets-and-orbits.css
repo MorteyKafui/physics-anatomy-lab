@@ -4,9 +4,9 @@
 }
 .pa-loader[data-loader="planets-and-orbits"] > :nth-child(2) {
   background-image: url("./planets-and-orbits-move.webp");
-  inset: 10% auto auto 20%;
-  width: 80%;
-  height: 78.667%;
+  inset: 69.333% auto auto 33.81%;
+  width: 66.19%;
+  height: 19.333%;
   background-size: 100% 1400%;
   animation: pa-loader-frames 1.3s steps(14, jump-none) infinite alternate;
   --pa-loader-end: 100%;
