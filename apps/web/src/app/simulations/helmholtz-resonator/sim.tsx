@@ -10,6 +10,7 @@ import { useEffect, useRef } from "react";
 import { snap } from "../_screen/logic";
 import { SimulationScreen } from "../_screen/screen";
 import type { FigureContext, Simulation } from "../_screen/types";
+import { happensOf } from "./happens";
 import {
   f0Of,
   FLASK,
@@ -23,6 +24,7 @@ import {
   WATER,
   type FlaskState,
 } from "./model";
+import { FLASK_PUZZLES } from "./puzzles";
 import { FLASK_WALK } from "./walk";
 
 const one = (v: number) => v.toFixed(1);
@@ -109,6 +111,7 @@ function Figure({ ctx }: { ctx: FigureContext<FlaskState> }) {
       water={state.water}
       frequency={state.frequency}
       temperatureC={state.temperature}
+      covered={Boolean(state.covered)}
       rate={ctx.rate}
       paused={ctx.paused}
       layers={{
@@ -120,9 +123,16 @@ function Figure({ ctx }: { ctx: FigureContext<FlaskState> }) {
       letters={ctx.letters}
       still={ctx.still}
       label={t("hz.figure.label")}
-      valueText={t("hz.figure.value", { f: one(state.frequency), f0: one(r.f0) })}
+      valueText={
+        state.covered
+          ? t("hz.figure.covered", { f: one(state.frequency) })
+          : t("hz.figure.value", { f: one(state.frequency), f0: one(r.f0) })
+      }
       onFrequency={(f) => set({ ...stateRef.current, frequency: snap(f, FREQUENCY) })}
-      onWater={(w) => set({ ...stateRef.current, water: snap(w, WATER) })}
+      onWater={(w) => {
+        // What is under the cloth stays as it is.
+        if (!stateRef.current.covered) set({ ...stateRef.current, water: snap(w, WATER) });
+      }}
       onPlay={() => ctx.act("play")}
     />
   );
@@ -176,6 +186,8 @@ export const HELMHOLTZ_RESONATOR: Simulation<FlaskState> = {
       set: (s, temperature) => ({ ...s, temperature: snap(temperature, TEMPERATURE) }),
     },
   ],
+  happens: happensOf,
+  puzzles: FLASK_PUZZLES,
   actions: [
     { id: "play", label: t("hz.play") },
     // It would give the first answer away; once that is found, it saves the visitor's time.

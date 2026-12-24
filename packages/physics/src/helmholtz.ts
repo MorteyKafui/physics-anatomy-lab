@@ -136,6 +136,29 @@ export function resonantFrequency(flask: HelmholtzFlask, state: HelmholtzState):
   return result((c / (2 * Math.PI)) * Math.sqrt(A / (V * L)));
 }
 
+export interface AirSpring {
+  /** The plug of air in the neck and just beyond its ends, m = ρAL′, kg. */
+  readonly mass: number;
+  /** How stiff the air shut in the bulb is, felt by the plug: k = γp₀A² / V, N m⁻¹. */
+  readonly stiffness: number;
+}
+
+/** The flask as a mass on a spring; (1 / 2π) √(k / m) is its note, whatever the air's pressure. */
+export function airSpring(
+  flask: HelmholtzFlask,
+  state: HelmholtzState,
+  pressure = STANDARD_PRESSURE,
+): AirSpring | null {
+  const density = airDensity(state.temperatureC, pressure);
+  const A = neckArea(flask);
+  const L = effectiveNeckLength(flask);
+  const V = airVolume(flask, state.waterVolume);
+  if (density === null || A === null || L === null || V === null) return null;
+  const mass = result(density * A * L);
+  const stiffness = result((AIR_GAMMA * pressure * A * A) / V);
+  return mass === null || stiffness === null ? null : { mass, stiffness };
+}
+
 /** 1 / f₀², s². */
 export function inverseFrequencySquared(
   flask: HelmholtzFlask,

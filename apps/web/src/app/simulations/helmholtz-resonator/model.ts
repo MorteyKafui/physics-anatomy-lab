@@ -13,6 +13,8 @@ export interface FlaskState {
   readonly frequency: number;
   /** The room's temperature, °C. */
   readonly temperature: number;
+  /** The water in it is being worked out (ADR 0071). */
+  readonly covered?: boolean;
 }
 
 export const FLASK = HELMHOLTZ_SETUP.flask;
@@ -36,7 +38,10 @@ export const FREQUENCY = {
 /** A laboratory from a cold morning to a hot afternoon. */
 export const TEMPERATURE = { min: 10, max: 40, step: 1, decimals: 0, fine: 1, coarse: 5 } as const;
 
-const stateOf = (s: FlaskState) => ({ waterVolume: s.water * 1e-6, temperatureC: s.temperature });
+export const stateOf = (s: FlaskState) => ({
+  waterVolume: s.water * 1e-6,
+  temperatureC: s.temperature,
+});
 
 /** The flask's own note, Hz. */
 export const f0Of = (s: FlaskState) => helmholtz.resonantFrequency(FLASK, stateOf(s)) ?? Number.NaN;

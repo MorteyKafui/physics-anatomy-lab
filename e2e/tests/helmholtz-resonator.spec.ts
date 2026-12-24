@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { helmholtz } from "@pa/physics";
 import { expect, test } from "@playwright/test";
 import { WEB } from "../playwright.config";
@@ -111,6 +112,55 @@ test("a share link opens on its set-up; nonsense in it is refused", async ({ pag
   await expect(box(page, "water")).toHaveValue("450");
   await expect(box(page, "frequency")).toHaveValue("100.0");
   await expect(box(page, "temperature")).toHaveValue("28");
+});
+
+test("its note is worked out twice, from its sizes and as a weight on a spring", async ({
+  page,
+}) => {
+  const happens = page.locator("[data-happens]");
+  await expect(happens).toContainText("The loudspeaker plays too low");
+  await expect(happens).toContainText("÷ 2π) × √(");
+  await expect(happens).toContainText("= 193.6 Hz");
+  await expect(happens).toContainText("k = 1.4 × 101325");
+  await type(page, "frequency", "193.5");
+  await expect(happens).toContainText("In step: the flask sings");
+});
+
+test("a covered flask: the cloth hides the water, and only its note tells", async ({ page }) => {
+  await more(page, "puzzles");
+  await expect(page.locator("[data-cover]")).toBeHidden();
+  await page.locator('[data-start="water"]').click();
+  await expect(page.locator("[data-cover]")).toBeVisible();
+  await expect(page.locator('[data-control="water"]')).toHaveCount(0);
+  await expect(page.locator('[data-control="tune"]')).toHaveCount(0);
+  await expect(page.locator("[data-happens]")).toHaveCount(0);
+  const bench = page.locator(".hz-stage");
+  await expect(bench).toHaveAttribute("aria-valuetext", /A cloth hides the water/);
+  // The keys that pour water do nothing to what is under it, and the generator still tunes.
+  const loud = page.locator("[data-watch]");
+  const before = await loud.textContent();
+  await bench.focus();
+  await page.keyboard.press("ArrowUp");
+  await page.waitForTimeout(300);
+  expect(await loud.textContent()).toBe(before);
+  await page.keyboard.press("ArrowRight");
+  await expect(box(page, "frequency")).toHaveValue("121.0");
+  const answer = page.getByRole("textbox", { name: /Water in the flask/ });
+  await answer.fill("999");
+  await answer.press("Enter");
+  await expect(page.getByText(/until the number at the top is close to 100/)).toBeVisible();
+  await page.getByRole("button", { name: "Back to exploring" }).click();
+  await expect(page.locator("[data-cover]")).toBeHidden();
+});
+
+test("every part open, it has no serious accessibility issues", async ({ page }) => {
+  for (const part of ["see", "readings", "why", "walk", "puzzles"] as const) await more(page, part);
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(
+    violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id),
+  ).toEqual([]);
 });
 
 test("the layers and the legend pick out the hidden physics and the parts", async ({ page }) => {
