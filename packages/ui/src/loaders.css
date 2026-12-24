@@ -2,6 +2,7 @@
 @import "./loaders/collisions.css";
 @import "./loaders/converging-lens.css";
 @import "./loaders/converging-lens-pins.css";
+@import "./loaders/doppler-effect.css";
 @import "./loaders/gas-syringe.css";
 @import "./loaders/glass-and-prism.css";
 @import "./loaders/helmholtz-resonator.css";
@@ -12,7 +13,6 @@
 @import "./loaders/method-of-mixtures.css";
 @import "./loaders/method-of-mixtures-solid.css";
 @import "./loaders/metre-rule.css";
-@import "./loaders/moving-siren.css";
 @import "./loaders/ohms-law.css";
 @import "./loaders/planets-and-orbits.css";
 @import "./loaders/projectile-launcher.css";

@@ -3,13 +3,15 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { box, found, more, onDevice, openSim, reading, readout, said, tool, type } from "./sims";
 
-// Moving siren, on the shared simulation screen (ADRs 0049, 0061 and 0068).
-const ID = "moving-siren";
+// The Doppler effect, on the shared simulation screen (ADRs 0049, 0061 and 0068).
+const ID = "doppler-effect";
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const slider = (page: Page, name: string) => page.getByRole("slider", { name, exact: true });
-/** Where the siren is, m past the microphone. */
-const place = async (page: Page) =>
-  Number(await page.locator('[data-draw="siren"]').getAttribute("data-at"));
+/** Where the siren or the microphone is, m along the track. */
+const place = async (page: Page, of = "siren") =>
+  Number(await page.locator(`[data-draw="${of}"]`).getAttribute("data-at"));
+/** What happens in the case chosen, under it: a row's value and how it changed. */
+const row = (page: Page, id: string) => page.locator(`[data-happens] [data-row="${id}"]`);
 const meter = (page: Page) => page.locator('[data-digits="heard"]');
 const rings = async (page: Page) =>
   ((await page.locator("[data-rings]").getAttribute("d")) ?? "").split("M").length - 1;
@@ -25,9 +27,9 @@ test("let go, it goes past, the meter falls, and it says how the pitch changed",
   await expect(said(page)).toContainText("The pitch heard fell from 767 Hz to 644 Hz", {
     timeout: 15_000,
   });
-  expect(await place(page)).toBe(80);
+  expect(await place(page)).toBe(85);
   await expect(meter(page)).toHaveText("644 Hz");
-  await button(page, "Take it back").click();
+  await button(page, "Put it back").click();
   expect(await place(page)).toBe(-80);
 });
 
@@ -57,7 +59,7 @@ test("what the microphone hears is played as it runs, and stops when it is pause
     page.evaluate(
       () => (window as unknown as { heard: { on: number; off: number; pitch: number } }).heard,
     );
-  await openSim(page, ID, "?v=100&f=700&d=10");
+  await openSim(page, ID, "?case=past&vs=100&f=700&d=10");
   expect((await sound()).on).toBe(0);
   await button(page, "Let it go").click();
   await expect.poll(async () => (await sound()).pitch).toBeGreaterThan(900);
@@ -69,7 +71,7 @@ test("what the microphone hears is played as it runs, and stops when it is pause
 });
 
 test("the rings are closer in front than behind, and are measured", async ({ page }) => {
-  await openSim(page, ID, "?v=115&f=700&d=25");
+  await openSim(page, ID, "?case=past&vs=115&f=700&d=25");
   expect(await rings(page)).toBeGreaterThan(5);
   await tool(page, "Measure the gaps").click();
   const bench = page.locator(".dp-svg");
@@ -84,22 +86,75 @@ test("the rings are closer in front than behind, and are measured", async ({ pag
 
 test("with motion reduced a step at a time moves it, by the same clock", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await openSim(page, ID, "?v=100&f=700&d=10");
+  await openSim(page, ID, "?case=past&vs=100&f=700&d=10");
   for (let i = 0; i < 10; i++) await button(page, "Step").click();
   expect(await place(page)).toBeCloseTo(-60, 2);
 });
 
-test("the four things to find: faster, further off, an octave, twice as high", async ({ page }) => {
+test("each case has its formula, its numbers and what happens to each quantity", async ({
+  page,
+}) => {
+  await openSim(page, ID, "?case=past&vs=30&vo=30&f=700&d=10");
+  const formula = page.locator(".sim-formula");
+  for (const [name, form, heard, wave, meet, pitch] of [
+    ["Siren comes closer", "f × c ÷ (c − vs)", "767 Hz", "shorter", "the same", "higher"],
+    ["Siren goes away", "f × c ÷ (c + vs)", "644 Hz", "longer", "the same", "lower"],
+    ["Microphone comes closer", "f × (c + vo) ÷ c", "761 Hz", "the same", "faster", "higher"],
+    ["Microphone goes away", "f × (c − vo) ÷ c", "639 Hz", "the same", "slower", "lower"],
+    ["Both come closer", "f × (c + vo) ÷ (c − vs)", "834 Hz", "shorter", "faster", "higher"],
+    ["Both go away", "f × (c − vo) ÷ (c + vs)", "587 Hz", "longer", "slower", "lower"],
+    [
+      "Siren follows the microphone",
+      "f × (c − vo) ÷ (c − vs)",
+      "700 Hz",
+      "shorter",
+      "slower",
+      "the same",
+    ],
+  ] as const) {
+    await button(page, name).click();
+    await expect(formula).toContainText(form);
+    await expect(formula).toContainText(`= ${heard}`);
+    await expect(meter(page)).toHaveText(heard);
+    await expect(row(page, "wave")).toContainText(wave);
+    await expect(row(page, "sound")).toContainText("the same");
+    await expect(row(page, "meet")).toContainText(meet);
+    await expect(row(page, "pitch").locator("small")).toHaveText(pitch);
+  }
+  await button(page, "Siren goes past").click();
+  await expect(row(page, "pitch")).toContainText("700 Hz → 767 Hz coming, 644 Hz going");
+});
+
+test("only what should move moves, and it says what was heard", async ({ page }) => {
+  await openSim(page, ID, "?case=mic-to&vo=100&f=700");
+  await expect(slider(page, "The siren's speed")).toHaveCount(0);
+  await button(page, "Let it go").click();
+  await expect(said(page)).toContainText("904 Hz all the way: 204 Hz higher", { timeout: 10_000 });
+  expect(await place(page)).toBe(-60);
+  expect(await place(page, "microphone")).toBe(-36);
+  await button(page, "Both go away").click();
+  await expect(slider(page, "The siren's speed")).toBeVisible();
+  await button(page, "Let it go").click();
+  await expect.poll(() => place(page)).toBeLessThan(-14);
+  await expect.poll(() => place(page, "microphone")).toBeGreaterThan(14);
+});
+
+test("the four things to find: an octave, the highest, not the same, no change", async ({
+  page,
+}) => {
   await openSim(page, ID);
-  await type(page, "speed", "60");
-  await expect(found(page, "faster")).toContainText("From 30 m/s to 60 m/s");
-  await page.waitForTimeout(500);
-  await type(page, "aside", "45");
-  await expect(found(page, "aside")).toContainText("more gradually at 45 m than at 10 m");
-  await type(page, "speed", "114");
+  await type(page, "siren", "114");
   await expect(found(page, "octave")).toContainText("a third of the speed of sound");
-  await type(page, "speed", "172");
-  await expect(found(page, "double")).toContainText("50% of the speed of sound");
+  await button(page, "Both come closer").click();
+  await expect(found(page, "both")).toContainText("both effects raise the pitch");
+  await button(page, "Siren comes closer").click();
+  await page.waitForTimeout(500);
+  await type(page, "mic", "114");
+  await page.waitForTimeout(500);
+  await button(page, "Microphone comes closer").click();
+  await expect(found(page, "swap")).toContainText("1048 Hz when the siren moves, but 932 Hz");
+  await button(page, "Siren follows the microphone").click();
+  await expect(found(page, "same")).toContainText("700 Hz is heard");
 });
 
 test("the siren and the microphone are dragged, and moved by keys", async ({ page }) => {
@@ -107,7 +162,7 @@ test("the siren and the microphone are dragged, and moved by keys", async ({ pag
   const siren = slider(page, "The siren's speed");
   await siren.focus();
   await page.keyboard.press("ArrowRight");
-  await expect(box(page, "speed")).toHaveValue("31");
+  await expect(box(page, "siren")).toHaveValue("31");
   await page.keyboard.press("End");
   await expect(siren).toHaveAttribute("aria-valuetext", "300 metres per second");
   const microphone = slider(page, "The microphone's distance from the track");
@@ -115,35 +170,45 @@ test("the siren and the microphone are dragged, and moved by keys", async ({ pag
   await page.keyboard.press("ArrowDown");
   await expect(box(page, "aside")).toHaveValue("11");
   await page.keyboard.press("Enter");
-  await expect(button(page, "Take it back")).toBeVisible();
-  await button(page, "Take it back").click();
+  await expect(button(page, "Put it back")).toBeVisible();
+  await button(page, "Put it back").click();
 
-  const at = (await microphone.boundingBox())!;
   const bench = (await page.locator(".dp-svg").boundingBox())!;
-  await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2 + bench.height * 0.12, {
-    steps: 4,
-  });
-  await page.mouse.up();
+  const drag = async (name: string, dx: number, dy: number) => {
+    const at = (await slider(page, name).boundingBox())!;
+    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(
+      at.x + at.width / 2 + dx * bench.width,
+      at.y + at.height / 2 + dy * bench.height,
+      { steps: 4 },
+    );
+    await page.mouse.up();
+  };
+  await drag("The microphone's distance from the track", 0, 0.12);
   const now = Number(await box(page, "aside").inputValue());
   expect(now).toBeGreaterThan(20);
   expect(now).toBeLessThan(35);
+  // Pulled the way it goes, to the left, the microphone goes faster.
+  await button(page, "Both come closer").click();
+  await drag("The microphone's speed", -0.1, 0);
+  expect(Number(await box(page, "mic").inputValue())).toBeGreaterThan(100);
 });
 
 test("the readings are the model's, and a share link opens on its set-up", async ({ page }) => {
-  await openSim(page, ID, "?v=115&f=700&d=25");
+  await openSim(page, ID, "?case=both-to&vs=115&vo=50&f=700");
   await more(page, "readings");
-  await expect(reading(page, "ahead")).toHaveText("1052.7 Hz");
-  await expect(reading(page, "shorter")).toHaveText("32.6 cm");
-  await expect(reading(page, "sound")).toHaveText("343 m/s");
-  await expect(readout(page)).toHaveText("700 Hz at 115 m/s, 25 m away");
-  for (const name of ["Waves in front", "Pitch in front"]) {
+  await expect(reading(page, "heard")).toHaveText("1206.1 Hz");
+  await expect(reading(page, "wave")).toHaveText("32.6 cm");
+  await expect(reading(page, "meet")).toHaveText("393.2 m/s");
+  await expect(readout(page)).toHaveText("700 Hz sent, 1206 Hz heard");
+  for (const name of ["Wavelength", "Frequency"]) {
     await button(page, name).click();
     await expect(page.locator(".sim-graph .now")).toHaveCount(1);
   }
-  await openSim(page, ID, "?v=999&f=cat&d=-4");
-  await expect(box(page, "speed")).toHaveValue("300");
+  await openSim(page, ID, "?case=up&vs=999&f=cat&d=-4");
+  await expect(button(page, "Siren goes past")).toHaveAttribute("aria-pressed", "true");
+  await expect(box(page, "siren")).toHaveValue("300");
   await expect(box(page, "pitch")).toHaveValue("700");
   await expect(box(page, "aside")).toHaveValue("5");
 });
@@ -182,7 +247,7 @@ test("after one visit it works with no connection", async ({ page, context }) =>
   await onDevice(page, ID);
   await context.setOffline(true);
   await page.reload();
-  await type(page, "speed", "60");
-  await expect(found(page, "faster")).toBeVisible();
+  await type(page, "siren", "114");
+  await expect(found(page, "octave")).toBeVisible();
   await context.setOffline(false);
 });

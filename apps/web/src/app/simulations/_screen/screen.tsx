@@ -27,6 +27,7 @@ import {
 } from "@pa/ui/icons";
 import Link from "next/link";
 import {
+  Fragment,
   startTransition,
   useCallback,
   useDeferredValue,
@@ -43,7 +44,7 @@ import {
 
 import { keepSimulations } from "../kept";
 import { RunClock, type RunMode } from "./clock";
-import { ChoiceField, More, NumberField } from "./controls";
+import { ChoiceField, HappensPart, More, NumberField } from "./controls";
 import { LiveGraph } from "./live-graph";
 import { encodeState, foundNow, remember } from "./logic";
 import { download, snapshotPng } from "./snapshot";
@@ -600,13 +601,16 @@ export function SimulationScreen<S>({ sim }: { sim: Simulation<S> }) {
         </section>
 
         <div className="sim-controls" data-tour="change">
-          {sim.controls.map((c) =>
-            c.kind === "number" ? (
-              <NumberField key={c.id} control={c} state={state} onChange={setState} />
-            ) : (
-              <ChoiceField key={c.id} control={c} state={state} onChange={setState} />
-            ),
-          )}
+          {sim.controls.map((c, i) => (
+            <Fragment key={c.id}>
+              {c.kind === "number" ? (
+                <NumberField control={c} state={state} onChange={setState} />
+              ) : (
+                <ChoiceField control={c} state={state} onChange={setState} />
+              )}
+              {i === 0 && sim.happens && <HappensPart happens={sim.happens(state)} />}
+            </Fragment>
+          ))}
         </div>
 
         <div className="sim-ctl" data-tour="time" role="group" aria-label={t("sim.time")}>

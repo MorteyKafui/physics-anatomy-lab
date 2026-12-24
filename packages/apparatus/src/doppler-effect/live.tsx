@@ -1,38 +1,56 @@
 "use client";
 
 /**
- * A siren that goes past a microphone, live (Simulations, ADRs 0049 and 0068): the Anatomy figure
- * from figures/moving-siren/build.mjs, answering the model in @pa/physics. The static parts are the
- * audited drawing (art.ts); this layer draws what moves: the siren on its sledge, the rings of sound
- * it has sent out, the microphone with its meter, and what is measured.
+ * The Doppler effect, live (Simulations, ADRs 0049 and 0068): the Anatomy figure
+ * from figures/doppler-effect/build.mjs, answering the model in @pa/physics. The static parts are the
+ * audited drawing (art.ts); this layer draws what moves: the siren and the microphone on their
+ * sledges, the rings of sound the siren has sent out, the meter's number, and what is measured.
  *
  * It is controlled: the screen owns the set-up and the clock, and this reports what the visitor does
- * to the drawing (pulls the siren's arrow, moves the microphone, lets it go).
+ * to the drawing (pulls either one's arrow, moves the microphone aside, lets them go).
  */
 import { useEffect, useId, useLayoutEffect, useRef, type CSSProperties } from "react";
 
 import { iso, pathOf, type Flat, type Projection } from "../sonometer/project";
-import { SIREN_LAYOUT as L, SIREN_SVG } from "./art";
+import { DOPPLER_LAYOUT as L, DOPPLER_SVG } from "./art";
 
 /**
- * Where the siren comes in and goes out, m from the microphone, and how many waves go by from one
- * ring to the next: few enough that a ring is never drawn past the next one between two frames.
+ * How many waves go by from one ring to the next: few enough that a ring is never drawn past the
+ * next one between two frames. And how near the two may come on one line, and how far out they may
+ * go, m.
  */
-export const SIREN_SETUP = { from: -80, to: 80, waves: 40 } as const;
+export const DOPPLER_SETUP = { waves: 40, near: 24, end: 85 } as const;
 
-export interface SirenFigureProps {
-  /** Its own pitch, Hz, and its speed, m/s. */
-  readonly pitch: number;
+/** Something that moves along the track: where it starts, m, and its speed to the right, m/s. */
+export interface Rider {
+  readonly from: number;
   readonly speed: number;
-  /** How far the microphone is from the track, m. */
+}
+/** A part the visitor moves by hand. */
+export interface DopplerHandle {
+  readonly id: "siren" | "microphone" | "aside";
+  readonly name: string;
+  readonly words: string;
+  readonly value: number;
+  readonly limits: readonly [number, number];
+}
+
+export interface DopplerFigureProps {
+  /** The siren's own pitch, Hz. */
+  readonly pitch: number;
+  readonly siren: Rider;
+  /** The way the siren's horn points: right, or left. */
+  readonly faces: 1 | -1;
+  readonly microphone: Rider;
+  /** How far the microphone stands to the side of the track, m; on the track it rides a sledge. */
   readonly aside: number;
   /** The speed of sound, m/s. */
   readonly sound: number;
-  /** The pitch at the microphone, Hz, some seconds after the siren came in. */
+  /** The pitch at the microphone, Hz, some seconds after they are let go. */
   readonly heard: (seconds: number) => number;
-  /** From one ring to the next, along the track, in front of the siren and behind it, in words. */
+  /** From one ring to the next, along the track, on the right of the siren and on its left. */
   readonly gaps: readonly [string, string];
-  /** Seconds since it was let go, or null while it is held. */
+  /** Seconds since they were let go, or null while they are held. */
   readonly time: () => number | null;
   /** Calls back at every frame, and gives back how to stop. */
   readonly hear: (draw: () => void) => () => void;
@@ -40,15 +58,8 @@ export interface SirenFigureProps {
   readonly pick: string | null;
   readonly letters: Readonly<Record<string, string>>;
   readonly label: string;
-  /** The siren's handle and the microphone's: names, and where they are in words. */
-  readonly names: readonly [string, string];
-  readonly words: readonly [string, string];
-  readonly limits: {
-    readonly speed: readonly [number, number];
-    readonly aside: readonly [number, number];
-  };
-  readonly onSpeed: (speed: number) => void;
-  readonly onAside: (metres: number) => void;
+  readonly handles: readonly DopplerHandle[];
+  readonly onHandle: (id: DopplerHandle["id"], value: number) => void;
   readonly onRelease: () => void;
 }
 
@@ -114,9 +125,12 @@ const SIREN = (() => {
   );
 })();
 
-/** The microphone on its stand and the meter it is plugged into, nearer the viewer, at the track's middle line. */
-const MICROPHONE = (() => {
-  const [head, foot] = [24, at(0, 0, 15)];
+/** The microphone, at the middle: on a tripod beside the track, or on a sledge of its own on it. */
+function microphoneArt(rides: boolean): string {
+  const head = rides ? 27 : 24;
+  const foot = at(0, 0, rides ? 9 : 15);
+  const wheel = (u: number) =>
+    dot(at(u, 5.4, 4.4), 4, "dp-wheel") + dot(at(u, 5.6, 4.4), 1.3, "dp-hub");
   const legs = [
     [-6, 3],
     [6, 3],
@@ -125,24 +139,38 @@ const MICROPHONE = (() => {
     .map(([u, x]) => pathOf([foot, at(u!, x!, 0)]))
     .join("");
   return (
-    `<path class="dp-shade" d="${quad([at(12, 24, 0), at(66, 24, 0), at(69, 28, 0), at(14, 28, 0)])}"/>` +
-    `<path class="dp-lead" d="M${at(0, 0, 17).map(f1).join(" ")}C${at(4, 0, 6).map(f1).join(" ")} ${at(6, 12, 2).map(f1).join(" ")} ${at(12, 20, 4).map(f1).join(" ")}"/>` +
-    `<path class="dp-legs" d="${legs}${pathOf([foot, at(0, 0, head - 3)])}"/>` +
+    (rides
+      ? `<path class="dp-shade" d="${quad([at(-13, 6, 0), at(13, 6, 0), at(15, 10, 0), at(-11, 10, 0)])}"/>` +
+        box([-13, 13], [-5, 5], [5, 9], "dp-blue") +
+        `<path class="dp-stripe" d="${pathOf([at(-12.6, 5.1, 7), at(12.6, 5.1, 7)])}"/>` +
+        wheel(-8) +
+        wheel(8)
+      : "") +
+    `<path class="dp-legs" d="${rides ? "" : legs}${pathOf([foot, at(0, 0, head - 3)])}"/>` +
     dot(at(0, 0, head), 7, "dp-foam") +
-    dot(at(-1.2, 0, head + 1.4), 2.2, "dp-foam-light") +
-    box([12, 66], [14, 24], [0, 19], "dp-case") +
-    `<path class="dp-screen" d="${quad([at(15, 24.1, 3), at(63, 24.1, 3), at(63, 24.1, 16.5), at(15, 24.1, 16.5)])}"/>` +
-    (([x, y]) =>
-      `<text class="dp-digits" data-digits="heard" x="${f1(x)}" y="${f1(y + 6.5)}"></text>`)(
-      at(39, 24.1, 9.7),
-    )
+    dot(at(-1.2, 0, head + 1.4), 2.2, "dp-foam-light")
+  );
+}
+
+/** The meter, which hears the microphone by radio: it stays where it is. */
+const METER = { u: 154, x: 68 };
+const METER_ART = (() => {
+  const { u, x } = METER;
+  const [cx, cy] = at(u, x + 5.1, 9.7);
+  return (
+    `<path class="dp-shade" d="${quad([at(u - 27, x + 5, 0), at(u + 27, x + 5, 0), at(u + 30, x + 9, 0), at(u - 25, x + 9, 0)])}"/>` +
+    `<path class="dp-aerial" d="${pathOf([at(u + 23, x - 3, 19), at(u + 23, x - 3, 34)])}"/>` +
+    box([u - 27, u + 27], [x - 5, x + 5], [0, 19], "dp-case") +
+    `<path class="dp-screen" d="${quad([at(u - 24, x + 5.1, 3), at(u + 24, x + 5.1, 3), at(u + 24, x + 5.1, 16.5), at(u - 24, x + 5.1, 16.5)])}"/>` +
+    `<text class="dp-digits" data-digits="heard" x="${f1(cx)}" y="${f1(cy + 6.5)}"></text>`
   );
 })();
 
 function arrow(from: Flat, to: Flat) {
-  const long = to[0] - from[0];
+  const long = Math.abs(to[0] - from[0]);
   if (long < 3) return "";
-  const head = Math.min(8, long);
+  const way = Math.sign(to[0] - from[0]);
+  const head = Math.min(8, long) * way;
   const [x, y] = to;
   return `<g class="dp-arrow"><path d="${pathOf([from, [x - head, y]])}"/><path class="dp-head" d="${pathOf([to, [x - head, y - 4.5], [x - head, y + 4.5]], true)}"/></g>`;
 }
@@ -155,30 +183,47 @@ const EDGE = quad([
   at(-field.long * per - 6, field.near * per, 0),
 ]);
 /** The furthest a ring can still touch the board, m. */
-const FURTHEST = Math.hypot(field.long - SIREN_SETUP.from + 3, field.near);
+const FURTHEST = Math.hypot(field.long + DOPPLER_SETUP.end + 3, field.near);
 
-function draw(host: HTMLElement, p: SirenFigureProps) {
+function draw(host: HTMLElement, p: DopplerFigureProps) {
   const svg = host.querySelector("svg")!;
   const q = (name: string) => svg.querySelector<SVGGElement>(`[data-draw="${name}"]`)!;
   const t = p.time() ?? 0;
-  const now = SIREN_SETUP.from + p.speed * t;
+  const { speed } = p.siren;
+  const now = p.siren.from + speed * t;
+  const ear = p.microphone.from + p.microphone.speed * t;
   const siren = q("siren");
-  siren.setAttribute("transform", `translate(${(now * ALONG).toFixed(2)} 0)`);
+  const along = now * ALONG;
+  siren.setAttribute(
+    "transform",
+    p.faces > 0
+      ? `translate(${along.toFixed(2)} 0)`
+      : `translate(${(2 * ORIGIN[0] + along).toFixed(2)} 0) scale(-1 1)`,
+  );
   siren.dataset.at = now.toFixed(2);
   const microphone = q("microphone");
-  microphone.setAttribute("transform", `translate(0 ${(p.aside * TOWARD).toFixed(2)})`);
-  const digits = microphone.querySelector('[data-digits="heard"]')!;
+  const rides = String(p.aside === 0);
+  if (microphone.dataset.rides !== rides) {
+    microphone.innerHTML = microphoneArt(p.aside === 0);
+    microphone.dataset.rides = rides;
+  }
+  microphone.setAttribute(
+    "transform",
+    `translate(${(ear * ALONG).toFixed(2)} ${(p.aside * TOWARD).toFixed(2)})`,
+  );
+  microphone.dataset.at = ear.toFixed(2);
+  const digits = svg.querySelector('[data-digits="heard"]')!;
   const words = `${p.heard(t).toFixed(0)} Hz`;
   if (digits.textContent !== words) digits.textContent = words;
 
   // A ring for every so many waves, each round the place the siren was when it left.
-  const every = SIREN_SETUP.waves / p.pitch;
+  const every = DOPPLER_SETUP.waves / p.pitch;
   const rings: { x: number; r: number }[] = [];
   for (let n = Math.floor(t / every); ; n--) {
     const age = t - n * every;
     const r = p.sound * age;
     if (r > FURTHEST) break;
-    rings.push({ x: now - p.speed * age, r });
+    rings.push({ x: now - speed * age, r });
   }
   let d = "";
   if (p.layers.waves)
@@ -190,7 +235,12 @@ function draw(host: HTMLElement, p: SirenFigureProps) {
     }
   svg.querySelector("[data-rings]")!.setAttribute("d", d);
 
-  let over = arrow(at(now * per + 15, 0, 9), at((now + p.speed * PER_SPEED) * per + 15, 0, 9));
+  // Each one's arrow, from its leading end.
+  const speedOf = (place: number, v: number, z: number) => {
+    const nose = place * per + Math.sign(v) * 15;
+    return arrow(at(nose, 0, z), at(nose + v * PER_SPEED * per, 0, z));
+  };
+  let over = speedOf(now, speed, 9) + speedOf(ear, p.microphone.speed, 9);
   if (p.layers.gaps) {
     const lift = 34;
     for (const [way, text] of [
@@ -213,13 +263,17 @@ function draw(host: HTMLElement, p: SirenFigureProps) {
         `<text class="dp-value" x="${f1((l[0] + r[0]) / 2)}" y="${f1(y - 5)}">${text}</text>`;
     }
   }
-  const spots: Flat[] = [at(now * per, 0, 12), at(0, p.aside * per, 12)];
+  const spots: Record<DopplerHandle["id"], Flat> = {
+    siren: at(now * per, 0, 12),
+    microphone: at(ear * per, 0, 14),
+    aside: at(ear * per, p.aside * per, 12),
+  };
   if (p.layers.labels) {
     const places: Record<string, Flat> = {
       siren: at(now * per - 6, 0, 24),
-      microphone: at(0, p.aside * per, 29),
-      meter: at(60, p.aside * per + 18, 19),
-      track: at(180, 0, 3),
+      microphone: at(ear * per, p.aside * per, p.aside ? 29 : 32),
+      meter: at(METER.u - 14, METER.x, 19),
+      track: at(190, 0, 3),
     };
     for (const [group, letter] of Object.entries(p.letters)) {
       const place = places[group];
@@ -233,15 +287,16 @@ function draw(host: HTMLElement, p: SirenFigureProps) {
     }
   }
   svg.querySelector("[data-over]")!.innerHTML = over;
-  spots.forEach(([x, y], i) => {
-    const handle = host.querySelector<HTMLElement>(`[data-handle="${i}"]`);
-    if (!handle) return;
+  for (const { id } of p.handles) {
+    const handle = host.querySelector<HTMLElement>(`[data-handle="${id}"]`);
+    if (!handle) continue;
+    const [x, y] = spots[id];
     handle.style.left = `${((x / L.width) * 100).toFixed(2)}%`;
     handle.style.top = `${((y / L.height) * 100).toFixed(2)}%`;
-  });
+  }
 }
 
-export function SirenFigure(props: SirenFigureProps) {
+export function DopplerFigure(props: DopplerFigureProps) {
   const stage = useRef<HTMLDivElement>(null);
   const art = useRef<HTMLDivElement>(null);
   const latest = useRef(props);
@@ -255,7 +310,7 @@ export function SirenFigure(props: SirenFigureProps) {
     // The drawing arrives with this script, not in the page's HTML as well, so it is kept offline
     // once. It is generated by build.mjs from the kit (no user input reaches it).
     if (!host.querySelector("svg")) {
-      host.innerHTML = SIREN_SVG;
+      host.innerHTML = DOPPLER_SVG;
       const svg = host.querySelector("svg")!;
       const over = document.createElementNS("http://www.w3.org/2000/svg", "g");
       over.setAttribute("data-over", "");
@@ -264,7 +319,7 @@ export function SirenFigure(props: SirenFigureProps) {
       svg.querySelector('[data-draw="waves"]')!.innerHTML =
         `<clipPath id="${clip}"><path d="${EDGE}"/></clipPath><path class="dp-rings" data-rings="" clip-path="url(#${clip})"/>`;
       svg.querySelector('[data-draw="siren"]')!.innerHTML = SIREN;
-      svg.querySelector('[data-draw="microphone"]')!.innerHTML = MICROPHONE;
+      svg.querySelector('[data-draw="meter"]')!.innerHTML = METER_ART;
     }
     draw(stage.current, props);
   });
@@ -282,18 +337,11 @@ export function SirenFigure(props: SirenFigureProps) {
     if (!svg) return;
     svg.toggleAttribute("data-pick", pick !== null);
     for (const el of svg.querySelectorAll<SVGGElement>(".dp-part"))
-      el.toggleAttribute(
-        "data-picked",
-        el.dataset.piece === pick || (pick === "meter" && el.dataset.piece === "microphone"),
-      );
+      el.toggleAttribute("data-picked", el.dataset.piece === pick);
   }, [pick]);
 
-  const kinds = ["speed", "aside"] as const;
-  const values = { speed: props.speed, aside: props.aside };
-  const set = (kind: "speed" | "aside", value: number) => {
-    const [lo, hi] = props.limits[kind];
-    (kind === "speed" ? props.onSpeed : props.onAside)(Math.min(hi, Math.max(lo, value)));
-  };
+  const set = ({ id, limits: [lo, hi] }: DopplerHandle, value: number) =>
+    props.onHandle(id, Math.min(hi, Math.max(lo, value)));
   const drag = useRef<{ id: number; x: number; y: number; from: number } | null>(null);
   return (
     <div
@@ -307,55 +355,59 @@ export function SirenFigure(props: SirenFigureProps) {
       }
     >
       <div ref={art} />
-      {kinds.map((kind, i) => (
-        <div
-          key={kind}
-          data-handle={i}
-          className="dp-handle"
-          data-kind={kind}
-          tabIndex={0}
-          role="slider"
-          aria-orientation={kind === "speed" ? "horizontal" : "vertical"}
-          aria-label={props.names[i]}
-          aria-valuemin={props.limits[kind][0]}
-          aria-valuemax={props.limits[kind][1]}
-          aria-valuenow={values[kind]}
-          aria-valuetext={props.words[i]}
-          onPointerDown={(e) => {
-            if (e.button !== 0) return;
-            drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, from: values[kind] };
-            e.currentTarget.setPointerCapture(e.pointerId);
-          }}
-          onPointerMove={(e) => {
-            const d = drag.current;
-            if (!d || d.id !== e.pointerId) return;
-            const [dx, dy] = [e.clientX - d.x, e.clientY - d.y];
-            if (Math.hypot(dx, dy) < 4) return;
-            const scale = L.width / (stage.current?.getBoundingClientRect().width || 1);
-            // The arrow's tip, or the microphone's foot, keeps up with the finger.
-            set(
-              kind,
-              d.from +
-                (kind === "speed" ? (dx * scale) / ALONG / PER_SPEED : (dy * scale) / TOWARD),
-            );
-          }}
-          onPointerUp={() => (drag.current = null)}
-          onPointerCancel={() => (drag.current = null)}
-          onKeyDown={(e) => {
-            const by = (e.shiftKey ? 10 : 1) * (kind === "aside" ? -1 : 1);
-            // Down brings the microphone nearer the viewer, and so further from the track.
-            if (e.key === "ArrowRight") set(kind, values[kind] + Math.abs(by));
-            else if (e.key === "ArrowLeft") set(kind, values[kind] - Math.abs(by));
-            else if (e.key === "ArrowUp") set(kind, values[kind] + by);
-            else if (e.key === "ArrowDown") set(kind, values[kind] - by);
-            else if (e.key === "Home") set(kind, -Infinity);
-            else if (e.key === "End") set(kind, Infinity);
-            else if (e.key === " " || e.key === "Enter") props.onRelease();
-            else return;
-            e.preventDefault();
-          }}
-        />
-      ))}
+      {props.handles.map((h) => {
+        const aside = h.id === "aside";
+        // Its arrow points the way it moves, so pulling that way makes it faster.
+        const way = Math.sign(props[h.id === "siren" ? "siren" : "microphone"].speed) || 1;
+        return (
+          <div
+            key={h.id}
+            data-handle={h.id}
+            className="dp-handle"
+            tabIndex={0}
+            role="slider"
+            aria-orientation={aside ? "vertical" : "horizontal"}
+            aria-label={h.name}
+            aria-valuemin={h.limits[0]}
+            aria-valuemax={h.limits[1]}
+            aria-valuenow={h.value}
+            aria-valuetext={h.words}
+            onPointerDown={(e) => {
+              if (e.button !== 0) return;
+              drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, from: h.value };
+              e.currentTarget.setPointerCapture(e.pointerId);
+            }}
+            onPointerMove={(e) => {
+              const d = drag.current;
+              if (!d || d.id !== e.pointerId) return;
+              const [dx, dy] = [e.clientX - d.x, e.clientY - d.y];
+              if (Math.hypot(dx, dy) < 4) return;
+              const scale = L.width / (stage.current?.getBoundingClientRect().width || 1);
+              // The arrow's tip, or the microphone's foot, keeps up with the finger.
+              set(
+                h,
+                d.from + (aside ? (dy * scale) / TOWARD : (way * dx * scale) / ALONG / PER_SPEED),
+              );
+            }}
+            onPointerUp={() => (drag.current = null)}
+            onPointerCancel={() => (drag.current = null)}
+            onKeyDown={(e) => {
+              const by = e.shiftKey ? 10 : 1;
+              // Down brings the microphone nearer the viewer, and so further from the track.
+              const down = aside ? 1 : -1;
+              if (e.key === "ArrowRight") set(h, h.value + by);
+              else if (e.key === "ArrowLeft") set(h, h.value - by);
+              else if (e.key === "ArrowDown") set(h, h.value + down * by);
+              else if (e.key === "ArrowUp") set(h, h.value - down * by);
+              else if (e.key === "Home") set(h, -Infinity);
+              else if (e.key === "End") set(h, Infinity);
+              else if (e.key === " " || e.key === "Enter") props.onRelease();
+              else return;
+              e.preventDefault();
+            }}
+          />
+        );
+      })}
     </div>
   );
 }

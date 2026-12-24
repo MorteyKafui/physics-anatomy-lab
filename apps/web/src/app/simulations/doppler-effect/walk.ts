@@ -1,16 +1,16 @@
-/** The siren's walk: how fast it goes, up toward the speed of sound. */
+/** The Doppler effect's walk: how fast it goes, up toward the speed of sound. */
 import { t } from "@pa/i18n";
 import "@pa/i18n/simulations";
-import "@pa/i18n/simulations/moving-siren";
+import "@pa/i18n/simulations/doppler-effect";
 import { crestsApart, pitchAhead, pitchAheadIfSlow } from "@pa/physics";
 
 import type { Walk } from "../_screen/walk";
-import { SOUND, SPEED, type SirenState } from "./model";
+import { SOUND, SPEED, type DopplerState } from "./model";
 
 /** The smallest change in pitch most people can hear, as a share of it: about a tenth of a semitone. */
 const HEARD = 0.006;
 
-export const SIREN_WALK: Walk<SirenState> = {
+export const DOPPLER_WALK: Walk<DopplerState> = {
   lead: t("dp.walk.lead"),
   label: t("dp.walk.label"),
   unit: t("dp.unit.v"),

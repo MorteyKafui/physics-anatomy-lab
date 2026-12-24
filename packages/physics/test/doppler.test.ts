@@ -2,13 +2,13 @@ import { describe, expect, test } from "bun:test";
 import * as fc from "fast-check";
 
 import fixture from "../../../validation/fixtures/doppler.json";
-import { crestsApart, heardAt, pitchAhead, pitchAheadIfSlow } from "../src";
+import { crestsApart, dopplerPitch, heardAt, pitchAhead, pitchAheadIfSlow } from "../src";
 
 describe("a siren that goes past", () => {
   test("is heard as often as crests sent one by one arrive", () => {
-    expect(fixture.cases).toHaveLength(60);
+    expect(fixture.cases).toHaveLength(72);
     for (const c of fixture.cases) {
-      const now = heardAt(c, c, c.sound, c.seconds);
+      const now = heardAt(c, { ...c, speed: c.walks }, c.sound, c.seconds);
       const name = JSON.stringify(c);
       // Read between two crests, which come a few milliseconds apart.
       expect(Math.abs(now.ago - c.ago), name).toBeLessThan(5e-5);
@@ -40,6 +40,23 @@ describe("a siren that goes past", () => {
     expect(pitchAhead(600, 85.75, 343)).toBeCloseTo(800, 9);
     expect(pitchAhead(600, -85.75, 343)).toBeCloseTo(480, 9);
     expect(crestsApart(600, 85.75, 343) * 800).toBeCloseTo(343, 9);
+  });
+
+  test("on one line every case is f (c ± vo) / (c ∓ vs)", () => {
+    const c = 343;
+    for (const source of [-60, 0, 60])
+      for (const observer of [-45, 0, 45]) {
+        // The siren on the left, so toward the listener is to the right, and back is to the left.
+        const siren = { pitch: 500, speed: source, start: -100 };
+        const listener = { along: 100, aside: 0, speed: -observer };
+        const said = dopplerPitch(500, source, observer, c);
+        expect(heardAt(siren, listener, c, 0.2).pitch).toBeCloseTo(said, 9);
+        expect(said).toBeCloseTo((500 * (c + observer)) / (c - source), 9);
+      }
+    // One after the other at the same speed, nothing changes.
+    expect(dopplerPitch(500, 80, -80, c)).toBeCloseTo(500, 12);
+    // It is not only how fast they close up that counts, but which of them moves.
+    expect(dopplerPitch(500, 100, 0, c)).toBeGreaterThan(dopplerPitch(500, 0, 100, c));
   });
 
   test("the rule for low speeds is out by the square of v/c", () => {

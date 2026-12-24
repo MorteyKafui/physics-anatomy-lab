@@ -1,20 +1,23 @@
 /**
- * A siren that moves past a listener in still air, slower than sound. SI units.
+ * The Doppler effect: a siren (the source) and a listener (the observer), either or both moving along
+ * parallel lines in still air, each slower than sound. SI units.
  *
  * Each crest leaves the siren and spreads at the speed of sound, c, from where the siren was, not
  * from where it is now. What is heard at a time t left the siren u seconds earlier, when it was
- * c u away. With the siren now X past the listener along its way, and the listener D to the side,
+ * c u away. With the siren now X past the listener along their way, and D to the side,
  *
  *   (c u)² = (X − v u)² + D²
  *
- * which has one answer for v < c. The siren has moved on by v cos θ for each second of sound sent
- * toward the listener, so the crests arrive closer together, or further apart, and the pitch is
+ * which has one answer for v < c. Two things then change the pitch, each for a reason of its own.
+ * The siren moves on by v cos θ for each second of sound it sends toward the listener, so the crests
+ * are closer together, or further apart. The listener, moving at w away along the way the sound
+ * comes, meets them less often, or more often if it comes toward them:
  *
- *   f′ = f / (1 − (v / c) cos θ)
+ *   f′ = f (c − w cos φ) / (c − v cos θ)
  *
- * with θ between its way and the line to the listener, as the sound left: f / (1 − v/c) straight
- * ahead and f / (1 + v/c) straight behind. Cross-checked against validation/pa_validation/doppler.py,
- * which knows no formula for the pitch: it sends out crests and times them as they arrive.
+ * On one line that is f (c ± vₒ) / (c ∓ vₛ), the upper signs for coming closer. Cross-checked against
+ * validation/pa_validation/doppler.py, which knows no formula for the pitch: it sends out crests and
+ * times them as they reach the listener.
  */
 export interface Siren {
   /** Its own pitch, Hz, and its speed, m/s to the right. */
@@ -24,9 +27,11 @@ export interface Siren {
   readonly start: number;
 }
 export interface Listener {
-  /** Along the track, and to its side, m. */
+  /** Where it is at t = 0 along the track, and to its side, m. */
   readonly along: number;
   readonly aside: number;
+  /** Its own speed, m/s to the right; it stands still if this is left out. */
+  readonly speed?: number;
 }
 export interface Heard {
   /** Hz. */
@@ -42,17 +47,30 @@ const slower = (v: number, c: number) => {
   if (!(Math.abs(v) < c)) throw new RangeError(`a siren at ${v} m/s is not slower than sound`);
 };
 
-/** What reaches the listener t seconds in, from a siren that was moving all along. */
+/** What reaches the listener t seconds in, when both have been moving all along. */
 export function heardAt(siren: Siren, listener: Listener, c: number, t: number): Heard {
   const { speed: v, pitch } = siren;
+  const { speed: w = 0 } = listener;
   slower(v, c);
-  const past = siren.start + v * t - listener.along;
+  slower(w, c);
+  const here = listener.along + w * t;
+  const past = siren.start + v * t - here;
   const a = c * c - v * v;
   const ago = (Math.sqrt((past * v) ** 2 + a * (past * past + listener.aside ** 2)) - past * v) / a;
   const distance = c * ago;
   const from = siren.start + v * (t - ago);
-  const cos = distance > 0 ? (listener.along - from) / distance : 0;
-  return { pitch: pitch / (1 - (v / c) * cos), ago, distance, from };
+  const cos = distance > 0 ? (here - from) / distance : 0;
+  return { pitch: (pitch * (c - w * cos)) / (c - v * cos), ago, distance, from };
+}
+
+/**
+ * The pitch heard on one line with the siren, Hz: each speed counts toward the other as positive,
+ * and away from it as negative, m/s.
+ */
+export function dopplerPitch(pitch: number, source: number, observer: number, c: number): number {
+  slower(source, c);
+  slower(observer, c);
+  return (pitch * (c + observer)) / (c - source);
 }
 
 /** The pitch straight ahead of the siren, for v > 0, or straight behind it, for v < 0, Hz. */

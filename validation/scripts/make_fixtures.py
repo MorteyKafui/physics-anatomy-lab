@@ -333,7 +333,7 @@ def build_collision() -> dict[str, object]:
 
 
 def build_doppler() -> dict[str, object]:
-    """A siren that crosses 160 m of track, heard from beside it."""
+    """A siren on 160 m of track, heard from beside it, or by a listener who moves as well."""
     cases = []
     for pitch, speed in ((700, 0), (700, 30), (300, 114), (1000, 250), (500, 300)):
         for aside in (2, 20, 60):
@@ -346,8 +346,23 @@ def build_doppler() -> dict[str, object]:
                     "aside": aside,
                     "sound": 343.2,
                     "seconds": share * 160 / max(speed, 30),
+                    "walks": 0.0,
                 }
                 cases.append({**case, **doppler.run(**case)})
+    # Toward, away and past each other, and one after the other.
+    for speed, walks in ((0, -30), (0, 250), (30, -30), (-60, 45), (100, 100), (250, -250)):
+        for aside in (0, 20):
+            case = {
+                "pitch": 600,
+                "speed": speed,
+                "start": -40.0,
+                "along": 30.0,
+                "aside": aside,
+                "sound": 343.2,
+                "seconds": 0.1,
+                "walks": walks,
+            }
+            cases.append({**case, **doppler.run(**case)})
     return {
         "model": "crests sent one by one and timed as they arrive",
         "units": {"distance": "m", "time": "s", "pitch": "Hz"},

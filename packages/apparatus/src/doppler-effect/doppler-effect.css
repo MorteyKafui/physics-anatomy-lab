@@ -1,4 +1,4 @@
-/* A siren that goes past, live in the app (live.tsx). Real colours come from packages/ui
+/* The Doppler effect, live in the app (live.tsx). Real colours come from packages/ui
    materials.css; what is here is the figure's own: its board, its siren, its waves and its meter. */
 .dp-stage {
   position: relative;
@@ -55,6 +55,11 @@
   --dp-front: #d93a2b;
   --dp-line: #5c120b;
 }
+.dp-blue {
+  --dp-top: #7ba6f5;
+  --dp-front: #3f74dc;
+  --dp-line: #152c5c;
+}
 .dp-steel {
   --dp-top: #eef1f4;
   --dp-front: #b9c0c7;
@@ -103,10 +108,11 @@
   stroke-width: 2.2;
   stroke-linecap: round;
 }
-.dp-lead {
+.dp-aerial {
   fill: none;
-  stroke: #0c0e10;
-  stroke-width: 1.8;
+  stroke: #cfd5db;
+  stroke-width: 1.6;
+  stroke-linecap: round;
 }
 .dp-foam {
   fill: #30353b;
@@ -174,7 +180,7 @@
   cursor: ew-resize;
   touch-action: pan-y pinch-zoom;
 }
-.dp-handle[data-kind="aside"] {
+.dp-handle[data-handle="aside"] {
   cursor: ns-resize;
   touch-action: none;
 }

@@ -1,35 +1,36 @@
 import { heardAt } from "@pa/physics";
 
-import { SIREN_SETUP, SirenFigure, type SirenFigureProps } from "../../src/moving-siren";
+import { DOPPLER_SETUP, DopplerFigure, type DopplerFigureProps } from "../../src/doppler-effect";
 import { nothing, type Loader, type Mounted } from "./loader";
 
-const SOUND = 343.2;
-const SIREN = { pitch: 700, speed: 115, start: SIREN_SETUP.from };
+const [SOUND, PITCH, SPEED, FROM, ASIDE] = [343.2, 700, 115, -80, 25];
 
 /** The track `seconds` into a run: what the loader films is the siren going by, its waves with it. */
-const Bench = ({ seconds, ...rest }: Omit<SirenFigureProps, "time"> & { seconds: number }) => (
-  <SirenFigure {...rest} time={() => seconds} />
+const Bench = ({ seconds, ...rest }: Omit<DopplerFigureProps, "time"> & { seconds: number }) => (
+  <DopplerFigure {...rest} time={() => seconds} />
 );
 
 export const figure: Mounted = [
   Bench,
   {
     seconds: 0.62,
-    ...SIREN,
-    aside: 25,
+    pitch: PITCH,
+    siren: { from: FROM, speed: SPEED },
+    faces: 1,
+    microphone: { from: 0, speed: 0 },
+    aside: ASIDE,
     sound: SOUND,
-    heard: (t: number) => heardAt(SIREN, { along: 0, aside: 25 }, SOUND, t).pitch,
+    heard: (t: number) =>
+      heardAt({ pitch: PITCH, speed: SPEED, start: FROM }, { along: 0, aside: ASIDE }, SOUND, t)
+        .pitch,
     gaps: ["", ""],
     hear: () => nothing,
     layers: { waves: true, gaps: false, labels: false },
     pick: null,
     letters: {},
     label: "",
-    names: ["", ""],
-    words: ["", ""],
-    limits: { speed: [0, 300], aside: [5, 45] },
-    onSpeed: nothing,
-    onAside: nothing,
+    handles: [],
+    onHandle: nothing,
     onRelease: nothing,
   },
 ];
@@ -40,10 +41,10 @@ export const loader: Loader = {
   scale: 1,
   frames: 8,
   // Two rings' time, so that the waves run on without a jump.
-  sweep: ["seconds", 0.6, 0.6 + (2 * SIREN_SETUP.waves) / 700],
+  sweep: ["seconds", 0.6, 0.6 + (2 * DOPPLER_SETUP.waves) / PITCH],
   seconds: 1.8,
   back: false,
 };
 
 /** The figure's own stylesheet, in packages/apparatus/src. */
-export const css = "moving-siren/moving-siren.css";
+export const css = "doppler-effect/doppler-effect.css";

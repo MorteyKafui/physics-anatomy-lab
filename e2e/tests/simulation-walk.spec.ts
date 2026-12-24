@@ -123,7 +123,7 @@ const SIMS = [
     key: "Breaks past",
   },
   {
-    id: "moving-siren",
+    id: "doppler-effect",
     slider: /How fast the siren comes toward you/,
     start: "holds",
     to: "100",

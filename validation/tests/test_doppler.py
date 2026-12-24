@@ -18,6 +18,13 @@ def test_straight_ahead_and_straight_behind() -> None:
     assert np.isclose(behind["heard"], 700 / 1.1, rtol=1e-6)
 
 
+def test_a_listener_who_moves_meets_the_crests_more_or_less_often() -> None:
+    to = run(pitch=700, speed=0, aside=0, seconds=1.0, walks=-34.3, **BESIDE)
+    away = run(pitch=700, speed=0, aside=0, seconds=1.0, walks=34.3, **BESIDE)
+    assert np.isclose(to["heard"], 700 * 1.1, rtol=1e-6)
+    assert np.isclose(away["heard"], 700 * 0.9, rtol=1e-6)
+
+
 def test_the_drop_is_slower_from_further_off() -> None:
     near = run(pitch=700, speed=30, aside=2, seconds=2.5, **BESIDE)
     far = run(pitch=700, speed=30, aside=50, seconds=2.5, **BESIDE)

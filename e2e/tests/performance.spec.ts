@@ -324,7 +324,7 @@ for (const [id, go, hold] of [
   ["planets-and-orbits", "Let it go", "Take it back"],
   ["trolley-on-a-ramp", "Let it go", "Put it back"],
   ["collisions", "Let them go", "Put them back"],
-  ["moving-siren", "Let it go", "Take it back"],
+  ["doppler-effect", "Let it go", "Put it back"],
 ] as const)
   test(`${id}, let go, moves at 30 fps or more on the benchmark phone`, async ({ page }, info) => {
     // ADR 0068: the apparatus is drawn again at every frame, with its graph.
