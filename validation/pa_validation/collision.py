@@ -6,6 +6,8 @@ them are a stiff spring with a damper that push the two apart equally, or, for g
 damper that never lets go. The whole run is stepped through. SI units.
 """
 
+from collections.abc import Callable
+
 import numpy as np
 from scipy.integrate import solve_ivp
 
@@ -72,3 +74,55 @@ def run(
     if len(second.t_events[0]):
         y = solve_ivp(free, (second.t[-1], seconds), y, max_step=0.02, **kw).y[:, -1]
     return {"meets": met, "x": [float(y[0]), float(y[1])], "v": [float(y[2]), float(y[3])]}
+
+
+def push(
+    masses: tuple[float, float],
+    closing: float,
+    give_back: float,
+    stiffness: float,
+    squeezed: float = 0.0,
+) -> dict[str, float]:
+    """The push between two gliders, followed through the bump as each is sped up or slowed.
+
+    Going in, the bumpers are springs. Coming out, they push only as hard as a spring that is
+    stiffer by 1 / e^2 and already partly slack. With `squeezed`, they start at rest with a spring
+    of that stiffness squeezed so far between them, m, and there is only the way out.
+    """
+    m1, m2 = masses
+
+    def follow(
+        force: Callable[[float], float], y0: list[float], stop: Callable[[np.ndarray], float]
+    ) -> tuple[float, np.ndarray]:
+        def move(_: float, y: np.ndarray) -> list[float]:
+            f = force(y[0])
+            # The squeeze, the two speeds, and the push added up over time.
+            return [y[1] - y[2], -f / m1, f / m2, f]
+
+        def over(_: float, y: np.ndarray) -> float:
+            return stop(y)
+
+        over.terminal, over.direction = True, -1  # type: ignore[attr-defined]
+        out = solve_ivp(move, (0, 1), y0, events=over, rtol=1e-11, atol=1e-13, max_step=1e-4)
+        return float(out.t[-1]), out.y[:, -1]
+
+    if squeezed:
+        lasts, y = follow(lambda x: stiffness * x, [squeezed, 0, 0, 0], lambda y: y[0])
+        most, when = stiffness * squeezed, 0.0
+    else:
+        when, y = follow(lambda x: stiffness * x, [0, closing, 0, 0], lambda y: y[1] - y[2])
+        most, lasts = stiffness * float(y[0]), when
+        if give_back > 0:
+            harder = stiffness / give_back**2
+            slack = float(y[0]) - most / harder
+            out, y = follow(lambda x: harder * (x - slack), list(y), lambda y: y[0] - slack)
+            lasts += out
+    return {
+        "most": most,
+        "when": when,
+        "lasts": lasts,
+        "impulse": float(y[3]),
+        "parting": float(y[2] - y[1]),
+        "left": float(y[1]),
+        "right": float(y[2]),
+    }

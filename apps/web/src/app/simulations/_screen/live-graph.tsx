@@ -37,14 +37,14 @@ function Panel<S>({
   /** A set-up whose line is given, on the graph that opens first. */
   target?: S | undefined;
   first?: string | undefined;
-  /** The run's first graph alone: the others would give a puzzle's answer away. */
-  only: boolean;
+  /** One of the run's graphs alone, by its id: the others would give a puzzle's answer away. */
+  only: string | undefined;
   /** The set-ups recorded, oldest first. */
   kept: readonly S[];
   readout: string;
   onClear: () => void;
 }) {
-  const [which, setWhich] = useState(first ?? (run?.tracks[0] ?? graphs[0]).id);
+  const [which, setWhich] = useState(first ?? only ?? (run?.tracks[0] ?? graphs[0]).id);
   const track = run?.tracks.find((x) => x.id === which);
   const tabs = only ? [] : [...(run?.tracks ?? []), ...graphs];
   const g = graphs.find((x) => x.id === which) ?? graphs[0];

@@ -139,3 +139,49 @@
 .co-mark[data-of="right"] {
   stroke: #2f62c9;
 }
+.co-mark[data-of="centre"] {
+  stroke: #16181c;
+  stroke-width: 3.2;
+}
+/* Where the two balance. */
+.co-centre {
+  fill: none;
+  stroke: var(--anatomy-hi);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}
+.co-centre .co-pin {
+  fill: var(--anatomy-hi);
+  stroke: #16181c;
+  stroke-width: 1;
+  stroke-dasharray: none;
+}
+/* A plain box over the load, which says nothing of what is in it. */
+.co-box {
+  --co-top: #9a7b52;
+  --co-front: #7c6040;
+  --co-end: #5f4930;
+  --co-line: #35281a;
+}
+.co-coil {
+  fill: none;
+  stroke: #cfd5db;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+.co-thread {
+  fill: none;
+  stroke: #f2ead8;
+  stroke-width: 1.6;
+}
+.co-flame {
+  fill: #ffb02e;
+  stroke: #ff6a1f;
+  stroke-width: 0.8;
+}
+.co-match {
+  fill: none;
+  stroke: #c9a36a;
+  stroke-width: 2;
+  stroke-linecap: round;
+}

@@ -41,7 +41,9 @@ test("stuck together they go on as one, by the same clock as their graph", async
   await expect(page.locator('[data-track="momentum"] .line')).toHaveCount(3);
 });
 
-test("the four things to find: swap, bounce back, stick, and stop dead", async ({ page }) => {
+test("the five things to find: swap, bounce back, stick, stop dead, and pushed apart", async ({
+  page,
+}) => {
   await openSim(page, ID);
   await type(page, "left", "200");
   await expect(found(page, "swap")).toContainText("With equal masses and springs they swap");
@@ -54,6 +56,8 @@ test("the four things to find: swap, bounce back, stick, and stop dead", async (
   await expect(found(page, "stop")).toContainText("equal and opposite");
   await button(page, "Let them go").click();
   await expect(said(page)).toContainText("stopped almost dead", { timeout: 10_000 });
+  await button(page, "Thread").click();
+  await expect(found(page, "apart")).toContainText("the lighter is faster");
 });
 
 test("where the right one keeps ahead, it says that they never met", async ({ page }) => {
@@ -97,6 +101,67 @@ test("each glider's speed is set by pulling it, or by keys, and Enter lets them 
   await handle(page, 1).focus();
   await page.keyboard.press("Enter");
   await expect(button(page, "Put them back")).toBeVisible();
+});
+
+test("tied over a spring, they stay until the thread burns, and leave each way", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openSim(page, ID, "?m1=600&m2=200&ends=thread");
+  await expect(page.locator("[data-thread]")).toHaveCount(1);
+  expect(await place(page, "left")).toBeCloseTo(0.92, 3);
+  const happens = page.locator(".sim-happens");
+  await expect(happens).toContainText("from the spring");
+  for (let i = 0; i < 8; i++) await button(page, "Step").click();
+  // 0.4 s: still tied. After 0.5 s they are off.
+  expect(await place(page, "right")).toBeCloseTo(1.08, 3);
+  for (let i = 0; i < 12; i++) await button(page, "Step").click();
+  await expect(page.locator("[data-thread]")).toHaveCount(0);
+  const [left, right] = [await place(page, "left"), await place(page, "right")];
+  expect((right - 1.08) / (0.92 - left)).toBeCloseTo(3, 0);
+  // Given a speed, they are not tied any more.
+  await type(page, "leftSpeed", "0.5");
+  await expect(button(page, "Springs")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("named collisions, the push as a graph, and where the two balance", async ({ page }) => {
+  await openSim(page, ID);
+  const cases = page.locator('[data-control="cases"]');
+  await expect(cases).toHaveCount(0);
+  await type(page, "left", "200");
+  await expect(found(page, "swap")).toBeVisible();
+  await cases.getByRole("button", { name: "Light into heavy" }).click();
+  await expect(box(page, "right")).toHaveValue("600");
+  await expect(page.locator(".sim-happens")).toContainText(
+    "A light one into a heavier one at rest",
+  );
+  await button(page, "Push").click();
+  await expect(page.locator(".sim-graph .now")).toHaveCount(1);
+  await more(page, "see");
+  await page.getByRole("checkbox", { name: /^Where the two balance/ }).check();
+  // (0.2 × 0.35 + 0.6 × 1.15) ÷ 0.8
+  await expect(page.locator("[data-centre]")).toHaveAttribute("data-centre", "0.950");
+});
+
+test("the boxed glider is weighed from the velocity graph alone", async ({ page }) => {
+  await page.addInitScript(() => (Math.random = () => 0.5));
+  await openSim(page, ID);
+  await more(page, "puzzles");
+  await page.locator('[data-start="box"]').click();
+  await expect(page.locator(".co-box").first()).toBeVisible();
+  await expect(page.locator('[data-control="right"]')).toHaveCount(0);
+  await expect(page.locator("[data-watch]")).toHaveCount(0);
+  await expect(page.locator('[data-track="velocity"]')).toBeVisible();
+  await expect(button(page, "Momentum")).toHaveCount(0);
+  const card = page.locator('[data-puzzle="box"]');
+  const answer = async (value: string) => {
+    await card.locator("input").fill(value);
+    await card.getByRole("button", { name: "Check" }).click();
+  };
+  await answer("200");
+  await expect(card).toContainText("Leave the right one at rest");
+  await answer("390");
+  await expect(card.locator("[data-right]")).toContainText("380 g");
 });
 
 test("with no momentum to begin with, the walk gives no percentage of nothing", async ({

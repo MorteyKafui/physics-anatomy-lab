@@ -25,7 +25,7 @@ export const figure: Mounted = [
     slabs: [2, 0],
     bumper: "spring",
     hear: () => nothing,
-    layers: { marks: true, speeds: false, momenta: false, labels: false },
+    layers: { marks: true, speeds: false, momenta: false, centre: false, labels: false },
     pick: null,
     letters: {},
     label: "",

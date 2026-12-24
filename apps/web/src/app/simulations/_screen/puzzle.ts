@@ -37,8 +37,8 @@ export interface HiddenPuzzle<S> extends PuzzleBase {
     readonly controls?: readonly string[];
     readonly actions?: readonly string[];
     readonly layers?: readonly string[];
-    /** Every graph, or all but the run's first one, which is there to be read. */
-    readonly graph?: boolean | "others";
+    /** Every graph; or all but one of the run's, which is there to be read: its first, or by its id. */
+    readonly graph?: boolean | "others" | { readonly but: string };
     /** The large number at the top of the panel. */
     readonly watch?: boolean;
   };
