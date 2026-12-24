@@ -119,6 +119,15 @@ for (const sim of DEFINED)
           expect(sim.same(p.from, p.to)).toBe(false);
           continue;
         }
+        if (p.kind === "match") {
+          expect(sim.run!.tracks.map((x) => x.id)).toContain(p.track);
+          for (const target of p.targets) {
+            expect(p.near(target, target)).toBe(true);
+            expect(p.near(p.start, target)).toBe(false);
+            expect(p.why(target)).not.toMatch(/NaN|undefined|\{/);
+          }
+          continue;
+        }
         const known = {
           controls: sim.controls.map((c) => c.id),
           actions: sim.actions.map((a) => a.id),

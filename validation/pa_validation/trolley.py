@@ -74,3 +74,41 @@ def run(
         return {"ends": t, "how": "stopped", "x": x, "speed": 0.0}
     x, speed, t, _ = leg(x, 0.0, t, 1.0)
     return {"ends": t, "how": "bottom", "x": x, "speed": speed}
+
+
+def forces(
+    mass: float,
+    wheels: float,
+    rubbing: float,
+    slope: float,
+    way: str,
+    g: float = 9.80665,
+    radius: float = 0.02,
+) -> dict[str, float]:
+    """The ramp's push, what rubs, and its grip on the wheels, solved together with the motion.
+
+    Everything is a vector on the page (x to the right, y up) and the ramp falls to the right. The
+    unknowns are the push, the friction, the grip, and the acceleration.
+    """
+    down = np.array([np.cos(slope), -np.sin(slope)])
+    out = np.array([np.sin(slope), np.cos(slope)])
+    weight = np.array([0.0, -mass * g])
+    # Newton's second law on the page (two rows), what friction is, and the wheels' turning.
+    rows = np.zeros((4, 4))
+    rows[0:2, 0], rows[0:2, 1], rows[0:2, 2] = out, down, down
+    rows[0:2, 3] = -mass * down
+    right = np.array([-weight[0], -weight[1], 0.0, 0.0])
+    if way == "still":
+        # Nothing moves: friction is whatever is needed, and the wheels do not turn.
+        rows[2, 3], rows[3, 2] = 1, 1
+    else:
+        rows[2, 1], rows[2, 0] = 1, -(1 if way == "up" else -1) * rubbing
+        # Its grip, times the radius, turns them: grip r = -(1/2 w r^2)(a / r).
+        rows[3, 2], rows[3, 3] = radius, 0.5 * wheels * radius**2 / radius
+    normal, friction, grip, acceleration = np.linalg.solve(rows, right)
+    return {
+        "normal": float(normal),
+        "friction": float(friction),
+        "grip": float(grip),
+        "acceleration": float(acceleration),
+    }

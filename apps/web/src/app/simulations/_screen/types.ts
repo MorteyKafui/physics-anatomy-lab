@@ -315,6 +315,9 @@ export interface Simulation<S> {
   /** Two states the "Try this" history counts as one. */
   readonly same: (a: S, b: S) => boolean;
   readonly figure: (ctx: FigureContext<S>) => ReactNode;
-  /** A second half of the stage: the hidden physics, magnified, beside the apparatus. */
+  /**
+   * A second half of the stage: the hidden physics, magnified, beside the apparatus. With nothing to
+   * show, such as while its tool is put away, the apparatus has the whole stage.
+   */
   readonly inside?: (ctx: FigureContext<S>) => ReactNode;
 }

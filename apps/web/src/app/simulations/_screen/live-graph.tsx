@@ -22,6 +22,8 @@ function Panel<S>({
   run,
   clock,
   state,
+  target,
+  first,
   kept,
   readout,
   onClear,
@@ -31,12 +33,15 @@ function Panel<S>({
   run: Run<S> | undefined;
   clock: RunClock;
   state: S;
+  /** A set-up whose line is given, on the graph that opens first. */
+  target?: S | undefined;
+  first?: string | undefined;
   /** The set-ups recorded, oldest first. */
   kept: readonly S[];
   readout: string;
   onClear: () => void;
 }) {
-  const [which, setWhich] = useState((run?.tracks[0] ?? graphs[0]).id);
+  const [which, setWhich] = useState(first ?? (run?.tracks[0] ?? graphs[0]).id);
   const track = run?.tracks.find((x) => x.id === which);
   const tabs = [...(run?.tracks ?? []), ...graphs];
   const g = graphs.find((x) => x.id === which) ?? graphs[0];
@@ -130,9 +135,10 @@ function Panel<S>({
           <TrackPlot
             track={track}
             state={state}
+            target={track.id === first ? target : undefined}
             kept={kept}
             clock={clock}
-            span={spanOf(run, state)}
+            span={Math.max(spanOf(run, state), target === undefined ? 0 : spanOf(run, target))}
             step={run.step}
             unit={run.time?.unit ?? "s"}
             timeLabel={run.time?.axis ?? t("sim.graph.time")}

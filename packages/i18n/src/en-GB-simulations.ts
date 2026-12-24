@@ -117,6 +117,11 @@ export const enGBSimulations = {
   "sim.puzzle.guess": "What do you think?",
   "sim.puzzle.asGuessed": "Yes, just as you said.",
   "sim.puzzle.notGuessed": "Not this time. Look at the bench.",
+  "sim.puzzle.match":
+    "Set the bench, then let it go. When the run is over, your line is checked against the dashed one.",
+  "sim.puzzle.matched": "Yes, your line lies on it.",
+  "sim.puzzle.matchShown": "This is how.",
+  "sim.puzzle.notMatched": "Not yet: compare the two lines. {hint}",
   "sim.puzzle.leave": "Back to exploring",
   "sim.puzzle.away":
     "The graph is put away until you have worked it out: it would give the answer.",

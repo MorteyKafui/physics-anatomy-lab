@@ -49,7 +49,7 @@ test("pushed up it slows, turns and comes back, by the same clock as its graph",
   await expect(page.locator('[data-track="velocity"] .line')).toHaveCount(1);
 });
 
-test("the four things to find: steeper, heavier, there and back, held by friction", async ({
+test("the five things to find: steeper, heavier, there and back, held by friction, its μ", async ({
   page,
 }) => {
   await openSim(page, ID);
@@ -63,11 +63,107 @@ test("the four things to find: steeper, heavier, there and back, held by frictio
   await expect(found(page, "return")).toContainText("one straight line, right through zero");
   await type(page, "push", "0");
   await type(page, "slope", "8");
-  await button(page, "Wheels and felt").click();
+  await button(page, "Felt").click();
   await expect(found(page, "stays")).toContainText("At 8° friction still matches");
   await button(page, "Let it go").click();
   await expect(said(page)).toContainText("Friction holds it", { timeout: 10_000 });
   expect(await place(page)).toBeCloseTo(1.6, 3);
+  await button(page, "Wood").click();
+  await type(page, "slope", "16.5");
+  await expect(found(page, "grip")).toContainText("measures its μ");
+});
+
+test("each thing it can do has its button, its formulas and its forces", async ({ page }) => {
+  await openSim(page, ID);
+  const happens = page.locator("[data-happens]");
+  const row = (id: string) => happens.locator(`[data-row="${id}"]`);
+  await expect(happens).toContainText("F = 0.003 × 4.856 = 0.015 N");
+  await expect(row("friction")).toContainText("up the ramp");
+  await button(page, "Goes up and comes back").click();
+  await expect(happens).toContainText("a = (mg sin θ + F) ÷ (m + ½w)");
+  await expect(row("friction")).toContainText("down the ramp");
+  await button(page, "Is held by friction").click();
+  await expect(happens).toContainText("Fm = μs × N");
+  await expect(row("resultant")).toContainText("0.000 N");
+  await expect(button(page, "Felt")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the forces open beside the bench, and friction turns round as the trolley does", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openSim(page, ID, "?deg=14&from=150&push=1.0&under=felt");
+  await expect(page.locator(".sim-inside")).toHaveCount(0);
+  await tool(page, "Forces").click();
+  const view = page.locator(".tr-in > svg");
+  /** Which way friction's arrow points along the page. */
+  const friction = async () => {
+    const d = (await view.locator('g[data-force="friction"] path').first().getAttribute("d"))!;
+    const [x0, x1] = [...d.matchAll(/[ML]([\d.]+)/g)].map((m) => Number(m[1]));
+    return Math.sign(x1! - x0!);
+  };
+  await expect(view).toHaveAttribute("data-way", "up");
+  expect(await friction()).toBe(1);
+  for (let i = 0; i < 12; i++) await button(page, "Step").click();
+  await expect(view).toHaveAttribute("data-way", "down");
+  expect(await friction()).toBe(-1);
+  await tool(page, "Forces").click();
+  await expect(page.locator(".sim-inside")).toHaveCount(0);
+});
+
+test("every force's name stays inside its view, up, down and still", async ({ page }) => {
+  for (const q of [
+    "?deg=20&under=wood&load=1000",
+    "?deg=8&from=150&push=1.0",
+    "?deg=20&from=170&push=2.0&under=rubber",
+    "?deg=7&under=felt",
+    "?deg=1",
+  ]) {
+    await openSim(page, ID, q);
+    await tool(page, "Forces").click();
+    await expect(page.locator(".tr-force-name").first()).toBeVisible();
+    const out = await page.locator(".tr-in").evaluate((box) => {
+      const b = box.getBoundingClientRect();
+      return [...box.querySelectorAll("text")]
+        .filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.left < b.left || r.right > b.right || r.top < b.top;
+        })
+        .map((el) => el.textContent);
+    });
+    expect(out, q).toEqual([]);
+  }
+});
+
+test("a velocity graph is matched by setting the bench and letting it go", async ({ page }) => {
+  // The first of the graphs given, 14°; motion reduced draws a whole run at once.
+  await page.addInitScript(() => (Math.random = () => 0));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openSim(page, ID, "?deg=9");
+  await more(page, "puzzles");
+  await page.locator('[data-start="velocity"]').click();
+  const told = page.locator("[data-puzzle-said]");
+  await expect(page.locator('[data-track="velocity"] [data-aim]')).toHaveCount(1);
+  await expect(told).toBeEmpty();
+  await button(page, "Let it go").click();
+  await expect(told).toContainText("Not yet: compare the two lines. Look at how steep");
+  await type(page, "slope", "14");
+  await button(page, "Let it go").click();
+  await expect(told).toContainText("Yes, your line lies on it.");
+  await expect(told).toContainText("on a slope of 14°");
+  await button(page, "Back to exploring").click();
+  await expect(box(page, "slope")).toHaveValue("9.0");
+  await expect(page.locator("[data-aim]")).toHaveCount(0);
+});
+
+test("the loaded trolley is guessed, and let go to show it", async ({ page }) => {
+  await openSim(page, ID);
+  await more(page, "puzzles");
+  await page.locator('[data-start="loaded"]').click();
+  await button(page, "Slip down the ramp").click();
+  await expect(page.locator("[data-puzzle-said]")).toContainText("The weight makes no difference");
+  await expect(box(page, "load")).toHaveValue("1000");
+  await expect(said(page)).toContainText("Friction holds it", { timeout: 10_000 });
 });
 
 test("too hard a push reaches the top stop, and it says what to change", async ({ page }) => {

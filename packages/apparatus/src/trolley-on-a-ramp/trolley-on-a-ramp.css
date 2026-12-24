@@ -61,6 +61,18 @@
   --tr-end: #7f281f;
   --tr-line: #541811;
 }
+.tr-wood {
+  --tr-top: #d3a56a;
+  --tr-front: #b07f45;
+  --tr-end: #8a6032;
+  --tr-line: #553919;
+}
+.tr-rubber {
+  --tr-top: #55585f;
+  --tr-front: #3a3c42;
+  --tr-end: #27292d;
+  --tr-line: #0f1012;
+}
 .tr-sensor {
   --tr-top: #3b3e45;
   --tr-front: #26282d;
@@ -141,4 +153,80 @@
   fill: var(--anatomy-hi);
   font: 600 8.5px var(--pa-font-sans, sans-serif);
   text-anchor: middle;
+}
+
+/* ---------- every force, from the side (inside.tsx) ---------- */
+.tr-in {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tr-in > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tr-in text {
+  font-family: var(--pa-font-sans);
+  font-size: 12px;
+  fill: var(--pa-text-soft);
+  paint-order: stroke;
+  stroke: var(--sim-bg, #111113);
+  stroke-width: 4px;
+}
+.tr-in .tr-in-title {
+  font-size: 14px;
+  font-weight: 500;
+  fill: var(--pa-text);
+}
+.tr-in-ramp {
+  stroke: var(--pa-text-soft);
+  stroke-width: 2.5;
+}
+.tr-in-body {
+  fill: rgb(47 102 179 / 0.55);
+  stroke: #5b8fd6;
+}
+.tr-in-load {
+  fill: #c99b3b;
+}
+.tr-in-wheel {
+  fill: #26282d;
+  stroke: var(--pa-text-soft);
+}
+.tr-in :is(.tr-felt, .tr-wood, .tr-rubber) {
+  fill: var(--tr-front);
+  stroke: var(--tr-line);
+}
+.tr-force {
+  --tr-hue: var(--pa-text);
+  fill: none;
+  stroke: var(--tr-hue);
+  stroke-width: 2.4;
+}
+.tr-force-head {
+  fill: var(--tr-hue);
+  stroke: none;
+}
+.tr-force-name .tr-force-value {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  fill: var(--pa-text);
+}
+.tr-force[data-force="part"] {
+  stroke-dasharray: 5 3;
+}
+[data-force="normal"] {
+  --tr-hue: #6fb7ff;
+}
+[data-force="friction"] {
+  --tr-hue: #ff8f7d;
+}
+[data-force="resultant"] {
+  --tr-hue: #f2c94c;
+}
+.tr-in .tr-force-name:is([data-force="normal"], [data-force="friction"], [data-force="resultant"]) {
+  fill: var(--tr-hue);
 }

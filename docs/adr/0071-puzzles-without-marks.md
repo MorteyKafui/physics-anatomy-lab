@@ -17,8 +17,8 @@ out, as in a laboratory. But being told "yes" is close to being marked, and ADR 
 
 - **Work it out** is a part of the panel, closed until asked for. Nobody has to open it.
 - **Three kinds:** find a hidden value with the apparatus; guess what will happen, then see it; and change
-  the apparatus until your graph lies on a given one. The first two are built now. The third comes with the
-  first simulation that needs it.
+  the apparatus until your graph lies on a given one. A graph is judged once a run is over, and by how it
+  looks, not by the settings: another way to the same line is right too.
 - **It answers "yes" or "not yet", and why.** Each "not yet" brings a hint, and the last hint is the whole
   way to do it. "Show me" is there from the start.
 - **No score, count of tries, timer, level, star or streak.** Nothing is kept once the puzzle is left, and

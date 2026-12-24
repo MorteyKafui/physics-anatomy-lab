@@ -179,16 +179,16 @@ Looked at: PhET projectile motion, and projectile data lab; oPhysics projectile 
 
 Looked at: oPhysics friction on a slope, pulley and slope, motion graphs; PhET forces and motion, skate park. PhET has no HTML5 ramp.
 
-| What theirs has, or ours lacks                                             | From     | Verdict                                                                     |
-| -------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------- |
-| a = g sin θ, F = μN and v² = u² + 2as with your numbers                    | Ours     | **Add**                                                                     |
-| All the forces as arrows: weight, its two parts, the ramp's push, friction | oPhysics | **Add:** the biggest gap here                                               |
-| Friction that holds and friction that rubs, each with its own μ            | oPhysics | **Add.** The model has both; the screen names neither                       |
-| A choice of surfaces                                                       | Both     | **Add:** felt, wood and rubber, once their μ has a source                   |
-| Pulled along by a hanging mass, so F = ma                                  | oPhysics | Later: it needs a pulley and a second figure                                |
-| Draw a velocity graph and see the motion it means                          | oPhysics | **Add,** the other way round: change the ramp until your graph matches (S3) |
-| Time to roll down, energy                                                  | PhET     | Covered; bars by S5                                                         |
-| Tug of war, skate tracks of any shape                                      | PhET     | No: the roadmap leaves them out                                             |
+| What theirs has, or ours lacks                                             | From     | Verdict                                                                                                    |
+| -------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------- |
+| a = g sin θ, F = μN and v² = u² + 2as with your numbers                    | Ours     | **Add**                                                                                                    |
+| All the forces as arrows: weight, its two parts, the ramp's push, friction | oPhysics | **Add:** the biggest gap here                                                                              |
+| Friction that holds and friction that rubs, each with its own μ            | oPhysics | **Add.** The model has both; the screen names neither                                                      |
+| A choice of surfaces                                                       | Both     | **Add:** felt, wood and rubber. Wood's and rubber's μ come from published tables; felt's has no source yet |
+| Pulled along by a hanging mass, so F = ma                                  | oPhysics | Later: it needs a pulley and a second figure                                                               |
+| Draw a velocity graph and see the motion it means                          | oPhysics | **Add,** the other way round: change the ramp until your graph matches (S3)                                |
+| Time to roll down, energy                                                  | PhET     | Covered; bars by S5                                                                                        |
+| Tug of war, skate tracks of any shape                                      | PhET     | No: the roadmap leaves them out                                                                            |
 
 ### 8. Gas in a syringe
 

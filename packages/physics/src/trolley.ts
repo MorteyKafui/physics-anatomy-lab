@@ -48,6 +48,44 @@ export const trolleyStays = (t: Trolley, r: Ramp) => {
   return Math.tan(r.slope) <= t.holding;
 };
 
+/** Which way it is going: down the ramp, up it, or not at all. */
+export type TrolleyWay = "down" | "up" | "still";
+/** Every force on it, N. Those along the ramp are positive down it. */
+export interface TrolleyForces {
+  /** Straight down, and its two parts: along the ramp, and square into it. */
+  readonly weight: number;
+  readonly along: number;
+  readonly into: number;
+  /** The ramp's push, square out of it. */
+  readonly normal: number;
+  /** What rubs, against the motion; standing still, just enough to hold it. */
+  readonly friction: number;
+  /** The ramp's grip on the wheels, which sets them turning. */
+  readonly grip: number;
+  /** The most that friction could hold before it slipped. */
+  readonly most: number;
+  /** All of them together, along the ramp: its mass times its acceleration. */
+  readonly resultant: number;
+  readonly acceleration: number;
+}
+export function trolleyForces(t: Trolley, r: Ramp, way: TrolleyWay): TrolleyForces {
+  check(t, r);
+  const weight = t.mass * r.g;
+  const [along, into] = [weight * Math.sin(r.slope), weight * Math.cos(r.slope)];
+  const acceleration = way === "still" ? 0 : trolleyAcceleration(t, r, way === "up");
+  return {
+    weight,
+    along,
+    into,
+    normal: into,
+    friction: way === "still" ? -along : (way === "up" ? 1 : -1) * t.rubbing * into,
+    grip: 0 - (t.wheels / 2) * acceleration,
+    most: t.holding * into,
+    resultant: t.mass * acceleration,
+    acceleration,
+  };
+}
+
 export interface TrolleyMoment {
   /** Down the ramp from where distances are measured, m, m/s and m/s². */
   readonly x: number;

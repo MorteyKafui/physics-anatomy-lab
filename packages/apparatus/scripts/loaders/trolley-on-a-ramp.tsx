@@ -23,7 +23,7 @@ export const figure: Mounted = [
     slope: SLOPE,
     start: 0.3,
     slabs: 0,
-    pad: false,
+    surface: "wheels",
     hear: () => nothing,
     layers: { marks: true, arrows: false, labels: false },
     pick: null,
