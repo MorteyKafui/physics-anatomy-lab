@@ -67,12 +67,12 @@ export function happensOf(s: LampsState): Happens {
         kind === "one"
           ? `${r.battery.toFixed(2)} ÷ ${r.main.toFixed(4)}`
           : together(kind, (i) => r.each[i]!.resistance.toFixed(1), lamps)
-      } = ${all.toFixed(1)} Ω`,
+      } = ${all.toFixed(2)} Ω`,
     },
     {
       says: t("lp.formula.current"),
       formula: "I = E ÷ (R + r)",
-      worked: `I = ${emf.toFixed(1)} ÷ (${all.toFixed(1)} + ${inside.toFixed(2)}) = ${r.main.toFixed(4)} A`,
+      worked: `I = ${emf.toFixed(1)} ÷ (${all.toFixed(2)} + ${inside.toFixed(2)}) = ${r.main.toFixed(4)} A`,
     },
     {
       says: t("lp.formula.power", { n: top + 1 }),

@@ -349,7 +349,7 @@ for (const [i, u] of LAMP.u.entries()) {
 }
 
 // ---------- the switch ----------
-/** The lever: a brass rod with a black handle, from its hinge along the bench, or lifted off. */
+/** The lever: a brass rod with a red handle, from its hinge along the bench, or lifted off. */
 const OPEN = process.argv.includes("--open");
 const LEVER = {
   rod: [
@@ -368,7 +368,7 @@ function lever(open) {
   const F = G.frameAlong(W(SW.u, SW.hinge, SW.z), [Math.cos(a), 0, Math.sin(a)]);
   const svg =
     M("brass", S(G.solidOf(LEVER.rod, F, P, { steps: 14 }), { tone: "hi" })) +
-    M("black-plastic", S(G.solidOf(LEVER.handle, F, P, { steps: 16 }), { tone: "mid" }));
+    M("red-plastic", S(G.solidOf(LEVER.handle, F, P, { steps: 16 }), { tone: "mid" }));
   return { F, svg };
 }
 {

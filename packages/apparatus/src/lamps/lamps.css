@@ -148,3 +148,10 @@
   stroke: var(--pa-text-soft);
   stroke-dasharray: 3 3;
 }
+/* An open switch: the drop from the battery's height to the lamps is all across it. */
+.lp-lever {
+  fill: none;
+  stroke: var(--pa-text);
+  stroke-width: 2;
+  stroke-linecap: round;
+}

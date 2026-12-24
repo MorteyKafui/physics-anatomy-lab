@@ -80,7 +80,8 @@ export function LampsInside(props: LampsInsideProps) {
   /** The height each lamp starts from: what the lamps before it on its way have left. */
   const from: number[] = [];
   for (const way of ways) {
-    let level = battery;
+    // The switch is the first thing on every way: open, it has the whole drop to itself.
+    let level = s.open ? 0 : battery;
     for (const i of way) {
       from[i] = level;
       level -= each[i]!.volts;
@@ -90,8 +91,10 @@ export function LampsInside(props: LampsInsideProps) {
   /** Down through a lamp; the charge's own path stops at a gap and goes on after it. */
   const slope = (i: number, over: "L" | "M") =>
     `L${f(at(i) - run / 2)} ${f(y(from[i]!))}${over}${f(at(i) + run / 2)} ${f(y(from[i]! - each[i]!.volts))}`;
+  const stub = Math.min(16, step * 0.2);
+  const up = `M${f(start)} ${f(ground)}V${f(y(battery))}`;
   const loop = (is: readonly number[], charge = false) =>
-    `M${f(start)} ${f(ground)}V${f(y(battery))}${is.map((i) => slope(i, charge && s.out.includes(i) ? "M" : "L")).join("")}L${f(at(is.at(-1)!) + run / 2)} ${f(ground)}H${f(start)}`;
+    `${s.open ? `${up}h${f(stub)}M${f(start + 2 * stub)} ${f(ground)}` : up}${is.map((i) => slope(i, charge && s.out.includes(i) ? "M" : "L")).join("")}L${f(at(is.at(-1)!) + run / 2)} ${f(ground)}H${f(start)}`;
   const paths = ways.map((way, i) => ({
     d: loop(way),
     dots: loop(way, true),
@@ -139,6 +142,19 @@ export function LampsInside(props: LampsInsideProps) {
               />
             );
           })}
+          {/* The open switch: its lever stands off the end it should meet, and the drop is all there. */}
+          {s.open && (
+            <>
+              <path
+                className="lp-lever"
+                d={`M${f(start + stub)} ${f(y(battery))}l${f(stub * 1.1)} ${f(-stub)}`}
+              />
+              <path
+                className="lp-lost"
+                d={`M${f(start + 2 * stub)} ${f(y(battery))}V${f(ground)}`}
+              />
+            </>
+          )}
           {props.charge &&
             paths.map((p) => (
               <path
@@ -206,7 +222,11 @@ export function LampsInside(props: LampsInsideProps) {
               </g>
             );
           })}
-          <text className="lp-in-strong" x={pad} y={y(battery) - 12}>
+          <text
+            className="lp-in-strong"
+            x={props.emf - battery > 0.1 ? start + 6 : pad}
+            y={y(battery) - (s.open ? 22 : 12)}
+          >
             {slim
               ? words.volts(battery.toFixed(1))
               : `${words.battery} ${words.volts(battery.toFixed(2))}`}

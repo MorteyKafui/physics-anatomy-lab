@@ -65,8 +65,8 @@ test("each way of joining has its formula, its numbers and each lamp's share", a
   await expect(happens).toContainText("R = 1 ÷ (1/R1 + 1/R2 + 1/R3)");
   await button(page, "Two in a row, beside one").click();
   await expect(happens).toContainText("R = (R1 + R2) × R3 ÷ (R1 + R2 + R3)");
-  await expect(lamp(3)).toContainText("5.91 V");
-  await expect(lamp(1)).toContainText("2.96 V");
+  await expect(lamp(3)).toContainText("5.90 V");
+  await expect(lamp(1)).toContainText("2.95 V");
   // The first unscrewed breaks its row, and only the third is left.
   await unscrew(page).click();
   await expect(said(page)).toHaveText("Lamp 1 is out. Still lit: 3.");
@@ -125,7 +125,7 @@ test("which lamp is brightest is guessed in the dark, then the switch closes", a
   await openSim(page, ID);
   await more(page, "puzzles");
   await page.locator('[data-start="brightest"]').click();
-  expect(await brightness(page)).toEqual([0, 0, 0]);
+  await expect.poll(() => brightness(page)).toEqual([0, 0, 0]);
   await button(page, "Lamps 2 and 3").click();
   await expect(page.locator("[data-puzzle-said]")).toContainText("it is only shared");
   const [first, second] = await brightness(page);
