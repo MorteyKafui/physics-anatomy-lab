@@ -52,7 +52,7 @@ export const FORK_CASES: Cases<StringState> = {
   after: "match",
   options: [loops(1, inLoops, "match"), loops(2, inLoops, "loops"), loops(3, inLoops, "loops")],
   now,
-  note: (s) => (inLoops(s, 2).load < s.load ? t("vs.case.note") : ""),
+  note: (s) => (inLoops(s, 3).load < s.load ? t("vs.case.note") : ""),
 };
 export const VIBRATOR_CASES: Cases<StringState> = {
   label: t("vs.case"),

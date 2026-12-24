@@ -133,7 +133,7 @@ export const words = {
   "vs.case.4": "Four loops",
   "vs.case.5": "Five loops",
   "vs.case.note":
-    "This wire is too short for more loops at this load, so masses come off until they fit.",
+    "Three loops do not fit on the box at this load, so masses come off until they do.",
   "vs.formula.tension":
     "The pull in the wire: the load, times gravity, less half a percent lost to friction at the pulley.",
   "vs.formula.speed":

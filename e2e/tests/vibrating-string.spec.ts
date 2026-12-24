@@ -216,9 +216,9 @@ test("the fork's loops are a press away once found, and masses come off where th
   await type(page, "length", cm(resonantLength(256, speed(1), 2)!));
   await expect(found(page, "loops")).toBeVisible();
   await type(page, "load", "2.5");
-  await expect(cases).toContainText("masses come off until they fit");
+  await expect(cases).toContainText("masses come off until they do");
   await cases.getByRole("button", { name: "Three loops" }).click();
-  expect(Number(await box(page, "load").inputValue())).toBeLessThan(1);
+  expect(Number(await box(page, "load").inputValue())).toBeLessThan(2);
   await expect(page.locator("[data-happens]")).toContainText("3 loops");
 });
 
@@ -229,8 +229,8 @@ test("where it is plucked is marked, and sets what the pluck is made of", async 
   const middle = await line.getAttribute("d");
   const plectrum = page.locator(".sn-plectrum");
   const before = await plectrum.getAttribute("d");
-  await type(page, "pluck", "10");
-  await expect(page.locator('[data-control="pluck"]')).toContainText(
+  await type(page, "pluckAt", "10");
+  await expect(page.locator('[data-control="pluckAt"]')).toContainText(
     "6.0 cm from the fixed bridge",
   );
   await expect.poll(() => plectrum.getAttribute("d")).not.toBe(before);

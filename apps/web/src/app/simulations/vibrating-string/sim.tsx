@@ -255,7 +255,7 @@ const [load, length, wire, fork]: readonly Control<StringState>[] = [
 ];
 const pluck: Control<StringState> = {
   kind: "number",
-  id: "pluck",
+  id: "pluckAt",
   label: t("vs.pluckAt"),
   unit: "%",
   unitName: t("vs.unit.percent"),
@@ -359,7 +359,7 @@ const GRAPHS: Simulation<StringState>["graphs"] = [
     xLabel: t("vs.note.x"),
     yLabel: t("vs.note.y"),
     xMin: 10,
-    xMax: 70,
+    xMax: 90,
     yMax: 600,
     line: noteCurve,
     point: (s) => [s.length, readingsOf(s).f1],
