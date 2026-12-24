@@ -219,4 +219,6 @@ def pluck_mixture(at: float, count: int = 12) -> list[float]:
     x = np.arange(1, points) / points
     shape = np.where(x <= at, x / at, (1 - x) / (1 - at))
     parts = np.abs(dst(shape, type=1))[:count]
-    return [float(v) for v in parts / parts[0]]
+    # A harmonic that is not there comes out as rounding alone, which differs from one computer to
+    # the next. Nine places is far finer than the grid of points, and makes it nothing.
+    return [round(float(v), 9) for v in parts / parts[0]]
