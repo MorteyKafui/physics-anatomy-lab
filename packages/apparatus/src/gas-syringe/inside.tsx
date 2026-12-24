@@ -2,7 +2,8 @@
 
 /**
  * Inside the syringe (ADR 0061's second half of the stage): its molecules, slowed, and under them how
- * fast they go. The pressure is their blows on the plunger, which the view can show as they land.
+ * fast they go. The pressure is their blows on the plunger, which the view can show as they land, and
+ * count over a time the visitor chooses.
  * Every speed comes from @pa/physics.
  */
 import { averageSpeed, speedShare } from "@pa/physics";
@@ -22,6 +23,14 @@ export interface SyringeInsideWords {
   readonly speeds: string;
   readonly average: (v: string) => string;
   readonly axis: string;
+  /** "Count the blows for", "5 s", "42 so far", "81 blows in 5 s", "before: 43 in 5 s". */
+  readonly count: string;
+  /** The same where there is little room: "Count for". */
+  readonly countShort: string;
+  readonly seconds: (n: number) => string;
+  readonly counting: (n: number) => string;
+  readonly counted: (n: number, seconds: number) => string;
+  readonly before: (n: number, seconds: number) => string;
 }
 
 export interface SyringeInsideProps {
@@ -33,6 +42,13 @@ export interface SyringeInsideProps {
   readonly paused: boolean;
   readonly still: boolean;
   readonly words: SyringeInsideWords;
+}
+
+/** How long the blows can be counted for, s of the view. */
+const TIMES = [2, 5, 10] as const;
+interface Count {
+  readonly blows: number;
+  readonly seconds: number;
 }
 
 /** The barrel at its fullest, m long; and the fastest speed on the graph, m/s. */
@@ -60,6 +76,22 @@ export function SyringeInside(props: SyringeInsideProps) {
   const px = (w - 2 * pad - 22) / LONG;
   const long = (LONG * volume * px) / most;
   const count = Math.round(props.molecules / EACH);
+
+  // The count going on, and the last two that are over.
+  const tally = useRef<{ blows: number; left: number; seconds: number } | null>(null);
+  const [going, setGoing] = useState<number | null>(null);
+  const [counts, setCounts] = useState<readonly Count[]>([]);
+  const said = useRef<HTMLSpanElement>(null);
+  const sayCount = words.counting;
+  const start = (seconds: number) => {
+    tally.current = { blows: 0, left: seconds, seconds };
+    setGoing(seconds);
+  };
+  // A count is of one set-up: changing it, or putting the tool away, ends a count that is going on.
+  useEffect(() => {
+    tally.current = null;
+    setGoing(null);
+  }, [volume, kelvin, count, props.hits]);
 
   // The dots, moving: each frame writes them straight into the drawing.
   const all = useMemo(() => crowd(400), []);
@@ -96,17 +128,35 @@ export function SyringeInside(props: SyringeInsideProps) {
       const drawn = (averageSpeed(s.kelvin) * Math.sqrt(Math.PI / 8) * s.px * dt) / SLOWED;
       for (const hit of hits.current) hit.age += dt;
       hits.current = hits.current.filter((x) => x.age < 0.25);
+      const had = hits.current.length;
       step(all.slice(0, s.count), drawn / s.long, drawn / s.tall, hits.current);
+      const c = tally.current;
+      if (c) {
+        c.blows += hits.current.length - had;
+        c.left -= dt;
+        if (said.current) said.current.textContent = sayCount(c.blows);
+        if (c.left <= 0) {
+          tally.current = null;
+          setGoing(null);
+          setCounts((last) => [...last, { blows: c.blows, seconds: c.seconds }].slice(-2));
+        }
+      }
       paint();
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [all, w, h, props.paused, props.still, volume, kelvin, count, props.hits]);
+  }, [all, w, h, props.paused, props.still, volume, kelvin, count, props.hits, sayCount]);
 
   const f1 = (v: number) => v.toFixed(1);
   const face = pad + long;
-  const chart = { top: top + tall + (slim ? 40 : 62), bottom: base - 26 };
+  // With motion reduced nothing moves, so there is nothing to count.
+  const counter = props.hits && !props.still;
+  const chart = {
+    top: top + tall + (slim ? 40 : 62) + (counter ? (slim ? 52 : 38) : 0),
+    bottom: base - 26,
+  };
+  const [older, newest] = counts.length > 1 ? counts : [undefined, counts[0]];
   const sx = (v: number) => pad + (v / FASTEST) * (w - 2 * pad);
   const sy = (share: number) =>
     chart.bottom - (share / TALLEST) * (chart.bottom - chart.top) * 0.94;
@@ -166,6 +216,33 @@ export function SyringeInside(props: SyringeInsideProps) {
             </g>
           )}
         </svg>
+      )}
+      {w > 0 && counter && (
+        <div className="gs-count" style={{ left: pad, right: pad, top: top + tall + 10 }}>
+          <span className="gs-count-do" role="group" aria-label={words.count}>
+            <span aria-hidden>{slim ? words.countShort : words.count}</span>
+            {TIMES.map((seconds) => (
+              <button
+                key={seconds}
+                type="button"
+                aria-pressed={going === seconds}
+                onClick={() => start(seconds)}
+              >
+                {words.seconds(seconds)}
+              </button>
+            ))}
+          </span>
+          {going !== null ? (
+            <span ref={said} data-counting="">
+              {words.counting(0)}
+            </span>
+          ) : (
+            <span role="status" data-counted={newest?.blows}>
+              {newest && <b>{words.counted(newest.blows, newest.seconds)}</b>}{" "}
+              {older && words.before(older.blows, older.seconds)}
+            </span>
+          )}
+        </div>
       )}
     </div>
   );

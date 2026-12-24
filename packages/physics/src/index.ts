@@ -77,6 +77,7 @@ export {
   AVOGADRO,
   gasAmount,
   gasPressure,
+  gasVolume,
   speedShare,
   squeeze,
   vanDerWaalsPressure,

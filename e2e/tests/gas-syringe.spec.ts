@@ -83,6 +83,91 @@ test("the molecules move until they are paused, one dot for each 10¹⁹", async
   await expect(page.locator(".gs-hits")).toHaveAttribute("d", "");
 });
 
+test("the blows are counted for a time chosen, and in half the space there are about twice", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await openSim(page, ID);
+  const counter = page.locator(".gs-count");
+  const count = async () => {
+    await counter.getByRole("button", { name: "5 s", exact: true }).click();
+    await expect(counter.locator("[data-counting]")).toContainText("so far");
+    await expect(counter.locator("[data-counted]")).toBeVisible({ timeout: 15_000 });
+    await expect(counter.locator("[data-counted]")).toContainText("blows in 5 s");
+    return Number(await counter.locator("[data-counted]").getAttribute("data-counted"));
+  };
+  const usual = await count();
+  // It keeps clear of the graph of speeds under it, on a phone too.
+  const [foot, title] = await Promise.all([
+    counter.boundingBox(),
+    page.locator("[data-speeds] text").first().boundingBox(),
+  ]);
+  expect(foot!.y + foot!.height).toBeLessThanOrEqual(title!.y + 1);
+  await type(page, "volume", "25");
+  const squeezed = await count();
+  expect(usual).toBeGreaterThan(20);
+  // Blows come by chance, so not exactly twice.
+  expect(squeezed / usual).toBeGreaterThan(1.4);
+  expect(squeezed / usual).toBeLessThan(2.8);
+  await expect(counter).toContainText(`before: ${usual} in 5 s`);
+  await tool(page, "Blows on the plunger").click();
+  await expect(counter).toHaveCount(0);
+});
+
+test("with the pressure kept the plunger slides by itself, and the laws are worked out", async ({
+  page,
+}) => {
+  await openSim(page, ID);
+  const cases = page.getByRole("group", { name: "What to keep the same" });
+  const lit = cases.locator('[aria-pressed="true"]');
+  const happens = page.locator(".sim-happens");
+  await expect(lit).toHaveText("The temperature");
+  await type(page, "volume", "25");
+  await expect(happens).toContainText("p₂ = 101.3 × 50 ÷ 25".replace("₂", "2"));
+  await cases.getByRole("button", { name: "The pressure" }).click();
+  await type(page, "celsius", "60");
+  await expect(box(page, "volume")).toHaveValue("28.4");
+  await expect(needle(page)).toHaveAttribute("data-kpa", "203");
+  await expect(happens).toContainText("25 × 333 ÷ 293 = 28.4 ml");
+  await expect(happens).toContainText("25.0 → 28.4 ml");
+  await button(page, "Expansion").click();
+  await expect(page.locator(".sim-graph .now")).toHaveCount(1);
+  // Pushing the plunger stops keeping it.
+  await type(page, "volume", "40");
+  await expect(lit).toHaveText("Nothing");
+  // From 50 ml it reaches its end before the water boils.
+  await type(page, "celsius", "20");
+  await type(page, "volume", "50");
+  await cases.getByRole("button", { name: "The pressure" }).click();
+  await type(page, "celsius", "90");
+  await expect(page.locator('[data-control="celsius"]')).toContainText("as far out as it goes");
+});
+
+test("absolute zero is worked out from two readings, with nothing on screen that says it", async ({
+  page,
+}) => {
+  await openSim(page, ID);
+  await more(page, "puzzles");
+  await page.locator('[data-start="zero"]').click();
+  await expect(page.locator('[data-control="celsius"]')).toContainText("An ordinary thermometer");
+  await expect(page.locator(".sim-graph svg")).toHaveCount(0);
+  const gauge = async (c: string, kpa: string) => {
+    await type(page, "celsius", c);
+    await expect(page.locator("[data-watch]")).toContainText(kpa);
+    return Number.parseFloat((await page.locator("[data-watch]").textContent())!);
+  };
+  const [cold, hot] = [await gauge("0", "189"), await gauge("90", "251")];
+  const card = page.locator('[data-puzzle="zero"]');
+  const answer = async (value: string) => {
+    await card.locator("input").fill(value);
+    await card.getByRole("button", { name: "Check" }).click();
+  };
+  await answer("-100");
+  await expect(card).toContainText("Read the pressure at 0 °C");
+  await answer((-cold / ((hot - cold) / 90)).toFixed(0));
+  await expect(card.locator("[data-right]")).toContainText("absolute zero");
+});
+
 test("with motion reduced the molecules are drawn still", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openSim(page, ID);

@@ -5,6 +5,7 @@ import {
   averageSpeed,
   gasAmount,
   gasPressure,
+  gasVolume,
   speedShare,
   squeeze,
   vanDerWaalsPressure,
@@ -16,8 +17,10 @@ const push = { moles: n, wall: 293.15, radius: fixture.radius, from: 50e-6, to: 
 
 describe("a gas at rest", () => {
   test("its pressure is what its molecules' energy gives", () => {
-    for (const s of fixture.still)
+    for (const s of fixture.still) {
       expect(rel(gasPressure(s.moles, s.kelvin, s.volume), s.pressure)).toBeLessThan(1e-12);
+      expect(rel(gasVolume(s.moles, s.kelvin, s.pressure), s.volume)).toBeLessThan(1e-12);
+    }
     expect(gasPressure(n, 293.15, 50e-6)).toBeCloseTo(101325, 6);
   });
 
