@@ -4,6 +4,7 @@ pendulum.json  exact pendulum period (SciPy ellipk)        read by packages/phys
 circuits.json  Ohm's law and potentiometer (NumPy MNA)    read by packages/physics
 balance.json   a rule on a knife edge (lowest weight) read by packages/physics
 collision.json two gliders that meet (stepped)    read by packages/physics
+doppler.json   a siren that goes past (crests timed) read by packages/physics
 gas.json       air squeezed in a syringe (shells)   read by packages/physics
 glass.json     light through glass (least time)     read by packages/physics
 trolley.json   a trolley on a ramp (stepped)       read by packages/physics
@@ -30,7 +31,18 @@ from pathlib import Path
 
 import numpy as np
 
-from pa_validation import balance, collision, gas, glass, lamp, orbit, projectile, spring, trolley
+from pa_validation import (
+    balance,
+    collision,
+    doppler,
+    gas,
+    glass,
+    lamp,
+    orbit,
+    projectile,
+    spring,
+    trolley,
+)
 from pa_validation import sonometer as sono
 from pa_validation.calorimetry import Setup, air_cooled, peak, states
 from pa_validation.circuits import (
@@ -316,6 +328,44 @@ def build_collision() -> dict[str, object]:
     return {
         "model": "each glider's own motion, with damped springs for bumpers, stepped through",
         "units": {"distance": "m", "time": "s", "mass": "kg"},
+        "cases": cases,
+    }
+
+
+def build_doppler() -> dict[str, object]:
+    """A siren on 160 m of track, heard from beside it, or by a listener who moves as well."""
+    cases = []
+    for pitch, speed in ((700, 0), (700, 30), (300, 114), (1000, 250), (500, 300)):
+        for aside in (2, 20, 60):
+            for share in (0.1, 0.5, 0.6, 0.95):
+                case = {
+                    "pitch": pitch,
+                    "speed": speed,
+                    "start": -80.0,
+                    "along": 0.0,
+                    "aside": aside,
+                    "sound": 343.2,
+                    "seconds": share * 160 / max(speed, 30),
+                    "walks": 0.0,
+                }
+                cases.append({**case, **doppler.run(**case)})
+    # Toward, away and past each other, and one after the other.
+    for speed, walks in ((0, -30), (0, 250), (30, -30), (-60, 45), (100, 100), (250, -250)):
+        for aside in (0, 20):
+            case = {
+                "pitch": 600,
+                "speed": speed,
+                "start": -40.0,
+                "along": 30.0,
+                "aside": aside,
+                "sound": 343.2,
+                "seconds": 0.1,
+                "walks": walks,
+            }
+            cases.append({**case, **doppler.run(**case)})
+    return {
+        "model": "crests sent one by one and timed as they arrive",
+        "units": {"distance": "m", "time": "s", "pitch": "Hz"},
         "cases": cases,
     }
 
@@ -1402,6 +1452,7 @@ if __name__ == "__main__":
     write("circuits.json", build_circuits())
     write("balance.json", build_balance())
     write("collision.json", build_collision())
+    write("doppler.json", build_doppler())
     write("gas.json", build_gas())
     write("glass.json", build_glass())
     write("lamp.json", build_lamp())

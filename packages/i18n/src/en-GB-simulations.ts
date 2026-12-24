@@ -81,6 +81,7 @@ export const enGBSimulations = {
   "sim.panel.readings": "Every reading, from the model",
   "sim.panel.try": "Try this",
   "sim.panel.why": "Why it happens",
+  "sim.happens": "What happens in this case",
   "sim.less": "Less by {step} {unit}",
   "sim.more": "More by {step} {unit}",
   "sim.typed": "{label}, in {unit}",

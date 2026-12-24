@@ -70,6 +70,13 @@ export const cards = {
   "page.card.metre-rule.figure":
     "The Anatomy figure of balancing a metre rule: a boxwood metre rule lying level on a knife edge on an iron stand, a large orange load hanging near the stand on the left and a smaller blue load twice as far out on the right",
 
+  "page.card.doppler-effect.text":
+    "Move a siren, a listener or both. Hear the pitch change, and see what happens to the waves.",
+  "page.card.doppler-effect.find":
+    "Doppler effect moving siren source observer listener frequency pitch wavelength sound speed ambulance radar redshift sonic boom waves police",
+  "page.card.doppler-effect.figure":
+    "The Anatomy figure of the Doppler effect: a red siren on a sledge riding along a straight track on a dark board, rings of sound close together in front of it and far apart behind, a microphone beside the track, and a meter for the pitch it hears",
+
   "page.card.planets-and-orbits.text":
     "Set a planet moving and see if it circles its star, swings out and back, or leaves for good.",
   "page.card.planets-and-orbits.find":

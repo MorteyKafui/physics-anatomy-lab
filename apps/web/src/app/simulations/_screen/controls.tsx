@@ -4,7 +4,7 @@ import { t } from "@pa/i18n";
 import { useId, useState, type ReactNode } from "react";
 
 import { nudge, readTyped, shown } from "./logic";
-import type { ChoiceControl, NumberControl } from "./types";
+import type { ChoiceControl, Happens, NumberControl } from "./types";
 
 /**
  * A number the visitor changes four ways, as in the lab: typed into its box, the small and large
@@ -119,6 +119,37 @@ export function NumberField<S>({
   );
 }
 
+/** Unicode's small letters are too small to read in a formula, so they are set as subscripts. */
+const LOWERED: Readonly<Record<string, string>> = { ₛ: "s", ₒ: "o" };
+const lowered = (formula: string): ReactNode[] =>
+  formula
+    .split(/([ₛₒ])/)
+    .map((part, i) => (LOWERED[part] ? <sub key={i}>{LOWERED[part]}</sub> : part));
+
+/** What happens in the case chosen: always open, because it is the answer to the choice. */
+export function HappensPart({ happens: h }: { happens: Happens }) {
+  return (
+    <section className="sim-happens" aria-label={t("sim.happens")} data-happens="">
+      <b>{h.title}</b>
+      <p className="sim-formula">
+        <span>{lowered(h.formula)}</span>
+        <span>{h.worked}</span>
+      </p>
+      <dl>
+        {h.rows.map((r) => (
+          <div key={r.id} data-row={r.id}>
+            <dt>{r.name}</dt>
+            <dd>
+              <span>{r.value}</span> <small>{r.change}</small>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p>{h.why}</p>
+    </section>
+  );
+}
+
 /** One of a few choices, as pressed buttons (the wires). */
 export function ChoiceField<S>({
   control,
@@ -136,7 +167,12 @@ export function ChoiceField<S>({
       <span className="sim-lab" id={id}>
         {control.label}
       </span>
-      <div className="sim-seg" role="group" aria-labelledby={id}>
+      <div
+        className="sim-seg"
+        data-long={control.long ? "" : undefined}
+        role="group"
+        aria-labelledby={id}
+      >
         {control.options.map((o) => (
           <button
             key={o.value}

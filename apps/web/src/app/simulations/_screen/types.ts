@@ -36,6 +36,8 @@ export interface ChoiceControl<S> {
   readonly id: string;
   readonly label: string;
   readonly options: readonly { readonly value: string; readonly label: string }[];
+  /** Set for long names: two to a row, each as tall as its words need. */
+  readonly long?: boolean;
   /** A line under the choices, such as the wire's μ. */
   readonly note?: (s: S) => string;
   readonly get: (s: S) => string;
@@ -79,6 +81,27 @@ export interface Reading {
   readonly value: string;
   /** A sentence rather than a number, in the topic's colour. */
   readonly status?: boolean;
+}
+
+/**
+ * What happens in the case chosen, for a simulation with several (the Doppler effect's coming, going,
+ * and so on): its formula, the same with the numbers in, what each quantity does, and why.
+ */
+export interface Happens {
+  /** The case in a few words: "Siren coming, microphone still". */
+  readonly title: string;
+  readonly formula: string;
+  readonly worked: string;
+  readonly rows: readonly {
+    readonly id: string;
+    /** "Wavelength, λ". */
+    readonly name: string;
+    /** "49.0 cm → 44.7 cm". */
+    readonly value: string;
+    /** "shorter", "the same". */
+    readonly change: string;
+  }[];
+  readonly why: string;
 }
 
 /** A graph under the stage. It follows the apparatus, and "Record this" drops points on it. */
@@ -226,6 +249,8 @@ export interface Simulation<S> {
   /** Every reading, for those who want them. */
   readonly readings: (s: S) => readonly Reading[];
   readonly graphs: readonly [Graph<S>, ...Graph<S>[]];
+  /** Under the first control, for a simulation whose first control chooses a case. */
+  readonly happens?: (s: S) => Happens;
   /** Something to find: one at a time, in this order. */
   readonly prompts: readonly TryThis<S>[];
   /** "Where the model breaks": every simulation has one, in its own walk.ts. */
