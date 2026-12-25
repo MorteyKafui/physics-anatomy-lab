@@ -61,7 +61,10 @@ type SimulationWords =
   | typeof import("./simulations/electric-field").words
   | typeof import("./simulations/force-on-a-wire").words
   | typeof import("./simulations/ac-circuit").words
+<<<<<<< HEAD
   | typeof import("./simulations/photoelectric-effect").words
+=======
+>>>>>>> origin/main
   | typeof import("./simulations/ice-to-steam").words
   | typeof import("./simulations/floating-and-sinking").words
   | typeof import("./simulations/magnet-and-coil").words

@@ -201,6 +201,7 @@ export {
   WATER_HEAT,
 } from "./heating-curve";
 export type { Heating, HeatingMoment, HeatingStage, Stage } from "./heating-curve";
+<<<<<<< HEAD
 export {
   climbOf,
   energyAt,
@@ -215,3 +216,5 @@ export {
   threshold,
 } from "./photoelectric";
 export type { PhotoTube } from "./photoelectric";
+=======
+>>>>>>> origin/main

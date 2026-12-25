@@ -11,7 +11,10 @@ glass.json     light through glass (least time)     read by packages/physics
 trolley.json   a trolley on a ramp (stepped)       read by packages/physics
 pulled-trolley.json  a trolley pulled by a hanging mass (stepped)  read by packages/physics
 lamp.json      filament lamps (warming to rest)    read by packages/physics
+<<<<<<< HEAD
 photoelectric.json  light on a metal    read by packages/physics
+=======
+>>>>>>> origin/main
 heating-curve.json  ice to steam        read by packages/physics
 floating.json  blocks and pins        read by packages/physics
 ac-circuit.json  an a.c. circuit      read by packages/physics
@@ -683,6 +686,7 @@ def build_trolley() -> dict[str, object]:
     }
 
 
+<<<<<<< HEAD
 def build_photoelectric() -> dict[str, object]:
     cases = [
         {
@@ -715,6 +719,8 @@ def build_photoelectric() -> dict[str, object]:
     }
 
 
+=======
+>>>>>>> origin/main
 def build_heating_curve() -> dict[str, object]:
     runs = []
     for mass, start, watts, loss, end in (
@@ -2085,7 +2091,10 @@ if __name__ == "__main__":
     write("ac-circuit.json", build_ac_circuit())
     write("floating.json", build_floating())
     write("heating-curve.json", build_heating_curve())
+<<<<<<< HEAD
     write("photoelectric.json", build_photoelectric())
+=======
+>>>>>>> origin/main
     write("trolley.json", build_trolley())
     write("pulled-trolley.json", build_pulled_trolley())
     write("lens.json", build_lens())
