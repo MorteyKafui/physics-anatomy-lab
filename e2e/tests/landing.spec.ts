@@ -96,9 +96,12 @@ test.describe("with reduced motion", () => {
   test("the hero draws one finished pattern and stops (brief, decision 2)", async ({ page }) => {
     await page.goto(WEB, { waitUntil: "load" });
     await expect.poll(() => litPixels(page)).toBeGreaterThan(2000);
-    const drawn = await checksum(page);
-    await page.waitForTimeout(1000);
-    expect(await checksum(page)).toBe(drawn);
+    // It is drawn once more if its box changes size, as when the fonts come in late. Then it is still.
+    await expect(async () => {
+      const drawn = await checksum(page);
+      await page.waitForTimeout(1000);
+      expect(await checksum(page)).toBe(drawn);
+    }).toPass({ timeout: 8000 });
   });
 });
 

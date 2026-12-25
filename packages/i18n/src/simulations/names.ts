@@ -26,6 +26,7 @@ export const names = {
   "sim.name.floating-and-sinking": "Floating and sinking",
   "sim.name.ice-to-steam": "Ice to steam",
   "sim.name.photoelectric-effect": "Photoelectric effect",
+  "sim.name.radioactive-decay": "Radioactive decay",
   "sim.name.lamps": "Lamps in series and parallel",
   "sim.name.gas-syringe": "Gas in a syringe",
 } as const;

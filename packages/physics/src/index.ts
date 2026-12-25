@@ -215,3 +215,13 @@ export {
   threshold,
 } from "./photoelectric";
 export type { PhotoTube } from "./photoelectric";
+export {
+  binomial,
+  chanceFrom,
+  decayConstant,
+  decayRun,
+  shareLeft,
+  shownRate,
+  windowShare,
+} from "./decay";
+export type { DecayRun, DecaySetup } from "./decay";

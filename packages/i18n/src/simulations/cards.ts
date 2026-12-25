@@ -175,6 +175,13 @@ export const cards = {
   "page.card.photoelectric-effect.figure":
     "The Anatomy figure of the photoelectric effect: a lamp on a stand shines a violet beam on a metal plate in a glass vacuum tube, with a ring that collects electrons, a supply with a dial and a meter on a wooden worktop",
 
+  "page.card.radioactive-decay.text":
+    "Listen to a counter slow down as a source decays. Find its half-life, see chance at work with only 20 nuclei, and catch the counter missing.",
+  "page.card.radioactive-decay.find":
+    "radioactivity half-life nucleus nuclei activity becquerel Geiger Müller GM tube counter count rate background radiation alpha beta gamma random exponential inverse square law dead time carbon dating isotope modern physics",
+  "page.card.radioactive-decay.figure":
+    "The Anatomy figure of radioactive decay: a Geiger tube on a rail with a scale points at a source in a block of lead with a yellow warning sign, joined to a counter on a wooden worktop",
+
   "page.card.lamps.text":
     "Join lamps in one loop or side by side, unscrew one, and see which stay lit. Then find out why a lamp breaks Ohm's law.",
   "page.card.lamps.find": "circuit Ohm's law current voltage battery bulb filament resistance",

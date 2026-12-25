@@ -132,6 +132,15 @@ const SIMS = [
     key: "Breaks past",
   },
   {
+    id: "radioactive-decay",
+    slider: /How many reach the tube each second/,
+    start: "holds",
+    to: "2000",
+    then: "breaks",
+    fresh: "The tube is blind after each count",
+    key: "Breaks past",
+  },
+  {
     id: "lamps",
     slider: /Voltage across one lamp/,
     start: "holds",
