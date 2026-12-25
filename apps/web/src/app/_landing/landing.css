@@ -833,7 +833,7 @@ html:has(#top) {
   display: grid;
   /* Who we are, Explore, the topics two by two, Physics Anatomy, Take part. */
   grid-template-columns:
-    minmax(0, 1.15fr) minmax(0, 0.7fr) minmax(0, 2fr) minmax(0, 0.95fr)
+    minmax(0, 1.35fr) minmax(0, 0.7fr) minmax(0, 1.75fr) minmax(0, 0.95fr)
     minmax(0, 0.65fr);
   gap: 40px 32px;
 }
@@ -931,7 +931,8 @@ html:has(#top) {
   outline: 2px solid var(--pa-accent);
   outline-offset: 3px;
 }
-@media (max-width: 1000px) {
+/* Any narrower and the names in five columns would break. */
+@media (max-width: 1250px) {
   .pa-foot .in {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-auto-flow: dense;

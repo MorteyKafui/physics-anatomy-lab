@@ -366,13 +366,15 @@ test.describe("Exam mode's hour", () => {
 });
 
 test("the footer's topics stand two by two, each on one line", async ({ page }) => {
-  for (const width of [360, 390, 768, 1024, 1280, 1440]) {
+  for (const width of [360, 390, 768, 1024, 1251, 1280, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(WEB);
     const links = page
       .getByRole("contentinfo", { name: "Site" })
       .getByRole("navigation", { name: "Topics" })
       .getByRole("link");
+    const name = page.locator(".pa-foot .who a");
+    expect((await name.boundingBox())!.height, `${width}`).toBeLessThan(40);
     const at = await links.evaluateAll((all) =>
       all.map((a) => {
         const { x, y, right, height } = a.getBoundingClientRect();
