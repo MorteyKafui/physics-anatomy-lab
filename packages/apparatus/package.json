@@ -27,6 +27,8 @@
     "./force-on-a-wire": "./src/force-on-a-wire/index.ts",
     "./floating-and-sinking": "./src/floating-and-sinking/index.ts",
     "./floating-and-sinking.css": "./src/floating-and-sinking/floating-and-sinking.css",
+    "./ice-to-steam": "./src/ice-to-steam/index.ts",
+    "./ice-to-steam.css": "./src/ice-to-steam/ice-to-steam.css",
     "./ac-circuit": "./src/ac-circuit/index.ts",
     "./ac-circuit.css": "./src/ac-circuit/ac-circuit.css",
     "./magnet-and-coil": "./src/magnet-and-coil/index.ts",

@@ -15,6 +15,7 @@ export const LOADERS: readonly string[] = [
   "gas-syringe",
   "glass-and-prism",
   "helmholtz-resonator",
+  "ice-to-steam",
   "lamps",
   "laser-and-slits",
   "lenses",

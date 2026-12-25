@@ -114,6 +114,15 @@ const SIMS = [
     key: "Breaks below",
   },
   {
+    id: "ice-to-steam",
+    slider: /Heater under 200 g of ice/,
+    start: "holds",
+    to: "60",
+    then: "breaks",
+    fresh: "The beaker loses heat to the room",
+    key: "Breaks below",
+  },
+  {
     id: "lamps",
     slider: /Voltage across one lamp/,
     start: "holds",
