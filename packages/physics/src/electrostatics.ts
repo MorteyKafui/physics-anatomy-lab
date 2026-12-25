@@ -4,9 +4,9 @@
  * Spheres. The simple formulas treat each as a point: E = kQ/r² and V = kQ/r. That is exact for one
  * sphere alone. Near another, the charge on each moves over its surface until the metal is all at one
  * potential. The method of images gives that exactly: a charge q outside a sphere of radius R, a
- * distance D from its centre, is answered by −qR/D at the inverse point R²/D from the centre, and by
- * +qR/D at the centre, because the sphere is insulated and its whole charge cannot change. Each image is
- * itself outside the other spheres, so it is answered in turn, by less each time.
+ * distance D from its centre, is answered by −qR/D at the inverse point R²/D from the centre. Each image
+ * is itself outside the other spheres, so it is answered in turn, by less each time. The spheres are
+ * insulated, so what is at each centre is then chosen to leave each with the charge that was put on it.
  *
  * Plates. Two long, thin plates seen end on, at +V/2 and −V/2. Their charge crowds toward the edges;
  * it is found by cutting each plate into strips, finer near the edges, and asking for one potential
@@ -59,10 +59,34 @@ export interface Conductors {
   readonly all: readonly PointCharge[];
 }
 
-/** Images smaller than this share of the largest charge are left out. */
-const SMALLEST = 1e-6;
-/** Three spheres close together make very many images: with this many, the smallest go first. */
-const MOST = 700;
+/**
+ * Images smaller than this share of the charge they answer are left out. With two spheres each image has
+ * one of its own; with three it has two, so there are very many, and they are cut off sooner.
+ */
+const SMALLEST = { two: 1e-7, more: 3e-5 } as const;
+const MOST = 400;
+
+interface Image extends PointCharge {
+  readonly of: number;
+}
+
+/** A charge of 1 at one sphere's centre, and every image of it in the others, and theirs. */
+function imagesOf(spheres: readonly PointCharge[], radius: number, from: number, least: number) {
+  const all: Image[] = [{ x: spheres[from]!.x, y: spheres[from]!.y, q: 1, of: from }];
+  // The list grows as it is gone through, until every new image is too small.
+  for (let i = 0; i < all.length && all.length <= MOST; i += 1) {
+    const c = all[i]!;
+    for (const [of, s] of spheres.entries()) {
+      if (of === c.of) continue;
+      const [dx, dy] = [c.x - s.x, c.y - s.y];
+      const d2 = dx * dx + dy * dy;
+      const q = (-c.q * radius) / Math.sqrt(d2);
+      const to = (radius * radius) / d2;
+      if (Math.abs(q) >= least) all.push({ x: s.x + dx * to, y: s.y + dy * to, q, of });
+    }
+  }
+  return all;
+}
 
 /** Insulated metal spheres of one radius, each with its own charge. They may not touch. */
 export function chargedSpheres(spheres: readonly PointCharge[], radius: number): Conductors {
@@ -70,42 +94,40 @@ export function chargedSpheres(spheres: readonly PointCharge[], radius: number):
     for (const b of spheres.slice(i + 1))
       if (!(Math.hypot(a.x - b.x, a.y - b.y) > 2 * radius))
         throw new RangeError("two spheres may not touch");
-  const largest = Math.max(0, ...spheres.map((s) => Math.abs(s.q)));
-  const solve = (least: number): PointCharge[][] | undefined => {
-    const inside: PointCharge[][] = spheres.map((s) => [s]);
-    /** What each sphere's centre has had to take back, in one charge for each round. */
-    let round = spheres.map((s, of) => [{ ...s, of }]);
-    let count = spheres.length;
-    while (round.some((r) => r.length > 0)) {
-      const next: { x: number; y: number; q: number; of: number }[][] = spheres.map(() => []);
-      const back = spheres.map(() => 0);
-      for (const from of round.flat())
-        for (const [j, s] of spheres.entries()) {
-          if (j === from.of) continue;
-          const [dx, dy] = [from.x - s.x, from.y - s.y];
-          const d2 = dx * dx + dy * dy;
-          const q = (-from.q * radius) / Math.sqrt(d2);
-          if (Math.abs(q) < least * largest) continue;
-          const to = (radius * radius) / d2;
-          next[j]!.push({ x: s.x + dx * to, y: s.y + dy * to, q, of: j });
-          back[j]! -= q;
-        }
-      for (const [j, s] of spheres.entries()) {
-        if (Math.abs(back[j]!) >= least * largest)
-          next[j]!.push({ x: s.x, y: s.y, q: back[j]!, of: j });
-        else if (back[j] !== 0) inside[j]!.push({ x: s.x, y: s.y, q: back[j]! });
-        for (const c of next[j]!) inside[j]!.push({ x: c.x, y: c.y, q: c.q });
-        count += next[j]!.length;
-      }
-      if (count > MOST) return undefined;
-      round = next;
+  let least: number = spheres.length > 2 ? SMALLEST.more : SMALLEST.two;
+  let trees = spheres.map((_, i) => imagesOf(spheres, radius, i, least));
+  while (trees.some((t) => t.length > MOST)) {
+    least *= 3;
+    trees = spheres.map((_, i) => imagesOf(spheres, radius, i, least));
+  }
+  // What has to be at each centre for each sphere to end with the charge that was put on it.
+  const n = spheres.length;
+  const rows = spheres.map((s, on) => [
+    ...trees.map((tree) => tree.reduce((sum, c) => (c.of === on ? sum + c.q : sum), 0)),
+    s.q,
+  ]);
+  eliminate(rows);
+  const inside: PointCharge[][] = spheres.map(() => []);
+  for (const [i, tree] of trees.entries()) {
+    const size = rows[i]![n]! / rows[i]![i]!;
+    if (size !== 0) for (const { x, y, q, of } of tree) inside[of]!.push({ x, y, q: q * size });
+  }
+  return { radius, spheres, inside, all: inside.flat() };
+}
+
+/** Solves linear equations in place, each row with its right-hand side last (Gauss–Jordan). */
+function eliminate(rows: number[][]): void {
+  const n = rows.length;
+  for (let k = 0; k < n; k += 1) {
+    let p = k;
+    for (let r = k + 1; r < n; r += 1) if (Math.abs(rows[r]![k]!) > Math.abs(rows[p]![k]!)) p = r;
+    [rows[k], rows[p]] = [rows[p]!, rows[k]!];
+    for (let r = 0; r < n; r += 1) {
+      if (r === k) continue;
+      const f = rows[r]![k]! / rows[k]![k]!;
+      if (f !== 0) for (let j = k; j <= n; j += 1) rows[r]![j]! -= f * rows[k]![j]!;
     }
-    return inside;
-  };
-  let least = SMALLEST;
-  let inside = largest === 0 ? spheres.map((s) => [s]) : solve(least);
-  while (!inside) inside = solve((least *= 3));
-  return { radius, spheres, inside, all: inside.flat().filter((c) => c.q !== 0) };
+  }
 }
 
 /** The force on a sphere from all the others, N: what they do to the charge on it, wherever it is. */
@@ -171,17 +193,7 @@ export function chargedPlates(width: number, gap: number, volts: number): Plates
     const y = (s.y0 + s.y1) / 2;
     return [...strips.map((o) => c * (effect(y, o, 0) - effect(y, o, gap))), volts / 2];
   });
-  for (let k = 0; k < STRIPS; k += 1) {
-    let p = k;
-    for (let r = k + 1; r < STRIPS; r += 1)
-      if (Math.abs(rows[r]![k]!) > Math.abs(rows[p]![k]!)) p = r;
-    [rows[k], rows[p]] = [rows[p]!, rows[k]!];
-    for (let r = 0; r < STRIPS; r += 1) {
-      if (r === k) continue;
-      const f = rows[r]![k]! / rows[k]![k]!;
-      if (f !== 0) for (let j = k; j <= STRIPS; j += 1) rows[r]![j]! -= f * rows[k]![j]!;
-    }
-  }
+  eliminate(rows);
   const half = strips.map((s, i) => ({ ...s, sigma: rows[i]![STRIPS]! / rows[i]![i]! }));
   return {
     width,

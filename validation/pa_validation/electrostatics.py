@@ -2,8 +2,8 @@
 
 The TypeScript uses images for the spheres and strips of even charge for the plates. Here each
 sphere's charge is a sum of multipoles, fitted by least squares until every sphere is at one
-potential; and each plate's charge is a Chebyshev series over the square root that is exact at a sharp
-edge. Lengths in units of the first length given; charges in units of k = 1 until the end.
+potential; and each plate's charge is a Chebyshev series over the square root that is exact at a
+sharp edge. Lengths in units of the first length given; charges in units of k = 1 until the end.
 """
 
 import numpy as np
