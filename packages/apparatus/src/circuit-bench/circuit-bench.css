@@ -250,6 +250,9 @@
 .cb-in text[data-beside] {
   text-anchor: start;
 }
+.cb-in text[data-beside="before"] {
+  text-anchor: end;
+}
 .cb-in :is(.cb-name, .cb-reads) {
   fill: var(--pa-text);
   font-weight: 600;

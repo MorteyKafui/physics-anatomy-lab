@@ -4,9 +4,9 @@
 }
 .pa-loader[data-loader="circuit-bench"] > :nth-child(2) {
   background-image: url("./circuit-bench-move.webp");
-  inset: 14.000% auto auto 42.143%;
+  inset: 14% auto auto 42.143%;
   width: 43.095%;
-  height: 44.000%;
+  height: 44%;
   background-size: 100% 800%;
   animation: pa-loader-frames 0.9s steps(8, jump-none) infinite alternate;
   --pa-loader-end: 100%;

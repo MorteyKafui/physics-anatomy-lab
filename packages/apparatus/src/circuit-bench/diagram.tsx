@@ -168,13 +168,32 @@ export function CircuitDiagram(props: CircuitDiagramProps) {
     for (const n of [a, b]) joined.set(n, (joined.get(n) ?? 0) + 1);
   }
   const [red, black] = probes?.map(spot) ?? [];
-  // The voltmeter stands clear of what it is across: under a row, or beside a column.
-  const meter: readonly [number, number] | undefined =
-    red &&
-    black &&
-    (red[1] === black[1]
-      ? [(red[0] + black[0]) / 2, red[1] + 64]
-      : [Math.max(red[0], black[0]) + 58, (red[1] + black[1]) / 2]);
+  // The voltmeter stands clear of what it is across: under a row, or beside a column, on the side that
+  // has no part in the way.
+  const free = (gap: Gap) => !has.has(gap);
+  const between = (from: number, to: number) =>
+    Array.from({ length: to - from }, (_, i) => from + i);
+  let meter: readonly [number, number] | undefined;
+  let before = false;
+  if (probes && red && black) {
+    const [[c0, r0], [c1, r1]] = probes.map((p) => [Number(p[0]), Number(p[1])]) as [
+      [number, number],
+      [number, number],
+    ];
+    if (r0 === r1) {
+      const over = between(Math.min(c0, c1), Math.max(c0, c1));
+      const clear = (row: number) => over.every((c) => free(`h${c}${row}`));
+      const above = r0 > 0 && !clear(r0 + 1) && clear(r0 - 1);
+      meter = [(red[0] + black[0]) / 2, red[1] + (above ? -58 : 60)];
+    } else {
+      const over = between(Math.min(r0, r1), Math.max(r0, r1));
+      const clear = (column: number) => over.every((r) => free(`v${column}${r}`));
+      const [left, right] = [Math.min(c0, c1), Math.max(c0, c1)];
+      // Past the last column there is no room.
+      before = left > 0 && (right === COLS - 1 || (!clear(right + 1) && clear(left - 1)));
+      meter = [before ? left * D - 62 : right * D + 58, (red[1] + black[1]) / 2];
+    }
+  }
   return (
     <div className="cb-in">
       <span className="cb-in-title">{words.title}</span>
@@ -309,7 +328,12 @@ export function CircuitDiagram(props: CircuitDiagramProps) {
             <text className="cb-name" x={meter[0]} y={meter[1] + 5}>
               V
             </text>
-            <text className="cb-reads" x={meter[0] + 22} y={meter[1] + 5} data-beside="">
+            <text
+              className="cb-reads"
+              x={meter[0] + (before ? -22 : 22)}
+              y={meter[1] + 5}
+              data-beside={before ? "before" : ""}
+            >
               {props.volts}
             </text>
             {([0, 1] as const).map((k) => (

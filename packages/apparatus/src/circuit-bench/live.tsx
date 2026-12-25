@@ -276,7 +276,13 @@ export function CircuitBench(props: CircuitBenchProps) {
           {tags.map((tag) => (
             <g key={tag.kind}>
               <path className="iso-line" data-tone="hi" d={`M${tag.x} ${tag.y + 9}v9`} />
-              <rect className="cb-letter-box" x={tag.x - 10} y={tag.y - 10} width="20" height="20" />
+              <rect
+                className="cb-letter-box"
+                x={tag.x - 10}
+                y={tag.y - 10}
+                width="20"
+                height="20"
+              />
               <text className="cb-letter" x={tag.x} y={tag.y + 5}>
                 {tag.letter}
               </text>

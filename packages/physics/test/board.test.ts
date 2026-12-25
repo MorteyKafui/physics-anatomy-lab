@@ -4,7 +4,19 @@ import fixture from "../../../validation/fixtures/board.json";
 import { fusesThatMelt, lampAt, solveBoard, type BoardPart } from "../src";
 
 const LAMP = fixture.lamp;
-type Raw = (typeof fixture.boards)[number]["parts"][number];
+interface Raw {
+  readonly id: string;
+  readonly kind: string;
+  readonly a?: string;
+  readonly b?: string;
+  readonly plus?: string;
+  readonly minus?: string;
+  readonly emf?: number;
+  readonly internalResistance?: number;
+  /** null for a gap. */
+  readonly ohms?: number | null;
+  readonly rating?: number;
+}
 const partOf = (p: Raw): BoardPart => {
   const { id } = p;
   if (p.kind === "cell")
@@ -36,14 +48,14 @@ describe("a circuit built by hand", () => {
     expect(fixture.boards.length).toBe(40);
     expect(fixture.boards.filter((b) => b.melted.length > 0).length).toBeGreaterThan(3);
     for (const board of fixture.boards) {
-      const parts = board.parts.map(partOf);
+      const parts = (board.parts as readonly Raw[]).map(partOf);
       const melted = fusesThatMelt(parts).map((m) => m.id);
       expect(melted).toEqual(board.melted);
       const s = solveBoard(
         parts.map((p) => (p.kind === "fuse" && melted.includes(p.id) ? { ...p, blown: true } : p)),
       );
-      for (const [id, i] of Object.entries(board.currents))
-        expect(Math.abs(s.current(id) - i!), id).toBeLessThan(1e-8);
+      for (const [id, i] of Object.entries<number>(board.currents))
+        expect(Math.abs(s.current(id) - i), id).toBeLessThan(1e-8);
     }
   });
 

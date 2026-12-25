@@ -134,6 +134,25 @@ test("the voltmeter goes across the part pressed, and its ends are dragged to ot
   await expect(reads).toHaveText("5.94 V");
 });
 
+test("the voltmeter's symbol keeps clear of the parts round it", async ({ page }) => {
+  for (const [board, vm] of [
+    // A second lamp under the first; the last column, where there is no room beyond it.
+    [`${LOOP}-h02l-h12b-h22l-h32a-v12l-v22l-h13b`, "12-22"],
+    [LOOP, "40-41"],
+  ]) {
+    await openSim(page, ID, `?on=${board}&vm=${vm}`);
+    const meter = (await page.locator(".cb-name", { hasText: "V" }).boundingBox())!;
+    const [x, y] = [meter.x + meter.width / 2, meter.y + meter.height / 2];
+    for (const symbol of await page.locator(".cb-in [data-symbol] .cb-shape").all()) {
+      const b = (await symbol.boundingBox())!;
+      const inside = x > b.x - 8 && x < b.x + b.width + 8 && y > b.y - 8 && y < b.y + b.height + 8;
+      expect(inside).toBe(false);
+    }
+    const all = (await page.locator(".cb-in").boundingBox())!;
+    expect(x > all.x + 16 && x < all.x + all.width - 16).toBe(true);
+  }
+});
+
 test("a needle voltmeter changes what it measures, and has a graph of its own", async ({
   page,
 }) => {
