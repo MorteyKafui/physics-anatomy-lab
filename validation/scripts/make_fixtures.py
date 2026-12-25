@@ -11,6 +11,7 @@ glass.json     light through glass (least time)     read by packages/physics
 trolley.json   a trolley on a ramp (stepped)       read by packages/physics
 pulled-trolley.json  a trolley pulled by a hanging mass (stepped)  read by packages/physics
 lamp.json      filament lamps (warming to rest)    read by packages/physics
+floating.json  blocks and pins        read by packages/physics
 ac-circuit.json  an a.c. circuit      read by packages/physics
 induction.json  a magnet and a coil    read by packages/physics
 wire-force.json  a wire between two magnets    read by packages/physics
@@ -47,6 +48,7 @@ from pa_validation import (
     collision,
     doppler,
     electrostatics,
+    floating,
     gas,
     glass,
     induction,
@@ -674,6 +676,40 @@ def build_trolley() -> dict[str, object]:
             for degrees in (1.0, 8.0, 20.0)
             for way in ("down", "up", "still")
         ],
+    }
+
+
+def build_floating() -> dict[str, object]:
+    g = 9.81
+    blocks = []
+    for density in (240.0, 917.0, 2700.0, 7870.0):
+        for liquid in (789.0, 998.0, 13546.0):
+            for down in (0.0, 0.013, 0.04, 0.1):
+                blocks.append(
+                    {
+                        "density": density,
+                        "liquid": liquid,
+                        "down": down,
+                        "answer": floating.hung(0.0036, 0.04, density, liquid, down, g),
+                    }
+                )
+    pins = [
+        {
+            "radius": radius,
+            "contact": contact,
+            "held": floating.pin_held(radius, contact, 0.0728, 998.0, g),
+        }
+        for radius in (1e-4, 5e-4, 2e-3, 1e-2)
+        for contact in (float(np.pi / 3), float(np.pi / 2), 2.0)
+    ]
+    return {
+        "model": "pressure added up over each face; the dent integrated from far off",
+        "units": {"force": "N", "held": "N/m"},
+        "g": g,
+        "block": {"area": 0.0036, "height": 0.04},
+        "surface": {"tension": 0.0728, "liquid": 998.0},
+        "blocks": blocks,
+        "pins": pins,
     }
 
 
@@ -1983,6 +2019,7 @@ if __name__ == "__main__":
     write("wire-force.json", build_wire_force())
     write("induction.json", build_induction())
     write("ac-circuit.json", build_ac_circuit())
+    write("floating.json", build_floating())
     write("trolley.json", build_trolley())
     write("pulled-trolley.json", build_pulled_trolley())
     write("lens.json", build_lens())

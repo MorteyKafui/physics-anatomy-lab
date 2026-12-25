@@ -1,0 +1,608 @@
+{
+  "model": "pressure added up over each face; the dent integrated from far off",
+  "units": {
+    "force": "N",
+    "held": "N/m"
+  },
+  "g": 9.81,
+  "block": {
+    "area": 0.0036,
+    "height": 0.04
+  },
+  "surface": {
+    "tension": 0.0728,
+    "liquid": 998.0
+  },
+  "blocks": [
+    {
+      "density": 240.0,
+      "liquid": 789.0,
+      "down": 0.0,
+      "answer": {
+        "depth": 0.0,
+        "weight": 0.33903360000000005,
+        "upthrust": 0.0,
+        "pull": 0.33903360000000005
+      }
+    },
+    {
+      "density": 240.0,
+      "liquid": 789.0,
+      "down": 0.013,
+      "answer": {
+        "depth": 0.01216730038022814,
+        "weight": 0.33903360000000005,
+        "upthrust": 0.33903360000000005,
+        "pull": 0.0
+      }
+    },
+    {
+      "density": 240.0,
+      "liquid": 789.0,
+      "down": 0.04,
+      "answer": {
+        "depth": 0.01216730038022814,
+        "weight": 0.33903360000000005,
+        "upthrust": 0.33903360000000005,
+        "pull": 0.0
+      }
+    },
+    {
+      "density": 240.0,
+      "liquid": 789.0,
+      "down": 0.1,
+      "answer": {
+        "depth": 0.01216730038022814,
+        "weight": 0.33903360000000005,
+        "upthrust": 0.33903360000000005,
+        "pull": 0.0
+      }
+    },
+    {
+      "density": 240.0,
+      "liquid": 998.0,
+      "down": 0.0,
+      "answer": {
+        "depth": 0.0,
+        "weight": 0.33903360000000005,
+        "upthrust": 0.0,
+        "pull": 0.33903360000000005
+      }
+    },
+    {
+      "density": 240.0,
+      "liquid": 998.0,
+      "down": 0.013,
+      "answer": {
+        "depth": 0.009619238476953909,
+        "weight": 0.33903360000000005,
+        "upthrust": 0.33903360000000005,
+        "pull": 0.0
+      }
+    },
+    {
+      "density": 240.0,
+      "liquid": 998.0,
+      "down": 0.04,
+      "answer": {
+        "depth": 0.009619238476953909,
+        "weight": 0.33903360000000005,
+        "upthrust": 0.33903360000000005,
+        "pull": 0.0
+      }
+    },
+    {
+      "density": 240.0,
+      "liquid": 998.0,
+      "down": 0.1,
+      "answer": {
+        "depth": 0.009619238476953907,
+        "weight": 0.33903360000000005,
+        "upthrust": 0.3390336,
+        "pull": 5.551115123125783e-17
+      }
+    },
+    {
+      "density": 240.0,
+      "liquid": 13546.0,
+      "down": 0.0,
+      "answer": {
+        "depth": 0.0,
+        "weight": 0.33903360000000005,
+        "upthrust": 0.0,
+        "pull": 0.33903360000000005
+      }
+    },
+    {
+      "density": 240.0,
+      "liquid": 13546.0,
+      "down": 0.013,
+      "answer": {
+        "depth": 0.0007086962941089619,
+        "weight": 0.33903360000000005,
+        "upthrust": 0.33903359999999994,
+        "pull": 1.1102230246251565e-16
+      }
+    },
+    {
+      "density": 240.0,
+      "liquid": 13546.0,
+      "down": 0.04,
+      "answer": {
+        "depth": 0.0007086962941089622,
+        "weight": 0.33903360000000005,
+        "upthrust": 0.3390336000000001,
+        "pull": -5.551115123125783e-17
+      }
+    },
+    {
+      "density": 240.0,
+      "liquid": 13546.0,
+      "down": 0.1,
+      "answer": {
+        "depth": 0.000708696294108962,
+        "weight": 0.33903360000000005,
+        "upthrust": 0.3390336,
+        "pull": 5.551115123125783e-17
+      }
+    },
+    {
+      "density": 917.0,
+      "liquid": 789.0,
+      "down": 0.0,
+      "answer": {
+        "depth": 0.0,
+        "weight": 1.29539088,
+        "upthrust": 0.0,
+        "pull": 1.29539088
+      }
+    },
+    {
+      "density": 917.0,
+      "liquid": 789.0,
+      "down": 0.013,
+      "answer": {
+        "depth": 0.013,
+        "weight": 1.29539088,
+        "upthrust": 0.36223621199999995,
+        "pull": 0.933154668
+      }
+    },
+    {
+      "density": 917.0,
+      "liquid": 789.0,
+      "down": 0.04,
+      "answer": {
+        "depth": 0.04,
+        "weight": 1.29539088,
+        "upthrust": 1.11457296,
+        "pull": 0.18081791999999997
+      }
+    },
+    {
+      "density": 917.0,
+      "liquid": 789.0,
+      "down": 0.1,
+      "answer": {
+        "depth": 0.1,
+        "weight": 1.29539088,
+        "upthrust": 1.1145729599999996,
+        "pull": 0.1808179200000004
+      }
+    },
+    {
+      "density": 917.0,
+      "liquid": 998.0,
+      "down": 0.0,
+      "answer": {
+        "depth": 0.0,
+        "weight": 1.29539088,
+        "upthrust": 0.0,
+        "pull": 1.29539088
+      }
+    },
+    {
+      "density": 917.0,
+      "liquid": 998.0,
+      "down": 0.013,
+      "answer": {
+        "depth": 0.013,
+        "weight": 1.29539088,
+        "upthrust": 0.458189784,
+        "pull": 0.837201096
+      }
+    },
+    {
+      "density": 917.0,
+      "liquid": 998.0,
+      "down": 0.04,
+      "answer": {
+        "depth": 0.036753507014028054,
+        "weight": 1.29539088,
+        "upthrust": 1.29539088,
+        "pull": 0.0
+      }
+    },
+    {
+      "density": 917.0,
+      "liquid": 998.0,
+      "down": 0.1,
+      "answer": {
+        "depth": 0.036753507014028054,
+        "weight": 1.29539088,
+        "upthrust": 1.29539088,
+        "pull": 0.0
+      }
+    },
+    {
+      "density": 917.0,
+      "liquid": 13546.0,
+      "down": 0.0,
+      "answer": {
+        "depth": 0.0,
+        "weight": 1.29539088,
+        "upthrust": 0.0,
+        "pull": 1.29539088
+      }
+    },
+    {
+      "density": 917.0,
+      "liquid": 13546.0,
+      "down": 0.013,
+      "answer": {
+        "depth": 0.002707810423741325,
+        "weight": 1.29539088,
+        "upthrust": 1.2953908799999998,
+        "pull": 2.220446049250313e-16
+      }
+    },
+    {
+      "density": 917.0,
+      "liquid": 13546.0,
+      "down": 0.04,
+      "answer": {
+        "depth": 0.0027078104237413256,
+        "weight": 1.29539088,
+        "upthrust": 1.29539088,
+        "pull": 0.0
+      }
+    },
+    {
+      "density": 917.0,
+      "liquid": 13546.0,
+      "down": 0.1,
+      "answer": {
+        "depth": 0.002707810423741326,
+        "weight": 1.29539088,
+        "upthrust": 1.2953908800000002,
+        "pull": -2.220446049250313e-16
+      }
+    },
+    {
+      "density": 2700.0,
+      "liquid": 789.0,
+      "down": 0.0,
+      "answer": {
+        "depth": 0.0,
+        "weight": 3.814128,
+        "upthrust": 0.0,
+        "pull": 3.814128
+      }
+    },
+    {
+      "density": 2700.0,
+      "liquid": 789.0,
+      "down": 0.013,
+      "answer": {
+        "depth": 0.013,
+        "weight": 3.814128,
+        "upthrust": 0.36223621199999995,
+        "pull": 3.451891788
+      }
+    },
+    {
+      "density": 2700.0,
+      "liquid": 789.0,
+      "down": 0.04,
+      "answer": {
+        "depth": 0.04,
+        "weight": 3.814128,
+        "upthrust": 1.11457296,
+        "pull": 2.69955504
+      }
+    },
+    {
+      "density": 2700.0,
+      "liquid": 789.0,
+      "down": 0.1,
+      "answer": {
+        "depth": 0.1,
+        "weight": 3.814128,
+        "upthrust": 1.1145729599999996,
+        "pull": 2.699555040000001
+      }
+    },
+    {
+      "density": 2700.0,
+      "liquid": 998.0,
+      "down": 0.0,
+      "answer": {
+        "depth": 0.0,
+        "weight": 3.814128,
+        "upthrust": 0.0,
+        "pull": 3.814128
+      }
+    },
+    {
+      "density": 2700.0,
+      "liquid": 998.0,
+      "down": 0.013,
+      "answer": {
+        "depth": 0.013,
+        "weight": 3.814128,
+        "upthrust": 0.458189784,
+        "pull": 3.355938216
+      }
+    },
+    {
+      "density": 2700.0,
+      "liquid": 998.0,
+      "down": 0.04,
+      "answer": {
+        "depth": 0.04,
+        "weight": 3.814128,
+        "upthrust": 1.4098147200000002,
+        "pull": 2.40431328
+      }
+    },
+    {
+      "density": 2700.0,
+      "liquid": 998.0,
+      "down": 0.1,
+      "answer": {
+        "depth": 0.1,
+        "weight": 3.814128,
+        "upthrust": 1.4098147200000004,
+        "pull": 2.4043132799999998
+      }
+    },
+    {
+      "density": 2700.0,
+      "liquid": 13546.0,
+      "down": 0.0,
+      "answer": {
+        "depth": 0.0,
+        "weight": 3.814128,
+        "upthrust": 0.0,
+        "pull": 3.814128
+      }
+    },
+    {
+      "density": 2700.0,
+      "liquid": 13546.0,
+      "down": 0.013,
+      "answer": {
+        "depth": 0.007972833308725821,
+        "weight": 3.814128,
+        "upthrust": 3.8141279999999993,
+        "pull": 8.881784197001252e-16
+      }
+    },
+    {
+      "density": 2700.0,
+      "liquid": 13546.0,
+      "down": 0.04,
+      "answer": {
+        "depth": 0.007972833308725823,
+        "weight": 3.814128,
+        "upthrust": 3.8141279999999997,
+        "pull": 4.440892098500626e-16
+      }
+    },
+    {
+      "density": 2700.0,
+      "liquid": 13546.0,
+      "down": 0.1,
+      "answer": {
+        "depth": 0.007972833308725821,
+        "weight": 3.814128,
+        "upthrust": 3.8141279999999993,
+        "pull": 8.881784197001252e-16
+      }
+    },
+    {
+      "density": 7870.0,
+      "liquid": 789.0,
+      "down": 0.0,
+      "answer": {
+        "depth": 0.0,
+        "weight": 11.1174768,
+        "upthrust": 0.0,
+        "pull": 11.1174768
+      }
+    },
+    {
+      "density": 7870.0,
+      "liquid": 789.0,
+      "down": 0.013,
+      "answer": {
+        "depth": 0.013,
+        "weight": 11.1174768,
+        "upthrust": 0.36223621199999995,
+        "pull": 10.755240588000001
+      }
+    },
+    {
+      "density": 7870.0,
+      "liquid": 789.0,
+      "down": 0.04,
+      "answer": {
+        "depth": 0.04,
+        "weight": 11.1174768,
+        "upthrust": 1.11457296,
+        "pull": 10.00290384
+      }
+    },
+    {
+      "density": 7870.0,
+      "liquid": 789.0,
+      "down": 0.1,
+      "answer": {
+        "depth": 0.1,
+        "weight": 11.1174768,
+        "upthrust": 1.1145729599999996,
+        "pull": 10.00290384
+      }
+    },
+    {
+      "density": 7870.0,
+      "liquid": 998.0,
+      "down": 0.0,
+      "answer": {
+        "depth": 0.0,
+        "weight": 11.1174768,
+        "upthrust": 0.0,
+        "pull": 11.1174768
+      }
+    },
+    {
+      "density": 7870.0,
+      "liquid": 998.0,
+      "down": 0.013,
+      "answer": {
+        "depth": 0.013,
+        "weight": 11.1174768,
+        "upthrust": 0.458189784,
+        "pull": 10.659287016
+      }
+    },
+    {
+      "density": 7870.0,
+      "liquid": 998.0,
+      "down": 0.04,
+      "answer": {
+        "depth": 0.04,
+        "weight": 11.1174768,
+        "upthrust": 1.4098147200000002,
+        "pull": 9.70766208
+      }
+    },
+    {
+      "density": 7870.0,
+      "liquid": 998.0,
+      "down": 0.1,
+      "answer": {
+        "depth": 0.1,
+        "weight": 11.1174768,
+        "upthrust": 1.4098147200000004,
+        "pull": 9.70766208
+      }
+    },
+    {
+      "density": 7870.0,
+      "liquid": 13546.0,
+      "down": 0.0,
+      "answer": {
+        "depth": 0.0,
+        "weight": 11.1174768,
+        "upthrust": 0.0,
+        "pull": 11.1174768
+      }
+    },
+    {
+      "density": 7870.0,
+      "liquid": 13546.0,
+      "down": 0.013,
+      "answer": {
+        "depth": 0.013,
+        "weight": 11.1174768,
+        "upthrust": 6.219076968,
+        "pull": 4.898399832
+      }
+    },
+    {
+      "density": 7870.0,
+      "liquid": 13546.0,
+      "down": 0.04,
+      "answer": {
+        "depth": 0.023239332644323048,
+        "weight": 11.1174768,
+        "upthrust": 11.1174768,
+        "pull": 0.0
+      }
+    },
+    {
+      "density": 7870.0,
+      "liquid": 13546.0,
+      "down": 0.1,
+      "answer": {
+        "depth": 0.023239332644323048,
+        "weight": 11.1174768,
+        "upthrust": 11.1174768,
+        "pull": 0.0
+      }
+    }
+  ],
+  "pins": [
+    {
+      "radius": 0.0001,
+      "contact": 1.0471975511965976,
+      "held": 0.12640087264985278
+    },
+    {
+      "radius": 0.0001,
+      "contact": 1.5707963267948966,
+      "held": 0.1460934965190359
+    },
+    {
+      "radius": 0.0001,
+      "contact": 2.0,
+      "held": 0.1491333401406707
+    },
+    {
+      "radius": 0.0005,
+      "contact": 1.0471975511965976,
+      "held": 0.13378264526197736
+    },
+    {
+      "radius": 0.0005,
+      "contact": 1.5707963267948966,
+      "held": 0.1570886711283761
+    },
+    {
+      "radius": 0.0005,
+      "contact": 2.0,
+      "held": 0.17048177817017224
+    },
+    {
+      "radius": 0.002,
+      "contact": 1.0471975511965976,
+      "held": 0.2509278095024087
+    },
+    {
+      "radius": 0.002,
+      "contact": 1.5707963267948966,
+      "held": 0.3015084550712963
+    },
+    {
+      "radius": 0.002,
+      "contact": 2.0,
+      "held": 0.339302991013184
+    },
+    {
+      "radius": 0.01,
+      "contact": 1.0471975511965976,
+      "held": 3.2731593304482454
+    },
+    {
+      "radius": 0.01,
+      "contact": 1.5707963267948966,
+      "held": 3.399213640444476
+    },
+    {
+      "radius": 0.01,
+      "contact": 2.0,
+      "held": 3.492364657170065
+    }
+  ]
+}
