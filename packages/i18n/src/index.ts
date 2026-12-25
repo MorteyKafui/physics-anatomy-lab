@@ -56,6 +56,7 @@ type SimulationWords =
   | typeof import("./simulations/collisions").words
   | typeof import("./simulations/metre-rule").words
   | typeof import("./simulations/doppler-effect").words
+  | typeof import("./simulations/capacitor").words
   | typeof import("./simulations/circuit-bench").words
   | typeof import("./simulations/electric-field").words
   | typeof import("./simulations/ripple-tank").words
