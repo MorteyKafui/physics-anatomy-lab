@@ -73,7 +73,7 @@ export function AcInside(p: AcInsideProps) {
     [hear, moment, flow, parts, moves],
   );
   const most = Math.max(...Object.values(p.arrows).map((a) => a.size), 1e-9);
-  const shown = (["coil", "capacitor", "resistor", "supply"] as const).filter(
+  const shown = (["supply", "coil", "capacitor", "resistor"] as const).filter(
     (id) => (id !== "coil" || hasCoil(parts)) && (id !== "capacitor" || hasCan(parts)),
   );
   return (
@@ -136,7 +136,7 @@ export function AcInside(p: AcInsideProps) {
         </g>
       </svg>
       <ul className="ac-key">
-        {[...shown].reverse().map((id) => (
+        {shown.map((id) => (
           <li key={id} data-kind={id}>
             {p.words[id]}
           </li>

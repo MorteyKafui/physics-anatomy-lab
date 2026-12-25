@@ -3,27 +3,23 @@ import { nothing, type Loader, type Mounted } from "./loader";
 
 /** The dial at `dial`: what the loader films is it being turned, and the waves closing up. */
 function Bench({ dial, ...rest }: Partial<AcFigureProps> & { dial: number }) {
-  const waves = 1.6 + dial * 3;
-  const wave = (size: number, late: number) => (across: number) =>
-    size * Math.sin(2 * Math.PI * waves * across - late);
+  // Two hundredths of a second across the screen, as on the bench.
+  const waves = 0.4 * 25 ** dial;
+  const wave = (size: number) => (across: number) => size * Math.sin(2 * Math.PI * waves * across);
   return (
-    <AcFigure
-      {...(rest as AcFigureProps)}
-      dial={dial}
-      supply={wave(8.5, 0)}
-      resistor={wave(6, 0.6 - dial)}
-    />
+    <AcFigure {...(rest as AcFigureProps)} dial={dial} supply={wave(8.49)} resistor={wave(7.27)} />
   );
 }
 
 export const figure: Mounted = [
   Bench,
   {
-    dial: 0.5,
+    // Tuned: 6 V on 20 Ω and the coil's own 3.4 Ω, with the current in step.
+    dial: 0.752,
     parts: "all",
-    hertz: "100 Hz",
+    hertz: "225 Hz",
     volts: "6 V",
-    amps: "46 mA",
+    amps: "257 mA",
     labels: false,
     pick: null,
     letters: {},
@@ -37,7 +33,7 @@ export const loader: Loader = {
   view: [250, 50, 300],
   scale: 1,
   frames: 8,
-  sweep: ["dial", 0.35, 0.75],
+  sweep: ["dial", 0.55, 0.752],
   seconds: 2.2,
   back: true,
 };

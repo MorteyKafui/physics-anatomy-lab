@@ -134,7 +134,7 @@ const LOWERED: Readonly<Record<string, string>> = {
   "₄": "4",
 };
 const lowered = (formula: string): ReactNode[] =>
-  formula.split(/([ₛₒₘₙₓᵧ₁₂₃₄τΔΦπ])/).map((part, i) =>
+  formula.split(/([ₛₒₘₙₓᵧ₁₂₃₄τΔΦπΩ])/).map((part, i) =>
     LOWERED[part] ? (
       <sub key={i}>{LOWERED[part]}</sub>
     ) : // The formulas' own letters have a τ that looks like a T.
@@ -143,7 +143,7 @@ const lowered = (formula: string): ReactNode[] =>
         τ
       </span>
     ) : // And none of these at all: another font's would stand taller than the rest.
-    part === "Δ" || part === "Φ" || part === "π" ? (
+    "ΔΦπΩ".includes(part) && part ? (
       <span key={i} className="sim-greek">
         {part}
       </span>

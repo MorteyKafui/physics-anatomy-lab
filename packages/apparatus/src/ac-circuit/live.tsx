@@ -90,6 +90,11 @@ const BACK = (() => {
   const [c, d] = [at([96, 2, 1]), at([-66, 2, 1])];
   return `M${pair(a)}C${pair([a[0] + 4, a[1] - 34])} ${pair([c[0] + 62, c[1] - 22])} ${pair(c)}L${pair(d)}C${pair([d[0] - 34, d[1] + 5])} ${pair([b[0] - 8, b[1] + 48])} ${pair(b)}`;
 })();
+/** From the supply to the resistor, down the side of the case and clear of its screens. */
+const OUT = (() => {
+  const [a, b] = [at(E.supply[1]), at(E.resistor[0])];
+  return `M${pair(a)}C${pair([a[0] - 34, a[1] + 16])} ${pair([a[0] - 26, b[1] + 6])} ${pair(b)}`;
+})();
 function Wire({ d, red, thin }: { d: string; red?: boolean; thin?: boolean }) {
   return (
     <>
@@ -218,7 +223,7 @@ export function AcFigure(props: AcFigureProps) {
             ))}
           </g>
           <g className="ac-part" data-kind="ammeter" transform={TOP}>
-            <text className="ac-digits" x="45" y="16" data-digits="amps">
+            <text className="ac-digits" data-small="" x="45.5" y="14.5" data-digits="amps">
               {props.amps}
             </text>
           </g>
@@ -236,7 +241,7 @@ export function AcFigure(props: AcFigureProps) {
               />
             );
           })}
-          <Wire d={wire(E.supply[1], E.resistor[0], 24)} red />
+          <Wire d={OUT} red />
           {tags.map((tag) => (
             <g key={tag.group} aria-hidden data-tag={tag.group}>
               <rect className="ac-letter-box" x={tag.x - 9} y={tag.y - 9} width="18" height="18" />

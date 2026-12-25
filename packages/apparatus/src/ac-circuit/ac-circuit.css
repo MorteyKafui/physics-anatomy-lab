@@ -36,7 +36,7 @@
   text-anchor: end;
 }
 .ac-digits[data-small] {
-  font-size: 11px;
+  font-size: 10.5px;
 }
 .ac-dial {
   fill: #43474f;
@@ -197,6 +197,10 @@
   stroke: var(--ac-hue);
   stroke-width: 3;
 }
+/* Under the others and wider, so it shows round one that lies along it. */
+[data-arrow="supply"] path {
+  stroke-width: 7;
+}
 [data-arrow] [data-head] {
   fill: var(--ac-hue);
   stroke: none;
@@ -232,6 +236,9 @@
     bottom: 54px;
     font-size: 12px;
     gap: 0 10px;
+  }
+  .ac-key li[data-note] {
+    display: none;
   }
   .ac-in text {
     font-size: 15px;
