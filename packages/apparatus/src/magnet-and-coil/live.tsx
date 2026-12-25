@@ -317,7 +317,9 @@ function setTurn(el: Element, angle: number) {
 const SPOTS: Readonly<Record<"push" | "turn", Readonly<Record<string, Spot>>>> = {
   push: {
     coil: [0, 0, ART.axis + ART.flange],
-    tube: [-ART.tube.half + 14, 0, ART.axis + 10],
+    // At the coil: it goes with the magnet from there.
+    magnet: [0, 0, ART.axis + 8],
+    tube: [96, 0, ART.axis + 10],
     winder: [ART.spool.u, 0, ART.axis],
     switch: [ART.switchAt[0], ART.switchAt[1], 22],
     meter: [40, ART.meter.x0, ART.meter.h + 8],
@@ -357,6 +359,10 @@ export function CoilFigure(props: CoilFigureProps) {
             south,
             g.getAttribute("data-magnet") === "near" ? FACE : Infinity,
           );
+        el.querySelector('[data-tag="magnet"]')?.setAttribute(
+          "transform",
+          `translate(${f1(ALONG[0] * now.place)} ${f1(ALONG[1] * now.place)})`,
+        );
         const turning = el.querySelector("[data-turning]");
         if (turning) setTurn(turning, now.angle);
         const needle = Math.max(-1.06, Math.min(1.06, now.needle)) * SWING;
@@ -367,7 +373,7 @@ export function CoilFigure(props: CoilFigureProps) {
         const top = el.querySelector('[data-digits="top"]');
         if (top && top.textContent !== now.top) top.textContent = now.top;
       }),
-    [hear, moment, south, drawn, s.kind],
+    [hear, moment, south, drawn, s.kind, labels],
   );
 
   const place = (e: PointerEvent): Flat => {
@@ -525,7 +531,7 @@ export function CoilFigure(props: CoilFigureProps) {
           )}
           <Meter u={mu} scale={props.scale} />
           {tags.map((tag) => (
-            <g key={tag.group} aria-hidden>
+            <g key={tag.group} aria-hidden data-tag={tag.group}>
               <rect className="mc-letter-box" x={tag.x - 9} y={tag.y - 9} width="18" height="18" />
               <text className="mc-letter" x={tag.x} y={tag.y + 4.5}>
                 {tag.letter}

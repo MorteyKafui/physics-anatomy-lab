@@ -106,6 +106,18 @@ test("a sealed coil's turns are found from the meter, and nothing else says them
   await expect(puzzle.locator("[data-puzzle-said]")).toContainText("Yes: 290");
 });
 
+test("every part in the list has its letter on the bench", async ({ page }) => {
+  for (const [query, parts] of [
+    ["", 6],
+    ["?look=turn", 5],
+  ] as const) {
+    await openSim(page, ID, query);
+    await more(page, "see");
+    await page.getByText("Letters on the parts").click();
+    await expect(page.locator(".mc-svg [data-tag]")).toHaveCount(parts);
+  }
+});
+
 test("the field is drawn and put away, and nonsense in a link is kept in range", async ({
   page,
 }) => {
