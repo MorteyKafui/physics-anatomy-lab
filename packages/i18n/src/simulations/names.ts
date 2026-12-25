@@ -21,6 +21,7 @@ export const names = {
   "sim.name.circuit-bench": "Circuit bench",
   "sim.name.electric-field": "Electric field",
   "sim.name.force-on-a-wire": "Force on a wire",
+  "sim.name.magnet-and-coil": "Magnet and coil",
   "sim.name.lamps": "Lamps in series and parallel",
   "sim.name.gas-syringe": "Gas in a syringe",
 } as const;

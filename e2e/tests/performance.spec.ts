@@ -569,6 +569,7 @@ for (const [what, id, query, control] of [
   ],
   ["electric field of plates", "electric-field", "?look=plates&p=0_0&d=10&v=5000", "gap"],
   ["force on a wire", "force-on-a-wire", "?i=10&l=9&a=90&d=4", "gap"],
+  ["magnet and coil", "magnet-and-coil", "?look=push&v=1&n=300", "turns"],
 ] as const)
   test(`the ${what} answers a press within 200 ms on the benchmark phone`, async ({
     page,

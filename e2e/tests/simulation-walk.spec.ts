@@ -87,6 +87,15 @@ const SIMS = [
     key: "Breaks past",
   },
   {
+    id: "magnet-and-coil",
+    slider: /Speed of a magnet through 600 turns/,
+    start: "holds",
+    to: "10",
+    then: "breaks",
+    fresh: "The coil's own inductance holds the current back",
+    key: "Breaks past",
+  },
+  {
     id: "lamps",
     slider: /Voltage across one lamp/,
     start: "holds",
