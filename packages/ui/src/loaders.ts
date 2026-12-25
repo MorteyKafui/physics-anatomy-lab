@@ -2,6 +2,7 @@
 
 /** The experiments and simulations with a loader of their own, besides the pendulum. */
 export const LOADERS: readonly string[] = [
+  "ac-circuit",
   "capacitor",
   "circuit-bench",
   "collisions",

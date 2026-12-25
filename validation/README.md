@@ -10,6 +10,9 @@ validation", levels 1 and 2).
   It also solves the potentiometer, ammeter and voltmeter practical (`terminal_pd_readings`)
   and 60 random networks of cells, resistors and leads (`random_network`), against which
   `solveNetwork` in `packages/physics` is checked.
+- `pa_validation/ac_circuit.py` steps a resistor, a coil and a capacitor on an alternating supply through
+  time until they settle. `ac-circuit.json` is its fixture; `packages/physics` must match it to 1 part
+  in 10⁶.
 - `pa_validation/induction.py` adds up a magnet's flux through a coil by angle, a coil's inductance from
   filaments, and integrates its current. `induction.json` is its fixture; `packages/physics` must match
   the flux to 1 part in 10⁶, the inductance to 1% and the current to 1 part in 1000.

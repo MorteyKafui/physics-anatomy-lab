@@ -146,6 +146,13 @@ export const cards = {
   "page.card.magnet-and-coil.figure":
     "The Anatomy figure of a magnet and coil: a red and blue bar magnet in a clear tube that runs through a coil of copper wire, with a switch, a winder and a meter with zero in the middle, on a wooden worktop",
 
+  "page.card.ac-circuit.text":
+    "Tune an alternating supply until a coil and a capacitor cancel and the current leaps up. It is how a radio picks out one station.",
+  "page.card.ac-circuit.find":
+    "alternating current AC RLC LCR LC series resonance reactance impedance inductor inductance capacitor resistor phase phasor vector diagram root mean square r.m.s. rms peak frequency radio tuning oscilloscope",
+  "page.card.ac-circuit.figure":
+    "The Anatomy figure of an a.c. circuit: a black supply with a dial, a resistor, a coil of copper wire, a blue capacitor and an ammeter joined by red wires, and an oscilloscope with a blue wave and a yellow one, on a wooden worktop",
+
   "page.card.lamps.text":
     "Join lamps in one loop or side by side, unscrew one, and see which stay lit. Then find out why a lamp breaks Ohm's law.",
   "page.card.lamps.find": "circuit Ohm's law current voltage battery bulb filament resistance",

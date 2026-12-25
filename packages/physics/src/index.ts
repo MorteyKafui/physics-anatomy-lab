@@ -188,3 +188,5 @@ export {
   ringMutual,
 } from "./induction";
 export type { BarMagnet, CoilCircuit, Generator } from "./induction";
+export { acCircuit, acMoment, resonantFrequency } from "./ac-circuit";
+export type { AcAnswer, AcCircuit, AcMoment } from "./ac-circuit";

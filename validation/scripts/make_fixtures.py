@@ -11,6 +11,7 @@ glass.json     light through glass (least time)     read by packages/physics
 trolley.json   a trolley on a ramp (stepped)       read by packages/physics
 pulled-trolley.json  a trolley pulled by a hanging mass (stepped)  read by packages/physics
 lamp.json      filament lamps (warming to rest)    read by packages/physics
+ac-circuit.json  an a.c. circuit      read by packages/physics
 induction.json  a magnet and a coil    read by packages/physics
 wire-force.json  a wire between two magnets    read by packages/physics
 capacitor.json  two round plates, and charging    read by packages/physics
@@ -39,6 +40,7 @@ from pathlib import Path
 import numpy as np
 
 from pa_validation import (
+    ac_circuit,
     balance,
     board,
     capacitor,
@@ -672,6 +674,29 @@ def build_trolley() -> dict[str, object]:
             for degrees in (1.0, 8.0, 20.0)
             for way in ("down", "up", "still")
         ],
+    }
+
+
+def build_ac_circuit() -> dict[str, object]:
+    cases = []
+    for hertz in (20.0, 120.0, 225.0, 226.0, 500.0):
+        for ohms in (5.0, 100.0):
+            for henries, coil_ohms in ((None, 0.0), (0.05, 3.0)):
+                for farads in (None, 10e-6):
+                    given = {
+                        "volts": 6.0,
+                        "hertz": hertz,
+                        "ohms": ohms,
+                        "henries": henries,
+                        "coilOhms": coil_ohms,
+                        "farads": farads,
+                    }
+                    answer = ac_circuit.settled(6.0, hertz, ohms, henries, coil_ohms, farads)
+                    cases.append(given | {"answer": answer})
+    return {
+        "model": "stepped through time until it settles, then a sine fitted",
+        "units": {"current": "A", "phase": "rad"},
+        "cases": cases,
     }
 
 
@@ -1957,6 +1982,7 @@ if __name__ == "__main__":
     write("capacitor.json", build_capacitor())
     write("wire-force.json", build_wire_force())
     write("induction.json", build_induction())
+    write("ac-circuit.json", build_ac_circuit())
     write("trolley.json", build_trolley())
     write("pulled-trolley.json", build_pulled_trolley())
     write("lens.json", build_lens())
