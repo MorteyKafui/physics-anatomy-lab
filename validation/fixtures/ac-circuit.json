@@ -1,0 +1,529 @@
+{
+  "model": "stepped through time until it settles, then a sine fitted",
+  "units": {
+    "current": "A",
+    "phase": "rad"
+  },
+  "cases": [
+    {
+      "volts": 6.0,
+      "hertz": 20.0,
+      "ohms": 5.0,
+      "henries": null,
+      "coilOhms": 0.0,
+      "farads": null,
+      "answer": {
+        "current": 1.1999999999999988,
+        "phase": 2.960594732333754e-17,
+        "capacitorVolts": 0.0
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 20.0,
+      "ohms": 5.0,
+      "henries": null,
+      "coilOhms": 0.0,
+      "farads": 1e-05,
+      "answer": {
+        "current": 0.007539673542893976,
+        "phase": -1.5645132241691182,
+        "capacitorVolts": 5.999881568253791
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 20.0,
+      "ohms": 5.0,
+      "henries": 0.05,
+      "coilOhms": 3.0,
+      "farads": null,
+      "answer": {
+        "current": 0.5898293250715368,
+        "phase": 0.6657737500283525,
+        "capacitorVolts": 0.0
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 20.0,
+      "ohms": 5.0,
+      "henries": 0.05,
+      "coilOhms": 3.0,
+      "farads": 1e-05,
+      "answer": {
+        "current": 0.007599438062566481,
+        "phase": -1.5606635693193134,
+        "capacitorVolts": 6.047440661890779
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 20.0,
+      "ohms": 100.0,
+      "henries": null,
+      "coilOhms": 0.0,
+      "farads": null,
+      "answer": {
+        "current": 0.05999999999999995,
+        "phase": 1.850371707708596e-17,
+        "capacitorVolts": 0.0
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 20.0,
+      "ohms": 100.0,
+      "henries": null,
+      "coilOhms": 0.0,
+      "farads": 1e-05,
+      "answer": {
+        "current": 0.007480986234809188,
+        "phase": -1.44578789043894,
+        "capacitorVolts": 5.95317969236154
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 20.0,
+      "ohms": 100.0,
+      "henries": 0.05,
+      "coilOhms": 3.0,
+      "farads": null,
+      "answer": {
+        "current": 0.05814434370906339,
+        "phase": 0.06092630056726381,
+        "capacitorVolts": 0.0
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 20.0,
+      "ohms": 100.0,
+      "henries": 0.05,
+      "coilOhms": 3.0,
+      "farads": 1e-05,
+      "answer": {
+        "current": 0.007535964806037641,
+        "phase": -1.441065338842433,
+        "capacitorVolts": 5.9969302492372325
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 120.0,
+      "ohms": 5.0,
+      "henries": null,
+      "coilOhms": 0.0,
+      "farads": null,
+      "answer": {
+        "current": 1.1999999999999995,
+        "phase": 6.217248937900879e-16,
+        "capacitorVolts": 0.0
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 120.0,
+      "ohms": 5.0,
+      "henries": null,
+      "coilOhms": 0.0,
+      "farads": 1e-05,
+      "answer": {
+        "current": 0.0452068211298684,
+        "phase": -1.5331150593531238,
+        "capacitorVolts": 5.995740870241408
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 120.0,
+      "ohms": 5.0,
+      "henries": 0.05,
+      "coilOhms": 3.0,
+      "farads": null,
+      "answer": {
+        "current": 0.15568809778932485,
+        "phase": 1.361691682971153,
+        "capacitorVolts": 0.0
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 120.0,
+      "ohms": 5.0,
+      "henries": 0.05,
+      "coilOhms": 3.0,
+      "farads": 1e-05,
+      "answer": {
+        "current": 0.06298121487131111,
+        "phase": -1.4867223634594902,
+        "capacitorVolts": 8.35314305725138
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 120.0,
+      "ohms": 100.0,
+      "henries": null,
+      "coilOhms": 0.0,
+      "farads": null,
+      "answer": {
+        "current": 0.059999999999999984,
+        "phase": 6.476300976980081e-16,
+        "capacitorVolts": 0.0
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 120.0,
+      "ohms": 100.0,
+      "henries": null,
+      "coilOhms": 0.0,
+      "farads": 1e-05,
+      "answer": {
+        "current": 0.03612198405549215,
+        "phase": -0.9247514542448999,
+        "capacitorVolts": 4.790826930598498
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 120.0,
+      "ohms": 100.0,
+      "henries": 0.05,
+      "coilOhms": 3.0,
+      "farads": null,
+      "answer": {
+        "current": 0.05470341144372502,
+        "phase": 0.35086652763802,
+        "capacitorVolts": 0.0
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 120.0,
+      "ohms": 100.0,
+      "henries": 0.05,
+      "coilOhms": 3.0,
+      "farads": 1e-05,
+      "answer": {
+        "current": 0.04283452268972093,
+        "phase": -0.7446487821497999,
+        "capacitorVolts": 5.681105017542525
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 225.0,
+      "ohms": 5.0,
+      "henries": null,
+      "coilOhms": 0.0,
+      "farads": null,
+      "answer": {
+        "current": 1.1999999999999988,
+        "phase": 2.960594732333754e-17,
+        "capacitorVolts": 0.0
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 225.0,
+      "ohms": 5.0,
+      "henries": null,
+      "coilOhms": 0.0,
+      "farads": 1e-05,
+      "answer": {
+        "current": 0.08461188393137678,
+        "phase": -1.5002278673678693,
+        "capacitorVolts": 5.985066476442806
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 225.0,
+      "ohms": 5.0,
+      "henries": 0.05,
+      "coilOhms": 3.0,
+      "farads": null,
+      "answer": {
+        "current": 0.08434417290944342,
+        "phase": 1.4580990256022435,
+        "capacitorVolts": 0.0
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 225.0,
+      "ohms": 5.0,
+      "henries": 0.05,
+      "coilOhms": 3.0,
+      "farads": 1e-05,
+      "answer": {
+        "current": 0.7499855298225614,
+        "phase": -0.006211864760885893,
+        "capacitorVolts": 53.05062414162434
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 225.0,
+      "ohms": 100.0,
+      "henries": null,
+      "coilOhms": 0.0,
+      "farads": null,
+      "answer": {
+        "current": 0.05999999999999995,
+        "phase": 1.850371707708596e-17,
+        "capacitorVolts": 0.0
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 225.0,
+      "ohms": 100.0,
+      "henries": null,
+      "coilOhms": 0.0,
+      "farads": 1e-05,
+      "answer": {
+        "current": 0.04898405549891503,
+        "phase": -0.6156453702236678,
+        "capacitorVolts": 3.4649131401511375
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 225.0,
+      "ohms": 100.0,
+      "henries": 0.05,
+      "coilOhms": 3.0,
+      "farads": null,
+      "answer": {
+        "current": 0.04802999971876713,
+        "phase": 0.6014518040527836,
+        "capacitorVolts": 0.0
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 225.0,
+      "ohms": 100.0,
+      "henries": 0.05,
+      "coilOhms": 3.0,
+      "farads": 1e-05,
+      "answer": {
+        "current": 0.058252420404233715,
+        "phase": -0.00048248110133908013,
+        "capacitorVolts": 4.120515846400435
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 226.0,
+      "ohms": 5.0,
+      "henries": null,
+      "coilOhms": 0.0,
+      "farads": null,
+      "answer": {
+        "current": 1.1999999999999995,
+        "phase": 6.217248937900879e-16,
+        "capacitorVolts": 0.0
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 226.0,
+      "ohms": 5.0,
+      "henries": null,
+      "coilOhms": 0.0,
+      "farads": 1e-05,
+      "answer": {
+        "current": 0.08498605472723125,
+        "phase": -1.499915276908554,
+        "capacitorVolts": 5.98493393969787
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 226.0,
+      "ohms": 5.0,
+      "henries": 0.05,
+      "coilOhms": 3.0,
+      "farads": null,
+      "answer": {
+        "current": 0.08397565763276695,
+        "phase": 1.458593502349836,
+        "capacitorVolts": 0.0
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 226.0,
+      "ohms": 5.0,
+      "henries": 0.05,
+      "coilOhms": 3.0,
+      "farads": 1e-05,
+      "answer": {
+        "current": 0.7480537831840365,
+        "phase": 0.07205662816132387,
+        "capacitorVolts": 52.67984835943907
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 226.0,
+      "ohms": 100.0,
+      "henries": null,
+      "coilOhms": 0.0,
+      "farads": null,
+      "answer": {
+        "current": 0.059999999999999984,
+        "phase": 6.476300976980081e-16,
+        "capacitorVolts": 0.0
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 226.0,
+      "ohms": 100.0,
+      "henries": null,
+      "coilOhms": 0.0,
+      "farads": 1e-05,
+      "answer": {
+        "current": 0.049056336982618416,
+        "phase": -0.6135561854858658,
+        "capacitorVolts": 3.45467191184313
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 226.0,
+      "ohms": 100.0,
+      "henries": 0.05,
+      "coilOhms": 3.0,
+      "farads": null,
+      "answer": {
+        "current": 0.04796164733046533,
+        "phase": 0.6035223819911641,
+        "capacitorVolts": 0.0
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 226.0,
+      "ohms": 100.0,
+      "henries": 0.05,
+      "coilOhms": 3.0,
+      "farads": 1e-05,
+      "answer": {
+        "current": 0.058251511739383456,
+        "phase": 0.005606278933618292,
+        "capacitorVolts": 4.102219484910815
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 500.0,
+      "ohms": 5.0,
+      "henries": null,
+      "coilOhms": 0.0,
+      "farads": null,
+      "answer": {
+        "current": 1.1999999999999995,
+        "phase": 6.217248937900879e-16,
+        "capacitorVolts": 0.0
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 500.0,
+      "ohms": 5.0,
+      "henries": null,
+      "coilOhms": 0.0,
+      "farads": 1e-05,
+      "answer": {
+        "current": 0.1862122563198895,
+        "phase": -1.4149898268253507,
+        "capacitorVolts": 5.927320211521082
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 500.0,
+      "ohms": 5.0,
+      "henries": 0.05,
+      "coilOhms": 3.0,
+      "farads": null,
+      "answer": {
+        "current": 0.03814774414760221,
+        "phase": 1.5199107106972265,
+        "capacitorVolts": 0.0
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 500.0,
+      "ohms": 5.0,
+      "henries": 0.05,
+      "coilOhms": 3.0,
+      "farads": 1e-05,
+      "answer": {
+        "current": 0.047807288516573385,
+        "phase": 1.5070100297750786,
+        "capacitorVolts": 1.5217532566463774
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 500.0,
+      "ohms": 100.0,
+      "henries": null,
+      "coilOhms": 0.0,
+      "farads": null,
+      "answer": {
+        "current": 0.059999999999999984,
+        "phase": 6.476300976980081e-16,
+        "capacitorVolts": 0.0
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 500.0,
+      "ohms": 100.0,
+      "henries": null,
+      "coilOhms": 0.0,
+      "farads": 1e-05,
+      "answer": {
+        "current": 0.05717343083932112,
+        "phase": -0.30816907111598435,
+        "capacitorVolts": 1.819886826320116
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 500.0,
+      "ohms": 100.0,
+      "henries": 0.05,
+      "coilOhms": 3.0,
+      "farads": null,
+      "answer": {
+        "current": 0.03194246520014323,
+        "phase": 0.9904116636387604,
+        "capacitorVolts": 0.0
+      }
+    },
+    {
+      "volts": 6.0,
+      "hertz": 500.0,
+      "ohms": 100.0,
+      "henries": 0.05,
+      "coilOhms": 3.0,
+      "farads": 1e-05,
+      "answer": {
+        "current": 0.03700024200971727,
+        "phase": 0.8825666624079493,
+        "capacitorVolts": 1.1777542822885712
+      }
+    }
+  ]
+}
