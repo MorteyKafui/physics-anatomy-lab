@@ -83,8 +83,20 @@ jobs:
       # libraries, and the apt step alone took 8 minutes for fonts the tests do not use.
       - run: bunx playwright install --only-shell chromium
         working-directory: e2e
-      - run: bunx playwright test --project=desktop --project=phone --shard=${{ matrix.part }}/6
+      # Shared out by how long each test takes, so no machine is waited for (e2e/scripts/share.ts).
+      - name: This machine's share of the tests
         working-directory: e2e
+        shell: bash
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: listed.json
+        run: |
+          bunx playwright test --list --project=desktop --project=phone --reporter=json > /dev/null
+          bun scripts/share.ts listed.json ${{ matrix.part }} ${{ strategy.job-total }} > share.txt
+      - run: bunx playwright test --project=desktop --project=phone --test-list=share.txt
+        working-directory: e2e
+        env:
+          # Without --shard every machine would give its report the same name.
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: browser-${{ matrix.part }}.zip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
@@ -161,6 +173,14 @@ jobs:
           bunx playwright merge-reports --reporter=html,json blobs
           PLAYWRIGHT_JSON_OUTPUT_NAME=expected.json bunx playwright test --list --reporter=json
           bun scripts/whole-run.ts expected.json ran.json | tee -a "$GITHUB_STEP_SUMMARY"
+      # What each test took, to share them out again: bun scripts/share.ts --learn ran.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && needs.scope.outputs.site == 'true' }}
+        with:
+          name: whole-run
+          path: e2e/ran.json
+          retention-days: 14
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ failure() || env.parts == 'bad' }}
         with:
