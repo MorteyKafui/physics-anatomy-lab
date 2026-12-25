@@ -13,6 +13,7 @@ import { happensOf } from "./happens";
 import {
   activityOf,
   arrivingOf,
+  BACKGROUND,
   caughtOf,
   countedAt,
   curveAt,
@@ -305,6 +306,7 @@ export const RADIOACTIVE_DECAY: Simulation<DecayState> = {
     { id: "activity", label: t("rd.read.activity"), value: rate(activityOf(s)) },
     { id: "arrive", label: t("rd.read.arrive"), value: rate(arrivingOf(s)) },
     { id: "shows", label: t("rd.read.shows"), value: rate(showsOf(s)) },
+    { id: "background", label: t("rd.read.background"), value: rate(BACKGROUND) },
     {
       id: "is",
       label: t("rd.read.is"),

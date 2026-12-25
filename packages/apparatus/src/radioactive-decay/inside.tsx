@@ -50,7 +50,7 @@ export function Nuclei({ nuclei, seed, shown, hear, moment, words, label }: Nucl
       const gone = Math.round((1 - now.left / nuclei) * count);
       if (gone === was) return;
       was = gone;
-      el.querySelectorAll<SVGElement>("[data-nucleus]").forEach((c, i) => {
+      el.querySelectorAll<SVGElement>(".rd-nucleus").forEach((c, i) => {
         const state = turn[i]! < gone ? "gone" : "left";
         if (c.dataset.nucleus !== state) c.dataset.nucleus = state;
       });

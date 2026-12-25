@@ -23,6 +23,8 @@ test("the counter counts as the nuclei decay, until five half-lives have gone by
   const counted = await digits(page, "counts").textContent();
   expect(Number(counted!.replace(/\s/g, ""))).toBeGreaterThan(1000);
   expect(await gone(page)).toBeGreaterThan(375);
+  // The key keeps its own two colours.
+  await expect(page.locator('.rd-key [data-nucleus="gone"]')).toHaveText("Decayed");
   // The same source again is the same run; a fresh one is another.
   await button(page, "Start again").click();
   await expect(digits(page, "counts")).toHaveText("0");

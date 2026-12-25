@@ -80,7 +80,7 @@ export const words = {
   "rd.is.few": "So few that chance shows",
   "rd.is.many": "So many that chance evens out",
   "rd.why.few":
-    "Each nucleus decays or does not, like tossing a coin. With so few, runs of luck are plain to see, and no two sources do the same.",
+    "Each nucleus decays or does not, like tossing a coin. With so few, runs of luck are plain to see, and no two sources do the same. The counter clicks on even when they are all gone: a little radiation comes from rocks, air and space.",
   "rd.why.many":
     "Each nucleus is still a matter of chance, but with so many the luck evens out. The more there are, the closer they keep to the curve.",
   "rd.why.missed":
@@ -91,6 +91,7 @@ export const words = {
   "rd.read.activity": "Decays at the start, A",
   "rd.read.arrive": "Reach the tube at the start",
   "rd.read.shows": "The counter shows, at the start",
+  "rd.read.background": "Of those, from rocks, air and space",
   "rd.read.is": "Now",
 
   "rd.graph.y": "Counts each second",
