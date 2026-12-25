@@ -135,7 +135,7 @@ export const lightOf = (nm: number): Light =>
           ? "green"
           : nm < 590
             ? "yellow"
-            : nm < 625
+            : nm < 610
               ? "orange"
               : "red";
 export type Is = "dark" | "none" | "all" | "some" | "stopped";
