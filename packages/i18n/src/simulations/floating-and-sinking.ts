@@ -73,8 +73,10 @@ export const words = {
   "fl.in.label":
     "A cut through the beaker. The liquid presses on the block from every side, harder the deeper it is, so it presses more on the bottom than on the top. {reads}",
 
-  "fl.formula.weight": "The pull of the Earth on the block",
-  "fl.formula.upthrust": "The weight of the liquid that the block has moved out of the way",
+  "fl.formula.weight":
+    "The pull of the Earth on the block. Its mass is in grams, so ÷ 1000 gives newtons",
+  "fl.formula.upthrust":
+    "The weight of the liquid moved out of the way: its density in g/cm³, times its volume in cm³",
   "fl.formula.pull": "What is left for the thread to carry",
   "fl.row.under": "Of the block, under the surface",
   "fl.row.density": "Block, and liquid",
