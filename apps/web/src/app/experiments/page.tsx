@@ -1,10 +1,11 @@
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/catalogue";
-import { topicHue, type Topic } from "@pa/ui";
+import type { Topic } from "@pa/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ByTopic } from "../_topics/by-topic";
+import { TOPICS } from "../_topics/order";
 import { TopicCard } from "../_topics/topic-card";
 import { pageMetadata } from "../seo";
 import { CATALOGUE, labLinks } from "./catalogue";
@@ -17,8 +18,6 @@ export const metadata: Metadata = pageMetadata({
   path: "/experiments",
 });
 
-/** Every topic in the master plan, in the order of the header's menu: a button each, even before it has one. */
-const TOPICS = Object.keys(topicHue) as Topic[];
 const topicName = (id: Topic) => t(`catalogue.topic.${id}` as MessageKey);
 
 /** The Experiments page (design/mockups/redesign/experiments.html): every lab that exists, by topic. */
