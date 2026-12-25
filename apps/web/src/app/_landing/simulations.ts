@@ -4,6 +4,7 @@ import type { Topic } from "@pa/ui";
  * The simulations the site names (ADR 0049; design/mockups/LandingSimulations.dc.html). This is the
  * one list: the menus, the Simulations page, the shelf, the offline packs and the tests all read it.
  * What a new simulation needs besides its line here: docs/how-to/add-a-simulation.md.
+ * Its order here is not what a visitor sees: every list is from A to Z (app/_topics/order.ts).
  * `live` is true only once a simulation's page is built; until then it shows "Coming next" and
  * links nowhere (AGENTS.md rule 2).
  */

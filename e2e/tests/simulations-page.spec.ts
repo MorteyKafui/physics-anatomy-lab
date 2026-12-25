@@ -14,13 +14,13 @@ test("a card for each, in its topic: picture, title and a line; every one opens"
   test.setTimeout(90_000);
   await page.goto(PAGE);
   await expect(page.getByRole("heading", { level: 1, name: "Simulations" })).toBeVisible();
-  // The topics are in the order of the header's menu.
+  // From A to Z, as in the header's menu.
   await expect(page.locator("main h2")).toHaveText([
-    "Mechanics",
+    "Electricity",
     "Heat",
     "Light",
+    "Mechanics",
     "Waves and sound",
-    "Electricity",
   ]);
   for (const { id, topic } of SIMS)
     await expect(page.locator(`[data-topic="${topic}"] [data-card="${id}"]`)).toHaveCount(1);

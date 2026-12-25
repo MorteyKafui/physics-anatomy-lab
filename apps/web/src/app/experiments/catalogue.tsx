@@ -37,7 +37,7 @@ import "@pa/i18n/method-of-mixtures-pages";
 import "@pa/i18n/ohms-law-pages";
 import { SIMULATIONS, simulationHref } from "../_landing/simulations";
 import { imageDistance, periodExact, periodSmallAngle } from "@pa/physics";
-import { topicHue, type Topic } from "@pa/ui";
+import type { Topic } from "@pa/ui";
 import { BENCH_VIEWBOX } from "@pa/apparatus";
 
 import { LensCardFigure } from "./lens-figure";
@@ -46,6 +46,7 @@ import { OhmsLawCardFigure } from "./ohms-law-figure";
 import { PendulumFigure } from "./pendulum-figure";
 import type { ReactNode } from "react";
 
+import { inOrder, TOPICS } from "../_topics/order";
 import { CARD_SEED, cardsData } from "../_landing/cards-data";
 import type { MenuTopic } from "../_landing/topic-menu";
 import { barShape } from "../_landing/pendulum-bars";
@@ -445,25 +446,28 @@ function entries(): Entry[] {
   ];
 }
 
-export const CATALOGUE: readonly Entry[] = entries();
+/** Every experiment, topic by topic, from A to Z (app/_topics/order.ts). */
+export const CATALOGUE: readonly Entry[] = inOrder(entries(), (e) => e.title);
 
 export const entry = (id: string) => CATALOGUE.find((e) => e.id === id);
 
 /**
- * The header's topic menus: every topic in the master plan, in its order (the topic colours in
- * packages/ui). A topic with practicals lists them (each opening its lab) and links to the
+ * The header's topic menus: every topic in the master plan, from A to Z. A topic with practicals lists them (each opening its lab) and links to the
  * practicals page filtered to it, then its simulations (ADR 0049); one with neither says so, and
  * links nowhere (AGENTS.md rule 2).
  */
 export function topicMenu(): MenuTopic[] {
-  return (Object.keys(topicHue) as Topic[]).map((topic) => {
+  return TOPICS.map((topic) => {
     const name = t(`catalogue.topic.${topic}` as MessageKey);
     const practicals = CATALOGUE.filter((e) => e.topic === topic).map((e) => ({
       id: e.id,
       title: e.title,
       href: labLinks(e.id).open,
     }));
-    const sims = SIMULATIONS.filter((s) => s.topic === topic);
+    const sims = inOrder(
+      SIMULATIONS.filter((s) => s.topic === topic),
+      (s) => t(`sim.name.${s.id}` as MessageKey),
+    );
     return {
       topic,
       name,

@@ -1,11 +1,12 @@
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/landing";
 import "@pa/i18n/simulations";
-import { topicHue, type Topic } from "@pa/ui";
+import type { Topic } from "@pa/ui";
 import type { Metadata } from "next";
 
 import { SiteFrame } from "../experiments/site-frame";
 import { ByTopic } from "../_topics/by-topic";
+import { TOPICS as ALL_TOPICS } from "../_topics/order";
 import { TopicCard } from "../_topics/topic-card";
 import { pageMetadata } from "../seo";
 import { CARDS } from "./catalogue";
@@ -18,7 +19,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 /** The topics that have a simulation, in the order of the header's menu. */
-const TOPICS = (Object.keys(topicHue) as Topic[]).filter((id) => CARDS.some((c) => c.topic === id));
+const TOPICS = ALL_TOPICS.filter((id) => CARDS.some((c) => c.topic === id));
 const topicName = (id: Topic) => t(`page.topic.${id}` as MessageKey);
 
 /** The Simulations page (design/mockups/redesign/simulations.html): every simulation, by topic. */

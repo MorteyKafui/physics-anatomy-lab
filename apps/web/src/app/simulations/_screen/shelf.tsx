@@ -8,6 +8,7 @@ import { ApparatusAtWork } from "@pa/ui";
 
 import { SIMULATIONS, simulationHref } from "../../_landing/simulations";
 import { ShelfDialog } from "../../_shelf/shelf-dialog";
+import { inOrder } from "../../_topics/order";
 
 export function SimulationShelf({
   current,
@@ -24,7 +25,10 @@ export function SimulationShelf({
       current={current}
       open={open}
       onOpenChange={onOpenChange}
-      items={SIMULATIONS.filter((s) => s.live).map((s) => ({
+      items={inOrder(
+        SIMULATIONS.filter((s) => s.live),
+        (s) => t(`sim.name.${s.id}` as MessageKey),
+      ).map((s) => ({
         id: s.id,
         name: t(`sim.name.${s.id}` as MessageKey),
         aim: t(`page.card.${s.id}.text` as MessageKey),

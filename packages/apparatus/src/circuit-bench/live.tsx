@@ -8,7 +8,15 @@
  *
  * It is controlled: the screen owns the circuit, and this reports which gap the visitor presses.
  */
-import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react";
 
 import { glowColour, seen } from "../lamps/glow";
 import { iso, translateAlong, type Flat, type Projection } from "../sonometer/project";
@@ -214,6 +222,7 @@ const VIEW = `0 -16 ${ART.width} ${ART.height + 24}`;
 const RATIO = ART.width / (ART.height + 24);
 const BOARD = { __html: ART.board };
 const METER = { __html: ART.voltmeter };
+const never = () => () => {};
 
 export function CircuitBench(props: CircuitBenchProps) {
   const { pieces, probes, volts, pick, holding, words, onPress, onRemove } = props;
@@ -225,13 +234,20 @@ export function CircuitBench(props: CircuitBenchProps) {
   const [stop, setStop] = useState<Gap>("h12");
   const gaps = useRef<SVGGElement>(null);
 
+  // The drawing arrives with this script, not in the page's HTML as well, so it is kept offline once.
+  const drawn = useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
+
   useLayoutEffect(() => {
     if (host.current) stand(host.current, standing.current, pieces, id);
-  }, [pieces, id]);
+  }, [pieces, id, drawn]);
   useLayoutEffect(() => {
     const text = meter.current?.querySelector("[data-volts]");
     if (text) text.textContent = probes ? volts : "";
-  }, [probes, volts]);
+  }, [probes, volts, drawn]);
 
   const leads = useMemo(
     () =>
@@ -260,73 +276,75 @@ export function CircuitBench(props: CircuitBenchProps) {
       data-pick={props.group ?? undefined}
       style={{ aspectRatio: String(RATIO), "--iso-ar": RATIO } as CSSProperties}
     >
-      <svg className="iso-svg cb-svg" viewBox={VIEW} role="group" aria-label={props.label}>
-        <g dangerouslySetInnerHTML={BOARD} />
-        <g ref={host} />
-        <g className="cb-part" data-kind="voltmeter">
-          <g ref={meter} dangerouslySetInnerHTML={METER} />
-          {leads?.map((d, k) => (
-            <g key={k}>
-              <path className="cb-lead" data-red={k ? undefined : ""} d={d} />
-              <path className="cb-shine" d={d} />
-            </g>
-          ))}
-        </g>
-        <g aria-hidden>
-          {tags.map((tag) => (
-            <g key={tag.kind}>
-              <path className="iso-line" data-tone="hi" d={`M${tag.x} ${tag.y + 9}v9`} />
-              <rect
-                className="cb-letter-box"
-                x={tag.x - 10}
-                y={tag.y - 10}
-                width="20"
-                height="20"
-              />
-              <text className="cb-letter" x={tag.x} y={tag.y + 5}>
-                {tag.letter}
-              </text>
-            </g>
-          ))}
-        </g>
-        <g
-          ref={gaps}
-          onKeyDown={(e) => {
-            const gap = (e.target as SVGElement).dataset.gap;
-            if (!gap) return;
-            const way = ARROWS[e.key];
-            if (way) {
-              const next = gapToward(gap, way);
-              setStop(next);
-              gaps.current?.querySelector<SVGElement>(`[data-gap="${next}"]`)?.focus();
-            } else if (e.key === "Enter" || e.key === " ") onPress(gap);
-            else if (e.key === "Delete" || e.key === "Backspace") onRemove(gap);
-            else return;
-            e.preventDefault();
-          }}
-        >
-          {GAPS.map((gap) => (
-            <g key={gap}>
-              <path
-                className="cb-gap"
-                data-gap={gap}
-                data-part={has.get(gap)?.kind}
-                data-picked={pick === gap ? "" : undefined}
-                d={FLOORS.get(gap)!.press}
-                role="button"
-                tabIndex={gap === stop ? 0 : -1}
-                aria-label={words(gap)}
-                aria-pressed={has.has(gap) ? pick === gap : undefined}
-                onFocus={() => setStop(gap)}
-                onClick={() => onPress(gap)}
-              />
-              {holding && !has.has(gap) && (
-                <path className="cb-mark" d={FLOORS.get(gap)!.mark} aria-hidden />
-              )}
-            </g>
-          ))}
-        </g>
-      </svg>
+      {drawn && (
+        <svg className="iso-svg cb-svg" viewBox={VIEW} role="group" aria-label={props.label}>
+          <g dangerouslySetInnerHTML={BOARD} />
+          <g ref={host} />
+          <g className="cb-part" data-kind="voltmeter">
+            <g ref={meter} dangerouslySetInnerHTML={METER} />
+            {leads?.map((d, k) => (
+              <g key={k}>
+                <path className="cb-lead" data-red={k ? undefined : ""} d={d} />
+                <path className="cb-shine" d={d} />
+              </g>
+            ))}
+          </g>
+          <g aria-hidden>
+            {tags.map((tag) => (
+              <g key={tag.kind}>
+                <path className="iso-line" data-tone="hi" d={`M${tag.x} ${tag.y + 9}v9`} />
+                <rect
+                  className="cb-letter-box"
+                  x={tag.x - 10}
+                  y={tag.y - 10}
+                  width="20"
+                  height="20"
+                />
+                <text className="cb-letter" x={tag.x} y={tag.y + 5}>
+                  {tag.letter}
+                </text>
+              </g>
+            ))}
+          </g>
+          <g
+            ref={gaps}
+            onKeyDown={(e) => {
+              const gap = (e.target as SVGElement).dataset.gap;
+              if (!gap) return;
+              const way = ARROWS[e.key];
+              if (way) {
+                const next = gapToward(gap, way);
+                setStop(next);
+                gaps.current?.querySelector<SVGElement>(`[data-gap="${next}"]`)?.focus();
+              } else if (e.key === "Enter" || e.key === " ") onPress(gap);
+              else if (e.key === "Delete" || e.key === "Backspace") onRemove(gap);
+              else return;
+              e.preventDefault();
+            }}
+          >
+            {GAPS.map((gap) => (
+              <g key={gap}>
+                <path
+                  className="cb-gap"
+                  data-gap={gap}
+                  data-part={has.get(gap)?.kind}
+                  data-picked={pick === gap ? "" : undefined}
+                  d={FLOORS.get(gap)!.press}
+                  role="button"
+                  tabIndex={gap === stop ? 0 : -1}
+                  aria-label={words(gap)}
+                  aria-pressed={has.has(gap) ? pick === gap : undefined}
+                  onFocus={() => setStop(gap)}
+                  onClick={() => onPress(gap)}
+                />
+                {holding && !has.has(gap) && (
+                  <path className="cb-mark" d={FLOORS.get(gap)!.mark} aria-hidden />
+                )}
+              </g>
+            ))}
+          </g>
+        </svg>
+      )}
     </div>
   );
 }

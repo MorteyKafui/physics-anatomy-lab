@@ -17,12 +17,12 @@ const pngSize = (body: Buffer) => [body.readUInt32BE(16), body.readUInt32BE(20)]
 
 /** The Experiments page's cards, in the order of its topics. */
 const BY_TOPIC = [
-  "simple-pendulum",
+  "ohms-law",
   "method-of-mixtures",
   "method-of-mixtures-solid",
   "converging-lens",
   "converging-lens-pins",
-  "ohms-law",
+  "simple-pendulum",
 ];
 
 test("the Experiments page lists every lab by topic: a picture, a title and its aim; the card opens the lab and Read more its page", async ({
@@ -32,10 +32,10 @@ test("the Experiments page lists every lab by topic: a picture, a title and its 
   const cards = page.locator("[data-card]");
   await expect(cards).toHaveCount(IDS.length);
   await expect(page.locator("main h2:visible")).toHaveText([
-    "Mechanics",
+    "Electricity",
     "Heat",
     "Light",
-    "Electricity",
+    "Mechanics",
   ]);
   for (const [i, id] of BY_TOPIC.entries()) {
     const card = cards.nth(i);

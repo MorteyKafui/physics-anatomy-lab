@@ -11,12 +11,12 @@ import { LAB, pastIntro, toMeasure } from "./walk";
 test.describe.configure({ timeout: 90_000 });
 
 const EXPERIMENTS = [
-  ["simple-pendulum", "Simple pendulum"],
   ["ohms-law", "Ohm's law and the potentiometer"],
-  ["converging-lens", "The converging lens"],
-  ["converging-lens-pins", "The converging lens: two pins"],
   ["method-of-mixtures", "The method of mixtures"],
   ["method-of-mixtures-solid", "Mixtures: a hot solid"],
+  ["converging-lens", "The converging lens"],
+  ["converging-lens-pins", "The converging lens: two pins"],
+  ["simple-pendulum", "Simple pendulum"],
 ] as const;
 
 const nameButton = (page: Page) =>
@@ -36,9 +36,10 @@ test("the experiment's name opens the shelf: every experiment, its picture, and 
     await expect(cards(page).nth(i)).toHaveAttribute("href", `/lab/${id}`);
     await expect(cards(page).nth(i).locator("svg .iso, svg.iso").first()).toBeAttached();
   }
-  await expect(cards(page).first()).toHaveAttribute("aria-current", "page");
-  await expect(cards(page).first()).toContainText("Step 2 of 8 · Build");
-  await expect(cards(page).nth(1)).toContainText("Not started");
+  // The one that is open is the last of its list, from A to Z.
+  await expect(cards(page).last()).toHaveAttribute("aria-current", "page");
+  await expect(cards(page).last()).toContainText("Step 2 of 8 · Build");
+  await expect(cards(page).first()).toContainText("Not started");
   expect(await serious(page)).toEqual([]);
 });
 
