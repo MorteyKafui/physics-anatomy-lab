@@ -68,6 +68,7 @@ function useMoment(ctx: FigureContext<IceState>) {
       boil,
       phase: pace.current.phase,
       temperature: degrees(m.temperature),
+      celsius: m.temperature,
       energy: kilojoules(m.given / 1e3),
       melted: 1 - m.ice / total,
       boiled: m.steam / total,
@@ -79,7 +80,7 @@ function useMoment(ctx: FigureContext<IceState>) {
             w: (m.water * 1e3).toFixed(0),
             s: (m.steam * 1e3).toFixed(0),
           }),
-    } as IceMoment & IceInsideMoment;
+    };
   }, [s, clock, hiding]);
   // Two views hear the clock; each has a pace of its own, so neither drives the other's on.
   return { hear, now };

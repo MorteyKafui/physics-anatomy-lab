@@ -12,7 +12,7 @@ export interface IceInsideMoment {
   readonly melted: number;
   readonly boiled: number;
   /** °C, for how fast they move. */
-  readonly temperature: number;
+  readonly celsius: number;
   readonly phase: number;
   readonly reads: string;
 }
@@ -64,7 +64,7 @@ export function IceInside({ shown, hear, moment, words, label }: IceInsideProps)
         if (!el) return;
         const now = moment();
         // Speeds go as the square root of the temperature above absolute zero.
-        const fast = Math.sqrt((now.temperature + 273) / 273);
+        const fast = Math.sqrt((now.celsius + 273) / 273);
         const t = now.phase * fast;
         const left = COUNT * (1 - now.boiled);
         el.querySelectorAll<SVGElement>("[data-molecule]").forEach((g, i) => {

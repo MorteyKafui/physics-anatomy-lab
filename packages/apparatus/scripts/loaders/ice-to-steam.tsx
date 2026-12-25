@@ -16,7 +16,7 @@ function Bench({ melted, ...rest }: Partial<IceFigureProps> & { melted: number }
         boil: 0,
         phase: 0,
         temperature: "0.0 °C",
-        energy: "40.3 kJ",
+        energy: "40.2 kJ",
       })}
     />
   );

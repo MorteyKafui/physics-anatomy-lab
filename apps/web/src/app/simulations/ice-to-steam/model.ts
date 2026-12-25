@@ -36,7 +36,7 @@ export const INITIAL: IceState = { mass: 200, start: -20, power: 300, lagged: fa
 /** °C. */
 export const ROOM = 20;
 /** W lost to the room for each °C hotter than it, from an open beaker and from one wrapped up. */
-export const LOSS = { bare: 0.5, lagged: 0.1 } as const;
+export const LOSS = { bare: 0.55, lagged: 0.11 } as const;
 export const lossOf = (s: Pick<IceState, "lagged">) => (s.lagged ? LOSS.lagged : LOSS.bare);
 const heatingOf = (s: IceState, loss: number = lossOf(s)): Heating => ({
   mass: s.mass / 1000,
@@ -87,7 +87,7 @@ export const hottest = (s: IceState) => Math.min(100, ROOM + s.power / lossOf(s)
 export function endOf(s: IceState): number {
   if (boils(s)) return beginsAt(s, "gone");
   const settling = ((s.mass / 1000) * WATER_HEAT) / lossOf(s) / 60;
-  return beginsAt(s, "water") + 5 * settling;
+  return beginsAt(s, "water") + 7 * settling;
 }
 /** Each step's heat with nothing lost, kJ. */
 export const needs = (s: IceState) => {

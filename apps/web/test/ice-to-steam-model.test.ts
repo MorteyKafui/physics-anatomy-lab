@@ -53,8 +53,10 @@ describe("the heating curve", () => {
     expect(boils({ ...weak, power: 50 })).toBe(true);
     expect(boils({ ...weak, lagged: true })).toBe(true);
     const lower = { ...INITIAL, power: 30 };
-    expect(hottest(lower)).toBe(80);
-    expect(momentOf(lower, endOf(lower)).temperature).toBeCloseTo(80, 0);
+    expect(hottest(lower)).toBeCloseTo(20 + 30 / 0.55, 10);
+    // It says that it has stopped only once the thermometer shows it, to a tenth of a degree.
+    for (const s of every.filter((x) => !boils(x) || x === lower))
+      expect(hottest(s) - momentOf(s, endOf(s)).temperature).toBeLessThan(0.1);
   });
 
   test("the textbook's curve gets there first when it is hot, by Q ÷ P", () => {

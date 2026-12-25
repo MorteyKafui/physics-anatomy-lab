@@ -15,6 +15,14 @@ test("the ice melts, the water boils and all of it goes", async ({ page }) => {
   await openSim(page, ID, "?p=500&m=100&t=-10&beaker=bare");
   await expect(digits(page, "temperature")).toHaveText("−10.0 °C");
   expect(await kinds(page, "ice")).toBe(48);
+  // In rows, each in a place of its own.
+  const places = await page
+    .locator("[data-molecule]")
+    .evaluateAll((all) =>
+      all.map((g) => /translate\(([^)]+)\)/.exec(g.getAttribute("transform")!)![1]),
+    );
+  expect(new Set(places).size).toBe(48);
+  expect(places.join()).not.toContain("NaN");
   await button(page, "5 min/s").click();
   await button(page, "Switch the heater on").click();
   await expect(digits(page, "temperature")).toHaveText("100.0 °C", { timeout: 15_000 });
@@ -33,9 +41,9 @@ test("the three things to find: a weak heater, a wrapped beaker, and twice the i
   test.setTimeout(60_000);
   await openSim(page, ID);
   await type(page, "power", "40");
-  await expect(found(page, "weak")).toContainText("With 40 W it stops at 100.0 °C");
+  await expect(found(page, "weak")).toContainText("With 40 W it stops at 92.7 °C");
   await page.locator('[data-control="beaker"]').getByText("Wrapped, lid on").click();
-  await expect(found(page, "wrap")).toContainText("it loses only 8 W");
+  await expect(found(page, "wrap")).toContainText("it loses only 9 W");
   await expect(page.locator(".is-lagging")).toHaveCount(2);
   await type(page, "power", "400");
   await type(page, "mass", "100");
@@ -63,10 +71,10 @@ test("the readings are the model's, the molecules are put away, and nonsense is 
 }) => {
   await openSim(page, ID, "?p=300&m=200&t=-20&beaker=bare");
   await more(page, "readings");
-  await expect(reading(page, "boils")).toHaveText("8.9 min");
+  await expect(reading(page, "boils")).toHaveText("9.0 min");
   await expect(reading(page, "book")).toHaveText("8.8 min");
   await expect(reading(page, "all")).toHaveText("610.2 kJ");
-  await expect(readout(page)).toHaveText("200 g, −20.0 °C, 300 W: 8.9 min");
+  await expect(readout(page)).toHaveText("200 g, −20.0 °C, 300 W: 9.0 min");
   for (const name of ["Hottest", "Heat", "Grams", "Temperature"]) {
     await button(page, name).click();
     await expect(page.locator(".sim-graph-plot .now").first()).toBeAttached();
