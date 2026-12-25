@@ -4,9 +4,9 @@
 }
 .pa-loader[data-loader="electric-field"] > :nth-child(2) {
   background-image: url("./electric-field-move.webp");
-  inset: 28.000% auto auto 24.286%;
+  inset: 28% auto auto 24.286%;
   width: 59.048%;
-  height: 39.000%;
+  height: 39%;
   background-size: 100% 800%;
   animation: pa-loader-frames 0.9s steps(8, jump-none) infinite alternate;
   --pa-loader-end: 100%;
