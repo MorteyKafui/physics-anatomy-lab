@@ -601,7 +601,6 @@ test("the circuit bench, full of parts, moves at 30 fps or more, and answers a p
     { type: "circuit bench", description: `${fps.toFixed(0)} fps` },
     { type: "INP", description: `${inp} ms, the median of ${rounds.join(", ")} ms` },
   );
-  console.log(`circuit bench: ${fps.toFixed(0)} fps, ${inp} ms`);
   expect(fps).toBeGreaterThanOrEqual(30);
   expect(inp).toBeLessThanOrEqual(200);
 });
