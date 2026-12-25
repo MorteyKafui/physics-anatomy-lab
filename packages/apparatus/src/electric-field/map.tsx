@@ -113,13 +113,14 @@ export function FieldMap(props: FieldMapProps) {
     },
   });
   const { probe } = s;
-  // The reading keeps clear of the arrow, and inside the map: on a phone it is almost half as wide.
-  const arrow = props.arrow ?? { x: 0, y: 0 };
-  const right = probe.x < -2 || (probe.x <= 2 && arrow.x <= 0);
-  const low = probe.y > 14 || (probe.y > -14 && arrow.y > 1);
   return (
     <div className="ef-map">
-      <span className="ef-map-title">{words.title}</span>
+      <span className="ef-map-title">
+        {words.title}
+        <span className="ef-reads">
+          {words.probe}: {props.reads}
+        </span>
+      </span>
       <svg
         ref={svg}
         viewBox={`${-REACH} ${-REACH} ${2 * REACH} ${2 * REACH}`}
@@ -182,14 +183,6 @@ export function FieldMap(props: FieldMapProps) {
           <circle r="2" fill="transparent" />
           <circle className="ef-probe" r="0.55" />
         </g>
-        <text
-          className="ef-reads"
-          x={n2(probe.x + (right ? 1 : -1))}
-          y={n2(-probe.y + (low ? 2.4 : -1.4))}
-          textAnchor={right ? "start" : "end"}
-        >
-          {props.reads}
-        </text>
       </svg>
     </div>
   );

@@ -122,7 +122,7 @@ export const words = {
   "ef.why.unequal":
     "More lines belong to the larger charge. Where the two cancel or meet is nearer the smaller one.",
   "ef.why.three":
-    "Each sphere pushes as if the others were not in the way, and the pushes add as arrows. Add as many as you like: the rule is the same.",
+    "Each sphere pushes almost as if the others were not there, and the pushes add as arrows. The charge in the metal moves a little, so the sum is not quite exact.",
   "ef.why.none":
     "A sphere with no charge of its own still changes the field near another: the charge in its metal moves.",
   "ef.why.pulled":

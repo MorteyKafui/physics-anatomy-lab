@@ -81,9 +81,9 @@
 .ef-map > svg {
   position: absolute;
   left: 0;
-  top: 34px;
+  top: 52px;
   width: 100%;
-  height: calc(100% - 34px - 62px);
+  height: calc(100% - 52px - 62px);
   touch-action: pan-y;
 }
 .ef-lines,
@@ -133,17 +133,11 @@
   stroke-width: 0.3;
   pointer-events: none;
 }
-.ef-map .ef-reads {
-  fill: var(--pa-text);
-  stroke: var(--pa-ink-950);
-  stroke-width: 0.45;
-  font-size: 1.35px;
-}
-.ef-map .ef-reads[text-anchor="start"] {
-  text-anchor: start;
-}
-.ef-map .ef-reads[text-anchor="end"] {
-  text-anchor: end;
+.ef-reads {
+  display: block;
+  color: #ffd257;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 .ef-probe {
   fill: #d9ae52;
@@ -188,9 +182,6 @@
   stroke: none;
 }
 @media (max-width: 860px) {
-  .ef-map .ef-reads {
-    font-size: 2.1px;
-  }
   .ef-map text {
     font-size: 2.1px;
   }
