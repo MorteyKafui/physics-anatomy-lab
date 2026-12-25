@@ -80,10 +80,7 @@ test("a capacitor fills quickly and then slowly, stops by itself, and empties ba
 
 test("paused and stepped, every meter and the graph are at one moment", async ({ page }) => {
   await openSim(page, ID, "?look=charging&way=charge&r=10&c=1000&e=10");
-  await page
-    .getByRole("button", { name: /Step on|Step forward|Step/ })
-    .last()
-    .click();
+  await button(page, "Step").click();
   const clock = page.locator("[data-clock]");
   await expect(clock).toHaveText("0.10 s");
   // 10 V through 10 kΩ, a hundredth of a time constant in.
@@ -128,7 +125,7 @@ test("a can with no value is found from the time to 63%, and nothing says it", a
   await expect(watch(page)).toHaveCount(0);
   await expect(page.locator(".cp-in")).not.toContainText("220");
   await expect(page.locator(".cp-in svg")).not.toHaveAttribute("aria-label", /220/);
-  const step = page.getByRole("button", { name: /Step/ }).last();
+  const step = button(page, "Step");
   for (let i = 0; i < 22; i++) await step.click();
   await expect(digits(page, "volts")).toHaveText("6.32 V");
   const seconds = parseFloat((await page.locator("[data-clock]").textContent())!);

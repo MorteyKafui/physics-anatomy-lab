@@ -158,10 +158,10 @@ export const words = {
   "cp.graph.tau.caption": "Twice the resistor, twice the time",
   "cp.graph.tau.label": "Time constant against resistance. With {r} kilohms it is {s} seconds.",
   "cp.track.volts": "Volts",
-  "cp.track.volts.title": "Volts as it goes",
+  "cp.track.volts.title": "Volts across each",
   "cp.track.volts.y": "Volts (V)",
-  "cp.track.volts.capacitor": "Across the capacitor",
-  "cp.track.volts.resistor": "Across the resistor",
+  "cp.track.volts.capacitor": "Capacitor",
+  "cp.track.volts.resistor": "Resistor",
   "cp.track.volts.charge":
     "Volts against time. Across the capacitor they rise from 0 toward {v} volts, quickly and then slowly, and across the resistor they fall as much.",
   "cp.track.volts.empty":
@@ -174,8 +174,8 @@ export const words = {
   "cp.track.energy": "Energy",
   "cp.track.energy.title": "Where the energy goes",
   "cp.track.energy.y": "Energy (mJ)",
-  "cp.track.energy.kept": "In the capacitor",
-  "cp.track.energy.heat": "Heat in the resistor",
+  "cp.track.energy.kept": "Capacitor",
+  "cp.track.energy.heat": "Heat",
   "cp.track.energy.sum": "Given so far",
   "cp.track.energy.label":
     "Energy against time. While it charges, as much ends as heat in the resistor as is stored in the capacitor.",

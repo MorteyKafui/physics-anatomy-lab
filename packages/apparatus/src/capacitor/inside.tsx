@@ -42,7 +42,7 @@ export function PlatesInside(p: PlatesInsideProps) {
   const gap = 44 + p.gap * 2.6;
   const [l, r] = [-gap / 2, gap / 2];
   const ys = Array.from({ length: p.marks }, (_, i) => half * ((2 * (i + 0.5)) / p.marks - 1));
-  const edges = [-1.6, -0.3, 0.5];
+  const edges = [-0.6, 0.2, 0.7];
   const cells = 7;
   return (
     <div className="cp-in">
@@ -182,7 +182,7 @@ export function ChargingInside(p: ChargingInsideProps) {
   return (
     <div className="cp-in">
       <span className="cp-in-title">{p.title}</span>
-      <svg ref={svg} viewBox="0 20 420 330" role="img" aria-label={p.label}>
+      <svg ref={svg} viewBox="-16 20 436 330" role="img" aria-label={p.label}>
         <path className="cp-path" d="M60 170V60H122M170 60H222M286 60H350V168M350 192V300H60V190" />
         <path className="cp-path" d="M170 112V300" />
         {dots("charge")}

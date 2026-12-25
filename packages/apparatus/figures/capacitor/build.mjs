@@ -34,7 +34,8 @@ const FIXED = 34;
 const CHANGE = { u: -76, x: -62 };
 const RESIST = { u: 26, x: -62 };
 const AMPS = { u0: 128, u1: 194, x0: -96, x1: -40, h: 15 };
-const CAN = { u: 96, x: 52, r: 21, h: 78 };
+/** In front of the space between the resistor and the ammeter, so that it hides neither. */
+const CAN = { u: 40, x: 56, r: 21, h: 78 };
 
 const FIT = [...k.boxCorners(TOP, -12, 0), W(FIXED, -30, 252), W(FIXED + 50, 30, 252)];
 const CAMERA = { pad: 10, azimuth: 20, elevation: 30 };
