@@ -3,7 +3,7 @@
   "ui": "tui",
   "tasks": {
     "build": {
-      "env": ["SITE_URL"],
+      "env": ["SITE_URL", "SKIP_BUILD_TYPES"],
       "dependsOn": ["^build"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**", ".open-next/**"]
     },
