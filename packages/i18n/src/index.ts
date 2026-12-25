@@ -61,6 +61,7 @@ type SimulationWords =
   | typeof import("./simulations/electric-field").words
   | typeof import("./simulations/force-on-a-wire").words
   | typeof import("./simulations/ac-circuit").words
+  | typeof import("./simulations/electron-beam").words
   | typeof import("./simulations/radioactive-decay").words
   | typeof import("./simulations/photoelectric-effect").words
   | typeof import("./simulations/ice-to-steam").words

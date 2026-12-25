@@ -141,6 +141,15 @@ const SIMS = [
     key: "Breaks past",
   },
   {
+    id: "electron-beam",
+    slider: /Volts of a stronger and stronger gun/,
+    start: "holds",
+    to: "300",
+    then: "breaks",
+    fresh: "Nothing goes faster than light",
+    key: "Breaks past",
+  },
+  {
     id: "lamps",
     slider: /Voltage across one lamp/,
     start: "holds",

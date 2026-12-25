@@ -27,6 +27,7 @@ export const names = {
   "sim.name.ice-to-steam": "Ice to steam",
   "sim.name.photoelectric-effect": "Photoelectric effect",
   "sim.name.radioactive-decay": "Radioactive decay",
+  "sim.name.electron-beam": "Electron beam",
   "sim.name.lamps": "Lamps in series and parallel",
   "sim.name.gas-syringe": "Gas in a syringe",
 } as const;
