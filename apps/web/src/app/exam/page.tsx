@@ -5,7 +5,7 @@ import "@pa/i18n/exam";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { CATALOGUE, type Entry } from "../experiments/catalogue";
+import { BY_NAME, type Entry } from "../experiments/catalogue";
 import { PracticalsGrid } from "../experiments/practicals-grid";
 import { SiteFrame } from "../experiments/site-frame";
 import { Hour } from "../lab/exam/hour";
@@ -96,7 +96,7 @@ export default function ExamsPage() {
         </div>
         <PracticalsGrid
           label={t("exam.page.list")}
-          cards={CATALOGUE.map((e) => ({
+          cards={BY_NAME.map((e) => ({
             id: e.id,
             topic: e.topic,
             node: <ExamCard e={e} />,

@@ -371,7 +371,7 @@ test("the footer: every place on the site, by group, and the way back up", async
   await footer.scrollIntoViewIfNeeded();
   for (const [group, link, href] of [
     ["Explore", "Exam mode", "/exam"],
-    ["Topics", "Electricity", "/experiments?topic=electricity"],
+    ["Topics", "Electricity and magnetism", "/experiments?topic=electricity"],
     ["Topics", "Waves and sound", "/simulations"],
     ["Physics Anatomy", "The team", "/about"],
     ["Take part", "Contribute", "/contribute"],

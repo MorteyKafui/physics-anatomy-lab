@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
 import { byName, inOrder, TOPICS } from "../src/app/_topics/order";
-import { CATALOGUE, topicMenu } from "../src/app/experiments/catalogue";
+import { finds } from "../src/app/_topics/find";
+import { BY_NAME, CATALOGUE, topicMenu } from "../src/app/experiments/catalogue";
 import { CARDS } from "../src/app/simulations/catalogue";
 
 const sorted = (names: readonly string[]) => [...names].sort(byName);
@@ -38,6 +39,12 @@ describe("everything is listed from A to Z", () => {
     expect(CATALOGUE.length).toBeGreaterThan(5);
   });
 
+  test("a list with no topic headings goes by name alone", () => {
+    const names = BY_NAME.map((e) => e.title);
+    expect(names).toEqual(sorted(names));
+    expect(names).toHaveLength(CATALOGUE.length);
+  });
+
   test("a name's The is not counted, and the list given is left as it was", () => {
     const list = [
       { topic: "waves" as const, name: "Ripple tank" },
@@ -52,5 +59,21 @@ describe("everything is listed from A to Z", () => {
       "Ripple tank",
     ]);
     expect(list[0]!.name).toBe("Ripple tank");
+  });
+});
+
+describe("a search", () => {
+  const coil = { find: "Magnet and coil Drag a magnet", topicName: "Electricity and magnetism" };
+  const lamps = { find: "Lamps in series Join lamps", topicName: "Electricity and magnetism" };
+  test("finds by any part of a thing's own words, in any order and any case", () => {
+    expect(finds("", lamps)).toBe(true);
+    expect(finds("  LAMP ser ", lamps)).toBe(true);
+    expect(finds("lamp heat", lamps)).toBe(false);
+  });
+  test("finds a topic by a whole word of its name or its start, not by the middle of a word", () => {
+    for (const typed of ["elec", "electricity", "magnetism", "electricity and magnetism"])
+      expect(finds(typed, lamps), typed).toBe(true);
+    expect(finds("magnet", lamps)).toBe(false);
+    expect(finds("magnet", coil)).toBe(true);
   });
 });

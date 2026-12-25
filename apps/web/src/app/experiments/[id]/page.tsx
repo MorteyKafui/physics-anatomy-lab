@@ -7,7 +7,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { breadcrumbs, pageMetadata, StructuredData } from "../../seo";
-import { CATALOGUE, entry, labLinks } from "../catalogue";
+import { BY_NAME, CATALOGUE, entry, labLinks } from "../catalogue";
 import { citation, learningResource, page } from "../seo";
 import { SiteFrame } from "../site-frame";
 import { LESSONS } from "../../lab/lessons";
@@ -49,7 +49,7 @@ export default async function ExperimentPage({ params }: { params: Promise<{ id:
   if (!e) notFound();
   const links = labLinks(e.id);
   const sibling = e.sibling ? entry(e.sibling) : undefined;
-  const others = CATALOGUE.filter((o) => o.id !== e.id);
+  const others = BY_NAME.filter((o) => o.id !== e.id);
   const topic = t(`catalogue.topic.${e.topic}` as MessageKey);
   const { lesson, params: numbers } = LESSONS[e.id]!;
   const level = { introductory: 1, intermediate: 2, advanced: 3 }[lesson.difficulty];

@@ -16,7 +16,7 @@ test("a card for each, in its topic: picture, title and a line; every one opens"
   await expect(page.getByRole("heading", { level: 1, name: "Simulations" })).toBeVisible();
   // From A to Z, as in the header's menu.
   await expect(page.locator("main h2")).toHaveText([
-    "Electricity",
+    "Electricity and magnetism",
     "Heat",
     "Light",
     "Mechanics",
@@ -58,6 +58,12 @@ test("the search finds words that are not on a card, says when nothing matches, 
   await search(page).fill("boyle");
   await expect(cards(page)).toHaveCount(1);
   await expect(cards(page)).toHaveAttribute("data-card", "gas-syringe");
+  // A word of a topic's name finds the topic; part of one finds only what has it in its own words.
+  await search(page).fill("magnetism");
+  await expect(cards(page)).toHaveCount(SIMS.filter((s) => s.topic === "electricity").length);
+  await search(page).fill("magnet");
+  await expect(page.locator('[data-card="magnet-and-coil"]')).toBeVisible();
+  await expect(page.locator('[data-card="lamps"]')).toHaveCount(0);
   await search(page).fill("KEPLER");
   await expect(cards(page)).toHaveAttribute("data-card", "planets-and-orbits");
   await search(page).fill("zebra");

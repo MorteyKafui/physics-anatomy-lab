@@ -32,6 +32,7 @@ export function SimulationShelf({
         id: s.id,
         name: t(`sim.name.${s.id}` as MessageKey),
         aim: t(`page.card.${s.id}.text` as MessageKey),
+        find: t(`page.card.${s.id}.find` as MessageKey),
         topic: s.topic,
         href: simulationHref(s.id),
         picture: <ApparatusAtWork of={s.id} height={160} />,
