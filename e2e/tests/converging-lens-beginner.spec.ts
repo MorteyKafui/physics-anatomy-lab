@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { LENS, PINS } from "./lens-walk";
 import { serious } from "./ohms-walk";
 import { expectBenchLabels } from "./bench-labels";
-import { firstVisible } from "./first-visible";
+import { firstVisible, press } from "./first-visible";
 import { expectWholeBench } from "./room";
 import { paper, plotAsTold } from "./desk";
 
@@ -120,7 +120,7 @@ async function beginnerRun(
     const action = await firstVisible([fix, lit]);
     if (action) {
       waited = 0;
-      await action.click();
+      await press(action);
     } else {
       const go = await firstVisible(
         GO_ON.filter((name) => typeof name !== "string" || !pressedOnce.has(name)).map((name) =>
@@ -137,7 +137,7 @@ async function beginnerRun(
       waited = 0;
       const name = (await go.textContent())?.trim() ?? "";
       if (ONCE.has(name)) pressedOnce.add(name);
-      await go.click();
+      await press(go);
     }
   }
 

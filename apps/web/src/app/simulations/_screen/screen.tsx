@@ -34,6 +34,7 @@ import {
   useCallback,
   useDeferredValue,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -301,13 +302,13 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
   // A share link opens on its set-up; the address follows every change.
   // The link is read before the address starts following the state, so nothing overwrites it.
   const [linked, setLinked] = useState(false);
-  useEffect(() => {
-    startTransition(() => {
-      if (window.location.search)
-        setState(opens.decode(window.location.search.slice(1), opens.initial));
-      setLinked(true);
-    });
+  // Read before the page can be pressed: a moment later, it put back what a quick visitor had typed
+  // and took hold of what they had let go.
+  useLayoutEffect(() => {
+    if (window.location.search)
+      setState(opens.decode(window.location.search.slice(1), opens.initial));
   }, [opens]);
+  useEffect(() => startTransition(() => setLinked(true)), []);
   const query = encodeState(sim.encode(state));
   useEffect(() => {
     // A puzzle's set-up is not one to share: the address would give the hidden value away.

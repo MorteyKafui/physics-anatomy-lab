@@ -28,6 +28,20 @@ export async function more(page: Page, id: "puzzles" | "see" | "readings" | "why
   await expect(part).toHaveAttribute("open", "");
 }
 
+/** Waits until the graph is drawn at its own size on this screen: its first drawing is a guess. */
+export async function graphFitted(page: Page) {
+  const svg = page.locator(".sim-graph-plot > svg");
+  await expect
+    .poll(() =>
+      svg.evaluate((el) => {
+        const { width, height } = (el as SVGSVGElement).viewBox.baseVal;
+        const box = el.parentElement!;
+        return width === box.clientWidth && height === box.clientHeight;
+      }),
+    )
+    .toBe(true);
+}
+
 export const reading = (page: Page, id: string) => page.locator(`[data-reading="${id}"]`);
 export const readout = (page: Page) => page.locator("[data-readout]");
 

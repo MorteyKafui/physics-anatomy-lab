@@ -1,7 +1,19 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-import { box, found, more, onDevice, openSim, tool, reading, readout, said, type } from "./sims";
+import {
+  box,
+  found,
+  more,
+  onDevice,
+  graphFitted,
+  openSim,
+  tool,
+  reading,
+  readout,
+  said,
+  type,
+} from "./sims";
 
 // Mass on a spring, and what it brings to the shared screen: a run, let go, paused, stepped and held
 // again, with graphs that draw themselves as it moves (Simulation.run).
@@ -234,6 +246,7 @@ test("Step moves it on by 0.02 s, and the graph and the load show that moment", 
   page,
 }) => {
   await openSim(page, ID);
+  await graphFitted(page);
   const start = await dot(page);
   await button(page, "Step").click();
   expect(await time(page)).toBe(0.02);

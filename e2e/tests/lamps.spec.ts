@@ -110,11 +110,15 @@ test("a worn battery's own resistance is found with the switch and both meters",
   await expect(page.locator('[data-control="inside"]')).toHaveCount(0);
   await expect(page.locator("[data-happens]")).toHaveCount(0);
   await tool(page, "Voltmeter").click();
-  const read = async (which: string) =>
-    parseFloat((await page.locator(`[data-digits="${which}"]`).textContent())!);
+  const digits = (which: string) => page.locator(`[data-digits="${which}"]`);
+  const read = async (which: string) => parseFloat((await digits(which).textContent())!);
+  // The meters follow the switch a moment later, so each is read once it has.
+  await expect(digits("voltmeter")).toHaveText(/\d V$/);
   await button(page, "Open or close the switch").click();
+  await expect(digits("ammeter")).toHaveText("0 mA");
   const emf = await read("voltmeter");
   await button(page, "Open or close the switch").click();
+  await expect(digits("ammeter")).not.toHaveText("0 mA");
   const inside = (emf - (await read("voltmeter"))) / ((await read("ammeter")) / 1000);
   await puzzle.getByRole("textbox").fill(inside.toFixed(1));
   await puzzle.getByRole("button", { name: "Check" }).click();

@@ -43,6 +43,10 @@ test("a first visit is offered the tour, which walks every stop and can be repla
   await expect(card.getByRole("heading", { name: STOPS[0]! })).toBeVisible();
   await page.keyboard.press("ArrowRight");
   await expect(card.getByRole("heading", { name: STOPS[1]! })).toBeVisible();
+  // They work before focus has reached the card, too.
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await page.keyboard.press("ArrowLeft");
+  await expect(card.getByRole("heading", { name: STOPS[0]! })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(card).toHaveCount(0);
 });
