@@ -1,18 +1,24 @@
 "use client";
 // The shelf (LabRoom and simulations boards): every experiment, or every simulation, in one list
 // with its picture, found by its name or topic. The two areas share it, so both keep the same way
-// of moving from one thing to the next however many are added.
+// of moving from one thing to the next however many are added. The list has no headings, so it goes from
+// A to Z by name, not topic by topic.
 import { cn, type Topic } from "@pa/ui";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@pa/ui/components/dialog";
 import { SearchIcon, XIcon } from "@pa/ui/icons";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
+import { finds } from "../_topics/find";
+import { byName } from "../_topics/order";
+
 export interface ShelfItem {
   readonly id: string;
   readonly name: string;
   /** One line on what it is for. */
   readonly aim: string;
+  /** More words that find it, which are not on it. */
+  readonly find?: string;
   readonly topic: Topic;
   readonly href: string;
   /** Its picture: a drawing or an image, which fills the box it is given. */
@@ -42,6 +48,7 @@ export function ShelfDialog({
 }: {
   /** "experiment" or "simulation": marks the dialog. */
   kind: string;
+  /** In the order of their topics, which is the order the topics are offered in. */
   items: readonly ShelfItem[];
   current: string;
   open: boolean;
@@ -52,12 +59,16 @@ export function ShelfDialog({
   const [find, setFind] = useState("");
   const [topic, setTopic] = useState<Topic>();
   const topics = [...new Set(items.map((e) => e.topic))];
-  const looked = find.trim().toLowerCase();
-  const shown = items.filter(
-    (e) =>
-      (!topic || e.topic === topic) &&
-      `${e.name} ${e.aim} ${words.topic(e.topic)}`.toLowerCase().includes(looked),
-  );
+  const shown = items
+    .filter(
+      (e) =>
+        (!topic || e.topic === topic) &&
+        finds(find, {
+          find: `${e.name} ${e.aim} ${e.find ?? ""}`,
+          topicName: words.topic(e.topic),
+        }),
+    )
+    .sort((a, b) => byName(a.name, b.name));
   return (
     <Dialog
       open={open}

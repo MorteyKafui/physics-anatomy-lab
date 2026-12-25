@@ -624,7 +624,6 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
             <ChevronDownIcon aria-hidden />
           </button>
         </h1>
-        <span className="sim-free">{t("sim.free")}</span>
         <div className="sim-tools">
           <IconButton
             side="bottom"

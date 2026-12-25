@@ -46,7 +46,7 @@ import { OhmsLawCardFigure } from "./ohms-law-figure";
 import { PendulumFigure } from "./pendulum-figure";
 import type { ReactNode } from "react";
 
-import { inOrder, TOPICS } from "../_topics/order";
+import { byName, inOrder, TOPICS } from "../_topics/order";
 import { CARD_SEED, cardsData } from "../_landing/cards-data";
 import type { MenuTopic } from "../_landing/topic-menu";
 import { barShape } from "../_landing/pendulum-bars";
@@ -448,6 +448,8 @@ function entries(): Entry[] {
 
 /** Every experiment, topic by topic, from A to Z (app/_topics/order.ts). */
 export const CATALOGUE: readonly Entry[] = inOrder(entries(), (e) => e.title);
+/** The same from A to Z by name alone, for a list with no topic headings. */
+export const BY_NAME: readonly Entry[] = [...CATALOGUE].sort((a, b) => byName(a.title, b.title));
 
 export const entry = (id: string) => CATALOGUE.find((e) => e.id === id);
 

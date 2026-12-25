@@ -2,7 +2,7 @@ import { t, type MessageKey } from "@pa/i18n";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { CATALOGUE } from "../../../experiments/catalogue";
+import { BY_NAME, CATALOGUE } from "../../../experiments/catalogue";
 import { ExamScreen } from "../../exam/screen";
 
 // Every experiment's exam, from the catalogue: a new one gives only its paper (exam/papers).
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function ExamPage({ params }: Params) {
   const { experiment } = await params;
   if (!CATALOGUE.some((e) => e.id === experiment)) notFound();
-  const exams = CATALOGUE.map((e) => ({
+  const exams = BY_NAME.map((e) => ({
     id: e.id,
     name: t(`lab.switch.name.${e.id}` as MessageKey),
     topic: e.topic,

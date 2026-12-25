@@ -50,7 +50,7 @@ export default function SimulationsPage() {
             return {
               id: card.id,
               topic: card.topic,
-              find: `${title} ${text} ${topicName(card.topic)} ${words}`.toLowerCase(),
+              find: `${title} ${text} ${words}`,
               node: (
                 <TopicCard
                   id={card.id}

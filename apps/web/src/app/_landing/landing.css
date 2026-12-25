@@ -831,8 +831,17 @@ html:has(#top) {
   margin: 0 auto;
   padding: 72px 32px 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr));
+  /* Who we are, Explore, the topics two by two, Physics Anatomy, Take part. */
+  grid-template-columns:
+    minmax(0, 1.35fr) minmax(0, 0.7fr) minmax(0, 1.75fr) minmax(0, 0.95fr)
+    minmax(0, 0.65fr);
   gap: 40px 32px;
+}
+/* The topics go two by two, read across, so the list stays short as more of them open. */
+.pa-foot [data-pairs] ul {
+  display: grid;
+  grid-template-columns: fit-content(64%) minmax(0, 1fr);
+  column-gap: 32px;
 }
 .pa-foot .who {
   display: grid;
@@ -922,18 +931,27 @@ html:has(#top) {
   outline: 2px solid var(--pa-accent);
   outline-offset: 3px;
 }
-@media (max-width: 1000px) {
+/* Any narrower and the names in five columns would break. */
+@media (max-width: 1250px) {
   .pa-foot .in {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: dense;
   }
-  .pa-foot .who {
+  .pa-foot .who,
+  .pa-foot [data-pairs] {
     grid-column: 1/-1;
   }
 }
 @media (max-width: 520px) {
   .pa-foot .in {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 56px 16px 0;
     gap: 32px 20px;
+  }
+  /* The first column has all that "Mechanics" and its colour leave. */
+  .pa-foot [data-pairs] ul {
+    grid-template-columns: fit-content(calc(100% - 112px)) minmax(0, 1fr);
+    column-gap: 12px;
   }
   .pa-foot .end {
     width: calc(100% - 32px);
