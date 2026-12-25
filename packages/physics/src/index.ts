@@ -225,3 +225,13 @@ export {
   windowShare,
 } from "./decay";
 export type { DecayRun, DecaySetup } from "./decay";
+export {
+  beamMomentum,
+  beamPath,
+  beamRadius,
+  beamSpeed,
+  ELECTRON,
+  helmholtzField,
+  simpleSpeed,
+} from "./electron-beam";
+export type { BeamPath, BeamSetup } from "./electron-beam";
