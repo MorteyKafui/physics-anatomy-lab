@@ -52,7 +52,7 @@ apps is rebuilt from its mockup: same layout, copy, colours, spacing, states and
 | The redesign: homepage             | `redesign/home.html`          | approved 2026-12-22    | `apps/web` `/` and every public footer (ADR 0062)            |
 | Simulations page, by topic         | `redesign/simulations.html`   | approved 2026-12-23    | `apps/web` `/simulations`, in place of `Simulations.dc.html` |
 | Experiments page, by topic         | `redesign/experiments.html`   | approved 2026-12-23    | `apps/web` `/experiments`, in place of `Practicals.dc.html`  |
-| Circuit bench                      | `redesign/circuit-bench.html` | draft for approval     | `apps/web` `/simulations/circuit-bench`                      |
+| Circuit bench                      | `redesign/circuit-bench.html` | approved 2026-12-25    | `apps/web` `/simulations/circuit-bench`                      |
 
 The circuit bench board (`redesign/circuit-bench.html`) is a working page: put parts on the board, right or
 wrong, and `packages/physics` solves what you built. Its parts are drawn by
