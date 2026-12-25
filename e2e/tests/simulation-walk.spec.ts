@@ -78,6 +78,15 @@ const SIMS = [
     key: "Breaks below",
   },
   {
+    id: "force-on-a-wire",
+    slider: /Length of a wire with 4 A/,
+    start: "holds",
+    to: "8",
+    then: "breaks",
+    fresh: "The field fades past the poles",
+    key: "Breaks past",
+  },
+  {
     id: "lamps",
     slider: /Voltage across one lamp/,
     start: "holds",

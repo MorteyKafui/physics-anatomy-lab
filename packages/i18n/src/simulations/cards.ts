@@ -132,6 +132,13 @@ export const cards = {
   "page.card.electric-field.figure":
     "The Anatomy figure of an electric field bench: a red positive and a blue negative metal sphere on clear rods, standing on squared paper on a wooden worktop, with a brass probe between them and a black high-voltage supply at the side",
 
+  "page.card.force-on-a-wire.text":
+    "Send a current between two magnets and weigh the push on a balance. Turn the wire, reverse the current, and find out where the formula stops.",
+  "page.card.force-on-a-wire.find":
+    "magnetic field force conductor F=BIL Fleming left-hand rule motor effect tesla current balance ampere electromagnetism",
+  "page.card.force-on-a-wire.figure":
+    "The Anatomy figure of a current balance: a red and a blue magnet standing on the pan of a white digital balance, a green card with a copper track hanging between them from a stand, and a black supply on a wooden worktop",
+
   "page.card.lamps.text":
     "Join lamps in one loop or side by side, unscrew one, and see which stay lit. Then find out why a lamp breaks Ohm's law.",
   "page.card.lamps.find": "circuit Ohm's law current voltage battery bulb filament resistance",
