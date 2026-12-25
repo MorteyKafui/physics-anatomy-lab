@@ -365,6 +365,33 @@ test.describe("Exam mode's hour", () => {
   });
 });
 
+test("the footer's topics stand two by two, each on one line", async ({ page }) => {
+  for (const width of [360, 390, 768, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(WEB);
+    const links = page
+      .getByRole("contentinfo", { name: "Site" })
+      .getByRole("navigation", { name: "Topics" })
+      .getByRole("link");
+    const at = await links.evaluateAll((all) =>
+      all.map((a) => {
+        const { x, y, right, height } = a.getBoundingClientRect();
+        return { x: Math.round(x), y: Math.round(y), right, height };
+      }),
+    );
+    expect(at.length).toBeGreaterThan(3);
+    expect(new Set(at.map((p) => p.x)).size, `${width}`).toBe(2);
+    for (let i = 1; i < at.length; i += 2) {
+      expect(at[i]!.y, `${width}`).toBe(at[i - 1]!.y);
+      expect(at[i]!.x).toBeGreaterThan(at[i - 1]!.right);
+    }
+    for (const p of at) {
+      expect(p.height, `${width}`).toBeLessThan(46);
+      expect(p.right).toBeLessThanOrEqual(width);
+    }
+  }
+});
+
 test("the footer: every place on the site, by group, and the way back up", async ({ page }) => {
   await page.goto(WEB);
   const footer = page.getByRole("contentinfo", { name: "Site" });
