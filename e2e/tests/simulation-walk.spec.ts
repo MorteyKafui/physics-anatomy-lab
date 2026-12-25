@@ -60,6 +60,15 @@ const SIMS = [
     key: "Breaks past",
   },
   {
+    id: "electric-field",
+    slider: /Between two spheres of/,
+    start: "holds",
+    to: "5",
+    then: "breaks",
+    fresh: "The charge moves over the metal",
+    key: "Breaks below",
+  },
+  {
     id: "lamps",
     slider: /Voltage across one lamp/,
     start: "holds",

@@ -11,6 +11,7 @@ glass.json     light through glass (least time)     read by packages/physics
 trolley.json   a trolley on a ramp (stepped)       read by packages/physics
 pulled-trolley.json  a trolley pulled by a hanging mass (stepped)  read by packages/physics
 lamp.json      filament lamps (warming to rest)    read by packages/physics
+electrostatics.json  charged spheres and plates    read by packages/physics
 board.json     circuits built by hand (nonlinear nodal analysis)    read by packages/physics
 lens.json      converging lens (ray-transfer matrices)    read by packages/physics
 mixtures.json  method of mixtures (SciPy brentq)          read by packages/physics
@@ -39,6 +40,7 @@ from pa_validation import (
     board,
     collision,
     doppler,
+    electrostatics,
     gas,
     glass,
     lamp,
@@ -663,6 +665,57 @@ def build_trolley() -> dict[str, object]:
             for mass, rubbing in ((0.5, 0.003), (1.5, 0.12), (0.75, 0.2))
             for degrees in (1.0, 8.0, 20.0)
             for way in ("down", "up", "still")
+        ],
+    }
+
+
+def build_electrostatics() -> dict[str, object]:
+    """Spheres of radius 1 with k = 1, and plates 1 V apart, at points round each."""
+    sets = {
+        "two alike": [(-2, 0, 1), (2, 0, 1)],
+        "opposite, near": [(-1.25, 0, 1), (1.25, 0, -1)],
+        "unequal, near": [(-1.125, 0, 10), (1.125, 0, 1)],
+        "one uncharged": [(-1.5, 0, 1), (1.5, 0, 0)],
+        "three": [(-3, 0, 5), (2, 1, -3), (0, 4, 2)],
+        "three, near": [(-1.5, 0, 4), (1.5, 0, 4), (0, 2.6, -6)],
+    }
+    round_them = [(0, 1.6), (0.3, -2.2), (-4, 3), (3.4, -1.5), (0, 6)]
+    spheres = []
+    for name, each in sets.items():
+        s = electrostatics.Spheres([(float(x), float(y), float(q)) for x, y, q in each], 1)
+        assert s.off < 2e-4, name
+        clear = [
+            p for p in round_them if all(np.hypot(p[0] - x, p[1] - y) > 1.1 for x, y, _ in each)
+        ]
+        spheres.append(
+            {
+                "name": name,
+                "spheres": [{"x": x, "y": y, "q": q} for x, y, q in each],
+                "points": [
+                    dict(zip(("x", "y", "ex", "ey", "v"), (*p, *s.at(*p)), strict=True))
+                    for p in clear
+                ],
+                "forces": [list(s.force_on(i)) for i in range(len(each))],
+            }
+        )
+    points = [(0, 0), (0.02, 0.05), (0, 0.095), (0.01, 0.1), (0, 0.12), (0.09, 0), (-0.12, 0.13)]
+    return {
+        "model": "multipoles fitted by least squares; Chebyshev series on each plate",
+        "units": {"spheres": "radius 1, k = 1", "plates": "m, V"},
+        "spheres": spheres,
+        "plates": [
+            {
+                "width": 0.2,
+                "gap": gap,
+                "volts": 1000,
+                "points": [
+                    dict(zip(("x", "y", "ex", "ey", "v"), (*p, *f), strict=True))
+                    for p, f in zip(
+                        points, electrostatics.plates(0.2, gap, 1000, points), strict=True
+                    )
+                ],
+            }
+            for gap in (0.05, 0.1, 0.16)
         ],
     }
 
@@ -1800,6 +1853,7 @@ if __name__ == "__main__":
     write("glass.json", build_glass())
     write("lamp.json", build_lamp())
     write("board.json", build_board())
+    write("electrostatics.json", build_electrostatics())
     write("trolley.json", build_trolley())
     write("pulled-trolley.json", build_pulled_trolley())
     write("lens.json", build_lens())

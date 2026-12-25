@@ -64,18 +64,21 @@ function Panel<S>({
 
   const { xMin = 0, xMax } = g;
   const yMax = topOf(g, state);
+  const yMin = g.yMin?.(state) ?? 0;
   const frame = { left: w < 500 ? 44 : 58, right: w - 20, top: 12, bottom: h - 40 };
   const sx = (x: number) => frame.left + ((x - xMin) / (xMax - xMin)) * (frame.right - frame.left);
-  const sy = (y: number) => frame.bottom - (y / yMax) * (frame.bottom - frame.top);
+  const sy = (y: number) =>
+    frame.bottom - ((y - yMin) / (yMax - yMin)) * (frame.bottom - frame.top);
   const xs = niceTicks(xMax, g.xTicks ?? (w < 500 ? 5 : 9), xMin);
-  const ys = niceTicks(yMax, 3);
+  const ys = niceTicks(yMax, 3, yMin);
   const clip = useId().replace(/:/g, "");
   const line = g
     .line(state)
     .map(([x, y], i) => `${i ? "L" : "M"}${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`)
     .join("");
   const [px, py] = g.point(state);
-  const on = ([x, y]: readonly [number, number]) => x >= xMin && x <= xMax && y >= 0 && y <= yMax;
+  const on = ([x, y]: readonly [number, number]) =>
+    x >= xMin && x <= xMax && y >= yMin && y <= yMax;
   const curve = g.curve(state);
   const points = kept.map((s) => ({ at: g.point(s), here: g.curve(s) === curve }));
   const sure = points.some((p) => p.here);

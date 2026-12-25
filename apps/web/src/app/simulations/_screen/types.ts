@@ -182,6 +182,8 @@ export interface Graph<S> {
   readonly xTicks?: number;
   /** The top of the axis; a function where some set-ups go far above the rest. */
   readonly yMax: number | ((s: S) => number);
+  /** The bottom of the axis, 0 unless it goes below, as volts do. */
+  readonly yMin?: (s: S) => number;
   /** The model's line, in data units, drawn clipped to the axes. */
   readonly line: (s: S) => readonly (readonly [number, number])[];
   /**

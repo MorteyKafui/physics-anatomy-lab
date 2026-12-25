@@ -18,6 +18,7 @@ export const names = {
   "sim.name.lenses": "Lenses",
   "sim.name.glass-and-prism": "Glass block and prism",
   "sim.name.circuit-bench": "Circuit bench",
+  "sim.name.electric-field": "Electric field",
   "sim.name.lamps": "Lamps in series and parallel",
   "sim.name.gas-syringe": "Gas in a syringe",
 } as const;
