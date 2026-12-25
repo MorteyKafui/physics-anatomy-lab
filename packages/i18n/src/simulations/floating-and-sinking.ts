@@ -68,7 +68,7 @@ export const words = {
   "fl.in.title": "The forces on the block",
   "fl.in.weight": "Weight, W",
   "fl.in.upthrust": "Upthrust, U",
-  "fl.in.pull": "Pull of the thread, T",
+  "fl.in.pull": "Thread, T",
   "fl.in.pressure": "Pressure",
   "fl.in.label":
     "A cut through the beaker. The liquid presses on the block from every side, harder the deeper it is, so it presses more on the bottom than on the top. {reads}",

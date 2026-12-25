@@ -32,7 +32,7 @@ export function happensOf(s: FloatState): Happens {
       {
         says: t("fl.formula.upthrust"),
         formula: "U = ρ × V × g",
-        worked: `U = ${fluid} × ${asideOf(s).toFixed(1)} × ${G} ÷ 1000 = ${newtons(h.upthrust)}`,
+        worked: `U = ${fluid} × ${asideOf(s).toFixed(2)} × ${G} ÷ 1000 = ${newtons(h.upthrust)}`,
       },
       {
         says: t("fl.formula.pull"),

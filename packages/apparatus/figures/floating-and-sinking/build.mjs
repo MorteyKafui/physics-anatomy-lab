@@ -197,7 +197,8 @@ const round = (key, v) => (typeof v === "number" ? Math.round(v * 1e5) / 1e5 : v
 if (process.argv.includes("--module")) {
   const art = {
     width: WIDTH,
-    height: HEIGHT,
+    // Room under the bench for the buttons that stand over the foot of the stage.
+    height: HEIGHT + 48,
     P,
     pan: PAN.z + PAN.h,
     scale: SCALE,
