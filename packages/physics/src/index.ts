@@ -51,6 +51,18 @@ export { calorimeterAt, newtonCooling, thermometerPeak, waterEquivalent } from "
 export type { Calorimeter, CalorimeterState } from "./calorimetry";
 export { fusesThatMelt, solveBoard } from "./board";
 export type { BoardPart, BoardSolution } from "./board";
+export {
+  chargedPlates,
+  chargedSpheres,
+  COULOMB,
+  coulombForce,
+  EPSILON_0,
+  forceOn,
+  plateField,
+  pointField,
+  surfaceCharge,
+} from "./electrostatics";
+export type { Conductors, FieldAt, Plates, PointCharge } from "./electrostatics";
 export { solveNetwork } from "./network";
 export type { Element, Solution, Solved } from "./network";
 export {
