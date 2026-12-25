@@ -134,9 +134,18 @@ const LOWERED: Readonly<Record<string, string>> = {
   "₄": "4",
 };
 const lowered = (formula: string): ReactNode[] =>
-  formula
-    .split(/([ₛₒₘₙₓᵧ₁₂₃₄])/)
-    .map((part, i) => (LOWERED[part] ? <sub key={i}>{LOWERED[part]}</sub> : part));
+  formula.split(/([ₛₒₘₙₓᵧ₁₂₃₄τ])/).map((part, i) =>
+    LOWERED[part] ? (
+      <sub key={i}>{LOWERED[part]}</sub>
+    ) : // The formulas' own letters have a τ that looks like a T.
+    part === "τ" ? (
+      <span key={i} className="sim-tau">
+        τ
+      </span>
+    ) : (
+      part
+    ),
+  );
 
 /** Named set-ups, one press away. */
 export function CasesField<S>({
