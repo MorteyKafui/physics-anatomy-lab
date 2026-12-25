@@ -559,6 +559,52 @@ for (const [what, query] of [
     expect(inp).toBeLessThanOrEqual(200);
   });
 
+for (const [what, query] of [
+  ["three spheres", "?p=3_1&a=-6_-3_10&b=5_-3_-8&c=0_6_6"],
+  ["plates", "?look=plates&p=0_0&d=10&v=5000"],
+] as const)
+  test(`the electric field of ${what} answers a press within 200 ms on the benchmark phone`, async ({
+    page,
+  }, info) => {
+    test.setTimeout(60_000);
+    await openSim(page, "electric-field", query);
+    await tool(page, "Equal volts").click();
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: BENCHMARK_CPU });
+    await page.waitForTimeout(2000);
+    type Seen = { seen: { at: number; ms: number }[] };
+    await page.evaluate(() => {
+      const w = window as unknown as Seen;
+      w.seen = [];
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) w.seen.push({ at: e.startTime, ms: e.duration });
+      }).observe({ type: "event", durationThreshold: 16 } as PerformanceObserverInit);
+    });
+    const rounds: number[] = [];
+    const control = query.includes("plates") ? "gap" : "q0";
+    for (let i = 0; i < 5; i++) {
+      const from = await page.evaluate(() => performance.now());
+      await page.locator(`[data-control="${control}"] .sim-step`).nth(1).click();
+      await page.waitForTimeout(1500);
+      rounds.push(
+        await page.evaluate(
+          (since) =>
+            Math.max(
+              0,
+              ...(window as unknown as Seen).seen.filter((e) => e.at >= since).map((e) => e.ms),
+            ),
+          from,
+        ),
+      );
+    }
+    const inp = [...rounds].sort((a, b) => a - b)[2]!;
+    info.annotations.push({
+      type: `electric field, ${what}, INP`,
+      description: `${inp} ms, the median of ${rounds.join(", ")} ms`,
+    });
+    expect(inp).toBeLessThanOrEqual(200);
+  });
+
 test("the circuit bench, full of parts, moves at 30 fps or more, and answers a press within 200 ms, on the benchmark phone", async ({
   page,
 }, info) => {

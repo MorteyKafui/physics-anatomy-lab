@@ -317,15 +317,22 @@ function follow(s: FieldState, from: Spot, way: 1 | -1): { spots: Spot[]; met: b
   for (let i = 0; i < 420; i += 1) {
     const near = balls.reduce((d, b) => Math.min(d, Math.hypot(x - b.x, y - b.y) - RADIUS), 9);
     // Small steps by the metal, where a line bends most.
-    const step = Math.min(0.9, 0.18 + 0.22 * Math.max(0, near));
+    let step = Math.min(0.9, 0.18 + 0.22 * Math.max(0, near));
     const a = at(x, y);
     const na = size(a);
     if (na < 1e-3) break;
-    const [hx, hy] = [x + (way * step * a.ex) / na / 2, y + (way * step * a.ey) / na / 2];
+    let [hx, hy] = [x, y];
+    let b = a;
+    // Near a place where the field is nothing a line turns sharply, and is taken in smaller steps.
+    for (let k = 0; k < 4; k += 1) {
+      [hx, hy] = [x + (way * step * a.ex) / na / 2, y + (way * step * a.ey) / na / 2];
+      b = at(hx, hy);
+      if (a.ex * b.ex + a.ey * b.ey > 0.97 * na * size(b)) break;
+      step /= 2;
+    }
     // Half a step may already be past a plate, where the field is the other way.
     const wall = i > 0 ? plateBetween(s, x, y, hx, hy) : undefined;
     if (wall) return { spots: [...spots, wall], met: true };
-    const b = at(hx, hy);
     const nb = size(b);
     if (nb < 1e-3) break;
     const [x1, y1] = [x + (way * step * b.ex) / nb, y + (way * step * b.ey) / nb];
@@ -552,8 +559,11 @@ export function alongRow(s: FieldState): { x: number; e: number; v: number }[] {
       for (const w of [-1, 1])
         xs.push(b.x + w * (Math.sqrt(half2) + 1e-4), b.x + w * (Math.sqrt(half2) - 1e-4));
   }
+  // On a plate's own line the field turns round: it is asked for on either side.
+  const plates = s.look === "plates" ? [-s.gap / 2, s.gap / 2] : [];
+  for (const p of plates) xs.push(p - 0.01, p + 0.01);
   return [...new Set([...xs, s.probe.x])]
-    .filter((x) => Math.abs(x) <= EDGE)
+    .filter((x) => Math.abs(x) <= EDGE && plates.every((p) => Math.abs(x - p) > 0.009))
     .sort((a, b) => a - b)
     .map((x) => {
       const inside = balls.find((b) => Math.hypot(x - b.x, y - b.y) < RADIUS);

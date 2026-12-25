@@ -63,6 +63,12 @@ function Pointer({ from, to, kind }: { from: Arrow; to: Arrow; kind: string }) {
   );
 }
 
+/** Where an arrow leaves a sphere: at its rim, on the side it points to. */
+function rimOf(b: Arrow, to: Arrow): Arrow {
+  const long = Math.hypot(to.x, to.y) || 1;
+  return { x: b.x + (to.x / long) * RADIUS, y: b.y + (to.y / long) * RADIUS };
+}
+
 const STEPS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowRight: [1, 0],
   ArrowLeft: [-1, 0],
@@ -107,9 +113,10 @@ export function FieldMap(props: FieldMapProps) {
     },
   });
   const { probe } = s;
-  // The reading keeps inside the map, on whichever side of the probe there is room.
-  const right = probe.x < 7;
-  const low = probe.y > 14;
+  // The reading keeps clear of the arrow, and inside the map: on a phone it is almost half as wide.
+  const arrow = props.arrow ?? { x: 0, y: 0 };
+  const right = probe.x < -2 || (probe.x <= 2 && arrow.x <= 0);
+  const low = probe.y > 14 || (probe.y > -14 && arrow.y > 1);
   return (
     <div className="ef-map">
       <span className="ef-map-title">{words.title}</span>
@@ -160,7 +167,9 @@ export function FieldMap(props: FieldMapProps) {
           />
         ))}
         {props.pushes.map((p, i) =>
-          p && s.spheres[i] ? <Pointer key={i} from={s.spheres[i]} to={p} kind="push" /> : null,
+          p && s.spheres[i] ? (
+            <Pointer key={i} from={rimOf(s.spheres[i], p)} to={p} kind="push" />
+          ) : null,
         )}
         {props.parts.map((p, i) => (
           <Pointer key={i} from={probe} to={p} kind={`part${i}`} />
