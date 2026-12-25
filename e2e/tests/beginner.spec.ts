@@ -142,7 +142,10 @@ test("a beginner on Auto goes from Introduction to Report using only the coach's
         continue;
       }
       waited = 0;
-      const label = (await go.textContent())?.trim() ?? "";
+      // It can have gone since it was found, as the step moves on: then look again.
+      const words = await go.textContent({ timeout: 1_000 }).catch(() => null);
+      if (words === null) continue;
+      const label = words.trim();
       if (ONCE.has(label)) pressedOnce.add(label);
       await press(go);
     }

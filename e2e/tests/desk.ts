@@ -55,9 +55,12 @@ export async function plotAsTold(page: Page) {
     const said = (await note.textContent({ timeout: 2_000 }).catch(() => "")) ?? "";
     const move = /The (left|right) end is too (high|low)/.exec(said);
     if (!move) continue;
-    await page
-      .locator(`[data-line-end="${move[1]}"]`)
-      .press(move[2] === "high" ? "ArrowDown" : "ArrowUp");
+    const end = page.locator(`[data-line-end="${move[1]}"]`);
+    const was = (await end.getAttribute("aria-valuenow"))!;
+    await end.press(move[2] === "high" ? "ArrowDown" : "ArrowUp");
+    // What is said next is about the line as it is then: read sooner, it sent the end too far, and
+    // back again, for ever.
+    await expect(end).not.toHaveAttribute("aria-valuenow", was);
   }
   await expect(done(page)).toBeVisible();
 }

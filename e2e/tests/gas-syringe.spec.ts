@@ -71,6 +71,8 @@ test("the plunger is dragged and moved by keys, and the tap lets the pressure go
 test("the molecules move until they are paused, one dot for each 10¹⁹", async ({ page }) => {
   await openSim(page, ID);
   await expect(page.locator(".gs-in")).toHaveAttribute("data-dots", "125");
+  // Drawn with the first frame, a moment after they are counted out.
+  await expect.poll(() => dots(page)).toBeTruthy();
   const first = await dots(page);
   expect(first!.split("M").length - 1).toBe(125);
   await expect.poll(() => dots(page)).not.toBe(first);
