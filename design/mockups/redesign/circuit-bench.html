@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Circuit bench: design board</title>
+<meta name="claude:search" content="A working design board for a circuit-building physics simulation: plug cells, lamps, resistors, switches and meters into a board of brass posts, beside a live circuit diagram with moving charge. Dark screen, realistic apparatus.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="figures.css">
+<link rel="stylesheet" href="base.css">
+<style>
+html,body{height:100%}
+body{overflow:hidden}
+#app{height:100dvh;min-height:640px;display:grid;grid-template:56px minmax(0,1fr) auto 214px/64px minmax(0,1fr) 340px;grid-template-areas:"rail top top" "rail stage side" "rail box side" "rail graph side"}
+nav.rail{grid-area:rail;background:var(--ink0);border-right:1px solid var(--rule);display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0}
+nav.rail a{width:44px;height:44px;display:grid;place-items:center;color:var(--dim)}
+nav.rail a:hover,nav.rail .on{background:var(--ink4);color:var(--text)}
+nav.rail .logo{height:50px;color:var(--text);margin-bottom:8px}
+header.top{grid-area:top;display:flex;border-bottom:1px solid var(--rule);background:var(--ink2)}
+header .name{display:flex;align-items:center;gap:10px;padding:0 18px 0 16px;border-right:1px solid var(--rule);font-weight:600;font-size:16px;white-space:nowrap}
+header .name::before{content:"";width:9px;height:9px;background:var(--elec)}
+header .sp{flex:1}
+header .t{display:grid;place-items:center;padding:0 16px;color:var(--soft)}
+
+/* the stage: the bench, and the same circuit as a diagram */
+#stage{grid-area:stage;position:relative;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);background:radial-gradient(ellipse at 28% 45%,#14233f,var(--ink) 72%);overflow:hidden;min-height:0}
+#bench,#diagram{position:relative;min-height:0;min-width:0}
+#diagram{border-left:1px solid #1d3357}
+#bench>svg,#diagram>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.cap{position:absolute;left:16px;top:12px;z-index:2;font-size:14px;color:var(--soft);pointer-events:none;max-width:calc(100% - 32px)}
+#diagram .cap{color:var(--text);font-weight:500}
+.tray{position:absolute;left:14px;right:14px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;z-index:2;pointer-events:none}
+.tray button{pointer-events:auto;min-height:42px;padding:0 11px;display:flex;gap:8px;align-items:center;border:1px solid var(--rule2);background:#111110e6;font-size:14px;font-weight:500}
+.tray button:hover:not(:disabled){background:var(--ink4)}
+.tray button:disabled{opacity:.45;cursor:default}
+.tray button[aria-pressed=true],.tray button[aria-pressed=true]:hover:not(:disabled){background:var(--elec);color:var(--ink);border-color:var(--elec)}
+
+#diagram>svg{inset:34px 0 62px;height:calc(100% - 96px)}
+/* the box of parts */
+#box{grid-area:box;display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--rule);background:var(--ink0);overflow-x:auto;scrollbar-width:none}
+#box button{flex:1 0 82px;min-height:84px;padding:4px 4px 7px;border:1px solid var(--rule2);background:var(--ink3);display:grid;grid-template-rows:50px auto;justify-items:center;align-items:center;font-size:13.5px;font-weight:500;line-height:1.15;touch-action:pan-x}
+#box button:hover{background:var(--ink4);border-color:#6b6861}
+#box [aria-pressed=true],#box [aria-pressed=true]:hover{border-color:var(--elec);background:#13274a;box-shadow:inset 0 0 0 1px var(--elec)}
+#box svg{width:78px;height:50px;pointer-events:none;overflow:visible}
+
+#side{grid-area:side;background:var(--ink2);border-left:1px solid var(--rule);overflow:auto;padding:22px 20px;display:grid;gap:18px;align-content:start;scrollbar-width:thin;scrollbar-color:#444 transparent}
+#side h1{font-size:26px}#side h2{font-size:18px}
+#side p{color:var(--soft)}
+.big{font:500 46px/1 var(--num);letter-spacing:-.05em;color:var(--text)!important}
+.big small{font:15px var(--sans);letter-spacing:0;color:var(--dim)}
+.try{border:1px solid #274674;background:#0e1c33;padding:14px 16px;display:grid;gap:6px}
+.try b{font-weight:600;display:flex;justify-content:space-between}.try b i{font:14px var(--sans);color:var(--dim)}
+.try.done{border-color:#3d6a32;background:#14230f}
+.card{border:1px solid var(--rule2);background:var(--ink3);padding:14px 16px 16px;display:grid;gap:12px}
+.card header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.card dl{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px}.card dt{font-size:13px;color:var(--dim)}.card dd{margin:0;font:500 17px var(--num);letter-spacing:-.03em;white-space:nowrap}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.set{display:grid;gap:6px}.set>span{font-size:14px;color:var(--soft)}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding:1px 0 0 1px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opts button{min-height:42px;margin:-1px 0 0 -1px;border:1px solid var(--rule2);background:none;font-size:14px;padding:5px 9px;text-align:left;line-height:1.25}
+.opts button:hover{background:var(--ink4)}
+.opts [aria-pressed=true],.opts [aria-pressed=true]:hover{background:var(--text);color:var(--ink);border-color:var(--text)}
+.sum{display:grid;gap:10px}.sum .eq{font:500 15px/1.6 var(--num);color:var(--text)!important}
+.sum .eq i{color:var(--dim);font-style:normal}
+
+#graph{grid-area:graph;border-top:1px solid var(--rule);background:var(--ink2);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+#graph .gh{display:flex;align-items:center;gap:14px;padding:8px 16px 0;min-height:42px;font-size:14px;flex-wrap:wrap}
+#graph .gh b{font-weight:600}
+#graph .seg{display:flex}#graph .seg button{border:1px solid var(--rule2);margin-left:-1px;min-height:32px;background:none;font-size:13.5px;padding:0 12px}
+#graph .seg [aria-pressed=true]{background:var(--text);color:var(--ink)}
+#graph .now{font:500 13.5px var(--num);color:var(--soft)}
+#graph svg{width:100%;height:100%;display:block}
+#graph text{font:13px var(--sans);fill:var(--dim)}
+.gl{fill:none;stroke:var(--elec);stroke-width:2}.gf{fill:none;stroke:var(--soft);stroke-width:1.6;stroke-dasharray:5 5}
+
+/* shadows, grain and sheen, as in packages/ui/src/materials.css */
+.pa-cast{fill:#1c0f06;opacity:.36;filter:blur(3px)}.pa-touch{fill:#150a03;opacity:.34}.pa-sheen{fill:#ffe2b8;opacity:.036}
+.pa-grain{fill:none;stroke:#5b3417;stroke-width:.45;opacity:.42}.pa-grain[data-grain=broad]{stroke-width:1.15;opacity:.26}.pa-grain[data-grain=side]{stroke:#2c1607;stroke-width:.5;opacity:.4}.pa-grain[data-grain=light]{stroke:#f0c896;stroke-width:.8;opacity:.34}
+/* the bench's own look: materials the lab does not have yet, wires, light */
+.iso [data-material=board-white]{--anatomy-paper:#dcdad2;--anatomy-face:#dcdad2;--anatomy-top:#e9e7df;--anatomy-shade-0:#96948c;--anatomy-shade-1:#a9a79f;--anatomy-shade-2:#bcbab2;--anatomy-shade-3:#cac8c0;--anatomy-lo:#7c7a72;--anatomy-faint:#b3b1a8;--anatomy-mid:#65635c;--anatomy-hi:#3d3b36;--anatomy-dot:#55534d}
+.iso [data-material=ceramic]{--anatomy-paper:#cdb58c;--anatomy-face:#cdb58c;--anatomy-top:#e6d2ad;--anatomy-shade-0:#8f7a56;--anatomy-shade-1:#ab946c;--anatomy-shade-2:#dcc69e;--anatomy-shade-3:#c9b188;--anatomy-lo:#b49d75;--anatomy-faint:#b49d75;--anatomy-mid:#77643f;--anatomy-hi:#5d4d2e}
+.iso [data-material=plastic-clear]{--anatomy-paper:#d8485a;--anatomy-face:#d8485a;--anatomy-top:#f0788a;--anatomy-shade-0:#8c2636;--anatomy-shade-1:#a83244;--anatomy-shade-2:#c23e50;--anatomy-shade-3:#d04a5c;--anatomy-lo:#8c2636;--anatomy-mid:#701a28;--anatomy-hi:#56121e}
+.iso [data-material^=band-]{--anatomy-paper:var(--b);--anatomy-face:var(--b);--anatomy-top:color-mix(in srgb,var(--b) 82%,#fff);--anatomy-shade-0:color-mix(in srgb,var(--b) 62%,#000);--anatomy-shade-1:color-mix(in srgb,var(--b) 76%,#000);--anatomy-shade-2:color-mix(in srgb,var(--b) 90%,#fff);--anatomy-shade-3:var(--b);--anatomy-lo:color-mix(in srgb,var(--b) 60%,#000);--anatomy-mid:color-mix(in srgb,var(--b) 50%,#000);--anatomy-hi:color-mix(in srgb,var(--b) 40%,#000)}
+.iso [data-material=band-0]{--b:var(--b0,#6b3f1d)}.iso [data-material=band-1]{--b:var(--b1,#141414)}.iso [data-material=band-2]{--b:var(--b2,#6b3f1d)}.iso [data-material=band-3]{--b:#c9a227}
+#bench .iso-face-text{fill:#16210f;font-family:var(--num);font-weight:500;letter-spacing:-.02em}
+.wire{fill:none;stroke:#1c1d21;stroke-width:4;stroke-linecap:round;vector-effect:none}.wire.r{stroke:#c02a20}.shine{fill:none;stroke:#ffffff4d;stroke-width:.9;stroke-linecap:round}
+.coil{fill:none;stroke:#6d7075;stroke-width:1.5;stroke-linecap:round}
+.gap{fill:transparent;cursor:pointer;outline:none}
+.mark{fill:#3b82f638;stroke:#3f7fe0;stroke-width:1.3;pointer-events:none}
+.gap.free:hover+.mark,.gap.over+.mark,.gap:focus-visible+.mark{fill:#3b82f6}
+.gap:not(.free):hover{fill:#ffffff12}
+.gap.pick{stroke:#ffd257;stroke-width:2;fill:#ffd25714}
+.gap:focus-visible{stroke:var(--red2);stroke-width:3}
+
+/* the diagram */
+#diagram .w{stroke:var(--text);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#diagram .sy{stroke:var(--text);stroke-width:2.4;fill:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+#diagram .ink{fill:none}
+#diagram .q{stroke:#ffd257;stroke-width:6.5;stroke-linecap:round;fill:none}
+#diagram .p{fill:#4c5d78}.p.live{fill:var(--text)!important}
+#diagram text{font:500 13.5px var(--sans);fill:var(--soft);text-anchor:middle;paint-order:stroke;stroke:#0d1118;stroke-width:4px;stroke-linejoin:round}
+#diagram text.v{font:500 13px var(--num);fill:#9cc3ff}
+#diagram .in{stroke:none}
+#diagram .hot{stroke:var(--red2)}
+#diagram .probe{cursor:grab;touch-action:none}
+.pn{fill:none;stroke-width:3;stroke-linecap:round}
+@media(max-width:1180px){#app{grid-template-columns:56px minmax(0,1fr) 300px}.tray button{padding:0 10px}}
+@media(max-width:860px){
+body{overflow:auto}html,body{height:auto}
+#app{height:auto;min-height:0;grid-template:52px auto auto auto auto 54px/minmax(0,1fr);grid-template-areas:"top" "stage" "box" "side" "graph" "rail"}
+nav.rail{flex-direction:row;justify-content:space-around;border:0;padding:0}nav.rail .logo{margin:0;height:44px}
+header .t{display:none}
+#stage{grid-template-columns:minmax(0,1fr);grid-template-rows:272px 372px}
+#diagram{border-left:0;border-top:1px solid #1d3357}
+.tray{left:8px;right:8px;bottom:8px;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;pointer-events:auto}.tray button{flex:none}#diagram>svg{inset:34px 0 60px;height:calc(100% - 94px)}.tray button{padding:0 10px;font-size:13.5px}
+#box{position:sticky;bottom:0;z-index:5;padding:6px 8px}#box button{flex:0 0 78px;min-height:78px}
+#side{border:0}#graph{height:250px}
+}
+</style>
+</head>
+<body data-theme="lab">
+<div id="app">
+  <nav class="rail" aria-label="Main"><a class="logo" href="home.html" data-tip="Home|Back to the Physics Anatomy homepage" aria-label="Physics Anatomy home"></a><a href="lab.html" data-ic="flask" data-tip="Experiments|Go to the lab" aria-label="Experiments"></a><a class="on" href="sims.html" data-ic="wave" data-tip="Simulations|You are here" aria-label="Simulations"></a></nav>
+  <header class="top"><span class="name">Circuit bench</span><span class="sp"></span><span class="t">Nothing here is marked</span></header>
+  <main id="stage">
+    <div id="bench" class="iso"><p class="cap" id="hint" aria-live="polite"></p><svg role="group" aria-label="The bench: a white circuit board with a grid of brass posts"></svg></div>
+    <div id="diagram"><p class="cap">The same circuit, as you would draw it</p><svg viewBox="-58 -34 516 412" role="group" aria-label="Circuit diagram"></svg><div class="tray" role="group" aria-label="Tools"></div></div>
+  </main>
+  <div id="box" class="iso" role="group" aria-label="Box of parts"></div>
+  <aside id="side"></aside>
+  <section id="graph" aria-label="Graph"></section>
+</div>
+<script src="shared.js"></script>
+<script src="circuit-bench-art.js"></script>
+<script src="circuit-bench-physics.js"></script>
+<script src="circuit-bench.js"></script>
+</body>
+</html>
