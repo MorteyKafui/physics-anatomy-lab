@@ -168,7 +168,6 @@ export const cards = {
   "page.card.ice-to-steam.figure":
     "The Anatomy figure of ice to steam: ice cubes in a glass beaker on a heater, with a probe from a stand, a supply with a dial and a digital thermometer on a wooden worktop",
 
-<<<<<<< HEAD
   "page.card.photoelectric-effect.text":
     "Shine light on a metal and knock electrons out. Find the colour that begins it, the volts that stop it, and why brightness does not matter.",
   "page.card.photoelectric-effect.find":
@@ -176,8 +175,6 @@ export const cards = {
   "page.card.photoelectric-effect.figure":
     "The Anatomy figure of the photoelectric effect: a lamp on a stand shines a violet beam on a metal plate in a glass vacuum tube, with a ring that collects electrons, a supply with a dial and a meter on a wooden worktop",
 
-=======
->>>>>>> origin/main
   "page.card.lamps.text":
     "Join lamps in one loop or side by side, unscrew one, and see which stay lit. Then find out why a lamp breaks Ohm's law.",
   "page.card.lamps.find": "circuit Ohm's law current voltage battery bulb filament resistance",

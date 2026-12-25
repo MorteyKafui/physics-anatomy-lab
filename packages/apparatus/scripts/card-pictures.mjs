@@ -67,11 +67,7 @@ for (const { id, page: file } of FIGURES.filter(wanted)) {
         // The tokens are set on .iso; here the drawing itself carries that class.
         const text = rule.cssText.replace(/body\.iso|\.iso\[data-theme="light"\]/g, ".iso");
         if (
-<<<<<<< HEAD
           /\.(iso|sn-|rt-|hz-|ls-|ms-|pl-|or-|le-|lp-|gs-|gp-|tr-|co-|ru-|dp-|rk-|cb-|ef-|cp-|fw-|mc-|ac-|fl-|is-|pe-|pa-figure)|--anatomy/.test(
-=======
-          /\.(iso|sn-|rt-|hz-|ls-|ms-|pl-|or-|le-|lp-|gs-|gp-|tr-|co-|ru-|dp-|rk-|cb-|ef-|cp-|fw-|mc-|ac-|fl-|is-|pa-figure)|--anatomy/.test(
->>>>>>> origin/main
             text,
           ) &&
           !/^@font-face|^body|^html/.test(text)

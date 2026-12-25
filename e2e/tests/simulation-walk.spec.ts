@@ -123,7 +123,6 @@ const SIMS = [
     key: "Breaks below",
   },
   {
-<<<<<<< HEAD
     id: "photoelectric-effect",
     slider: /Work function of the collector/,
     start: "holds",
@@ -133,8 +132,6 @@ const SIMS = [
     key: "Breaks past",
   },
   {
-=======
->>>>>>> origin/main
     id: "lamps",
     slider: /Voltage across one lamp/,
     start: "holds",

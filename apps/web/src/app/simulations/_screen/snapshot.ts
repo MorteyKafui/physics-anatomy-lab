@@ -16,11 +16,7 @@ function figureStyles(): string {
     for (const rule of Array.from(rules)) {
       const text = rule.cssText;
       if (
-<<<<<<< HEAD
         /\.(iso|sn-|rt-|hz-|ls-|ms-|pl-|or-|le-|lp-|gs-|gp-|tr-|co-|ru-|dp-|rk-|cb-|ef-|cp-|fw-|mc-|ac-|fl-|is-|pe-|pa-figure)/.test(
-=======
-        /\.(iso|sn-|rt-|hz-|ls-|ms-|pl-|or-|le-|lp-|gs-|gp-|tr-|co-|ru-|dp-|rk-|cb-|ef-|cp-|fw-|mc-|ac-|fl-|is-|pa-figure)/.test(
->>>>>>> origin/main
           text,
         )
       )
