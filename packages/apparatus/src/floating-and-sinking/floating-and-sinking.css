@@ -10,57 +10,63 @@
   width: 100%;
   height: auto;
 }
-[data-block="cork"] {
+.fl-block[data-block="cork"] {
   --fl-light: #d9a873;
   --fl-face: #bd8850;
   --fl-dark: #95662f;
 }
-[data-block="pine"] {
+.fl-block[data-block="pine"] {
   --fl-light: #efd49f;
   --fl-face: #dcb878;
   --fl-dark: #b99252;
 }
-[data-block="ice"] {
+.fl-block[data-block="ice"] {
   --fl-light: #eef8fd;
   --fl-face: #cfe6f2;
   --fl-dark: #a9c9db;
 }
-[data-block="polythene"] {
+.fl-block[data-block="polythene"] {
   --fl-light: #f1f1ee;
   --fl-face: #d9d9d5;
   --fl-dark: #b5b5b0;
 }
-[data-block="aluminium"] {
+.fl-block[data-block="aluminium"] {
   --fl-light: #dfe3e7;
   --fl-face: #b9bfc5;
   --fl-dark: #8f969d;
 }
-[data-block="iron"] {
+.fl-block[data-block="iron"] {
   --fl-light: #8b9097;
   --fl-face: #646970;
   --fl-dark: #464a51;
 }
-[data-block="unmarked"] {
+.fl-block[data-block="unmarked"] {
   --fl-light: #c06a5f;
   --fl-face: #9d463c;
   --fl-dark: #74302a;
 }
-[data-liquid="ethanol"] {
+.fl-stage [data-liquid="ethanol"],
+.fl-in [data-liquid="ethanol"] {
   --fl-liquid: #cfe3f5;
 }
-[data-liquid="oil"] {
+.fl-stage [data-liquid="oil"],
+.fl-in [data-liquid="oil"] {
   --fl-liquid: #e8c04a;
 }
-[data-liquid="water"] {
+.fl-stage [data-liquid="water"],
+.fl-in [data-liquid="water"] {
   --fl-liquid: #5fa8e6;
 }
-[data-liquid="sea"] {
+.fl-stage [data-liquid="sea"],
+.fl-in [data-liquid="sea"] {
   --fl-liquid: #3f8fc4;
 }
-[data-liquid="glycerol"] {
+.fl-stage [data-liquid="glycerol"],
+.fl-in [data-liquid="glycerol"] {
   --fl-liquid: #d8d3e6;
 }
-[data-liquid="mercury"] {
+.fl-stage [data-liquid="mercury"],
+.fl-in [data-liquid="mercury"] {
   --fl-liquid: #b4bac2;
 }
 .fl-block [data-side] {

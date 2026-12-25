@@ -153,6 +153,13 @@ export const cards = {
   "page.card.ac-circuit.figure":
     "The Anatomy figure of an a.c. circuit: a black supply with a dial, a resistor, a coil of copper wire, a blue capacitor and an ammeter joined by red wires, and an oscilloscope with a blue wave and a yellow one, on a wooden worktop",
 
+  "page.card.floating-and-sinking.text":
+    "Lower a block into a liquid and weigh the push that holds it up. Make iron float, and find out why a thin pin can lie on water.",
+  "page.card.floating-and-sinking.find":
+    "Archimedes principle upthrust buoyancy density flotation float sink pressure fluid hydrometer ship iceberg surface tension displacement relative density",
+  "page.card.floating-and-sinking.figure":
+    "The Anatomy figure of floating and sinking: a metal block on a thread from a newtonmeter, half under the water in a glass beaker, which stands on a white digital balance under a tall stand on a wooden worktop",
+
   "page.card.lamps.text":
     "Join lamps in one loop or side by side, unscrew one, and see which stay lit. Then find out why a lamp breaks Ohm's law.",
   "page.card.lamps.find": "circuit Ohm's law current voltage battery bulb filament resistance",
