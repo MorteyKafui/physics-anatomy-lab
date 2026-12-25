@@ -11,6 +11,7 @@ glass.json     light through glass (least time)     read by packages/physics
 trolley.json   a trolley on a ramp (stepped)       read by packages/physics
 pulled-trolley.json  a trolley pulled by a hanging mass (stepped)  read by packages/physics
 lamp.json      filament lamps (warming to rest)    read by packages/physics
+board.json     circuits built by hand (nonlinear nodal analysis)    read by packages/physics
 lens.json      converging lens (ray-transfer matrices)    read by packages/physics
 mixtures.json  method of mixtures (SciPy brentq)          read by packages/physics
 calorimetry.json  the lumped heat model (SciPy DOP853)    read by packages/physics
@@ -35,6 +36,7 @@ import numpy as np
 
 from pa_validation import (
     balance,
+    board,
     collision,
     doppler,
     gas,
@@ -662,6 +664,17 @@ def build_trolley() -> dict[str, object]:
             for degrees in (1.0, 8.0, 20.0)
             for way in ("down", "up", "still")
         ],
+    }
+
+
+def build_board() -> dict[str, object]:
+    """Boards of 5 by 4 posts with parts dropped on them at random, most of them wrongly wired."""
+    rng = np.random.default_rng(2026)
+    return {
+        "model": "node potentials by Newton's method on Kirchhoff's current law",
+        "units": {"current": "A", "ohms": "ohm"},
+        "lamp": {"volts": 6.0, "amps": 0.06, "temperature": 2300.0},
+        "boards": [board.solved(board.scatter(rng)) for _ in range(40)],
     }
 
 
@@ -1786,6 +1799,7 @@ if __name__ == "__main__":
     write("gas.json", build_gas())
     write("glass.json", build_glass())
     write("lamp.json", build_lamp())
+    write("board.json", build_board())
     write("trolley.json", build_trolley())
     write("pulled-trolley.json", build_pulled_trolley())
     write("lens.json", build_lens())
