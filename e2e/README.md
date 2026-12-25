@@ -18,6 +18,11 @@ bun run --cwd e2e e2e
   Interaction to Next Paint for Start, Count a pass and Stop, held to 200 ms over the median of
   five rounds.
 
-In CI six machines share the desktop and phone tests and a seventh runs the performance budgets
-alone. The last job puts the parts together and fails if any test is missing (ADR 0067); its summary
-lists the slowest tests.
+In CI several machines share the desktop and phone tests, and the performance budgets run with
+nothing else beside them. The last job puts the parts together and fails if any test is missing
+(ADR 0067); its summary lists the slowest tests.
+
+The shares are even in time, not in number (`scripts/share.ts`, from `timings.json`). When the
+machines finish minutes apart, refresh the timings: download the `whole-run` artifact of a run on
+`main`, then `bun scripts/share.ts --learn ran.json` and commit `timings.json`. Old timings only make
+the shares less even; no test is ever left out.
