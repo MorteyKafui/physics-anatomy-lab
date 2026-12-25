@@ -1,0 +1,197 @@
+/* The electric field, live in the app (live.tsx, map.tsx). Real colours come from packages/ui
+   materials.css; what is here is the figure's own: the colours of charge, its leads, and its map. */
+.ef-stage,
+.ef-map {
+  /* Red for positive and blue for negative, always with a + or a − beside them. */
+  --ef-plus: #e5484d;
+  --ef-minus: #3b82f6;
+}
+.ef-stage {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.ef-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ef-svg [data-dim] {
+  opacity: 0.35;
+}
+/* The near plate is seen through a little, so the probe between them never goes out of sight. */
+.ef-svg [data-see] {
+  opacity: 0.62;
+}
+.ef-tint {
+  pointer-events: none;
+}
+.ef-mark {
+  fill: #fff;
+  font: 700 18px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgb(0 0 0 / 0.55);
+  stroke-width: 3;
+}
+.ef-lead,
+.ef-shine {
+  fill: none;
+  stroke: #1c1d21;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.ef-lead[data-red] {
+  stroke: #b3261e;
+}
+.ef-shine {
+  stroke: rgb(255 255 255 / 0.28);
+  stroke-width: 1;
+}
+.ef-letter-box {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.6;
+}
+.ef-letter {
+  fill: var(--anatomy-hi);
+  font: 600 13px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+
+/* ---------- the map ---------- */
+.ef-map {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ef-map-title {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  right: 16px;
+  top: 10px;
+  color: var(--pa-text);
+  font-size: 14px;
+  font-weight: 500;
+  pointer-events: none;
+}
+.ef-map > svg {
+  position: absolute;
+  left: 0;
+  top: 34px;
+  width: 100%;
+  height: calc(100% - 34px - 62px);
+  touch-action: pan-y;
+}
+.ef-lines,
+.ef-levels,
+.ef-here {
+  fill: none;
+  stroke: var(--pa-text);
+  stroke-width: 0.13;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.75;
+}
+.ef-head {
+  fill: var(--pa-text);
+  opacity: 0.9;
+}
+.ef-levels {
+  stroke: #57c7a5;
+  stroke-width: 0.1;
+  stroke-dasharray: 0.5 0.35;
+}
+.ef-here {
+  stroke: #ffd257;
+  stroke-width: 0.17;
+  opacity: 1;
+}
+.ef-metal {
+  fill: #aab2ba;
+  stroke: var(--pa-text);
+  stroke-width: 0.12;
+}
+.ef-move {
+  cursor: grab;
+  outline: none;
+  touch-action: none;
+}
+.ef-move:focus-visible > :first-child {
+  stroke: var(--pa-accent-soft);
+  stroke-width: 0.25;
+}
+.ef-map text {
+  fill: #fff;
+  font: 600 1.6px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgb(0 0 0 / 0.55);
+  stroke-width: 0.3;
+  pointer-events: none;
+}
+.ef-map .ef-reads {
+  fill: var(--pa-text);
+  stroke: var(--pa-ink-950);
+  stroke-width: 0.45;
+  font-size: 1.35px;
+}
+.ef-map .ef-reads[text-anchor="start"] {
+  text-anchor: start;
+}
+.ef-map .ef-reads[text-anchor="end"] {
+  text-anchor: end;
+}
+.ef-probe {
+  fill: #d9ae52;
+  stroke: var(--pa-ink-950);
+  stroke-width: 0.18;
+}
+.ef-charge {
+  fill: none;
+  stroke: #9cc3ff;
+  stroke-width: 0.17;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.ef-charge[data-plus] {
+  stroke: #ffa3a0;
+}
+.ef-arrow {
+  pointer-events: none;
+}
+.ef-arrow path {
+  fill: none;
+  stroke: #ffd257;
+  stroke-width: 0.34;
+}
+.ef-arrow [data-head] {
+  fill: #ffd257;
+  stroke: none;
+}
+.ef-arrow[data-kind^="part"] path {
+  stroke: #c79bff;
+  stroke-width: 0.22;
+}
+.ef-arrow[data-kind^="part"] [data-head] {
+  fill: #c79bff;
+  stroke: none;
+}
+.ef-arrow[data-kind="push"] path {
+  stroke: #ff8a4c;
+}
+.ef-arrow[data-kind="push"] [data-head] {
+  fill: #ff8a4c;
+  stroke: none;
+}
+@media (max-width: 860px) {
+  .ef-map .ef-reads {
+    font-size: 2.1px;
+  }
+  .ef-map text {
+    font-size: 2.1px;
+  }
+}

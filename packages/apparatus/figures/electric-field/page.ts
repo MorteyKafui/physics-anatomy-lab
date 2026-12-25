@@ -1,7 +1,7 @@
 /**
  * The live figure on a page of its own, electric-field-light.html, which scripts/card-pictures.mjs
- * turns into the simulation's card picture. It is the app's own component, held at one moment,
- * so the waves on the card are where the model says they are.
+ * turns into the simulation's card picture. It is the app's own component, at its opening
+ * set-up.
  *
  *   bun packages/apparatus/figures/electric-field/page.ts
  */

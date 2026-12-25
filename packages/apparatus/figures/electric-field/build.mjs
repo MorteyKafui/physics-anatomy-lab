@@ -64,8 +64,10 @@ function drawing(name, draw) {
       (o.under ?? "") +
         M(
           material,
-          S(k.slabOf(p, z, h, P, 3, o.bevel ?? 0.5), { tone: o.tone ?? "mid", inner: o.inner ?? "" }) +
-            (o.extra ?? ""),
+          S(k.slabOf(p, z, h, P, 3, o.bevel ?? 0.5), {
+            tone: o.tone ?? "mid",
+            inner: o.inner ?? "",
+          }) + (o.extra ?? ""),
         ),
       [A.slab(p, z, h, { name: part, ground: o.ground ?? false }, 3)],
     );
@@ -75,7 +77,10 @@ function drawing(name, draw) {
       part,
       G.pointOf(F, (profile[0][0] + profile.at(-1)[0]) / 2, 0, 0),
       (o.under ?? "") +
-        M(material, S(G.solidOf(profile, F, P, { steps: o.steps ?? 22 }), { tone: o.tone ?? "mid" })),
+        M(
+          material,
+          S(G.solidOf(profile, F, P, { steps: o.steps ?? 22 }), { tone: o.tone ?? "mid" }),
+        ),
       [A.solid(F, profile, { name: part, ground: o.ground ?? false })],
     );
   };
@@ -107,7 +112,10 @@ const bench = drawing("bench", ({ slab, turned }) => {
   // Squares of 2 cm, from edge to edge.
   const rules = [];
   for (let v = -180; v <= 180; v += 20) {
-    rules.push(k.lineOnTop([v, -190], [v, 190], PAPER_H, P), k.lineOnTop([-186, v], [186, v], PAPER_H, P));
+    rules.push(
+      k.lineOnTop([v, -190], [v, 190], PAPER_H, P),
+      k.lineOnTop([-186, v], [186, v], PAPER_H, P),
+    );
   }
   slab("bench.paper", PAPER, 0, PAPER_H, "screen-white", {
     tone: "lo",
@@ -148,7 +156,7 @@ const bench = drawing("bench", ({ slab, turned }) => {
 
 const SHADE_ON = plan(-400, 400, -400, 400, 1);
 /** A rod on a round foot; the paper under it is the origin's z = 0. */
-const stand = ({ turned }, foot, rod, top, height) => {
+const stand = ({ turned }, foot, rod, top) => {
   turned(
     "foot",
     [0, 0, 0],
@@ -159,7 +167,7 @@ const stand = ({ turned }, foot, rod, top, height) => {
       [4.4, foot - 2],
     ],
     "black-plastic",
-    { steps: 26, ground: true, under: B.shadeRound("stand", 0, 0, foot, 0, height, SHADE_ON) },
+    { steps: 26, ground: true },
   );
   turned(
     "rod",
@@ -180,23 +188,33 @@ const ball = (r) =>
     const a = from + ((Math.PI - from) * i) / 12;
     return [r - r * Math.cos(a) - (r - r * Math.cos(from)), Math.max(0.05, r * Math.sin(a)), 1];
   });
+/** What a stand throws on the paper, under everything that stands there. */
+const cast = (foot, height) => compactSvg(B.shadeRound("stand", 0, 0, foot, 0, height, SHADE_ON));
 const sphere = drawing("sphere", (d) => {
   const from = LEVEL - RADIUS * Math.cos(0.12);
-  stand(d, 16, 2.2, from, 74);
+  stand(d, 16, 2.2, from);
   d.turned("ball", [0, 0, from], UP, ball(RADIUS), "chrome", { steps: 44, tone: "hi" });
 });
 const probe = drawing("probe", (d) => {
   const from = LEVEL - 4 * Math.cos(0.12);
-  stand(d, 9, 1, from, 40);
+  stand(d, 9, 1, from);
   d.turned("tip", [0, 0, from], UP, ball(4), "brass", { steps: 18, tone: "hi" });
 });
+const plateCast = compactSvg(
+  B.shade(
+    "stand",
+    plan(-PLATE.thick / 2, PLATE.thick / 2, -PLATE.half, PLATE.half, 0.4),
+    0,
+    80,
+    SHADE_ON,
+  ),
+);
 const plate = drawing("plate", ({ slab }) => {
   const { half, thick, low, high } = PLATE;
   for (const x of [-70, 70])
     slab(`foot${x}`, plan(-13, 13, x - 9, x + 9, 2), 0, low, "black-plastic", {
       ground: true,
       bevel: 0.8,
-      under: x < 0 ? B.shade("stand", plan(-thick / 2, thick / 2, -half, half, 0.4), 0, 80, SHADE_ON) : "",
     });
   const p = plan(-thick / 2, thick / 2, -half, half, 0.4);
   slab("plate", p, low, high - low, "aluminium", { bevel: 0.4, tone: "hi" });
@@ -214,6 +232,7 @@ if (process.argv.includes("--module")) {
     plate: PLATE,
     posts: [SUPPLY.u0 + 16, SUPPLY.u1 - 16].map((u) => [u, SUPPLY.x0 + 20, SUPPLY.h + 8]),
     bench,
+    casts: { sphere: cast(16, 74), probe: cast(9, 40), plate: plateCast },
     sphere,
     probe,
     plates: plate,

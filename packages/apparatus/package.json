@@ -38,6 +38,8 @@
     "./doppler-effect.css": "./src/doppler-effect/doppler-effect.css",
     "./circuit-bench": "./src/circuit-bench/index.ts",
     "./circuit-bench.css": "./src/circuit-bench/circuit-bench.css",
+    "./electric-field": "./src/electric-field/index.ts",
+    "./electric-field.css": "./src/electric-field/electric-field.css",
     "./ripple-tank": "./src/ripple-tank/index.ts",
     "./ripple-tank.css": "./src/ripple-tank/ripple-tank.css",
     "./exam-desk": "./src/exam-desk/index.ts",
