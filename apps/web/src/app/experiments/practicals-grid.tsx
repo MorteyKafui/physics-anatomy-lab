@@ -2,9 +2,11 @@
 
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/catalogue";
-import { topicHue, type Topic } from "@pa/ui";
+import type { Topic } from "@pa/ui";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
+
+import { TOPICS } from "../_topics/order";
 
 /** One practical's card, drawn on the server, and the topic it is filtered by. */
 export interface Card {
@@ -12,9 +14,6 @@ export interface Card {
   topic: Topic;
   node: ReactNode;
 }
-
-/** Every topic in the master plan, in its order. */
-const TOPICS = Object.keys(topicHue) as Topic[];
 
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--pa-accent)]";
@@ -112,7 +111,7 @@ function TopicFromUrl({
   topics,
   onTopic,
 }: {
-  topics: Topic[];
+  topics: readonly Topic[];
   onTopic: (t: Topic | "all") => void;
 }) {
   const wanted = useSearchParams().get("topic");
