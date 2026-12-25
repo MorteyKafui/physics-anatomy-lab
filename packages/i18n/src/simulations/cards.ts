@@ -8,6 +8,7 @@ export const cards = {
   "page.topic.heat": "Heat",
   "page.topic.light": "Light",
   "page.topic.waves": "Waves and sound",
+  "page.topic.modern": "Modern physics",
   "page.topic.electricity": "Electricity and magnetism",
 
   "page.card.vibrating-string.text":
@@ -166,6 +167,13 @@ export const cards = {
     "heating curve latent heat fusion vaporisation specific heat capacity melting point boiling point change of state phase temperature energy joules lagging insulation molecules evaporation",
   "page.card.ice-to-steam.figure":
     "The Anatomy figure of ice to steam: ice cubes in a glass beaker on a heater, with a probe from a stand, a supply with a dial and a digital thermometer on a wooden worktop",
+
+  "page.card.photoelectric-effect.text":
+    "Shine light on a metal and knock electrons out. Find the colour that begins it, the volts that stop it, and why brightness does not matter.",
+  "page.card.photoelectric-effect.find":
+    "photon photons electron emission Einstein Planck constant quantum work function threshold frequency stopping potential voltage Millikan ultraviolet vacuum photocell modern physics electronvolt",
+  "page.card.photoelectric-effect.figure":
+    "The Anatomy figure of the photoelectric effect: a lamp on a stand shines a violet beam on a metal plate in a glass vacuum tube, with a ring that collects electrons, a supply with a dial and a meter on a wooden worktop",
 
   "page.card.lamps.text":
     "Join lamps in one loop or side by side, unscrew one, and see which stay lit. Then find out why a lamp breaks Ohm's law.",

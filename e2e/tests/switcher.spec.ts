@@ -33,6 +33,7 @@ test("every simulation is listed from A to Z by name, whatever its topic, and in
     "Heat",
     "Light",
     "Mechanics",
+    "Modern physics",
     "Waves and sound",
   ]) {
     await shelf(page).getByRole("button", { name: topic, exact: true }).click();

@@ -10,6 +10,8 @@ validation", levels 1 and 2).
   It also solves the potentiometer, ammeter and voltmeter practical (`terminal_pd_readings`)
   and 60 random networks of cells, resistors and leads (`random_network`), against which
   `solveNetwork` in `packages/physics` is checked.
+- `pa_validation/photoelectric.py` flies electrons across a tube against its field and adds up the
+  current. `photoelectric.json` is its fixture; `packages/physics` must match it to 1 part in 10⁶.
 - `pa_validation/heating_curve.py` follows the heat in ice until it has boiled away.
   `heating-curve.json` is its fixture; `packages/physics` must match its temperatures to 0.01 °C and
   its shares melted and boiled to 1 part in 10⁴.
