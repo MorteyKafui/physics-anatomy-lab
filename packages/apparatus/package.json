@@ -24,6 +24,8 @@
     "./lenses.css": "./src/lenses/lenses.css",
     "./lamps": "./src/lamps/index.ts",
     "./lamps.css": "./src/lamps/lamps.css",
+    "./force-on-a-wire": "./src/force-on-a-wire/index.ts",
+    "./force-on-a-wire.css": "./src/force-on-a-wire/force-on-a-wire.css",
     "./gas-syringe": "./src/gas-syringe/index.ts",
     "./gas-syringe.css": "./src/gas-syringe/gas-syringe.css",
     "./glass-and-prism": "./src/glass-and-prism/index.ts",
