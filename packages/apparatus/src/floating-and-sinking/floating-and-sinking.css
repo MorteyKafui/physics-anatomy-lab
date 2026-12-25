@@ -1,0 +1,262 @@
+/* The floating and sinking, live in the app (live.tsx, inside.tsx). Real colours come from packages/ui
+   materials.css; what is here is the figure's own: its magnets, its wire, and what cannot be seen. */
+.fl-stage {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y pinch-zoom;
+}
+.fl-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+[data-block="cork"] {
+  --fl-light: #d9a873;
+  --fl-face: #bd8850;
+  --fl-dark: #95662f;
+}
+[data-block="pine"] {
+  --fl-light: #efd49f;
+  --fl-face: #dcb878;
+  --fl-dark: #b99252;
+}
+[data-block="ice"] {
+  --fl-light: #eef8fd;
+  --fl-face: #cfe6f2;
+  --fl-dark: #a9c9db;
+}
+[data-block="polythene"] {
+  --fl-light: #f1f1ee;
+  --fl-face: #d9d9d5;
+  --fl-dark: #b5b5b0;
+}
+[data-block="aluminium"] {
+  --fl-light: #dfe3e7;
+  --fl-face: #b9bfc5;
+  --fl-dark: #8f969d;
+}
+[data-block="iron"] {
+  --fl-light: #8b9097;
+  --fl-face: #646970;
+  --fl-dark: #464a51;
+}
+[data-block="unmarked"] {
+  --fl-light: #c06a5f;
+  --fl-face: #9d463c;
+  --fl-dark: #74302a;
+}
+[data-liquid="ethanol"] {
+  --fl-liquid: #cfe3f5;
+}
+[data-liquid="oil"] {
+  --fl-liquid: #e8c04a;
+}
+[data-liquid="water"] {
+  --fl-liquid: #5fa8e6;
+}
+[data-liquid="sea"] {
+  --fl-liquid: #3f8fc4;
+}
+[data-liquid="glycerol"] {
+  --fl-liquid: #d8d3e6;
+}
+[data-liquid="mercury"] {
+  --fl-liquid: #b4bac2;
+}
+.fl-block [data-side] {
+  stroke: rgb(0 0 0 / 0.35);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+.fl-block [data-side="top"] {
+  fill: var(--fl-light);
+}
+.fl-block [data-side="front"] {
+  fill: var(--fl-face);
+}
+.fl-block [data-side="left"] {
+  fill: var(--fl-dark);
+}
+.fl-glass {
+  fill: rgb(200 222 240 / 0.1);
+  stroke: #9fb3c6;
+  stroke-width: 1.2;
+}
+.fl-liquid {
+  fill: var(--fl-liquid);
+  fill-opacity: 0.3;
+}
+.fl-liquid[data-back] {
+  fill-opacity: 0.35;
+}
+.fl-surface {
+  fill: var(--fl-liquid);
+  fill-opacity: 0.35;
+  stroke: rgb(255 255 255 / 0.65);
+  stroke-width: 1;
+}
+/* Nothing is seen through mercury. */
+.fl-liquid[data-liquid="mercury"],
+.fl-surface[data-liquid="mercury"] {
+  fill-opacity: 1;
+}
+.fl-shine {
+  fill: none;
+  stroke: #9fb3c6;
+  stroke-width: 1.4;
+}
+.fl-marks {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.75);
+  stroke-width: 1.1;
+}
+.fl-gleam {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.4);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.fl-thread {
+  fill: none;
+  stroke: #d8cfbb;
+  stroke-width: 1.8;
+}
+.fl-lcd {
+  fill: #b9c6a4;
+}
+.fl-digits {
+  fill: #1c1d21;
+  font: 600 13px var(--pa-font-sans, sans-serif);
+  text-anchor: end;
+}
+.fl-digits[data-small] {
+  font-size: 8.5px;
+  text-anchor: middle;
+}
+.fl-button {
+  fill: #c8281e;
+}
+/* A part picked out in the legend: the others step back. */
+.fl-stage[data-pick] .fl-part {
+  opacity: 0.35;
+}
+.fl-stage[data-pick] .fl-part[data-kind="bench"],
+.fl-stage[data-pick="newtonmeter"] [data-kind="newtonmeter"],
+.fl-stage[data-pick="block"] [data-kind="block"],
+.fl-stage[data-pick="liquid"] [data-kind="liquid"],
+.fl-stage[data-pick="balance"] [data-kind="balance"],
+.fl-stage[data-pick="stand"] [data-kind="stand"] {
+  opacity: 1;
+}
+.fl-letter-box {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.6;
+}
+.fl-letter {
+  fill: var(--anatomy-hi);
+  font: 600 13px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+
+/* ---------- what cannot be seen (inside.tsx) ---------- */
+.fl-in {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.fl-in-title {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  right: 16px;
+  top: 10px;
+  color: var(--pa-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+.fl-in-reads {
+  display: block;
+  color: #ffd257;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.fl-in > svg {
+  position: absolute;
+  left: 0;
+  top: 54px;
+  width: 100%;
+  height: calc(100% - 54px - 88px);
+}
+.fl-in-liquid {
+  fill: var(--fl-liquid);
+  fill-opacity: 0.4;
+}
+.fl-in-glass {
+  fill: none;
+  stroke: #c5d6e6;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.fl-hole {
+  fill: #0d1420;
+  stroke: rgb(0 0 0 / 0.5);
+  stroke-width: 0.6;
+}
+.fl-in-thread {
+  fill: none;
+  stroke: #d8cfbb;
+  stroke-width: 0.9;
+}
+.fl-press {
+  fill: #dbe7f5;
+}
+[data-force="weight"] {
+  --fl-hue: #ffd257;
+}
+[data-force="upthrust"] {
+  --fl-hue: #ff8a5c;
+}
+[data-force="pull"] {
+  --fl-hue: #7ee0a3;
+}
+[data-force="pressure"] {
+  --fl-hue: #dbe7f5;
+}
+.fl-force {
+  fill: var(--fl-hue);
+  stroke: #14100c;
+  stroke-width: 0.5;
+}
+.fl-key {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 62px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--pa-text-soft);
+  font-size: 13px;
+}
+.fl-key li::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  margin-right: 6px;
+  vertical-align: middle;
+  background: var(--fl-hue);
+}
+@media (max-width: 860px) {
+  .fl-key {
+    bottom: 54px;
+    font-size: 12px;
+    gap: 0 10px;
+  }
+}
