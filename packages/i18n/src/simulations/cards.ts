@@ -118,6 +118,13 @@ export const cards = {
   "page.card.circuit-bench.figure":
     "The Anatomy figure of a circuit bench: a white board with rows of brass posts on a wooden worktop, four blue cells, a switch, a glowing lamp and a digital ammeter joined in a loop, and a voltmeter beside the board",
 
+  "page.card.electric-field.text":
+    "Move charged spheres and plates about, and see the field and the volts all round them. Then make two charges alike pull together.",
+  "page.card.electric-field.find":
+    "electrostatics charge Coulomb's law field lines potential equipotential volts dipole parallel plates point charge force superposition",
+  "page.card.electric-field.figure":
+    "The Anatomy figure of an electric field bench: a red positive and a blue negative metal sphere on clear rods, standing on squared paper on a wooden worktop, with a brass probe between them and a black high-voltage supply at the side",
+
   "page.card.lamps.text":
     "Join lamps in one loop or side by side, unscrew one, and see which stay lit. Then find out why a lamp breaks Ohm's law.",
   "page.card.lamps.find": "circuit Ohm's law current voltage battery bulb filament resistance",

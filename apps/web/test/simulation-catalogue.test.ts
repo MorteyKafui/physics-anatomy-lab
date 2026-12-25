@@ -190,7 +190,7 @@ for (const sim of SCREENS)
         // One that is offered for some set-ups only is checked in the first of them.
         const start = [opening, ...named].find((s) => g.when?.(s) ?? true)!;
         const [x, y] = g.point(start);
-        expect(x >= (g.xMin ?? 0) && x <= g.xMax && y >= 0 && y <= topOf(g, start), g.id).toBe(
+        expect(x >= (g.xMin ?? 0) && x <= g.xMax && y >= (g.yMin?.(start) ?? 0) && y <= topOf(g, start), g.id).toBe(
           true,
         );
         const line = g.line(start);

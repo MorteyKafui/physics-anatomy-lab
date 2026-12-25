@@ -198,7 +198,7 @@ export interface Plates {
   readonly strips: readonly { readonly y0: number; readonly y1: number; readonly sigma: number }[];
 }
 
-/** Strips on half a plate; the other half is the same. */
+/** Strips on half a plate; the other half is the same. A drawing needs fewer than a reading. */
 const STRIPS = 24;
 
 /** ∫ ln √(dx² + t²) dt from t0 to t1. */
@@ -210,10 +210,10 @@ function logs(dx: number, t0: number, t1: number): number {
   return at(t1) - at(t0);
 }
 
-export function chargedPlates(width: number, gap: number, volts: number): Plates {
+export function chargedPlates(width: number, gap: number, volts: number, count = STRIPS): Plates {
   // Cuts closer together toward the edge, where the charge crowds.
-  const cut = (i: number) => (width / 2) * Math.sin((Math.PI / 2) * (i / STRIPS));
-  const strips = Array.from({ length: STRIPS }, (_, i) => ({ y0: cut(i), y1: cut(i + 1) }));
+  const cut = (i: number) => (width / 2) * Math.sin((Math.PI / 2) * (i / count));
+  const strips = Array.from({ length: count }, (_, i) => ({ y0: cut(i), y1: cut(i + 1) }));
   const c = -1 / (2 * Math.PI * EPSILON_0);
   // Each strip stands for four: itself, its mirror on the same plate, and both on the other with −σ.
   const effect = (y: number, s: { y0: number; y1: number }, dx: number) =>
@@ -223,7 +223,7 @@ export function chargedPlates(width: number, gap: number, volts: number): Plates
     return [...strips.map((o) => c * (effect(y, o, 0) - effect(y, o, gap))), volts / 2];
   });
   eliminate(rows);
-  const half = strips.map((s, i) => ({ ...s, sigma: rows[i]![STRIPS]! / rows[i]![i]! }));
+  const half = strips.map((s, i) => ({ ...s, sigma: rows[i]![count]! / rows[i]![i]! }));
   return {
     width,
     gap,
