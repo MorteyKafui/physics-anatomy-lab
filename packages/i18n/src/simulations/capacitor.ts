@@ -88,7 +88,7 @@ export const words = {
     "Two round metal plates standing face to face on a rail with a millimetre scale, joined through a switch to a supply, with a voltmeter across them",
   "cp.figure.charging":
     "A supply, a two-way switch, a resistor, an ammeter and a capacitor in a blue can, wired in a loop on a wooden worktop, with a voltmeter across the capacitor",
-  "cp.in.plates": "The plates from the side",
+  "cp.in.plates": "The plates from the side, not to scale",
   "cp.in.plates.label": "The two plates from the side, not to scale: {reads}",
   "cp.in.charging": "The same circuit, as you would draw it",
   "cp.in.charging.label":
