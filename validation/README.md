@@ -10,6 +10,9 @@ validation", levels 1 and 2).
   It also solves the potentiometer, ammeter and voltmeter practical (`terminal_pd_readings`)
   and 60 random networks of cells, resistors and leads (`random_network`), against which
   `solveNetwork` in `packages/physics` is checked.
+- `pa_validation/capacitor.py` cuts two round plates into rings of charge, and integrates a capacitor's
+  charging. `capacitor.json` is its fixture; Love's equation in `packages/physics` must match each
+  capacitance to 1 part in 1000, and the charging to 10⁻⁹.
 - `pa_validation/electrostatics.py` fits multipoles to charged spheres until each is at one potential, and
   gives each charged plate a Chebyshev series. `electrostatics.json` is its fixture; the images and strips in
   `packages/physics` must match its fields to 1 part in 1000 or so.

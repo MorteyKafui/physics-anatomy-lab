@@ -51,6 +51,8 @@ export { calorimeterAt, newtonCooling, thermometerPeak, waterEquivalent } from "
 export type { Calorimeter, CalorimeterState } from "./calorimetry";
 export { fusesThatMelt, solveBoard } from "./board";
 export type { BoardPart, BoardSolution } from "./board";
+export { chargingAt, discCapacitance, plateCapacitance, timeConstant } from "./capacitor";
+export type { Charging, ChargingAt } from "./capacitor";
 export {
   chargedPlates,
   chargedSpheres,

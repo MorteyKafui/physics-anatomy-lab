@@ -1,0 +1,199 @@
+/* The capacitor, live in the app (live.tsx, inside.tsx). Real colours come from packages/ui
+   materials.css; what is here is the figure's own: its plates, its wires, and what cannot be seen. */
+.cp-stage {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y pinch-zoom;
+}
+.cp-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cp-disc path {
+  stroke-linejoin: round;
+}
+.cp-disc [data-rim] {
+  fill: #7d848b;
+  stroke: #3b4046;
+  stroke-width: 0.8;
+}
+.cp-disc [data-face] {
+  fill: #c3c9ce;
+  stroke: #5c636a;
+  stroke-width: 0.8;
+}
+.cp-disc[data-disc="glass"] [data-rim] {
+  fill: #7fb3a8;
+  opacity: 0.85;
+}
+.cp-disc[data-disc="glass"] [data-face] {
+  fill: #cfe8e2;
+}
+.cp-disc[data-disc="polythene"] [data-rim] {
+  fill: #c9c6b8;
+}
+.cp-disc[data-disc="polythene"] [data-face] {
+  fill: #efece0;
+}
+.cp-tint {
+  fill: #3b82f6;
+  pointer-events: none;
+}
+.cp-tint[data-sign="plus"] {
+  fill: #e5484d;
+}
+.cp-wire,
+.cp-shine {
+  fill: none;
+  stroke: #1c1d21;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.cp-wire[data-red] {
+  stroke: #b3261e;
+}
+.cp-shine {
+  stroke: rgb(255 255 255 / 0.28);
+  stroke-width: 1;
+}
+/* A part picked out in the legend: the others step back. */
+.cp-stage[data-pick] :is(.cp-part, .cp-wire, .cp-shine) {
+  opacity: 0.35;
+}
+.cp-stage[data-pick] .cp-part[data-kind="bench"] {
+  opacity: 1;
+}
+.cp-stage[data-pick="plates"] [data-kind="plates"],
+.cp-stage[data-pick="slab"] [data-kind="slab"],
+.cp-stage[data-pick="supply"] [data-kind="supply"],
+.cp-stage[data-pick="voltmeter"] [data-kind="voltmeter"],
+.cp-stage[data-pick="ammeter"] [data-kind="ammeter"],
+.cp-stage[data-pick="switch"] [data-kind="switch"],
+.cp-stage[data-pick="resistor"] [data-kind="resistor"],
+.cp-stage[data-pick="can"] [data-kind="can"] {
+  opacity: 1;
+}
+.cp-letter-box {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.6;
+}
+.cp-letter {
+  fill: var(--anatomy-hi);
+  font: 600 13px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+
+/* ---------- what cannot be seen (inside.tsx) ---------- */
+.cp-in {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cp-in-title {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  right: 16px;
+  top: 10px;
+  color: var(--pa-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+.cp-in-reads {
+  display: block;
+  color: #ffd257;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.cp-in > svg {
+  position: absolute;
+  left: 0;
+  top: 52px;
+  width: 100%;
+  height: calc(100% - 52px - 62px);
+}
+.cp-line {
+  fill: none;
+  stroke: var(--pa-text);
+  stroke-width: 1.2;
+  opacity: 0.7;
+}
+.cp-line[data-edge] {
+  stroke: #57c7a5;
+  opacity: 1;
+}
+.cp-head {
+  fill: var(--pa-text);
+  opacity: 0.85;
+}
+.cp-metal {
+  fill: #b9bec3;
+}
+.cp-slab {
+  fill: #8fc4b8;
+  opacity: 0.28;
+}
+.cp-slab[data-slab="polythene"] {
+  fill: #e2dfd2;
+}
+.cp-atom {
+  fill: var(--pa-ink-950);
+  stroke: var(--pa-text-muted);
+  opacity: 0.8;
+}
+.cp-mark {
+  fill: none;
+  stroke: #7db4ff;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.cp-mark[data-plus] {
+  stroke: #ff8a86;
+}
+.cp-path,
+.cp-shape {
+  fill: none;
+  stroke: var(--pa-text);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cp-path[data-thick],
+.cp-path[data-plate] {
+  stroke-width: 5;
+}
+.cp-shape {
+  fill: var(--pa-ink-950);
+}
+.cp-charge {
+  fill: none;
+  stroke: #ffd257;
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0 20;
+}
+.cp-in text {
+  fill: var(--pa-text-soft);
+  font: 500 14px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--pa-ink-950);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.cp-in text[text-anchor="end"] {
+  text-anchor: end;
+}
+.cp-in .cp-now {
+  fill: #ffd257;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 860px) {
+  .cp-in text {
+    font-size: 21px;
+  }
+}
