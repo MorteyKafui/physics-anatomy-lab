@@ -948,6 +948,11 @@ html:has(#top) {
     padding: 56px 16px 0;
     gap: 32px 20px;
   }
+  /* The first column has all that "Mechanics" and its colour leave. */
+  .pa-foot [data-pairs] ul {
+    grid-template-columns: fit-content(calc(100% - 112px)) minmax(0, 1fr);
+    column-gap: 12px;
+  }
   .pa-foot .end {
     width: calc(100% - 32px);
     padding: 14px 0;
