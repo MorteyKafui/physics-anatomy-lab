@@ -10,6 +10,9 @@ validation", levels 1 and 2).
   It also solves the potentiometer, ammeter and voltmeter practical (`terminal_pd_readings`)
   and 60 random networks of cells, resistors and leads (`random_network`), against which
   `solveNetwork` in `packages/physics` is checked.
+- `pa_validation/heating_curve.py` follows the heat in ice until it has boiled away.
+  `heating-curve.json` is its fixture; `packages/physics` must match its temperatures to 0.01 °C and
+  its shares melted and boiled to 1 part in 10⁴.
 - `pa_validation/floating.py` adds up a liquid's pressure over a block and a pin, and integrates the dent a
   pin makes. `floating.json` is its fixture; `packages/physics` must match it to 1 part in 10⁵.
 - `pa_validation/ac_circuit.py` steps a resistor, a coil and a capacitor on an alternating supply through

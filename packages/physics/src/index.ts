@@ -192,3 +192,12 @@ export { acCircuit, acMoment, resonantFrequency } from "./ac-circuit";
 export type { AcAnswer, AcCircuit, AcMoment } from "./ac-circuit";
 export { hungBlock, pinHeld } from "./floating";
 export type { FloatingBlock, HungBlock, PinOnSurface } from "./floating";
+export {
+  FUSION,
+  heatingAt,
+  heatingStages,
+  ICE_HEAT,
+  VAPORISATION,
+  WATER_HEAT,
+} from "./heating-curve";
+export type { Heating, HeatingMoment, HeatingStage, Stage } from "./heating-curve";
