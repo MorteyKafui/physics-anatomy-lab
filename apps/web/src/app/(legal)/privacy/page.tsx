@@ -1,9 +1,15 @@
+import { t } from "@pa/i18n";
 import type { Metadata } from "next";
 
+import { pageMetadata } from "../../seo";
 import { LegalDocument } from "../legal-document";
 import markdown from "../privacy.md?raw";
 
-export const metadata: Metadata = { title: "Privacy Policy (draft) · Physics Anatomy" };
+export const metadata: Metadata = pageMetadata({
+  title: t("seo.privacy.title"),
+  description: t("seo.privacy.description"),
+  path: "/privacy",
+});
 
 /**
  * The Privacy Policy from the Legal and Policy Pack, as a draft until UEW's review (D25). The text is

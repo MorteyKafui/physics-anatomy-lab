@@ -43,7 +43,10 @@ And it gives at least one of `puzzles` (ADR 0071): a hidden value the apparatus 
 what it will do, a graph to match, or something to hit. Hide whatever would give the value away. `graph: "others"` leaves the run's first graph to be read. Copy `puzzles.ts` of the lenses, with its test
 that a careful reading always gives the right answer.
 
-The menus, the Simulations page, the shelf, the offline pack, the size and speed limits, and the
+`page.tsx` takes its title, description and link preview from `simulationMetadata("<id>")`, and puts
+`<SimulationData id="<id>" />` before the screen (ADR 0072). Its description is its card's line.
+
+The menus, the Simulations page, the shelf, the sitemap, the social card, `/llms.txt`, the offline pack, the size and speed limits, and the
 accessibility, loader, scrolling and offline tests all read the list in step 1.
 
 ## Its pictures

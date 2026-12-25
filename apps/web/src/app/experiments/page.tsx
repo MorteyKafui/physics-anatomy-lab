@@ -6,16 +6,16 @@ import Link from "next/link";
 
 import { ByTopic } from "../_topics/by-topic";
 import { TopicCard } from "../_topics/topic-card";
-import { absolute } from "../site";
+import { pageMetadata } from "../seo";
 import { CATALOGUE, labLinks } from "./catalogue";
 import { page } from "./seo";
 import { SiteFrame } from "./site-frame";
 
-export const metadata: Metadata = {
-  title: `${t("catalogue.title")} · Physics Anatomy`,
-  description: t("catalogue.lede"),
-  alternates: { canonical: absolute("/experiments") },
-};
+export const metadata: Metadata = pageMetadata({
+  title: t("seo.experiments.title"),
+  description: t("seo.experiments.description"),
+  path: "/experiments",
+});
 
 /** Every topic in the master plan, in the order of the header's menu: a button each, even before it has one. */
 const TOPICS = Object.keys(topicHue) as Topic[];

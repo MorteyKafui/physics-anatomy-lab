@@ -3,6 +3,7 @@ import { EXAM_PARTS } from "@pa/experiments";
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/exam";
 import "@pa/i18n/landing";
+import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
@@ -20,6 +21,14 @@ import { SimulationsSection } from "./_landing/simulations-section";
 import { SiteFooter } from "./_landing/site-footer";
 import { TimeIt } from "./_landing/time-it";
 import { topicMenu } from "./experiments/catalogue";
+import { pageMetadata, site, StructuredData } from "./seo";
+
+export const metadata: Metadata = pageMetadata({
+  title: t("seo.home.title"),
+  description: t("seo.home.description"),
+  path: "/",
+  whole: true,
+});
 
 // Links here never prefetch: the lab is the biggest download on the site, and a visitor on a
 // low-cost phone pays for it only if they choose to go (Lite mode; brief, decision 9).
@@ -56,6 +65,7 @@ const focus =
 export default function Home() {
   return (
     <>
+      <StructuredData data={site()} />
       <div className="bg-[var(--pa-ink-950)] text-[var(--pa-text)]">
         <a
           href="#content"

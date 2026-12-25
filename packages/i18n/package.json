@@ -31,6 +31,7 @@
     "./landing": "./src/landing.ts",
     "./catalogue": "./src/catalogue.ts",
     "./people": "./src/people.ts",
+    "./seo": "./src/seo.ts",
     "./simulations": "./src/simulations.ts",
     "./simulations/*": "./src/simulations/*.ts",
     "./tours": "./src/tours.ts"

@@ -20,7 +20,11 @@ const nextConfig: NextConfig = {
   },
   // The headers that are the same everywhere; the CSP, new on every page, is set in src/proxy.ts.
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders() }];
+    return [
+      { source: "/:path*", headers: securityHeaders() },
+      // The lab's screens are tools, not pages to find: out of search results (src/app/robots.ts).
+      { source: "/lab/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
+    ];
   },
 };
 

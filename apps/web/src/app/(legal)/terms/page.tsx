@@ -1,9 +1,15 @@
+import { t } from "@pa/i18n";
 import type { Metadata } from "next";
 
+import { pageMetadata } from "../../seo";
 import { LegalDocument } from "../legal-document";
 import markdown from "../terms.md?raw";
 
-export const metadata: Metadata = { title: "Terms of Use (draft) · Physics Anatomy" };
+export const metadata: Metadata = pageMetadata({
+  title: t("seo.terms.title"),
+  description: t("seo.terms.description"),
+  path: "/terms",
+});
 
 /**
  * The Terms of Use from the Legal and Policy Pack, as a draft until UEW's review (D25). The text is

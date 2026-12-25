@@ -6,3 +6,6 @@
 export const SITE_URL = (process.env.SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 export const absolute = (path: string) => `${SITE_URL}${path}`;
+
+/** The site's name, as search results and link previews show it. */
+export const SITE_NAME = "Physics Anatomy";

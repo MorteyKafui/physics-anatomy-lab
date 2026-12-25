@@ -7,8 +7,6 @@
  */
 export const enGBCatalogue = {
   "catalogue.title": "Experiments",
-  "catalogue.lede":
-    "Six labs from the WASSCE and university practical lists, each running the real equations. Open one and start: no sign-up.",
   "catalogue.label": "Every experiment",
   "catalogue.breadcrumb": "Breadcrumb",
   "catalogue.version": "version {version}",

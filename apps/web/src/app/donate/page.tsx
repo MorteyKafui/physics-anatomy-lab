@@ -4,12 +4,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { BOX, BUTTON, Empty, MUTED, PeoplePage } from "../_people/people-page";
-import { absolute } from "../site";
+import { pageMetadata } from "../seo";
 
-export const metadata: Metadata = {
-  title: `${t("people.donate.title")} · Physics Anatomy`,
-  alternates: { canonical: absolute("/donate") },
-};
+export const metadata: Metadata = pageMetadata({
+  title: t("people.donate.title"),
+  description: t("seo.donate.description"),
+  path: "/donate",
+});
 
 /**
  * Donate (people pages brief, decision 6). The route must be agreed with UEW and isn't yet, so the

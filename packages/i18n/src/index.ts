@@ -5,6 +5,7 @@ import type { enGBConvergingLens } from "./en-GB-converging-lens";
 import type { enGBConvergingLensPages } from "./en-GB-converging-lens-pages";
 import type { enGBCatalogue } from "./en-GB-catalogue";
 import type { enGBPeople } from "./en-GB-people";
+import type { enGBSeo } from "./en-GB-seo";
 import type { enGBLanding } from "./en-GB-landing";
 import type { enGBMethodOfMixtures } from "./en-GB-method-of-mixtures";
 import type { enGBMethodOfMixturesPages } from "./en-GB-method-of-mixtures-pages";
@@ -95,6 +96,7 @@ export type MessageKey =
   | keyof typeof enGBLanding
   | keyof typeof enGBCatalogue
   | keyof typeof enGBPeople
+  | keyof typeof enGBSeo
   | keyof typeof enGBSimulations
   | keyof typeof enGBTours
   | KeysOf<IntroductionWords>
