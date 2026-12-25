@@ -23,6 +23,7 @@ export const names = {
   "sim.name.force-on-a-wire": "Force on a wire",
   "sim.name.magnet-and-coil": "Magnet and coil",
   "sim.name.ac-circuit": "A.C. circuit",
+  "sim.name.floating-and-sinking": "Floating and sinking",
   "sim.name.lamps": "Lamps in series and parallel",
   "sim.name.gas-syringe": "Gas in a syringe",
 } as const;

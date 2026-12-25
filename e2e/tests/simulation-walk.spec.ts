@@ -105,6 +105,15 @@ const SIMS = [
     key: "Breaks below",
   },
   {
+    id: "floating-and-sinking",
+    slider: /Thickness of a steel pin/,
+    start: "holds",
+    to: "2",
+    then: "breaks",
+    fresh: "Surface tension",
+    key: "Breaks below",
+  },
+  {
     id: "lamps",
     slider: /Voltage across one lamp/,
     start: "holds",
