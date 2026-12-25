@@ -10,6 +10,9 @@ validation", levels 1 and 2).
   It also solves the potentiometer, ammeter and voltmeter practical (`terminal_pd_readings`)
   and 60 random networks of cells, resistors and leads (`random_network`), against which
   `solveNetwork` in `packages/physics` is checked.
+- `pa_validation/decay.py` has the exact spread of how many nuclei are left, and times a tube's counts one
+  by one. `decay.json` is its fixture; the runs of `packages/physics` must have the same mean and spread,
+  and its tube must agree to 1%.
 - `pa_validation/photoelectric.py` flies electrons across a tube against its field and adds up the
   current. `photoelectric.json` is its fixture; `packages/physics` must match it to 1 part in 10⁶.
 - `pa_validation/heating_curve.py` follows the heat in ice until it has boiled away.

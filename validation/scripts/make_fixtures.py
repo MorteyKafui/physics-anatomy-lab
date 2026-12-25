@@ -11,6 +11,7 @@ glass.json     light through glass (least time)     read by packages/physics
 trolley.json   a trolley on a ramp (stepped)       read by packages/physics
 pulled-trolley.json  a trolley pulled by a hanging mass (stepped)  read by packages/physics
 lamp.json      filament lamps (warming to rest)    read by packages/physics
+decay.json  radioactive decay          read by packages/physics
 photoelectric.json  light on a metal    read by packages/physics
 heating-curve.json  ice to steam        read by packages/physics
 floating.json  blocks and pins        read by packages/physics
@@ -48,6 +49,7 @@ from pa_validation import (
     board,
     capacitor,
     collision,
+    decay,
     doppler,
     electrostatics,
     floating,
@@ -679,6 +681,26 @@ def build_trolley() -> dict[str, object]:
             for mass, rubbing in ((0.5, 0.003), (1.5, 0.12), (0.75, 0.2))
             for degrees in (1.0, 8.0, 20.0)
             for way in ("down", "up", "still")
+        ],
+    }
+
+
+def build_decay() -> dict[str, object]:
+    return {
+        "model": "binomial spread; arrivals timed one by one; the window added up",
+        "units": {"time": "s", "rate": "1/s"},
+        "left": [
+            {"nuclei": n, "halfLife": 70.0, "t": t} | decay.left_after(n, 70.0, t)
+            for n in (20, 1000, 100_000)
+            for t in (14.0, 70.0, 210.0)
+        ],
+        "shown": [
+            {"arriving": rate, "dead": 2e-4, "shown": decay.shown(rate, 2e-4)}
+            for rate in (20.0, 200.0, 1000.0, 4000.0)
+        ],
+        "window": [
+            {"radius": 0.01, "distance": d, "share": decay.window_share(0.01, d)}
+            for d in (0.005, 0.01, 0.03, 0.1)
         ],
     }
 
@@ -2086,6 +2108,7 @@ if __name__ == "__main__":
     write("floating.json", build_floating())
     write("heating-curve.json", build_heating_curve())
     write("photoelectric.json", build_photoelectric())
+    write("decay.json", build_decay())
     write("trolley.json", build_trolley())
     write("pulled-trolley.json", build_pulled_trolley())
     write("lens.json", build_lens())
