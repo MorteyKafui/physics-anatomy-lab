@@ -21,6 +21,7 @@ const LIST = [
   { id: "circuit-bench", topic: "electricity", live: true },
   { id: "electric-field", topic: "electricity", live: true },
   { id: "force-on-a-wire", topic: "electricity", live: true },
+  { id: "magnet-and-coil", topic: "electricity", live: true },
   { id: "lamps", topic: "electricity", live: true },
   { id: "gas-syringe", topic: "heat", live: true },
   { id: "mass-on-a-spring", topic: "mechanics", live: true },

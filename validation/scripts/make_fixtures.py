@@ -11,6 +11,7 @@ glass.json     light through glass (least time)     read by packages/physics
 trolley.json   a trolley on a ramp (stepped)       read by packages/physics
 pulled-trolley.json  a trolley pulled by a hanging mass (stepped)  read by packages/physics
 lamp.json      filament lamps (warming to rest)    read by packages/physics
+induction.json  a magnet and a coil    read by packages/physics
 wire-force.json  a wire between two magnets    read by packages/physics
 capacitor.json  two round plates, and charging    read by packages/physics
 electrostatics.json  charged spheres and plates    read by packages/physics
@@ -46,6 +47,7 @@ from pa_validation import (
     electrostatics,
     gas,
     glass,
+    induction,
     lamp,
     orbit,
     projectile,
@@ -670,6 +672,44 @@ def build_trolley() -> dict[str, object]:
             for degrees in (1.0, 8.0, 20.0)
             for way in ("down", "up", "still")
         ],
+    }
+
+
+def build_induction() -> dict[str, object]:
+    magnet = {"radius": 0.008, "length": 0.05, "remanence": 0.4}
+    coil = {"radius": 0.02, "turns": 600, "ohms": 40.0, "henries": 0.03}
+    spots = [-0.1, -0.05, -0.03, -0.025, -0.01, 0.0, 0.004, 0.02, 0.04, 0.08]
+    runs = []
+    for speed in (0.5, 3.0, 15.0):
+        times = [share * 0.3 / speed for share in (0.3, 0.41, 0.45, 0.5, 0.56, 0.62, 0.8)]
+        runs.append(
+            {
+                "speed": speed,
+                "start": -0.15,
+                "times": times,
+                "currents": induction.pushed_current(magnet, coil, speed, -0.15, times),
+            }
+        )
+    return {
+        "model": "surface current by angle; filaments; LSODA",
+        "units": {"length": "m", "flux": "Wb", "current": "A"},
+        "magnet": magnet,
+        "coil": coil,
+        "flux": [
+            {"radius": b, "z": z, "flux": induction.bar_flux(0.008, 0.05, 0.4, b, z)}
+            for b in (0.012, 0.02, 0.05)
+            for z in spots
+        ],
+        "inductance": [
+            {
+                "turns": 300,
+                "radius": b,
+                "side": side,
+                "henries": induction.coil_inductance(300, b, side),
+            }
+            for b, side in ((0.02, 0.006), (0.02, 0.01), (0.05, 0.01))
+        ],
+        "runs": runs,
     }
 
 
@@ -1916,6 +1956,7 @@ if __name__ == "__main__":
     write("electrostatics.json", build_electrostatics())
     write("capacitor.json", build_capacitor())
     write("wire-force.json", build_wire_force())
+    write("induction.json", build_induction())
     write("trolley.json", build_trolley())
     write("pulled-trolley.json", build_pulled_trolley())
     write("lens.json", build_lens())

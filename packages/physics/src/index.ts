@@ -179,3 +179,12 @@ export type {
 } from "./ripple";
 export { magnetField, straightForce, wireForce } from "./wire-force";
 export type { FieldVector, PoleMagnets } from "./wire-force";
+export {
+  barFlux,
+  barFluxSlope,
+  coilCurrent,
+  coilInductance,
+  generatorAt,
+  ringMutual,
+} from "./induction";
+export type { BarMagnet, CoilCircuit, Generator } from "./induction";

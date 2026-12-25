@@ -139,6 +139,13 @@ export const cards = {
   "page.card.force-on-a-wire.figure":
     "The Anatomy figure of a current balance: a red and a blue magnet standing on the pan of a white digital balance, a green card with a copper track hanging between them from a stand, and a black supply on a wooden worktop",
 
+  "page.card.magnet-and-coil.text":
+    "Drag a magnet through a coil and make a current with no battery. Then turn a coil between two magnets: a generator.",
+  "page.card.magnet-and-coil.find":
+    "electromagnetic induction Faraday law Lenz law flux weber e.m.f. dynamo generator alternator commutator slip rings a.c. inductance galvanometer electromagnetism",
+  "page.card.magnet-and-coil.figure":
+    "The Anatomy figure of a magnet and coil: a red and blue bar magnet in a clear tube that runs through a coil of copper wire, with a switch, a winder and a meter with zero in the middle, on a wooden worktop",
+
   "page.card.lamps.text":
     "Join lamps in one loop or side by side, unscrew one, and see which stay lit. Then find out why a lamp breaks Ohm's law.",
   "page.card.lamps.find": "circuit Ohm's law current voltage battery bulb filament resistance",

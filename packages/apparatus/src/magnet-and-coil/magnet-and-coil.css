@@ -1,0 +1,326 @@
+/* The magnet and coil, live in the app (live.tsx, inside.tsx). Real colours come from packages/ui
+   materials.css; what is here is the figure's own: its magnets, its wire, and what cannot be seen. */
+.mc-stage {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y pinch-zoom;
+}
+.mc-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.mc-block path {
+  stroke: rgb(0 0 0 / 0.35);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+/* Red north and blue south, as school magnets are painted; each has its letter too. */
+.mc-block[data-block="north"] {
+  --mc-light: #e2625f;
+  --mc-face: #c23c3a;
+  --mc-dark: #9b2b2a;
+}
+.mc-block[data-block="south"] {
+  --mc-light: #6b98e6;
+  --mc-face: #3d6fc7;
+  --mc-dark: #2c539a;
+}
+.mc-block [data-side="top"] {
+  fill: var(--mc-light);
+}
+.mc-block [data-side="front"] {
+  fill: var(--mc-face);
+}
+.mc-block [data-side="left"] {
+  fill: var(--mc-dark);
+}
+/* The near magnet is seen through a little, so the coil behind it never goes out of sight. */
+.mc-part[data-near] .mc-block {
+  opacity: 0.86;
+}
+.mc-block[data-block="north"],
+[data-pole="N"] {
+  --mc-pole: #c23c3a;
+}
+.mc-block[data-block="south"],
+[data-pole="S"] {
+  --mc-pole: #3d6fc7;
+}
+.mc-pole {
+  fill: #fff;
+  font: 700 13px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+.mc-pole[data-big] {
+  font-size: 18px;
+}
+.mc-magnet path[data-pole] {
+  fill: var(--mc-pole);
+  stroke: rgb(0 0 0 / 0.35);
+  stroke-width: 0.8;
+}
+.mc-magnet path[data-end] {
+  filter: brightness(0.8);
+}
+.mc-streak {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.45);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.mc-thread {
+  fill: none;
+  stroke: #d8cfbb;
+  stroke-width: 1.4;
+}
+.mc-tube {
+  fill: rgb(190 214 236 / 0.2);
+  stroke: #9fb3c6;
+  stroke-width: 1;
+}
+.mc-ring [data-side] {
+  fill: #23262c;
+  stroke: rgb(0 0 0 / 0.5);
+}
+.mc-ring [data-face] {
+  fill: #3a3f48;
+  stroke: rgb(255 255 255 / 0.18);
+  stroke-width: 0.7;
+}
+.mc-wire {
+  fill: #c9773f;
+  stroke: #7c4319;
+  stroke-width: 0.8;
+}
+.mc-winding {
+  fill: none;
+  stroke: #8f4f22;
+  stroke-width: 0.7;
+}
+.mc-blade,
+.mc-crank {
+  fill: none;
+  stroke: #d6a94f;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.mc-grip {
+  fill: none;
+  stroke: #2b2d33;
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+.mc-shaft {
+  fill: none;
+  stroke: #b9c0c7;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.mc-loop {
+  fill: none;
+  stroke: #c9773f;
+  stroke-linejoin: round;
+}
+.mc-mark {
+  fill: none;
+  stroke: #ffe3c4;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.mc-round [data-side] {
+  fill: #b98a35;
+}
+.mc-round [data-face] {
+  fill: #e2bb66;
+  stroke: #7a5819;
+  stroke-width: 0.7;
+}
+.mc-slit {
+  fill: none;
+  stroke: #1c1d21;
+  stroke-width: 2.6;
+}
+.mc-lead,
+.mc-shine {
+  fill: none;
+  stroke: #1c1d21;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.mc-lead[data-red] {
+  stroke: #b3261e;
+}
+.mc-shine {
+  stroke: rgb(255 255 255 / 0.28);
+  stroke-width: 1;
+}
+.mc-dial {
+  fill: #f4f1e8;
+}
+.mc-ticks {
+  fill: none;
+  stroke: #1c1d21;
+  stroke-width: 0.7;
+}
+.mc-meter text {
+  fill: #1c1d21;
+  font: 600 8px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+.mc-meter text[data-unit] {
+  font-size: 10px;
+}
+.mc-needle {
+  stroke: #c8281e;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.mc-pin {
+  fill: #1c1d21;
+}
+.mc-lcd {
+  fill: #b9c6a4;
+}
+/* A part picked out in the legend: the others step back. */
+.mc-stage[data-pick] .mc-part {
+  opacity: 0.35;
+}
+.mc-stage[data-pick] .mc-part[data-kind="bench"],
+.mc-stage[data-pick="magnet"] [data-kind="magnet"],
+.mc-stage[data-pick="coil"] [data-kind="coil"],
+.mc-stage[data-pick="tube"] [data-kind="tube"],
+.mc-stage[data-pick="winder"] [data-kind="winder"],
+.mc-stage[data-pick="switch"] [data-kind="switch"],
+.mc-stage[data-pick="meter"] [data-kind="meter"],
+.mc-stage[data-pick="field"] [data-kind="field"],
+.mc-stage[data-pick="loop"] [data-kind="loop"],
+.mc-stage[data-pick="rings"] [data-kind="rings"],
+.mc-stage[data-pick="shaft"] [data-kind="shaft"] {
+  opacity: 1;
+}
+.mc-letter-box {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.6;
+}
+.mc-letter {
+  fill: var(--anatomy-hi);
+  font: 600 13px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+
+/* ---------- what cannot be seen (inside.tsx) ---------- */
+.mc-in {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mc-in-title {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  right: 16px;
+  top: 10px;
+  color: var(--pa-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+.mc-in-reads {
+  display: block;
+  color: #ffd257;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.mc-in > svg {
+  position: absolute;
+  left: 0;
+  top: 54px;
+  width: 100%;
+  height: calc(100% - 54px - 88px);
+}
+.mc-lines {
+  fill: none;
+  stroke: #9fb4d6;
+  stroke-width: 0.6;
+  stroke-linecap: round;
+}
+.mc-lines[data-fades] {
+  stroke: url("#mc-fade");
+  stroke-width: 0.8;
+}
+.mc-bar {
+  fill: var(--mc-pole);
+}
+.mc-cut {
+  fill: #5b2f14;
+  stroke: #c9773f;
+  stroke-width: 0.6;
+}
+.mc-flow {
+  fill: #7ee0a3;
+  stroke: #7ee0a3;
+  stroke-width: 1.2;
+  opacity: 0;
+}
+.mc-push {
+  fill: #ffd257;
+  stroke: #14100c;
+  stroke-width: 0.4;
+}
+.mc-frame {
+  stroke: #c9773f;
+  stroke-width: 2.4;
+}
+.mc-hub {
+  fill: #b9c0c7;
+}
+.mc-in text {
+  font: 700 9px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+.mc-in .mc-on {
+  fill: #fff;
+}
+.mc-coil-pole {
+  fill: var(--pa-text);
+  opacity: 0;
+}
+.mc-key {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 62px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--pa-text-soft);
+  font-size: 13px;
+}
+.mc-key li::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  margin-right: 6px;
+  vertical-align: middle;
+  background: #9fb4d6;
+}
+.mc-key li[data-kind="current"]::before {
+  background: #7ee0a3;
+}
+.mc-key li[data-kind="push"]::before {
+  background: #ffd257;
+}
+@media (max-width: 860px) {
+  .mc-key {
+    bottom: 54px;
+    font-size: 12px;
+    gap: 0 10px;
+  }
+}
