@@ -59,33 +59,67 @@ export interface Conductors {
   readonly all: readonly PointCharge[];
 }
 
-/**
- * Images smaller than this share of the charge they answer are left out. With two spheres each image has
- * one of its own; with three it has two, so there are very many, and they are cut off sooner.
- */
-const SMALLEST = { two: 1e-7, more: 3e-5 } as const;
-const MOST = 400;
-
 interface Image extends PointCharge {
   readonly of: number;
 }
 
+/** The images of one round together, as a share of the charge they answer, when there are enough. */
+const ENOUGH = 1e-7;
+/** Spheres so close that their images do not die away within this many rounds are refused. */
+const ROUNDS = 150;
+/**
+ * With two spheres each image has one of its own. With three it has two, and theirs four, but they fall
+ * ever closer together: those of one round in one small square, this share of a radius wide, are put
+ * together at the middle of their charge, which moves the field by less than 1 part in 1000.
+ */
+const SQUARE = 0.04;
+
+/** Puts a charge in its square, at the middle of what is there: all of one sign. */
+function gather(squares: Map<string, Image>, key: string, c: Image): void {
+  const had = squares.get(key);
+  if (!had) return void squares.set(key, c);
+  const q = had.q + c.q;
+  const share = c.q / q;
+  squares.set(key, {
+    x: had.x + (c.x - had.x) * share,
+    y: had.y + (c.y - had.y) * share,
+    q,
+    of: c.of,
+  });
+}
+
 /** A charge of 1 at one sphere's centre, and every image of it in the others, and theirs. */
-function imagesOf(spheres: readonly PointCharge[], radius: number, from: number, least: number) {
-  const all: Image[] = [{ x: spheres[from]!.x, y: spheres[from]!.y, q: 1, of: from }];
-  // The list grows as it is gone through, until every new image is too small.
-  for (let i = 0; i < all.length && all.length <= MOST; i += 1) {
-    const c = all[i]!;
-    for (const [of, s] of spheres.entries()) {
-      if (of === c.of) continue;
-      const [dx, dy] = [c.x - s.x, c.y - s.y];
-      const d2 = dx * dx + dy * dy;
-      const q = (-c.q * radius) / Math.sqrt(d2);
-      const to = (radius * radius) / d2;
-      if (Math.abs(q) >= least) all.push({ x: s.x + dx * to, y: s.y + dy * to, q, of });
+function imagesOf(spheres: readonly PointCharge[], radius: number, from: number): Image[] {
+  const wide = SQUARE * radius;
+  const squareOf = (x: number, y: number, of: number) =>
+    spheres.length > 2 ? `${of} ${Math.round(x / wide)} ${Math.round(y / wide)}` : `${of} ${x}`;
+  let round: Image[] = [{ x: spheres[from]!.x, y: spheres[from]!.y, q: 1, of: from }];
+  /** Rounds are of one sign in turn, so those of one sign can share squares too. */
+  const all = new Map<string, Image>([["centre", round[0]!]]);
+  for (let n = 0; round.reduce((sum, c) => sum + Math.abs(c.q), 0) > ENOUGH; n += 1) {
+    if (n === ROUNDS) throw new RangeError("the spheres are too close together");
+    const squares = new Map<string, Image>();
+    for (const c of round)
+      for (const [of, s] of spheres.entries()) {
+        if (of === c.of) continue;
+        const [dx, dy] = [c.x - s.x, c.y - s.y];
+        const d2 = dx * dx + dy * dy;
+        const q = (-c.q * radius) / Math.sqrt(d2);
+        const to = (radius * radius) / d2;
+        gather(squares, squareOf(dx * to, dy * to, of), {
+          x: s.x + dx * to,
+          y: s.y + dy * to,
+          q,
+          of,
+        });
+      }
+    round = [...squares.values()];
+    for (const c of round) {
+      const s = spheres[c.of]!;
+      gather(all, `${n % 2} ${squareOf(c.x - s.x, c.y - s.y, c.of)}`, c);
     }
   }
-  return all;
+  return [...all.values()];
 }
 
 /** Insulated metal spheres of one radius, each with its own charge. They may not touch. */
@@ -94,12 +128,7 @@ export function chargedSpheres(spheres: readonly PointCharge[], radius: number):
     for (const b of spheres.slice(i + 1))
       if (!(Math.hypot(a.x - b.x, a.y - b.y) > 2 * radius))
         throw new RangeError("two spheres may not touch");
-  let least: number = spheres.length > 2 ? SMALLEST.more : SMALLEST.two;
-  let trees = spheres.map((_, i) => imagesOf(spheres, radius, i, least));
-  while (trees.some((t) => t.length > MOST)) {
-    least *= 3;
-    trees = spheres.map((_, i) => imagesOf(spheres, radius, i, least));
-  }
+  const trees = spheres.map((_, i) => imagesOf(spheres, radius, i));
   // What has to be at each centre for each sphere to end with the charge that was put on it.
   const n = spheres.length;
   const rows = spheres.map((s, on) => [

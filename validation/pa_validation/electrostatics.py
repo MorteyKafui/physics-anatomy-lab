@@ -6,17 +6,24 @@ potential; and each plate's charge is a Chebyshev series over the square root th
 sharp edge. Lengths in units of the first length given; charges in units of k = 1 until the end.
 """
 
+from functools import cache
+
 import numpy as np
 from scipy.constants import epsilon_0
 from scipy.special import lpmv
 
 K = 1 / (4 * np.pi * epsilon_0)
-ORDER = 22
+ORDER = 18
 
 
 def _modes() -> list[tuple[int, int]]:
     """Those even in z: the spheres stand on one plane."""
     return [(n, m) for n in range(1, ORDER + 1) for m in range(-n, n + 1) if (n + m) % 2 == 0]
+
+
+@cache
+def _most(n: int, m: int) -> float:
+    return float(np.max(np.abs(lpmv(m, n, np.linspace(-1, 1, 201)))))
 
 
 def _basis(points: np.ndarray, centre: np.ndarray, radius: float) -> np.ndarray:
@@ -27,7 +34,7 @@ def _basis(points: np.ndarray, centre: np.ndarray, radius: float) -> np.ndarray:
     out = []
     for n, m in _modes():
         p = lpmv(abs(m), n, d[:, 2] / r)
-        p = p / np.max(np.abs(lpmv(abs(m), n, np.linspace(-1, 1, 201))))
+        p = p / _most(n, abs(m))
         turn = np.cos(m * phi) if m >= 0 else np.sin(-m * phi)
         out.append((radius / r) ** (n + 1) * p * turn)
     return np.array(out).T
@@ -81,8 +88,8 @@ class Spheres:
 
     def force_on(self, which: int) -> tuple[float, float]:
         """The pull of the field on the charge at the surface: E²/8π outward over the sphere."""
-        z, w = np.polynomial.legendre.leggauss(40)
-        phi = np.linspace(0, 2 * np.pi, 80, endpoint=False)
+        z, w = np.polynomial.legendre.leggauss(20)
+        phi = np.linspace(0, 2 * np.pi, 40, endpoint=False)
         zz, pp = np.meshgrid(z, phi, indexing="ij")
         ring = np.sqrt(1 - zz**2)
         unit = np.stack([ring * np.cos(pp), ring * np.sin(pp), zz], axis=-1).reshape(-1, 3)
@@ -90,7 +97,7 @@ class Spheres:
         c = self.centres[which]
         v = [self.volts(c + (self.radius + i * h) * unit) for i in range(5)]
         out = -(-25 * v[0] + 48 * v[1] - 36 * v[2] + 16 * v[3] - 3 * v[4]) / (12 * h)
-        weight = np.repeat(w, 80) * (2 * np.pi / 80) * self.radius**2
+        weight = np.repeat(w, 40) * (2 * np.pi / 40) * self.radius**2
         push = (out**2 / (8 * np.pi) * weight) @ unit
         return float(push[0]), float(push[1])
 
