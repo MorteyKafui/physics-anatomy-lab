@@ -60,8 +60,8 @@ test("the search finds words that are not on a card, says when nothing matches, 
   await expect(cards(page)).toHaveAttribute("data-card", "gas-syringe");
   await search(page).fill("KEPLER");
   await expect(cards(page)).toHaveAttribute("data-card", "planets-and-orbits");
-  await search(page).fill("magnet");
-  await expect(page.getByText("No simulation matches “magnet”")).toBeVisible();
+  await search(page).fill("zebra");
+  await expect(page.getByText("No simulation matches “zebra”")).toBeVisible();
   await page.getByRole("button", { name: "Clear the search" }).click();
   await expect(search(page)).toBeFocused();
   await expect(cards(page)).toHaveCount(SIMS.length);
