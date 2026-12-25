@@ -92,12 +92,19 @@ jobs:
           path: e2e/blob-report/
           retention-days: 1
 
-  # Load times, frame rate and sizes, on a machine where nothing else runs beside them.
+  # Load times, frame rate and sizes, each half on a machine where nothing else runs beside it. One
+  # pattern makes both halves: the tests it matches, and all the rest. A new test is always in one.
   performance:
-    name: Performance budgets
+    name: Performance budgets (${{ matrix.half.name }})
     needs: scope
     if: needs.scope.outputs.site == 'true'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        half:
+          - { name: frame rate, id: frames, take: --grep }
+          - { name: loading and sizes, id: loading, take: --grep-invert }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -107,12 +114,15 @@ jobs:
       - run: bun run build
       - run: bunx playwright install --only-shell chromium
         working-directory: e2e
-      - run: bunx playwright test --project=performance --no-deps
+      - run: bunx playwright test --project=performance --no-deps ${{ matrix.half.take }} "fps|times a second"
         working-directory: e2e
+        env:
+          # Two reports with one name would overwrite each other when they are put together.
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: performance-${{ matrix.half.id }}.zip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: blob-performance
+          name: blob-performance-${{ matrix.half.id }}
           path: e2e/blob-report/
           retention-days: 1
 
