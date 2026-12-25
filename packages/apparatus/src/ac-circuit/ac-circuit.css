@@ -1,0 +1,239 @@
+/* The a.c. circuit, live in the app (live.tsx, inside.tsx). Real colours come from packages/ui
+   materials.css; what is here is the figure's own: its magnets, its wire, and what cannot be seen. */
+.ac-stage {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y pinch-zoom;
+}
+.ac-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ac-wire,
+.ac-shine {
+  fill: none;
+  stroke: #1c1d21;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.ac-wire[data-red] {
+  stroke: #b3261e;
+}
+.ac-shine {
+  stroke: rgb(255 255 255 / 0.28);
+  stroke-width: 1;
+}
+.ac-wire[data-thin] {
+  stroke-width: 2.6;
+}
+.ac-lcd {
+  fill: #b9c6a4;
+}
+.ac-digits {
+  fill: #1c1d21;
+  font: 600 13px var(--pa-font-sans, sans-serif);
+  text-anchor: end;
+}
+.ac-digits[data-small] {
+  font-size: 11px;
+}
+.ac-dial {
+  fill: #43474f;
+  stroke: #14151a;
+  stroke-width: 1;
+}
+.ac-pointer {
+  stroke: #fff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.ac-ticks {
+  fill: none;
+  stroke: #c5cad1;
+  stroke-width: 0.9;
+}
+.ac-screen {
+  fill: #0b1a22;
+  stroke: #6e747c;
+  stroke-width: 1;
+}
+.ac-grid {
+  fill: none;
+  stroke: rgb(140 190 210 / 0.28);
+  stroke-width: 0.4;
+}
+.ac-trace {
+  fill: none;
+  stroke: #7db4ff;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+.ac-trace[data-trace="resistor"] {
+  stroke: #ffd257;
+}
+/* A part picked out in the legend: the others step back. */
+.ac-stage[data-pick] .ac-part {
+  opacity: 0.35;
+}
+.ac-stage[data-pick] .ac-part[data-kind="bench"],
+.ac-stage[data-pick="supply"] [data-kind="supply"],
+.ac-stage[data-pick="resistor"] [data-kind="resistor"],
+.ac-stage[data-pick="coil"] [data-kind="coil"],
+.ac-stage[data-pick="can"] [data-kind="can"],
+.ac-stage[data-pick="ammeter"] [data-kind="ammeter"],
+.ac-stage[data-pick="scope"] [data-kind="scope"] {
+  opacity: 1;
+}
+.ac-letter-box {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.6;
+}
+.ac-letter {
+  fill: var(--anatomy-hi);
+  font: 600 13px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+
+/* ---------- what cannot be seen (inside.tsx) ---------- */
+.ac-in {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ac-in-title {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  right: 16px;
+  top: 10px;
+  color: var(--pa-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+.ac-in-reads {
+  display: block;
+  color: #ffd257;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.ac-in > svg {
+  position: absolute;
+  left: 0;
+  top: 54px;
+  width: 100%;
+  height: calc(100% - 54px - 88px);
+}
+.ac-path,
+.ac-gap {
+  fill: none;
+  stroke: var(--pa-text);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.ac-path[data-thick] {
+  stroke-width: 3;
+}
+.ac-gap {
+  stroke: #0d1420;
+  stroke-width: 5;
+}
+.ac-shape {
+  fill: #0d1420;
+  stroke: var(--pa-text);
+  stroke-width: 1.6;
+}
+.ac-charge {
+  fill: none;
+  stroke: #7ee0a3;
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.01 17.99;
+}
+.ac-field {
+  fill: none;
+  stroke: #9fb4d6;
+  stroke-width: 1.2;
+  opacity: 0;
+}
+.ac-in text {
+  fill: var(--pa-text-soft);
+  font: 500 11px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+.ac-in text[data-end] {
+  text-anchor: end;
+}
+.ac-in .ac-sign {
+  fill: #ffd257;
+  font-weight: 700;
+}
+.ac-ring {
+  fill: none;
+  stroke: var(--pa-text-soft);
+  stroke-width: 0.6;
+  opacity: 0.5;
+}
+[data-arrow],
+.ac-key li {
+  --ac-hue: #7db4ff;
+}
+[data-arrow="resistor"],
+.ac-key li[data-kind="resistor"] {
+  --ac-hue: #ffd257;
+}
+[data-arrow="coil"],
+.ac-key li[data-kind="coil"] {
+  --ac-hue: #f0925a;
+}
+[data-arrow="capacitor"],
+.ac-key li[data-kind="capacitor"] {
+  --ac-hue: #7ee0a3;
+}
+[data-arrow] path {
+  stroke: var(--ac-hue);
+  stroke-width: 3;
+}
+[data-arrow] [data-head] {
+  fill: var(--ac-hue);
+  stroke: none;
+}
+.ac-key {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 62px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--pa-text-soft);
+  font-size: 13px;
+}
+.ac-key li::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  margin-right: 6px;
+  vertical-align: middle;
+  background: var(--ac-hue);
+}
+.ac-key li[data-note]::before {
+  display: none;
+}
+@media (max-width: 860px) {
+  .ac-key {
+    bottom: 54px;
+    font-size: 12px;
+    gap: 0 10px;
+  }
+  .ac-in text {
+    font-size: 15px;
+  }
+}

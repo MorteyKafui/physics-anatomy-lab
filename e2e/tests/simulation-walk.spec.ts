@@ -96,6 +96,15 @@ const SIMS = [
     key: "Breaks past",
   },
   {
+    id: "ac-circuit",
+    slider: /Resistor in a tuned circuit/,
+    start: "holds",
+    to: "50",
+    then: "breaks",
+    fresh: "The coil's own wire has resistance",
+    key: "Breaks below",
+  },
+  {
     id: "lamps",
     slider: /Voltage across one lamp/,
     start: "holds",
