@@ -1,0 +1,230 @@
+/* The ice to steam, live in the app (live.tsx, inside.tsx). Real colours come from packages/ui
+   materials.css; what is here is the figure's own: its magnets, its wire, and what cannot be seen. */
+.is-stage {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y pinch-zoom;
+}
+.is-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.is-wire {
+  fill: none;
+  stroke: #1c1d21;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.is-wire[data-thin] {
+  stroke-width: 2.6;
+}
+.is-lcd {
+  fill: #b9c6a4;
+}
+.is-digits {
+  fill: #1c1d21;
+  font: 600 13px var(--pa-font-sans, sans-serif);
+  text-anchor: end;
+}
+.is-digits[data-big] {
+  font-size: 17px;
+}
+.is-digits[data-small] {
+  font-size: 11.5px;
+}
+.is-dial {
+  fill: #43474f;
+  stroke: #14151a;
+  stroke-width: 1;
+}
+.is-pointer {
+  stroke: #fff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.is-lamp {
+  fill: #ff5a36;
+}
+.is-glass {
+  fill: rgb(200 222 240 / 0.1);
+  stroke: #9fb3c6;
+  stroke-width: 1.2;
+}
+.is-water {
+  fill: #5fa8e6;
+  fill-opacity: 0.28;
+}
+.is-surface {
+  fill: #8cc4f2;
+  fill-opacity: 0.35;
+  stroke: rgb(255 255 255 / 0.65);
+  stroke-width: 1;
+}
+.is-cube path {
+  stroke: #9cc3da;
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  fill-opacity: 0.86;
+}
+.is-cube [data-side="top"] {
+  fill: #f4fbff;
+}
+.is-cube [data-side="front"] {
+  fill: #cfe6f3;
+}
+.is-cube [data-side="left"] {
+  fill: #a9cbdf;
+}
+.is-bubble {
+  fill: rgb(255 255 255 / 0.35);
+  stroke: rgb(255 255 255 / 0.85);
+  stroke-width: 0.8;
+}
+.is-steam {
+  fill: #dfe7ee;
+  pointer-events: none;
+}
+.is-probe {
+  fill: none;
+  stroke: #aeb6bd;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.is-lagging {
+  fill: #c99a62;
+  stroke: #8d6538;
+  stroke-width: 1;
+}
+.is-lagging[data-shade] {
+  fill: #ab7f4c;
+}
+.is-lid {
+  fill: #dcb27c;
+  stroke: #8d6538;
+  stroke-width: 1;
+}
+.is-lid[data-side] {
+  fill: #b98a54;
+}
+.is-shine {
+  fill: none;
+  stroke: #9fb3c6;
+  stroke-width: 1.4;
+}
+.is-gleam {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.35);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+/* A part picked out in the legend: the others step back. */
+.is-stage[data-pick] .is-part {
+  opacity: 0.35;
+}
+.is-stage[data-pick] .is-part[data-kind="bench"],
+.is-stage[data-pick="supply"] [data-kind="supply"],
+.is-stage[data-pick="heater"] [data-kind="heater"],
+.is-stage[data-pick="beaker"] [data-kind="beaker"],
+.is-stage[data-pick="thermometer"] [data-kind="thermometer"],
+.is-stage[data-pick="stand"] [data-kind="stand"] {
+  opacity: 1;
+}
+.is-letter-box {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.6;
+}
+.is-letter {
+  fill: var(--anatomy-hi);
+  font: 600 13px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+
+/* ---------- what cannot be seen (inside.tsx) ---------- */
+.is-in {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.is-in-title {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  right: 16px;
+  top: 10px;
+  color: var(--pa-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+.is-in-reads {
+  display: block;
+  color: #ffd257;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.is-in > svg {
+  position: absolute;
+  left: 0;
+  top: 54px;
+  width: 100%;
+  height: calc(100% - 54px - 88px);
+}
+.is-box {
+  fill: rgb(140 180 220 / 0.07);
+  stroke: var(--pa-text-soft);
+  stroke-width: 0.8;
+  opacity: 0.8;
+}
+.is-molecule,
+.is-key li {
+  --is-hue: #bfe3f7;
+}
+.is-molecule[data-kind="water"],
+.is-key li[data-kind="water"] {
+  --is-hue: #4f9fe8;
+}
+.is-molecule[data-kind="steam"],
+.is-key li[data-kind="steam"] {
+  --is-hue: #ff9d6b;
+}
+.is-molecule circle {
+  fill: #f3f6f9;
+  stroke: rgb(0 0 0 / 0.4);
+  stroke-width: 0.4;
+}
+.is-molecule [data-big] {
+  fill: var(--is-hue);
+}
+.is-key {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 62px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--pa-text-soft);
+  font-size: 13px;
+}
+.is-key li::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  margin-right: 6px;
+  vertical-align: middle;
+  background: var(--is-hue);
+}
+@media (max-width: 860px) {
+  .is-key {
+    bottom: 54px;
+    font-size: 12px;
+    gap: 0 10px;
+  }
+}

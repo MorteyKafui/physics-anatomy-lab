@@ -160,6 +160,13 @@ export const cards = {
   "page.card.floating-and-sinking.figure":
     "The Anatomy figure of floating and sinking: a metal block on a thread from a newtonmeter, half under the water in a glass beaker, which stands on a white digital balance under a tall stand on a wooden worktop",
 
+  "page.card.ice-to-steam.text":
+    "Heat ice until it melts, boils and is gone. Watch the thermometer stop twice, and find out where all the heat went.",
+  "page.card.ice-to-steam.find":
+    "heating curve latent heat fusion vaporisation specific heat capacity melting point boiling point change of state phase temperature energy joules lagging insulation molecules evaporation",
+  "page.card.ice-to-steam.figure":
+    "The Anatomy figure of ice to steam: ice cubes in a glass beaker on a heater, with a probe from a stand, a supply with a dial and a digital thermometer on a wooden worktop",
+
   "page.card.lamps.text":
     "Join lamps in one loop or side by side, unscrew one, and see which stay lit. Then find out why a lamp breaks Ohm's law.",
   "page.card.lamps.find": "circuit Ohm's law current voltage battery bulb filament resistance",

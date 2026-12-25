@@ -11,6 +11,7 @@ glass.json     light through glass (least time)     read by packages/physics
 trolley.json   a trolley on a ramp (stepped)       read by packages/physics
 pulled-trolley.json  a trolley pulled by a hanging mass (stepped)  read by packages/physics
 lamp.json      filament lamps (warming to rest)    read by packages/physics
+heating-curve.json  ice to steam        read by packages/physics
 floating.json  blocks and pins        read by packages/physics
 ac-circuit.json  an a.c. circuit      read by packages/physics
 induction.json  a magnet and a coil    read by packages/physics
@@ -51,6 +52,7 @@ from pa_validation import (
     floating,
     gas,
     glass,
+    heating_curve,
     induction,
     lamp,
     orbit,
@@ -676,6 +678,34 @@ def build_trolley() -> dict[str, object]:
             for degrees in (1.0, 8.0, 20.0)
             for way in ("down", "up", "still")
         ],
+    }
+
+
+def build_heating_curve() -> dict[str, object]:
+    runs = []
+    for mass, start, watts, loss, end in (
+        (0.2, -20.0, 300.0, 0.5, 2400.0),
+        (0.2, -20.0, 300.0, 0.0, 2400.0),
+        (0.1, -5.0, 60.0, 0.5, 9000.0),
+        (0.3, -30.0, 500.0, 0.1, 3000.0),
+        (0.1, 0.0, 30.0, 0.5, 9000.0),
+    ):
+        times = [end * share for share in (0.02, 0.07, 0.13, 0.2, 0.31, 0.44, 0.6, 0.8, 0.97)]
+        runs.append(
+            {
+                "mass": mass,
+                "start": start,
+                "power": watts,
+                "loss": loss,
+                "room": 20.0,
+                "times": times,
+                "moments": heating_curve.heat_after(mass, start, watts, loss, 20.0, times),
+            }
+        )
+    return {
+        "model": "one heat content followed through every stage by an ODE solver",
+        "units": {"temperature": "degC", "lost": "J"},
+        "runs": runs,
     }
 
 
@@ -2020,6 +2050,7 @@ if __name__ == "__main__":
     write("induction.json", build_induction())
     write("ac-circuit.json", build_ac_circuit())
     write("floating.json", build_floating())
+    write("heating-curve.json", build_heating_curve())
     write("trolley.json", build_trolley())
     write("pulled-trolley.json", build_pulled_trolley())
     write("lens.json", build_lens())
