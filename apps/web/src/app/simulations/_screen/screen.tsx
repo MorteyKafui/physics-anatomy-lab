@@ -569,6 +569,7 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
     say: setSaid,
     clock,
     act,
+    hiding: Boolean(hiding),
   };
   const inside = sim.inside?.(ctx);
   const nameOf = (a: Action<S>) => (typeof a.label === "string" ? a.label : a.label(state));

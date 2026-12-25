@@ -72,8 +72,12 @@ function useLatest(ctx: FigureContext<BenchState>) {
     return next;
   };
 }
+/** The bench as it may be seen: a resistor found out has its marks back. */
+const benchOf = ({ state, hiding }: FigureContext<BenchState>): BenchState =>
+  state.secret && !hiding ? { ...state, secret: false } : state;
 /** The drawings are drawn again only when something they show has changed. */
-const usePieces = (s: BenchState): readonly Piece[] => {
+const usePieces = (ctx: FigureContext<BenchState>): readonly Piece[] => {
+  const s = benchOf(ctx);
   const key = `${boardKey(s)} ${s.secret}`;
   // The key says all that the pieces depend on.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -135,7 +139,7 @@ const SNAP = [
 function Bench({ ctx }: { ctx: FigureContext<BenchState> }) {
   const { state: s, say, sounds } = ctx;
   const change = useLatest(ctx);
-  const pieces = usePieces(s);
+  const pieces = usePieces(ctx);
   const words = useMemo(() => wordsOf(pieces), [pieces]);
   const board = writeBoard(s.parts);
   const heard = useRef(board);
@@ -176,7 +180,7 @@ function Bench({ ctx }: { ctx: FigureContext<BenchState> }) {
 function Diagram({ ctx }: { ctx: FigureContext<BenchState> }) {
   const { state: s, layers } = ctx;
   const change = useLatest(ctx);
-  const pieces = usePieces(s);
+  const pieces = usePieces(ctx);
   const { posts, volts } = shownOf(s);
   const shown: ReadonlyMap<Post, string> = new Map(
     layers.posts
@@ -601,7 +605,7 @@ export const CIRCUIT_BENCH_SIM: Simulation<BenchState> = {
   inside: (ctx) => <Diagram ctx={ctx} />,
   build: {
     box: (ctx) => <Box ctx={ctx} />,
-    picked: (ctx) => <PickedPart state={ctx.state} onChange={ctx.set} />,
+    picked: (ctx) => <PickedPart state={benchOf(ctx)} onChange={ctx.set} />,
     warns: (s) => s.melted !== null || shownOf(s).main > SHORT,
   },
 };

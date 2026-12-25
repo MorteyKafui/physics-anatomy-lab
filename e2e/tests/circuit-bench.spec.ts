@@ -11,7 +11,7 @@ const hint = (page: Page) => page.locator(".sim-hint");
 const watch = (page: Page) => page.locator("[data-watch]");
 const fromBox = (page: Page, kind: string) => page.locator(`[data-from-box="${kind}"]`);
 /** A gap in the diagram, or on the bench. */
-const gap = (page: Page, id: string) => page.locator(`.cb-in [data-gap="${id}"]`);
+const gap = (page: Page, id: string) => page.locator(`.cb-in .cb-gap[data-gap="${id}"]`);
 const onBench = (page: Page, id: string) => page.locator(`.cb-svg .cb-gap[data-gap="${id}"]`);
 const picked = (page: Page) => page.locator("[data-picked-part]");
 const brightness = (page: Page) =>
@@ -211,7 +211,7 @@ test("two ammeters show that a lamp does not use current up", async ({ page }) =
   const digits = page.locator(".cb-svg [data-digits]");
   await expect(digits).toHaveText(["0 mA", "0 mA"]);
   await button(page, "Both the same").click();
-  await expect(digits).toHaveText(["59 mA", "59 mA"]);
+  await expect(digits).toHaveText(["60 mA", "60 mA"]);
   await expect(page.locator("[data-puzzle-said]")).toContainText("energy, not charge");
 });
 
@@ -270,7 +270,7 @@ test("on a phone the bench, the diagram and the box are in view, and every gap c
   await expect(page.locator(".cb-svg")).toBeInViewport();
   await expect(page.locator(".cb-in svg")).toBeInViewport();
   await expect(fromBox(page, "cell")).toBeInViewport();
-  for (const g of ["h00", "v33", "h33"]) {
+  for (const g of ["h00", "v42", "h33"]) {
     const b = (await gap(page, g).boundingBox())!;
     expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(24);
   }

@@ -298,6 +298,8 @@ export interface FigureContext<S> {
   readonly clock: RunClock;
   /** Press an action, as its button does. A run's first button is "release". */
   readonly act: (id: string) => void;
+  /** A puzzle's value is still hidden: nothing drawn may say it. */
+  readonly hiding: boolean;
 }
 
 export interface Simulation<S> {

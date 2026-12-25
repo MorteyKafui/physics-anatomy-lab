@@ -559,6 +559,53 @@ for (const [what, query] of [
     expect(inp).toBeLessThanOrEqual(200);
   });
 
+test("the circuit bench, full of parts, moves at 30 fps or more, and answers a press within 200 ms, on the benchmark phone", async ({
+  page,
+}, info) => {
+  test.setTimeout(60_000);
+  // Every row in use, with six cells, five lamps and charge in every gap.
+  const board =
+    "h00c-h10c-h20c-h30c-v00c-v40c-h01b-h11b-h21l-h31a-v01l-v11l-v41l-h02b-h12v50-h22b-h32l-v02l-v12l-v32l-v42l-h03b-h13r47-h23l-h33l";
+  await openSim(page, "circuit-bench", `?on=${board}&at=h12&vm=12-22`);
+  await tool(page, "Volts at posts").click();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: BENCHMARK_CPU });
+  await page.waitForTimeout(2500);
+  const fps = await framesPerSecond(page);
+  type Seen = { seen: { at: number; ms: number }[] };
+  await page.evaluate(() => {
+    const w = window as unknown as Seen;
+    w.seen = [];
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) w.seen.push({ at: e.startTime, ms: e.duration });
+    }).observe({ type: "event", durationThreshold: 16 } as PerformanceObserverInit);
+  });
+  const rounds: number[] = [];
+  for (let i = 0; i < 5; i++) {
+    const from = await page.evaluate(() => performance.now());
+    await page.locator('[data-control="knob"] button[aria-label="More by 10 Ω"]').click();
+    await page.waitForTimeout(1200);
+    rounds.push(
+      await page.evaluate(
+        (since) =>
+          Math.max(
+            0,
+            ...(window as unknown as Seen).seen.filter((e) => e.at >= since).map((e) => e.ms),
+          ),
+        from,
+      ),
+    );
+  }
+  const inp = [...rounds].sort((a, b) => a - b)[2]!;
+  info.annotations.push(
+    { type: "circuit bench", description: `${fps.toFixed(0)} fps` },
+    { type: "INP", description: `${inp} ms, the median of ${rounds.join(", ")} ms` },
+  );
+  console.log(`circuit bench: ${fps.toFixed(0)} fps, ${inp} ms`);
+  expect(fps).toBeGreaterThanOrEqual(30);
+  expect(inp).toBeLessThanOrEqual(200);
+});
+
 for (const { name, id } of SIMS) {
   test(`the ${name}'s LCP over slow 4G is within budget`, async ({ page, browserName }, info) => {
     // Simulations (ADR 0049) share the lab's budget: the apparatus paints in 2.5 s on slow 4G.
