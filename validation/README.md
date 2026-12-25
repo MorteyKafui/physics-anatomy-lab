@@ -10,6 +10,9 @@ validation", levels 1 and 2).
   It also solves the potentiometer, ammeter and voltmeter practical (`terminal_pd_readings`)
   and 60 random networks of cells, resistors and leads (`random_network`), against which
   `solveNetwork` in `packages/physics` is checked.
+- `pa_validation/board.py` solves 40 boards of parts dropped at random, lamps and fuses among them, all
+  of Kirchhoff's current law at once by Newton's method. `board.json` is its fixture; `solveBoard`
+  and `fusesThatMelt` in `packages/physics` must match every current to 10⁻⁸ A.
 - `pa_validation/lens.py` images with paraxial ray-transfer matrices.
 - `pa_validation/mixtures.py` solves the energy balance by root-finding with SciPy.
 - `pa_validation/calorimetry.py` integrates the lumped heat model of the method of mixtures

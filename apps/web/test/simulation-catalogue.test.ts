@@ -80,7 +80,9 @@ for (const sim of SCREENS)
             c.set(start, snap(c.spec.min + i * c.spec.step, c.spec)),
           ).some((s) => first!.found(s, [start], off)),
       );
-      expect(got).toBe(true);
+      // Or its first button does it, where the button changes the set-up itself.
+      const pressed = sim.actions[0]?.set?.(start);
+      expect(got || (pressed !== undefined && first!.found(pressed, [start], off))).toBe(true);
     });
 
     test("an action kept back names something that can be found", () => {
@@ -181,7 +183,12 @@ for (const sim of SCREENS)
     });
 
     test("its graphs show where the apparatus is, on their line", () => {
+      expect(sim.graphs[0].when).toBeUndefined();
+      const opening = sim.initial;
+      const named = sim.cases?.options.map((o) => o.set(opening)) ?? [];
       for (const g of sim.graphs) {
+        // One that is offered for some set-ups only is checked in the first of them.
+        const start = [opening, ...named].find((s) => g.when?.(s) ?? true)!;
         const [x, y] = g.point(start);
         expect(x >= (g.xMin ?? 0) && x <= g.xMax && y >= 0 && y <= topOf(g, start), g.id).toBe(
           true,

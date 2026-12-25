@@ -49,6 +49,8 @@ export {
 export type { Body, MixtureReadings } from "./mixtures";
 export { calorimeterAt, newtonCooling, thermometerPeak, waterEquivalent } from "./calorimetry";
 export type { Calorimeter, CalorimeterState } from "./calorimetry";
+export { fusesThatMelt, solveBoard } from "./board";
+export type { BoardPart, BoardSolution } from "./board";
 export { solveNetwork } from "./network";
 export type { Element, Solution, Solved } from "./network";
 export {

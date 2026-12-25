@@ -111,6 +111,13 @@ export const cards = {
   "page.card.glass-and-prism.figure":
     "The Anatomy figure of a prism and ray box: a sheet of dark paper with a printed protractor on a wooden worktop, a black ray box sending a white ray into a clear prism, and the colours fanning out beyond it",
 
+  "page.card.circuit-bench.text":
+    "Build any circuit from real parts, right or wrong, and see what it does. Then melt a fuse, and catch a voltmeter changing what it measures.",
+  "page.card.circuit-bench.find":
+    "circuit builder construction kit wire series parallel short circuit fuse switch resistor ammeter voltmeter Kirchhoff conductor insulator diagram symbols electrons",
+  "page.card.circuit-bench.figure":
+    "The Anatomy figure of a circuit bench: a white board with rows of brass posts on a wooden worktop, four blue cells, a switch, a glowing lamp and a digital ammeter joined in a loop, and a voltmeter beside the board",
+
   "page.card.lamps.text":
     "Join lamps in one loop or side by side, unscrew one, and see which stay lit. Then find out why a lamp breaks Ohm's law.",
   "page.card.lamps.find": "circuit Ohm's law current voltage battery bulb filament resistance",

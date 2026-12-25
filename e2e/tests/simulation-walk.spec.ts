@@ -51,6 +51,15 @@ const SIMS = [
     key: "Breaks past",
   },
   {
+    id: "circuit-bench",
+    slider: /Each of the two resistors/,
+    start: "holds",
+    to: "10",
+    then: "breaks",
+    fresh: "The voltmeter carries current too",
+    key: "Breaks past",
+  },
+  {
     id: "lamps",
     slider: /Voltage across one lamp/,
     start: "holds",
