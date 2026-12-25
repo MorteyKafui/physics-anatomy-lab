@@ -16,7 +16,11 @@ export default defineConfig({
   retries: 0,
   // In CI each machine writes its part as a blob; the last job puts them together (ADR 0067).
   reporter: ci ? [["github"], ["blob"]] : "list",
-  use: { trace: "retain-on-failure" },
+  // A failed test keeps its trace: every action, the page before and after it, the console and the
+  // network. Not the film strip: every test paid to record it, and only a failed one keeps its trace.
+  use: {
+    trace: { mode: "retain-on-failure", screenshots: false, snapshots: true, sources: true },
+  },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /performance.spec/ },
     { name: "phone", use: { ...devices["Pixel 7"] }, testIgnore: /performance.spec/ },

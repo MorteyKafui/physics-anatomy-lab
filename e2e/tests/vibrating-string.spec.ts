@@ -248,6 +248,8 @@ test("an unmarked load hangs in a can, and only the wire's note tells of it", as
   await expect(page.locator("[data-watch]")).toHaveCount(0);
   await expect(page.locator("[data-happens]")).toHaveCount(0);
   await page.getByRole("button", { name: "Pluck the wire" }).click();
+  // Read once it is there: a quicker machine read it before the page had said it.
+  await expect(said(page)).toContainText(/f₁ = [\d.]+ Hz/);
   const f = Number(/f₁ = ([\d.]+) Hz/.exec((await said(page).textContent())!)![1]);
   // T = μ (2lf)², at the 60 cm it opens on.
   const load = (wireLinearDensity(wire) * (1.2 * f) ** 2) / 9.81;
