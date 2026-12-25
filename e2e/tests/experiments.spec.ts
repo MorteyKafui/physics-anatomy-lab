@@ -32,7 +32,7 @@ test("the Experiments page lists every lab by topic: a picture, a title and its 
   const cards = page.locator("[data-card]");
   await expect(cards).toHaveCount(IDS.length);
   await expect(page.locator("main h2:visible")).toHaveText([
-    "Electricity",
+    "Electricity and magnetism",
     "Heat",
     "Light",
     "Mechanics",

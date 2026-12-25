@@ -10,12 +10,13 @@ import { LAB, pastIntro, toMeasure } from "./walk";
 // One test opens all six labs, so these get longer than the default 30 s.
 test.describe.configure({ timeout: 90_000 });
 
+/** From A to Z, "The" not counted, whatever their topics. */
 const EXPERIMENTS = [
-  ["ohms-law", "Ohm's law and the potentiometer"],
-  ["method-of-mixtures", "The method of mixtures"],
-  ["method-of-mixtures-solid", "Mixtures: a hot solid"],
   ["converging-lens", "The converging lens"],
   ["converging-lens-pins", "The converging lens: two pins"],
+  ["method-of-mixtures", "The method of mixtures"],
+  ["method-of-mixtures-solid", "Mixtures: a hot solid"],
+  ["ohms-law", "Ohm's law and the potentiometer"],
   ["simple-pendulum", "Simple pendulum"],
 ] as const;
 

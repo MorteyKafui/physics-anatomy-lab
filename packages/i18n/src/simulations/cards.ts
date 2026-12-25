@@ -8,7 +8,7 @@ export const cards = {
   "page.topic.heat": "Heat",
   "page.topic.light": "Light",
   "page.topic.waves": "Waves and sound",
-  "page.topic.electricity": "Electricity",
+  "page.topic.electricity": "Electricity and magnetism",
 
   "page.card.vibrating-string.text":
     "Pull a wire tighter and its note rises. Find out by how much, and see the standing wave that makes the sound.",

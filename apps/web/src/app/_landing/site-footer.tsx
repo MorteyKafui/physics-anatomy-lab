@@ -70,7 +70,7 @@ export function SiteFooter() {
           <p>{t("landing.footer.about")}</p>
         </div>
         {groups.map((g) => (
-          <nav key={g.title} aria-label={g.title}>
+          <nav key={g.title} aria-label={g.title} data-pairs={g.links[0]?.hue ? "" : undefined}>
             <h2>{g.title}</h2>
             <ul>
               {g.links.map((l) => (

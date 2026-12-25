@@ -11,13 +11,14 @@ import {
   type ReactNode,
 } from "react";
 
+import { finds } from "./find";
 import "./by-topic.css";
 
 /** One card, drawn on the server, and what finds it. */
 export interface TopicItem {
   readonly id: string;
   readonly topic: string;
-  /** Every word it is found by, in small letters. */
+  /** Every word it is found by but its topic's name. */
   readonly find: string;
   readonly node: ReactNode;
 }
@@ -66,9 +67,9 @@ export function ByTopic({
   const box = useRef<HTMLInputElement>(null);
   const id = useId();
 
-  const looked = find.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const shown = (i: TopicItem) =>
-    (topic === "all" || i.topic === topic) && looked.every((w) => i.find.includes(w));
+    (topic === "all" || i.topic === topic) &&
+    finds(find, { find: i.find, topicName: topics.find((x) => x.id === i.topic)?.name ?? "" });
   const count = items.filter(shown).length;
 
   const pick = (to: string) => {
@@ -83,7 +84,7 @@ export function ByTopic({
     box.current?.focus();
   };
   const nothing =
-    looked.length === 0
+    find.trim() === ""
       ? (topics.find((x) => x.id === topic)?.soon ?? "")
       : (topic === "all" ? words.none : words.noneHere).replace("{find}", find.trim());
 
@@ -137,7 +138,7 @@ export function ByTopic({
       </div>
       {children}
       <p role="status" className="sr-only">
-        {looked.length > 0 &&
+        {find.trim() !== "" &&
           count > 0 &&
           (count === 1 ? words.one : words.found.replace("{n}", String(count)))}
       </p>

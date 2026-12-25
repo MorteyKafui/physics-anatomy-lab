@@ -46,7 +46,7 @@ export default function ExperimentsPage() {
           items={CATALOGUE.map((e) => ({
             id: e.id,
             topic: e.topic,
-            find: `${e.title} ${e.aim} ${topicName(e.topic)} ${t(`practicals.find.${e.id}` as MessageKey)}`.toLowerCase(),
+            find: `${e.title} ${e.aim} ${t(`practicals.find.${e.id}` as MessageKey)}`,
             node: (
               <TopicCard
                 id={e.id}

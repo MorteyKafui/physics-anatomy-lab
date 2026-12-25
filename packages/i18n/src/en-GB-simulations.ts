@@ -14,7 +14,6 @@ export const enGBSimulations = {
   // ---------- the screen, shared by every simulation ----------
   "sim.loading": "Setting up the apparatus",
   "sim.back": "Simulations",
-  "sim.free": "Nothing here is marked",
   "sim.sound.on": "Sound on",
   "sim.sound.off": "Sound off",
   "sim.sound.label": "Sound",

@@ -32,7 +32,7 @@ export const enGBCatalogue = {
   "catalogue.figure": "An isometric drawing of the {experiment} apparatus.",
 
   "catalogue.topic.mechanics": "Mechanics",
-  "catalogue.topic.electricity": "Electricity",
+  "catalogue.topic.electricity": "Electricity and magnetism",
   "catalogue.topic.light": "Light",
   "catalogue.topic.heat": "Heat",
   "catalogue.topic.waves": "Waves and sound",
