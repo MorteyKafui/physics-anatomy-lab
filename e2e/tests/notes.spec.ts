@@ -95,6 +95,8 @@ test("the conclusion is the student's to write: kept, in the report, and the lab
   await aRun(page);
   const box = page.getByRole("textbox", { name: "Your conclusion" });
   await expect(box).toHaveValue(/^The straight line shows that T² is proportional to l\./);
+  // Whole: its last line comes a moment after the rest, and would move the caret of what is typed.
+  await expect(box).toHaveValue(/from the accepted value here, 9\.81 m s⁻²\.$/);
   const mine = "A longer pendulum swings more slowly. I found g close to what the book gives.";
   await box.fill(mine);
   await expect(note(page, "own")).toContainText("Saved in your report.");
