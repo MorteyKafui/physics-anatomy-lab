@@ -22,18 +22,24 @@ permissions:
 
 jobs:
   typescript:
-    name: Types, lint and tests (TypeScript)
+    name: ${{ matrix.checks.name }} (TypeScript)
     runs-on: ubuntu-latest
+    strategy:
+      # Two machines, not everything at once on one: the longest unit tests then ran out of time.
+      fail-fast: false
+      matrix:
+        checks:
+          - { name: Format and types, first: "format:check", second: typecheck }
+          - { name: Lint and tests, first: lint, second: test }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.5.0
       - run: bun install --frozen-lockfile
-      - run: bun run format:check
-      - run: bun run typecheck
-      - run: bun run lint
-      - run: bun run test
+      - run: bun run ${{ matrix.checks.first }}
+      - run: bun run ${{ matrix.checks.second }}
+        if: ${{ !cancelled() }}
 
   # Whether a pull request can change the site. One that touches only docs/, design/ and the
   # repository's own Markdown cannot: nothing in the apps, packages or tests reads them. Anything
