@@ -345,10 +345,11 @@ for (const [id, go, hold] of [
   ["trolley-on-a-ramp", "Let it go", "Put it back"],
   ["collisions", "Let them go", "Put them back"],
   ["doppler-effect", "Let it go", "Put it back"],
+  ["capacitor", "Turn the switch", "Switch off, and start again"],
 ] as const)
   test(`${id}, let go, moves at 30 fps or more on the benchmark phone`, async ({ page }, info) => {
     // ADR 0068: the apparatus is drawn again at every frame, with its graph.
-    await openSim(page, id);
+    await openSim(page, id, id === "capacitor" ? "?look=charging" : "");
     // Its longest flight, with as many earlier launches behind it as it keeps.
     if (id === "projectile-launcher")
       for (const angle of ["50", "60", "70", "75", "80"]) {

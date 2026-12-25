@@ -11,6 +11,7 @@ glass.json     light through glass (least time)     read by packages/physics
 trolley.json   a trolley on a ramp (stepped)       read by packages/physics
 pulled-trolley.json  a trolley pulled by a hanging mass (stepped)  read by packages/physics
 lamp.json      filament lamps (warming to rest)    read by packages/physics
+capacitor.json  two round plates, and charging    read by packages/physics
 electrostatics.json  charged spheres and plates    read by packages/physics
 board.json     circuits built by hand (nonlinear nodal analysis)    read by packages/physics
 lens.json      converging lens (ray-transfer matrices)    read by packages/physics
@@ -38,6 +39,7 @@ import numpy as np
 from pa_validation import (
     balance,
     board,
+    capacitor,
     collision,
     doppler,
     electrostatics,
@@ -665,6 +667,31 @@ def build_trolley() -> dict[str, object]:
             for mass, rubbing in ((0.5, 0.003), (1.5, 0.12), (0.75, 0.2))
             for degrees in (1.0, 8.0, 20.0)
             for way in ("down", "up", "still")
+        ],
+    }
+
+
+def build_capacitor() -> dict[str, object]:
+    return {
+        "model": "rings of charge with elliptic integrals; charging integrated by DOP853",
+        "units": {"length": "m", "capacitance": "F", "volts": "V", "current": "A"},
+        "plates": [
+            {"radius": a, "gap": d, "capacitance": capacitor.disc_capacitance(a, d)}
+            for a in (0.05, 0.1, 0.15)
+            for d in (0.002, 0.005, 0.01, 0.02, 0.05)
+        ],
+        "charging": [
+            {
+                "emf": emf,
+                "ohms": ohms,
+                "farads": farads,
+                "from": start,
+                "t": share * ohms * farads,
+                **capacitor.charging(emf, ohms, farads, start, share * ohms * farads),
+            }
+            for emf, start in ((9.0, 0.0), (0.0, 9.0), (6.0, 2.0))
+            for ohms, farads in ((1e4, 1e-3), (4.7e4, 2.2e-4))
+            for share in (0.1, 1.0, 5.0)
         ],
     }
 
@@ -1854,6 +1881,7 @@ if __name__ == "__main__":
     write("lamp.json", build_lamp())
     write("board.json", build_board())
     write("electrostatics.json", build_electrostatics())
+    write("capacitor.json", build_capacitor())
     write("trolley.json", build_trolley())
     write("pulled-trolley.json", build_pulled_trolley())
     write("lens.json", build_lens())

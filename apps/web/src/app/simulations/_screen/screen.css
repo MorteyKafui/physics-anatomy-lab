@@ -386,6 +386,10 @@
 .sim-graph :is(.line, .now, .key)[data-line="1"] {
   --sim-track: var(--pa-topic-electricity);
 }
+/* In electricity's own simulations the first line is that colour already. */
+.sim-root[style*="topic-electricity"] .sim-graph :is(.line, .now, .key)[data-line="1"] {
+  --sim-track: var(--pa-topic-mechanics);
+}
 .sim-graph :is(.line, .now, .key)[data-line="2"] {
   --sim-track: var(--pa-text);
 }
@@ -910,6 +914,11 @@
 .sim-formula span:first-child {
   color: var(--sim-hue);
   font-size: 17px;
+}
+.sim-formula .sim-tau {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.2em;
+  font-style: italic;
 }
 .sim-formula sub {
   font-size: 13px;

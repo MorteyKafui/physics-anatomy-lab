@@ -111,6 +111,13 @@ export const cards = {
   "page.card.glass-and-prism.figure":
     "The Anatomy figure of a prism and ray box: a sheet of dark paper with a printed protractor on a wooden worktop, a black ray box sending a white ray into a clear prism, and the colours fanning out beyond it",
 
+  "page.card.capacitor.text":
+    "Pull two charged plates apart and watch the volts climb. Then fill a capacitor through a resistor, and see why it slows down.",
+  "page.card.capacitor.find":
+    "capacitance dielectric permittivity parallel plates farad RC circuit time constant charge discharge exponential energy stored",
+  "page.card.capacitor.figure":
+    "The Anatomy figure of a capacitor: two round metal plates standing face to face on a rail with a scale, on a wooden worktop, joined by red and black wires to a black supply, a switch and a voltmeter",
+
   "page.card.circuit-bench.text":
     "Build any circuit from real parts, right or wrong, and see what it does. Then melt a fuse, and catch a voltmeter changing what it measures.",
   "page.card.circuit-bench.find":

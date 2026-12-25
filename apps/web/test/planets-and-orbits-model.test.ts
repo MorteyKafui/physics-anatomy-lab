@@ -143,7 +143,8 @@ describe("the planet and its star's numbers", () => {
         if (over < Infinity) expect(track.lines[0].at(s, over + 0.01), name).toBeNaN();
       }
     }
-  });
+    // Hundreds of orbits: some seconds of work, and more on a busy machine.
+  }, 30_000);
 
   test("its energy stays the same all the way, and with gravity off so does its speed", () => {
     const { total } = momentOf(INITIAL, 0);

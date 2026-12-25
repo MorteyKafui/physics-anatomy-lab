@@ -51,6 +51,15 @@ const SIMS = [
     key: "Breaks past",
   },
   {
+    id: "capacitor",
+    slider: /Pulled apart to/,
+    start: "holds",
+    to: "30",
+    then: "breaks",
+    fresh: "The field spills past the edges",
+    key: "Breaks past",
+  },
+  {
     id: "circuit-bench",
     slider: /Each of the two resistors/,
     start: "holds",
