@@ -193,6 +193,24 @@ test("each graph has the ray on it, until no light gets out", async ({ page }) =
   await expect(page.locator(".sim-graph .now")).toHaveCount(1);
 });
 
+test("from a link, what is changed the moment the page appears stays changed", async ({ page }) => {
+  // The link was read a moment after the page could be pressed, and put its own angle back.
+  await page.addInitScript(() => {
+    const seen = new MutationObserver(() => {
+      if (!document.querySelector(".sim-bench .iso-stage svg")) return;
+      seen.disconnect();
+      const steps = document.querySelectorAll<HTMLElement>('[data-control="angle"] .sim-step');
+      [...steps].at(-1)!.click();
+    });
+    seen.observe(document, { childList: true, subtree: true });
+  });
+  await openSim(page, ID, "?i=30&of=half");
+  await expect(box(page, "angle")).not.toHaveValue(/^30/);
+  // Still so once the page has settled: the address follows what is on the bench.
+  await expect(page).not.toHaveURL(/i=30&/);
+  await expect(page).toHaveURL(/of=half/);
+});
+
 test("every part open, it has no serious accessibility issues", async ({ page }) => {
   await openSim(page, ID, "?of=prism&light=white&i=50");
   for (const part of ["see", "readings", "why", "walk"] as const) await more(page, part);

@@ -239,6 +239,25 @@ test("where it is plucked is marked, and sets what the pluck is made of", async 
   await expect(said(page)).toContainText("Wire plucked");
 });
 
+test("two quick changes are both remembered: the load, then four times it", async ({ page }) => {
+  // Changed again before the graph had caught up, the first was forgotten, and nothing was found.
+  await type(page, "length", TUNED);
+  await expect(found(page, "match")).toBeVisible();
+  await type(page, "length", (Number(TUNED) / 2).toFixed(1));
+  await expect(found(page, "half")).toBeVisible();
+  await page.evaluate(async () => {
+    const input = document.querySelector<HTMLInputElement>('[data-control="load"] [type="range"]')!;
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    for (const value of ["1", "4"]) {
+      set.call(input, value);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      // The control answers; the graph, drawn after it, has not yet.
+      await Promise.resolve();
+    }
+  });
+  await expect(found(page, "load4")).toBeVisible();
+});
+
 test("an unmarked load hangs in a can, and only the wire's note tells of it", async ({ page }) => {
   await more(page, "puzzles");
   await page.locator('[data-start="load"]').click();

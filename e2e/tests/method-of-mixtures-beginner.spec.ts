@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
 import { serious } from "./ohms-walk";
 import { expectBenchLabels } from "./bench-labels";
-import { firstVisible } from "./first-visible";
+import { firstVisible, press } from "./first-visible";
 import { expectWholeBench } from "./room";
 import { paper, plotAsTold } from "./desk";
 
@@ -108,7 +108,7 @@ async function beginnerRun(page: Page, url: string, { mistake }: { mistake: stri
     const action = await firstVisible([fix, lit]);
     if (action) {
       waited = 0;
-      await action.click();
+      await press(action);
     } else if (label.endsWith("Measure") && /Watch|wait/i.test(note)) {
       // The coach says to wait: the mixture's time moves on.
       waited = 0;
@@ -127,9 +127,12 @@ async function beginnerRun(page: Page, url: string, { mistake }: { mistake: stri
         continue;
       }
       waited = 0;
-      const name = (await go.textContent())?.trim() ?? "";
+      // It can have gone since it was found, as the step moves on: then look again.
+      const words = await go.textContent({ timeout: 1_000 }).catch(() => null);
+      if (words === null) continue;
+      const name = words.trim();
       if (ONCE.has(name)) pressedOnce.add(name);
-      await go.click();
+      await press(go);
     }
     await page.clock.runFor(300);
   }

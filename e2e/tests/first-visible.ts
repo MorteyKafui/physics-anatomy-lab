@@ -25,3 +25,19 @@ export async function firstVisible(candidates: readonly Locator[]): Promise<Loca
   }
   return undefined;
 }
+
+/**
+ * Press what was just found. It can go away between the look and the press, as the step moves on;
+ * then there is nothing to press, and the beginner looks again. One that is there and cannot be
+ * pressed is a fault.
+ */
+export async function press(button: Locator) {
+  // The very button, not whichever fits by then: one hidden in its place would be waited for, and
+  // the next one lit taken for it.
+  const found = await button.elementHandle({ timeout: 1_000 }).catch(() => null);
+  try {
+    await found?.click({ timeout: 5_000 });
+  } catch (e) {
+    if (await found?.isVisible()) throw e;
+  }
+}

@@ -90,16 +90,6 @@ export function Tour({ stops, words, onClose, onStop }: TourProps) {
   useEffect(() => {
     calls.current = { onClose, onStop };
   });
-  // Escape ends the tour wherever focus is: a menu that opened it may hand focus back to its
-  // button after the tour has opened (the card's own keys handle the rest).
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !card.current?.contains(e.target as Node))
-        calls.current.onClose(false);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, []);
   const stop = stops[index];
   const last = index === stops.length - 1;
 
@@ -171,6 +161,25 @@ export function Tour({ stops, words, onClose, onStop }: TourProps) {
     if (to >= stops.length) onClose(true);
     else setIndex(to);
   };
+
+  // The tour's keys work wherever focus is: a menu that opened it may hand focus back to its button
+  // after the tour has opened, and focus reaches the card a frame late. In the card, its own do.
+  const onKeyAway = useRef<(e: KeyboardEvent) => void>(() => {});
+  useLayoutEffect(() => {
+    onKeyAway.current = (e) => {
+      if (card.current?.contains(e.target as Node)) return;
+      if (e.key === "Escape") onClose(false);
+      else if (e.key === "ArrowRight") go(1);
+      else if (e.key === "ArrowLeft") go(-1);
+      else return;
+      e.preventDefault();
+    };
+  });
+  useLayoutEffect(() => {
+    const onKey = (e: KeyboardEvent) => onKeyAway.current(e);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
 
   if (!stop) return null;
   const motion = stillMotion()

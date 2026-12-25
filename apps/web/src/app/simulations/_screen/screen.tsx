@@ -34,6 +34,7 @@ import {
   useCallback,
   useDeferredValue,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -301,13 +302,13 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
   // A share link opens on its set-up; the address follows every change.
   // The link is read before the address starts following the state, so nothing overwrites it.
   const [linked, setLinked] = useState(false);
-  useEffect(() => {
-    startTransition(() => {
-      if (window.location.search)
-        setState(opens.decode(window.location.search.slice(1), opens.initial));
-      setLinked(true);
-    });
+  // Read before the page can be pressed: a moment later, it put back what a quick visitor had typed
+  // and took hold of what they had let go.
+  useLayoutEffect(() => {
+    if (window.location.search)
+      setState(opens.decode(window.location.search.slice(1), opens.initial));
   }, [opens]);
+  useEffect(() => startTransition(() => setLinked(true)), []);
   const query = encodeState(sim.encode(state));
   useEffect(() => {
     // A puzzle's set-up is not one to share: the address would give the hidden value away.
@@ -332,12 +333,19 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
   // Never one kind's words with the other kind's set-up, for the moment between them.
   const shownState = opens.forms && opens.forms.of(deferred) !== sim ? state : deferred;
 
+  // Every set-up the visitor makes, from the state itself: the deferred copy leaves out one that is
+  // changed again before it has caught up, and "four times the load" then had nothing to go by.
+  useEffect(() => {
+    if (!playing) history.current = remember(history.current, state, sim.same);
+  }, [state, sim, playing]);
+
   // The prompts check themselves against what the visitor has done, once it rests: a slider or a
   // ruler swept past the answer has not found it, and what is said is about where it stopped.
   useEffect(() => {
     if (playing) return;
-    const before = history.current;
-    history.current = remember(before, shownState, sim.same);
+    const past = history.current;
+    // What came before this one, which is the newest there once the deferred copy has caught up.
+    const before = past.length > 1 && sim.same(past.at(-1)!, shownState) ? past.slice(0, -1) : past;
     const rest = setTimeout(() => {
       const now = foundNow(sim.prompts, shownState, before, found, layers);
       if (now)

@@ -3,7 +3,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { LAB, lengthBox } from "./walk";
 import { expectBenchLabels } from "./bench-labels";
-import { firstVisible } from "./first-visible";
+import { firstVisible, press } from "./first-visible";
 import { expectWholeBench } from "./room";
 import { paper, plotAsTold } from "./desk";
 
@@ -121,7 +121,7 @@ test("a beginner on Auto goes from Introduction to Report using only the coach's
     });
     const action = await firstVisible([fix, lit, drill]);
     if (action) {
-      await action.click();
+      await press(action);
     } else if (
       (await next.isVisible()) &&
       !/^Every length is timed/.test((await next.textContent()) ?? "")
@@ -142,9 +142,12 @@ test("a beginner on Auto goes from Introduction to Report using only the coach's
         continue;
       }
       waited = 0;
-      const label = (await go.textContent())?.trim() ?? "";
+      // It can have gone since it was found, as the step moves on: then look again.
+      const words = await go.textContent({ timeout: 1_000 }).catch(() => null);
+      if (words === null) continue;
+      const label = words.trim();
       if (ONCE.has(label)) pressedOnce.add(label);
-      await go.click();
+      await press(go);
     }
     // Let the lab answer before looking again.
     await page.clock.runFor(300);

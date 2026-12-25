@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { WEB } from "../playwright.config";
 import { continueToMeasure, DIAGRAM, serious, wire } from "./ohms-walk";
 import { expectBenchLabels } from "./bench-labels";
-import { firstVisible } from "./first-visible";
+import { firstVisible, press } from "./first-visible";
 import { expectWholeBench, throughIntroduction } from "./room";
 import { paper, plotAsTold } from "./desk";
 
@@ -128,7 +128,7 @@ test("a beginner on Auto wires, measures and reports Ohm's law using only the co
       continue;
     }
     if (action) {
-      await action.click();
+      await press(action);
     } else {
       const go = await firstVisible(
         GO_ON.filter((name) => typeof name !== "string" || !pressedOnce.has(name)).map((name) =>
@@ -143,9 +143,12 @@ test("a beginner on Auto wires, measures and reports Ohm's law using only the co
         continue;
       }
       waited = 0;
-      const name = (await go.textContent())?.trim() ?? "";
+      // It can have gone since it was found, as the step moves on: then look again.
+      const words = await go.textContent({ timeout: 1_000 }).catch(() => null);
+      if (words === null) continue;
+      const name = words.trim();
       if (ONCE.has(name)) pressedOnce.add(name);
-      await go.click();
+      await press(go);
     }
     await page.clock.runFor(300);
   }
