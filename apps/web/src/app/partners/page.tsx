@@ -5,12 +5,13 @@ import type { Metadata } from "next";
 import { REPOSITORY } from "../_people/people-data";
 import { partners } from "../_people/people-files";
 import { BOX, Empty, H2, MUTED, PeoplePage } from "../_people/people-page";
-import { absolute } from "../site";
+import { pageMetadata } from "../seo";
 
-export const metadata: Metadata = {
-  title: `${t("people.partners.title")} · Physics Anatomy`,
-  alternates: { canonical: absolute("/partners") },
-};
+export const metadata: Metadata = pageMetadata({
+  title: t("people.partners.title"),
+  description: t("seo.partners.description"),
+  path: "/partners",
+});
 
 /** Partners and sponsors (people pages brief, decision 4; docs/partners.md). */
 export default function PartnersPage() {

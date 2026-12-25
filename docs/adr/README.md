@@ -76,3 +76,4 @@ One record per lasting decision. They mirror the decision log kept during planni
 | [0069](./0069-no-keep-offline-button.md)                   | No button to keep simulations offline                                | 2026-12-23 |
 | [0070](./0070-every-topic-of-phet-and-ophysics.md)         | In time, every physics topic PhET and oPhysics have, built our way   | 2026-12-24 |
 | [0071](./0071-puzzles-without-marks.md)                    | A simulation may set a puzzle, and gives no marks                    | 2026-12-24 |
+| [0072](./0072-found-by-search-engines-and-ai-agents.md)    | How search engines and AI agents find and read the site              | 2026-12-24 |

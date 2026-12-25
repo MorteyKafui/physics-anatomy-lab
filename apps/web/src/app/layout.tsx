@@ -5,7 +5,7 @@ import { preload } from "react-dom";
 import "./globals.css";
 import { KeepFocus } from "./keep-focus";
 import { Offline } from "./offline";
-import { SITE_URL } from "./site";
+import { SITE_NAME, SITE_URL } from "./site";
 
 /** The three files every page draws with, asked for with the page itself (fonts.css). */
 const FONTS = [
@@ -21,18 +21,20 @@ const DESCRIPTION =
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Physics Anatomy",
+  title: SITE_NAME,
   description: DESCRIPTION,
+  // Without a title here, a link to a lab screen shows that screen's own title in its preview.
+  // Public pages give everything themselves (seo.tsx).
   openGraph: {
     type: "website",
-    siteName: "Physics Anatomy",
-    title: "Physics Anatomy",
-    description: DESCRIPTION,
+    siteName: SITE_NAME,
     locale: "en_GB",
   },
-  twitter: { card: "summary_large_image", title: "Physics Anatomy", description: DESCRIPTION },
-  applicationName: "Physics Anatomy",
-  appleWebApp: { capable: true, title: "Physics Anatomy", statusBarStyle: "black" },
+  twitter: { card: "summary_large_image" },
+  // Google may show a page's picture large beside its result.
+  robots: { "max-image-preview": "large" },
+  applicationName: SITE_NAME,
+  appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "black" },
 };
 
 /**

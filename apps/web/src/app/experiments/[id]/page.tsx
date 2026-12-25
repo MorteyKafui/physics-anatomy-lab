@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { absolute } from "../../site";
+import { breadcrumbs, pageMetadata, StructuredData } from "../../seo";
 import { CATALOGUE, entry, labLinks } from "../catalogue";
 import { citation, learningResource, page } from "../seo";
 import { SiteFrame } from "../site-frame";
@@ -28,12 +28,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const e = entry((await params).id);
   if (!e) return {};
-  return {
-    title: `${e.title} · Physics Anatomy`,
+  return pageMetadata({
+    title: t("seo.experiment.title", { name: e.title }),
     description: e.aim,
-    alternates: { canonical: absolute(page(e.id)) },
-    openGraph: { title: e.title, description: e.aim, type: "website", url: absolute(page(e.id)) },
-  };
+    path: page(e.id),
+    card: { path: `${page(e.id)}/opengraph-image`, alt: `${e.title}. ${e.aim}` },
+  });
 }
 
 const button =
@@ -55,12 +55,12 @@ export default async function ExperimentPage({ params }: { params: Promise<{ id:
   const level = { introductory: 1, intermediate: 2, advanced: 3 }[lesson.difficulty];
   return (
     <SiteFrame>
-      <script
-        type="application/ld+json"
-        // JSON-LD from the experiment's own data; < is escaped so no text can close the tag.
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(learningResource(e)).replace(/</g, "\\u003c"),
-        }}
+      <StructuredData data={learningResource(e)} />
+      <StructuredData
+        data={breadcrumbs([
+          [t("catalogue.title"), "/experiments"],
+          [e.title, page(e.id)],
+        ])}
       />
       <div className="mx-auto flex max-w-[1280px] flex-col gap-8 px-4 pb-[72px] pt-10 sm:px-8">
         <nav

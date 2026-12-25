@@ -14,6 +14,13 @@
       "sourceUrl": "https://microinteractions.dev",
       "wellKnownDigest": "sha256:4c2f46bca1772746395c43444024e4b7b75bde43a098f7e7ffb75ec7e018ce6b"
     },
+    "seo": {
+      "commit": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
+      "computedHash": "fa30e94756c5c40663f4527e8220a985393abbe3a6256e43d02589948027467e",
+      "skillPath": "skills/seo/SKILL.md",
+      "source": "addyosmani/web-quality-skills",
+      "sourceType": "github"
+    },
     "stageshow": {
       "commit": "299140fafd08df55a9c234e610c3f64af3f45531",
       "computedHash": "faaf72b41c206b98da5788093eb07fcdceb80dee90b5dc6dd921048196279474",

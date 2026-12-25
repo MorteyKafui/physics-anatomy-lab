@@ -53,9 +53,10 @@ const pages = await Promise.all(
     .filter(([entry]) => entry.endsWith("/page"))
     .map(([entry, route]) => addresses(entry, route)),
 );
-// Social cards, the sitemap and robots.txt are for crawlers and link previews, never needed
+// Social cards, the sitemap, robots.txt and llms.txt are for crawlers and link previews, never needed
 // offline, so they stay out of the offline pack.
-const forCrawlers = /(^|\/)(opengraph-image|twitter-image)$|^\/(sitemap\.xml|robots\.txt)$/;
+const forCrawlers =
+  /(^|\/)(opengraph-image|twitter-image)$|^\/(sitemap\.xml|robots\.txt|llms\.txt|social\/.+)$/;
 const routes = [...new Set([...pages.flat(), ...Object.keys(prerendered.routes)])]
   .filter((r) => !r.startsWith("/_") && !forCrawlers.test(r))
   .sort();

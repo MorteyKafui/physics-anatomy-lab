@@ -169,7 +169,7 @@ for (const id of IDS) {
     await page.goto(`${WEB}/experiments/${id}`);
     const title = (await page.getByRole("heading", { level: 1 }).textContent())!;
     const ld = JSON.parse(
-      (await page.locator('script[type="application/ld+json"]').textContent())!,
+      (await page.locator('script[type="application/ld+json"]').first().textContent())!,
     ) as Record<string, unknown>;
     expect(ld).toMatchObject({
       "@type": "LearningResource",
@@ -193,13 +193,10 @@ for (const id of IDS) {
   });
 }
 
-test("the sitemap lists every page, and robots keeps the lab's screens out", async ({
-  request,
-}) => {
+test("the sitemap lists every page, and robots points to it", async ({ request }) => {
   const sitemap = await (await request.get(`${WEB}/sitemap.xml`)).text();
   for (const id of IDS) expect(sitemap).toContain(`/experiments/${id}</loc>`);
   const robots = await (await request.get(`${WEB}/robots.txt`)).text();
-  expect(robots).toContain("Disallow: /lab/");
   expect(robots).toMatch(/Sitemap: .+\/sitemap\.xml/);
 });
 

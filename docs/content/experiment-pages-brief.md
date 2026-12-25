@@ -103,6 +103,9 @@ bottom, and its aim. Static, made when the site is built.
   `/teach` out of the index.
 - A canonical URL on every page.
 
+_Changed by [ADR 0072](../adr/0072-found-by-search-engines-and-ai-agents.md): the lab's screens are kept out
+by a `noindex` header instead, and the sitemap gives no dates._
+
 All of it takes its addresses from `SITE_URL`, so nothing changes in code when the domain is bought.
 
 ### 8. Performance and accessibility

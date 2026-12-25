@@ -7,15 +7,15 @@ import type { Metadata } from "next";
 import { SiteFrame } from "../experiments/site-frame";
 import { ByTopic } from "../_topics/by-topic";
 import { TopicCard } from "../_topics/topic-card";
-import { absolute } from "../site";
+import { pageMetadata } from "../seo";
 import { CARDS } from "./catalogue";
 import { NotOnDevice } from "./not-on-device";
 
-export const metadata: Metadata = {
-  title: `${t("page.title")} · Physics Anatomy`,
-  description: t("page.lede"),
-  alternates: { canonical: absolute("/simulations") },
-};
+export const metadata: Metadata = pageMetadata({
+  title: t("seo.simulations.title"),
+  description: t("seo.simulations.description"),
+  path: "/simulations",
+});
 
 /** The topics that have a simulation, in the order of the header's menu. */
 const TOPICS = (Object.keys(topicHue) as Topic[]).filter((id) => CARDS.some((c) => c.topic === id));

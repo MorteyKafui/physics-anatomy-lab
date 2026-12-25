@@ -5,12 +5,13 @@ import type { Metadata } from "next";
 import { REPOSITORY } from "../_people/people-data";
 import { contributors } from "../_people/people-files";
 import { BOX, BUTTON, Empty, H2, MUTED, PeoplePage } from "../_people/people-page";
-import { absolute } from "../site";
+import { pageMetadata } from "../seo";
 
-export const metadata: Metadata = {
-  title: `${t("people.contribute.title")} · Physics Anatomy`,
-  alternates: { canonical: absolute("/contribute") },
-};
+export const metadata: Metadata = pageMetadata({
+  title: t("people.contribute.title"),
+  description: t("seo.contribute.description"),
+  path: "/contribute",
+});
 
 /** Contributors and how to help (people pages brief, decision 5), from CONTRIBUTORS.yml. */
 export default function ContributePage() {

@@ -1,6 +1,7 @@
 import { t, type MessageKey } from "@pa/i18n";
 import "@pa/i18n/catalogue";
 
+import { organization } from "../seo";
 import { absolute } from "../site";
 import type { Entry } from "./catalogue";
 
@@ -28,6 +29,6 @@ export function learningResource(e: Entry) {
     inLanguage: "en-GB",
     isAccessibleForFree: true,
     version: String(e.version),
-    provider: { "@type": "Organization", name: "Physics Anatomy", url: absolute("/") },
+    provider: organization(),
   };
 }

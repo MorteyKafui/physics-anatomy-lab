@@ -7,13 +7,13 @@ import { PluckedLink } from "../_landing/plucked-link";
 import { team } from "../_people/people-files";
 import { Empty, MUTED } from "../_people/people-page";
 import { SiteFrame } from "../experiments/site-frame";
-import { absolute } from "../site";
+import { pageMetadata } from "../seo";
 
-export const metadata: Metadata = {
-  title: `${t("people.about.title")} · Physics Anatomy`,
+export const metadata: Metadata = pageMetadata({
+  title: t("people.about.title"),
   description: t("people.about.description"),
-  alternates: { canonical: absolute("/about") },
-};
+  path: "/about",
+});
 
 const WRAP = "mx-auto max-w-[1280px] px-4 sm:px-8";
 const HEADING = "m-0 text-balance font-display font-extrabold tracking-[-0.03em]";

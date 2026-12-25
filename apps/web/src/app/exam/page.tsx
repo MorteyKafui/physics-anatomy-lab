@@ -9,13 +9,13 @@ import { CATALOGUE, type Entry } from "../experiments/catalogue";
 import { PracticalsGrid } from "../experiments/practicals-grid";
 import { SiteFrame } from "../experiments/site-frame";
 import { Hour } from "../lab/exam/hour";
-import { absolute } from "../site";
+import { pageMetadata } from "../seo";
 
-export const metadata: Metadata = {
-  title: `${t("exam.page.title")} · Physics Anatomy`,
+export const metadata: Metadata = pageMetadata({
+  title: t("seo.exam.title"),
   description: t("exam.page.description"),
-  alternates: { canonical: absolute("/exam") },
-};
+  path: "/exam",
+});
 
 /** One exam's card: the experiment's own apparatus, its name, and the way in. */
 function ExamCard({ e }: { e: Entry }) {

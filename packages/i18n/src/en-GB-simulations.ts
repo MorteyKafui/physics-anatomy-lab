@@ -185,8 +185,6 @@ export const enGBSimulations = {
 
   // ---------- the Simulations page (Simulations.dc.html) ----------
   "page.title": "Simulations",
-  "page.lede":
-    "Change one thing and watch the physics answer. Real apparatus, real sound, and the hidden physics drawn on top. No steps and no marks: play for as long as you like.",
   "page.filter": "Filter by topic",
   "page.all": "All",
   "page.search": "Find a simulation",
