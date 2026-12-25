@@ -50,7 +50,7 @@ export const DECAY_PUZZLES: readonly Puzzle<DecayState>[] = [
       source: "unmarked",
       secret,
       nuclei: 2_000_000,
-      distance: 10,
+      distance: 6,
     }),
     answer: halfOf,
     label: t("rd.puzzle.source.label"),
