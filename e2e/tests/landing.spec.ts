@@ -365,7 +365,9 @@ test.describe("Exam mode's hour", () => {
   });
 });
 
-test("the footer's topics stand two by two, each on one line", async ({ page }) => {
+test("the footer's topics stand two by two, each on one line where there is room", async ({
+  page,
+}) => {
   for (const width of [360, 390, 768, 1024, 1251, 1280, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(WEB);
@@ -388,7 +390,8 @@ test("the footer's topics stand two by two, each on one line", async ({ page }) 
       expect(at[i]!.x).toBeGreaterThan(at[i - 1]!.right);
     }
     for (const p of at) {
-      expect(p.height, `${width}`).toBeLessThan(46);
+      // On a phone the longest may take a second line, never a third.
+      expect(p.height, `${width}`).toBeLessThan(width < 520 ? 52 : 46);
       expect(p.right).toBeLessThanOrEqual(width);
     }
   }

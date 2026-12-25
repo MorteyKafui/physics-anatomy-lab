@@ -831,16 +831,15 @@ html:has(#top) {
   margin: 0 auto;
   padding: 72px 32px 0;
   display: grid;
-  /* Who we are, Explore, the topics two by two, Physics Anatomy, Take part. */
-  grid-template-columns:
-    minmax(0, 1.35fr) minmax(0, 0.7fr) minmax(0, 1.75fr) minmax(0, 0.95fr)
-    minmax(0, 0.65fr);
-  gap: 40px 32px;
+  /* Who we are, then Explore, the topics two by two, Physics Anatomy and Take part, each as wide as
+     its own names. */
+  grid-template-columns: minmax(235px, 1fr) repeat(4, max-content);
+  gap: 40px 44px;
 }
 /* The topics go two by two, read across, so the list stays short as more of them open. */
 .pa-foot [data-pairs] ul {
   display: grid;
-  grid-template-columns: fit-content(64%) minmax(0, 1fr);
+  grid-template-columns: repeat(2, max-content);
   column-gap: 32px;
 }
 .pa-foot .who {
@@ -948,9 +947,9 @@ html:has(#top) {
     padding: 56px 16px 0;
     gap: 32px 20px;
   }
-  /* The first column has all that "Mechanics" and its colour leave. */
+  /* No phone has room for the longest name of each column side by side: the first may take two lines. */
   .pa-foot [data-pairs] ul {
-    grid-template-columns: fit-content(calc(100% - 112px)) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) max-content;
     column-gap: 12px;
   }
   .pa-foot .end {
