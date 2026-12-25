@@ -85,7 +85,7 @@ export function WireInside({ setup: s, lines, reads, words, label }: WireInsideP
           <Arrow x0={0} y0={0} x1={0} y1={-push * Number(s.force !== 0)} kind="force" />
           {s.force !== 0 && (
             <text className="fw-name" data-kind="force" x="4" y={f1(-push * 0.8 + 2)} data-start="">
-              {words.force}
+              F
             </text>
           )}
           <circle className="fw-wire" r="3.2" />

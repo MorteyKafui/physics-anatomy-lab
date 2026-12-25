@@ -6,6 +6,9 @@ import "@pa/i18n/simulations/force-on-a-wire";
 import type { Puzzle } from "../_screen/puzzle";
 import { INITIAL, type WireState } from "./model";
 
+/** Short enough to stay where the field is even as it turns: a long wire's ends come near the poles. */
+const SHORT: WireState = { ...INITIAL, wire: 1.5, current: 8 };
+
 export const WIRE_PUZZLES: readonly Puzzle<WireState>[] = [
   {
     kind: "guess",
@@ -27,8 +30,8 @@ export const WIRE_PUZZLES: readonly Puzzle<WireState>[] = [
     id: "turn",
     name: t("fw.puzzle.turn"),
     ask: t("fw.puzzle.turn.ask"),
-    from: INITIAL,
-    to: { ...INITIAL, angle: 30 },
+    from: SHORT,
+    to: { ...SHORT, angle: 30 },
     options: [
       { id: "third", label: t("fw.puzzle.turn.third") },
       { id: "half", label: t("fw.puzzle.turn.half") },
