@@ -247,17 +247,21 @@
   stroke-width: 0.6;
   stroke-linecap: round;
 }
+.mc-lines[data-fades] {
+  stroke: url("#mc-fade");
+  stroke-width: 0.8;
+}
 .mc-bar {
   fill: var(--mc-pole);
 }
 .mc-cut {
-  fill: #c9773f;
-  stroke: #7c4319;
+  fill: #5b2f14;
+  stroke: #c9773f;
   stroke-width: 0.6;
 }
 .mc-flow {
-  fill: #0f3d22;
-  stroke: #0f3d22;
+  fill: #7ee0a3;
+  stroke: #7ee0a3;
   stroke-width: 1.2;
   opacity: 0;
 }

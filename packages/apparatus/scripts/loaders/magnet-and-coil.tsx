@@ -1,7 +1,10 @@
 import { CoilFigure, type CoilFigureProps } from "../../src/magnet-and-coil";
 import { nothing, type Loader, type Mounted } from "./loader";
 
-/** The magnet at `place`: what the loader films is it going into the coil, and the needle's kick. */
+/**
+ * The magnet at `place`: what the loader films is it going into the coil, and the needle's kick, to
+ * the left with the north pole first.
+ */
 function Bench({ place, ...rest }: Partial<CoilFigureProps> & { place: number }) {
   return (
     <CoilFigure
@@ -10,7 +13,7 @@ function Bench({ place, ...rest }: Partial<CoilFigureProps> & { place: number })
         draw();
         return nothing;
       }}
-      moment={() => ({ place, angle: 0, needle: -place / 110, top: "highest 16.2 mA" })}
+      moment={() => ({ place, angle: 0, needle: place / 110, top: "highest 16.2 mA" })}
     />
   );
 }

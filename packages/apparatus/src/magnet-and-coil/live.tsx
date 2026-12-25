@@ -213,7 +213,7 @@ function Meter({ u, scale }: { u: number; scale: CoilFigureProps["scale"] }) {
       <text x="0" y="-68" data-zero="">
         0
       </text>
-      <text x="0" y="-41" data-unit="">
+      <text x="33" y="-29" data-unit="">
         {scale.unit}
       </text>
       <path className="mc-needle" data-needle="" d={`M0 ${PIVOT + 4}L0 ${PIVOT - ARM}`} />

@@ -920,6 +920,10 @@
   font-size: 1.2em;
   font-style: italic;
 }
+.sim-formula .sim-greek {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: inherit;
+}
 .sim-formula sub {
   font-size: 13px;
 }

@@ -105,7 +105,7 @@ export function CoilInside({
         el.querySelector("[data-push]")?.setAttribute(
           "d",
           arrow(
-            now.place,
+            now.place + (Math.sign(now.push) * MAGNET.length) / 2,
             0,
             Math.sign(now.push) * Math.min(46, Math.sqrt(Math.abs(now.push)) * 9),
           ),
@@ -116,6 +116,8 @@ export function CoilInside({
     [hear, moment, kind, deep, south],
   );
   const half = MAGNET.length / 2;
+  // A thin coil is drawn no thinner than its marks can be seen on.
+  const thick = Math.max(6, deep);
   const [lead, tail] = south ? ["S", "N"] : ["N", "S"];
   return (
     <div className="mc-in" ref={host} data-kind={kind}>
@@ -124,9 +126,16 @@ export function CoilInside({
         <span className="mc-in-reads" data-reads="" />
       </span>
       {kind === "push" ? (
-        <svg viewBox="-100 -62 200 124" role="img" aria-label={label}>
+        <svg viewBox="-148 -76 296 152" role="img" aria-label={label}>
+          <defs>
+            {/* The lines go on for ever; drawn, they fade before they stop. */}
+            <radialGradient id="mc-fade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="66">
+              <stop offset="0.55" stopColor="#9fb4d6" />
+              <stop offset="0.97" stopColor="#9fb4d6" stopOpacity="0" />
+            </radialGradient>
+          </defs>
           <g data-moves="">
-            <path className="mc-lines" d={lines} />
+            <path className="mc-lines" data-fades="" d={lines} />
             <rect
               className="mc-bar"
               data-pole={tail}
@@ -151,8 +160,8 @@ export function CoilInside({
             </text>
           </g>
           <path className="mc-push" data-push="" />
-          <Side y={-COIL.radius} w={COIL.wide} h={deep} side="a" />
-          <Side y={COIL.radius} w={COIL.wide} h={deep} side="b" />
+          <Side y={-COIL.radius} w={COIL.wide} h={thick} side="a" />
+          <Side y={COIL.radius} w={COIL.wide} h={thick} side="b" />
           <text className="mc-coil-pole" data-coil-pole="left" x="-15" y="-27" />
           <text className="mc-coil-pole" data-coil-pole="right" x="15" y="-27" />
         </svg>

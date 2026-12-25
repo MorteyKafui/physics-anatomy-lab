@@ -36,9 +36,9 @@ export const words = {
   "mc.time.s": "Time (s)",
   "mc.time.note": "This is its real speed.",
   "mc.rate.real": "Real speed",
-  "mc.rate.five": "5 times slower",
-  "mc.rate.ten": "10 times slower",
-  "mc.rate.fifty": "50 times slower",
+  "mc.rate.five": "5× slower",
+  "mc.rate.ten": "10× slower",
+  "mc.rate.fifty": "50× slower",
 
   "mc.look": "What moves",
   "mc.look.push": "The magnet",
@@ -95,8 +95,8 @@ export const words = {
   "mc.in.turn.label":
     "The coil seen from the end of its shaft, turning in the field that goes across from the north pole to the south pole, with the way its e.m.f. drives.",
   "mc.in.field": "Field",
-  "mc.in.current": "Current, toward you ● or away ×",
-  "mc.in.drives": "E.m.f., toward you ● or away ×",
+  "mc.in.current": "Current, toward you ● or away ×",
+  "mc.in.drives": "E.m.f., toward you ● or away ×",
   "mc.in.back": "Push on the magnet",
   "mc.hint.push": "Drag the magnet through the coil, then hold it still",
   "mc.hint.turn": "Turn the handle and watch the needle",
