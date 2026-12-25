@@ -251,7 +251,7 @@ export function CircuitBench(props: CircuitBenchProps) {
           : kind === "voltmeter"
             ? at(ART.volt.posts[1]! + 8, ART.volt.x + 40, 16)
             : undefined;
-        return spot ? [{ kind, letter, x: f1(spot[0]), y: f1(spot[1] - 16) }] : [];
+        return spot ? [{ kind, letter, x: f1(spot[0]), y: f1(spot[1] - 19) }] : [];
       })
     : [];
   return (
@@ -275,9 +275,9 @@ export function CircuitBench(props: CircuitBenchProps) {
         <g aria-hidden>
           {tags.map((tag) => (
             <g key={tag.kind}>
-              <path className="iso-line" data-tone="hi" d={`M${tag.x} ${tag.y + 7}v9`} />
-              <rect className="cb-letter-box" x={tag.x - 7} y={tag.y - 7} width="14" height="14" />
-              <text className="cb-letter" x={tag.x} y={tag.y + 3.5}>
+              <path className="iso-line" data-tone="hi" d={`M${tag.x} ${tag.y + 9}v9`} />
+              <rect className="cb-letter-box" x={tag.x - 10} y={tag.y - 10} width="20" height="20" />
+              <text className="cb-letter" x={tag.x} y={tag.y + 5}>
                 {tag.letter}
               </text>
             </g>

@@ -136,7 +136,7 @@
 }
 .cb-letter {
   fill: var(--anatomy-hi);
-  font: 600 10px var(--pa-font-sans, sans-serif);
+  font: 600 14.5px var(--pa-font-sans, sans-serif);
   text-anchor: middle;
 }
 

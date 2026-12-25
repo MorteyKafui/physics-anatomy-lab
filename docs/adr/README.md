@@ -78,3 +78,4 @@ One record per lasting decision. They mirror the decision log kept during planni
 | [0071](./0071-puzzles-without-marks.md)                    | A simulation may set a puzzle, and gives no marks                    | 2026-12-24 |
 | [0072](./0072-found-by-search-engines-and-ai-agents.md)    | How search engines and AI agents find and read the site              | 2026-12-24 |
 | [0073](./0073-browser-tests-on-ten-machines.md)            | CI shares the browser tests by time, on ten machines                 | 2026-12-25 |
+| [0074](./0074-an-apparatus-built-from-parts.md)            | A simulation's apparatus may be built from parts by the visitor      | 2026-12-25 |

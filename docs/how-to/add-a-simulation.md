@@ -43,6 +43,9 @@ And it gives at least one of `puzzles` (ADR 0071): a hidden value the apparatus 
 what it will do, a graph to match, or something to hit. Hide whatever would give the value away. `graph: "others"` leaves the run's first graph to be read. Copy `puzzles.ts` of the lenses, with its test
 that a careful reading always gives the right answer.
 
+An apparatus the visitor builds from parts gives `build` (ADR 0074): copy the circuit bench. Keep what is
+on it as text, so that Undo, the share link and "the same set-up" all use one thing.
+
 `page.tsx` takes its title, description and link preview from `simulationMetadata("<id>")`, and puts
 `<SimulationData id="<id>" />` before the screen (ADR 0072). Its description is its card's line.
 

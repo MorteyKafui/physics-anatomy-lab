@@ -57,7 +57,7 @@ const SIMS = [
     to: "10",
     then: "breaks",
     fresh: "The voltmeter carries current too",
-    key: "Breaks above",
+    key: "Breaks past",
   },
   {
     id: "lamps",
