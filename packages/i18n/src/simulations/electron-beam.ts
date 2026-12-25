@@ -174,7 +174,7 @@ export const words = {
     "Then v = E ÷ B. Both fields are shown under their controls: with E in kV/m and B in mT, E ÷ B is v in 10⁶ m/s.",
   "eb.puzzle.gun.hint.all": "½mv² = eV, so V in kV is v × v ÷ 351.8, with v in 10⁶ m/s.",
   "eb.puzzle.gun.why":
-    "It is {v} kV. You have measured something ten thousand million million million million times lighter than a sugar cube.",
+    "It is {v} kV. You have measured the speed of something thousands of millions of millions of millions of millions of times lighter than a sugar cube.",
 
   "eb.why":
     "The gun lets electrons fall through V volts, which gives each an energy of eV = ½mv². Between the plates there is a push eE that is the same whatever they do, so the beam is a parabola. In the coils' field there is a push Bev, square to the way they go, so the beam is part of a circle of radius mv ÷ (Be). Put both together, and only electrons of speed E ÷ B go straight. From that speed and the volts of the gun you have e/m = v² ÷ (2V), which is 1.76 × 10¹¹ C/kg, always the same whatever metal the electrons come from. That was how it became clear that they are a part of every atom. The same two fields steer the beams in electron microscopes and sort atoms by mass.",
