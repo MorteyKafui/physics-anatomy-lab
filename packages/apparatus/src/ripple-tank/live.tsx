@@ -271,6 +271,11 @@ export function RippleFigure(props: RippleFigureProps) {
       "beforeend",
       `${CABLE}<g class="rk-rulers" clip-path="url(#${clip})"></g><g data-over="" aria-hidden="true"></g>`,
     );
+    // A weight off the motor's middle is what shakes the bridge. It is there from the start, with the
+    // rest of the apparatus, not from when the first waves have been worked out.
+    const [mx, my] = at(L.bridge.u, L.motor.x, L.motor.z);
+    const weight = svg.querySelector('[data-draw="weight"]')!;
+    weight.innerHTML = `<g transform="translate(${n1(mx)} ${n1(my)}) scale(1 .6)"><g data-turn=""><path class="rk-weight" d="M0 0L9 -5A10.3 10.3 0 0 1 9 5Z"/></g><circle class="rk-axle" r="2.6"/></g>`;
     live.current.paint = painter(dots);
     live.current.draw = () => {
       const { water, paint, phase, strength } = live.current;
@@ -283,11 +288,6 @@ export function RippleFigure(props: RippleFigureProps) {
       const [re, im] = water.cork;
       const bob = (re * Math.cos(phase) + im * Math.sin(phase)) * strength * 2 * BOB;
       by("cork", `translate(0 ${(-Math.max(-9, Math.min(9, bob))).toFixed(2)})`);
-      // A weight off the motor's middle is what shakes the bridge.
-      const [mx, my] = at(L.bridge.u, L.motor.x, L.motor.z);
-      const weight = svg.querySelector('[data-draw="weight"]')!;
-      if (!weight.firstChild)
-        weight.innerHTML = `<g transform="translate(${n1(mx)} ${n1(my)}) scale(1 .6)"><g data-turn=""><path class="rk-weight" d="M0 0L9 -5A10.3 10.3 0 0 1 9 5Z"/></g><circle class="rk-axle" r="2.6"/></g>`;
       weight
         .querySelector("[data-turn]")!
         .setAttribute("transform", `rotate(${(((phase * 180) / Math.PI) % 360).toFixed(1)})`);
