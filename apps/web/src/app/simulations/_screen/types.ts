@@ -28,6 +28,8 @@ export interface NumberControl<S> {
   readonly presets?: { readonly label: string; readonly values: readonly number[] };
   /** A line under the control, such as the fork's wavelength. */
   readonly note?: (s: S) => string;
+  /** Only while this is so, for what belongs to a part that may not be there. */
+  readonly when?: (s: S) => boolean;
   readonly get: (s: S) => number;
   readonly set: (s: S, value: number) => S;
 }
@@ -41,6 +43,8 @@ export interface ChoiceControl<S> {
   readonly long?: boolean;
   /** A line under the choices, such as the wire's μ. */
   readonly note?: (s: S) => string;
+  /** Only while this is so, for what belongs to a part that may not be there. */
+  readonly when?: (s: S) => boolean;
   readonly get: (s: S) => string;
   readonly set: (s: S, value: string) => S;
 }
@@ -50,7 +54,18 @@ export type Control<S> = NumberControl<S> | ChoiceControl<S>;
 /** A button that does something to the apparatus: "Strike the fork". The first is the main one. */
 export interface Action<S = never> {
   readonly id: string;
-  readonly label: string;
+  /** A function where it says what a press will do now: "Close the switch". */
+  readonly label: string | ((s: S) => string);
+  /**
+   * What it does, where that is a change to the set-up and nothing else. Without it the figure is told
+   * of the press (`FigureContext.actions`). `said` is told of the set-up it made.
+   */
+  readonly set?: (s: S) => S;
+  readonly said?: (s: S) => string;
+  /** True while there is nothing for it to do. */
+  readonly off?: (s: S) => boolean;
+  /** Set for a button in the tray at the foot of the stage; `on` while what it brings is there. */
+  readonly tray?: { readonly does: string; readonly on?: (s: S) => boolean };
   /** Kept back until this prompt is found, where the button would give the answer away. */
   readonly after?: string;
   /**
@@ -156,6 +171,8 @@ export interface Graph<S> {
   readonly id: string;
   /** Its button's name, where a simulation has more than one: "Against 1/l". */
   readonly name: string;
+  /** Offered only while this is so, for a graph of one circuit among many. Never the first graph. */
+  readonly when?: (s: S) => boolean;
   readonly title: string;
   readonly xLabel: string;
   readonly yLabel: string;
@@ -358,4 +375,15 @@ export interface Simulation<S> {
    * show, such as while its tool is put away, the apparatus has the whole stage.
    */
   readonly inside?: (ctx: FigureContext<S>) => ReactNode;
+  /**
+   * For an apparatus that is built from parts (ADR 0074): the box they come from, a strip under the
+   * stage. What a visitor picks on the bench then has a card of its own, over the controls, and the
+   * named set-ups come after them. On a phone the two halves of the stage stand one over the other.
+   */
+  readonly build?: {
+    readonly box: (ctx: FigureContext<S>) => ReactNode;
+    readonly picked: (ctx: FigureContext<S>) => ReactNode;
+    /** The hint over the stage is a warning now, such as of a short circuit. */
+    readonly warns: (s: S) => boolean;
+  };
 }

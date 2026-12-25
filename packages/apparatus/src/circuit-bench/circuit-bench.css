@@ -1,0 +1,289 @@
+/* The circuit bench, live in the app (live.tsx, diagram.tsx). Real colours come from packages/ui
+   materials.css; what is here is the figure's own: its white board, its resistors' bands, its light. */
+:root:not([data-colour="line"]) .iso {
+  & [data-material="board-white"] {
+    --anatomy-paper: #dcdad2;
+    --anatomy-face: #dcdad2;
+    --anatomy-top: #e9e7df;
+    --anatomy-shade-0: #96948c;
+    --anatomy-shade-1: #a9a79f;
+    --anatomy-shade-2: #bcbab2;
+    --anatomy-shade-3: #cac8c0;
+    --anatomy-lo: #7c7a72;
+    --anatomy-faint: #b3b1a8;
+    --anatomy-mid: #65635c;
+    --anatomy-hi: #3d3b36;
+    --anatomy-dot: #55534d;
+  }
+  & [data-material="ceramic"] {
+    --anatomy-paper: #cdb58c;
+    --anatomy-face: #cdb58c;
+    --anatomy-top: #e6d2ad;
+    --anatomy-shade-0: #8f7a56;
+    --anatomy-shade-1: #ab946c;
+    --anatomy-shade-2: #dcc69e;
+    --anatomy-shade-3: #c9b188;
+    --anatomy-lo: #b49d75;
+    --anatomy-faint: #b49d75;
+    --anatomy-mid: #77643f;
+    --anatomy-hi: #5d4d2e;
+  }
+  & [data-material="red-strip"] {
+    --band: #cf4557;
+  }
+  /* The standard colours of a resistor's bands, 0 to 9; the fourth is gold, within 5%. Unmarked ones
+     are grey. */
+  & [data-material="band-0"] {
+    --band: var(--cb-band-0, #8b8780);
+  }
+  & [data-material="band-1"] {
+    --band: var(--cb-band-1, #8b8780);
+  }
+  & [data-material="band-2"] {
+    --band: var(--cb-band-2, #8b8780);
+  }
+  & [data-material="band-3"] {
+    --band: #c9a227;
+  }
+  & :is([data-material^="band-"], [data-material="red-strip"]) {
+    --anatomy-paper: var(--band);
+    --anatomy-face: var(--band);
+    --anatomy-top: color-mix(in srgb, var(--band) 82%, #fff);
+    --anatomy-shade-0: color-mix(in srgb, var(--band) 62%, #000);
+    --anatomy-shade-1: color-mix(in srgb, var(--band) 76%, #000);
+    --anatomy-shade-2: color-mix(in srgb, var(--band) 90%, #fff);
+    --anatomy-shade-3: var(--band);
+    --anatomy-lo: color-mix(in srgb, var(--band) 60%, #000);
+    --anatomy-mid: color-mix(in srgb, var(--band) 50%, #000);
+    --anatomy-hi: color-mix(in srgb, var(--band) 40%, #000);
+  }
+}
+.cb-svg,
+.cb-picture {
+  --cb-is-0: #141414;
+  --cb-is-1: #6b3f1d;
+  --cb-is-2: #c22626;
+  --cb-is-3: #e2761b;
+  --cb-is-4: #e8c81e;
+  --cb-is-5: #2d8a3e;
+  --cb-is-6: #2457b8;
+  --cb-is-7: #7a3fa0;
+  --cb-is-8: #888888;
+  --cb-is-9: #eeeeee;
+}
+.cb-stage {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cb-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cb-svg [data-digits],
+.cb-svg [data-volts] {
+  letter-spacing: -0.02em;
+}
+.cb-coil {
+  fill: none;
+  stroke: #6d7075;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.cb-coil[data-melted] {
+  stroke: #20140c;
+}
+.cb-pointer {
+  stroke: #f2f0ea;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.cb-lead,
+.cb-shine {
+  fill: none;
+  stroke: #1c1d21;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.cb-lead[data-red] {
+  stroke: #b3261e;
+}
+.cb-shine {
+  stroke: rgb(255 255 255 / 0.28);
+  stroke-width: 1;
+}
+/* A part picked out in the legend: the others step back. */
+.cb-stage[data-pick] .cb-part {
+  opacity: 0.35;
+}
+.cb-stage[data-pick="cell"] [data-kind="cell"],
+.cb-stage[data-pick="link"] [data-kind="link"],
+.cb-stage[data-pick="lamp"] [data-kind="lamp"],
+.cb-stage[data-pick="switch"] [data-kind="switch"],
+.cb-stage[data-pick="resistor"] [data-kind="resistor"],
+.cb-stage[data-pick="variable"] [data-kind="variable"],
+.cb-stage[data-pick="ammeter"] [data-kind="ammeter"],
+.cb-stage[data-pick="fuse"] [data-kind="fuse"],
+.cb-stage[data-pick="test"] [data-kind="test"],
+.cb-stage[data-pick="voltmeter"] [data-kind="voltmeter"] {
+  opacity: 1;
+}
+.cb-letter-box {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.6;
+}
+.cb-letter {
+  fill: var(--anatomy-hi);
+  font: 600 10px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+
+/* ---------- the gaps, on the bench and in the diagram ---------- */
+.cb-gap {
+  fill: transparent;
+  outline: none;
+}
+.cb-gap[data-part] {
+  cursor: pointer;
+}
+.cb-gap:has(+ .cb-mark) {
+  cursor: copy;
+}
+.cb-gap[data-part]:hover {
+  fill: rgb(255 255 255 / 0.08);
+}
+.cb-gap[data-picked] {
+  fill: rgb(255 210 87 / 0.08);
+  stroke: #ffd257;
+  stroke-width: 2;
+}
+.cb-gap:focus-visible {
+  stroke: var(--pa-accent-soft);
+  stroke-width: 3;
+}
+.cb-mark {
+  fill: color-mix(in srgb, var(--pa-topic-electricity) 24%, transparent);
+  stroke: var(--pa-topic-electricity);
+  stroke-width: 1.3;
+  pointer-events: none;
+}
+:is(.cb-gap:hover, .cb-gap:focus-visible, .cb-gap[data-over]) + .cb-mark {
+  fill: var(--pa-topic-electricity);
+}
+
+/* ---------- the diagram (diagram.tsx) ---------- */
+.cb-in {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cb-in-title {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 10px;
+  color: var(--pa-text);
+  font-size: 14px;
+  font-weight: 500;
+  pointer-events: none;
+}
+.cb-in > svg {
+  position: absolute;
+  left: 0;
+  top: 34px;
+  width: 100%;
+  height: calc(100% - 34px - var(--cb-tray, 64px));
+  touch-action: manipulation;
+}
+.cb-line,
+.cb-shape {
+  fill: none;
+  stroke: var(--pa-text);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cb-line[data-thick] {
+  stroke-width: 5;
+}
+.cb-line[data-melted] {
+  stroke: var(--pa-accent-soft);
+}
+.cb-shape {
+  fill: var(--pa-ink-950);
+}
+.cb-shape[data-holds="coin"] {
+  fill: #7a4425;
+}
+.cb-shape[data-holds="plastic"] {
+  fill: #7c2433;
+}
+.cb-charge {
+  fill: none;
+  stroke: #ffd257;
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0 20;
+}
+.cb-charge[data-electrons] {
+  stroke: #7db4ff;
+}
+.cb-post {
+  fill: #4c5d78;
+}
+.cb-post[data-joined] {
+  fill: var(--pa-text);
+}
+.cb-in text {
+  fill: var(--pa-text-soft);
+  stroke: var(--pa-ink-950);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font: 500 14px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+.cb-in text[data-beside] {
+  text-anchor: start;
+}
+.cb-in :is(.cb-name, .cb-reads) {
+  fill: var(--pa-text);
+  font-weight: 600;
+}
+.cb-in .cb-name {
+  stroke: none;
+}
+.cb-in .cb-volts {
+  fill: #9cc3ff;
+}
+.cb-probe-lead {
+  fill: none;
+  stroke: #8d949e;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.cb-probe-lead[data-red] {
+  stroke: #e0503f;
+}
+.cb-probe {
+  cursor: grab;
+  touch-action: none;
+}
+.cb-probe > :last-child {
+  fill: #101216;
+  stroke: #c3c8cf;
+  stroke-width: 2;
+}
+.cb-probe[data-red] > :last-child {
+  fill: #e0503f;
+  stroke: #fff;
+}
+@media (max-width: 860px) {
+  .cb-in text {
+    font-size: 17px;
+  }
+}

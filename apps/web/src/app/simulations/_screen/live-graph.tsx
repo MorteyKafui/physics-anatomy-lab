@@ -46,8 +46,9 @@ function Panel<S>({
 }) {
   const [which, setWhich] = useState(first ?? only ?? (run?.tracks[0] ?? graphs[0]).id);
   const track = run?.tracks.find((x) => x.id === which);
-  const tabs = only ? [] : [...(run?.tracks ?? []), ...graphs];
-  const g = graphs.find((x) => x.id === which) ?? graphs[0];
+  const offered = graphs.filter((x) => x.when?.(state) ?? true);
+  const tabs = only ? [] : [...(run?.tracks ?? []), ...offered];
+  const g = offered.find((x) => x.id === which) ?? graphs[0];
   const [bars, setBars] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const [{ w, h }, setSize] = useState(FIRST);

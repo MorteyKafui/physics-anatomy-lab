@@ -1126,6 +1126,108 @@
   color: var(--pa-text);
 }
 
+/* ---------- an apparatus built from parts (ADR 0074): their box, and the part picked ---------- */
+.sim-root[data-build] {
+  grid-template-rows: var(--sim-top) minmax(0, 1fr) auto clamp(190px, 24vh, 250px);
+  grid-template-areas: "rail top top" "rail stage side" "rail parts side" "rail graph side";
+}
+.sim-root[data-build] .sim-stage {
+  --cb-tray: 64px;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+}
+.sim-root[data-build] .sim-tray {
+  left: calc(51.5% + 10px);
+  right: 8px;
+}
+.sim-root[data-build] .sim-tray button {
+  padding: 0 10px;
+}
+.sim-root[data-build] .sim-tray svg {
+  display: none;
+}
+.sim-tray button[aria-disabled] {
+  color: var(--pa-text-muted);
+  cursor: default;
+}
+.sim-hint[data-warns] {
+  color: var(--pa-topic-mechanics);
+}
+.sim-parts {
+  grid-area: parts;
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-top: 1px solid var(--sim-line);
+  background: var(--sim-bg);
+}
+.sim-parts button {
+  flex: 1 0 82px;
+  display: grid;
+  grid-template-rows: 48px 1fr;
+  justify-items: center;
+  align-items: center;
+  min-height: 86px;
+  padding: 4px 4px 6px;
+  border: 1px solid var(--sim-line-strong);
+  background: var(--sim-card);
+  color: var(--pa-text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.15;
+  touch-action: pan-x;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sim-parts button:hover {
+  background: var(--pa-ink-800);
+}
+.sim-parts button[aria-pressed="true"] {
+  border-color: var(--sim-hue);
+  background: color-mix(in srgb, var(--sim-hue) 22%, var(--sim-bg));
+  box-shadow: inset 0 0 0 1px var(--sim-hue);
+}
+.sim-parts svg {
+  width: 76px;
+  height: 48px;
+  overflow: visible;
+  pointer-events: none;
+}
+.sim-picked {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--sim-line-strong);
+}
+.sim-picked > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.sim-picked h3 {
+  font-size: 17px;
+  font-weight: 600;
+}
+.sim-picked dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 8px;
+}
+.sim-picked dt {
+  font-size: 13px;
+  color: var(--pa-text-muted);
+}
+.sim-picked dd {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
 /* ---------- help, the tour's offer, a passing word ---------- */
 .sim-pop,
 .sim-offer {
@@ -1305,7 +1407,61 @@
     scroll-margin-top: 16px;
   }
 }
+/* The bench stands over its diagram, each as wide as the phone: side by side the gaps are too small to
+   press. Both and the box are more than a phone's height, so nothing is held but the box, at the foot
+   until its own place comes. */
+@media (max-width: 860px) {
+  .sim-root[data-build] {
+    grid-template-rows: var(--sim-top) 640px auto auto 230px 52px;
+    grid-template-areas: "top" "stage" "parts" "side" "graph" "rail";
+  }
+  .sim-root[data-build] .sim-stage {
+    --cb-tray: 60px;
+    position: relative;
+    top: 0;
+    z-index: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 270px minmax(0, 1fr);
+  }
+  .sim-root[data-build] .sim-inside {
+    border-left: 0;
+    border-top: 1px solid var(--sim-line);
+  }
+  .sim-root[data-build] .sim-tray {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0 6px 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sim-root[data-build] .sim-tray button {
+    flex: 0 0 auto;
+  }
+  .sim-root[data-build] .sim-view > [role="group"] > div {
+    padding: 30px 4px 4px;
+  }
+  .sim-root[data-build] .sim-view > [data-viewport-controls] {
+    display: none;
+  }
+  .sim-parts {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    padding: 6px;
+  }
+  .sim-parts button {
+    flex: 0 0 78px;
+    min-height: 78px;
+  }
+  .sim-root[data-build] .sim-side :is(button, input, summary, [data-tour]) {
+    scroll-margin-top: calc(var(--sim-top) + 16px);
+    scroll-margin-bottom: 110px;
+  }
+}
 @media print {
+  .sim-parts,
   .sim-rail,
   .sim-top,
   .sim-tray,

@@ -72,6 +72,7 @@ export const enGBSimulations = {
   "sim.graph.kept": "Points recorded: {n}",
   "sim.graph.clear": "Clear the points",
   "sim.tray": "Tools",
+  "sim.box": "Box of parts",
   "sim.record": "Record this",
   "sim.record.does": "Drops a point on the graph below.",
   "sim.record.said": "Recorded: {what}.",

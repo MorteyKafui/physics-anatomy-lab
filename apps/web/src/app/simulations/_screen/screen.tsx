@@ -53,7 +53,7 @@ import { encodeState, foundNow, remember } from "./logic";
 import { pickSecret, type Puzzle } from "./puzzle";
 import { download, snapshotPng } from "./snapshot";
 import { Stopwatch } from "./stopwatch";
-import { spanOf, type Layer, type Simulation } from "./types";
+import { spanOf, type Action, type Layer, type Simulation } from "./types";
 import { WalkPanel } from "./walk-panel";
 import "./screen.css";
 import "./walk.css";
@@ -472,8 +472,14 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
   const act = useCallback(
     (id: string) => {
       const during = sim.actions.find((a) => a.id === id)?.during;
+      const change = sim.actions.find((a) => a.id === id);
+      if (change?.off?.(latest.current)) return;
       if (id === "release" && run) release();
-      else if (during) {
+      else if (change?.set) {
+        const next = change.set(latest.current);
+        setState(next);
+        if (change.said) setSaid(change.said(next));
+      } else if (during) {
         if (during.done(latest.current)) return;
         if (clock.mode === "held") release();
         const { time } = clock;
@@ -565,6 +571,10 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
     act,
   };
   const inside = sim.inside?.(ctx);
+  const nameOf = (a: Action<S>) => (typeof a.label === "string" ? a.label : a.label(state));
+  const cases = sim.cases && !hiding && (!sim.cases.after || found.has(sim.cases.after)) && (
+    <CasesField cases={sim.cases} found={found} state={state} onChange={setState} />
+  );
   const toggle = (id: string) => {
     const instead = sim.layers.find((l) => l.id === id)?.instead ?? [];
     setLayers((all) => ({
@@ -596,6 +606,7 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
     <div
       className="sim-root iso"
       data-run={run ? "" : undefined}
+      data-build={sim.build ? "" : undefined}
       style={{ "--sim-hue": sim.colour } as CSSProperties}
     >
       <header className="sim-top">
@@ -657,7 +668,9 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
         data-inside={inside ? "" : undefined}
       >
         <div className="sim-bench" ref={plate} data-tour="apparatus">
-          <p className="sim-hint">{typeof sim.hint === "string" ? sim.hint : sim.hint(state)}</p>
+          <p className="sim-hint" data-warns={sim.build?.warns(state) ? "" : undefined}>
+            {typeof sim.hint === "string" ? sim.hint : sim.hint(state)}
+          </p>
           <FigureViewport words={VIEW_WORDS} className="sim-view">
             <div className="sim-fit">{sim.figure(ctx)}</div>
           </FigureViewport>
@@ -692,6 +705,20 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
               </Tip>
             );
           })}
+          {sim.actions.map((a) =>
+            !a.tray || away(put?.actions, a.id) ? null : (
+              <Tip key={a.id} side="top" name={nameOf(a)} does={a.tray.does}>
+                <button
+                  type="button"
+                  aria-pressed={a.tray.on?.(state)}
+                  aria-disabled={a.off?.(state) || undefined}
+                  onClick={() => act(a.id)}
+                >
+                  {nameOf(a)}
+                </button>
+              </Tip>
+            ),
+          )}
           {run?.stopwatch && (
             <Tip side="top" name={t("sim.stopwatch")} does={t("sim.stopwatch.does")}>
               <button type="button" aria-pressed={timing} onClick={() => setTiming(!timing)}>
@@ -710,6 +737,12 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
           )}
         </div>
       </main>
+
+      {sim.build && (
+        <div className="sim-parts" role="group" aria-label={t("sim.box")}>
+          {sim.build.box(ctx)}
+        </div>
+      )}
 
       <aside className="sim-side" tabIndex={-1} data-focus-home aria-label={t("sim.panel")}>
         <div>
@@ -731,16 +764,16 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
               </div>
             )}
             {sim.actions.map((a, i) =>
-              (a.after && !found.has(a.after)) || away(put?.actions, a.id) ? null : (
+              a.tray || (a.after && !found.has(a.after)) || away(put?.actions, a.id) ? null : (
                 <div key={a.id} data-control={a.id}>
                   <button
                     type="button"
                     className="sim-act"
                     data-main={i === 0 && !run ? "" : undefined}
-                    aria-disabled={a.during?.done(state) || undefined}
+                    aria-disabled={(a.during?.done(state) ?? a.off?.(state)) || undefined}
                     onClick={() => act(a.id)}
                   >
-                    {a.during?.done(state) ? a.during.after : a.label}
+                    {a.during?.done(state) ? a.during.after : nameOf(a)}
                   </button>
                 </div>
               ),
@@ -797,11 +830,9 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
         )}
 
         <div className="sim-controls" data-tour="change">
-          {sim.cases && !hiding && (!sim.cases.after || found.has(sim.cases.after)) && (
-            <CasesField cases={sim.cases} found={found} state={state} onChange={setState} />
-          )}
+          {sim.build ? sim.build.picked(ctx) : cases}
           {sim.controls.map((c, i) =>
-            away(put?.controls, c.id) ? null : (
+            away(put?.controls, c.id) || c.when?.(state) === false ? null : (
               <Fragment key={c.id}>
                 {c.kind === "number" ? (
                   <NumberField control={c} state={state} onChange={setState} />
@@ -813,6 +844,7 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
             ),
           )}
           {!caseFirst && !sumsAway && happens}
+          {sim.build && cases}
         </div>
 
         <div className="sim-ctl" data-tour="time" role="group" aria-label={t("sim.time")}>

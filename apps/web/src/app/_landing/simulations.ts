@@ -16,6 +16,7 @@ const LIST = [
   { id: "laser-and-slits", topic: "light", live: true },
   { id: "lenses", topic: "light", live: true },
   { id: "glass-and-prism", topic: "light", live: true },
+  { id: "circuit-bench", topic: "electricity", live: true },
   { id: "lamps", topic: "electricity", live: true },
   { id: "gas-syringe", topic: "heat", live: true },
   { id: "mass-on-a-spring", topic: "mechanics", live: true },
