@@ -79,6 +79,10 @@ jobs:
           bun-version: 1.5.0
       - run: bun install --frozen-lockfile
       - run: bun run build
+        env:
+          # Half the build was the type check, on every machine. The TypeScript job checks the source,
+          # and the performance job's build checks it with the types Next generates for each route.
+          SKIP_BUILD_TYPES: "1"
       # Headless shell only, and no --with-deps: the runner image already has Chromium's system
       # libraries, and the apt step alone took 8 minutes for fonts the tests do not use.
       - run: bunx playwright install --only-shell chromium
