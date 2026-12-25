@@ -1,0 +1,182 @@
+/* The radioactive decay, live in the app (live.tsx, inside.tsx). Real colours come from packages/ui
+   materials.css; what is here is the figure's own: its magnets, its wire, and what cannot be seen. */
+.rd-stage {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y pinch-zoom;
+}
+.rd-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.rd-wire {
+  fill: none;
+  stroke: #1c1d21;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.rd-wire[data-thin] {
+  stroke-width: 2.6;
+}
+.rd-lcd {
+  fill: #b9c6a4;
+}
+.rd-digits {
+  fill: #1c1d21;
+  font: 600 13px var(--pa-font-sans, sans-serif);
+  text-anchor: end;
+}
+.rd-digits[data-big] {
+  font-size: 17px;
+}
+.rd-digits[data-small] {
+  font-size: 11.5px;
+}
+.rd-tube {
+  fill: #c3cad1;
+  stroke: rgb(0 0 0 / 0.45);
+  stroke-width: 0.9;
+}
+.rd-tube[data-mouth] {
+  fill: #8b939b;
+}
+.rd-tube[data-face] {
+  fill: #dfe4e8;
+}
+.rd-streak {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.7);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.rd-neck {
+  fill: #2b2e35;
+  stroke: rgb(255 255 255 / 0.15);
+  stroke-width: 0.8;
+}
+.rd-neck[data-face] {
+  fill: #454a54;
+}
+.rd-carriage {
+  fill: #5b626c;
+  stroke: rgb(0 0 0 / 0.4);
+  stroke-width: 0.8;
+}
+.rd-carriage[data-side="front"] {
+  fill: #444a53;
+}
+.rd-carriage[data-side="left"] {
+  fill: #363b43;
+}
+.rd-sign {
+  fill: #ffd23f;
+  stroke: #1c1d21;
+  stroke-width: 0.8;
+}
+.rd-blades {
+  fill: #1c1d21;
+}
+.rd-ray {
+  fill: #ffd257;
+  stroke: #7a4d00;
+  stroke-width: 0.4;
+  pointer-events: none;
+}
+/* A part picked out in the legend: the others step back. */
+.rd-stage[data-pick] .rd-part {
+  opacity: 0.35;
+}
+.rd-stage[data-pick] .rd-part[data-kind="bench"],
+.rd-stage[data-pick="source"] [data-kind="source"],
+.rd-stage[data-pick="tube"] [data-kind="tube"],
+.rd-stage[data-pick="rail"] [data-kind="rail"],
+.rd-stage[data-pick="counter"] [data-kind="counter"] {
+  opacity: 1;
+}
+.rd-letter-box {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.6;
+}
+.rd-letter {
+  fill: var(--anatomy-hi);
+  font: 600 13px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+
+/* ---------- what cannot be seen (inside.tsx) ---------- */
+.rd-in {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.rd-in-title {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  right: 16px;
+  top: 10px;
+  color: var(--pa-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+.rd-in-reads {
+  display: block;
+  color: #ffd257;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.rd-in > svg {
+  position: absolute;
+  left: 0;
+  top: 54px;
+  width: 100%;
+  height: calc(100% - 54px - 88px);
+}
+.rd-nucleus,
+.rd-key li {
+  --rd-hue: #ff5c93;
+}
+.rd-nucleus[data-nucleus="gone"],
+.rd-key li[data-nucleus="gone"] {
+  --rd-hue: #4a5568;
+}
+.rd-nucleus {
+  fill: var(--rd-hue);
+}
+.rd-key {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 62px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--pa-text-soft);
+  font-size: 13px;
+}
+.rd-key li::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  margin-right: 6px;
+  vertical-align: middle;
+  background: var(--rd-hue);
+}
+.rd-key li[data-note]::before {
+  display: none;
+}
+@media (max-width: 860px) {
+  .rd-key {
+    bottom: 54px;
+    font-size: 12px;
+    gap: 0 10px;
+  }
+}

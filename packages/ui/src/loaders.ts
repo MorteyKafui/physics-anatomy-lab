@@ -28,6 +28,7 @@ export const LOADERS: readonly string[] = [
   "photoelectric-effect",
   "planets-and-orbits",
   "projectile-launcher",
+  "radioactive-decay",
   "resonance-tube",
   "ripple-tank",
   "trolley-on-a-ramp",
