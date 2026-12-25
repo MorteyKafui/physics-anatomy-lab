@@ -560,16 +560,22 @@ for (const [what, query] of [
     expect(inp).toBeLessThanOrEqual(200);
   });
 
-for (const [what, query] of [
-  ["three spheres", "?p=3_1&a=-6_-3_10&b=5_-3_-8&c=0_6_6"],
-  ["plates", "?look=plates&p=0_0&d=10&v=5000"],
+for (const [what, id, query, control] of [
+  [
+    "electric field of three spheres",
+    "electric-field",
+    "?p=3_1&a=-6_-3_10&b=5_-3_-8&c=0_6_6",
+    "q0",
+  ],
+  ["electric field of plates", "electric-field", "?look=plates&p=0_0&d=10&v=5000", "gap"],
+  ["force on a wire", "force-on-a-wire", "?i=10&l=9&a=90&d=4", "gap"],
 ] as const)
-  test(`the electric field of ${what} answers a press within 200 ms on the benchmark phone`, async ({
+  test(`the ${what} answers a press within 200 ms on the benchmark phone`, async ({
     page,
   }, info) => {
     test.setTimeout(60_000);
-    await openSim(page, "electric-field", query);
-    await tool(page, "Equal volts").click();
+    await openSim(page, id, query);
+    if (id === "electric-field") await tool(page, "Equal volts").click();
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: BENCHMARK_CPU });
     await page.waitForTimeout(2000);
@@ -582,7 +588,6 @@ for (const [what, query] of [
       }).observe({ type: "event", durationThreshold: 16 } as PerformanceObserverInit);
     });
     const rounds: number[] = [];
-    const control = query.includes("plates") ? "gap" : "q0";
     for (let i = 0; i < 5; i++) {
       const from = await page.evaluate(() => performance.now());
       await page.locator(`[data-control="${control}"] .sim-step`).nth(1).click();
@@ -600,7 +605,7 @@ for (const [what, query] of [
     }
     const inp = [...rounds].sort((a, b) => a - b)[2]!;
     info.annotations.push({
-      type: `electric field, ${what}, INP`,
+      type: `${what}, INP`,
       description: `${inp} ms, the median of ${rounds.join(", ")} ms`,
     });
     expect(inp).toBeLessThanOrEqual(200);

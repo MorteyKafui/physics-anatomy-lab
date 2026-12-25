@@ -59,6 +59,7 @@ type SimulationWords =
   | typeof import("./simulations/capacitor").words
   | typeof import("./simulations/circuit-bench").words
   | typeof import("./simulations/electric-field").words
+  | typeof import("./simulations/force-on-a-wire").words
   | typeof import("./simulations/ripple-tank").words
   | typeof import("./simulations/planets-and-orbits").words;
 /** Every key of a union of word lists. */

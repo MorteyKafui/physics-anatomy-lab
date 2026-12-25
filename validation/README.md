@@ -10,6 +10,9 @@ validation", levels 1 and 2).
   It also solves the potentiometer, ammeter and voltmeter practical (`terminal_pd_readings`)
   and 60 random networks of cells, resistors and leads (`random_network`), against which
   `solveNetwork` in `packages/physics` is checked.
+- `pa_validation/wire_force.py` takes each block magnet as a current round its sides and adds up the
+  Biot–Savart law. `wire-force.json` is its fixture; the pole sheets in `packages/physics` must match
+  each field and force to 1 part in 10⁵.
 - `pa_validation/capacitor.py` cuts two round plates into rings of charge, and integrates a capacitor's
   charging. `capacitor.json` is its fixture; Love's equation in `packages/physics` must match each
   capacitance to 1 part in 1000, and the charging to 10⁻⁹.

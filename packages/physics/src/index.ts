@@ -177,3 +177,5 @@ export type {
   WaveAt,
   WaveMaker,
 } from "./ripple";
+export { magnetField, straightForce, wireForce } from "./wire-force";
+export type { FieldVector, PoleMagnets } from "./wire-force";

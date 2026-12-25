@@ -11,6 +11,7 @@ glass.json     light through glass (least time)     read by packages/physics
 trolley.json   a trolley on a ramp (stepped)       read by packages/physics
 pulled-trolley.json  a trolley pulled by a hanging mass (stepped)  read by packages/physics
 lamp.json      filament lamps (warming to rest)    read by packages/physics
+wire-force.json  a wire between two magnets    read by packages/physics
 capacitor.json  two round plates, and charging    read by packages/physics
 electrostatics.json  charged spheres and plates    read by packages/physics
 board.json     circuits built by hand (nonlinear nodal analysis)    read by packages/physics
@@ -52,6 +53,7 @@ from pa_validation import (
     ripple,
     spring,
     trolley,
+    wire_force,
 )
 from pa_validation import sonometer as sono
 from pa_validation.calorimetry import Setup, air_cooled, peak, states
@@ -668,6 +670,37 @@ def build_trolley() -> dict[str, object]:
             for degrees in (1.0, 8.0, 20.0)
             for way in ("down", "up", "still")
         ],
+    }
+
+
+def build_wire_force() -> dict[str, object]:
+    cases = []
+    for gap in (0.02, 0.03, 0.05):
+        m = {"length": 0.06, "height": 0.04, "depth": 0.012, "gap": gap, "remanence": 0.4}
+        spots = np.array([[0, 0, 0], [0.02, 0.004, 0.01], [0.035, 0, 0], [0.05, 0.005, -0.03]])
+        cases.append(
+            {
+                "magnets": m,
+                "field": [
+                    {"at": list(p), "b": list(b)}
+                    for p, b in zip(
+                        spots.tolist(), wire_force.field(m, spots).tolist(), strict=True
+                    )
+                ],
+                "forces": [
+                    {"wire": w, "angle": a, "force": wire_force.force(m, w, 1, a)}
+                    for w in (0.01, 0.04, 0.06, 0.1)
+                    for a in (np.pi / 2, 1.2)
+                    # Turned any further, a long wire would go through a magnet.
+                    if w * np.cos(a) < gap - 0.002
+                ]
+                + [{"wire": 0.015, "angle": 0.5, "force": wire_force.force(m, 0.015, 1, 0.5)}],
+            }
+        )
+    return {
+        "model": "Biot-Savart over the current round each magnet, by Gauss quadrature",
+        "units": {"length": "m", "field": "T", "force": "N for 1 A"},
+        "cases": cases,
     }
 
 
@@ -1882,6 +1915,7 @@ if __name__ == "__main__":
     write("board.json", build_board())
     write("electrostatics.json", build_electrostatics())
     write("capacitor.json", build_capacitor())
+    write("wire-force.json", build_wire_force())
     write("trolley.json", build_trolley())
     write("pulled-trolley.json", build_pulled_trolley())
     write("lens.json", build_lens())
