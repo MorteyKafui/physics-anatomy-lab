@@ -11,6 +11,7 @@ glass.json     light through glass (least time)     read by packages/physics
 trolley.json   a trolley on a ramp (stepped)       read by packages/physics
 pulled-trolley.json  a trolley pulled by a hanging mass (stepped)  read by packages/physics
 lamp.json      filament lamps (warming to rest)    read by packages/physics
+photoelectric.json  light on a metal    read by packages/physics
 heating-curve.json  ice to steam        read by packages/physics
 floating.json  blocks and pins        read by packages/physics
 ac-circuit.json  an a.c. circuit      read by packages/physics
@@ -56,6 +57,7 @@ from pa_validation import (
     induction,
     lamp,
     orbit,
+    photoelectric,
     projectile,
     pulled_trolley,
     ripple,
@@ -678,6 +680,38 @@ def build_trolley() -> dict[str, object]:
             for degrees in (1.0, 8.0, 20.0)
             for way in ("down", "up", "still")
         ],
+    }
+
+
+def build_photoelectric() -> dict[str, object]:
+    cases = [
+        {
+            "wavelength": wavelength,
+            "power": 0.005,
+            "plate": plate,
+            "collector": collector,
+            "volts": volts,
+            "current": photoelectric.current(wavelength, 0.005, plate, collector, volts),
+        }
+        for wavelength in (185.0, 254.0, 405.0, 650.0)
+        for plate, collector in ((2.36, 2.36), (2.36, 4.65), (4.33, 2.9))
+        for volts in (-4.0, -1.5, -0.4, 0.0, 0.7, 2.5)
+    ]
+    stops = [
+        {
+            "wavelength": wavelength,
+            "plate": plate,
+            "collector": collector,
+            "volts": photoelectric.stops_at(wavelength, plate, collector),
+        }
+        for wavelength in (185.0, 254.0, 405.0)
+        for plate, collector in ((2.36, 2.36), (2.36, 4.65))
+    ]
+    return {
+        "model": "each electron flown across against the field, and the current added up",
+        "units": {"wavelength": "nm", "work function": "eV", "current": "A"},
+        "cases": cases,
+        "stops": stops,
     }
 
 
@@ -2051,6 +2085,7 @@ if __name__ == "__main__":
     write("ac-circuit.json", build_ac_circuit())
     write("floating.json", build_floating())
     write("heating-curve.json", build_heating_curve())
+    write("photoelectric.json", build_photoelectric())
     write("trolley.json", build_trolley())
     write("pulled-trolley.json", build_pulled_trolley())
     write("lens.json", build_lens())

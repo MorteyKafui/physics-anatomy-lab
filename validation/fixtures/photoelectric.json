@@ -1,0 +1,624 @@
+{
+  "model": "each electron flown across against the field, and the current added up",
+  "units": {
+    "wavelength": "nm",
+    "work function": "eV",
+    "current": "A"
+  },
+  "cases": [
+    {
+      "wavelength": 185.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": -4.0,
+      "current": 1.1035429238957478e-08
+    },
+    {
+      "wavelength": 185.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": -1.5,
+      "current": 4.5367911058131466e-07
+    },
+    {
+      "wavelength": 185.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": -0.4,
+      "current": 6.113088042447181e-07
+    },
+    {
+      "wavelength": 185.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": 0.0,
+      "current": 6.262756310530412e-07
+    },
+    {
+      "wavelength": 185.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": 0.7,
+      "current": 6.262756310530412e-07
+    },
+    {
+      "wavelength": 185.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": 2.5,
+      "current": 6.262756310530412e-07
+    },
+    {
+      "wavelength": 185.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": -4.0,
+      "current": 0.0
+    },
+    {
+      "wavelength": 185.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": -1.5,
+      "current": 2.777953244086471e-08
+    },
+    {
+      "wavelength": 185.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": -0.4,
+      "current": 2.0296951289290722e-07
+    },
+    {
+      "wavelength": 185.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": 0.0,
+      "current": 2.8740012593820204e-07
+    },
+    {
+      "wavelength": 185.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": 0.7,
+      "current": 4.3582801616851827e-07
+    },
+    {
+      "wavelength": 185.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": 2.5,
+      "current": 6.262756310530412e-07
+    },
+    {
+      "wavelength": 185.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": -4.0,
+      "current": 0.0
+    },
+    {
+      "wavelength": 185.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": -1.5,
+      "current": 1.8641298554011264e-07
+    },
+    {
+      "wavelength": 185.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": -0.4,
+      "current": 1.8689172969006223e-07
+    },
+    {
+      "wavelength": 185.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": 0.0,
+      "current": 1.8689172969006223e-07
+    },
+    {
+      "wavelength": 185.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": 0.7,
+      "current": 1.8689172969006223e-07
+    },
+    {
+      "wavelength": 185.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": 2.5,
+      "current": 1.8689172969006223e-07
+    },
+    {
+      "wavelength": 254.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": -4.0,
+      "current": 0.0
+    },
+    {
+      "wavelength": 254.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": -1.5,
+      "current": 1.9638175520378162e-07
+    },
+    {
+      "wavelength": 254.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": -0.4,
+      "current": 5.096570045964117e-07
+    },
+    {
+      "wavelength": 254.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": 0.0,
+      "current": 5.46562761101576e-07
+    },
+    {
+      "wavelength": 254.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": 0.7,
+      "current": 5.46562761101576e-07
+    },
+    {
+      "wavelength": 254.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": 2.5,
+      "current": 5.46562761101576e-07
+    },
+    {
+      "wavelength": 254.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": -4.0,
+      "current": 0.0
+    },
+    {
+      "wavelength": 254.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": -1.5,
+      "current": 0.0
+    },
+    {
+      "wavelength": 254.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": -0.4,
+      "current": 0.0
+    },
+    {
+      "wavelength": 254.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": 0.0,
+      "current": 1.2952358505271759e-08
+    },
+    {
+      "wavelength": 254.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": 0.7,
+      "current": 1.6861788983730303e-07
+    },
+    {
+      "wavelength": 254.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": 2.5,
+      "current": 5.46562761101576e-07
+    },
+    {
+      "wavelength": 254.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": -4.0,
+      "current": 0.0
+    },
+    {
+      "wavelength": 254.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": -1.5,
+      "current": 2.4972338194606788e-08
+    },
+    {
+      "wavelength": 254.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": -0.4,
+      "current": 2.6129262790196374e-08
+    },
+    {
+      "wavelength": 254.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": 0.0,
+      "current": 2.6129262790196374e-08
+    },
+    {
+      "wavelength": 254.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": 0.7,
+      "current": 2.6129262790196374e-08
+    },
+    {
+      "wavelength": 254.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": 2.5,
+      "current": 2.6129262790196374e-08
+    },
+    {
+      "wavelength": 405.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": -4.0,
+      "current": 0.0
+    },
+    {
+      "wavelength": 405.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": -1.5,
+      "current": 0.0
+    },
+    {
+      "wavelength": 405.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": -0.4,
+      "current": 6.775253633851147e-08
+    },
+    {
+      "wavelength": 405.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": 0.0,
+      "current": 1.7144352333935822e-07
+    },
+    {
+      "wavelength": 405.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": 0.7,
+      "current": 1.7144352333935822e-07
+    },
+    {
+      "wavelength": 405.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": 2.5,
+      "current": 1.7144352333935822e-07
+    },
+    {
+      "wavelength": 405.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": -4.0,
+      "current": 0.0
+    },
+    {
+      "wavelength": 405.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": -1.5,
+      "current": 0.0
+    },
+    {
+      "wavelength": 405.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": -0.4,
+      "current": 0.0
+    },
+    {
+      "wavelength": 405.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": 0.0,
+      "current": 0.0
+    },
+    {
+      "wavelength": 405.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": 0.7,
+      "current": 0.0
+    },
+    {
+      "wavelength": 405.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": 2.5,
+      "current": 1.7144352333935822e-07
+    },
+    {
+      "wavelength": 405.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": -4.0,
+      "current": 0.0
+    },
+    {
+      "wavelength": 405.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": -1.5,
+      "current": 0.0
+    },
+    {
+      "wavelength": 405.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": -0.4,
+      "current": 0.0
+    },
+    {
+      "wavelength": 405.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": 0.0,
+      "current": 0.0
+    },
+    {
+      "wavelength": 405.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": 0.7,
+      "current": 0.0
+    },
+    {
+      "wavelength": 405.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": 2.5,
+      "current": 0.0
+    },
+    {
+      "wavelength": 650.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": -4.0,
+      "current": 0.0
+    },
+    {
+      "wavelength": 650.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": -1.5,
+      "current": 0.0
+    },
+    {
+      "wavelength": 650.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": -0.4,
+      "current": 0.0
+    },
+    {
+      "wavelength": 650.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": 0.0,
+      "current": 0.0
+    },
+    {
+      "wavelength": 650.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": 0.7,
+      "current": 0.0
+    },
+    {
+      "wavelength": 650.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": 2.5,
+      "current": 0.0
+    },
+    {
+      "wavelength": 650.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": -4.0,
+      "current": 0.0
+    },
+    {
+      "wavelength": 650.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": -1.5,
+      "current": 0.0
+    },
+    {
+      "wavelength": 650.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": -0.4,
+      "current": 0.0
+    },
+    {
+      "wavelength": 650.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": 0.0,
+      "current": 0.0
+    },
+    {
+      "wavelength": 650.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": 0.7,
+      "current": 0.0
+    },
+    {
+      "wavelength": 650.0,
+      "power": 0.005,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": 2.5,
+      "current": 0.0
+    },
+    {
+      "wavelength": 650.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": -4.0,
+      "current": 0.0
+    },
+    {
+      "wavelength": 650.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": -1.5,
+      "current": 0.0
+    },
+    {
+      "wavelength": 650.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": -0.4,
+      "current": 0.0
+    },
+    {
+      "wavelength": 650.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": 0.0,
+      "current": 0.0
+    },
+    {
+      "wavelength": 650.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": 0.7,
+      "current": 0.0
+    },
+    {
+      "wavelength": 650.0,
+      "power": 0.005,
+      "plate": 4.33,
+      "collector": 2.9,
+      "volts": 2.5,
+      "current": 0.0
+    }
+  ],
+  "stops": [
+    {
+      "wavelength": 185.0,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": -4.341848563956772
+    },
+    {
+      "wavelength": 185.0,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": -2.0518485639567716
+    },
+    {
+      "wavelength": 254.0,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": -2.521267654850404
+    },
+    {
+      "wavelength": 254.0,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": -0.2312676548504038
+    },
+    {
+      "wavelength": 405.0,
+      "plate": 2.36,
+      "collector": 2.36,
+      "volts": -0.7013382329185247
+    },
+    {
+      "wavelength": 405.0,
+      "plate": 2.36,
+      "collector": 4.65,
+      "volts": 1.5886617670814758
+    }
+  ]
+}

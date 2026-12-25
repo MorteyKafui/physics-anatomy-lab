@@ -25,6 +25,7 @@ const LIST = [
   { id: "ac-circuit", topic: "electricity", live: true },
   { id: "floating-and-sinking", topic: "mechanics", live: true },
   { id: "ice-to-steam", topic: "heat", live: true },
+  { id: "photoelectric-effect", topic: "modern", live: true },
   { id: "lamps", topic: "electricity", live: true },
   { id: "gas-syringe", topic: "heat", live: true },
   { id: "mass-on-a-spring", topic: "mechanics", live: true },

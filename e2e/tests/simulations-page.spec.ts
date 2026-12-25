@@ -20,6 +20,7 @@ test("a card for each, in its topic: picture, title and a line; every one opens"
     "Heat",
     "Light",
     "Mechanics",
+    "Modern physics",
     "Waves and sound",
   ]);
   for (const { id, topic } of SIMS)

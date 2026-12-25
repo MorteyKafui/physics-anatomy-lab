@@ -201,3 +201,17 @@ export {
   WATER_HEAT,
 } from "./heating-curve";
 export type { Heating, HeatingMoment, HeatingStage, Stage } from "./heating-curve";
+export {
+  climbOf,
+  energyAt,
+  fastest,
+  flightOf,
+  freed,
+  HC,
+  photocurrent,
+  photonEnergy,
+  shareOver,
+  stoppingVoltage,
+  threshold,
+} from "./photoelectric";
+export type { PhotoTube } from "./photoelectric";

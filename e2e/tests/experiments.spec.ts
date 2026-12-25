@@ -117,7 +117,8 @@ test("the header's topic menus list each topic's experiments", async ({ page, is
   ).toHaveAttribute("href", "/lab/method-of-mixtures");
   await topics.getByRole("link", { name: "All heat experiments" }).click();
   await expect(page).toHaveURL(`${WEB}/experiments?topic=heat`);
-  await topics.getByRole("button", { name: "Modern physics" }).click();
+  // The one topic with nothing in it yet.
+  await topics.getByRole("button", { name: "Measurement" }).click();
   await expect(topics.getByText("Coming soon").filter({ visible: true })).toHaveCount(1);
 });
 

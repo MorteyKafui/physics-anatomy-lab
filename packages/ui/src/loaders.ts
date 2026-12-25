@@ -25,6 +25,7 @@ export const LOADERS: readonly string[] = [
   "method-of-mixtures-solid",
   "metre-rule",
   "ohms-law",
+  "photoelectric-effect",
   "planets-and-orbits",
   "projectile-launcher",
   "resonance-tube",
