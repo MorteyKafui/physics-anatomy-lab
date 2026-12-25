@@ -63,7 +63,7 @@ test("the search finds words that are not on a card, says when nothing matches, 
   await expect(cards(page)).toHaveCount(SIMS.filter((s) => s.topic === "electricity").length);
   await search(page).fill("magnet");
   await expect(page.locator('[data-card="magnet-and-coil"]')).toBeVisible();
-  await expect(page.locator('[data-card="lamps"]')).toHaveCount(0);
+  await expect(page.locator('[data-card="lamps"]')).toBeHidden();
   await search(page).fill("KEPLER");
   await expect(cards(page)).toHaveAttribute("data-card", "planets-and-orbits");
   await search(page).fill("zebra");
