@@ -4,54 +4,61 @@ The screens in `mockups/` were designed and approved on the Phase 0 design canva
 (claude.ai/artifact/NUVrA7XN8LsNdYNFzJ19iJ). **They are the specification.** Each screen in the
 apps is rebuilt from its mockup: same layout, copy, colours, spacing, states and interactions.
 
-| Board                              | File                         | Screenshot             | Builds into                                                  |
-| ---------------------------------- | ---------------------------- | ---------------------- | ------------------------------------------------------------ |
-| Landing page                       | `Main.dc.html`               | `screens/Main.jpg`     | `apps/web` `/`                                               |
-| Lab, desktop                       | `Lab.dc.html`                | `screens/Lab.jpg`      | `apps/web` lab                                               |
-| Lab, phone                         | `LabPhone.dc.html`           | `screens/LabPhone.jpg` | `apps/web` lab at phone width                                |
-| Table builder and graph sheet      | `redesign/lab.html`          | its steps 4 and 5      | `apps/web` steps 4 and 5, ADR 0058                           |
-| Report and labelled export         | `Report.dc.html`             | `screens/Report.jpg`   | `apps/web` step 8                                            |
-| Snapshot notebook                  | `Notebook.dc.html`           | `screens/Notebook.jpg` | `apps/web` notebook                                          |
-| Review, retry and compare          | `Review.dc.html`             | on the canvas only     | `apps/web` review                                            |
-| Exam mode                          | `redesign/exam.html`         | the whole board        | `apps/web` exam, ADR 0060                                    |
-| Ohm's law: wiring, measuring       | `Ohms.dc.html`               | on the canvas only     | `apps/web` `/lab/ohms-law`                                   |
-| Converging lens: the image         | `Lens.dc.html`               | on the canvas only     | `apps/web` lens lab                                          |
-| Converging lens: two pins          | `Pins.dc.html`               | on the canvas only     | `apps/web` lens lab, pins                                    |
-| Method of mixtures                 | `Mixtures.dc.html`           | on the canvas only     | `apps/web` mixtures lab                                      |
-| Mixtures, a hot solid              | `MixturesSolid.dc.html`      | on the canvas only     | `apps/web` hot-solid lab                                     |
-| Model check, your lab data         | `ModelCheck.dc.html`         | on the canvas only     | `apps/web` `/lab/<id>/check`                                 |
-| Uncertainties, advanced layer      | `Uncertainty.dc.html`        | on the canvas only     | `apps/web` steps 6 to 8                                      |
-| First-run tour                     | `Tour.dc.html`               | `screens/Tour.jpg`     | `apps/web` onboarding                                        |
-| AI help                            | `AI.dc.html`                 | approved 2026-11-19    | `apps/web` lab: the help menu and What if (no AI, ADR 0050)  |
-| Logo                               | `Logo.dc.html`               | `screens/Logo.jpg`     | `packages/ui` logo component                                 |
-| Logo set                           | `LogoSet.dc.html`            | approved 2026-11-19    | `packages/ui/brand`, app icons                               |
-| Experiment page                    | `ExperimentPage.dc.html`     | approved 2026-11-25    | `apps/web` `/experiments/<id>`                               |
-| Team, partners, contribute, donate | `People.dc.html`             | draft for approval     | `apps/web` `/about`, `/partners`, `/contribute`, `/donate`   |
-| Landing page, revised              | `Landing.dc.html`            | approved 2026-11-26    | `apps/web` `/`                                               |
-| Practicals page                    | `Practicals.dc.html`         | approved 2026-11-26    | `apps/web` `/experiments`                                    |
-| Lab, revised                       | `LabOpen.dc.html`            | draft for approval     | `apps/web` lab                                               |
-| Simulations page                   | `Simulations.dc.html`        | approved 2026-11-27    | `apps/web` `/simulations`                                    |
-| Simulation screen                  | `Simulation.dc.html`         | replaced (ADR 0061)    | see `redesign/sims.html`                                     |
-| Landing page, simulations          | `LandingSimulations.dc.html` | approved 2026-11-27    | `apps/web` `/`, header, footer, topic menus                  |
-| Lab overhaul: bench with labels    | `LabLabels.dc.html`          | approved (PR 155)      | `packages/apparatus`, lab "Labels" switch                    |
-| Lab overhaul: part card            | `PartCard.dc.html`           | approved (PR 155)      | lab part cards, "Meet the apparatus"                         |
-| Lab overhaul: apparatus shelf      | `ApparatusShelf.dc.html`     | approved (PR 155)      | lab Build step, picking apparatus                            |
-| Lab overhaul: coach on the bench   | `LabCoach.dc.html`           | approved (PR 155)      | lab coach (wiring, Show me, Fix it for me)                   |
-| Lab overhaul: skill drills         | `SkillDrill.dc.html`         | approved (PR 155)      | lab, before an instrument is first used                      |
-| Lab overhaul: precise control      | `PreciseControl.dc.html`     | approved (PR 155)      | lab position controls                                        |
-| Fix the experiment                 | `FixExperiment.dc.html`      | approved 2026-12-17    | every practical: Fix the experiment, Review, What if         |
-| Live tiles and What changed        | `LiveTiles.dc.html`          | approved 2026-12-17    | every practical: reading tiles, What changed in the coach    |
-| The view follows the step          | `StepCamera.dc.html`         | replaced (ADR 0055)    | every practical: framed bench per step, Replay, keys         |
-| Lesson details and the loader      | `LessonDetails.dc.html`      | approved 2026-12-18    | every practical and `/experiments/<id>`; `LogoLoader`        |
-| Right and wrong, Tricky steps      | `GoodBadLabels.dc.html`      | approved 2026-12-18    | every practical: labels at Measure, Tricky, step times       |
-| Revision sheet                     | `RevisionSheet.dc.html`      | approved 2026-12-18    | every practical: a fourth print sheet, PDF and offline pack  |
-| Where the model breaks             | `ModelBreaks.dc.html`        | approved 2026-12-21    | every simulation: formula against full model, two lists      |
-| **The redesign**: the lab          | `redesign/lab.html`          | approved 2026-12-22    | every experiment (ADR 0055)                                  |
-| The redesign: simulations          | `redesign/sims.html`         | approved 2026-12-22    | every simulation (ADR 0061)                                  |
-| The redesign: exam mode            | `redesign/exam.html`         | approved 2026-12-22    | `/lab/<id>/exam` and the page that lists every exam          |
-| The redesign: homepage             | `redesign/home.html`         | approved 2026-12-22    | `apps/web` `/` and every public footer (ADR 0062)            |
-| Simulations page, by topic         | `redesign/simulations.html`  | approved 2026-12-23    | `apps/web` `/simulations`, in place of `Simulations.dc.html` |
-| Experiments page, by topic         | `redesign/experiments.html`  | approved 2026-12-23    | `apps/web` `/experiments`, in place of `Practicals.dc.html`  |
+| Board                              | File                          | Screenshot             | Builds into                                                  |
+| ---------------------------------- | ----------------------------- | ---------------------- | ------------------------------------------------------------ |
+| Landing page                       | `Main.dc.html`                | `screens/Main.jpg`     | `apps/web` `/`                                               |
+| Lab, desktop                       | `Lab.dc.html`                 | `screens/Lab.jpg`      | `apps/web` lab                                               |
+| Lab, phone                         | `LabPhone.dc.html`            | `screens/LabPhone.jpg` | `apps/web` lab at phone width                                |
+| Table builder and graph sheet      | `redesign/lab.html`           | its steps 4 and 5      | `apps/web` steps 4 and 5, ADR 0058                           |
+| Report and labelled export         | `Report.dc.html`              | `screens/Report.jpg`   | `apps/web` step 8                                            |
+| Snapshot notebook                  | `Notebook.dc.html`            | `screens/Notebook.jpg` | `apps/web` notebook                                          |
+| Review, retry and compare          | `Review.dc.html`              | on the canvas only     | `apps/web` review                                            |
+| Exam mode                          | `redesign/exam.html`          | the whole board        | `apps/web` exam, ADR 0060                                    |
+| Ohm's law: wiring, measuring       | `Ohms.dc.html`                | on the canvas only     | `apps/web` `/lab/ohms-law`                                   |
+| Converging lens: the image         | `Lens.dc.html`                | on the canvas only     | `apps/web` lens lab                                          |
+| Converging lens: two pins          | `Pins.dc.html`                | on the canvas only     | `apps/web` lens lab, pins                                    |
+| Method of mixtures                 | `Mixtures.dc.html`            | on the canvas only     | `apps/web` mixtures lab                                      |
+| Mixtures, a hot solid              | `MixturesSolid.dc.html`       | on the canvas only     | `apps/web` hot-solid lab                                     |
+| Model check, your lab data         | `ModelCheck.dc.html`          | on the canvas only     | `apps/web` `/lab/<id>/check`                                 |
+| Uncertainties, advanced layer      | `Uncertainty.dc.html`         | on the canvas only     | `apps/web` steps 6 to 8                                      |
+| First-run tour                     | `Tour.dc.html`                | `screens/Tour.jpg`     | `apps/web` onboarding                                        |
+| AI help                            | `AI.dc.html`                  | approved 2026-11-19    | `apps/web` lab: the help menu and What if (no AI, ADR 0050)  |
+| Logo                               | `Logo.dc.html`                | `screens/Logo.jpg`     | `packages/ui` logo component                                 |
+| Logo set                           | `LogoSet.dc.html`             | approved 2026-11-19    | `packages/ui/brand`, app icons                               |
+| Experiment page                    | `ExperimentPage.dc.html`      | approved 2026-11-25    | `apps/web` `/experiments/<id>`                               |
+| Team, partners, contribute, donate | `People.dc.html`              | draft for approval     | `apps/web` `/about`, `/partners`, `/contribute`, `/donate`   |
+| Landing page, revised              | `Landing.dc.html`             | approved 2026-11-26    | `apps/web` `/`                                               |
+| Practicals page                    | `Practicals.dc.html`          | approved 2026-11-26    | `apps/web` `/experiments`                                    |
+| Lab, revised                       | `LabOpen.dc.html`             | draft for approval     | `apps/web` lab                                               |
+| Simulations page                   | `Simulations.dc.html`         | approved 2026-11-27    | `apps/web` `/simulations`                                    |
+| Simulation screen                  | `Simulation.dc.html`          | replaced (ADR 0061)    | see `redesign/sims.html`                                     |
+| Landing page, simulations          | `LandingSimulations.dc.html`  | approved 2026-11-27    | `apps/web` `/`, header, footer, topic menus                  |
+| Lab overhaul: bench with labels    | `LabLabels.dc.html`           | approved (PR 155)      | `packages/apparatus`, lab "Labels" switch                    |
+| Lab overhaul: part card            | `PartCard.dc.html`            | approved (PR 155)      | lab part cards, "Meet the apparatus"                         |
+| Lab overhaul: apparatus shelf      | `ApparatusShelf.dc.html`      | approved (PR 155)      | lab Build step, picking apparatus                            |
+| Lab overhaul: coach on the bench   | `LabCoach.dc.html`            | approved (PR 155)      | lab coach (wiring, Show me, Fix it for me)                   |
+| Lab overhaul: skill drills         | `SkillDrill.dc.html`          | approved (PR 155)      | lab, before an instrument is first used                      |
+| Lab overhaul: precise control      | `PreciseControl.dc.html`      | approved (PR 155)      | lab position controls                                        |
+| Fix the experiment                 | `FixExperiment.dc.html`       | approved 2026-12-17    | every practical: Fix the experiment, Review, What if         |
+| Live tiles and What changed        | `LiveTiles.dc.html`           | approved 2026-12-17    | every practical: reading tiles, What changed in the coach    |
+| The view follows the step          | `StepCamera.dc.html`          | replaced (ADR 0055)    | every practical: framed bench per step, Replay, keys         |
+| Lesson details and the loader      | `LessonDetails.dc.html`       | approved 2026-12-18    | every practical and `/experiments/<id>`; `LogoLoader`        |
+| Right and wrong, Tricky steps      | `GoodBadLabels.dc.html`       | approved 2026-12-18    | every practical: labels at Measure, Tricky, step times       |
+| Revision sheet                     | `RevisionSheet.dc.html`       | approved 2026-12-18    | every practical: a fourth print sheet, PDF and offline pack  |
+| Where the model breaks             | `ModelBreaks.dc.html`         | approved 2026-12-21    | every simulation: formula against full model, two lists      |
+| **The redesign**: the lab          | `redesign/lab.html`           | approved 2026-12-22    | every experiment (ADR 0055)                                  |
+| The redesign: simulations          | `redesign/sims.html`          | approved 2026-12-22    | every simulation (ADR 0061)                                  |
+| The redesign: exam mode            | `redesign/exam.html`          | approved 2026-12-22    | `/lab/<id>/exam` and the page that lists every exam          |
+| The redesign: homepage             | `redesign/home.html`          | approved 2026-12-22    | `apps/web` `/` and every public footer (ADR 0062)            |
+| Simulations page, by topic         | `redesign/simulations.html`   | approved 2026-12-23    | `apps/web` `/simulations`, in place of `Simulations.dc.html` |
+| Experiments page, by topic         | `redesign/experiments.html`   | approved 2026-12-23    | `apps/web` `/experiments`, in place of `Practicals.dc.html`  |
+| Circuit bench                      | `redesign/circuit-bench.html` | draft for approval     | `apps/web` `/simulations/circuit-bench`                      |
+
+The circuit bench board (`redesign/circuit-bench.html`) is a working page: put parts on the board, right or
+wrong, and `packages/physics` solves what you built. Its parts are drawn by
+`packages/apparatus/figures/circuit-bench/build.mjs`, and its desktop and phone screenshots are in
+`screens/circuit-bench/`. It is the shared simulation screen with one thing added, the box of parts, and on
+a phone the bench stands above the diagram, not beside it.
 
 The team page (`/about`) goes beyond its `People.dc.html` draft: larger round portraits on one background
 (a placeholder until a photo is ready), a few sentences where a person wants them, and how the lab is
