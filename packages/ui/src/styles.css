@@ -129,6 +129,12 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+    /* A drawing that moves would start a transition, however short, on every part at every frame: it
+       halved the bench's frame rate. */
+    svg,
+    svg * {
+      transition-property: none !important;
+    }
   }
 }
 
