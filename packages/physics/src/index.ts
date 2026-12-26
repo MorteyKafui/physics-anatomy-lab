@@ -235,3 +235,13 @@ export {
   simpleSpeed,
 } from "./electron-beam";
 export type { BeamPath, BeamSetup } from "./electron-beam";
+export {
+  DEUTERON,
+  gratingAngle,
+  hydrogenLevel,
+  hydrogenLine,
+  nucleusShare,
+  PROTON,
+  RYDBERG,
+  RYDBERG_EV,
+} from "./hydrogen";

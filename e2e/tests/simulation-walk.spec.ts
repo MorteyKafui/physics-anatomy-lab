@@ -150,6 +150,15 @@ const SIMS = [
     key: "Breaks past",
   },
   {
+    id: "light-from-hydrogen",
+    slider: /Mass of the nucleus, in electrons/,
+    start: "holds",
+    to: "1800",
+    then: "breaks",
+    fresh: "The nucleus moves too",
+    key: "Breaks below",
+  },
+  {
     id: "lamps",
     slider: /Voltage across one lamp/,
     start: "holds",

@@ -1,0 +1,248 @@
+/* The light from hydrogen, live in the app (live.tsx, inside.tsx). Real colours come from packages/ui
+   materials.css; what is here is the figure's own: its magnets, its wire, and what cannot be seen. */
+.lh-stage {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y pinch-zoom;
+}
+.lh-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.lh-lcd {
+  fill: #b9c6a4;
+}
+.lh-digits {
+  fill: #1c1d21;
+  font: 600 13px var(--pa-font-sans, sans-serif);
+  text-anchor: end;
+}
+.lh-digits[data-big] {
+  font-size: 15.5px;
+}
+.lh-digits[data-small] {
+  font-size: 11.5px;
+}
+.lh-glow,
+.lh-core {
+  fill: none;
+  stroke: #ff5fa8;
+  stroke-linecap: round;
+}
+.lh-glow {
+  stroke-width: 40;
+  stroke-opacity: 0.14;
+}
+.lh-core {
+  stroke: #ffd3e8;
+  stroke-width: 3.4;
+}
+.lh-gas {
+  fill: #ff5fa8;
+  fill-opacity: 0.5;
+}
+.lh-glass {
+  fill: none;
+  stroke: #d6e2ec;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.lh-ray {
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.lh-ray[data-in] {
+  stroke: #ff9cc9;
+  stroke-width: 3;
+  opacity: 0.75;
+}
+.lh-ray[data-through] {
+  opacity: 0.45;
+}
+.lh-holder {
+  fill: #3a3f48;
+  stroke: rgb(255 255 255 / 0.2);
+  stroke-width: 0.7;
+}
+.lh-sheet {
+  fill: rgb(200 225 245 / 0.35);
+  stroke: #cfdfea;
+  stroke-width: 1;
+}
+.lh-rules {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.55);
+  stroke-width: 0.6;
+}
+.lh-arm {
+  fill: none;
+  stroke: #8d949c;
+  stroke-width: 13;
+  stroke-linecap: round;
+}
+.lh-post {
+  fill: none;
+  stroke: #aeb6bd;
+  stroke-width: 9;
+}
+.lh-scope,
+.lh-eye {
+  fill: #2f333b;
+  stroke: rgb(255 255 255 / 0.22);
+  stroke-width: 0.8;
+}
+.lh-scope[data-lip] {
+  fill: #444a54;
+}
+.lh-lens {
+  fill: #7ea6c4;
+  stroke: #1c1d21;
+  stroke-width: 1;
+}
+.lh-eye {
+  fill: #b98a35;
+}
+.lh-eye[data-face] {
+  fill: #1c1d21;
+}
+/* These are as thick as the things they are, however small the drawing is shown. */
+.lh-stage .lh-glow,
+.lh-stage .lh-core,
+.lh-stage .lh-ray,
+.lh-stage .lh-arm,
+.lh-stage .lh-post {
+  vector-effect: none;
+}
+/* A part picked out in the legend: the others step back. */
+.lh-stage[data-pick] .lh-part {
+  opacity: 0.35;
+}
+.lh-stage[data-pick] .lh-part[data-kind="bench"],
+.lh-stage[data-pick="lamp"] [data-kind="lamp"],
+.lh-stage[data-pick="collimator"] [data-kind="collimator"],
+.lh-stage[data-pick="grating"] [data-kind="grating"],
+.lh-stage[data-pick="table"] [data-kind="table"],
+.lh-stage[data-pick="telescope"] [data-kind="telescope"],
+.lh-stage[data-pick="reader"] [data-kind="reader"] {
+  opacity: 1;
+}
+.lh-letter-box {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.6;
+}
+.lh-letter {
+  fill: var(--anatomy-hi);
+  font: 600 13px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+
+/* ---------- what cannot be seen (inside.tsx) ---------- */
+.lh-in {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lh-in-title {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  right: 16px;
+  top: 10px;
+  color: var(--pa-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+.lh-in-reads {
+  display: block;
+  color: #ffd257;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.lh-in > svg {
+  position: absolute;
+  left: 0;
+  top: 54px;
+  width: 100%;
+  height: calc(100% - 54px - 84px);
+}
+.lh-field {
+  fill: #05070a;
+  stroke: #59616c;
+  stroke-width: 1.2;
+}
+.lh-cross {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.6);
+  stroke-width: 0.4;
+}
+.lh-level {
+  fill: none;
+  stroke: var(--pa-text-soft);
+  stroke-width: 0.7;
+}
+[data-on] .lh-level {
+  stroke: var(--pa-text);
+  stroke-width: 1.4;
+}
+.lh-free {
+  fill: none;
+  stroke: var(--pa-text-soft);
+  stroke-width: 0.6;
+  stroke-dasharray: 2 2;
+}
+.lh-break {
+  fill: none;
+  stroke: var(--pa-text-soft);
+  stroke-width: 0.6;
+}
+.lh-jump {
+  fill: none;
+  stroke-width: 1.8;
+}
+.lh-photon {
+  fill: none;
+  stroke-width: 1.4;
+}
+.lh-electron {
+  fill: #fff;
+  stroke: #10151c;
+  stroke-width: 0.6;
+}
+.lh-in text {
+  fill: var(--pa-text-soft);
+  font: 500 7px var(--pa-font-sans, sans-serif);
+}
+.lh-in .lh-n {
+  fill: var(--pa-text);
+  font-weight: 700;
+}
+.lh-in text[data-end] {
+  text-anchor: end;
+}
+.lh-in text[data-middle] {
+  text-anchor: middle;
+}
+.lh-note {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 62px;
+  margin: 0;
+  color: var(--pa-text-soft);
+  font-size: 13px;
+}
+@media (max-width: 860px) {
+  .lh-in text {
+    font-size: 9.5px;
+  }
+  .lh-note {
+    bottom: 54px;
+    font-size: 12px;
+  }
+}
