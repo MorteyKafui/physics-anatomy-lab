@@ -10,6 +10,8 @@ validation", levels 1 and 2).
   It also solves the potentiometer, ammeter and voltmeter practical (`terminal_pd_readings`)
   and 60 random networks of cells, resistors and leads (`random_network`), against which
   `solveNetwork` in `packages/physics` is checked.
+- `pa_validation/hydrogen.py` solves the Schrödinger equation for hydrogen on a grid. `hydrogen.json` is
+  its fixture; `packages/physics` must match its levels and lines to 1 part in 10⁶.
 - `pa_validation/electron_beam.py` follows an electron through electric and magnetic fields with an
   adaptive solver. `electron-beam.json` is its fixture; `packages/physics` must match where the beam ends
   to 5 micrometres and its speed to 1 part in 10⁹.

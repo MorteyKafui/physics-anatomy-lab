@@ -11,6 +11,7 @@ glass.json     light through glass (least time)     read by packages/physics
 trolley.json   a trolley on a ramp (stepped)       read by packages/physics
 pulled-trolley.json  a trolley pulled by a hanging mass (stepped)  read by packages/physics
 lamp.json      filament lamps (warming to rest)    read by packages/physics
+hydrogen.json  its levels and lines   read by packages/physics
 electron-beam.json  a beam in fields     read by packages/physics
 decay.json  radioactive decay          read by packages/physics
 photoelectric.json  light on a metal    read by packages/physics
@@ -58,6 +59,7 @@ from pa_validation import (
     gas,
     glass,
     heating_curve,
+    hydrogen,
     induction,
     lamp,
     orbit,
@@ -683,6 +685,29 @@ def build_trolley() -> dict[str, object]:
             for mass, rubbing in ((0.5, 0.003), (1.5, 0.12), (0.75, 0.2))
             for degrees in (1.0, 8.0, 20.0)
             for way in ("down", "up", "still")
+        ],
+    }
+
+
+def build_hydrogen() -> dict[str, object]:
+    nuclei = {"hydrogen": 1836.152673426, "heavy": 3670.482967655, "positronium": 1.0}
+    return {
+        "model": "the radial Schrodinger equation solved on a grid, with the nucleus moving",
+        "units": {"energy": "eV", "wavelength": "m", "nucleus": "electron masses"},
+        "levels": [
+            {"n": n, "nucleus": mass, "energy": hydrogen.level(n, mass)}
+            for mass in nuclei.values()
+            for n in (1, 2, 3, 5, 7)
+        ],
+        "lines": [
+            {
+                "from": upper,
+                "to": lower,
+                "nucleus": mass,
+                "wavelength": hydrogen.line(upper, lower, mass),
+            }
+            for mass in nuclei.values()
+            for upper, lower in ((2, 1), (3, 2), (4, 2), (7, 2), (4, 3))
         ],
     }
 
@@ -2144,6 +2169,7 @@ if __name__ == "__main__":
     write("photoelectric.json", build_photoelectric())
     write("decay.json", build_decay())
     write("electron-beam.json", build_electron_beam())
+    write("hydrogen.json", build_hydrogen())
     write("trolley.json", build_trolley())
     write("pulled-trolley.json", build_pulled_trolley())
     write("lens.json", build_lens())
