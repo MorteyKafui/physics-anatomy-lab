@@ -1,0 +1,15 @@
+// The site on Cloudflare Workers (docs/ops/deploy.md). `bun run cf:build` makes what is named here.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The Worker's name in the Cloudflare dashboard. The two must match.
+  "name": "physics-anatomy-lab",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "vars": {
+    // Search engines stay out until launch: the legal pages are drafts. Take this line away to launch.
+    "NO_INDEX": "1",
+  },
+  "observability": { "enabled": true },
+}

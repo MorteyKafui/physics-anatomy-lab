@@ -1,8 +1,7 @@
 # Putting the site on the web
 
-**Not tried yet.** The site has no host. These are the steps agreed in the plan (ADR 0002 and "Software factory"),
-checked against the tools' own pages on 26 December 2026. The hosting trial in the plan's Phase 0 proves or
-corrects them.
+**The hosting trial has begun** (ADR 0002). The site builds as a Cloudflare Worker and passes the security, offline
+and open lab browser tests in Cloudflare's runtime on a computer. It has not been checked on Cloudflare itself yet.
 
 ## Before the first deployment
 
@@ -13,15 +12,34 @@ Only Mortey can do these:
    limit and an email alert.
 3. The blanks in the Terms and Privacy pages, after UEW's review.
 
+## The settings in Cloudflare
+
+Workers & Pages, the site's Worker, Settings, Build. The repository is a workspace of many projects, so Cloudflare's
+own defaults do not find the site.
+
+| Setting                   | Value                                                    |
+| ------------------------- | -------------------------------------------------------- |
+| Root directory            | empty: the top of the repository                         |
+| Build command             | `bun run cf:build`                                       |
+| Deploy command            | `bun run cf:deploy`                                      |
+| Builds for other branches | off, until staging is set up                             |
+| Build variable `SITE_URL` | the site's address, such as `https://physicsanatomy.org` |
+
+- **Not `wrangler deploy`.** It leaves out the pictures drawn during the build, and links then have no preview.
+- **The Worker's name** has to be the `name` in `apps/web/wrangler.jsonc`.
+- **`SITE_URL`** is fixed when the site is built. Without it the sitemap and social cards point at `localhost`.
+- **Search engines are kept out** by `NO_INDEX` in `wrangler.jsonc`, because the legal pages are drafts. Taking it
+  away is part of launching.
+
+To try it on a computer: `bun run cf:build`, then `bun run --cwd apps/web cf:preview`.
+
 ## The hosting trial
 
-On a branch, with nothing public:
-
-1. Add `@opennextjs/cloudflare` (1.21 supports the Next 16.5 we use) and `wrangler`, and a `wrangler` config with
-   the Worker's name, its files, and a CPU limit for each page.
-2. Build with `SITE_URL` set to the staging address. Without it links, the sitemap and social cards point at
-   `localhost`.
-3. Deploy to a `workers.dev` address and check, there and not on this computer:
+1. The setup above: `apps/web/wrangler.jsonc`, `open-next.config.ts` and `public/_headers`. The adapter calls its
+   support for `src/proxy.ts`, which sets the security policy, experimental: check it again whenever the adapter or
+   Next is updated.
+2. Deploy, with the settings above.
+3. On the `workers.dev` address, and not on a computer, check:
    - [ ] Every page has the Content Security Policy with a new nonce each time. It is set in `src/proxy.ts`, the
          part most likely to behave differently on Workers.
    - [ ] `e2e/tests/security-headers.spec.ts`, `offline.spec.ts` and one beginner run pass against that address.

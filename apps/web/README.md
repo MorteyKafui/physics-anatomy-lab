@@ -19,4 +19,5 @@ bun run build    # the production build, with the service worker that keeps the 
 | `test`                | Tests of the pages' models and words                                          |
 
 Set `SITE_URL` to the site's address when you build it for the web: links, the sitemap and social cards
-need it. It is not hosted yet; the plan is Cloudflare Workers through OpenNext.
+need it. It runs on Cloudflare Workers through OpenNext: see
+[putting the site on the web](../../docs/ops/deploy.md).

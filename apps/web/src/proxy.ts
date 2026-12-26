@@ -30,6 +30,8 @@ export function proxy(request: NextRequest) {
   headers.set(header, policy);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set(header, policy);
+  // Until launch the hosted site stays out of search results (wrangler.jsonc).
+  if (process.env.NO_INDEX === "1") response.headers.set("X-Robots-Tag", "noindex");
   return response;
 }
 

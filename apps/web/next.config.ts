@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 import { securityHeaders } from "@pa/security";
 
 const nextConfig: NextConfig = {
+  // The site's address is fixed when it is built (src/app/site.ts): a Worker has no build variables.
+  env: process.env.SITE_URL ? { SITE_URL: process.env.SITE_URL } : {},
   // Nobody needs to be told what the site runs on.
   poweredByHeader: false,
   // CI's browser-test machines each build the same commit, and set this to leave the type check to

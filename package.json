@@ -19,12 +19,15 @@
     "check": "turbo run typecheck lint test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "e2e": "bun run --cwd e2e e2e"
+    "e2e": "bun run --cwd e2e e2e",
+    "cf:build": "bun run --cwd apps/web cf:build",
+    "cf:deploy": "bun run --cwd apps/web cf:deploy"
   },
   "overrides": {
     "js-yaml": "4.3.3",
     "zod": "4.6.7",
-    "cross-spawn": "7.1.2"
+    "cross-spawn": "7.1.2",
+    "terser": "5.51.4"
   },
   "devDependencies": {
     "@types/bun": "^1.5.0",

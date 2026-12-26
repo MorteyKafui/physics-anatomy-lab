@@ -7,6 +7,7 @@ export default defineConfig([
     "**/node_modules/**",
     "**/.next/**",
     "**/.open-next/**",
+    "**/.wrangler/**",
     "**/dist/**",
     "**/.turbo/**",
     "research/**",
