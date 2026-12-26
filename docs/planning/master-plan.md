@@ -628,7 +628,7 @@ The phases run in order, each building on the one before. Phases 3 and 4 (accoun
 * [x] Local setup on Windows, documented in `docs/how-to/local-setup-windows.md`
 * [ ] Services inventory and deployment docs
 * [ ] Trademark check on the name; licences inventory
-* [ ] Running-cost estimate for the static site at 1,000, 10,000 and 100,000 students
+* [x] Running-cost estimate for the static site at 1,000, 10,000 and 100,000 students
 
 ### Phase 1: Core engine and the pendulum
 
