@@ -53,7 +53,7 @@ const out = (deg: number, r: number, z: number = T.beam, aside = 0): Spot => {
 };
 /** The outline round some points. */
 function hull(points: readonly Flat[]): Flat[] {
-  const p = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const p = points.toSorted((a, b) => a[0] - b[0] || a[1] - b[1]);
   const turn = (o: Flat, a: Flat, b: Flat) =>
     (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
   const half = (list: Flat[]) => {

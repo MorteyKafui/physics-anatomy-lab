@@ -49,6 +49,20 @@ the Auto help level.
 to `apps/web`, follow the ui-sdk skill, and wrap it behind components in `packages/ui`. Never load
 `@ui-sdk/core/web.css` across the whole app: it restyles our own buttons and inputs.
 
+**Modern Web Guidance** (Google Chrome's guides, with Firefox and Edge) says how to build with today's web
+platform. Look there before writing a new control, form, dialog, animation or loading change: read
+`.claude/skills/modern-web-guidance/guides/`, or search it. Always name the version and turn telemetry off,
+whatever the skill says about `@latest`; raise the version on purpose, in a pull request.
+
+```powershell
+npx -y modern-web-guidance@1.0.5 --telemetry=false search "light dismiss dialog"
+npx -y modern-web-guidance@1.0.5 --telemetry=false legacy-scan apps/web/src packages/ui/src packages/apparatus/src
+```
+
+Our own rules come first: the boards, the budgets, offline use, and phones a few years old. The scan's two
+findings are kept on purpose: `precise-control.tsx` takes only numbers, and the `switch` attribute works only in
+Safari.
+
 **stageshow** draws the landing page's product demos: faux product UI and cursor walkthroughs.
 Follow its skill; the apparatus inside a demo is still drawn with the Anatomy kit.
 

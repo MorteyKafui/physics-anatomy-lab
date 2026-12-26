@@ -134,8 +134,8 @@ async function openAttempt(experimentId: string) {
 export async function listRuns(experimentId: string) {
   const attempts = await attemptsAt(experimentId);
   const runs = await Promise.all(
-    [...attempts]
-      .sort((a, b) => a.createdAt - b.createdAt)
+    attempts
+      .toSorted((a, b) => a.createdAt - b.createdAt)
       .map(async (attempt) => ({ attempt, events: await eventsOf(attempt) })),
   );
   return runs;

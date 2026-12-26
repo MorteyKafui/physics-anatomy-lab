@@ -178,7 +178,7 @@ function column(r: number, z0: number, z1: number, steps = 48): string {
   const b = walk(left, right, -1);
   const far = yAt(a) < yAt(b) ? a : b;
   const near = far === a ? b : a;
-  const pts = [...far.map((i) => top[i]!), ...[...near].reverse().map((i) => bottom[i]!)];
+  const pts = [...far.map((i) => top[i]!), ...near.toReversed().map((i) => bottom[i]!)];
   return pathOf(pts, true);
 }
 
@@ -334,7 +334,7 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
         }
         return;
       }
-      if (near.firstChild) near.innerHTML = "";
+      if (near.firstChild) near.replaceChildren();
       const html = `<path class="rt-water" d="${column(L.rIn - 0.05, L.zBottom, z)}"/><path class="rt-water-top" d="${ring(L.rIn - 0.05, z)}"/><path class="iso-line" data-tone="hi" d="${ring(L.rIn - 0.05, z)}"/>`;
       if (html !== drawn.water && water) water.innerHTML = drawn.water = html;
     };
@@ -384,7 +384,7 @@ export function ResonanceTubeFigure(props: ResonanceTubeFigureProps) {
           left.push(inPlane(-half * s * amp, z));
           right.push(inPlane(half * s * amp, z));
         }
-        blurred = pathOf([...left, ...right.slice().reverse()], true);
+        blurred = pathOf([...left, ...right.toReversed()], true);
         edge = pathOf(left) + pathOf(right);
       }
       if (p.layers.air) {

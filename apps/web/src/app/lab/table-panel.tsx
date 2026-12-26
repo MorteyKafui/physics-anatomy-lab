@@ -36,6 +36,7 @@ import {
 } from "@pa/ui/icons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { finishing } from "../enter";
 import { InGuide } from "./guide-slot";
 import { hasEntries, newRowId, startTable, type Flags, type TableSpec } from "./table-builder";
 import { showUncertainty } from "./uncertainty-format";
@@ -785,7 +786,7 @@ export function TableBuilder({
                                 onBlur={() => commitCell(row.id, c.id)}
                                 onKeyDown={(e) => {
                                   const by = { Enter: 1, ArrowDown: 1, ArrowUp: -1 }[e.key];
-                                  if (!by) return;
+                                  if (!by || (e.key === "Enter" && !finishing(e))) return;
                                   e.preventDefault();
                                   commitCell(row.id, c.id);
                                   const next = shown.rows[i + by];
