@@ -338,6 +338,27 @@ const framesPerSecond = (page: Page) =>
       }),
   );
 
+test("with motion reduced, a bob set swinging still moves at 30 fps or more", async ({
+  page,
+}, info) => {
+  // The rule that stills decorations started a transition on every part of the bench at every frame.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await toMeasure(page);
+  await page.clock.resume();
+  // Reduced motion opens the bench paused; the student lets it go.
+  const play = page.getByRole("button", { name: "Play", exact: true });
+  if (await play.isVisible()) await play.click();
+  const bob = page.locator('[data-part="bob"]').first();
+  const from = await bob.boundingBox();
+  await expect.poll(async () => (await bob.boundingBox())?.x).not.toBe(from?.x);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: BENCHMARK_CPU });
+  await page.waitForTimeout(1000);
+  const fps = await framesPerSecond(page);
+  info.annotations.push({ type: "reduced motion", description: `${fps.toFixed(0)} fps` });
+  expect(fps).toBeGreaterThanOrEqual(30);
+});
+
 for (const [id, go, hold] of [
   ["mass-on-a-spring", "Let go", "Hold it again"],
   ["projectile-launcher", "Launch", "Load it again"],
