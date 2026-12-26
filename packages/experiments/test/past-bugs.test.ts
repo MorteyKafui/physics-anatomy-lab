@@ -38,6 +38,7 @@ const attempt = (experimentId: string): Attempt => ({
   createdAt: 0,
   updatedAt: 0,
   formatVersion: 1,
+  experimentVersion: "1.0.0",
 });
 const log = (news: readonly NewEvent[]) =>
   news.map((e, i): LabEvent => ({

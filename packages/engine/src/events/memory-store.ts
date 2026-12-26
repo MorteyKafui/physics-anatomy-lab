@@ -13,11 +13,12 @@ export function createMemoryStore(options: StoreOptions): EventStore {
   const copy = <T>(v: T): T => structuredClone(v);
 
   return {
-    async createAttempt({ experimentId, mode, seed }) {
+    async createAttempt({ experimentId, experimentVersion, mode, seed }) {
       const t = now();
       const attempt = validateAttempt({
         id: newId(),
         experimentId,
+        experimentVersion,
         mode,
         seed,
         createdAt: t,

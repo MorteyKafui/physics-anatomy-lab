@@ -204,6 +204,7 @@ describe("the hot solid's bench", () => {
     createdAt: 0,
     updatedAt: 0,
     formatVersion: 1,
+    experimentVersion: "1.0.0",
   };
   const bench = (l: { kind: string; data: object }[]) =>
     replay(

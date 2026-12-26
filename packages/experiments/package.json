@@ -6,6 +6,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./versions": "./src/versions.ts",
     "./what-if-scenario": "./src/what-if-scenario.ts",
     "./live-tiles": "./src/live-tiles.ts",
     "./live-tiles-pendulum": "./src/live-tiles-pendulum.ts",

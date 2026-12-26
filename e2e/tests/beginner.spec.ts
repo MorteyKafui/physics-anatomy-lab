@@ -4,6 +4,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { LAB, lengthBox } from "./walk";
 import { expectBenchLabels } from "./bench-labels";
 import { firstVisible, press } from "./first-visible";
+import { keepAttempt } from "./keep-attempt";
 import { expectWholeBench } from "./room";
 import { paper, plotAsTold } from "./desk";
 
@@ -162,6 +163,7 @@ test("a beginner on Auto goes from Introduction to Report using only the coach's
     ).toBeEnabled();
   await report.click();
   await expect(page).toHaveURL(`${LAB}/report`);
+  await keepAttempt(page, "simple-pendulum");
 
   // Live tiles and What changed (LiveTiles board): back at Measure, the run's own readings,
   // and what changed between the last two lengths.

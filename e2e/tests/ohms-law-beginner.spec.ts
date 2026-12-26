@@ -4,6 +4,7 @@ import { WEB } from "../playwright.config";
 import { continueToMeasure, DIAGRAM, serious, wire } from "./ohms-walk";
 import { expectBenchLabels } from "./bench-labels";
 import { firstVisible, press } from "./first-visible";
+import { keepAttempt } from "./keep-attempt";
 import { expectWholeBench, throughIntroduction } from "./room";
 import { paper, plotAsTold } from "./desk";
 
@@ -163,6 +164,7 @@ test("a beginner on Auto wires, measures and reports Ohm's law using only the co
   expect(await serious(page)).toEqual([]);
   await report.click();
   await expect(page).toHaveURL(`${OHMS}/report`);
+  await keepAttempt(page, "ohms-law");
 
   // Live tiles and What changed (LiveTiles board): back at Measure, the run's own readings,
   // and what changed between the last two.

@@ -30,7 +30,7 @@ const MINUTE = 60_000;
 async function redone(mode: Attempt["mode"], events: [NewEvent, number][]) {
   let now = 1_800_000_000_000;
   const store = createMemoryStore({ device: "d", now: () => now });
-  const start = { experimentId: "ohms-law", mode, seed: 7 };
+  const start = { experimentId: "ohms-law", experimentVersion: "1.0.0", mode, seed: 7 };
   const first = await store.createAttempt(start);
   for (const [e, gap] of events) {
     now += gap;

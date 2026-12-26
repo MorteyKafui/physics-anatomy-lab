@@ -4,6 +4,7 @@ import { WEB } from "../playwright.config";
 import { serious } from "./ohms-walk";
 import { expectBenchLabels } from "./bench-labels";
 import { firstVisible, press } from "./first-visible";
+import { keepAttempt } from "./keep-attempt";
 import { expectWholeBench } from "./room";
 import { paper, plotAsTold } from "./desk";
 
@@ -147,6 +148,7 @@ async function beginnerRun(page: Page, url: string, { mistake }: { mistake: stri
   expect(await serious(page)).toEqual([]);
   await report.click();
   await expect(page).toHaveURL(`${url}/report`);
+  await keepAttempt(page, new URL(url).pathname.split("/").pop()!);
 
   // Live tiles and What changed (LiveTiles board): back at Measure, the run's own readings,
   // and what changed between the last two.

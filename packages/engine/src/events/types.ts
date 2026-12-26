@@ -17,9 +17,20 @@ export type AttemptMode = "guided" | "exam" | "own-data" | "what-if";
 /** Bumped when the stored shape of attempts or events changes; old files then need migrating. */
 export const ATTEMPT_FORMAT_VERSION = 1;
 
+/**
+ * The version of every experiment before attempts recorded theirs: an attempt that names none was
+ * made with it.
+ */
+export const FIRST_EXPERIMENT_VERSION = "1.0.0";
+
 export interface Attempt {
   id: string;
   experimentId: string;
+  /**
+   * The version of the experiment it was made with, "major.minor.patch". It never changes, even when
+   * a later version opens the attempt (ADR 0075).
+   */
+  experimentVersion: string;
   mode: AttemptMode;
   /** Builds the hidden world: the same seed gives the same apparatus (packages/instruments). */
   seed: number;

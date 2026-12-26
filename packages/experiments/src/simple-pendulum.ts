@@ -2,6 +2,8 @@ import type { Finding, Rule } from "@pa/analysis";
 import { STOPWATCH } from "@pa/instruments";
 import { gFromPeriod, periodExact, periodSmallAngle, recordedPeriod } from "@pa/physics";
 
+import { currentVersion } from "./versions";
+
 /**
  * The simple pendulum: find g from the period of a pendulum of known length. The settings are the
  * approved lab mockup's (l = 0.800 m, swinging through about 8°), and every number shown to the
@@ -10,7 +12,7 @@ import { gFromPeriod, periodExact, periodSmallAngle, recordedPeriod } from "@pa/
 export const simplePendulum = {
   id: "simple-pendulum",
   /** The content version, printed on every labelled export so a figure can be traced. */
-  version: 1,
+  version: currentVersion("simple-pendulum"),
   topic: "mechanics",
   /** Pivot to the centre of the bob, m. */
   length: 0.8,

@@ -11,6 +11,8 @@ import {
 } from "@pa/instruments";
 import { bestFocus, lensForFocalLength, type SphericalLens } from "@pa/physics";
 
+import { currentVersion } from "./versions";
+
 /**
  * The converging lens with a ray box and a screen: WASSCE's lens practical, as approved in
  * docs/content/converging-lens-brief.md (Experiment 95 of the practical book). Every number the
@@ -19,7 +21,7 @@ import { bestFocus, lensForFocalLength, type SphericalLens } from "@pa/physics";
  */
 export const convergingLens = {
   id: "converging-lens",
-  version: 1,
+  version: currentVersion("converging-lens"),
   topic: "light",
   /** The object distances the question sets, with 35 cm as the worked solution has it, m. */
   objectDistances: [0.2, 0.25, 0.3, 0.35, 0.4],

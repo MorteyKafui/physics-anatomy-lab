@@ -63,7 +63,7 @@ import { ohmsLawApparatus } from "../lab/ohms-law/apparatus";
  */
 export interface Entry {
   id: string;
-  version: number;
+  version: string;
   topic: Topic;
   title: string;
   aim: string;

@@ -559,3 +559,5 @@ export {
   SOLID_LIVE,
   WATER_LIVE,
 } from "./live-tiles-parts";
+export { currentVersion, opensToday, RELEASES, upgradeEvents, UPGRADES } from "./versions";
+export type { Upgrade } from "./versions";

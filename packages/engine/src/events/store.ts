@@ -7,7 +7,12 @@ import type { Attempt, AttemptMode, LabEvent, NewEvent } from "./types";
  */
 export interface EventStore {
   /** Start an attempt. */
-  createAttempt(input: { experimentId: string; mode: AttemptMode; seed: number }): Promise<Attempt>;
+  createAttempt(input: {
+    experimentId: string;
+    experimentVersion: string;
+    mode: AttemptMode;
+    seed: number;
+  }): Promise<Attempt>;
   getAttempt(id: string): Promise<Attempt | undefined>;
   /** Attempts on this device, most recently changed first. */
   listAttempts(filter?: { experimentId?: string }): Promise<Attempt[]>;

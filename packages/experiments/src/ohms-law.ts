@@ -13,6 +13,7 @@ import {
 import { polarise, solveNetwork, type Element, type Polarisation } from "@pa/physics";
 
 import { CORRECT_LEADS, netsOf, type Lead, type Terminal } from "./ohms-law-wiring";
+import { currentVersion } from "./versions";
 
 /**
  * Ohm's law and the potentiometer: WASSCE's potentiometer, ammeter and voltmeter practical, as
@@ -21,7 +22,7 @@ import { CORRECT_LEADS, netsOf, type Lead, type Terminal } from "./ohms-law-wiri
  */
 export const ohmsLaw = {
   id: "ohms-law",
-  version: 1,
+  version: currentVersion("ohms-law"),
   topic: "electricity",
   /** The jockey positions the question sets, PJ in m. */
   jockeyPositions: [0.4, 0.5, 0.6, 0.7, 0.8],

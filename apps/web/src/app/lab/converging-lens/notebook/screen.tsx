@@ -11,7 +11,6 @@ import { convergingLensReport } from "../report-content";
 const EXPERIMENT = {
   id: convergingLens.id,
   title: t("experiments.converging-lens.title"),
-  version: convergingLens.version,
   report: convergingLensReport,
 };
 

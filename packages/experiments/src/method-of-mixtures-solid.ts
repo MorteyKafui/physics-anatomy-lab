@@ -13,6 +13,7 @@ import {
 
 import { methodOfMixtures, MIXTURES_THERMOMETER } from "./method-of-mixtures";
 import { scenarioFor } from "./what-if-scenario";
+import { currentVersion } from "./versions";
 
 /**
  * The method of mixtures with a hot solid (Experiment 64), as approved in
@@ -25,7 +26,7 @@ import { scenarioFor } from "./what-if-scenario";
  */
 export const hotSolid = {
   id: "method-of-mixtures-solid",
-  version: 1,
+  version: currentVersion("method-of-mixtures-solid"),
   topic: "heat",
   /** The metals an attempt's solid may be, with their specific heat capacities, J kg⁻¹ K⁻¹. */
   metals: [

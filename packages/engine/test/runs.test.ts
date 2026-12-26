@@ -17,6 +17,7 @@ import { testOptions } from "./helpers";
 async function walk(store: EventStore, commands: Command[]) {
   const attempt = await store.createAttempt({
     experimentId: "simple-pendulum",
+    experimentVersion: "1.0.0",
     mode: "guided",
     seed: 42,
   });
@@ -50,6 +51,7 @@ describe("redoing a run from a step", () => {
 
     const second = await store.createAttempt({
       experimentId: first.experimentId,
+      experimentVersion: "1.0.0",
       mode: first.mode,
       seed: first.seed,
     });
@@ -88,6 +90,7 @@ describe("redoing a run from a step", () => {
       createdAt: 0,
       updatedAt: 0,
       formatVersion: 1,
+      experimentVersion: "1.0.0",
     } as const;
     expect(replay(runProjection, a, [e("run.start", { from: "nowhere", of: "b" }, 1)])).toBe(
       undefined,

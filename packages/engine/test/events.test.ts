@@ -18,6 +18,7 @@ for (const kind of STORE_KINDS) {
       const store = kind.open("tablet-a", freshDbName());
       const a = await store.createAttempt({
         experimentId: "simple-pendulum",
+        experimentVersion: "1.0.0",
         mode: "guided",
         seed: 123456789,
       });
@@ -26,6 +27,7 @@ for (const kind of STORE_KINDS) {
         mode: "guided",
         seed: 123456789,
         formatVersion: 1,
+        experimentVersion: "1.0.0",
       });
       expect(await store.getAttempt(a.id)).toEqual(a);
       expect(
@@ -38,6 +40,7 @@ for (const kind of STORE_KINDS) {
       const store = kind.open("tablet-a", freshDbName());
       const a = await store.createAttempt({
         experimentId: "simple-pendulum",
+        experimentVersion: "1.0.0",
         mode: "guided",
         seed: 1,
       });
@@ -60,11 +63,13 @@ for (const kind of STORE_KINDS) {
       const store = kind.open("tablet-a", freshDbName());
       const older = await store.createAttempt({
         experimentId: "simple-pendulum",
+        experimentVersion: "1.0.0",
         mode: "guided",
         seed: 1,
       });
       const newer = await store.createAttempt({
         experimentId: "simple-pendulum",
+        experimentVersion: "1.0.0",
         mode: "exam",
         seed: 2,
       });
@@ -76,6 +81,7 @@ for (const kind of STORE_KINDS) {
       const store = kind.open("tablet-a", freshDbName());
       const a = await store.createAttempt({
         experimentId: "simple-pendulum",
+        experimentVersion: "1.0.0",
         mode: "guided",
         seed: 1,
       });
@@ -95,6 +101,7 @@ for (const kind of STORE_KINDS) {
       const b = kind.open("phone-b", db);
       const attempt = await a.createAttempt({
         experimentId: "simple-pendulum",
+        experimentVersion: "1.0.0",
         mode: "guided",
         seed: 9,
       });
@@ -113,6 +120,7 @@ for (const kind of STORE_KINDS) {
           const first = kind.open("tablet-a", db);
           const attempt = await first.createAttempt({
             experimentId: "simple-pendulum",
+            experimentVersion: "1.0.0",
             mode: "guided",
             seed: 42,
           });
@@ -155,6 +163,7 @@ for (const kind of STORE_KINDS) {
             const b = kind.open("phone-b", db);
             const attempt = await a.createAttempt({
               experimentId: "simple-pendulum",
+              experimentVersion: "1.0.0",
               mode: "guided",
               seed: 7,
             });
@@ -195,6 +204,7 @@ for (const kind of STORE_KINDS) {
       const b = kind.open("phone-b", db);
       const attempt = await a.createAttempt({
         experimentId: "simple-pendulum",
+        experimentVersion: "1.0.0",
         mode: "guided",
         seed: 3,
       });
@@ -212,6 +222,7 @@ for (const kind of STORE_KINDS) {
       const a = kind.open("tablet-a", db);
       const attempt = await a.createAttempt({
         experimentId: "converging-lens",
+        experimentVersion: "1.0.0",
         mode: "own-data",
         seed: 5,
       });
@@ -234,6 +245,24 @@ for (const kind of STORE_KINDS) {
       );
     });
 
+    test("an attempt keeps its experiment's version, and one with none is from the first", async () => {
+      const store = kind.open("tablet-a", freshDbName());
+      const a = await store.createAttempt({
+        experimentId: "simple-pendulum",
+        experimentVersion: "1.2.0",
+        mode: "guided",
+        seed: 1,
+      });
+      const file = await exportAttempt(store, a.id);
+      const { experimentVersion, ...before } = file.attempt;
+      expect(experimentVersion).toBe("1.2.0");
+      const old = { ...file, attempt: { ...before, id: "old" } };
+      expect((await importAttempt(store, old)).attempt.experimentVersion).toBe("1.0.0");
+      expect((await store.getAttempt("old"))!.experimentVersion).toBe("1.0.0");
+      const bad = { ...file, attempt: { ...file.attempt, id: "bad", experimentVersion: "latest" } };
+      await expect(importAttempt(store, bad)).rejects.toThrow("experimentVersion");
+    });
+
     test("an attempt file that is not one, or is damaged, is refused with a reason", async () => {
       const store = kind.open("tablet-a", freshDbName());
       await expect(importAttempt(store, { hello: "world" })).rejects.toThrow(
@@ -241,6 +270,7 @@ for (const kind of STORE_KINDS) {
       );
       const a = await store.createAttempt({
         experimentId: "simple-pendulum",
+        experimentVersion: "1.0.0",
         mode: "guided",
         seed: 1,
       });
@@ -284,6 +314,7 @@ describe("replay order", () => {
           createdAt: 0,
           updatedAt: 0,
           formatVersion: 1,
+          experimentVersion: "1.0.0",
         };
         const events = news.map((n, i) => ({
           ...n,

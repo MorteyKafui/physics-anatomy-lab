@@ -75,6 +75,7 @@ describe("a goal's tick", () => {
     createdAt: 0,
     updatedAt: 0,
     formatVersion: 1,
+    experimentVersion: "1.0.0",
   };
   const at = (step: Step): NewEvent[] => [
     { kind: "step.complete", data: { step } },

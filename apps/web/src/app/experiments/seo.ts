@@ -28,7 +28,7 @@ export function learningResource(e: Entry) {
     about: t(`catalogue.topic.${e.topic}` as MessageKey),
     inLanguage: "en-GB",
     isAccessibleForFree: true,
-    version: String(e.version),
+    version: e.version,
     provider: organization(),
   };
 }

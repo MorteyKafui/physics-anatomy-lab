@@ -30,6 +30,7 @@ const attempt: Attempt = {
   createdAt: 0,
   updatedAt: 0,
   formatVersion: 1,
+  experimentVersion: "1.0.0",
 };
 
 const asEvents = (news: NewEvent[]): LabEvent[] =>

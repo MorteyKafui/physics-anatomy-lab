@@ -17,6 +17,7 @@ const exam: Attempt = {
   createdAt: 0,
   updatedAt: 0,
   formatVersion: 1,
+  experimentVersion: "1.0.0",
 };
 const ev = (kind: string, at: number, data: unknown = {}): LabEvent =>
   ({ id: `e${at}`, attemptId: "x", seq: at, device: "d", at, kind, data }) as LabEvent;

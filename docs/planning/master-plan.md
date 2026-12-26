@@ -754,7 +754,7 @@ Specs and status for every item: Gap fixes. The legal documents are drafted in t
 
 | Item | Why it matters | Lands in |
 | --- | --- | --- |
-| Experiment versioning for saved work | A fix to an experiment must not break or silently change an attempt saved under the old version; each attempt pins its version, and old versions stay loadable | Before launch |
+| Experiment versioning for saved work | A fix to an experiment must not break or silently change an attempt saved under the old version; each attempt pins its version, and old versions stay loadable | Done (ADR 0075) |
 | Lite mode | Lower-detail figures, no shader, smaller downloads for the weakest phones and data plans | Before launch |
 | Print stylesheets | Reports, tables and graphs that print cleanly from the browser in black and white (the PDFs do this now) | Before launch |
 | Search | Find a practical, a simulation, a symbol, a formula or a glossary term from anywhere (Ctrl+K); the shelves search experiments and simulations now | After launch |

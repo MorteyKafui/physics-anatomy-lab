@@ -11,7 +11,6 @@ import { mixturesReport } from "../report-content";
 const EXPERIMENT = {
   id: methodOfMixtures.id,
   title: t("experiments.method-of-mixtures.title"),
-  version: methodOfMixtures.version,
   report: mixturesReport,
 };
 

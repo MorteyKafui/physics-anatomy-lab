@@ -11,7 +11,6 @@ import { ohmsLawReport } from "../report-content";
 const EXPERIMENT = {
   id: ohmsLaw.id,
   title: t("experiments.ohms-law.title"),
-  version: ohmsLaw.version,
   report: ohmsLawReport,
 };
 

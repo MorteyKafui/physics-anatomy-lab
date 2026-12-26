@@ -19,6 +19,7 @@ import {
   type Refusal,
   type Step,
 } from "@pa/engine";
+import { currentVersion, opensToday, upgradeEvents } from "@pa/experiments/versions";
 import { newSeed } from "@pa/instruments";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -88,8 +89,24 @@ async function carryPastHidden(attempt: Attempt, events: readonly LabEvent[]) {
   return all;
 }
 
-const newAttempt = (spec: Parameters<EventStore["createAttempt"]>[0]) =>
-  store().createAttempt(spec);
+/** A new attempt, made with today's version of its experiment. */
+const newAttempt = (spec: Omit<Parameters<EventStore["createAttempt"]>[0], "experimentVersion">) =>
+  store().createAttempt({ ...spec, experimentVersion: currentVersion(spec.experimentId) });
+
+/** An attempt's events, as today's version of its experiment records them (ADR 0075). */
+const eventsOf = async (attempt: Attempt) =>
+  upgradeEvents(attempt, await store().events(attempt.id));
+
+/**
+ * Whether today's version can open an attempt. One it cannot is left as it is on the device: opened
+ * here, its results could change without a word.
+ */
+const opens = (attempt: Attempt) =>
+  opensToday(attempt.experimentVersion, currentVersion(attempt.experimentId));
+
+/** The attempts at an experiment on this device that today's version opens. */
+const attemptsAt = async (experimentId: string) =>
+  (await store().listAttempts({ experimentId })).filter(opens);
 
 async function openAttempt(experimentId: string) {
   let opening = openings.get(experimentId);
@@ -98,28 +115,28 @@ async function openAttempt(experimentId: string) {
       const key = `pa:attempt:${experimentId}`;
       const previous = remembered(key);
       let attempt = previous ? await store().getAttempt(previous) : undefined;
-      if (!attempt) {
+      if (!attempt || !opens(attempt)) {
         attempt = await newAttempt({ experimentId, mode: "guided", seed: newSeed() });
         remember(key, attempt.id);
       }
       // A new attempt starts on Introduction: where a lab leaves steps out, it opens on its first
       // step instead. Done once per opening, so a second mount does not record it twice.
-      await carryPastHidden(attempt, await store().events(attempt.id));
+      await carryPastHidden(attempt, await eventsOf(attempt));
       return attempt;
     })();
     openings.set(experimentId, opening);
   }
   const attempt = await opening;
-  return { attempt, events: await store().events(attempt.id) };
+  return { attempt, events: await eventsOf(attempt) };
 }
 
 /** Every run of an experiment on this device, oldest first, with its events. */
 export async function listRuns(experimentId: string) {
-  const attempts = await store().listAttempts({ experimentId });
+  const attempts = await attemptsAt(experimentId);
   const runs = await Promise.all(
     [...attempts]
       .sort((a, b) => a.createdAt - b.createdAt)
-      .map(async (attempt) => ({ attempt, events: await store().events(attempt.id) })),
+      .map(async (attempt) => ({ attempt, events: await eventsOf(attempt) })),
   );
   return runs;
 }
@@ -179,7 +196,7 @@ export async function startWhatIf(experimentId: string, first: readonly NewEvent
  * Leave an exam or a what-if for practice: the latest run that was neither, or a new one if none.
  */
 export async function backToPractice(experimentId: string) {
-  const attempts = await store().listAttempts({ experimentId });
+  const attempts = await attemptsAt(experimentId);
   const practice = [...attempts]
     .filter((a) => a.mode !== "exam" && a.mode !== "what-if")
     .sort((a, b) => b.createdAt - a.createdAt)[0];

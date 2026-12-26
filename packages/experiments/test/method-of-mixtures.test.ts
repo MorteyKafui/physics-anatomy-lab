@@ -32,6 +32,7 @@ const attempt: Attempt = {
   createdAt: 1_800_000_000_000,
   updatedAt: 1_800_000_000_000,
   formatVersion: 1,
+  experimentVersion: "1.0.0",
 };
 
 function run(commands: MixturesCommand[]) {
