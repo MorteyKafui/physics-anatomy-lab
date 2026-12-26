@@ -2,9 +2,14 @@ import type { NextConfig } from "next";
 
 import { securityHeaders } from "@pa/security";
 
+/** Where the site is being tried out. Set SITE_URL in Cloudflare once it has its own domain. */
+const TRIAL = "https://physics-anatomy-lab.morteykafui.workers.dev";
+// Cloudflare's builds say that they are (WORKERS_CI). Any other build keeps to localhost.
+const address = process.env.SITE_URL || (process.env.WORKERS_CI ? TRIAL : undefined);
+
 const nextConfig: NextConfig = {
   // The site's address is fixed when it is built (src/app/site.ts): a Worker has no build variables.
-  env: process.env.SITE_URL ? { SITE_URL: process.env.SITE_URL } : {},
+  env: address ? { SITE_URL: address } : {},
   // Nobody needs to be told what the site runs on.
   poweredByHeader: false,
   // CI's browser-test machines each build the same commit, and set this to leave the type check to

@@ -27,7 +27,8 @@ own defaults do not find the site.
 
 - **Not `wrangler deploy`.** It leaves out the pictures drawn during the build, and links then have no preview.
 - **The Worker's name** has to be the `name` in `apps/web/wrangler.jsonc`.
-- **`SITE_URL`** is fixed when the site is built. Without it the sitemap and social cards point at `localhost`.
+- **`SITE_URL`** is fixed when the site is built. Without it a build on Cloudflare uses the trial address in
+  `apps/web/next.config.ts`, so set it when the site moves to its own domain.
 - **Search engines are kept out** by `NO_INDEX` in `wrangler.jsonc`, because the legal pages are drafts. Taking it
   away is part of launching.
 

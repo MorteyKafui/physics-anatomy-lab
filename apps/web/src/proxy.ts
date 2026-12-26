@@ -12,6 +12,14 @@ const OLD_ACCOUNT_PAGES = /^\/(sign-in|join|account|teach)(\/|$)/;
  * `CSP_MODE=report` turns it back to Report-Only (ADR 0046).
  */
 export function proxy(request: NextRequest) {
+  // The hosted site is only ever secure (wrangler.jsonc): without that, browsers switch off offline use
+  // and the random ids that saved work needs. A computer trying the Worker out has no certificate.
+  const { protocol, hostname } = request.nextUrl;
+  if (process.env.HTTPS_ONLY === "1" && protocol === "http:" && hostname !== "localhost") {
+    const secure = new URL(request.url);
+    secure.protocol = "https:";
+    return NextResponse.redirect(secure, 308);
+  }
   // The account and class pages are gone (ADR 0050): old links and bookmarks land home.
   if (OLD_ACCOUNT_PAGES.test(request.nextUrl.pathname)) {
     return NextResponse.redirect(new URL("/", request.url), 307);
