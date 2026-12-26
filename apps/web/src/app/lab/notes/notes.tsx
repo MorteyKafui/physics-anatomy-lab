@@ -117,6 +117,7 @@ export function NotesStage({
   );
   return (
     <section
+      data-print
       data-theme="site"
       data-notes
       aria-label={t("notes.title")}

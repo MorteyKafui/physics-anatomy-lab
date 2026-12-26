@@ -396,6 +396,7 @@ export function ReportScreen({
           className="flex min-w-0 flex-[999_1_560px] justify-center border border-border bg-surface p-4 md:p-6"
         >
           <article
+            data-print
             data-theme="site"
             className="flex w-full max-w-[720px] flex-col gap-4 bg-[var(--pa-surface)] px-6 py-6 text-[14px] leading-relaxed text-[var(--pa-fg)] md:px-10"
           >

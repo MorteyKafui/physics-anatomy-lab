@@ -282,7 +282,7 @@ export function NotebookScreen({
           className="flex min-w-0 flex-[999_1_640px] items-center justify-center border border-border bg-surface p-6"
         >
           {scene ? (
-            <figure className="m-0 w-full max-w-[720px]">
+            <figure data-print className="m-0 w-full max-w-[720px]">
               <SnapshotSheet art={art} scene={scene} />
             </figure>
           ) : (

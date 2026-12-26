@@ -664,7 +664,7 @@ export function TableBuilder({
         </div>
       ) : (
         <div>
-          <div className="relative overflow-x-auto border border-border bg-surface">
+          <div data-print className="relative overflow-x-auto border border-border bg-surface">
             <table
               aria-label={t("lab.table.label")}
               className="w-full border-collapse font-mono text-base tabular-nums md:text-lg"

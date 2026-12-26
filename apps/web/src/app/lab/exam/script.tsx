@@ -199,6 +199,7 @@ export function Script({
   return (
     <main className="mx-auto grid w-full max-w-[1320px] items-start gap-x-12 gap-y-9 px-4 py-7 md:px-10 md:py-9 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
       <section
+        data-print
         data-theme="site"
         aria-label={t("exam.script")}
         className="flex flex-col gap-6 bg-surface px-5 py-7 text-foreground md:px-10 md:py-9"

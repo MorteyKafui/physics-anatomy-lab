@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
 import { preload } from "react-dom";
 import "./globals.css";
+import "./print.css";
 import { KeepFocus } from "./keep-focus";
 import { LiteMode } from "./lite-mode";
 import { Offline } from "./offline";

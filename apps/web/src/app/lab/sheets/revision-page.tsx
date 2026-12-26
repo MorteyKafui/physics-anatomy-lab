@@ -104,6 +104,7 @@ export function RevisionPage({
   const still = r.rows.filter((row) => !row.changes);
   return (
     <article
+      data-print
       aria-label={t("revision.pageLabel", { name: content.name })}
       className="flex w-full max-w-[860px] flex-col gap-5 bg-[var(--pa-paper)] px-4 py-5 text-[13px] leading-normal text-[var(--pa-on-paper)] sm:px-9 sm:py-8"
     >
@@ -234,7 +235,9 @@ export function RevisionPage({
         className={cn("flex flex-wrap justify-between gap-1.5 border-t pt-2 text-xs", LINE, MUTED)}
       >
         <span>{r.foot}</span>
-        <span className="font-mono">{t("revision.page", { number: content.number })}</span>
+        <span data-screen-only className="font-mono">
+          {t("revision.page", { number: content.number })}
+        </span>
       </footer>
     </article>
   );
