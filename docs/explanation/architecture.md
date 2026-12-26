@@ -6,7 +6,7 @@
   visitor leaves the device; work moves between devices as an exported attempt file.
 - **Attempts.** An attempt is an append-only list of events with unique ids. Every view of it (the
   steps, the table, the graph, the report) is worked out from those events.
-- **Hosting.** The web app runs on Cloudflare Workers through OpenNext. Pages render on each
+- **Hosting.** Not set up yet; the plan is Cloudflare Workers through OpenNext. Pages render on each
   request so each carries its own Content Security Policy nonce (ADR 0046).
 - **Physics.** Models live in `packages/physics` and are cross-checked by independent Python
   models in `validation/` on every pull request.
