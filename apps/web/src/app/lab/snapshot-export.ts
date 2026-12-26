@@ -139,7 +139,13 @@ export function save(data: Uint8Array | string, name: string, type: string) {
 
 /** A table as CSV: headings in the first row, quoted where a cell needs it. */
 export function csvText(headings: readonly string[], rows: readonly (readonly string[])[]) {
-  const cell = (v: string) => (/[",\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v);
+  // A spreadsheet runs a cell that starts like a formula, and a table may be opened by someone other
+  // than its writer. An apostrophe makes it words; a number keeps its sign.
+  const plain = (v: string) => (/^[=+\-@\t\r]/.test(v) && Number.isNaN(Number(v)) ? `'${v}` : v);
+  const cell = (v: string) => {
+    const text = plain(v);
+    return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  };
   // The byte order mark lets a spreadsheet read T² and the other symbols as UTF-8.
   return "﻿" + [headings, ...rows].map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
 }

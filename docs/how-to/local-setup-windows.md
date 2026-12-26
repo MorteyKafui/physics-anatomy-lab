@@ -12,8 +12,8 @@ It installs everything, turns on the pre-push guard and runs every check. It nev
 branch. The steps below are what it does, if you prefer to run them by hand.
 
 The pre-push guard (`.githooks/pre-push`) refuses any push to `main`, so every change goes
-through a branch and a pull request. GitHub cannot enforce branch protection on this private
-repository on its current plan, so the guard is what keeps `main` safe.
+through a branch and a pull request. `main` has no branch protection on GitHub yet, so the guard is
+what keeps it safe.
 
 ## By hand
 

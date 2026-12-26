@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 import { securityHeaders } from "@pa/security";
 
 const nextConfig: NextConfig = {
+  // Nobody needs to be told what the site runs on.
+  poweredByHeader: false,
   // CI's browser-test machines each build the same commit, and set this to leave the type check to
   // the jobs that do it (.github/workflows/ci.yml). Every other build, a deploy's too, checks.
   typescript: { ignoreBuildErrors: process.env.SKIP_BUILD_TYPES === "1" },
