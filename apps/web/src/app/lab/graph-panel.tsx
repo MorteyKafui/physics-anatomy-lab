@@ -682,6 +682,7 @@ export function GraphPanel({
       >
         <svg
           ref={svg}
+          data-print
           viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`}
           role="application"
           tabIndex={0}

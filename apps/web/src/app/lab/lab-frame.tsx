@@ -10,7 +10,7 @@ import {
   type Advice,
   type Step,
 } from "@pa/engine";
-import { hasMessage, t } from "@pa/i18n";
+import { hasMessage, t, type MessageKey } from "@pa/i18n";
 import { cn } from "@pa/ui";
 import { Button, buttonVariants } from "@pa/ui/components/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@pa/ui/components/tabs";
@@ -605,7 +605,10 @@ export function LabFrame({
                   onOpenChange={setShelfOpen}
                 />
               )}
-              <div className="flex min-h-dvh flex-col bg-background text-foreground md:h-dvh md:flex-row">
+              <div
+                data-print-title={t(`experiments.${experimentId}.title` as MessageKey)}
+                className="flex min-h-dvh flex-col bg-background text-foreground md:h-dvh md:flex-row"
+              >
                 <Rail
                   experimentId={experimentId}
                   help={railHelp}

@@ -1,0 +1,108 @@
+/*
+ * Printing from the browser (docs/planning/master-plan-gap-fixes.md). A screen marks the sheet a
+ * student would hand in with data-print: the report, the results table, the graph, a figure, the
+ * revision sheet, Your notes, the marked script. Only that prints, in black on white, on whatever
+ * paper the printer holds. A page with none (the public pages) prints as it is.
+ *
+ * Chrome and Edge print the name and the page numbers in the margins; other browsers print their own.
+ */
+@page {
+  margin: 16mm 14mm 18mm;
+  @top-right {
+    content: "Physics Anatomy";
+    font: 600 9pt sans-serif;
+  }
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font: 9pt sans-serif;
+  }
+}
+
+@media print {
+  body:has([data-print]) *:not(:has([data-print]), [data-print], [data-print] *) {
+    display: none !important;
+  }
+  /* Whatever holds the sheet on screen lets it flow over the pages. */
+  html:has([data-print]),
+  body:has([data-print]),
+  body :has([data-print]) {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    background: none !important;
+    transform: none !important;
+    container-type: normal !important;
+  }
+
+  [data-print] {
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+  /* The graph and figures fill the sheet, and never run off its foot. */
+  svg[data-print],
+  [data-print] svg:is(figure *) {
+    display: block;
+    margin-inline: auto !important;
+    print-color-adjust: exact;
+  }
+  svg[data-print],
+  figure[data-print] svg {
+    max-height: 225mm;
+  }
+  /* Inside a report a figure shares its page with the words about it. */
+  article[data-print] figure svg {
+    max-height: 110mm;
+  }
+  /* A table or a graph on its own does not say what it belongs to, so the lab does. */
+  [data-print-title]:has([data-print])::before {
+    content: attr(data-print-title);
+    display: block;
+    margin-bottom: 5mm;
+    font: 600 14pt sans-serif;
+    color: #000;
+  }
+
+  /* Controls are for the screen. A column's heading is a button too, and stays. */
+  [data-print] button:not(th button),
+  [data-print] [data-screen-only] {
+    display: none !important;
+  }
+  [data-print] :is(table, input, textarea, th button) {
+    color: #000 !important;
+  }
+  [data-print] textarea {
+    field-sizing: content;
+    height: auto !important;
+    resize: none;
+  }
+  [data-print] [class*="overflow-"] {
+    overflow: visible !important;
+  }
+
+  /* No row, figure or short table is cut in two, and a heading stays with what it heads. */
+  [data-print] :is(tr, figure, svg, table),
+  article[data-print] > div:has(> h2):has(table, figure),
+  [data-notes] section {
+    break-inside: avoid;
+  }
+  [data-print] thead {
+    display: table-header-group;
+  }
+  [data-print] :is(h2, h3) {
+    break-after: avoid;
+  }
+}
