@@ -1,8 +1,8 @@
 #!/bin/sh
 # Refuse pushes to main: every change goes through a short-lived branch and a pull request
-# (AGENTS.md, "Git"). GitHub cannot enforce branch protection on this private repository on
-# its current plan, so this hook is the guard. It runs on every machine where `bun install`
-# has run, which points git at .githooks.
+# (AGENTS.md, "Git"). `main` has no branch protection on GitHub (docs/security/review.md), so this
+# hook is the guard. It runs on every machine where `bun install` has run, which points git at
+# .githooks.
 #
 # Git passes one line per ref being pushed: <local ref> <local sha> <remote ref> <remote sha>.
 

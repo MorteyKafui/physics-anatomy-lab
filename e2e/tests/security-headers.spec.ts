@@ -76,6 +76,47 @@ test("every page has a nonce of its own, and every script it sends carries it", 
   }
 });
 
+test("no request can ask for a page without the policy, and a missing page has it too", async ({
+  request,
+}) => {
+  // A page answered to a prefetch may be the one the visitor is shown.
+  for (const header of ["purpose", "sec-purpose", "next-router-prefetch"]) {
+    const value = header === "next-router-prefetch" ? "1" : "prefetch";
+    const page = await request.get(`${WEB}/lab/simple-pendulum`, { headers: { [header]: value } });
+    expect(nonceOf(page.headers()[CSP] ?? ""), header).toBeTruthy();
+  }
+  for (const path of ["/nothing", "/icons/nothing", "/fonts/nothing", "/api/nothing"]) {
+    const missing = await request.get(WEB + path);
+    expect(missing.status(), path).toBe(404);
+    expect(nonceOf(missing.headers()[CSP] ?? ""), path).toBeTruthy();
+    expect(missing.headers()["x-powered-by"], path).toBeUndefined();
+  }
+});
+
+test("a share link cannot put anything on a simulation's page", async ({ page }) => {
+  test.setTimeout(240_000);
+  const hostile = `"><img src=x onerror=window.__hit=1><script>window.__hit=1</script>`;
+  const ids = (await webPages()).filter((u) => u.startsWith("/simulations/"));
+  expect(ids.length).toBeGreaterThan(20);
+  for (const path of ids) {
+    await page.goto(WEB + path);
+    // The names of its own controls, as its share link writes them.
+    const names = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("[data-control]")].map((e) => e.dataset.control!),
+    );
+    const query = new URLSearchParams(
+      [...names, "look", "c", "build", "topic", "step"].map((n) => [n, hostile]),
+    );
+    await page.goto(`${WEB}${path}?${query}`);
+    await expect(page.locator("h1").first(), path).toBeAttached();
+    expect(await page.locator("img[src='x']").count(), path).toBe(0);
+    expect(
+      await page.evaluate(() => (window as unknown as { __hit?: number }).__hit),
+      path,
+    ).toBeUndefined();
+  }
+});
+
 test("no page may frame another site", async ({ request }) => {
   const frames = async (path: string) =>
     /frame-src ([^;]+)/.exec((await request.get(WEB + path)).headers()[CSP]!)?.[1];

@@ -666,7 +666,7 @@ The phases run in order, each building on the one before. Phases 3 and 4 (accoun
 
 ### Phase 6: Hardening and pilot
 
-- [ ] Security review of the static site: headers, Content Security Policy, dependencies
+- [x] Security review of the static site: headers, Content Security Policy, dependencies
 - [ ] Accessibility audit and translation readiness check
 - [ ] All six practicals and three simulations on the benchmark phone
 - [ ] Usability tests with students; privacy documents reviewed by UEW

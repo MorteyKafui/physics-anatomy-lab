@@ -6,7 +6,7 @@
  * - `securityHeaders()`: the same on every response, so `next.config.ts` sets them, static files
  *   included.
  * - `contentSecurityPolicy()`: new on every page, because it carries that request's nonce. The
- *   app's proxy sets it, and Next adds the nonce to its own scripts (docs/security/asvs-l2.md).
+ *   app's proxy sets it, and Next adds the nonce to its own scripts (docs/security/review.md).
  */
 
 /**
@@ -43,7 +43,7 @@ export function newNonce(): string {
  *   the app's other chunks, so no list of hosts is needed.
  * - Styles allow `'unsafe-inline'`: React writes `style` attributes for the bench and the graphs,
  *   and a nonce cannot cover an attribute. Injected CSS cannot run code, so the gain from going
- *   further is small (recorded in the ASVS checklist).
+ *   further is small (docs/security/review.md).
  * - Everything else is this origin only. The page cannot be framed, and plugins (except the
  *   `objects` asked for) and `<base>` are refused.
  */

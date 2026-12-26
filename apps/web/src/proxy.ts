@@ -34,16 +34,8 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    {
-      // Pages only: not the API, Next's static files, the service worker, icons or fonts, and
-      // not the router's prefetches, which carry no scripts.
-      source:
-        "/((?!api/|_next/static|_next/image|sw\\.js|favicon\\.ico|icon\\.svg|icons/|fonts/|manifest\\.webmanifest).*)",
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-      ],
-    },
-  ],
+  // Everything but Next's own built files and the service worker, whose own policy would be this one.
+  // No request may ask to be left out: a page answered to a prefetch may be the one that is shown, and
+  // "not found" is a page too, whatever the address.
+  matcher: ["/((?!_next/static|_next/image|sw\\.js$).*)"],
 };
