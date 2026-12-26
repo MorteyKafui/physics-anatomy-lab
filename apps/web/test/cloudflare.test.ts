@@ -2,6 +2,7 @@ import { securityHeaders } from "@pa/security";
 import { expect, test } from "bun:test";
 import { NextRequest } from "next/server";
 
+import { commandFor } from "../scripts/cf-deploy";
 import { proxy } from "../src/proxy";
 
 const read = (file: string) => Bun.file(new URL(`../${file}`, import.meta.url)).text();
@@ -13,6 +14,13 @@ test("files Cloudflare serves itself have the security headers every page has", 
     .filter((l) => l.startsWith("  "))
     .map((l) => l.trim());
   expect(given).toEqual(securityHeaders().map((h) => `${h.key}: ${h.value}`));
+});
+
+test("only main goes on the live site; a branch is uploaded beside it", () => {
+  expect(commandFor("main")).toBe("deploy");
+  expect(commandFor(undefined)).toBe("deploy");
+  for (const branch of ["fix/anything", "Main", "main-2", ""])
+    expect(commandFor(branch)).toBe("upload");
 });
 
 test("the hosted site is only ever secure, and a computer's own copy is left alone", () => {

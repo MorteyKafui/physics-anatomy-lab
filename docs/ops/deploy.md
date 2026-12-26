@@ -17,13 +17,13 @@ Only Mortey can do these:
 Workers & Pages, the site's Worker, Settings, Build. The repository is a workspace of many projects, so Cloudflare's
 own defaults do not find the site.
 
-| Setting                   | Value                                                    |
-| ------------------------- | -------------------------------------------------------- |
-| Root directory            | empty: the top of the repository                         |
-| Build command             | `bun run cf:build`                                       |
-| Deploy command            | `bun run cf:deploy`                                      |
-| Builds for other branches | off, until staging is set up                             |
-| Build variable `SITE_URL` | the site's address, such as `https://physicsanatomy.org` |
+| Setting                   | Value                                                                                           |
+| ------------------------- | ----------------------------------------------------------------------------------------------- |
+| Root directory            | empty: the top of the repository                                                                |
+| Build command             | `bun run cf:build`                                                                              |
+| Deploy command            | `bun run cf:deploy`                                                                             |
+| Builds for other branches | on is safe: they are uploaded beside the live site, not on it (`apps/web/scripts/cf-deploy.ts`) |
+| Build variable `SITE_URL` | the site's address, such as `https://physicsanatomy.org`                                        |
 
 - **Not `wrangler deploy`.** It leaves out the pictures drawn during the build, and links then have no preview.
 - **The Worker's name** has to be the `name` in `apps/web/wrangler.jsonc`.
