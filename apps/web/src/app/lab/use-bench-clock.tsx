@@ -9,6 +9,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { benchFrame } from "../lite";
+
 /**
  * The bench time after a frame, s, from the time before it and the two frames' clocks, ms.
  * A step is at most 0.1 s, so a tab coming back from the background does not jump the swing, and
@@ -44,6 +46,7 @@ export function useBenchClock(on = true) {
     let last = performance.now();
     const tick = (now: number) => {
       timeRef.current = afterFrame(timeRef.current, last, now);
+      benchFrame(now - last);
       last = now;
       notify();
       frame = requestAnimationFrame(tick);

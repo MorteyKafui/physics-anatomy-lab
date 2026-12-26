@@ -61,6 +61,8 @@ request that introduces it.
 - **Experiment version.** Which edition of an experiment an attempt was made with, such as 1.0.0. The
   attempt keeps it for good, and a change that would alter its results needs a new major version
   (ADR 0075). Not the data template's version, which describes the file's columns.
+- **Lite mode.** The site drawn more plainly for a weak phone or little data: no soft shadows or wood
+  grain, and a still homepage. The physics is the same (ADR 0076).
 - **Goal.** One of the three or four things an experiment says you’ll learn, listed on its own page.
 - **The lab room.** The lab's one layout (ADR 0055): the **bar** along the top with the steps, the
   **rail** down the side, the **stage**, which the bench fills, and the **guide** beside it, with the
