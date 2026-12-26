@@ -201,7 +201,7 @@ export function HydrogenInside(p: HydrogenInsideProps) {
               className="lh-small"
               x={x + 7}
               y={f1(
-                p.to < 3 ? LADDER.bottom - 14 : heightOf(p.levels[p.to === 3 ? 2 : 3]!, 3) + 8.6,
+                p.to < 3 ? LADDER.bottom - 20 : heightOf(p.levels[p.to === 3 ? 2 : 3]!, 3) + 8.6,
               )}
               style={{ fill: ink }}
             >
