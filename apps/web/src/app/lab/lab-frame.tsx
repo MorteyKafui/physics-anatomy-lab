@@ -619,7 +619,7 @@ export function LabFrame({
                   warm={WARM}
                   {...(examMode || !whatIfOpen ? {} : { onWhatIf: whatIfOpen })}
                 />
-                <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                <main className="flex min-h-0 min-w-0 flex-1 flex-col">
                   <header className="flex flex-wrap items-stretch border-b border-border bg-[var(--pa-ink-900)] md:h-14 md:flex-nowrap">
                     <ExperimentName
                       current={experimentId}
@@ -921,7 +921,7 @@ export function LabFrame({
                       </p>
                     )}
                   </div>
-                </div>
+                </main>
               </div>
             </SittingNow.Provider>
           </GuidePlace.Provider>

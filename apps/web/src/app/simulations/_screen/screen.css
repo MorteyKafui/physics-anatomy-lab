@@ -427,6 +427,10 @@
   .sim-graph-head {
     flex-wrap: wrap;
   }
+  /* On the narrowest screens a long title or reading takes two lines and stays on the page. */
+  .sim-graph-head :is(b, [data-readout]) {
+    white-space: normal;
+  }
   /* A second row of buttons takes the set-up's row, so the graph keeps its height. */
   .sim-graph-head:has([data-as]) [data-readout] {
     display: none;

@@ -5,6 +5,11 @@
  * the data files Mortey approves. Copy follows AGENTS.md rule 6.
  */
 export const enGBPeople = {
+  "people.missing.title": "Page not found",
+  "people.missing.about":
+    "There is no page at this address. It may have moved, or the link may be mistyped. Your saved work is not affected.",
+  "people.missing.experiments": "Go to the experiments",
+  "people.missing.simulations": "Go to the simulations",
   "people.about.title": "The team",
   "people.about.empty": "The team's page is being written.",
   "people.about.empty.about": "Names appear here once each person has agreed to be listed.",

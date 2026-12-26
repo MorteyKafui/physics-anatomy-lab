@@ -122,7 +122,7 @@ export function ExamBar({
         {said}
       </p>
       <Dialog open={confirm} onOpenChange={setConfirm}>
-        <DialogContent showCloseButton={false} className="text-sm sm:max-w-[420px]">
+        <DialogContent className="text-sm sm:max-w-[420px]">
           <DialogTitle className="text-base font-semibold">{t("exam.handInTitle")}</DialogTitle>
           <DialogDescription className="text-soft">
             {t("exam.handInBody", { left: mmss(clock.left) })}

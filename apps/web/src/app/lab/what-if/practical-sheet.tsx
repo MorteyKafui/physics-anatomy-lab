@@ -39,7 +39,11 @@ export function PracticalWhatIf({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full gap-0 overflow-y-auto p-0 sm:max-w-md">
+      <SheetContent
+        side="right"
+        closeLabel={t("lab.close")}
+        className="w-full gap-0 overflow-y-auto p-0 sm:max-w-md"
+      >
         <div className="flex flex-col gap-4 p-5">
           <SheetTitle className="font-display text-2xl font-bold">
             {t("lab.whatIf.title")}
