@@ -37,6 +37,7 @@ const attempt = (experimentId: string, mode: Attempt["mode"]): Attempt => ({
   createdAt: 1_760_000_000_000,
   updatedAt: 1_760_000_000_000,
   formatVersion: 1,
+  experimentVersion: "1.0.0",
 });
 const log = (news: readonly NewEvent[]) =>
   news.map((e, i): LabEvent => ({

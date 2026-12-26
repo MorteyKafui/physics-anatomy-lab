@@ -81,7 +81,7 @@ export function NotebookScreen({
 }: {
   /** How this experiment's bench is drawn. */
   art: BenchArt;
-  /** Another practical than the pendulum: its name, version and report. */
+  /** Another practical than the pendulum: its name and report. */
   experiment?: Omit<FigureExperiment, "report"> & {
     report: (attempt: Attempt, events: readonly LabEvent[]) => ReportContent;
   };

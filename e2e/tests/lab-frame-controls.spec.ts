@@ -46,7 +46,7 @@ for (const p of PRACTICALS) {
       .getByRole("img", { name: /^Fig\. 1\. Your snapshot of the bench/ });
     await expect(figure).toBeVisible();
     await expect(
-      figure.getByText(new RegExp(`${p.title}.*version 1 · .* · seed \\d+`, "i")),
+      figure.getByText(new RegExp(`${p.title}.*version 1\\.0\\.0 · .* · seed \\d+`, "i")),
     ).toBeVisible();
     // The drawing is the practical's own Anatomy figure.
     await expect(figure.locator(".iso, svg svg").first()).toBeAttached();

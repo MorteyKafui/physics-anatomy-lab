@@ -47,7 +47,6 @@ const PROCEDURE = new Set([KEY_LEFT_CLOSED, JOCKEY_SLID]);
 export function ohmsLawReport(attempt: Attempt, events: readonly LabEvent[]): ReportContent {
   const start = startReport(attempt, events, {
     id: E.id,
-    version: E.version,
     plot: OHMS_LAW_PLOT,
     read: true,
     spread: "PJ",

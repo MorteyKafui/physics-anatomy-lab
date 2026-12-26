@@ -2,7 +2,7 @@ import Dexie, { type EntityTable } from "dexie";
 
 import { resolveOptions, type EventStore, type StoreOptions } from "./store";
 import { ATTEMPT_FORMAT_VERSION, compareEvents, type Attempt, type LabEvent } from "./types";
-import { validateAttempt, validateEvent, validateNewEvent } from "./validate";
+import { validateAttempt, validateEvent, validateNewEvent, withVersion } from "./validate";
 
 class LabDatabase extends Dexie {
   attempts!: EntityTable<Attempt, "id">;
@@ -49,11 +49,12 @@ export function createIndexedDbStore(
   };
 
   return {
-    async createAttempt({ experimentId, mode, seed }) {
+    async createAttempt({ experimentId, experimentVersion, mode, seed }) {
       const t = now();
       const attempt = validateAttempt({
         id: newId(),
         experimentId,
+        experimentVersion,
         mode,
         seed,
         createdAt: t,
@@ -64,13 +65,16 @@ export function createIndexedDbStore(
       return attempt;
     },
 
-    getAttempt: (id) => db.attempts.get(id),
+    async getAttempt(id) {
+      const attempt = await db.attempts.get(id);
+      return attempt && withVersion(attempt);
+    },
 
     async listAttempts(filter = {}) {
       const all = filter.experimentId
         ? await db.attempts.where("experimentId").equals(filter.experimentId).toArray()
         : await db.attempts.toArray();
-      return all.sort((a, b) => b.updatedAt - a.updatedAt);
+      return all.map(withVersion).sort((a, b) => b.updatedAt - a.updatedAt);
     },
 
     async append(attemptId, newEvents) {

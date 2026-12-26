@@ -46,6 +46,7 @@ const attempt = (mode: Attempt["mode"] = "guided"): Attempt => ({
   createdAt: 1_000_000,
   updatedAt: 1_000_000,
   formatVersion: 1,
+  experimentVersion: "1.0.0",
 });
 
 const event = (e: NewEvent, i: number, at = 1_000_000 + i): LabEvent => ({
@@ -186,6 +187,7 @@ describe("event log", () => {
           const store = createMemoryStore({ device: "d", now: () => 5_000_000_000 });
           const second = await store.createAttempt({
             experimentId: "ohms-law",
+            experimentVersion: "1.0.0",
             mode: "guided",
             seed: 1,
           });

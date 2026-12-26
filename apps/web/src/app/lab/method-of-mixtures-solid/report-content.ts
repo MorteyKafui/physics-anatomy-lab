@@ -56,7 +56,6 @@ const g = (grams: number) => grams.toFixed(1);
 export function solidReport(attempt: Attempt, events: readonly LabEvent[]): ReportContent {
   const start = startReport(attempt, events, {
     id: H.id,
-    version: H.version,
     plot: SOLID_PLOT,
     read: "points",
   });

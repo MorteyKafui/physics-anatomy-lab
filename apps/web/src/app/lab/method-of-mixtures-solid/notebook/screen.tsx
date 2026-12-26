@@ -11,7 +11,6 @@ import { solidReport } from "../report-content";
 const EXPERIMENT = {
   id: hotSolid.id,
   title: t("experiments.method-of-mixtures-solid.title"),
-  version: hotSolid.version,
   report: solidReport,
 };
 

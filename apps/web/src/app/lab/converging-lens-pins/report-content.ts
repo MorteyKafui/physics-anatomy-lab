@@ -48,7 +48,6 @@ const cm = (m: number) => (m * 100).toFixed(1);
 export function lensPinsReport(attempt: Attempt, events: readonly LabEvent[]): ReportContent {
   const start = startReport(attempt, events, {
     id: E.id,
-    version: E.version,
     plot: PINS_PLOT,
     spread: "x",
   });

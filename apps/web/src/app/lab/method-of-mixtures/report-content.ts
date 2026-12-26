@@ -50,7 +50,6 @@ const deg = (c: number) => c.toFixed(1);
 export function mixturesReport(attempt: Attempt, events: readonly LabEvent[]): ReportContent {
   const start = startReport(attempt, events, {
     id: E.id,
-    version: E.version,
     plot: MIXTURES_PLOT,
     read: "y-axis",
     spread: "V",

@@ -16,6 +16,7 @@ import { testOptions } from "./helpers";
 async function walk(store: EventStore, commands: Command[]) {
   const attempt = await store.createAttempt({
     experimentId: "simple-pendulum",
+    experimentVersion: "1.0.0",
     mode: "guided",
     seed: 7,
   });
@@ -40,6 +41,7 @@ describe("a run's summary, for the unaided test", () => {
     const store = createMemoryStore(testOptions("summary-a"));
     const attempt = await store.createAttempt({
       experimentId: "simple-pendulum",
+      experimentVersion: "1.0.0",
       mode: "guided",
       seed: 7,
     });

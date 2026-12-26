@@ -79,3 +79,4 @@ One record per lasting decision. They mirror the decision log kept during planni
 | [0072](./0072-found-by-search-engines-and-ai-agents.md)    | How search engines and AI agents find and read the site              | 2026-12-24 |
 | [0073](./0073-browser-tests-on-ten-machines.md)            | CI shares the browser tests by time, on ten machines                 | 2026-12-25 |
 | [0074](./0074-an-apparatus-built-from-parts.md)            | A simulation's apparatus may be built from parts by the visitor      | 2026-12-25 |
+| [0075](./0075-saved-work-keeps-its-version.md)             | Saved work keeps the version of the experiment it was made with      | 2026-12-26 |

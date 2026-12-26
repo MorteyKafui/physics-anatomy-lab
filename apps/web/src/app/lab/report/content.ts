@@ -525,7 +525,6 @@ export function assembleReport(r: {
 /** Decided per experiment: its rules, and what its bench and readings add. */
 interface Practical extends WorkOf {
   id: string;
-  version: number;
 }
 
 /** The report's start: the run's work as the lab showed it (Auto fills in for the student). */
@@ -542,7 +541,7 @@ export function startReport(attempt: Attempt, events: readonly LabEvent[], pract
   const footer = (at: number) =>
     t("figure.footer", {
       experiment,
-      version: practical.version,
+      version: attempt.experimentVersion,
       date: figureDate(at),
       seed: attempt.seed,
     });

@@ -94,6 +94,7 @@ const ATTEMPT: Attempt = {
   createdAt: 0,
   updatedAt: 0,
   formatVersion: 1,
+  experimentVersion: "1.0.0",
 };
 
 describe("a what-if attempt on the bench", () => {

@@ -11,6 +11,7 @@ import {
   type ReadFrom,
 } from "./converging-lens";
 import { scenarioFor } from "./what-if-scenario";
+import { currentVersion } from "./versions";
 
 /**
  * The converging lens with two optical pins (Experiment 96), as approved in
@@ -21,7 +22,7 @@ import { scenarioFor } from "./what-if-scenario";
  */
 export const lensPins = {
   id: "converging-lens-pins",
-  version: 1,
+  version: currentVersion("converging-lens-pins"),
   topic: "light",
   /** The object distances the question sets, m. */
   objectDistances: [0.2, 0.3, 0.4, 0.5],

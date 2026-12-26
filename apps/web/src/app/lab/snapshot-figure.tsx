@@ -126,14 +126,13 @@ export interface FigureScene {
 const LETTERS = "ABCDEFGHIJ";
 
 /**
- * What a figure needs to know of a practical other than the pendulum: its name and version for
+ * What a figure needs to know of a practical other than the pendulum: its name for
  * the footer, and its report, whose Fig. 1 and Fig. 2 are drawn from whatever events they are
  * given: from the events before a snapshot, they are the bench and the graph as they were then.
  */
 export interface FigureExperiment {
   id: string;
   title: string;
-  version: number;
   report: (
     attempt: Attempt,
     events: readonly LabEvent[],
@@ -166,7 +165,7 @@ export function figureScene(
   const name = experiment?.title ?? experimentName();
   const footer = t("figure.footer", {
     experiment: name,
-    version: experiment?.version ?? E.version,
+    version: attempt.experimentVersion,
     date: figureDate(snapshot.takenAt),
     seed: attempt.seed,
   });

@@ -26,6 +26,7 @@ const attempt = (mode: Attempt["mode"]): Attempt => ({
   createdAt: 0,
   updatedAt: 0,
   formatVersion: 1,
+  experimentVersion: "1.0.0",
 });
 
 const meanSlip: Finding = {
@@ -167,6 +168,7 @@ describe("escalation survives closing and reopening the app", () => {
     const store = createMemoryStore({ device: "tablet-a" });
     const a = await store.createAttempt({
       experimentId: "simple-pendulum",
+      experimentVersion: "1.0.0",
       mode: "guided",
       seed: 1,
     });

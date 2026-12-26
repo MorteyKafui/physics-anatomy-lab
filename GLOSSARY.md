@@ -58,6 +58,9 @@ request that introduces it.
 - **Run.** What the student calls an attempt once they redo one: run 1, run 2. A redo is a new
   attempt with the same seed that keeps the earlier run's work before the step it was redone
   from; the earlier run is never changed. In code, `run.start` marks where a run came from.
+- **Experiment version.** Which edition of an experiment an attempt was made with, such as 1.0.0. The
+  attempt keeps it for good, and a change that would alter its results needs a new major version
+  (ADR 0075). Not the data template's version, which describes the file's columns.
 - **Goal.** One of the three or four things an experiment says you’ll learn, listed on its own page.
 - **The lab room.** The lab's one layout (ADR 0055): the **bar** along the top with the steps, the
   **rail** down the side, the **stage**, which the bench fills, and the **guide** beside it, with the

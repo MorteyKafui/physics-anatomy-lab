@@ -47,7 +47,6 @@ const cm = (m: number) => (m * 100).toFixed(1);
 export function convergingLensReport(attempt: Attempt, events: readonly LabEvent[]): ReportContent {
   const start = startReport(attempt, events, {
     id: E.id,
-    version: E.version,
     plot: LENS_PLOT,
     read: "both-axes",
     spread: "u",

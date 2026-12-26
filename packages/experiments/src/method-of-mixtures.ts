@@ -20,6 +20,7 @@ import {
 } from "@pa/physics";
 
 import { scenarioFor } from "./what-if-scenario";
+import { currentVersion } from "./versions";
 
 /**
  * The method of mixtures with water at two temperatures (Experiment 62), as approved in
@@ -30,7 +31,7 @@ import { scenarioFor } from "./what-if-scenario";
  */
 export const methodOfMixtures = {
   id: "method-of-mixtures",
-  version: 1,
+  version: currentVersion("method-of-mixtures"),
   topic: "heat",
   /** The cold volumes the question sets, cm³ (decision 1). */
   volumes: [40, 50, 60, 70],

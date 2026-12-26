@@ -69,7 +69,7 @@ test("finishing building puts a labelled figure of the bench in the notebook", a
   await expect(figure.getByText("A: Base plate")).toBeVisible();
   await expect(figure.getByText("G: Stopwatch")).toBeVisible();
   await expect(figure.getByText("l = 0.800 m")).toBeVisible();
-  await expect(figure.getByText(/Simple pendulum, version 1 · .* · seed \d+/)).toBeVisible();
+  await expect(figure.getByText(/Simple pendulum, version 1\.0\.0 · .* · seed \d+/)).toBeVisible();
   await expect(details(page).getByText("Step 2: Build")).toBeVisible();
 });
 
@@ -202,4 +202,52 @@ test("the lab header keeps the Snapshot button on one row at desktop width", asy
   const top = async (name: string) => (await page.getByRole("button", { name }).boundingBox())!.y;
   // A second row would push the bench and the graph sheet down.
   expect(Math.abs((await top("Take a snapshot")) - (await top("Hide the guide")))).toBeLessThan(4);
+});
+
+test("saved work keeps its version: old attempts open, and one from another major version is left alone", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name === "phone", "The same code runs at every size");
+  await page.goto(LAB);
+  await pastIntro(page);
+  const current = () => page.evaluate(() => localStorage.getItem("pa:attempt:simple-pendulum")!);
+  /** Rewrite the version the attempt was saved with; `undefined` is one from before versions. */
+  const madeWith = (id: string, version?: string) =>
+    page.evaluate(
+      ([id, version]) =>
+        new Promise<void>((done, fail) => {
+          const open = indexedDB.open("physics-anatomy");
+          open.onerror = () => fail(open.error);
+          open.onsuccess = () => {
+            const tx = open.result.transaction("attempts", "readwrite");
+            const attempts = tx.objectStore("attempts");
+            const got = attempts.get(id!);
+            got.onsuccess = () => {
+              const attempt = got.result as { experimentVersion?: string };
+              if (version) attempt.experimentVersion = version;
+              else delete attempt.experimentVersion;
+              attempts.put(attempt);
+            };
+            tx.onerror = () => fail(tx.error);
+            tx.oncomplete = () => {
+              open.result.close();
+              done();
+            };
+          };
+        }),
+      [id, version] as const,
+    );
+
+  const first = await current();
+  await madeWith(first);
+  await page.reload();
+  await expect(page.getByText("Step 2 of 8 · Build")).toBeVisible();
+  expect(await current()).toBe(first);
+
+  await madeWith(first, "2.0.0");
+  await page.reload();
+  await expect(page.getByText("Step 1 of 8 · Introduction")).toBeVisible();
+  expect(await current()).not.toBe(first);
+  // The other attempt is still on the device, untouched.
+  await madeWith(first, "1.0.0");
 });

@@ -33,3 +33,6 @@ packages/apparatus/src/mixtures-shelf-art.ts
 
 # The stageshow kit, vendored unchanged from the skill
 apps/web/src/app/_landing/stageshow-kit/
+
+# Attempts kept as the lab saved them (ADR 0075).
+apps/web/test/saved-attempts

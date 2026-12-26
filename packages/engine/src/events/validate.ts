@@ -1,5 +1,6 @@
 import {
   ATTEMPT_FORMAT_VERSION,
+  FIRST_EXPERIMENT_VERSION,
   assertJson,
   type Attempt,
   type LabEvent,
@@ -36,12 +37,22 @@ export function validateNewEvent(e: NewEvent, index = 0): void {
   if (e.ago !== undefined) whole(e.ago, `events[${index}].ago`);
 }
 
+/** A stored or imported attempt with its experiment's version, if it was made before they had one. */
+export const withVersion = <A extends { experimentVersion?: string }>(attempt: A) => ({
+  ...attempt,
+  experimentVersion: attempt.experimentVersion ?? FIRST_EXPERIMENT_VERSION,
+});
+
+const VERSION = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;
+
 /** Checks an attempt header from outside this device (sync, an attempt file). */
 export function validateAttempt(a: unknown): Attempt {
-  const x = a as Partial<Attempt>;
-  if (typeof x !== "object" || x === null) throw new TypeError("attempt must be an object");
+  if (typeof a !== "object" || a === null) throw new TypeError("attempt must be an object");
+  const x = withVersion(a as Partial<Attempt>);
   text(x.id, "attempt.id");
   text(x.experimentId, "attempt.experimentId");
+  if (typeof x.experimentVersion !== "string" || !VERSION.test(x.experimentVersion))
+    throw new TypeError("attempt.experimentVersion must be a version, such as 1.0.0");
   if (!MODES.has(x.mode as string))
     throw new TypeError(`attempt.mode must be guided, exam, own-data or what-if`);
   whole(x.seed, "attempt.seed");
@@ -55,6 +66,7 @@ export function validateAttempt(a: unknown): Attempt {
   return {
     id: x.id!,
     experimentId: x.experimentId!,
+    experimentVersion: x.experimentVersion,
     mode: x.mode!,
     seed: x.seed!,
     createdAt: x.createdAt!,

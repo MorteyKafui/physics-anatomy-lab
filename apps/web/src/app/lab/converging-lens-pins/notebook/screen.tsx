@@ -11,7 +11,6 @@ import { lensPinsReport } from "../report-content";
 const EXPERIMENT = {
   id: lensPins.id,
   title: t("experiments.converging-lens-pins.title"),
-  version: lensPins.version,
   report: lensPinsReport,
 };
 
