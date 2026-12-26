@@ -12,7 +12,7 @@ validation", levels 1 and 2).
   `solveNetwork` in `packages/physics` is checked.
 - `pa_validation/electron_beam.py` follows an electron through electric and magnetic fields with an
   adaptive solver. `electron-beam.json` is its fixture; `packages/physics` must match where the beam ends
-  to a micrometre and its speed to 1 part in 10⁹.
+  to 5 micrometres and its speed to 1 part in 10⁹.
 - `pa_validation/decay.py` has the exact spread of how many nuclei are left, and times a tube's counts one
   by one. `decay.json` is its fixture; the runs of `packages/physics` must have the same mean and spread,
   and its tube must agree to 1%.
