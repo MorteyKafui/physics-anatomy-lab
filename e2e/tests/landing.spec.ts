@@ -436,3 +436,11 @@ test.describe("Or just play with the physics", () => {
     await expect(section(page)).toContainText("f₁ = 128.0 Hz · v = 199.7 m/s");
   });
 });
+
+test("the footer leads to the licences of what the site is made of", async ({ page }) => {
+  await page.goto(WEB);
+  await page.getByRole("contentinfo").getByRole("link", { name: "Licences" }).click();
+  await expect(page).toHaveURL(/\/notices\.txt$/);
+  await expect(page.locator("body")).toContainText("react-dom");
+  await expect(page.locator("body")).toContainText("SIL Open Font License");
+});

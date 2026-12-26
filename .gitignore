@@ -50,6 +50,8 @@ states/
 
 # The service worker is built from pwa/sw.ts after next build
 apps/web/public/sw.js
+# Written by the build: the licences of what the site is made of (scripts/notices.ts).
+apps/web/public/notices.txt
 apps/web/pwa/.sw.bundled.js
 
 # Third-party agent skills: reinstall from skills-lock.json with `bunx skills experimental_install`, or see AGENTS.md
