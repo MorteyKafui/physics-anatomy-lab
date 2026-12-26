@@ -20,6 +20,7 @@ export const LOADERS: readonly string[] = [
   "lamps",
   "laser-and-slits",
   "lenses",
+  "light-from-hydrogen",
   "magnet-and-coil",
   "mass-on-a-spring",
   "method-of-mixtures",

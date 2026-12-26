@@ -571,6 +571,7 @@ for (const [what, id, query, control] of [
   ["force on a wire", "force-on-a-wire", "?i=10&l=9&a=90&d=4", "gap"],
   ["magnet and coil", "magnet-and-coil", "?look=push&v=1&n=300", "turns"],
   ["a.c. circuit", "ac-circuit", "?f=225", "ohms"],
+  ["hydrogen lines", "light-from-hydrogen", "?a=23.2&from=3&to=2", "angle"],
   ["bent beam", "electron-beam", "?gun=2&v=0.6&i=0.1", "current"],
   ["decaying source", "radioactive-decay", "?n=2000000&d=3", "distance"],
   ["photoelectric tube", "photoelectric-effect", "?w=250&p=10&v=1", "power"],

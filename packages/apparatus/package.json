@@ -35,6 +35,8 @@
     "./radioactive-decay.css": "./src/radioactive-decay/radioactive-decay.css",
     "./electron-beam": "./src/electron-beam/index.ts",
     "./electron-beam.css": "./src/electron-beam/electron-beam.css",
+    "./light-from-hydrogen": "./src/light-from-hydrogen/index.ts",
+    "./light-from-hydrogen.css": "./src/light-from-hydrogen/light-from-hydrogen.css",
     "./ac-circuit": "./src/ac-circuit/index.ts",
     "./ac-circuit.css": "./src/ac-circuit/ac-circuit.css",
     "./magnet-and-coil": "./src/magnet-and-coil/index.ts",

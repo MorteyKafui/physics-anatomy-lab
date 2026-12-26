@@ -189,6 +189,13 @@ export const cards = {
   "page.card.electron-beam.figure":
     "The Anatomy figure of the electron beam: a glass bulb with a long neck between two copper coils, a green beam bending on the screen inside it, and three supplies with dials on a wooden worktop",
 
+  "page.card.light-from-hydrogen.text":
+    "Take the pink light of hydrogen apart with a grating. Find its lines, and the jump between levels that makes each one.",
+  "page.card.light-from-hydrogen.find":
+    "spectrum spectroscope spectrometer spectral lines energy levels Bohr model Balmer Lyman Rydberg constant photon emission diffraction grating quantum atom deuterium heavy hydrogen stars helium modern physics",
+  "page.card.light-from-hydrogen.figure":
+    "The Anatomy figure of light from hydrogen: a tube of gas that glows pink, a collimator, a grating on a round table with a scale of degrees, coloured rays that leave it, and a telescope that swings round it on a wooden worktop",
+
   "page.card.lamps.text":
     "Join lamps in one loop or side by side, unscrew one, and see which stay lit. Then find out why a lamp breaks Ohm's law.",
   "page.card.lamps.find": "circuit Ohm's law current voltage battery bulb filament resistance",
