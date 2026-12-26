@@ -1,16 +1,39 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
-exports[`simple-pendulum an attempt made with 1.0.0 opens and gives the same results 1`] = `
+exports[`simple-pendulum an attempt made with 1.0.0 opens and gives the same results: results 1`] = `
 {
+  "accepted": [
+    "9.81 m s⁻²",
+    2.44,
+    1.95,
+  ],
   "bench": [
     "l = 1.000 m",
+  ],
+  "calculation": [
+    "4.15",
+    "2.17",
+    "0.940",
+    "0.460",
+    "1.98",
+    "0.480",
+    "4.13",
+    "4",
+    "39.48",
+    "4.13",
+    "9.57",
   ],
   "graph": [
     "5 points plotted",
   ],
+  "mistakes": [],
   "results": [
-    "9.57 m s⁻²",
+    [
+      "9.57 m s⁻²",
+      "9.1 ± 0.2 m s⁻²",
+    ],
   ],
+  "rightGraph": true,
   "rows": [
     [
       "0.850",
@@ -56,18 +79,50 @@ exports[`simple-pendulum an attempt made with 1.0.0 opens and gives the same res
 }
 `;
 
-exports[`ohms-law an attempt made with 1.0.0 opens and gives the same results 1`] = `
+exports[`simple-pendulum an attempt made with 1.0.0 opens and gives the same results: apparatus 1`] = `
 {
+  "period": 1.79646931,
+}
+`;
+
+exports[`ohms-law an attempt made with 1.0.0 opens and gives the same results: results 1`] = `
+{
+  "accepted": undefined,
   "bench": [
     "8 leads",
+  ],
+  "calculation": [
+    "0.50",
+    "0.82",
+    "2.26",
+    "1.76",
+    "−0.33",
+    "0.50",
+    "−0.651",
+    "0",
+    "3.03",
+    "−1",
+    "−1",
+    "−0.651",
+    "1.54",
   ],
   "graph": [
     "6 points plotted",
   ],
-  "results": [
-    "3.03 V",
-    "1.54 Ω",
+  "mistakes": [
+    "ohms-law-wrong-lead",
   ],
+  "results": [
+    [
+      "3.03 V",
+      "2.97 ± 0.03 V",
+    ],
+    [
+      "1.54 Ω",
+      "1.46 ± 0.04 Ω",
+    ],
+  ],
+  "rightGraph": true,
   "rows": [
     [
       "0.0",
@@ -127,17 +182,74 @@ exports[`ohms-law an attempt made with 1.0.0 opens and gives the same results 1`
 }
 `;
 
-exports[`converging-lens an attempt made with 1.0.0 opens and gives the same results 1`] = `
+exports[`ohms-law an attempt made with 1.0.0 opens and gives the same results: apparatus 1`] = `
 {
+  "ammeter": {
+    "id": "ammeter",
+    "noise": 0.004,
+    "pointerHeight": 0.02,
+    "resistance": 0.05,
+    "resolution": 0.02,
+    "scale": [
+      0,
+      1,
+    ],
+    "unit": "A",
+  },
+  "emf": 2.9760031,
+  "internalResistance": 1.53111728,
+  "resistor": 1.02856236,
+  "voltmeter": {
+    "id": "voltmeter",
+    "noise": 0.01,
+    "pointerHeight": 0.05,
+    "resistance": 5000,
+    "resolution": 0.05,
+    "scale": [
+      0,
+      3,
+    ],
+    "unit": "V",
+    "zeroError": 0.05,
+  },
+  "wireLength": 1,
+  "wireResistance": 4.04413456,
+}
+`;
+
+exports[`converging-lens an attempt made with 1.0.0 opens and gives the same results: results 1`] = `
+{
+  "accepted": undefined,
   "bench": [
     "u = 40.0 cm, screen 23.6 cm from the lens",
+  ],
+  "calculation": [
+    "1",
+    "1",
+    "0.0658",
+    "1",
+    "1",
+    "0.0680",
+    "2",
+    "2",
+    "0.0658",
+    "0.0680",
+    "15.0",
   ],
   "graph": [
     "5 points plotted",
   ],
-  "results": [
-    "15.0 cm",
+  "mistakes": [
+    "lens-not-coaxial",
+    "lens-blurred-image",
   ],
+  "results": [
+    [
+      "15.0 cm",
+      "14.91 ± 0.03 cm",
+    ],
+  ],
+  "rightGraph": true,
   "rows": [
     [
       "20.0",
@@ -173,17 +285,44 @@ exports[`converging-lens an attempt made with 1.0.0 opens and gives the same res
 }
 `;
 
-exports[`converging-lens-pins an attempt made with 1.0.0 opens and gives the same results 1`] = `
+exports[`converging-lens an attempt made with 1.0.0 opens and gives the same results: apparatus 1`] = `
 {
+  "focalLength": 0.150925524,
+  "lens": {
+    "aperture": 0.04,
+    "index": 1.52,
+    "radius": 0.156349679,
+    "thickness": 0.00356892014,
+  },
+}
+`;
+
+exports[`converging-lens-pins an attempt made with 1.0.0 opens and gives the same results: results 1`] = `
+{
+  "accepted": undefined,
   "bench": [
     "x = 50.0 cm, search pin 21.0 cm from the lens",
+  ],
+  "calculation": [
+    "201",
+    "14.2",
+    "14.2",
+    "14.2",
   ],
   "graph": [
     "4 points plotted",
   ],
-  "results": [
-    "14.2 cm",
+  "mistakes": [
+    "pins-parallax-left",
+    "table-too-few-rows, still in",
   ],
+  "results": [
+    [
+      "14.2 cm",
+      "14.5 ± 0.2 cm",
+    ],
+  ],
+  "rightGraph": true,
   "rows": [
     [
       "20.0",
@@ -213,17 +352,48 @@ exports[`converging-lens-pins an attempt made with 1.0.0 opens and gives the sam
 }
 `;
 
-exports[`method-of-mixtures an attempt made with 1.0.0 opens and gives the same results 1`] = `
+exports[`converging-lens-pins an attempt made with 1.0.0 opens and gives the same results: apparatus 1`] = `
 {
+  "focalLength": 0.149152782,
+  "lens": {
+    "aperture": 0.04,
+    "index": 1.52,
+    "radius": 0.154500653,
+    "thickness": 0.00359992364,
+  },
+}
+`;
+
+exports[`method-of-mixtures an attempt made with 1.0.0 opens and gives the same results: results 1`] = `
+{
+  "accepted": undefined,
   "bench": [
     "Last mixture: 70 cm³ of cold water and 50 cm³ of hot water, highest 42.6 °C",
+  ],
+  "calculation": [
+    "25",
+    "0.014",
+    "1770",
+    "-51.5",
+    "50",
+    "-51.5",
+    "50",
+    "1.49",
   ],
   "graph": [
     "4 points plotted",
   ],
-  "results": [
-    "1.49 cm³",
+  "mistakes": [
+    "mixtures-read-before-peak",
+    "table-too-few-rows, still in",
   ],
+  "results": [
+    [
+      "1.49 cm³",
+      "3.5 ± 1.1 cm³",
+    ],
+  ],
+  "rightGraph": true,
   "rows": [
     [
       "40",
@@ -249,17 +419,80 @@ exports[`method-of-mixtures an attempt made with 1.0.0 opens and gives the same 
 }
 `;
 
-exports[`method-of-mixtures-solid an attempt made with 1.0.0 opens and gives the same results 1`] = `
+exports[`method-of-mixtures an attempt made with 1.0.0 opens and gives the same results: apparatus 1`] = `
 {
+  "angleLimitDeg": 5,
+  "calorimeter": {
+    "mass": 0.05,
+    "specificHeatCapacity": 390,
+  },
+  "cylinderCapacity": 100,
+  "hot": {
+    "temperature": 65,
+    "volume": 50,
+  },
+  "id": "method-of-mixtures",
+  "lag": 8,
+  "loss": {
+    "beaker": 0.00133333333,
+    "covered": 0.000166666667,
+    "uncovered": 0.00133333333,
+  },
+  "mixing": {
+    "stirred": 5,
+    "unstirred": 120,
+  },
+  "pourWithin": 10,
+  "room": 28,
+  "topic": "heat",
+  "volumes": [
+    40,
+    50,
+    60,
+    70,
+  ],
+}
+`;
+
+exports[`method-of-mixtures-solid an attempt made with 1.0.0 opens and gives the same results: results 1`] = `
+{
+  "accepted": [
+    "450 J kg⁻¹ K⁻¹",
+    2.05,
+    1.39,
+  ],
   "bench": [
     "Solid 100.0 g into 50.0 g of water; highest 39.6 °C",
+  ],
+  "calculation": [
+    "39.6",
+    "100",
+    "0.0500",
+    "390",
+    "0.0500",
+    "4200",
+    "39.6",
+    "28.0",
+    "0.1000",
+    "100",
+    "39.6",
+    "441",
+    "450",
   ],
   "graph": [
     "4 points plotted",
   ],
-  "results": [
-    "441 J kg⁻¹ K⁻¹",
+  "mistakes": [
+    "solid-read-before-peak",
+    "table-too-few-rows, still in",
   ],
+  "results": [
+    [
+      "441 J kg⁻¹ K⁻¹",
+      "441 ± 6 J kg⁻¹ K⁻¹",
+    ],
+  ],
+  "rightGraph": true,
   "rows": [
     [
       "0.0",
@@ -278,5 +511,16 @@ exports[`method-of-mixtures-solid an attempt made with 1.0.0 opens and gives the
       "39.5",
     ],
   ],
+}
+`;
+
+exports[`method-of-mixtures-solid an attempt made with 1.0.0 opens and gives the same results: apparatus 1`] = `
+{
+  "mass": 100,
+  "metal": {
+    "c": 450,
+    "id": "iron",
+  },
+  "water": 50,
 }
 `;

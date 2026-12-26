@@ -24,8 +24,8 @@ could tell. After launch, students' work would be at risk with every fix.
   so the function leaves events that are already right alone.
 - **A change to the results is a major version:** the physics model, the apparatus a seed builds, the
   steps or the marks. There is no separate model version, because a new model always means a new major one.
-- **CI holds a finished attempt from every version released.** It fails if one stops opening or its
-  numbers change. So a major version cannot be merged until its old version still loads.
+- **CI holds a finished attempt from every version released.** It fails if one stops opening, if the
+  numbers in its report change, or if its seed builds a different apparatus. So a major version cannot be merged until its old version still loads.
 
 ## Not built yet
 
