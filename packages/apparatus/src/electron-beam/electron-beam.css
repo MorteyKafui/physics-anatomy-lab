@@ -1,0 +1,264 @@
+/* The electron beam, live in the app (live.tsx, inside.tsx). Real colours come from packages/ui
+   materials.css; what is here is the figure's own: its magnets, its wire, and what cannot be seen. */
+.eb-stage {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y pinch-zoom;
+}
+.eb-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.eb-wire {
+  fill: none;
+  stroke: #1c1d21;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.eb-wire[data-thin] {
+  stroke-width: 2.6;
+}
+.eb-wire[data-red] {
+  stroke: #b3261e;
+}
+.eb-lcd {
+  fill: #b9c6a4;
+}
+.eb-digits {
+  fill: #1c1d21;
+  font: 600 13px var(--pa-font-sans, sans-serif);
+  text-anchor: end;
+}
+.eb-digits[data-big] {
+  font-size: 15.5px;
+}
+.eb-digits[data-small] {
+  font-size: 11.5px;
+}
+.eb-dial {
+  fill: #43474f;
+  stroke: #14151a;
+  stroke-width: 1;
+}
+.eb-pointer {
+  stroke: #fff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.eb-glass {
+  fill: rgb(190 214 236 / 0.1);
+}
+.eb-shine {
+  fill: rgb(200 222 240 / 0.05);
+  stroke: #9fb3c6;
+  stroke-width: 1.3;
+}
+.eb-gleam {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.45);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.eb-gun {
+  fill: #9aa2ab;
+  stroke: rgb(0 0 0 / 0.5);
+  stroke-width: 0.8;
+}
+.eb-gun[data-face] {
+  fill: #6f7781;
+}
+.eb-cap {
+  fill: #2b2e35;
+  stroke: rgb(255 255 255 / 0.18);
+  stroke-width: 0.8;
+}
+.eb-cap[data-face] {
+  fill: #454a54;
+}
+.eb-coil {
+  fill: #7d4522;
+  stroke: rgb(0 0 0 / 0.4);
+  stroke-width: 0.7;
+}
+.eb-coil[data-inner] {
+  fill: #9a5a30;
+}
+.eb-coil[data-face] {
+  fill: #cf8149;
+}
+.eb-turns {
+  fill: none;
+  stroke: #8f4f22;
+  stroke-width: 0.7;
+}
+.eb-plate {
+  fill: #b7bec6;
+  fill-opacity: 0.55;
+  stroke: rgb(0 0 0 / 0.4);
+  stroke-width: 0.6;
+}
+.eb-plate[data-edge] {
+  fill: #8b939b;
+  fill-opacity: 1;
+}
+.eb-sheet {
+  fill: #10261f;
+  stroke: #4d6f62;
+  stroke-width: 0.7;
+}
+.eb-grid {
+  fill: none;
+  stroke: rgb(150 210 190 / 0.32);
+  stroke-width: 0.5;
+}
+.eb-beam {
+  fill: none;
+  stroke: #6dffc4;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.eb-beam[data-glow] {
+  stroke-width: 8;
+  stroke-opacity: 0.28;
+}
+.eb-spot {
+  fill: #d8ffef;
+}
+/* A part picked out in the legend: the others step back. */
+.eb-stage[data-pick] .eb-part {
+  opacity: 0.35;
+}
+.eb-stage[data-pick] .eb-part[data-kind="bench"],
+.eb-stage[data-pick="tube"] [data-kind="tube"],
+.eb-stage[data-pick="screen"] [data-kind="screen"],
+.eb-stage[data-pick="coils"] [data-kind="coils"],
+.eb-stage[data-pick="gun"] [data-kind="gun"],
+.eb-stage[data-pick="plates"] [data-kind="plates"],
+.eb-stage[data-pick="current"] [data-kind="current"] {
+  opacity: 1;
+}
+.eb-letter-box {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-mid);
+  stroke-width: 0.6;
+}
+.eb-letter {
+  fill: var(--anatomy-hi);
+  font: 600 13px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+
+/* ---------- what cannot be seen (inside.tsx) ---------- */
+.eb-in {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.eb-in-title {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  right: 16px;
+  top: 10px;
+  color: var(--pa-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+.eb-in-reads {
+  display: block;
+  color: #ffd257;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.eb-in > svg {
+  position: absolute;
+  left: 0;
+  top: 54px;
+  width: 100%;
+  height: calc(100% - 54px - 88px);
+}
+.eb-in .eb-sheet,
+.eb-in .eb-grid {
+  stroke-width: 0.25;
+}
+.eb-in .eb-beam {
+  stroke-width: 0.9;
+}
+.eb-lines {
+  fill: none;
+  stroke: #ffb37a;
+  stroke-width: 0.35;
+}
+.eb-through {
+  fill: none;
+  stroke: #86b7ff;
+  stroke-width: 0.5;
+}
+.eb-through [data-out] {
+  fill: #86b7ff;
+  stroke: none;
+}
+.eb-plate-in {
+  fill: #a7afb8;
+}
+.eb-in .eb-sign {
+  fill: #86b7ff;
+  font: 700 5px var(--pa-font-sans, sans-serif);
+  text-anchor: middle;
+}
+.eb-in .eb-sign[data-more] {
+  fill: #ff8a5c;
+}
+.eb-electron {
+  fill: #ffffff;
+  stroke: #0d3a2b;
+  stroke-width: 0.4;
+}
+[data-force="electric"] {
+  --eb-hue: #ff8a5c;
+}
+[data-force="magnetic"] {
+  --eb-hue: #86b7ff;
+}
+.eb-force {
+  fill: var(--eb-hue);
+  stroke: #10151c;
+  stroke-width: 0.25;
+}
+.eb-key {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 62px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--pa-text-soft);
+  font-size: 13px;
+}
+.eb-key li::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  margin-right: 6px;
+  vertical-align: middle;
+  background: var(--eb-hue);
+}
+.eb-key li[data-note]::before {
+  display: none;
+}
+@media (max-width: 860px) {
+  .eb-key {
+    bottom: 54px;
+    font-size: 12px;
+    gap: 0 10px;
+  }
+}

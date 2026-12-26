@@ -11,6 +11,7 @@ glass.json     light through glass (least time)     read by packages/physics
 trolley.json   a trolley on a ramp (stepped)       read by packages/physics
 pulled-trolley.json  a trolley pulled by a hanging mass (stepped)  read by packages/physics
 lamp.json      filament lamps (warming to rest)    read by packages/physics
+electron-beam.json  a beam in fields     read by packages/physics
 decay.json  radioactive decay          read by packages/physics
 photoelectric.json  light on a metal    read by packages/physics
 heating-curve.json  ice to steam        read by packages/physics
@@ -51,6 +52,7 @@ from pa_validation import (
     collision,
     decay,
     doppler,
+    electron_beam,
     electrostatics,
     floating,
     gas,
@@ -682,6 +684,38 @@ def build_trolley() -> dict[str, object]:
             for degrees in (1.0, 8.0, 20.0)
             for way in ("down", "up", "still")
         ],
+    }
+
+
+def build_electron_beam() -> dict[str, object]:
+    long, half = 0.1, 0.025
+    return {
+        "model": "gamma for the speed; an adaptive solver for the path",
+        "units": {"length": "m", "speed": "m/s"},
+        "long": long,
+        "half": half,
+        "speeds": [
+            {"volts": v, "speed": electron_beam.speed(v)} for v in (500.0, 5e3, 5e4, 5e5, 5e6)
+        ],
+        "paths": [
+            {
+                "volts": volts,
+                "electric": electric,
+                "magnetic": magnetic,
+                "end": electron_beam.path_end(volts, electric, magnetic, long, half),
+            }
+            for volts in (800.0, 3000.0, 5000.0, 2e5)
+            for electric, magnetic in (
+                (0.0, 0.0),
+                (12_000.0, 0.0),
+                (-50_000.0, 0.0),
+                (0.0, 0.6e-3),
+                (0.0, -2.1e-3),
+                (25_000.0, 0.8e-3),
+            )
+        ],
+        "coils": {"turns": 320, "radius": 0.068, "current": 0.3}
+        | {"field": electron_beam.coil_field(320, 0.068, 0.3)},
     }
 
 
@@ -2109,6 +2143,7 @@ if __name__ == "__main__":
     write("heating-curve.json", build_heating_curve())
     write("photoelectric.json", build_photoelectric())
     write("decay.json", build_decay())
+    write("electron-beam.json", build_electron_beam())
     write("trolley.json", build_trolley())
     write("pulled-trolley.json", build_pulled_trolley())
     write("lens.json", build_lens())

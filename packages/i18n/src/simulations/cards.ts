@@ -182,6 +182,13 @@ export const cards = {
   "page.card.radioactive-decay.figure":
     "The Anatomy figure of radioactive decay: a Geiger tube on a rail with a scale points at a source in a block of lead with a yellow warning sign, joined to a counter on a wooden worktop",
 
+  "page.card.electron-beam.text":
+    "Bend a beam of electrons with plates and with coils. Make the two cancel, and measure how fast the electrons go.",
+  "page.card.electron-beam.find":
+    "cathode ray tube deflection electric field magnetic field charge to mass ratio e/m specific charge Thomson velocity selector crossed fields electron gun Helmholtz coils circular parabola relativity modern physics",
+  "page.card.electron-beam.figure":
+    "The Anatomy figure of the electron beam: a glass bulb with a long neck between two copper coils, a green beam bending on the screen inside it, and three supplies with dials on a wooden worktop",
+
   "page.card.lamps.text":
     "Join lamps in one loop or side by side, unscrew one, and see which stay lit. Then find out why a lamp breaks Ohm's law.",
   "page.card.lamps.find": "circuit Ohm's law current voltage battery bulb filament resistance",

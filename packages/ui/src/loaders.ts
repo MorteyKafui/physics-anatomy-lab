@@ -10,6 +10,7 @@ export const LOADERS: readonly string[] = [
   "converging-lens-pins",
   "doppler-effect",
   "electric-field",
+  "electron-beam",
   "floating-and-sinking",
   "force-on-a-wire",
   "gas-syringe",
