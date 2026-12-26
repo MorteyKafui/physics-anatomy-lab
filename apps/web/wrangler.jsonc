@@ -10,6 +10,8 @@
   "vars": {
     // Search engines stay out until launch: the legal pages are drafts. Take this line away to launch.
     "NO_INDEX": "1",
+    // An address typed without https is sent to the secure one (src/proxy.ts).
+    "HTTPS_ONLY": "1",
   },
   "observability": { "enabled": true },
 }
