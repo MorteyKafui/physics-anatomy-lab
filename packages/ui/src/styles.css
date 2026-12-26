@@ -120,6 +120,11 @@
   :focus-visible {
     outline-color: var(--ring);
   }
+  /* Lite mode (apps/web lite.ts): nothing blurs what is behind it. No rule here may reach every
+     element: a universal one is worked out again at every frame, and halved the bench's frame rate. */
+  [data-lite] [class*="backdrop-blur"] {
+    backdrop-filter: none !important;
+  }
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

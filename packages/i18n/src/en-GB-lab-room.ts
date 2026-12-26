@@ -18,6 +18,9 @@ export const enGBLabRoom = {
     "The coach reads each step aloud and counts the swings, with the number beside the bob.",
   "lab.settings.uncertaintiesDoes": "Adds ± to every reading and error bars to the graph.",
   "lab.settings.labelsDoes": "Letters each part, as an exam diagram does.",
+  "lab.settings.lite": "Lite mode",
+  "lab.settings.liteDoes":
+    "For a slow phone or little data: plainer drawings and fewer downloads. The physics is the same.",
   "lab.settings.share": "Share this experiment",
   "lab.settings.shareDoes": "Copy its link, for a class or a friend.",
   "lab.shelf.title": "Choose an experiment",

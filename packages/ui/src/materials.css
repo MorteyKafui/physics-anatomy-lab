@@ -460,3 +460,24 @@
     stroke: #d8ccae;
   }
 }
+
+/*
+ * Lite mode (ADR 0076): the apparatus keeps its shape, its materials and a plain shadow. The soft
+ * edges, the wood's grain and the sheen go, because a weak phone draws them again at every frame.
+ */
+:root[data-lite] {
+  & .iso-halo,
+  & .pa-cast {
+    filter: none;
+  }
+  & .pa-cast {
+    opacity: 0.2;
+  }
+  & .iso-halo,
+  & .pa-gleam,
+  & .pa-sheen,
+  & .pa-grain,
+  & .pa-polish {
+    display: none;
+  }
+}

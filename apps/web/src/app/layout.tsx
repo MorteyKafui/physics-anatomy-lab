@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { preload } from "react-dom";
 import "./globals.css";
 import { KeepFocus } from "./keep-focus";
+import { LiteMode } from "./lite-mode";
 import { Offline } from "./offline";
 import { SITE_NAME, SITE_URL } from "./site";
 
@@ -50,6 +51,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body className="font-sans antialiased">
         {children}
         <Offline />
+        <LiteMode />
         <KeepFocus />
       </body>
     </html>
