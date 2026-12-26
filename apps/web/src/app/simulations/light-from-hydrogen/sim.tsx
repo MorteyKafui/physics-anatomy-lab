@@ -86,12 +86,14 @@ function Inside({ ctx }: { ctx: FigureContext<HydrogenState> }) {
       seen={kindOf(nm) === "seen"}
       wavelength={nm}
       shown={Boolean(ctx.layers.levels)}
+      paused={ctx.paused}
+      still={ctx.still}
       words={{
         title: t("lh.in.title"),
         // d sin θ would give the grating away while it is the puzzle.
         reads: hiding
           ? `θ = ${degrees(s.angle)}`
-          : t("lh.in.reads", { a: degrees(s.angle), nm: nanometres(measured(s)) }),
+          : t("lh.in.reads", { nm: nanometres(measured(s)) }),
         eyepiece: wireWords(s),
         levels: t("lh.in.levels"),
         jump: nanometres(nm),

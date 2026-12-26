@@ -4,9 +4,9 @@
 }
 .pa-loader[data-loader="light-from-hydrogen"] > :nth-child(2) {
   background-image: url("./light-from-hydrogen-move.webp");
-  inset: 0% auto auto 18.095%;
-  width: 66.667%;
-  height: 39.667%;
+  inset: 0% auto auto 17.143%;
+  width: 67.857%;
+  height: 40.333%;
   background-size: 100% 800%;
   animation: pa-loader-frames 1.3s steps(8, jump-none) infinite alternate;
   --pa-loader-end: 100%;

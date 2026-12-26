@@ -50,13 +50,13 @@
 }
 .lh-ray {
   fill: none;
-  stroke-width: 3;
+  stroke-width: 1.6;
   stroke-linecap: round;
   pointer-events: none;
 }
 .lh-ray[data-in] {
   stroke: #ff9cc9;
-  stroke-width: 4;
+  stroke-width: 3;
   opacity: 0.75;
 }
 .lh-ray[data-through] {
@@ -107,6 +107,14 @@
 }
 .lh-eye[data-face] {
   fill: #1c1d21;
+}
+/* These are as thick as the things they are, however small the drawing is shown. */
+.lh-stage .lh-glow,
+.lh-stage .lh-core,
+.lh-stage .lh-ray,
+.lh-stage .lh-arm,
+.lh-stage .lh-post {
+  vector-effect: none;
 }
 /* A part picked out in the legend: the others step back. */
 .lh-stage[data-pick] .lh-part {
@@ -196,6 +204,10 @@
 .lh-jump {
   fill: none;
   stroke-width: 1.8;
+}
+.lh-photon {
+  fill: none;
+  stroke-width: 1.4;
 }
 .lh-electron {
   fill: #fff;

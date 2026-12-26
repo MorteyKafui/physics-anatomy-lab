@@ -11,9 +11,9 @@ export const words = {
   "sim.tour.light-from-hydrogen.see.title": "More to see",
   "sim.tour.light-from-hydrogen.see.text":
     "Show or hide the levels under the stage. Here you can put a letter on each part.",
-  "sim.tour.light-from-hydrogen.time.title": "The light is steady",
+  "sim.tour.light-from-hydrogen.time.title": "One jump, over and over",
   "sim.tour.light-from-hydrogen.time.text":
-    "Millions of millions of atoms jump every second, so the light never flickers and there is nothing to slow down.",
+    "An atom waits only about a hundred-millionth of a second before it jumps. Here one jump is drawn over and over, slow enough to follow. Pause it when you like.",
   "sim.tour.light-from-hydrogen.graph.title": "The spectrum, and its pattern",
   "sim.tour.light-from-hydrogen.graph.text":
     "The first graph shows how bright it is at every angle. The others show the pattern in the wavelengths, which gave the levels away.",
@@ -28,7 +28,7 @@ export const words = {
   "lh.unit.level": "level",
   "lh.unit.permm": "lines in a millimetre",
   "lh.unit.electrons": "electron masses",
-  "lh.time": "The light is steady, so there is nothing to slow down.",
+  "lh.time": "The jump is drawn about a hundred million times slower than it is.",
 
   "lh.angle": "Telescope, θ",
   "lh.from": "The electron jumps from level n₁ =",
@@ -68,8 +68,8 @@ export const words = {
   "lh.part.reader": "Reader, which shows the telescope's angle",
   "lh.figure.label":
     "A tube of glowing hydrogen, a collimator, a grating on a round table with a scale of degrees, and a telescope at {a}. {wire}",
-  "lh.in.title": "In the telescope, and in the atom",
-  "lh.in.reads": "θ = {a}, so d sin θ = {nm}",
+  "lh.in.title": "What you see, and why",
+  "lh.in.reads": "d sin θ = {nm}",
   "lh.in.levels": "The levels of the electron. Level 1 is much further down",
   "lh.in.free": "free of the nucleus",
   "lh.in.label":
@@ -139,7 +139,7 @@ export const words = {
 
   "lh.try.red": "Turn the telescope until the red line is on the cross-wire.",
   "lh.try.red.why":
-    "It is at {a}, and d sin θ makes it {nm}. There is nothing on either side of it. That red gives glowing hydrogen its pink, in the lamp and in clouds between the stars.",
+    "It is at {a}, and its wavelength is {nm}. There is nothing on either side of it. That red gives glowing hydrogen its pink, in the lamp and in clouds between the stars.",
   "lh.try.jump":
     "Find the blue-green line, and leave it on the cross-wire. Then choose the jump that makes it.",
   "lh.try.jump.why":

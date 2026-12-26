@@ -243,7 +243,10 @@ export function Spectroscope(props: SpectroscopeProps) {
               key={r.id}
               className="lh-ray"
               data-ray={r.id}
-              style={{ stroke: colourFor(r.wavelength), opacity: 0.35 + 0.65 * r.bright }}
+              style={{
+                stroke: colourFor(r.wavelength),
+                opacity: 0.25 + 0.75 * Math.sqrt(r.bright),
+              }}
               d={line(out(r.angle, 0), out(r.angle, 62))}
             />
           ))}

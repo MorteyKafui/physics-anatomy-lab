@@ -22,7 +22,7 @@ test("the four things to find: the red line, a jump, light not to be seen, and h
   await type(page, "to", "1");
   await expect(found(page, "unseen")).toContainText("ultraviolet");
   await page.waitForTimeout(600);
-  await page.getByRole("radio", { name: "Heavy hydrogen" }).click();
+  await button(page, "Heavy hydrogen").click();
   await expect(found(page, "heavy")).toContainText("656.29 nm");
 });
 
@@ -52,6 +52,15 @@ test("the levels are put away, and a jump is always down", async ({ page }) => {
   await expect(box(page, "from")).toHaveValue("5");
   await type(page, "from", "2");
   await expect(box(page, "to")).toHaveValue("1");
+  // The electron falls again and again, until it is paused.
+  const place = () => page.locator(".lh-in [data-electron]").getAttribute("cy");
+  const top = await place();
+  await expect.poll(place).not.toBe(top);
+  await button(page, "Pause").click();
+  await page.waitForTimeout(150);
+  const stopped = await place();
+  await page.waitForTimeout(400);
+  expect(await place()).toBe(stopped);
   await tool(page, "Levels").click();
   await expect(page.locator("[data-levels]")).toHaveCount(0);
 });
