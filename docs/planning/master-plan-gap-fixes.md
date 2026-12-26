@@ -6,7 +6,7 @@ Each gap from the final review now has a spec: what will be built, the rule it f
 | --- | --- |
 | Legal documents | **Drafted:** the Legal and Policy Pack (terms, privacy, children and schools, cookies, AI and acceptable use, accessibility, research consent), awaiting UEW review |
 | Name and brand check | **Preliminary check done** (below); formal search pending |
-| Running costs and funding | **To redo for the static site: the first model assumed a server and AI** |
+| Running costs and funding | **Done:** `docs/ops/costs.md` |
 | All others | **Specified below**, built in the phase shown on the master plan |
 
 ## Experiment versioning for saved work (before launch)
