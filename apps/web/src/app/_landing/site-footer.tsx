@@ -89,6 +89,7 @@ export function SiteFooter() {
         <span>{t("landing.footer.copyright", { year: new Date().getFullYear() })}</span>
         <PluckedLink href="/terms">{t("landing.footer.terms")}</PluckedLink>
         <PluckedLink href="/privacy">{t("landing.footer.privacy")}</PluckedLink>
+        <PluckedLink href="/notices.txt">{t("landing.footer.licences")}</PluckedLink>
         {/* "#top" goes to the top of any page, with or without a part of that name. */}
         <PluckedLink href="#top">{t("landing.footer.top")}</PluckedLink>
       </div>

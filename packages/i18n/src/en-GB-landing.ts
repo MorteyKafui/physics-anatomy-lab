@@ -203,6 +203,7 @@ export const enGBLanding = {
 
   "landing.footer.terms": "Terms of Use",
   "landing.footer.privacy": "Privacy",
+  "landing.footer.licences": "Licences",
 
   "landing.footer.label": "Site",
   "landing.footer.about": "Physics from first principles",

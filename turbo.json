@@ -5,7 +5,14 @@
     "build": {
       "env": ["SITE_URL", "SKIP_BUILD_TYPES"],
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**", ".open-next/**"]
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "public/sw.js",
+        "public/notices.txt",
+        "dist/**",
+        ".open-next/**"
+      ]
     },
     "dev": {
       "cache": false,

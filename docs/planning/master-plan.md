@@ -760,7 +760,7 @@ Specs and status for every item: Gap fixes. The legal documents are drafted in t
 | Search | Find a practical, a simulation, a symbol, a formula or a glossary term from anywhere (Ctrl+K); the shelves search experiments and simulations now | After launch |
 | Legal documents | Terms of use, privacy policy, child safeguarding policy, accessibility statement, reviewed by UEW | Phase 6 |
 | Name and brand check | A trademark search on "Physics Anatomy" before buying the domain and printing anything | Phase 0 |
-| Licences of everything we ship | Fonts, synthesised and recorded sounds, the TTS voice's licence, the Anatomy kit (MIT), every npm and PyPI package; a generated notices page | Phase 0 and every release |
+| Licences of everything we ship | Fonts, synthesised and recorded sounds, the TTS voice's licence, the Anatomy kit (MIT), every npm and PyPI package; a generated notices page | Done, and checked in every pull request |
 | Real-device testing | Emulators miss real phones; test on a shelf of three low-cost Android phones and a school projector, plus a cloud device lab | Phase 6 |
 | Support and incident process | Who answers problem reports and how fast; on-call steps for an outage; a status page | Phase 6 |
 | Running costs and funding | A monthly cost estimate for the static site (Cloudflare, an error tracker, a neural voice if chosen) matched to the grant budget | Phase 0, reviewed each phase |
