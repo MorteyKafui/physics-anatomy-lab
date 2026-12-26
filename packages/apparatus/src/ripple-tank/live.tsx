@@ -105,7 +105,7 @@ function thingArt({ thing }: Tank, clip: string): string {
   if (thing.kind === "barrier") {
     const edges = [
       -SIDES.y,
-      ...[...thing.gaps].sort((a, b) => a.from - b.from).flatMap((g) => [g.from, g.to]),
+      ...thing.gaps.toSorted((a, b) => a.from - b.from).flatMap((g) => [g.from, g.to]),
       SIDES.y,
     ];
     let out = "";

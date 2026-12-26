@@ -85,7 +85,7 @@ const stateOf = (water: number, temperatureC: number) => ({
 
 /** The convex hull of points on the drawing (monotone chain), as closed path data. */
 function hull(points: Flat[]): string {
-  const pts = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const pts = points.toSorted((a, b) => a[0] - b[0] || a[1] - b[1]);
   if (pts.length < 3) return pathOf(pts, true);
   const cross = (o: Flat, a: Flat, b: Flat) =>
     (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
@@ -95,7 +95,7 @@ function hull(points: Flat[]): string {
     lower.push(p);
   }
   const upper: Flat[] = [];
-  for (const p of [...pts].reverse()) {
+  for (const p of pts.toReversed()) {
     while (upper.length >= 2 && cross(upper.at(-2)!, upper.at(-1)!, p) <= 0) upper.pop();
     upper.push(p);
   }

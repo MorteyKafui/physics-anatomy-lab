@@ -69,9 +69,7 @@ export function HeroStage({ children }: { children: ReactNode }) {
     const el = canvas.current;
     if (!el) return;
     const settings = { peak: PEAK, lag: LAG, clear: CLEAR };
-    const first = dotPainter(el, settings) ?? canvasPainter(el, settings);
-    if (!first) return;
-    let painter = first;
+    let painter: NonNullable<ReturnType<typeof canvasPainter>>;
     const still = stillPage();
     let w = 0;
     let h = 0;
@@ -207,7 +205,7 @@ export function HeroStage({ children }: { children: ReactNode }) {
     // The card may take its memory back (a laptop waking): the dots are given to it again.
     const lost = (e: Event) => e.preventDefault();
     const restored = () => {
-      painter = dotPainter(el, settings) ?? painter;
+      painter = dotPainter(el, settings)?.painter() ?? painter;
       fresh = true;
       painter.all(dots);
       draw();
@@ -216,7 +214,23 @@ export function HeroStage({ children }: { children: ReactNode }) {
     el.addEventListener("webglcontextrestored", restored);
 
     let idle = 0;
+    let asking = 0;
     const start = () => {
+      // One still picture is not worth starting the card for.
+      const card = still ? undefined : dotPainter(el, settings);
+      const paint = () => {
+        if (card && !card.ready()) {
+          asking = window.setTimeout(paint, 50);
+          return;
+        }
+        const found = card?.painter() ?? canvasPainter(el, settings);
+        if (!found) return;
+        painter = found;
+        show();
+      };
+      paint();
+    };
+    const show = () => {
       size();
       draw();
       el.dataset.ready = "true";
@@ -238,6 +252,7 @@ export function HeroStage({ children }: { children: ReactNode }) {
       el.removeEventListener("webglcontextrestored", restored);
       window.cancelIdleCallback?.(idle);
       clearTimeout(idle);
+      clearTimeout(asking);
       cancelAnimationFrame(raf);
       seen.disconnect();
       sized.disconnect();

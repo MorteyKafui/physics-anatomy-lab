@@ -120,7 +120,7 @@ const SIREN = (() => {
   ] as const;
   const horn = quad([
     ...flare.map(([u, r]) => at(u, x, z + r)),
-    ...[...flare].reverse().map(([u, r]) => at(u, x, z - r)),
+    ...flare.toReversed().map(([u, r]) => at(u, x, z - r)),
   ]);
   return (
     `<path class="dp-shade" d="${quad([at(-13, 6, 0), at(16, 6, 0), at(18, 10, 0), at(-11, 10, 0)])}"/>` +

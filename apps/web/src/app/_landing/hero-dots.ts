@@ -80,7 +80,12 @@ void main() {
   gl_FragColor = (pale > 0.5 ? texture2D(light, gl_PointCoord) : texture2D(hue, gl_PointCoord)) * alpha;
 }`;
 
-/** Draws the dots on a canvas, or undefined where the browser has no card to give it. */
+/**
+ * Draws the dots on a canvas, or undefined where the browser has no card to give it. The card first has
+ * to make its program, which takes some phones a second or two, and asking whether it worked holds up
+ * the whole page until it is made. So this gives back something to ask later: `ready` never waits, and
+ * `painter` is quick once it is true.
+ */
 export function dotPainter(canvas: HTMLCanvasElement, settings: DotSettings) {
   const gl = canvas.getContext("webgl", {
     alpha: true,
@@ -103,6 +108,22 @@ export function dotPainter(canvas: HTMLCanvasElement, settings: DotSettings) {
   shader(gl.VERTEX_SHADER, VERTEX);
   shader(gl.FRAGMENT_SHADER, FRAGMENT);
   gl.linkProgram(program);
+  // Where a browser cannot say, it is taken to be ready, and `painter` waits for it.
+  const later = gl.getExtension("KHR_parallel_shader_compile") as {
+    COMPLETION_STATUS_KHR: number;
+  } | null;
+  return {
+    ready: () => !later || Boolean(gl.getProgramParameter(program, later.COMPLETION_STATUS_KHR)),
+    painter: () => paintWith(gl, program, canvas, settings),
+  };
+}
+
+function paintWith(
+  gl: WebGLRenderingContext,
+  program: WebGLProgram,
+  canvas: HTMLCanvasElement,
+  settings: DotSettings,
+) {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return undefined;
   gl.useProgram(program);
 

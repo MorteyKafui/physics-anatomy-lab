@@ -60,6 +60,7 @@ apps/web/pwa/.sw.bundled.js
 .claude/skills/microinteractions/
 .claude/skills/ui-sdk/
 .claude/skills/seo/
+.claude/skills/modern-web-guidance/
 .agents/
 
 # Anatomy figures: the built pages and screenshots come from each figure's build.mjs

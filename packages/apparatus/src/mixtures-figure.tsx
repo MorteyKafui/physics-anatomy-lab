@@ -51,7 +51,7 @@ function ellipse(v: MixturesVessel, h: number, r = v.r, n = 36): Pt[] {
 }
 /** The convex hull of points, as a closed path (a column of water seen from the camera). */
 function hull(points: Pt[]): string {
-  const p = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+  const p = points.toSorted((a, b) => a.x - b.x || a.y - b.y);
   const cross = (o: Pt, a: Pt, b: Pt) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
   const lower: Pt[] = [];
   for (const q of p) {
@@ -60,7 +60,7 @@ function hull(points: Pt[]): string {
     lower.push(q);
   }
   const upper: Pt[] = [];
-  for (const q of [...p].reverse()) {
+  for (const q of p.toReversed()) {
     while (upper.length >= 2 && cross(upper[upper.length - 2]!, upper[upper.length - 1]!, q) <= 0)
       upper.pop();
     upper.push(q);

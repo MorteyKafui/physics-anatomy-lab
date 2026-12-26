@@ -40,6 +40,7 @@ import {
   SnapshotSheet,
   type FigureScene,
 } from "./snapshot-figure";
+import { finishing } from "../enter";
 import { csvText, fileStem, pngBytes, save, svgText, zipBytes } from "./snapshot-export";
 import { reportContent, type ReportContent } from "./report/content";
 import { BenchDrawing, GraphFigure } from "./report/drawings";
@@ -524,7 +525,7 @@ function CaptionField({ caption, onSave }: { caption: string; onSave: (caption: 
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {
-          if (e.key === "Enter") commit();
+          if (finishing(e)) commit();
         }}
         className="h-[38px] border border-input bg-background px-2.5 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       />

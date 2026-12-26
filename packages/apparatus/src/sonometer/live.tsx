@@ -414,9 +414,7 @@ export function SonometerFigure(props: SonometerFigureProps) {
       if (plucking || steady !== drawn.steady) {
         drawn.steady = plucking ? "" : steady;
         line.blur(
-          showEnv && (blur || p.still)
-            ? pathOf([...up, ...down.slice().reverse()].map(at3), true)
-            : "",
+          showEnv && (blur || p.still) ? pathOf([...up, ...down.toReversed()].map(at3), true) : "",
         );
         line.env(showEnv ? `${pathOf(up.map(at3))}${pathOf(down.map(at3))}` : "");
       }
@@ -633,7 +631,7 @@ export function SonometerFigure(props: SonometerFigureProps) {
       // first: a part's recorded neighbour may be another moving part, which is then already home.
       // A neighbour found anywhere else (the drawing changed) leaves the part at the end instead of
       // throwing, which React's development double mount hit on every visit.
-      for (const [it, parent, next] of [...homes].reverse()) {
+      for (const [it, parent, next] of homes.toReversed()) {
         if (!parent) continue;
         if (next && next.parentNode === parent) parent.insertBefore(it, next);
         else parent.appendChild(it);

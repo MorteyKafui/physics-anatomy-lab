@@ -24,6 +24,6 @@ export const inOrder = <T extends { readonly topic: Topic }>(
   list: readonly T[],
   name: (item: T) => string,
 ): T[] =>
-  [...list].sort(
+  list.toSorted(
     (a, b) => TOPICS.indexOf(a.topic) - TOPICS.indexOf(b.topic) || byName(name(a), name(b)),
   );

@@ -449,7 +449,7 @@ function entries(): Entry[] {
 /** Every experiment, topic by topic, from A to Z (app/_topics/order.ts). */
 export const CATALOGUE: readonly Entry[] = inOrder(entries(), (e) => e.title);
 /** The same from A to Z by name alone, for a list with no topic headings. */
-export const BY_NAME: readonly Entry[] = [...CATALOGUE].sort((a, b) => byName(a.title, b.title));
+export const BY_NAME: readonly Entry[] = CATALOGUE.toSorted((a, b) => byName(a.title, b.title));
 
 export const entry = (id: string) => CATALOGUE.find((e) => e.id === id);
 

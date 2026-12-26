@@ -18,6 +18,7 @@ docs/planning/master-plan-gap-fixes.md
 .claude/skills/anatomy/
 .claude/skills/stageshow/
 .claude/skills/ui-sdk/
+.claude/skills/modern-web-guidance/
 .agents/
 # The Anatomy kit, vendored unchanged from the skill
 packages/apparatus/kit/

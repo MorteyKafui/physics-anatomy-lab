@@ -47,7 +47,7 @@ export function shownNeighbour(step: Step, by: 1 | -1, mode?: string): Step | un
   const shown = shownSteps(mode);
   const i = STEPS.indexOf(step);
   if (by === 1) return shown.find((s) => STEPS.indexOf(s) > i);
-  return [...shown].reverse().find((s) => STEPS.indexOf(s) < i);
+  return shown.findLast((s) => STEPS.indexOf(s) < i);
 }
 
 /** The step a link asks for, "?step=measure" (the revision sheet's "See it"), if it is a step. */

@@ -74,7 +74,7 @@ export function watchLite(listener: () => void) {
  */
 export function isSlow(gaps: readonly number[]): boolean {
   if (gaps.length < 30) return false;
-  const middle = [...gaps].sort((a, b) => a - b)[Math.floor(gaps.length / 2)]!;
+  const middle = gaps.toSorted((a, b) => a - b)[Math.floor(gaps.length / 2)]!;
   return middle > 1000 / 30 + 1;
 }
 
