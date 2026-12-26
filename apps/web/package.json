@@ -9,7 +9,7 @@
     "start": "next start --port 3000",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare preview",
-    "cf:deploy": "opennextjs-cloudflare deploy",
+    "cf:deploy": "bun scripts/cf-deploy.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit && tsc -p pwa",
     "test": "bun test test"
