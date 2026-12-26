@@ -47,18 +47,13 @@ export function liteOn(): boolean {
 }
 
 export function chooseLite(on: boolean) {
-  unsaved = on ? "on" : "off";
+  const chosen = on ? "on" : "off";
   try {
-    window.localStorage.setItem(KEY, unsaved);
+    window.localStorage.setItem(KEY, chosen);
+    unsaved = undefined;
   } catch {
-    // Storage blocked: it holds until the page is left.
+    unsaved = chosen;
   }
-  tell();
-}
-
-/** The screen has been seen to be slow: Lite mode for the rest of this visit, unless chosen off. */
-export function foundSlow() {
-  slow = true;
   tell();
 }
 
@@ -81,4 +76,24 @@ export function isSlow(gaps: readonly number[]): boolean {
   if (gaps.length < 30) return false;
   const middle = [...gaps].sort((a, b) => a - b)[Math.floor(gaps.length / 2)]!;
   return middle > 1000 / 30 + 1;
+}
+
+/** How much motion is timed, ms, before the device is judged. */
+const WATCH_MS = 5000;
+let gaps: number[] | undefined = [];
+let watched = 0;
+
+/**
+ * A moving bench tells this how long each frame took, ms. After its first five seconds of motion a
+ * slow one turns Lite mode on for the rest of the visit, unless the student chose otherwise. It asks
+ * for no frames of its own: a bench where nothing moves is not drawn at all.
+ */
+export function benchFrame(ms: number) {
+  if (!gaps) return;
+  gaps.push(ms);
+  watched += ms;
+  if (watched < WATCH_MS) return;
+  slow = isSlow(gaps);
+  gaps = undefined;
+  if (slow) tell();
 }

@@ -16,7 +16,7 @@ demos cost work, and teach nothing. Until now only the homepage held still for a
   fetched before the visitor presses.
 - **Kept:** the physics, the bench's own motion, every control, the parts' real colours, and the loaders.
 - **It comes on by itself** when the device reports 2 GB of memory or less, the connection is 2G or saving
-  data, or a bench draws under 30 frames a second over its first five seconds. A slow bench turns it on for
+  data, or a bench draws under 30 frames a second over its first five seconds of motion. A slow bench turns it on for
   that visit only.
 - **It does not ask.** The gap fixes said "offered". A question over the bench would interrupt a beginner to
   save something they would not miss.
@@ -39,5 +39,7 @@ a weak phone's graphics chip does. **What it gains has to be measured on the rea
 
 ## Consequences
 
+- The timing uses the frames a moving bench draws anyway. A still bench is never redrawn to be timed. The few
+  simulations that move by a loop of their own are not timed.
 - No Lite mode rule may reach every element on the page.
 - The switch is in the lab's settings only. The simulations have no settings window, and follow it.

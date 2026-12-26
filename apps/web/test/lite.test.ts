@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
-import { chooseLite, foundSlow, isSlow, liteOn, watchLite } from "../src/app/lite";
+import { benchFrame, chooseLite, isSlow, liteOn, watchLite } from "../src/app/lite";
 
 const gaps = (ms: number, n = 200) => Array.from({ length: n }, () => ms);
 
@@ -63,11 +63,9 @@ describe("Lite mode", () => {
     const stop = watchLite(() => told++);
     chooseLite(false);
     expect(liteOn()).toBe(false);
-    foundSlow();
-    expect(liteOn()).toBe(false);
     chooseLite(true);
     expect(liteOn()).toBe(true);
-    expect(told).toBe(3);
+    expect(told).toBe(2);
     stop();
   });
 
@@ -77,5 +75,24 @@ describe("Lite mode", () => {
     expect(liteOn()).toBe(true);
     chooseLite(false);
     expect(liteOn()).toBe(false);
+  });
+
+  test("comes on once a bench has moved slowly for five seconds, unless chosen off", () => {
+    browser({ deviceMemory: 8 });
+    chooseLite(false);
+    kept.clear();
+    browser({ deviceMemory: 8 });
+    // Nothing is chosen on this device now.
+    expect(liteOn()).toBe(false);
+    let told = 0;
+    const stop = watchLite(() => told++);
+    for (let i = 0; i < 99; i++) benchFrame(50);
+    expect(told).toBe(0);
+    benchFrame(50);
+    expect(told).toBe(1);
+    expect(liteOn()).toBe(true);
+    chooseLite(false);
+    expect(liteOn()).toBe(false);
+    stop();
   });
 });
