@@ -3,6 +3,7 @@ bun.lock
 uv.lock
 .next/
 .open-next/
+.wrangler/
 coverage/
 # The approved mockups are exported from the design canvas: keep them byte for byte.
 design/mockups/
