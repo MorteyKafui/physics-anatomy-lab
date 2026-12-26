@@ -17,6 +17,7 @@ export const enGB = {
   "lab.rail.experiments": "Experiments",
   "lab.rail.simulations": "Simulations",
   "lab.settings.title": "Lab settings",
+  "lab.close": "Close",
   "lab.exam.open": "Exam mode",
   "lab.guide.hide": "Hide the guide",
   "lab.guide.show": "Show the guide",

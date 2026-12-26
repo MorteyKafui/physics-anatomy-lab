@@ -68,7 +68,7 @@ export function WatchBoth({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="text-sm sm:max-w-[760px]">
+      <DialogContent closeLabel={t("lab.close")} className="text-sm sm:max-w-[760px]">
         <DialogTitle className="text-base font-semibold">{t("compare.watchTitle")}</DialogTitle>
         <DialogDescription className="text-soft">{t("compare.watchHint")}</DialogDescription>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

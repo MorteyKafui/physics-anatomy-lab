@@ -619,7 +619,7 @@ export function ReviewScreen() {
       </section>
 
       <Dialog open={confirm} onOpenChange={setConfirm}>
-        <DialogContent showCloseButton={false} className="text-sm sm:max-w-[420px]">
+        <DialogContent className="text-sm sm:max-w-[420px]">
           <DialogTitle className="text-base font-semibold">
             {t("runs.confirmTitle", { n: nextN, step: stepName(from) })}
           </DialogTitle>

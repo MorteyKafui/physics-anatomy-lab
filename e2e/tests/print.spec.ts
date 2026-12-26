@@ -1,50 +1,12 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-
 import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
+import { goToStep, withFinished } from "./finished";
 
 // Printing from the browser (apps/web print.css): only the sheet a student would hand in, whole.
 test.beforeEach(({}, info) => {
   test.skip(info.project.name !== "desktop", "Paper is the same size whatever the screen");
 });
-
-/** Open a finished attempt from the saved ones (ADR 0075), as if it had been done on this device. */
-async function withFinished(page: Page, id: string) {
-  const file = fileURLToPath(
-    new URL(`../../apps/web/test/saved-attempts/${id}@1.0.0.json`, import.meta.url),
-  );
-  const saved = JSON.parse(readFileSync(file, "utf8")) as { attempt: { id: string }; events: [] };
-  // The lab makes the database the first time it is opened.
-  await page.goto(`${WEB}/lab/${id}`);
-  await expect(page.getByText(/^Step 1 of 8/).first()).toBeVisible();
-  await page.evaluate(
-    ([id, { attempt, events }]) =>
-      new Promise<void>((done, fail) => {
-        const open = indexedDB.open("physics-anatomy");
-        open.onerror = () => fail(open.error);
-        open.onsuccess = () => {
-          const tx = open.result.transaction(["attempts", "events"], "readwrite");
-          tx.objectStore("attempts").put(attempt);
-          for (const e of events) tx.objectStore("events").put(e);
-          tx.onerror = () => fail(tx.error);
-          tx.oncomplete = () => {
-            open.result.close();
-            localStorage.setItem(`pa:attempt:${id}`, attempt.id);
-            done();
-          };
-        };
-      }),
-    [id, saved] as const,
-  );
-}
-
-const step = (page: Page, name: string) =>
-  page
-    .getByRole("button", { name: new RegExp(`^\\d+ ${name}( Done)?$`) })
-    .first()
-    .click();
 
 /** What would be on the paper: the words drawn, and what sticks out of the sheet's width. */
 async function onPaper(page: Page) {
@@ -102,7 +64,7 @@ test("the table, the graph, Your notes and a figure each print alone, with their
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.emulateMedia({ media: "screen" });
     await page.goto(`${WEB}/lab/simple-pendulum`);
-    await step(page, name);
+    await goToStep(page, name);
     await expect(page.locator("[data-print]")).toBeVisible();
     expect(await onPaper(page), name).toEqual(clean);
     expect(await pages(page), name).toBe(name === "Your notes" ? 2 : 1);

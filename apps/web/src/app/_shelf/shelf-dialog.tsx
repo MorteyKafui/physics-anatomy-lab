@@ -81,7 +81,6 @@ export function ShelfDialog({
       }}
     >
       <DialogContent
-        showCloseButton={false}
         data-shelf={kind}
         className="top-0 flex max-h-dvh translate-y-0 flex-col gap-0 overflow-hidden p-0 text-sm duration-300 sm:max-w-none data-open:zoom-in-100 data-open:slide-in-from-top-8 data-closed:slide-out-to-top-8 motion-reduce:animate-none max-w-none"
       >

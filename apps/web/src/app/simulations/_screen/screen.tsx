@@ -743,9 +743,9 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
       </main>
 
       {sim.build && (
-        <div className="sim-parts" role="group" aria-label={t("sim.box")}>
+        <section className="sim-parts" aria-label={t("sim.box")}>
           {sim.build.box(ctx)}
-        </div>
+        </section>
       )}
 
       <aside className="sim-side" tabIndex={-1} data-focus-home aria-label={t("sim.panel")}>

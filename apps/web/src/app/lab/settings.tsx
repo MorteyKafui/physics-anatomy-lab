@@ -49,7 +49,6 @@ export function LabSettings({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        showCloseButton={false}
         data-lab-settings
         className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 text-sm duration-200 sm:max-w-[560px] data-open:slide-in-from-bottom-4 motion-reduce:animate-none"
       >
