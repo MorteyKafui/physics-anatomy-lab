@@ -53,7 +53,8 @@ repository, `bunx wrangler rollback`. It takes a little while to reach everywher
 | A problem that is stopping a class | 1 working day       |
 | Anything else                      | 5 working days      |
 
-Reports come through the forms on GitHub, for a fault or for a physics error. A contact address on the site is still
+Reports come through the forms on GitHub, for a fault or for a physics error. Security problems come
+through its private form ([SECURITY.md](../../SECURITY.md)), which only the maintainers can read. A contact address on the site is still
 to come, with the domain: many teachers have no GitHub account, and a concern about a child must never go in a
 public report.
 
