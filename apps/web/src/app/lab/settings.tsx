@@ -15,6 +15,8 @@ import {
 import { XIcon } from "@pa/ui/icons";
 import type { ReactNode } from "react";
 
+import { chooseLite } from "../lite";
+import { useLite } from "../lite-mode";
 import { SoundSettings } from "./lab-controls";
 import { ShareLink } from "./lab-switch";
 import type { AttemptHandle } from "./use-attempt";
@@ -41,6 +43,7 @@ export function LabSettings({
 }: LabSettingsProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { handle, audio } = p;
   const state = handle.state;
+  const lite = useLite();
   // In an exam the coach is off: there is no help to choose.
   const help = coachIsOn(state);
   return (
@@ -142,6 +145,12 @@ export function LabSettings({
             does={t("lab.settings.labelsDoes")}
             on={p.labels}
             onChange={p.setLabels}
+          />
+          <Toggle
+            name={t("lab.settings.lite")}
+            does={t("lab.settings.liteDoes")}
+            on={lite}
+            onChange={chooseLite}
           />
           <div className="flex items-center justify-between gap-4 px-6 py-4">
             <span className="flex flex-col">

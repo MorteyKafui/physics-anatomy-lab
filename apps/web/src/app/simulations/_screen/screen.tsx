@@ -45,6 +45,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { benchFrame } from "../../lite";
 import { keepSimulations } from "../kept";
 import { RunClock, type RunMode } from "./clock";
 import { CasesField, ChoiceField, HappensPart, More, NumberField } from "./controls";
@@ -431,7 +432,10 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
     let last = 0;
     let frame = requestAnimationFrame(function tick(now) {
       // A page left and come back to goes on from where it was, not from where it would be.
-      if (last) clock.advance((Math.min(now - last, 100) / 1000) * rate);
+      if (last) {
+        clock.advance((Math.min(now - last, 100) / 1000) * rate);
+        benchFrame(now - last);
+      }
       last = now;
       frame = requestAnimationFrame(tick);
     });
