@@ -313,6 +313,8 @@
 }
 .sim-graph-head {
   display: flex;
+  /* A long set of names and a long reading take two rows, and stay on the page. */
+  flex-wrap: wrap;
   align-items: center;
   gap: 2px 14px;
   min-height: 40px;
@@ -324,20 +326,29 @@
   font-size: 14px;
   font-weight: 600;
 }
+/* It takes the room that is left, and never sends the reading to a second row. */
 .sim-graph-note {
+  flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--pa-text-muted);
 }
-.sim-graph-head [data-readout] {
+.sim-graph-read {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   margin-left: auto;
+}
+.sim-graph-head [data-readout] {
   font-variant-numeric: tabular-nums;
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   color: var(--pa-text);
 }
 .sim-graph-plot {
   position: relative;
+  /* What is drawn in it can ask how tall it is: a header of two rows takes some of its height. */
+  container-type: size;
   flex: 1;
   min-height: 0;
 }
@@ -424,8 +435,11 @@
   }
 }
 @container (max-width: 680px) {
-  .sim-graph-head {
-    flex-wrap: wrap;
+  .sim-graph-read {
+    display: contents;
+  }
+  .sim-graph-head [data-readout] {
+    margin-left: auto;
   }
   /* On the narrowest screens a long title or reading takes two lines and stays on the page. */
   .sim-graph-head :is(b, [data-readout]) {
@@ -519,8 +533,8 @@
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-weight: 500;
 }
-/* Little room for five bars: thinner ones. */
-@container (max-width: 500px) {
+/* Too short for five bars, on a phone or a low screen: thinner ones. */
+@container (max-height: 175px) {
   .sim-bars:has([data-sum]) {
     inset-block: 2px 4px;
     gap: 2px;
@@ -959,6 +973,10 @@
 .sim-happens > p:last-child {
   color: var(--pa-text-soft);
 }
+/* Each name as wide as it needs, so a long row leaves room for the reading beside it. */
+.sim-graph-head .sim-seg {
+  grid-auto-columns: auto;
+}
 .sim-graph-head .sim-seg button {
   min-height: 28px;
   font-size: 13px;
@@ -1243,8 +1261,7 @@
 }
 
 /* ---------- help, the tour's offer, a passing word ---------- */
-.sim-pop,
-.sim-offer {
+.sim-pop {
   position: fixed;
   z-index: 45;
   display: flex;
@@ -1277,24 +1294,42 @@
   font-size: 13px;
   color: var(--pa-on-paper-muted);
 }
+/* The offer has a place of its own, in the bar or in the panel, so it lies over nothing. */
 .sim-offer {
-  left: 80px;
-  bottom: 16px;
-  width: min(360px, calc(100vw - 32px));
-  gap: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 14px;
+}
+.sim-offer[data-place="bar"] {
+  min-width: 0;
+  margin-left: auto;
+  padding-right: 12px;
+  white-space: nowrap;
+  & > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  & button {
+    flex: none;
+  }
+}
+.sim-offer[data-place="panel"] {
+  display: none;
 }
 .sim-offer button {
   min-height: 40px;
   padding: 0 12px;
   border: 0;
   background: none;
-  color: var(--pa-dash-quiet);
+  color: var(--pa-text-soft);
   font-size: 14px;
   text-decoration: underline;
 }
 .sim-offer button[data-main] {
-  background: var(--pa-ink-950);
-  color: var(--pa-text);
+  background: var(--pa-text);
+  color: var(--pa-ink-950);
   font-weight: 600;
   text-decoration: none;
 }
@@ -1401,9 +1436,26 @@
     width: auto;
     bottom: 64px;
   }
-  .sim-offer {
-    left: 16px;
-    bottom: 12px;
+}
+/* The offer's words give way before the simulation's name does. */
+@media (min-width: 641px) {
+  .sim-top:has(> .sim-offer) h1 {
+    flex: none;
+  }
+}
+/* A phone's bar is full: the offer is in the panel, under the first thing to try. */
+@media (max-width: 640px) {
+  .sim-offer[data-place="bar"] {
+    display: none;
+  }
+  .sim-offer[data-place="panel"] {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 14px;
+    border: 1px solid var(--sim-line-strong);
+    & > span {
+      width: 100%;
+    }
   }
 }
 /* A phone on its side: nothing is held, so nothing is hidden behind it. */

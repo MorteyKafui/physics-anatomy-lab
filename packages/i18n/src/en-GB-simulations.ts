@@ -161,6 +161,7 @@ export const enGBSimulations = {
   "sim.tour.back": "Back",
   "sim.tour.next": "Next",
   "sim.tour.finish": "Finish",
+  "sim.tour.offerLabel": "A tour of the simulation screen",
   "sim.tour.offer": "New here? Take a short tour of this screen.",
   "sim.tour.start": "Take the tour",
   "sim.tour.notNow": "Not now",
