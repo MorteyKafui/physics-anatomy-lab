@@ -27,7 +27,9 @@
     "js-yaml": "4.3.3",
     "zod": "4.6.7",
     "cross-spawn": "7.1.2",
-    "terser": "5.51.4"
+    "terser": "5.51.4",
+    "glob": "15.0.20",
+    "ws": "8.23.2"
   },
   "devDependencies": {
     "@types/bun": "^1.5.0",
