@@ -274,8 +274,9 @@
   height: 18px;
 }
 
-/* A narrow stage, on a phone or a tablet: the tray has one row across the whole foot. */
-@container (max-width: 760px) {
+/* A narrow stage, on a phone or a tablet: the tray has one row across the whole foot. The keys drawn
+   beside the apparatus, and the zoom, stand just above that row. */
+@container (max-width: 860px) {
   .sim-view > [role="group"] > div {
     padding: 44px 6px 104px;
   }
@@ -297,6 +298,21 @@
   }
   .sim-tray svg {
     display: none;
+  }
+}
+/* On a small phone it is closer set. It never takes a second row, which would lie over the zoom and
+   the keys: where the letters are wider than ours, it slides. */
+@container (max-width: 420px) {
+  .sim-tray {
+    flex-wrap: nowrap;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sim-tray button {
+    flex: none;
+    padding: 0 7px;
+    outline-offset: -2px;
   }
 }
 
@@ -1351,10 +1367,11 @@
 @media (max-width: 860px) {
   .sim-root {
     --sim-top: 52px;
+    --sim-graph: 230px;
     --sim-stage: max(300px, 47vh);
     height: auto;
     min-height: 0;
-    grid-template: var(--sim-top) var(--sim-stage) auto 230px 52px / minmax(0, 1fr);
+    grid-template: var(--sim-top) var(--sim-stage) auto var(--sim-graph) 52px / minmax(0, 1fr);
     grid-template-areas: "top" "stage" "side" "graph" "rail";
   }
   @supports (height: 1svh) {
@@ -1364,7 +1381,7 @@
   }
   /* A graph that draws a run stands right under the apparatus, so both are seen moving. */
   .sim-root[data-run] {
-    grid-template-rows: var(--sim-top) var(--sim-stage) 230px auto 52px;
+    grid-template-rows: var(--sim-top) var(--sim-stage) var(--sim-graph) auto 52px;
     grid-template-areas: "top" "stage" "graph" "side" "rail";
   }
   .sim-tray .sim-go,
@@ -1443,6 +1460,15 @@
     flex: none;
   }
 }
+/* A fingertip's height for each graph's name, and the height it takes given back to the graph. */
+@media (max-width: 860px) and (pointer: coarse) {
+  .sim-root {
+    --sim-graph: 246px;
+  }
+  .sim-graph-head .sim-seg button {
+    min-height: 44px;
+  }
+}
 /* A phone's bar is full: the offer is in the panel, under the first thing to try. */
 @media (max-width: 640px) {
   .sim-offer[data-place="bar"] {
@@ -1475,7 +1501,7 @@
    until its own place comes. */
 @media (max-width: 860px) {
   .sim-root[data-build] {
-    grid-template-rows: var(--sim-top) 640px auto auto 230px 52px;
+    grid-template-rows: var(--sim-top) 640px auto auto var(--sim-graph) 52px;
     grid-template-areas: "top" "stage" "parts" "side" "graph" "rail";
   }
   .sim-root[data-build] .sim-stage {

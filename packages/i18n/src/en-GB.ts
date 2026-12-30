@@ -387,7 +387,7 @@ export const enGB = {
   "sheet.why.text":
     "The stopwatch reads to {leastCount} s, but your reaction time is about {reaction} s at the start and again at the stop. Timing {swings} swings shares that error among them, so the period is {swings} times more precise than from one swing.",
   "report.title": "Report",
-  "report.stepOf": "Step 10 of 10",
+  "report.stepOf": "Step {n} of {total}",
   "report.saved": "Saved on this device",
   "report.sections": "Sections",
   "report.formatGroup": "Report format",
@@ -427,8 +427,6 @@ export const enGB = {
   "report.include": "Include",
   "report.include.captions": "Figure numbers and captions",
   "report.include.mark": "Physics Anatomy mark",
-  "report.include.logo": "Your school's logo",
-  "report.include.logoLater": "Your school's logo comes with classes.",
   "report.include.notes": "Coach's notes",
   "report.paper": "Paper",
   "report.paper.a4": "A4",

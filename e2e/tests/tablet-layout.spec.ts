@@ -109,3 +109,35 @@ for (const [width, height] of [
     });
     expect(covered).toEqual([]);
   });
+
+for (const [width, height] of [
+  [360, 740],
+  [390, 844],
+  [820, 1180],
+  [1440, 900],
+] as const)
+  test(`no tool lies over a key or the zoom, ${width} px wide`, async ({ page }) => {
+    test.slow();
+    await page.setViewportSize({ width, height });
+    for (const { id } of SIMS) {
+      await openSim(page, id);
+      const covered = await page.evaluate(() => {
+        const seen = (s: string) =>
+          [...document.querySelectorAll(s)].filter((e) => e.getBoundingClientRect().width > 0);
+        // Drawn beside the apparatus: what each colour stands for (.ac-key, .is-key and the rest).
+        return seen('.sim-inside [class$="-key"] li, .sim-view > [data-viewport-controls] button')
+          .filter((e) => {
+            const r = e.getBoundingClientRect();
+            return seen(".sim-tray button").some((b) => {
+              const t = b.getBoundingClientRect();
+              return (
+                Math.min(t.right, r.right) - Math.max(t.left, r.left) > 0 &&
+                Math.min(t.bottom, r.bottom) - Math.max(t.top, r.top) > 0
+              );
+            });
+          })
+          .map((e) => e.textContent);
+      });
+      expect(covered, id).toEqual([]);
+    }
+  });
