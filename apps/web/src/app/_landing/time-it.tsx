@@ -4,7 +4,6 @@ import { bobAngle, simplePendulum } from "@pa/experiments";
 import { t } from "@pa/i18n";
 import "@pa/i18n/landing";
 import { gFromPeriod, periodExact, recordedPeriod } from "@pa/physics";
-import { LogoLoader } from "@pa/ui";
 import { lazy, memo, Suspense, useEffect, useRef, useState, type RefObject } from "react";
 
 import { stillPage } from "./use-lite";
@@ -243,13 +242,7 @@ export function TimeIt() {
         }}
       >
         {near && (
-          <Suspense
-            fallback={
-              <span className="wait">
-                <LogoLoader of="simple-pendulum" size={260} label={t("landing.timeIt.loading")} />
-              </span>
-            }
-          >
+          <Suspense fallback={null}>
             <Bench />
             <Bob swing={swing} />
           </Suspense>
