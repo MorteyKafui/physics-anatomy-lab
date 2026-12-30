@@ -52,12 +52,8 @@ export function ByTopic({
   words,
   children,
 }: {
-  topics: readonly {
-    readonly id: string;
-    readonly name: string;
-    /** What is said where a topic has nothing yet. */
-    readonly soon: string;
-  }[];
+  /** Only those with something in them, so every button shows something. */
+  topics: readonly { readonly id: string; readonly name: string }[];
   items: readonly TopicItem[];
   words: TopicWords;
   children?: ReactNode;
@@ -83,10 +79,7 @@ export function ByTopic({
     setFind("");
     box.current?.focus();
   };
-  const nothing =
-    find.trim() === ""
-      ? (topics.find((x) => x.id === topic)?.soon ?? "")
-      : (topic === "all" ? words.none : words.noneHere).replace("{find}", find.trim());
+  const nothing = (topic === "all" ? words.none : words.noneHere).replace("{find}", find.trim());
 
   return (
     <>

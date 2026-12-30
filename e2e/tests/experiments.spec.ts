@@ -60,7 +60,7 @@ test("the Experiments page lists every lab by topic: a picture, a title and its 
   await expect(page).toHaveURL(`${WEB}/lab/${BY_TOPIC[0]}`, { timeout: 20_000 });
 });
 
-test("a topic's button shows only its experiments, and one with none yet says so", async ({
+test("a topic's button shows only its experiments, and one with none yet has no button", async ({
   page,
 }) => {
   await page.goto(`${WEB}/experiments`);
@@ -73,14 +73,25 @@ test("a topic's button shows only its experiments, and one with none yet says so
   await expect(shown.first()).toHaveAttribute("data-card", "converging-lens");
   await expect(topic("Light")).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/\?topic=light$/);
-  // Every topic in the plan has a button, and All.
-  await expect(filter.getByRole("button")).toHaveCount(8);
-  await topic("Waves and sound").click();
-  await expect(shown).toHaveCount(0);
-  await expect(page.getByText("Experiments for waves and sound are coming soon.")).toBeVisible();
-  await page.getByRole("button", { name: "Show them all" }).click();
+  // All, and each topic with an experiment: every one of them shows something.
+  await expect(filter.getByRole("button")).toHaveText([
+    "All",
+    "Electricity and magnetism",
+    "Heat",
+    "Light",
+    "Mechanics",
+  ]);
+  for (const button of await filter.getByRole("button").all()) {
+    await button.click();
+    await expect(shown).not.toHaveCount(0);
+  }
+  await topic("All").click();
   await expect(shown).toHaveCount(IDS.length);
   await expect(page).toHaveURL(`${WEB}/experiments`);
+  // An old link to a topic with none shows them all.
+  await page.goto(`${WEB}/experiments?topic=waves`);
+  await expect(topic("All")).toHaveAttribute("aria-pressed", "true");
+  await expect(shown).toHaveCount(IDS.length);
 });
 
 test("a topic in the address opens the experiments on that topic", async ({ page }) => {
