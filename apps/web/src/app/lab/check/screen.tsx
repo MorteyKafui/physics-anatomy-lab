@@ -366,7 +366,7 @@ export function CheckScreen({ experiment: E }: { experiment: CheckExperiment }) 
                     aria-pressed={mono === m}
                     onClick={() => setMono(m)}
                     className={cn(
-                      "h-8 px-3 text-[13px] font-medium focus-visible:outline-2 focus-visible:outline-ring",
+                      "h-8 px-3 text-[13px] font-medium pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-ring",
                       mono === m ? "bg-foreground text-background" : "text-soft",
                     )}
                   >

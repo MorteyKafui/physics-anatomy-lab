@@ -20,6 +20,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { BenchArt } from "../art/types";
 import { csvText, pngBytes, save, svgText, zipBytes } from "../snapshot-export";
 import { sheetSize, SnapshotSheet } from "../snapshot-figure";
+import { stepPlace } from "../lab-steps";
 import { useAttempt } from "../use-attempt";
 import {
   PRECAUTIONS_NEEDED,
@@ -36,7 +37,7 @@ import { tableXlsx } from "./xlsx";
 
 const KINDS = ["pdf", "docx", "figures", "data"] as const;
 type Kind = (typeof KINDS)[number];
-const INCLUDES = ["captions", "mark", "logo", "notes"] as const;
+const INCLUDES = ["captions", "mark", "notes"] as const;
 type Include = (typeof INCLUDES)[number];
 
 /** One section on the paper: the student's words or the attempt's, and an editor when asked. */
@@ -79,7 +80,7 @@ function SectionText({ section }: { section: ReportSection }) {
 }
 
 /**
- * Step 10: the lab report (approved board Report.dc.html), written from the attempt in the WASSCE
+ * The last step: the lab report (approved board Report.dc.html), written from the attempt in the WASSCE
  * or university format. The student edits any section; the PDF, Word file, figures and data are
  * made on this device.
  */
@@ -102,7 +103,6 @@ export function ReportScreen({
   const [include, setInclude] = useState<Record<Include, boolean>>({
     captions: true,
     mark: true,
-    logo: false,
     notes: false,
   });
   const [paper, setPaper] = useState<Paper>("a4");
@@ -224,7 +224,7 @@ export function ReportScreen({
 
   const seg = (on: boolean) =>
     cn(
-      "h-[30px] px-2.5 text-[13px] font-medium focus-visible:outline-2 focus-visible:outline-ring",
+      "h-[30px] px-2.5 text-[13px] font-medium pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-ring",
       on ? "bg-foreground text-background" : "bg-transparent text-soft",
     );
   const statusOf = (s: ReportSection) =>
@@ -327,7 +327,7 @@ export function ReportScreen({
           </h1>
         </nav>
         <span className="border border-input px-2 py-0.5 text-xs text-soft">
-          {t("report.stepOf")}
+          {t("report.stepOf", stepPlace("report", attempt?.mode))}
         </span>
         <span className="flex-1" />
         <span className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -551,27 +551,16 @@ export function ReportScreen({
                 {t("report.include")}
               </legend>
               {INCLUDES.map((k) => (
-                <label
-                  key={k}
-                  className={cn(
-                    "flex items-center gap-2.5 text-sm",
-                    k === "logo" && "text-muted-foreground",
-                  )}
-                >
+                <label key={k} className="flex items-center gap-2.5 text-sm">
                   <input
                     type="checkbox"
                     className="size-4 accent-primary"
                     checked={include[k]}
-                    disabled={k === "logo"}
-                    aria-describedby={k === "logo" ? "report-logo-later" : undefined}
                     onChange={(e) => setInclude((x) => ({ ...x, [k]: e.target.checked }))}
                   />
                   {t(`report.include.${k}` as MessageKey)}
                 </label>
               ))}
-              <span id="report-logo-later" className="text-xs text-muted-foreground">
-                {t("report.include.logoLater")}
-              </span>
             </fieldset>
             <label className="flex items-center justify-between gap-3 text-sm">
               {t("report.paper")}
