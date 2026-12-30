@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
 import { expectWholeBench } from "./room";
-import { SIMS } from "./sims";
+import { openSim, SIMS } from "./sims";
 
 /*
  * Between a phone and a computer. At 820 px, an iPad held upright, the lab's bench was cut in half
@@ -65,6 +65,23 @@ for (const [width, height] of [
       });
       expect(out, id).toEqual({ page: 0, reading: 0 });
     }
+  });
+
+for (const [width, height] of [
+  [820, 1180],
+  [1280, 720],
+  [1366, 768],
+] as const)
+  test(`five energy bars fit under a header of two rows, ${width} x ${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await openSim(page, "mass-on-a-spring");
+    await page.getByRole("button", { name: "Energy", exact: true }).click();
+    await page.getByRole("button", { name: "Bars", exact: true }).click();
+    const last = await page.locator('[data-bars="energy"] [data-line="4"]').boundingBox();
+    const plot = await page.locator(".sim-graph-plot").boundingBox();
+    expect(last!.y + last!.height).toBeLessThanOrEqual(plot!.y + plot!.height);
   });
 
 for (const [width, height] of [

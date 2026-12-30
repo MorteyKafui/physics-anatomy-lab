@@ -347,6 +347,8 @@
 }
 .sim-graph-plot {
   position: relative;
+  /* What is drawn in it can ask how tall it is: a header of two rows takes some of its height. */
+  container-type: size;
   flex: 1;
   min-height: 0;
 }
@@ -531,8 +533,8 @@
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-weight: 500;
 }
-/* Little room for five bars: thinner ones. */
-@container (max-width: 500px) {
+/* Too short for five bars, on a phone or a low screen: thinner ones. */
+@container (max-height: 175px) {
   .sim-bars:has([data-sum]) {
     inset-block: 2px 4px;
     gap: 2px;
