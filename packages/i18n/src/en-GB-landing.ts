@@ -71,7 +71,6 @@ export const enGBLanding = {
   "landing.timeIt.wassce":
     "A common mistake in the WASSCE pendulum experiment. The coach catches it every time.",
   "landing.timeIt.figure": "Fig. 1 · Drag the bob, then let go",
-  "landing.timeIt.loading": "Setting up the pendulum",
   "landing.timeIt.canvas":
     "A pendulum you can pull aside and let go. With the keyboard, the left and right arrows pull it and Enter lets it go.",
   "landing.timeIt.valueText": "Swinging through {deg}°",

@@ -491,12 +491,6 @@ html:has(#top) {
 .pa-time > p[data-good="false"] {
   background: var(--pa-dash-chip-amber-bg);
 }
-.pa-time .wait {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-}
 
 /* Exam mode's hour (exam-hour.tsx). */
 .pa-hour {
