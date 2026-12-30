@@ -21,6 +21,9 @@
 @custom-variant dark (&:where([data-theme="lab"], [data-theme="lab"] *));
 
 /* Base UI marks orientation as data-orientation="…"; the shadcn components ask for these names. */
+/* A tablet held upright, or a window its size: wide enough for the lab's rail, too narrow for the bench
+   beside the guide. A short window keeps them side by side: stacked, neither would have the height. */
+@custom-variant upright (@media (width >= 48rem) and (width < 64rem) and (height >= 40rem));
 @custom-variant data-horizontal (&[data-orientation="horizontal"]);
 @custom-variant data-vertical (&[data-orientation="vertical"]);
 

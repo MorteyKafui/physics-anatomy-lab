@@ -620,7 +620,7 @@ export function LabFrame({
                   {...(examMode || !whatIfOpen ? {} : { onWhatIf: whatIfOpen })}
                 />
                 <main className="flex min-h-0 min-w-0 flex-1 flex-col">
-                  <header className="flex flex-wrap items-stretch border-b border-border bg-[var(--pa-ink-900)] md:h-14 md:flex-nowrap">
+                  <header className="flex flex-wrap items-stretch border-b border-border bg-[var(--pa-ink-900)] md:h-14 md:flex-nowrap upright:h-auto upright:flex-wrap upright:justify-between">
                     <ExperimentName
                       current={experimentId}
                       topic={topic}
@@ -720,7 +720,8 @@ export function LabFrame({
                       </button>
                     </div>
                   )}
-                  <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+                  {/* On an upright tablet the guide is under the bench, so the bench is whole. */}
+                  <div className="flex min-h-0 flex-1 flex-col md:flex-row upright:flex-col">
                     {examMode && questionOpen && !scriptIn && (
                       <section
                         id="exam-question"
@@ -728,7 +729,7 @@ export function LabFrame({
                         tabIndex={0}
                         data-theme="site"
                         aria-label={t("lab.exam.question")}
-                        className="relative flex shrink-0 flex-col gap-4 border-border bg-surface px-5 py-5 text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring max-md:border-b md:w-[320px] md:overflow-y-auto 2xl:w-[380px] 2xl:px-6"
+                        className="relative flex shrink-0 flex-col gap-4 border-border bg-surface px-5 py-5 text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring max-md:border-b md:w-[320px] md:overflow-y-auto upright:max-h-[25dvh] upright:w-full upright:border-b 2xl:w-[380px] 2xl:px-6"
                       >
                         {sitting && <sitting.ui.Question paper={sitting.paper} />}
                       </section>
@@ -758,6 +759,7 @@ export function LabFrame({
                         // Its hidden labels are placed inside it, so they scroll with it: placed on the
                         // page, one below the screen gave the page a scrollbar of its own.
                         "relative min-w-0 border-border bg-surface md:w-[380px] md:shrink-0 md:overflow-y-auto md:border-l",
+                        "upright:h-[42dvh] upright:w-full upright:border-t upright:border-l-0",
                         // On a phone the guide is under the stage: shown before the stage has its size,
                         // it would jump down the page as someone pressed it.
                         framed?.loading && "max-md:hidden",
@@ -906,7 +908,9 @@ export function LabFrame({
                     className={cn(
                       "pointer-events-none fixed right-4 bottom-4 z-40 flex max-w-[calc(100vw-2rem)] flex-col items-end gap-2",
                       // On the stage, above its tools: over the guide it hid the button to press next.
-                      guide ? "md:right-[396px] md:bottom-16" : "md:bottom-16",
+                      guide
+                        ? "md:right-[396px] md:bottom-16 upright:right-4 upright:bottom-[calc(42dvh+4rem)]"
+                        : "md:bottom-16",
                     )}
                   >
                     {snapNote && (

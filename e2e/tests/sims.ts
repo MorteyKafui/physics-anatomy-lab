@@ -16,7 +16,7 @@ export const SIMS = SIMULATIONS.filter((s) => s.live).map(({ id, topic }) => ({
 
 /** Opens a simulation with its first-run tour put away (simulation-tour.spec.ts tests the tour). */
 export async function openSim(page: Page, id: string, query = "") {
-  await page.addInitScript((i) => window.localStorage.setItem(`pa.sim.tour:${i}`, "1"), id);
+  await page.addInitScript(() => window.localStorage.setItem("pa.sim.tour", "1"));
   await page.goto(`${WEB}/simulations/${id}${query}`);
   await expect(page.locator(".sim-bench .iso-stage svg").first()).toBeAttached();
 }

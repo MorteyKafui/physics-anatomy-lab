@@ -189,8 +189,8 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
   const [parts, setParts] = useState<Partial<Record<Part, boolean>>>({});
   const [kept, setKept] = useState<readonly S[]>([]);
   const [touring, setTouring] = useState(false);
-  // Offered once for each simulation: each has its own tour.
-  const [tourSeen, markTourSeen] = useFirstRun(`${TOUR_SEEN}:${sim.id}`);
+  // Offered once, for them all: the screen is the same. Each simulation's own tour stays in Help.
+  const [tourSeen, markTourSeen] = useFirstRun(TOUR_SEEN);
   const tourStops = useMemo<TourStop[]>(
     () =>
       TOUR.map(({ id }) => {
@@ -607,6 +607,38 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
   const mine = [...found].filter(([id]) => sim.prompts.some((p) => p.id === id));
   const last = mine.at(-1);
 
+  // It has a place of its own and lies over nothing: the top bar, or on a phone under Try this.
+  const offer = (place: "bar" | "panel") =>
+    tourSeen === false && !touring ? (
+      <div
+        className="sim-offer"
+        data-place={place}
+        role="region"
+        aria-label={t("sim.tour.offerLabel")}
+      >
+        <span>{t("sim.tour.offer")}</span>
+        <button
+          type="button"
+          data-main=""
+          onClick={() => {
+            markTourSeen();
+            setTouring(true);
+          }}
+        >
+          {t("sim.tour.start")}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            markTourSeen();
+            setToast(t("sim.tour.done"));
+          }}
+        >
+          {t("sim.tour.notNow")}
+        </button>
+      </div>
+    ) : null;
+
   return (
     <div
       className="sim-root iso"
@@ -628,6 +660,7 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
             <ChevronDownIcon aria-hidden />
           </button>
         </h1>
+        {offer("bar")}
         <div className="sim-tools">
           <IconButton
             side="bottom"
@@ -832,6 +865,7 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
             </p>
           </section>
         )}
+        {!playing && offer("panel")}
 
         <div className="sim-controls" data-tour="change">
           {sim.build ? sim.build.picked(ctx) : cases}
@@ -1104,32 +1138,6 @@ export function SimulationScreen<S>({ sim: opens }: { sim: Simulation<S> }) {
         </div>
       ) : null}
       {Shelf && <Shelf current={sim.id} open={shelfOpen} onOpenChange={setShelfOpen} />}
-      {tourSeen === false && !touring ? (
-        <div className="sim-offer" role="dialog" aria-label={t("sim.tour.label")}>
-          <span>{t("sim.tour.offer")}</span>
-          <span>
-            <button
-              type="button"
-              data-main=""
-              onClick={() => {
-                markTourSeen();
-                setTouring(true);
-              }}
-            >
-              {t("sim.tour.start")}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                markTourSeen();
-                setToast(t("sim.tour.done"));
-              }}
-            >
-              {t("sim.tour.notNow")}
-            </button>
-          </span>
-        </div>
-      ) : null}
       {touring ? (
         <Tour
           stops={tourStops}

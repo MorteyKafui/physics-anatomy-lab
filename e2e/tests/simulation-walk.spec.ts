@@ -261,12 +261,7 @@ const SIMS = [
 
 // The first-run tour has its own tests (simulation-tour.spec.ts): put it away here.
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(
-    (ids) => {
-      for (const id of ids) window.localStorage.setItem(`pa.sim.tour:${id}`, "1");
-    },
-    SIMS.map((s) => s.id),
-  );
+  await page.addInitScript(() => window.localStorage.setItem("pa.sim.tour", "1"));
 });
 
 for (const sim of SIMS)

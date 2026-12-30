@@ -187,7 +187,7 @@ export const StepBar = memo(function StepBar({
   return (
     <nav
       aria-label={t("lab.steps.label")}
-      className="relative order-last flex h-11 w-full items-stretch overflow-x-auto border-t border-border text-sm [scrollbar-width:none] md:order-none md:h-auto md:w-auto md:min-w-0 md:flex-1 md:border-t-0"
+      className="relative order-last flex h-11 w-full items-stretch overflow-x-auto border-t border-border text-sm [scrollbar-width:none] md:order-none md:h-auto md:w-auto md:min-w-0 md:flex-1 md:border-t-0 upright:order-last upright:h-11 upright:w-full upright:flex-none upright:border-t"
     >
       {steps.map((step, i) => {
         const done = completed.includes(step);

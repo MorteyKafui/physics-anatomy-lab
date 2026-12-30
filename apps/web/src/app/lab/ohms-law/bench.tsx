@@ -184,7 +184,8 @@ export function OhmsLawBenchStage({
         </div>
       </BenchView>
       {slide.max > 0 && (
-        <label className="flex items-center gap-3 text-sm text-muted-foreground md:absolute md:bottom-4 md:left-4 md:z-10 md:w-64 md:bg-background/90 md:px-2">
+        // Above the zoom buttons, which have the corner under it.
+        <label className="flex items-center gap-3 text-sm text-muted-foreground md:absolute md:bottom-16 md:left-4 md:z-10 md:w-64 md:bg-background/90 md:px-2">
           <span className="shrink-0">{t("experiments.ohms-law.workspace.slide")}</span>
           <input
             type="range"

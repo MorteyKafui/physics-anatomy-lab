@@ -19,7 +19,7 @@ test("a first visit is offered the tour, which walks every stop and can be repla
   page,
 }) => {
   await page.goto(SIM);
-  const offer = page.getByRole("dialog", { name: "Tour of the simulation screen" });
+  const offer = page.getByRole("region", { name: "A tour of the simulation screen" });
   await expect(offer).toContainText("New here? Take a short tour of this screen.");
   await offer.getByRole("button", { name: "Take the tour" }).click();
 
@@ -59,4 +59,13 @@ test("the tour can be skipped, or put off", async ({ page }) => {
   await page.getByRole("button", { name: "Take the tour" }).click();
   await page.getByRole("button", { name: "Skip the tour" }).click();
   await expect(page.locator("[data-tour-card]")).toHaveCount(0);
+});
+
+test("put off on one simulation, the tour is not offered on the next", async ({ page }) => {
+  await page.goto(SIM);
+  await page.getByRole("button", { name: "Not now" }).click();
+  await page.goto(`${WEB}/simulations/lenses`);
+  await expect(page.locator(".sim-bench .iso-stage svg").first()).toBeAttached();
+  await page.waitForTimeout(500);
+  await expect(page.getByText("New here?")).toHaveCount(0);
 });
