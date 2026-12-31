@@ -3,34 +3,13 @@
  * a PNG. Made in the browser from the live drawing, so it works offline.
  */
 
-/** The style rules the drawing needs, copied from the page's own stylesheets. */
-function figureStyles(): string {
-  const out: string[] = [];
-  for (const sheet of Array.from(document.styleSheets)) {
-    let rules: CSSRuleList;
-    try {
-      rules = sheet.cssRules;
-    } catch {
-      continue;
-    }
-    for (const rule of Array.from(rules)) {
-      const text = rule.cssText;
-      if (
-        /\.(iso|sn-|rt-|hz-|ls-|ms-|pl-|or-|le-|lp-|gs-|gp-|tr-|co-|ru-|dp-|rk-|cb-|ef-|cp-|fw-|mc-|ac-|fl-|is-|pe-|rd-|eb-|lh-|pa-figure)/.test(
-          text,
-        )
-      )
-        out.push(text);
-    }
-  }
-  return out.join("\n");
-}
+import { painted } from "./painted";
 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /**
- * Draw the figure and the lines of text under it on a canvas and return a PNG blob. `theme` is
- * the kit's theme ("dark" or "light"), `background` and `ink` are CSS colours read from the page.
+ * Draw the figure and the lines of text under it on a canvas and return a PNG blob. `background` and
+ * `ink` are CSS colours read from the page.
  */
 export async function snapshotPng({
   svg,
@@ -55,20 +34,22 @@ export async function snapshotPng({
   const scale = 2;
   const width = Math.round(box.width);
   const height = Math.round(box.height);
-  const clone = svg.cloneNode(true) as SVGSVGElement;
-  // A figure may draw its moving parts in a second drawing laid over the first: add them on top.
-  for (const layer of layers)
-    for (const child of layer.children) clone.appendChild(child.cloneNode(true));
+  const clone = painted(svg);
+  // A figure may draw its moving parts in a second drawing laid over the first: add them on top, each
+  // in a group that keeps the paint its shapes take from their own drawing.
+  for (const layer of layers) {
+    const over = painted(layer);
+    const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    group.setAttribute("style", over.getAttribute("style") ?? "");
+    group.append(...over.childNodes);
+    clone.append(group);
+  }
   for (const picture of pictures)
     clone
       .querySelector(`[data-picture="${picture.dataset.pictureOf}"]`)
       ?.setAttribute("href", picture.toDataURL());
   clone.setAttribute("width", String(width));
   clone.setAttribute("height", String(height));
-  clone.setAttribute("class", `${clone.getAttribute("class") ?? ""} iso`);
-  const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
-  style.textContent = figureStyles();
-  clone.insertBefore(style, clone.firstChild);
   const xml = new XMLSerializer().serializeToString(clone);
   const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml" }));
   try {
