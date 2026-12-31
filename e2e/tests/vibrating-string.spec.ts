@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+
 import AxeBuilder from "@axe-core/playwright";
 import {
   resonantLength,
@@ -334,6 +336,21 @@ test("a snapshot downloads a picture of the apparatus", async ({ page }, info) =
     page.getByRole("button", { name: "Snapshot" }).click(),
   ]);
   expect(file.suggestedFilename()).toMatch(/^vibrating-string-.*\.png$/);
+  // It shows the equipment as it is on the screen, not the line drawing: the box and the bench are wood.
+  const png = (await readFile((await file.path())!)).toString("base64");
+  const wooden = await page.evaluate(async (data) => {
+    const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+    const picture = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+    const canvas = new OffscreenCanvas(picture.width, picture.height);
+    const ctx = canvas.getContext("2d")!;
+    ctx.drawImage(picture, 0, 0);
+    const { data: px } = ctx.getImageData(0, 0, picture.width, picture.height);
+    let brown = 0;
+    for (let i = 0; i < px.length; i += 4)
+      if (px[i]! > px[i + 1]! && px[i + 1]! > px[i + 2]! && px[i]! - px[i + 2]! > 50) brown++;
+    return brown / (px.length / 4);
+  }, png);
+  expect(wooden).toBeGreaterThan(0.1);
 });
 
 test("on a phone the apparatus stays in view while the controls are worked", async ({
