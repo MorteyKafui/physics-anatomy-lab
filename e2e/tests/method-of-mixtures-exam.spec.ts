@@ -23,10 +23,10 @@ async function startExam(page: Page) {
 }
 
 async function handIn(page: Page) {
-  await page.getByRole("button", { name: "Hand in" }).click();
+  await page.getByRole("button", { name: "Submit" }).click();
   await page
-    .getByRole("dialog", { name: "Hand in now?" })
-    .getByRole("button", { name: "Hand in" })
+    .getByRole("dialog", { name: "Submit now?" })
+    .getByRole("button", { name: "Submit" })
     .click();
 }
 
@@ -87,9 +87,9 @@ test("a bench handed in early is marked against the mixtures rubric, with part (
 
   // The lab says the exam is over, and goes back to practice on asking.
   await page.goto(MIXTURES);
-  await expect(page.getByText("This exam was handed in.")).toBeVisible();
+  await expect(page.getByText("This exam was submitted.")).toBeVisible();
   await page.getByRole("button", { name: "Back to practice" }).click();
-  await expect(page.getByText("This exam was handed in.")).toBeHidden();
+  await expect(page.getByText("This exam was submitted.")).toBeHidden();
   await expect(clock(page)).toHaveCount(0);
 });
 

@@ -64,12 +64,12 @@ test("handing in early asks first, then marks the script and offers follow-up qu
   await pickApparatus(page);
   for (const [part, slot] of BUILD_ORDER) await put(page, part, slot);
 
-  await page.getByRole("button", { name: "Hand in" }).click();
-  const confirm = page.getByRole("dialog", { name: "Hand in now?" });
+  await page.getByRole("button", { name: "Submit" }).click();
+  const confirm = page.getByRole("dialog", { name: "Submit now?" });
   await confirm.getByRole("button", { name: "Keep working" }).click();
   await expect(confirm).toBeHidden();
-  await page.getByRole("button", { name: "Hand in" }).click();
-  await confirm.getByRole("button", { name: "Hand in" }).click();
+  await page.getByRole("button", { name: "Submit" }).click();
+  await confirm.getByRole("button", { name: "Submit" }).click();
 
   await expect(page).toHaveURL(EXAM);
   const script = page.getByRole("region", { name: "Your marked script" });
@@ -92,9 +92,9 @@ test("handing in early asks first, then marks the script and offers follow-up qu
 
   // The lab says the exam is over, and goes back to practice on asking.
   await page.goto(LAB);
-  await expect(page.getByText("This exam was handed in.")).toBeVisible();
+  await expect(page.getByText("This exam was submitted.")).toBeVisible();
   await page.getByRole("button", { name: "Back to practice" }).click();
-  await expect(page.getByText("This exam was handed in.")).toBeHidden();
+  await expect(page.getByText("This exam was submitted.")).toBeHidden();
   await expect(page.getByRole("timer", { name: "Exam clock" })).toHaveCount(0);
 });
 
@@ -106,7 +106,7 @@ test("at the end of the hour the clock hands the script in itself", async ({ pag
   await expect(page).toHaveURL(EXAM);
   await expect(page.getByRole("region", { name: "Your marked script" })).toContainText("/ 24");
   await page.goto(LAB);
-  await expect(page.getByText("Time is up. Your script was handed in for you.")).toBeVisible();
+  await expect(page.getByText("Time is up. Your script was submitted for you.")).toBeVisible();
 });
 
 test("the exam's page counts the hour down too, hands in at the end, and the exam can be sat again", async ({
@@ -145,10 +145,10 @@ test("the exam's start screen and marked script have no serious accessibility is
   expect(await serious(page)).toEqual([]);
   await startExam(page);
   expect(await serious(page)).toEqual([]);
-  await page.getByRole("button", { name: "Hand in" }).click();
+  await page.getByRole("button", { name: "Submit" }).click();
   await page
-    .getByRole("dialog", { name: "Hand in now?" })
-    .getByRole("button", { name: "Hand in" })
+    .getByRole("dialog", { name: "Submit now?" })
+    .getByRole("button", { name: "Submit" })
     .click();
   await expect(page.getByRole("region", { name: "Your marked script" })).toBeVisible();
   expect(await serious(page)).toEqual([]);

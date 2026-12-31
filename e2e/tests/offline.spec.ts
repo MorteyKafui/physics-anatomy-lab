@@ -83,10 +83,10 @@ test("with no connection, an exam is found, sat, handed in and marked", async ({
     .click();
   await page.getByRole("textbox", { name: "Precaution 1" }).fill("I read each mark square on.");
   await page.getByRole("textbox", { name: "Precaution 1" }).blur();
-  await page.getByRole("button", { name: "Hand in" }).click();
+  await page.getByRole("button", { name: "Submit" }).click();
   await page
-    .getByRole("dialog", { name: "Hand in now?" })
-    .getByRole("button", { name: "Hand in" })
+    .getByRole("dialog", { name: "Submit now?" })
+    .getByRole("button", { name: "Submit" })
     .click();
   await expect(page.getByRole("region", { name: "Your marked script" })).toContainText(
     /Your mark\s*1\s*\/ 25/,

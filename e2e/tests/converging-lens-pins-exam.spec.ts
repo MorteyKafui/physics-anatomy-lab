@@ -52,10 +52,10 @@ test("a bench handed in early is marked against the two-pin rubric, with part (b
   page,
 }) => {
   await startExam(page);
-  await page.getByRole("button", { name: "Hand in" }).click();
+  await page.getByRole("button", { name: "Submit" }).click();
   await page
-    .getByRole("dialog", { name: "Hand in now?" })
-    .getByRole("button", { name: "Hand in" })
+    .getByRole("dialog", { name: "Submit now?" })
+    .getByRole("button", { name: "Submit" })
     .click();
 
   await expect(page).toHaveURL(EXAM);
@@ -85,9 +85,9 @@ test("a bench handed in early is marked against the two-pin rubric, with part (b
 
   // The lab says the exam is over, and goes back to practice on asking.
   await page.goto(PINS);
-  await expect(page.getByText("This exam was handed in.")).toBeVisible();
+  await expect(page.getByText("This exam was submitted.")).toBeVisible();
   await page.getByRole("button", { name: "Back to practice" }).click();
-  await expect(page.getByText("This exam was handed in.")).toBeHidden();
+  await expect(page.getByText("This exam was submitted.")).toBeHidden();
   await expect(clock(page)).toHaveCount(0);
 });
 
@@ -100,10 +100,10 @@ test("the two-pin exam's start screen and marked script have no serious accessib
 
   await page.getByRole("button", { name: "Start the clock" }).click();
   await expect(clock(page)).toBeVisible();
-  await page.getByRole("button", { name: "Hand in" }).click();
+  await page.getByRole("button", { name: "Submit" }).click();
   await page
-    .getByRole("dialog", { name: "Hand in now?" })
-    .getByRole("button", { name: "Hand in" })
+    .getByRole("dialog", { name: "Submit now?" })
+    .getByRole("button", { name: "Submit" })
     .click();
   await expect(page.getByRole("region", { name: "Your marked script" })).toContainText("/ 25");
   expect(await serious(page)).toEqual([]);
