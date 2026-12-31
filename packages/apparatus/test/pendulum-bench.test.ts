@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { CORRECT_ASSEMBLY } from "@pa/experiments";
+import { CORRECT_ASSEMBLY, PENDULUM_PARTS } from "@pa/experiments";
 
 import {
   apartShare,
@@ -135,6 +135,13 @@ describe("letters for a labelled figure", () => {
 });
 
 describe("taken apart", () => {
+  test("the part pointed at is lit, whichever it is", () => {
+    for (const part of PENDULUM_PARTS)
+      expect(draw(0, { apart: 0.55, highlight: part }), part).toMatch(
+        new RegExp(`<g data-part="${part}"[^>]*data-lit=""`),
+      );
+  });
+
   test("assembled at 0, every assembly fully out at 1, each starting after the one before", () => {
     for (const piece of PENDULUM_ART.apart.order) {
       expect(apartShare(piece, 0)).toBe(0);
