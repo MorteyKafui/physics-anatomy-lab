@@ -24,9 +24,7 @@ interface Place {
  * appears here with its first experiment or simulation.
  */
 export function SiteFooter() {
-  const topics = topicMenu().filter(
-    (m) => m.practicals.length > 0 || m.simulations?.items.some((s) => s.href),
-  );
+  const topics = topicMenu();
   const groups: readonly { readonly title: string; readonly links: readonly Place[] }[] = [
     {
       title: t("landing.footer.explore"),

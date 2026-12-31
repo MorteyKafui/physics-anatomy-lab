@@ -34,7 +34,6 @@ export const enGBLanding = {
   "landing.nav.about": "About",
   "landing.nav.topics": "Experiments by topic",
   "landing.nav.allTopic": "All {topic} experiments",
-  "landing.nav.comingSoon": "Coming soon",
   "landing.nav.simulationsHeading": "Simulations",
   "landing.nav.comingNext": "Coming next",
   "landing.sim.vibrating-string.alt":
