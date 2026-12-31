@@ -53,6 +53,15 @@ test("the five things to find: swap, bounce back, stick, stop dead, and pushed a
   await expect(found(page, "stick")).toContainText("of the moving energy is left");
   await type(page, "leftSpeed", "0.6");
   await type(page, "rightSpeed", "-0.2");
+  // Both are velocities, each with its direction: momentum counts one to the left as minus.
+  for (const [id, name, going] of [
+    ["leftSpeed", "Velocity of the left glider", "0.60 m/s to the right"],
+    ["rightSpeed", "Velocity of the right glider", "0.20 m/s to the left"],
+  ] as const) {
+    const control = page.locator(`[data-control="${id}"]`);
+    await expect(control).toContainText(name);
+    await expect(control).toContainText(going);
+  }
   await expect(found(page, "stop")).toContainText("equal and opposite");
   await button(page, "Let them go").click();
   await expect(said(page)).toContainText("stopped almost dead", { timeout: 10_000 });

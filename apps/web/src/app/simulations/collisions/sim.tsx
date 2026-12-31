@@ -227,7 +227,7 @@ export const COLLISIONS: Simulation<CollisionState> = {
       unitName: t("co.unit.vName"),
       spec: LEFT_SPEED,
       get: (s) => s.leftSpeed,
-      note: (s) => (s.bumper === "thread" ? t("co.speed.tied") : ""),
+      note: (s) => (s.bumper === "thread" ? t("co.speed.tied") : going(s.leftSpeed)),
       set: (s, v) => pushed(s, { leftSpeed: snap(v, LEFT_SPEED) }),
     },
     {
