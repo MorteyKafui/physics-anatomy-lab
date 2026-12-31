@@ -28,7 +28,7 @@ export default function SimulationsPage() {
     <SiteFrame current="page" area="simulations">
       <div className="bt-page">
         <ByTopic
-          topics={TOPICS.map((id) => ({ id, name: topicName(id), soon: "" }))}
+          topics={TOPICS.map((id) => ({ id, name: topicName(id) }))}
           words={{
             title: t("page.title"),
             filter: t("page.filter"),

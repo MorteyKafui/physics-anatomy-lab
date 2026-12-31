@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ByTopic } from "../_topics/by-topic";
-import { TOPICS } from "../_topics/order";
+import { TOPICS as ALL_TOPICS } from "../_topics/order";
 import { TopicCard } from "../_topics/topic-card";
 import { pageMetadata } from "../seo";
 import { CATALOGUE, labLinks } from "./catalogue";
@@ -18,6 +18,8 @@ export const metadata: Metadata = pageMetadata({
   path: "/experiments",
 });
 
+/** The topics that have an experiment, in the order of the header's menu: a new one brings its own. */
+const TOPICS = ALL_TOPICS.filter((id) => CATALOGUE.some((e) => e.topic === id));
 const topicName = (id: Topic) => t(`catalogue.topic.${id}` as MessageKey);
 
 /** The Experiments page (design/mockups/redesign/experiments.html): every lab that exists, by topic. */
@@ -26,11 +28,7 @@ export default function ExperimentsPage() {
     <SiteFrame current="page">
       <div className="bt-page">
         <ByTopic
-          topics={TOPICS.map((id) => ({
-            id,
-            name: topicName(id),
-            soon: t("practicals.soon", { topic: topicName(id).toLowerCase() }),
-          }))}
+          topics={TOPICS.map((id) => ({ id, name: topicName(id) }))}
           words={{
             title: t("catalogue.title"),
             filter: t("practicals.filter"),

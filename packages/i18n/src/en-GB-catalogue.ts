@@ -134,7 +134,6 @@ export const enGBCatalogue = {
   // with a reading the lab's own model gives (AGENTS.md rule 1).
   "practicals.filter": "Filter by topic",
   "practicals.all": "All",
-  "practicals.soon": "Experiments for {topic} are coming soon.",
   "practicals.search": "Find an experiment",
   "practicals.clear": "Clear the search",
   "practicals.showAll": "Show them all",
