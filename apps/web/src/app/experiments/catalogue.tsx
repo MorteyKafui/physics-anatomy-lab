@@ -454,12 +454,17 @@ export const BY_NAME: readonly Entry[] = CATALOGUE.toSorted((a, b) => byName(a.t
 export const entry = (id: string) => CATALOGUE.find((e) => e.id === id);
 
 /**
- * The header's topic menus: every topic in the master plan, from A to Z. A topic with practicals lists them (each opening its lab) and links to the
- * practicals page filtered to it, then its simulations (ADR 0049); one with neither says so, and
- * links nowhere (AGENTS.md rule 2).
+ * The topics in the header's menus and the footer, from A to Z: each one with something to open. A
+ * topic with practicals lists them (each opening its lab) and links to the practicals page filtered
+ * to it, then its simulations (ADR 0049). One with neither is left out until its first arrives.
  */
 export function topicMenu(): MenuTopic[] {
-  return TOPICS.map((topic) => {
+  const filled = TOPICS.filter(
+    (topic) =>
+      CATALOGUE.some((e) => e.topic === topic) ||
+      SIMULATIONS.some((s) => s.topic === topic && s.live),
+  );
+  return filled.map((topic) => {
     const name = t(`catalogue.topic.${topic}` as MessageKey);
     const practicals = CATALOGUE.filter((e) => e.topic === topic).map((e) => ({
       id: e.id,
@@ -492,7 +497,6 @@ export function topicMenu(): MenuTopic[] {
               label: t("landing.nav.allTopic", { topic: name.toLowerCase() }),
             }
           : undefined,
-      soon: t("landing.nav.comingSoon"),
       practicals,
     };
   });

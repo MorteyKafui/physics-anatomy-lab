@@ -22,7 +22,11 @@ describe("everything is listed from A to Z", () => {
 
   test("what is in each topic, in every menu", () => {
     const menu = topicMenu();
-    expect(menu.map((m) => m.topic)).toEqual([...TOPICS]);
+    // A topic with nothing to open is left out; the rest keep the topics' order.
+    const filled = TOPICS.filter(
+      (id) => CATALOGUE.some((e) => e.topic === id) || CARDS.some((c) => c.topic === id),
+    );
+    expect(menu.map((m) => m.topic)).toEqual(filled);
     for (const m of menu) {
       const experiments = m.practicals.map((p) => p.title);
       expect(experiments).toEqual(sorted(experiments));

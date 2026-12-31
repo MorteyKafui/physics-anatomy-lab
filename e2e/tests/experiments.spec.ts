@@ -121,16 +121,30 @@ test("the header's topic menus list each topic's experiments", async ({ page, is
   test.skip(isMobile, "below 1024px the topics are in the menu");
   await page.goto(`${WEB}/experiments`);
   const topics = page.getByRole("navigation", { name: "Experiments by topic" });
-  await expect(topics.getByRole("button")).toHaveCount(7);
+  // Every topic with an experiment or a simulation; Measurement has neither yet.
+  await expect(topics.getByRole("button")).toHaveText([
+    "Electricity and magnetism",
+    "Heat",
+    "Light",
+    "Mechanics",
+    "Modern physics",
+    "Waves and sound",
+  ]);
   await topics.getByRole("button", { name: "Heat" }).click();
   await expect(
     topics.getByRole("link", { name: "The method of mixtures", exact: true }),
   ).toHaveAttribute("href", "/lab/method-of-mixtures");
   await topics.getByRole("link", { name: "All heat experiments" }).click();
   await expect(page).toHaveURL(`${WEB}/experiments?topic=heat`);
-  // The one topic with nothing in it yet.
-  await topics.getByRole("button", { name: "Measurement" }).click();
-  await expect(topics.getByText("Coming soon").filter({ visible: true })).toHaveCount(1);
+});
+
+test("no menu or footer names a topic with nothing in it", async ({ page, isMobile }) => {
+  await page.goto(`${WEB}/experiments`);
+  if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
+  for (const part of ["header", "footer"]) {
+    await expect(page.locator(part).getByText("Heat", { exact: true }), part).not.toHaveCount(0);
+    await expect(page.locator(part).getByText("Measurement"), part).toHaveCount(0);
+  }
 });
 
 test("Waves and sound lists the simulations, each linked (ADR 0049)", async ({
@@ -145,7 +159,6 @@ test("Waves and sound lists the simulations, each linked (ADR 0049)", async ({
   for (const { name, id } of SIMS.filter((s) => s.topic === "waves"))
     await expect(topics.getByRole("link", { name })).toHaveAttribute("href", `/simulations/${id}`);
   await expect(topics.getByText("Coming next").filter({ visible: true })).toHaveCount(0);
-  await expect(topics.getByText("Coming soon").filter({ visible: true })).toHaveCount(0);
 });
 
 test("Simulations is in the main navigation on every page, and in the footer", async ({ page }) => {

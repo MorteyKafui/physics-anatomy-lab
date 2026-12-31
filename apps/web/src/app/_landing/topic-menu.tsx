@@ -6,15 +6,13 @@ import { useEffect, useId, useRef, useState } from "react";
 
 /**
  * One topic in the header: its practicals, each opening its lab, and the practicals page filtered
- * to it. A topic with no practicals yet has no `all` and shows `soon` instead.
+ * to it. A topic with simulations only has no `all`.
  */
 export interface MenuTopic {
   topic: Topic;
   name: string;
   /** "All heat practicals": /experiments filtered to this topic. */
   all?: { href: string; label: string };
-  /** "Coming soon", for a topic with no practicals yet. */
-  soon: string;
   practicals: { id: string; title: string; href: string }[];
   /**
    * The topic's simulations (ADR 0049), under their own heading. One not built yet has no
@@ -26,16 +24,13 @@ export interface MenuTopic {
   };
 }
 
-const isEmpty = (topic: MenuTopic) =>
-  topic.practicals.length === 0 && (topic.simulations?.items.length ?? 0) === 0;
-
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--pa-accent)]";
 
-const Swatch = ({ topic, dim = false }: { topic: Topic; dim?: boolean }) => (
+const Swatch = ({ topic }: { topic: Topic }) => (
   <span
     aria-hidden="true"
-    className={`inline-block size-2 shrink-0 ${dim ? "opacity-50" : ""}`}
+    className="inline-block size-2 shrink-0"
     style={{ background: `var(--pa-topic-${topic})` }}
   />
 );
@@ -53,7 +48,6 @@ function TopicDropdown({ t: topic, end }: { t: MenuTopic; end: boolean }) {
   // A mouse has already opened the menu by hovering, so its click keeps it open rather than
   // toggling it shut; touch and keyboard toggle.
   const byMouse = useRef(false);
-  const empty = isEmpty(topic);
 
   useEffect(() => {
     if (!open) return;
@@ -102,7 +96,7 @@ function TopicDropdown({ t: topic, end }: { t: MenuTopic; end: boolean }) {
           open ? "text-[var(--pa-text)]" : "text-[var(--pa-text-soft)]"
         } ${focus}`}
       >
-        <Swatch topic={topic.topic} dim={empty} />
+        <Swatch topic={topic.topic} />
         {topic.name}
         <svg
           width="10"
@@ -121,9 +115,6 @@ function TopicDropdown({ t: topic, end }: { t: MenuTopic; end: boolean }) {
         className={`absolute top-full z-50 pt-1 ${end ? "right-0" : "left-0"}`}
       >
         <ul className="m-0 flex w-max min-w-[240px] max-w-[min(340px,calc(100vw-32px))] list-none flex-col border border-[var(--pa-dash-chip-grey-line)] bg-[var(--pa-ink-950)] p-1.5 shadow-[0_18px_36px_-20px_color-mix(in_srgb,var(--pa-ink-1000)_90%,transparent)]">
-          {empty && (
-            <li className="px-3 py-2.5 text-sm text-[var(--pa-text-soft)]">{topic.soon}</li>
-          )}
           {topic.practicals.map((p) => (
             <li key={p.id}>
               <Link
@@ -204,9 +195,8 @@ export function TopicList({ topics, onPick }: { topics: MenuTopic[]; onPick: () 
       {topics.map((tp) => (
         <div key={tp.topic} className="flex flex-col border-b border-[var(--pa-line)] py-2">
           <span className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-[var(--pa-text-soft)]">
-            <Swatch topic={tp.topic} dim={isEmpty(tp)} />
+            <Swatch topic={tp.topic} />
             {tp.name}
-            {isEmpty(tp) && <span className="ml-auto text-xs">{tp.soon}</span>}
           </span>
           {tp.practicals.map((p) => (
             <Link
