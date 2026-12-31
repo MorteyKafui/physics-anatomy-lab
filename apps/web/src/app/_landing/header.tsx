@@ -16,6 +16,9 @@ export interface NavLink {
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--pa-accent)]";
 
+/** How far the page must scroll, px, before the topics fold or come back: a touch moves nothing. */
+const FOLD_AFTER = 6;
+
 /**
  * The sticky header that turns into a floating bar once the page scrolls (Main.dc.html, after
  * efferd Header 4). `links` are only sections and pages that exist (landing page brief,
@@ -61,7 +64,11 @@ export function LandingHeader({
   topics?: MenuTopic[];
 }) {
   const [scrolled, setScrolled] = useState(false);
+  // Going down the page the topics fold away; going back up, or reaching the bar by keyboard, brings
+  // them back (design/mockups/redesign/home-fixes.html, 6).
+  const [folded, setFolded] = useState(false);
   const [open, setOpen] = useState(false);
+  const bar = useRef<HTMLDivElement>(null);
   const menu = useId();
   const toggle = useRef<HTMLButtonElement>(null);
   // Escape closes the menu, wherever in it the keyboard is, and gives focus back to its button.
@@ -77,7 +84,18 @@ export function LandingHeader({
   }, [open]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      const by = y - last;
+      if (y > 24 && Math.abs(by) <= FOLD_AFTER) return;
+      last = y;
+      // Never from under the keyboard.
+      const inUse = bar.current?.contains(document.activeElement);
+      const byKeyboard = inUse && document.activeElement?.matches(":focus-visible");
+      setFolded(y > 24 && by > 0 && !byKeyboard);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -89,10 +107,13 @@ export function LandingHeader({
         className={`transition-[padding] duration-300 max-sm:p-2 ${scrolled ? "px-4 py-2.5" : "px-4 py-3.5"}`}
       >
         <div
+          ref={bar}
           data-scrolled={scrolled}
+          data-folded={folded}
+          onFocus={(e) => e.target.matches(":focus-visible") && setFolded(false)}
           className={`mx-auto box-border border transition-[max-width,background-color,border-color,padding] duration-[350ms] ${
             scrolled
-              ? "max-w-[1040px] border-[var(--pa-dash-chip-grey-line)] bg-[color-mix(in_srgb,var(--pa-ink-950)_88.0%,transparent)] py-2 pl-4 pr-2.5 shadow-[0_12px_30px_-18px_color-mix(in_srgb,var(--pa-ink-1000)_80%,transparent)] backdrop-blur-[14px]"
+              ? "max-w-[1216px] border-[var(--pa-dash-chip-grey-line)] bg-[color-mix(in_srgb,var(--pa-ink-950)_88.0%,transparent)] py-2 pl-4 pr-2.5 shadow-[0_12px_30px_-18px_color-mix(in_srgb,var(--pa-ink-1000)_80%,transparent)] backdrop-blur-[14px]"
               : "max-w-[1280px] border-transparent bg-transparent px-4 py-2"
           }`}
         >
@@ -132,7 +153,7 @@ export function LandingHeader({
                   aria-controls={menu}
                   aria-label={t("landing.menu")}
                   onClick={() => setOpen((o) => !o)}
-                  className={`inline-flex size-10 items-center justify-center border border-[var(--pa-line-strong)] bg-transparent text-[var(--pa-text)] min-[1024px]:hidden ${focus}`}
+                  className={`inline-flex size-11 items-center justify-center border border-[var(--pa-line-strong)] bg-transparent text-[var(--pa-text)] min-[1024px]:hidden ${focus}`}
                 >
                   <svg
                     width="18"
@@ -151,7 +172,7 @@ export function LandingHeader({
             </div>
           </div>
           {topics.length > 0 && (
-            <div className="mt-1.5 hidden border-t border-[var(--pa-line)] pt-1.5 min-[1024px]:block">
+            <div className="pa-topics-row mt-1.5 hidden border-t border-[var(--pa-line)] pt-1.5 min-[1024px]:block">
               <TopicBar topics={topics} label={t("landing.nav.topics")} />
             </div>
           )}

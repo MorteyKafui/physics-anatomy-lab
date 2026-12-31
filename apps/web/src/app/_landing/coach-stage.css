@@ -3,9 +3,12 @@
 
 .pa-coach {
   width: 100%;
+  overflow: visible;
 
+  /* The window's shadow fades out past the stage's own box. */
+  .ss-fit,
   .ss-stage {
-    overflow: hidden;
+    overflow: visible;
     /* The page is the ground: the paper section shows through. */
     background: transparent;
   }
@@ -157,6 +160,13 @@
   .ss-stage[data-layout="compact"] .pa-coach-note {
     left: 16px;
     width: 300px;
+  }
+
+  /* On a phone or a tablet nobody has a cursor. */
+  @media (max-width: 900px) {
+    .ss-cursor {
+      display: none;
+    }
   }
 
   .pa-coach-mark {

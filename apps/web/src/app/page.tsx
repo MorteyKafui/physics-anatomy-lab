@@ -115,26 +115,44 @@ export default function Home() {
           <section
             id="time"
             aria-label={t("landing.timeIt.label")}
-            className="border-t border-[var(--pa-ink-800)] bg-[var(--pa-ink-900)] [contain-intrinsic-size:auto_1150px] lg:[contain-intrinsic-size:auto_953px] [content-visibility:auto]"
+            className="border-t border-[var(--pa-ink-800)] bg-[var(--pa-ink-900)] [contain-intrinsic-size:auto_1290px] lg:[contain-intrinsic-size:auto_953px] [content-visibility:auto]"
           >
             <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-14 px-4 py-[104px] sm:px-8">
               <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-5">
                 <h2 className={H2}>{t("landing.timeIt.title")}</h2>
+                <p className="m-0 max-w-[30em] text-lg text-[var(--pa-text-soft)]">
+                  {t("landing.timeIt.what")}
+                </p>
                 <p className="m-0 max-w-[30em] text-lg text-[var(--pa-text-soft)]">
                   {t("landing.timeIt.lede")}
                 </p>
                 <p className="m-0 max-w-[34em] text-[15px] text-[var(--pa-text-muted)]">
                   {t("landing.timeIt.wassce")}
                 </p>
+                {/* On a phone the button comes after the bench, which it opens. */}
+                <Link
+                  prefetch={false}
+                  href="/lab/simple-pendulum"
+                  className={`pa-rise self-start max-[700px]:hidden bg-[var(--pa-accent)] px-[26px] py-4 text-[17px] font-semibold text-[var(--pa-ink-950)] no-underline [--pa-rise-fill:var(--pa-fg)] [--pa-rise-text:var(--pa-ink-950)] ${focus}`}
+                >
+                  {t("landing.timeIt.open")}
+                </Link>
               </div>
               <TimeIt />
+              <Link
+                prefetch={false}
+                href="/lab/simple-pendulum"
+                className={`pa-rise -mt-8 w-full text-center min-[701px]:hidden bg-[var(--pa-accent)] px-[26px] py-4 text-[17px] font-semibold text-[var(--pa-ink-950)] no-underline [--pa-rise-fill:var(--pa-fg)] [--pa-rise-text:var(--pa-ink-950)] ${focus}`}
+              >
+                {t("landing.timeIt.open")}
+              </Link>
             </div>
           </section>
 
           <section
             id="anatomy"
             aria-label={t("landing.anatomy.label")}
-            className="bg-[var(--pa-paper)] text-[var(--pa-on-paper)] [contain-intrinsic-size:auto_1950px] lg:[contain-intrinsic-size:auto_1330px] [content-visibility:auto]"
+            className="bg-[var(--pa-paper)] text-[var(--pa-on-paper)] [contain-intrinsic-size:auto_1000px] lg:[contain-intrinsic-size:auto_1330px] [content-visibility:auto]"
           >
             <div className="mx-auto flex max-w-[1280px] flex-col gap-10 px-4 py-[104px] sm:px-8">
               <div className="flex flex-wrap items-end justify-between gap-x-16 gap-y-6">
@@ -152,7 +170,7 @@ export default function Home() {
           <section
             id="coach"
             aria-label={t("landing.coach.label")}
-            className="bg-[var(--pa-paper-2)] text-[var(--pa-on-paper)] [contain-intrinsic-size:auto_1000px] lg:[contain-intrinsic-size:auto_654px] [content-visibility:auto]"
+            className="bg-[var(--pa-paper-2)] text-[var(--pa-on-paper)] [contain-intrinsic-size:auto_1056px] lg:[contain-intrinsic-size:auto_654px] [content-visibility:auto]"
           >
             <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-14 px-4 py-[104px] sm:px-8">
               <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-5">
@@ -198,9 +216,9 @@ export default function Home() {
           <section
             id="features"
             aria-label={t("landing.bento.label")}
-            className="bg-[var(--pa-ink-950)] [contain-intrinsic-size:auto_3240px] lg:[contain-intrinsic-size:auto_1810px] [content-visibility:auto]"
+            className="bg-[var(--pa-ink-950)] [contain-intrinsic-size:auto_3070px] lg:[contain-intrinsic-size:auto_1800px] [content-visibility:auto]"
           >
-            <div className="mx-auto flex max-w-[1280px] flex-col gap-10 px-4 py-[104px] sm:px-8">
+            <div className="mx-auto flex max-w-[1280px] flex-col gap-10 px-4 py-[104px] max-[900px]:gap-7 max-[900px]:py-[72px] sm:px-8">
               <h2 className={`${H2} max-w-[14em]`}>{t("landing.bento.title")}</h2>
               <Bento data={bentoData()} />
             </div>
@@ -215,7 +233,7 @@ export default function Home() {
                 {t("landing.close.title")}
                 <span aria-hidden="true" className="pa-bob" />
               </h2>
-              <p className="m-0 max-w-[30em] text-lg text-[var(--pa-on-paper-muted)]">
+              <p className="m-0 max-w-[30em] text-balance text-lg text-[var(--pa-on-paper-muted)]">
                 {t("landing.close.lede")}
               </p>
               <div className="flex flex-wrap justify-center gap-3 pt-2">

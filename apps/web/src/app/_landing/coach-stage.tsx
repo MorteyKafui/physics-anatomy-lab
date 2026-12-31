@@ -17,7 +17,7 @@ import { stillPage } from "./use-lite";
 export interface CoachStageData {
   window: string;
   record: string;
-  rows: { l: string; reading: string; t: string; T: string }[];
+  rows: { l: string; t1: string; t2: string; t: string; T: string }[];
   slip: string;
   fixed: string;
   title: string;
@@ -64,7 +64,7 @@ function scriptFor(slip: string, fixed: string) {
     await a.click({ at: "mean", x: 0.85, y: 0.5 });
     a.put({ edit: true });
     await a.wait(250);
-    // Only the missing place is typed: the rest of the mean stays as written.
+    // The mean again, with the place it was missing.
     a.put({ val: fixed });
     await a.wait(400);
     await a.move({ at: "record", x: 0.5, y: 0.5 });
@@ -135,15 +135,15 @@ export function CoachStage({ data }: { data: CoachStageData }) {
             </div>
             <div className="pa-coach-row">
               <span>{first.l}</span>
-              <span className="pa-coach-wide">{first.reading}</span>
-              <span className="pa-coach-wide">{first.reading}</span>
+              <span className="pa-coach-wide">{first.t1}</span>
+              <span className="pa-coach-wide">{first.t2}</span>
               <span>{first.t}</span>
               <span>{first.T}</span>
             </div>
             <div className="pa-coach-row">
               <span>{second.l}</span>
-              <span className="pa-coach-wide">{second.reading}</span>
-              <span className="pa-coach-wide">{second.reading}</span>
+              <span className="pa-coach-wide">{second.t1}</span>
+              <span className="pa-coach-wide">{second.t2}</span>
               <span
                 className="pa-coach-cell"
                 data-target="mean"

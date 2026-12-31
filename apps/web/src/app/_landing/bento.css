@@ -185,6 +185,25 @@
   }
 }
 
+/* Side by side with the results, the voice tile is as tall as they are. */
+.pa-bento-voice-tall {
+  /* The tile is a little wider than the stage: its panel starts under the words. */
+  max-width: none !important;
+
+  .pa-voice {
+    gap: 20px;
+    padding: 22px;
+  }
+
+  .pa-voice-meter {
+    height: 104px;
+  }
+
+  .pa-voice-line {
+    font-size: 17px;
+  }
+}
+
 /* ---------------- Snapshots: the newest figure drops onto the stack ---------------- */
 
 .pa-bento-snaps {
@@ -196,10 +215,10 @@
   .pa-snap {
     position: absolute;
     left: 50%;
-    top: 26px;
-    width: 196px;
-    height: 128px;
-    margin-left: -98px;
+    top: 18px;
+    width: 232px;
+    height: 188px;
+    margin-left: -116px;
     background: var(--pa-text-soft);
     box-shadow: var(--ss-shadow-card);
   }
@@ -246,13 +265,16 @@
   }
 
   .pa-snap-art {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    position: relative;
+    flex: 1;
+    margin: 4px 0;
   }
 
-  .pa-snap-art .ss-bar {
-    background: var(--pa-paper-line) !important;
+  .pa-snap-art > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
   }
 
   .pa-snap-mark {

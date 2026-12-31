@@ -66,7 +66,10 @@ export const enGBLanding = {
   "landing.timeIt.label": "Time a pendulum",
   "landing.timeIt.title": "Time it yourself.",
   "landing.timeIt.lede":
-    "Pull the bob aside and let it go. The period and your value of g come from the same equations the lab runs. Now start the count at one instead of zero, and watch what happens to g.",
+    "Try it: pull the bob aside and let it go. Then start the count at one instead of zero, and watch what happens to your g.",
+  "landing.timeIt.what":
+    "Physics Anatomy is a virtual physics lab. It runs in your browser, with no account and nothing to install.",
+  "landing.timeIt.open": "Do this experiment",
   "landing.timeIt.wassce":
     "A common mistake in the WASSCE pendulum experiment. The coach catches it every time.",
   "landing.timeIt.figure": "Fig. 1 · Drag the bob, then let go",
@@ -92,6 +95,7 @@ export const enGBLanding = {
     "Pull the apparatus apart, point at any piece, and find out what it does and how it can spoil your result. Then put it back together yourself.",
   "landing.anatomy.figure":
     "Isometric exploded view of a pendulum apparatus: base plate, retort stand rod, boss and clamp, split cork, thread, bob and stopwatch. Point at a part, or choose it in the list, to learn what it does.",
+  "landing.anatomy.parts": "Parts of the apparatus",
   "landing.anatomy.assembled": "Assembled",
   "landing.anatomy.apart": "Apart",
   "landing.anatomy.valueText": "{percent}% apart",
@@ -123,12 +127,14 @@ export const enGBLanding = {
   "landing.coach.chip.levels": "Auto, Check my work, On my own",
   "landing.coach.window": "Simple pendulum · Tabulate",
   "landing.coach.record": "Record reading",
+  "landing.coach.example": "Example data.",
+  "landing.coach.example.about": "The readings come from the lab’s own timing model.",
   "landing.coach.figure":
     "A results table being filled in. The student writes a mean time of {slip} s; the coach points out that a mean takes one more decimal place than its readings, and it becomes {fixed} s.",
   "landing.exam.label": "Exam mode",
   "landing.exam.title": "Now do it alone, in an hour.",
   "landing.exam.lede":
-    "In exam mode you get the question, the bench and the clock. The coach says nothing until you hand in. Then your script is marked, and you see where each mark went.",
+    "In exam mode you get the question, the bench and the clock. The coach says nothing until you submit. Then your script is marked, and you see where each mark went.",
   "landing.exam.figure":
     "An exam desk: a question paper, a brass clock whose face is split into the parts of the hour, an open answer script, a bell, a calculator, a ruler and a pencil. As the clock’s hand moves, the script fills in: the diagram, the table, the graph and the working. When the hour is up, it is marked.",
   "landing.exam.start": "Start the clock",
@@ -155,7 +161,7 @@ export const enGBLanding = {
     "Every step and every correction read aloud, with the words on screen. Count along while you time 20 swings.",
   "landing.bento.offline": "Works offline",
   "landing.bento.offline.about":
-    "Install it once. The lab, sounds and print sheets keep working when the network doesn't.",
+    "Add it to your device if you like. The lab, sounds and print sheets keep working when the network doesn’t.",
   "landing.bento.online": "Online: your work is kept on this device",
   "landing.bento.offlineNow": "Offline: the lab keeps working",
   "landing.bento.online.short": "Online",
