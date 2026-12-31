@@ -5,10 +5,10 @@ export const words = {
   "sim.tour.collisions.apparatus.title": "Two gliders on a cushion of air",
   "sim.tour.collisions.apparatus.text":
     "Air blown through the small holes holds the gliders up, so almost nothing rubs. Pull a glider left or right to set how fast it goes, then let them go.",
-  "sim.tour.collisions.change.title": "Masses, speeds and bumpers",
+  "sim.tour.collisions.change.title": "Masses, velocities and bumpers",
   "sim.tour.collisions.change.text":
-    "Load each glider with steel, set its speed, and choose what they meet with: springs, rubber, or velcro that sticks. Or tie them over a squeezed spring and burn the thread. What happens works it all out with your numbers.",
-  "sim.tour.collisions.see.title": "See speed and momentum",
+    "Load each glider with steel, set its velocity, and choose what they meet with: springs, rubber, or velcro that sticks. Or tie them over a squeezed spring and burn the thread. What happens works it all out with your numbers.",
+  "sim.tour.collisions.see.title": "See velocity and momentum",
   "sim.tour.collisions.see.text":
     "Show an arrow for each glider's velocity and one for its momentum, the place where the two balance, and a letter on each part. The marks, under the stage, show where each was every fifth of a second.",
   "sim.tour.collisions.time.title": "Slow it down",
@@ -47,7 +47,7 @@ export const words = {
   "co.part.blower": "Blower",
   "co.mass.left": "Mass of the left glider",
   "co.mass.right": "Mass of the right glider",
-  "co.speed.left": "Speed of the left glider",
+  "co.speed.left": "Velocity of the left glider",
   "co.speed.right": "Velocity of the right glider",
   "co.bumper": "What they meet with",
   "co.bumper.spring": "Springs",
@@ -58,7 +58,7 @@ export const words = {
   "co.bumper.rubber.note": "Blocks of rubber: half the speed comes back",
   "co.bumper.velcro.note": "Pads that grip as they touch",
   "co.bumper.thread.note": "Tied together over a squeezed spring, until the thread is burnt",
-  "co.speed.tied": "Tied at rest. Give one a speed and they are untied",
+  "co.speed.tied": "Tied at rest. Give one a velocity and they are untied",
   "co.unit.g": "g",
   "co.unit.gName": "grams",
   "co.unit.v": "m/s",
@@ -167,15 +167,15 @@ export const words = {
   "co.happens.other": "One catches up with the other",
   "co.happens.missed": "They never meet",
   "co.happens.heavy.why":
-    "Both get the same push for the same time, but it changes the light one's speed more. So the heavy one goes on, a little slower, and the light one shoots ahead.",
+    "Both get the same push for the same time, but it changes the light one's velocity more. So the heavy one goes on, a little slower, and the light one shoots ahead.",
   "co.happens.light.why":
     "Both get the same push for the same time, and for the light one it is enough to turn it round. Bouncing back, it has given away more momentum than it came with.",
   "co.happens.equal.why":
-    "Equal masses change speed by equal amounts. With good springs one stops and the other takes all of its motion. With rubber they share it out more evenly.",
+    "Equal masses change velocity by equal amounts. With good springs one stops and the other takes all of its motion. With rubber they share it out more evenly.",
   "co.happens.headOn.why":
     "Leftward momentum counts as minus, so the two partly cancel. What is left over is the same after as before, however they bounce.",
   "co.happens.stick.why":
-    "They leave with one speed between them: all the momentum over all the mass. This loses as much moving energy as momentum allows. It goes into the velcro as warmth.",
+    "They leave with one velocity between them: all the momentum over all the mass. This loses as much moving energy as momentum allows. It goes into the velcro as warmth.",
   "co.happens.apart.why":
     "At rest they have no momentum, and the spring between them cannot give them any: it pushes one as hard as the other, the opposite way. So their momenta are equal and opposite. The energy comes from the spring.",
   "co.happens.other.why":
@@ -183,7 +183,7 @@ export const words = {
   "co.happens.missed.why":
     "The right one keeps ahead, so they never touch. With no push between them, neither changes.",
   "co.formula.before":
-    "Momentum before: each mass in kilograms times its speed to the right, added up. 1 is the left glider, 2 the right.",
+    "Momentum before: each mass in kilograms times its velocity, added up. To the left counts as minus. 1 is the left glider, 2 the right.",
   "co.formula.after": "Momentum after, the same way: it comes to the same",
   "co.formula.bounce":
     "How well they bounce: the speed they part at, as a share of the speed they closed at",
@@ -203,13 +203,13 @@ export const words = {
     "The right glider's load is under a box. The left one is 400 g. Use a collision to find the mass of the right one, box and all.",
   "co.puzzle.box.label": "Mass of the right glider",
   "co.puzzle.box.hint.speeds":
-    "Leave the right one at rest and let them go. Drag along the velocity graph to read the left one's speed just before and just after, and the right one's after.",
+    "Leave the right one at rest and let them go. Drag along the velocity graph to read the left one's velocity just before and just after, and the right one's after.",
   "co.puzzle.box.hint.swap":
-    "What the left one loses, the right one gains: 0.4 kg × (the left one's change of speed) = m × (the right one's speed).",
+    "What the left one loses, the right one gains: 0.4 kg × (the left one's change of velocity) = m × (the right one's velocity).",
   "co.puzzle.box.hint.all":
-    "Take the left one's speed after from its speed before (going left counts as minus, so it adds). Multiply by 0.4, and divide by the right one's speed. That is m in kilograms.",
+    "Take the left one's velocity after from its velocity before (going left counts as minus, so it adds). Multiply by 0.4, and divide by the right one's velocity. That is m in kilograms.",
   "co.puzzle.box.why":
-    "The left one lost {lost} kg m/s, and the right one gained it, at {v} m/s. Momentum over speed is {g} g.",
+    "The left one lost {lost} kg m/s, and the right one gained it, at {v} m/s. Momentum over velocity is {g} g.",
   "co.puzzle.faster": "Which goes faster?",
   "co.puzzle.faster.ask":
     "Two gliders are tied over a squeezed spring. The left one will be loaded until it is three times as heavy as the right one, and then the thread is burnt. Which leaves faster?",
@@ -240,10 +240,10 @@ export const words = {
     "Momentum is mass times velocity, p = mv, and it has a direction: to the left counts as minus. While the gliders touch, their pushes on each other are equal and opposite and last as long, so m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂ whatever the bumpers are. Kinetic energy, ½mv², is different. Springs give nearly all of it back, which makes the collision nearly elastic. Rubber gives back some, and velcro the least that momentum allows: these are inelastic.",
   "co.figure.label": "Two gliders on an air track",
   "co.figure.leftName":
-    "Speed of the left glider. Left and right arrows change it. Space lets both gliders go, or puts them back.",
+    "Velocity of the left glider. Left and right arrows change it. Space lets both gliders go, or puts them back.",
   "co.figure.rightName":
     "Velocity of the right glider. Left and right arrows change it. Space lets both gliders go, or puts them back.",
-  "co.figure.hint": "Pull a glider left or right to set its speed",
+  "co.figure.hint": "Pull a glider left or right to set its velocity",
   "co.readout": "p = {p0} before, {p1} after",
   "co.readout.missed": "They never meet",
 } as const;
