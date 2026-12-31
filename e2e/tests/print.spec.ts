@@ -93,10 +93,10 @@ test("the revision sheet prints alone", async ({ page }) => {
 test("a marked exam script prints alone", async ({ page }) => {
   await page.goto(`${WEB}/lab/ohms-law/exam`);
   await page.getByRole("button", { name: "Start the clock" }).click();
-  await page.getByRole("button", { name: "Hand in" }).click();
+  await page.getByRole("button", { name: "Submit" }).click();
   await page
-    .getByRole("dialog", { name: "Hand in now?" })
-    .getByRole("button", { name: "Hand in" })
+    .getByRole("dialog", { name: "Submit now?" })
+    .getByRole("button", { name: "Submit" })
     .click();
   await expect(page.locator("section[data-print]")).toBeVisible();
   expect(await onPaper(page)).toEqual(clean);

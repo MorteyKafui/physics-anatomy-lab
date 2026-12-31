@@ -34,6 +34,73 @@ const note = (id: PendulumPart) =>
 const isPart = (v: string | undefined): v is PendulumPart =>
   !!v && (PENDULUM_PARTS as readonly string[]).includes(v);
 
+/**
+ * The drawing on a phone: the stand, the bench's top and the bob, filling the space beside the list
+ * of parts (design/mockups/redesign/home-fixes.html, 1).
+ */
+const PHONE_VIEW = "102 -72 422 736";
+/** The part a phone shows first: the one whose note says most about a wrong result. */
+const FIRST: PendulumPart = "cork";
+
+/**
+ * True once the box comes within a screen of view. The section is laid out twice, for a phone and
+ * for wider screens; the one that is hidden never comes into view, so it never draws its figure.
+ */
+function useComing() {
+  const box = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setNear(true);
+          seen.disconnect();
+        }
+      },
+      { rootMargin: "100% 0px" },
+    );
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
+  return { box, near };
+}
+
+/** The slider that takes the stand apart, between its two words. */
+function ApartSlider({
+  apart,
+  onApart,
+  className,
+}: {
+  apart: number;
+  onApart: (value: number) => void;
+  className: string;
+}) {
+  const id = useId();
+  return (
+    <div className={`flex items-center font-semibold ${className}`}>
+      <label htmlFor={id}>{t("landing.anatomy.assembled")}</label>
+      <input
+        id={id}
+        type="range"
+        min={0}
+        max={100}
+        value={apart}
+        aria-valuetext={t("landing.anatomy.valueText", { percent: apart })}
+        onChange={(ev) => onApart(Number(ev.target.value))}
+        className="h-6 min-w-0 flex-1 accent-[var(--pa-accent)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--pa-accent)] max-[1023px]:h-11"
+      />
+      <span aria-hidden="true">{t("landing.anatomy.apart")}</span>
+    </div>
+  );
+}
+
+const partAt = (target: EventTarget) => {
+  const part = (target as Element).closest("[data-part]")?.getAttribute("data-part") ?? "";
+  return isPart(part) ? part : null;
+};
+
 /** Where a part's note points: above the middle of the part as drawn, in the figure's box (%). */
 function anchorOf(figure: HTMLElement, part: PendulumPart) {
   const box = figure.getBoundingClientRect();
@@ -57,28 +124,94 @@ function anchorOf(figure: HTMLElement, part: PendulumPart) {
  */
 export function Anatomy({ viewBox }: { viewBox: string }) {
   const [apart, setApart] = useState(55);
-  const [on, setOn] = useState<PendulumPart | null>(null);
-  const [near, setNear] = useState(false);
-  const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
-  const figure = useRef<HTMLDivElement>(null);
-  const slider = useId();
-  const [width, height] = viewBox.split(" ").slice(2).map(Number) as [number, number];
+  return (
+    <>
+      <PhoneParts apart={apart} onApart={setApart} />
+      <WideParts viewBox={viewBox} apart={apart} onApart={setApart} />
+    </>
+  );
+}
 
-  useEffect(() => {
-    const el = figure.current;
-    if (!el) return;
-    const seen = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setNear(true);
-          seen.disconnect();
-        }
-      },
-      { rootMargin: "100% 0px" },
-    );
-    seen.observe(el);
-    return () => seen.disconnect();
-  }, []);
+/** On a phone: the figure beside the list, and the chosen part's note under both, on one screen. */
+function PhoneParts({ apart, onApart }: { apart: number; onApart: (value: number) => void }) {
+  const [on, setOn] = useState<PendulumPart>(FIRST);
+  const { box, near } = useComing();
+  return (
+    <div className="border border-[var(--pa-paper-line)] bg-white min-[701px]:hidden">
+      <div className="grid h-[364px] grid-cols-[minmax(0,1fr)_148px]">
+        <div
+          ref={box}
+          data-figure="paper"
+          className="pa-parts-figure"
+          onClick={(e) => setOn(partAt(e.target) ?? on)}
+        >
+          {near && (
+            <Suspense fallback={null}>
+              <PendulumBench
+                angle={0}
+                stopwatchSeconds={0}
+                viewBox={PHONE_VIEW}
+                apart={apart / 100}
+                highlight={on}
+                label={t("landing.anatomy.figure")}
+              />
+            </Suspense>
+          )}
+        </div>
+        <div
+          role="group"
+          aria-label={t("landing.anatomy.parts")}
+          className="flex flex-col border-l border-[var(--pa-paper-line)]"
+        >
+          {PENDULUM_PARTS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={on === id}
+              onClick={() => setOn(id)}
+              className={`min-h-11 flex-1 border-b border-[var(--pa-paper-line)] px-3 text-left text-[15px] last:border-b-0 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--pa-accent)] ${
+                on === id
+                  ? "bg-[var(--pa-on-paper)] font-semibold text-[var(--pa-paper)]"
+                  : "bg-transparent font-medium"
+              }`}
+            >
+              {name(id)}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p
+        role="status"
+        className="m-0 flex min-h-[116px] flex-col border-t border-[var(--pa-paper-line)] bg-[var(--pa-paper-2)] px-4 py-3.5"
+      >
+        <b className="text-[17px] font-semibold">{name(on)}</b>
+        <span className="text-[15px] leading-[1.45] text-[var(--pa-on-paper-muted)]">
+          {note(on)}
+        </span>
+      </p>
+      <ApartSlider
+        apart={apart}
+        onApart={onApart}
+        className="gap-3 border-t border-[var(--pa-paper-line)] px-4 py-1.5 text-[15px]"
+      />
+    </div>
+  );
+}
+
+/** On wider screens: the figure, with every part's note in a list beside it. */
+function WideParts({
+  viewBox,
+  apart,
+  onApart,
+}: {
+  viewBox: string;
+  apart: number;
+  onApart: (value: number) => void;
+}) {
+  const [on, setOn] = useState<PendulumPart | null>(null);
+  const { box: figure, near } = useComing();
+  const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
+  const [width, height] = viewBox.split(" ").slice(2).map(Number) as [number, number];
 
   // The note follows its part as the figure moves apart.
   useEffect(() => {
@@ -93,15 +226,12 @@ export function Anatomy({ viewBox }: { viewBox: string }) {
       cancelAnimationFrame(frame);
       clearTimeout(stop);
     };
-  }, [on, apart, near]);
+  }, [figure, on, apart, near]);
 
-  const point = (e: ReactPointerEvent) => {
-    const part = (e.target as Element).closest("[data-part]")?.getAttribute("data-part") ?? "";
-    setOn(isPart(part) ? part : null);
-  };
+  const point = (e: ReactPointerEvent) => setOn(partAt(e.target));
 
   return (
-    <div className="flex flex-wrap items-stretch gap-8">
+    <div className="flex flex-wrap items-stretch gap-8 max-[700px]:hidden">
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4 border border-[var(--pa-paper-line)] bg-white p-6">
         <div
           ref={figure}
@@ -134,24 +264,7 @@ export function Anatomy({ viewBox }: { viewBox: string }) {
             </div>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <label htmlFor={slider} className="font-semibold">
-            {t("landing.anatomy.assembled")}
-          </label>
-          <input
-            id={slider}
-            type="range"
-            min={0}
-            max={100}
-            value={apart}
-            aria-valuetext={t("landing.anatomy.valueText", { percent: apart })}
-            onChange={(ev) => setApart(Number(ev.target.value))}
-            className="h-6 flex-[1_1_200px] accent-[var(--pa-accent)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--pa-accent)]"
-          />
-          <span className="font-semibold" aria-hidden="true">
-            {t("landing.anatomy.apart")}
-          </span>
-        </div>
+        <ApartSlider apart={apart} onApart={onApart} className="gap-4" />
       </div>
       <ul className="m-0 flex min-w-0 flex-[1_1_340px] list-none flex-col gap-2 p-0">
         {PENDULUM_PARTS.map((id) => (

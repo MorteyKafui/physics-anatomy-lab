@@ -27,7 +27,7 @@ export const enGBExam = {
 
   "exam.rules.title": "One hour. No help.",
   "exam.rules.question": "The question stays beside your bench.",
-  "exam.rules.off": "Tips, formulas and checks are off until you hand in.",
+  "exam.rules.off": "Tips, formulas and checks are off until you submit.",
   "exam.rules.clock": "Close the page and the clock keeps going, as it would in the hall.",
   "exam.rules.safe": "Your practice work is kept safe.",
 
@@ -41,7 +41,7 @@ export const enGBExam = {
   "exam.answers.closed": "This script is in, so nothing here can be changed.",
   "exam.answers.guide":
     "Come here at any time. The precautions are marked with your script. Part (b) you mark yourself, beside a model answer.",
-  "exam.answers.handIn": "Hand in from the bar at the top when you are ready.",
+  "exam.answers.handIn": "Submit from the bar at the top when you are ready.",
 
   "exam.next.title": "What to do next",
   "exam.next.most":

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { benchPeriod, simplePendulum } from "@pa/experiments";
+import { ANTICIPATED_EVENT } from "@pa/instruments";
 import { gFromPeriod, periodExact } from "@pa/physics";
 
 import { coachDemo } from "../src/app/_landing/coach-demo";
@@ -35,13 +36,24 @@ describe("Time it yourself (landing page brief, decision 4)", () => {
 });
 
 describe("Caught the moment it happens", () => {
-  test("its times come from the pendulum's period, and the lab's own rule finds the slip", () => {
+  test("its times are the lab's example readings, and the lab's own rule finds the slip", () => {
     const demo = coachDemo();
-    const t = (l: number) => (simplePendulum.swings * benchPeriod(9.81, l)).toFixed(2);
     expect(demo.rows.map((r) => r.l)).toEqual(["0.900", "0.800"]);
-    expect(demo.rows[0]!.t).toBe(`${t(0.9)}0`);
-    expect(demo.slip).toBe(t(0.8));
-    expect(demo.fixed).toBe(`${t(0.8)}0`);
-    expect(demo.title).toBe(`Row 2, mean t: ${t(0.8)} needs 3 decimal places`);
+    for (const r of demo.rows) {
+      const exact = simplePendulum.swings * benchPeriod(9.81, Number(r.l));
+      // Two timings by hand: near the exact time, and not the same reading twice.
+      expect(r.t1).not.toBe(r.t2);
+      for (const time of [r.t1, r.t2])
+        expect(Math.abs(Number(time) - exact)).toBeLessThan(
+          4 * Math.SQRT2 * ANTICIPATED_EVENT.delaySd,
+        );
+      expect(Number(r.t)).toBeCloseTo((Number(r.t1) + Number(r.t2)) / 2, 9);
+      expect(Number(r.T)).toBeCloseTo(Number(r.t) / simplePendulum.swings, 3);
+    }
+    const mean = demo.rows[1]!.t;
+    expect(demo.fixed).toBe(mean);
+    expect(demo.slip).toMatch(/^\d+\.\d{2}$/);
+    expect(Math.abs(Number(demo.slip) - Number(mean))).toBeLessThanOrEqual(0.005 + 1e-9);
+    expect(demo.title).toBe(`Row 2, mean t: ${demo.slip} needs 3 decimal places`);
   });
 });

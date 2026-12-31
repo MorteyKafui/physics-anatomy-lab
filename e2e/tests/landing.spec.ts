@@ -1,10 +1,20 @@
-import { benchPeriod, EXAM_MINUTES, EXAM_PARTS, simplePendulum } from "@pa/experiments";
+import { EXAM_MINUTES, EXAM_PARTS, pendulumExample, simplePendulum } from "@pa/experiments";
 import { gFromPeriod, imageDistance, periodExact, recordedPeriod } from "@pa/physics";
 import { expect, test, type Page } from "@playwright/test";
 
 import { WEB } from "../playwright.config";
 
 // The landing page (design/mockups/redesign/home.html, ADR 0062).
+
+/** The mean of the example's two timings at a length: in full, and with a place too few. */
+function meanAt(length: number) {
+  const row = pendulumExample().find((r) => r.l === length)!;
+  const hundredths = Math.round(row.t1! * 100) + Math.round(row.t2! * 100);
+  return {
+    mean: (hundredths / 200).toFixed(3),
+    slip: (Math.round(hundredths / 2) / 100).toFixed(2),
+  };
+}
 
 /** The hero's dots as they are on the screen, whatever draws them, without what lies over them. */
 async function dots(page: Page) {
@@ -192,7 +202,70 @@ test.describe("Time it yourself", () => {
   });
 });
 
+test("the topics fold away going down the page, and come back going up or by keyboard", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "below 1024px the topics are in the menu");
+  await page.goto(WEB);
+  const heat = page.locator("header").getByRole("button", { name: "Heat" });
+  await expect(heat).toBeVisible();
+  // Again until it folds: a scroll before the page has hydrated is not heard.
+  await expect(async () => {
+    await page.mouse.wheel(0, 500);
+    await expect(heat).toBeHidden({ timeout: 1000 });
+  }).toPass();
+  await page.mouse.wheel(0, -100);
+  await expect(heat).toBeVisible();
+  // Open, a topic's menu is not cut off by the row it hangs from.
+  await heat.click();
+  const link = page.locator("header").getByRole("link", { name: "All heat experiments" });
+  await link.click({ trial: true });
+  await page.keyboard.press("Escape");
+  await page.mouse.move(5, 600);
+  await heat.blur();
+  await page.mouse.wheel(0, 500);
+  await expect(heat).toBeHidden();
+  await page.locator("header").getByRole("link", { name: "Experiments", exact: true }).focus();
+  await page.keyboard.press("Tab");
+  await expect(heat).toBeVisible();
+});
+
+test("the page says what it is, and the pendulum leads to its own experiment", async ({ page }) => {
+  await page.goto(WEB);
+  const section = page.locator("#time");
+  await expect(section).toContainText("Physics Anatomy is a virtual physics lab.");
+  await expect(section.getByRole("link", { name: "Do this experiment" })).toHaveAttribute(
+    "href",
+    "/lab/simple-pendulum",
+  );
+  // Nothing on the page asks for what its ending says is not needed.
+  await expect(page.locator("main")).not.toContainText(/install it/i);
+});
+
+test("on a phone a part, the figure and the note are on one screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(WEB);
+  const section = page.locator("#anatomy");
+  const list = section.getByRole("group", { name: "Parts of the apparatus" });
+  await list.scrollIntoViewIfNeeded();
+  await expect(section.locator('[data-part="cork"][data-lit]')).not.toHaveCount(0);
+  await expect(async () => {
+    await list.getByRole("button", { name: "Stopwatch" }).click();
+    await expect(section.getByRole("status")).toContainText(
+      `Reads to ${simplePendulum.stopwatch.resolution} s`,
+      { timeout: 1000 },
+    );
+  }).toPass();
+  await expect(section.locator('[data-part="watch"][data-lit]')).not.toHaveCount(0);
+  const top = (await list.boundingBox())!.y;
+  const slider = (await section.getByRole("slider").boundingBox())!;
+  expect(slider.y + slider.height - top).toBeLessThan(844 - 80);
+});
+
 test("Every part has a job: each part's note, and the stand pulled apart", async ({ page }) => {
+  // The wide layout, where pointing at a part shows its note; a phone has its own, above.
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(WEB);
   const section = page.locator("#anatomy");
   // Focused again until the note shows: a focus before the page has hydrated opens nothing.
@@ -224,7 +297,7 @@ test("Every part has a job: each part's note, and the stand pulled apart", async
 
 test("Caught the moment it happens: the coach says what the lab says", async ({ page }) => {
   await page.goto(WEB);
-  const slip = (simplePendulum.swings * benchPeriod(9.81, 0.8)).toFixed(2);
+  const { slip } = meanAt(0.8);
   // The demo loads as its section nears the screen, as when a visitor scrolls down to it.
   await page.locator("#coach").scrollIntoViewIfNeeded();
   await expect(page.getByRole("img", { name: /A results table being filled in/ })).toContainText(
@@ -238,13 +311,13 @@ test.describe("with reduced motion, the demos hold still", () => {
   test("the coach demo shows the corrected mean and its note", async ({ page }) => {
     await page.goto(WEB);
     await page.locator("#coach").scrollIntoViewIfNeeded();
-    const slip = (simplePendulum.swings * benchPeriod(9.81, 0.8)).toFixed(2);
+    const { slip, mean: whole } = meanAt(0.8);
     // The still is the payoff: the corrected mean recorded, T beside it, and the coach's note.
     const mean = page.locator('.pa-coach [data-target="mean"]');
-    await expect(mean).toHaveText(`${slip}0`);
+    await expect(mean).toHaveText(whole);
     await expect(mean).toHaveAttribute("data-done", "true");
     await expect(page.locator(".pa-coach-T")).toContainText(
-      (Number(`${slip}0`) / simplePendulum.swings).toFixed(3),
+      (Number(whole) / simplePendulum.swings).toFixed(3),
     );
     await expect(page.locator(".pa-coach-note")).toHaveCSS("opacity", "1");
     await expect(page.locator(".pa-coach-note")).toContainText(

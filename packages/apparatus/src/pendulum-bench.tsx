@@ -356,6 +356,7 @@ export function PendulumBench({
                 key={i}
                 data-part={item.part}
                 data-material={MATERIAL[item.part]}
+                data-lit={highlight === item.part ? "" : undefined}
                 transform={shift(o)}
                 dangerouslySetInnerHTML={{
                   __html:

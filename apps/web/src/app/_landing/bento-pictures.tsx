@@ -1,5 +1,6 @@
 "use client";
 
+import { PendulumBench } from "@pa/apparatus";
 import { emphasis, t } from "@pa/i18n";
 import "@pa/i18n/landing";
 import { graphPalette, Logo } from "@pa/ui";
@@ -8,7 +9,6 @@ import { useSyncExternalStore, type ReactNode } from "react";
 import type { BentoData } from "./cards-data";
 import { STAGE_LOOK } from "./stage-look";
 import { Roll } from "./stageshow-kit/motion/Roll";
-import { Bar } from "./stageshow-kit/window";
 import { Stage } from "./stageshow-kit/stage";
 import type { Act } from "./stageshow-kit/act";
 import { stillPage } from "./use-lite";
@@ -39,6 +39,19 @@ const beat = (i: number) => async (a: Act<Beat>) => {
 const BEATS = [beat(0), beat(1), beat(2)];
 
 const noChange = () => () => {};
+/** The features stand side by side from this width (bento.tsx), and the voice tile is taller. */
+const WIDE = "(min-width: 901px)";
+const useWide = () =>
+  useSyncExternalStore(
+    (change) => {
+      const wide = matchMedia(WIDE);
+      wide.addEventListener("change", change);
+      return () => wide.removeEventListener("change", change);
+    },
+    () => matchMedia(WIDE).matches,
+    () => false,
+  );
+
 /** Whether the page may move: not in Lite mode, not with reduced motion (the stages show their still). */
 const useMoving = () =>
   useSyncExternalStore(
@@ -96,8 +109,15 @@ export function ResultsPicture({ data, colour }: { data: BentoData; colour: bool
 }
 
 export function VoicePicture() {
+  const wide = useWide();
   return (
-    <Picture i={1} width={380} height={170} className="pa-bento-voice">
+    <Picture
+      key={String(wide)}
+      i={1}
+      width={380}
+      height={wide ? 236 : 170}
+      className={`pa-bento-voice${wide ? " pa-bento-voice-tall" : ""}`}
+    >
       {(s) => (
         <div className="pa-voice" data-on={s.on || undefined}>
           <div className="pa-voice-meter">
@@ -127,7 +147,7 @@ export function VoicePicture() {
 
 export function SnapsPicture() {
   return (
-    <Picture i={2} width={380} height={170} className="pa-bento-snaps">
+    <Picture i={2} width={300} height={220} className="pa-bento-snaps">
       {(s) => (
         <div className="pa-snaps" data-on={s.on || undefined}>
           <span className="pa-snap" data-n="1" />
@@ -137,10 +157,8 @@ export function SnapsPicture() {
               <b>{t("landing.bento.snapshots.fig")}</b>
               <span>{t("landing.bento.snapshots.caption")}</span>
             </span>
-            <span className="pa-snap-art">
-              <Bar w="62%" h={8} tone={4} />
-              <Bar w="44%" h={8} tone={3} />
-              <Bar w="54%" h={8} tone={3} />
+            <span className="pa-snap-art" data-figure="paper">
+              <PendulumBench angle={0} stopwatchSeconds={0} />
             </span>
             <span className="pa-snap-mark">
               <Logo size={10} />

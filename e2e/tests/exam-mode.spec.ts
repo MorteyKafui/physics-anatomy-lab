@@ -42,10 +42,10 @@ async function start(page: Page) {
   await expect(page.getByRole("timer", { name: "Exam clock" })).toBeVisible();
 }
 async function handIn(page: Page) {
-  await page.getByRole("button", { name: "Hand in" }).click();
+  await page.getByRole("button", { name: "Submit" }).click();
   await page
-    .getByRole("dialog", { name: "Hand in now?" })
-    .getByRole("button", { name: "Hand in" })
+    .getByRole("dialog", { name: "Submit now?" })
+    .getByRole("button", { name: "Submit" })
     .click();
   await expect(page.getByRole("region", { name: "Your marked script" })).toBeVisible();
 }
@@ -215,7 +215,7 @@ test("each sitting is kept with its mark, and an earlier script can be opened ag
   await expect(sittings(page).locator("[data-sitting]")).toHaveCount(2);
 });
 
-// "Tips, formulas and checks are off until you hand in": what is right or wrong is what is marked.
+// "Tips, formulas and checks are off until you submit": what is right or wrong is what is marked.
 test.describe("an exam gives nothing away", () => {
   const sit = async (page: Page, id: string) => {
     await page.goto(`${WEB}/lab/${id}/exam`);

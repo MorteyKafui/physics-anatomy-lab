@@ -151,7 +151,7 @@ export interface BentoData {
   /** Ohm's law, its first question: which mistake made the e.m.f. come out wrong. */
   fix: FixTry;
   /** Three lines from the pendulum's revision sheet, each under its heading there. */
-  sheet: readonly { readonly title: string; readonly text: string }[];
+  sheet: readonly { readonly title: string; readonly text: string; readonly formula?: true }[];
 }
 
 const FIX_FROM = "ohms-law";
@@ -185,7 +185,7 @@ export function bentoData(): BentoData {
     },
     fix: fixTry(),
     sheet: [
-      { title: t("revision.formula"), text: t("landing.bento.sheet.formula") },
+      { title: t("revision.formula"), text: t("landing.bento.sheet.formula"), formula: true },
       { title: t("revision.plot"), text: t("landing.bento.sheet.plot") },
       { title: t("revision.precautions"), text: t("landing.bento.sheet.precaution") },
     ],

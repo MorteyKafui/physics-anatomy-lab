@@ -50,10 +50,10 @@ test("a bench set up and handed in early is marked against the lens rubric, with
   page,
 }) => {
   await startExam(page);
-  await page.getByRole("button", { name: "Hand in" }).click();
+  await page.getByRole("button", { name: "Submit" }).click();
   await page
-    .getByRole("dialog", { name: "Hand in now?" })
-    .getByRole("button", { name: "Hand in" })
+    .getByRole("dialog", { name: "Submit now?" })
+    .getByRole("button", { name: "Submit" })
     .click();
 
   await expect(page).toHaveURL(EXAM);
@@ -87,9 +87,9 @@ test("a bench set up and handed in early is marked against the lens rubric, with
 
   // The lab says the exam is over, and goes back to practice on asking.
   await page.goto(LENS);
-  await expect(page.getByText("This exam was handed in.")).toBeVisible();
+  await expect(page.getByText("This exam was submitted.")).toBeVisible();
   await page.getByRole("button", { name: "Back to practice" }).click();
-  await expect(page.getByText("This exam was handed in.")).toBeHidden();
+  await expect(page.getByText("This exam was submitted.")).toBeHidden();
   await expect(clock(page)).toHaveCount(0);
 });
 
@@ -102,10 +102,10 @@ test("the lens exam's start screen and marked script have no serious accessibili
 
   await page.getByRole("button", { name: "Start the clock" }).click();
   await expect(clock(page)).toBeVisible();
-  await page.getByRole("button", { name: "Hand in" }).click();
+  await page.getByRole("button", { name: "Submit" }).click();
   await page
-    .getByRole("dialog", { name: "Hand in now?" })
-    .getByRole("button", { name: "Hand in" })
+    .getByRole("dialog", { name: "Submit now?" })
+    .getByRole("button", { name: "Submit" })
     .click();
   await expect(page.getByRole("region", { name: "Your marked script" })).toContainText("/ 25");
   // Moving to the script, the page is without a title for a moment.
