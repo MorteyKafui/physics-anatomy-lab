@@ -1,6 +1,7 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
+  "cacheMaxSize": "2GB",
   "tasks": {
     "build": {
       "env": ["SITE_URL", "SKIP_BUILD_TYPES"],
@@ -8,6 +9,7 @@
       "outputs": [
         ".next/**",
         "!.next/cache/**",
+        "!.next/dev/**",
         "public/sw.js",
         "public/notices.txt",
         "dist/**",
